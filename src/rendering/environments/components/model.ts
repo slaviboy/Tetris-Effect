@@ -6,7 +6,7 @@ import { sampleModel, type SurfaceSampleSet } from '../../particles/meshSampler'
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
 import { floatUniform, seeded, zColor, zVec3 } from './common';
-import { RevealTracker, buildPath, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, type PathPlan, type PathShape } from './modelMotion';
+import { RevealTracker, buildPath, feetSpeed, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, type PathPlan, type PathShape } from './modelMotion';
 
 const zStop = z.object({
   /** Share of the path (0..1) where the walker halts. */
@@ -80,7 +80,9 @@ const schema = z.object({
    * Skeletal animation: a clip by name (default the first), with per-instance speed and phase
    * variation. `inPlace` removes the clip's own forward motion (root motion) so a walker can follow
    * its path; `stride` is the clip's ground speed in model units per second (measured from the
-   * removed root motion when not given). With a stride, a walker's legs follow the distance it
+   * removed root motion when not given), or `"feet"` to measure it from the clip's own feet: how
+   * fast they travel backwards while they are on the ground (for clips authored on the spot, or
+   * whose root bone does not carry the walk). With a stride, a walker's legs follow the distance it
    * covers, so its feet never slide (speed and vary are then unused for it).
    */
   animation: z
@@ -89,7 +91,7 @@ const schema = z.object({
       speed: z.number().default(1),
       vary: z.number().min(0).max(0.5).default(0.12),
       inPlace: z.boolean().default(false),
-      stride: z.number().positive().optional(),
+      stride: z.union([z.number().positive(), z.literal('feet')]).optional(),
     })
     .optional(),
   /**
@@ -364,19 +366,58 @@ export const modelComponent: ComponentFactory<Params> = {
       kept = names;
     }
     // Root motion removal works on the untouched source scene (rest pose), once per clip.
-    const prepared = new Map<AnimationClip, { clip: AnimationClip; speed: number }>();
-    const prepare = (clip: AnimationClip): { clip: AnimationClip; speed: number } => {
+    const prepared = new Map<AnimationClip, { clip: AnimationClip; speed: number; forward: Vector3 | null }>();
+    const prepare = (clip: AnimationClip): { clip: AnimationClip; speed: number; forward: Vector3 | null } => {
       let entry = prepared.get(clip);
       if (!entry) {
         const names = kept;
         const bound = names ? new AnimationClip(clip.name, clip.duration, clip.tracks.filter((t) => names.has(PropertyBinding.parseTrackName(t.name).nodeName)), clip.blendMode) : clip;
-        entry = p.animation?.inPlace ? inPlaceClip(bound, gltf.scene) : { clip: bound, speed: 0 };
+        entry = p.animation?.inPlace ? inPlaceClip(bound, gltf.scene) : { clip: bound, speed: 0, forward: null };
         prepared.set(clip, entry);
       }
       return entry;
     };
     const walkClip = baseClip ? prepare(baseClip) : undefined;
-    const stride = p.animation?.stride ?? walkClip?.speed ?? 0;
+    // The clip's ground speed: given, measured from its feet, or the root motion that was removed.
+    // Root motion only counts when it really carries the walk: a clip that merely drifts a little
+    // (less than a third of the model's height over its whole length) plays on the spot.
+    const strideParam = p.animation?.stride;
+    const measureFeet = (): ReturnType<typeof feetSpeed> | null => (walkClip ? feetSpeed(walkClip.clip, gltf.scene) : null);
+    let rootSpeed = walkClip?.speed ?? 0;
+    let rootForward = walkClip?.forward ?? null;
+    if (walkClip && rootSpeed > 0) {
+      const probe = new AnimationMixer(gltf.scene);
+      probe.clipAction(walkClip.clip).play();
+      probe.setTime(0);
+      const tall = poseBox(gltf.scene).getSize(new Vector3()).y;
+      probe.stopAllAction();
+      probe.uncacheRoot(gltf.scene);
+      gltf.scene.updateMatrixWorld(true);
+      if (rootSpeed * walkClip.clip.duration < tall * 0.3) {
+        rootSpeed = 0;
+        rootForward = null;
+      }
+    }
+    let stride = typeof strideParam === 'number' ? strideParam : rootSpeed;
+    let strideSource: 'given' | 'feet' | 'root' | 'none' = typeof strideParam === 'number' ? 'given' : stride > 0 ? 'root' : 'none';
+    let feetInfo: ReturnType<typeof feetSpeed> | null = null;
+    if (strideParam === 'feet' && walkClip) {
+      feetInfo = measureFeet();
+      if (feetInfo && feetInfo.speed > 0) {
+        stride = feetInfo.speed;
+        strideSource = 'feet';
+      }
+    }
+    // The model's own forward axis, when the clip tells it (the way its root motion or its feet
+    // travel): walkers and passers whose `yaw` is left at 0 are turned to face the way they go.
+    const clipForward = feetInfo?.forward ?? rootForward;
+    let autoHeading = 0;
+    if (clipForward) {
+      const a = Math.atan2(-clipForward.x, clipForward.z);
+      const quarter = Math.round(a / (Math.PI / 2)) * (Math.PI / 2);
+      autoHeading = Math.abs(a - quarter) < 0.35 ? quarter : a;
+    }
+    const headingOf = (inst: Params['instances'][number]): number => (inst.yaw === 0 && (inst.walk || inst.pass) ? autoHeading : (inst.yaw * Math.PI) / 180);
     const tint = new Color(p.particles.tint).convertSRGBToLinear();
     const detail = ctx.quality.detail === 'low' ? 0.35 : ctx.quality.detail === 'medium' ? 0.65 : ctx.quality.detail === 'high' ? 1 : 1.3;
     const perInstance = Math.round(p.particles.count * detail * Math.min(1.5, Math.max(0.25, ctx.quality.particles)));
@@ -417,7 +458,20 @@ export const modelComponent: ComponentFactory<Params> = {
         const re = new RegExp(p.include, 'i');
         for (const child of [...scene.children]) if (!re.test(child.name)) child.removeFromParent();
       }
-      const box = poseBox(scene);
+      let box = poseBox(scene);
+      // Some rigs rest somewhere else than their clips play (a rest pose left displaced by the
+      // export): the footprint is then taken from the first frame of the clip the model plays.
+      if (walkClip && walkClip.clip.duration > 0) {
+        const probe = new AnimationMixer(scene);
+        probe.clipAction(walkClip.clip).play();
+        probe.setTime(0);
+        const posed = poseBox(scene);
+        probe.stopAllAction();
+        probe.uncacheRoot(scene);
+        const reach = Math.max(box.getSize(new Vector3()).length(), posed.getSize(new Vector3()).length());
+        if (posed.getCenter(new Vector3()).distanceTo(box.getCenter(new Vector3())) > reach * 0.35) box = posed;
+        else scene.updateMatrixWorld(true);
+      }
       if (p.recenter) {
         const c = box.getCenter(new Vector3());
         scene.position.set(-c.x, -box.min.y, -c.z);
@@ -537,7 +591,7 @@ export const modelComponent: ComponentFactory<Params> = {
       if (inst.walk && !inst.pass) {
         const wk = inst.walk;
         const path = buildPath([new Vector3(x, y, zPos), ...wk.via.map((v) => new Vector3(...v)), new Vector3(...wk.to)], wk.closed, wk.smooth);
-        const heading = (inst.yaw * Math.PI) / 180;
+        const heading = headingOf(inst);
         // The model's own forward axis in its space, and its extent along it.
         const fx = Math.abs(Math.sin(-heading));
         const fz = Math.abs(Math.cos(-heading));
@@ -577,7 +631,7 @@ export const modelComponent: ComponentFactory<Params> = {
         sets: [instanceParticles, instanceOverlay].filter((x): x is SurfaceParticles => x !== null),
         materials: instanceMaterials,
         scale: inst.scale,
-        heading: (inst.yaw * Math.PI) / 180,
+        heading: headingOf(inst),
         snap: inst.snapToGround,
         lift: y,
         fade: inst.pass ? 0 : 1,
@@ -846,6 +900,20 @@ export const modelComponent: ComponentFactory<Params> = {
     for (const m of mixers) m.update(0);
     flexAt(0);
     apply(0);
+    // Read-only handle for review tools: how the walk clip is paced against the ground.
+    group.userData.model = {
+      src: p.src,
+      clip: walkClip?.clip.name ?? null,
+      duration: walkClip?.clip.duration ?? 0,
+      stride,
+      strideSource,
+      rootSpeed,
+      rootForward: rootForward ? rootForward.toArray() : null,
+      autoHeading,
+      feet: feetInfo,
+      measureFeet,
+      walkers: () => walkers.map((w) => ({ speed: w.plan.speed, scale: w.scale, rate: stride > 0 ? w.plan.speed / (stride * w.scale) : (w.walkRate ?? 1) })),
+    };
     return {
       object: group,
       reactive: { brightness: particleBrightness, pace, visible: visibleShare },

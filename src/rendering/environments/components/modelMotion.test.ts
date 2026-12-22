@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AnimationClip, AnimationMixer, Bone, Group, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three/webgpu';
-import { RevealTracker, buildPath, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, type PathPlan } from './modelMotion';
+import { RevealTracker, buildPath, feetSpeed, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, type PathPlan } from './modelMotion';
 
 /** A root (scaled 0.01 and turned Z-up like many exports) with hips and two legs. */
 function rig(): { root: Group; hips: Bone } {
@@ -194,5 +194,94 @@ describe('lateral passes (SDK 1.7)', () => {
       const out = lateralWaypoints(rect, side, 'out', -0.2, 300, 0.18);
       expect(out[0]).toEqual(pts[pts.length - 1]);
     }
+  });
+});
+
+/** A body with two feet that walk on the spot: planted while they travel back, lifted while they swing forward. */
+function walker(axis: 'x' | 'z', strides = 1): { root: Group; clip: AnimationClip; feet: Bone[] } {
+  const root = new Group();
+  const hips = new Bone();
+  hips.name = 'Hips';
+  hips.position.set(0, 1, 0);
+  root.add(hips);
+  const feet = ['FootL', 'FootR'].map((name) => {
+    const b = new Bone();
+    b.name = name;
+    root.add(b);
+    return b;
+  });
+  const steps = 48 * strides;
+  const duration = strides;
+  const tracks = feet.map((foot, k) => {
+    const times: number[] = [];
+    const values: number[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = (i / steps) * duration;
+      // Each stride lasts 1 s: 0.6 s on the ground travelling 0.6 units back, 0.4 s swinging forward.
+      const u = (t + k * 0.5) % 1;
+      const along = u < 0.6 ? 0.3 - u : -0.3 + ((u - 0.6) / 0.4) * 0.6;
+      const lift = u < 0.6 ? 0 : Math.sin(((u - 0.6) / 0.4) * Math.PI) * 0.2;
+      times.push(t);
+      values.push(axis === 'x' ? along : k === 0 ? 0.2 : -0.2, lift, axis === 'z' ? along : k === 0 ? 0.2 : -0.2);
+    }
+    return new VectorKeyframeTrack(`${foot.name}.position`, times, values);
+  });
+  return { root, clip: new AnimationClip('Walk', duration, tracks), feet };
+}
+
+describe('ground speed from the feet', () => {
+  it('measures how fast the planted feet travel and which way the model walks', () => {
+    const { root, clip } = walker('z');
+    const f = feetSpeed(clip, root);
+    expect(f.speed).toBeCloseTo(1, 1);
+    expect(f.forward?.z).toBeCloseTo(1, 3);
+    expect(f.forward?.x).toBeCloseTo(0, 3);
+    expect([...f.feet].sort()).toEqual(['FootL', 'FootR']);
+    expect(f.duty).toBeGreaterThan(0.45);
+    expect(f.duty).toBeLessThan(0.7);
+  });
+
+  it('finds the forward axis of a model that walks along x', () => {
+    const { root, clip } = walker('x');
+    const f = feetSpeed(clip, root);
+    expect(f.speed).toBeCloseTo(1, 1);
+    expect(f.forward?.x).toBeCloseTo(1, 3);
+  });
+
+  it('reads clips that hold several strides', () => {
+    const { root, clip } = walker('z', 3);
+    expect(feetSpeed(clip, root).speed).toBeCloseTo(1, 1);
+  });
+
+  it('puts the skeleton back as it was', () => {
+    const { root, clip, feet } = walker('z');
+    feet[0]!.position.set(0.11, 0.22, 0.33);
+    feetSpeed(clip, root);
+    expect(feet[0]!.position.toArray()).toEqual([0.11, 0.22, 0.33]);
+  });
+
+  it('reports nothing for a clip without feet on the ground', () => {
+    const root = new Group();
+    const wing = new Bone();
+    wing.name = 'Wing';
+    root.add(wing);
+    const times = [0, 0.25, 0.5, 0.75, 1];
+    const clip = new AnimationClip('Flap', 1, [new VectorKeyframeTrack('Wing.position', times, times.flatMap((t) => [1, Math.sin(t * Math.PI * 2), 0]))]);
+    const f = feetSpeed(clip, root);
+    expect(f.speed).toBe(0);
+    expect(f.forward).toBeNull();
+  });
+});
+
+describe('root motion direction', () => {
+  it('reports the way the clip walked, in the root frame', () => {
+    const { root } = rig();
+    const times = [0, 0.5, 1];
+    // In the Z-up armature (scaled 0.01), +x there is +x in the root: 200 units/s = 2 world units/s.
+    const clip = new AnimationClip('Walk', 1, [new VectorKeyframeTrack('Hips.position', times, times.flatMap((t) => [200 * t, 0, 100]))]);
+    const result = inPlaceClip(clip, root);
+    expect(result.speed).toBeCloseTo(2, 5);
+    expect(result.forward?.x).toBeCloseTo(1, 5);
+    expect(result.forward?.z).toBeCloseTo(0, 5);
   });
 });

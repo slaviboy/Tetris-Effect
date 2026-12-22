@@ -450,94 +450,11 @@
         "params": {
           "src": "/content/shared/creatures/wolf.glb",
           "render": "particles",
-          "animation": {
-            "clip": "Armature|Intimidation Walk",
-            "stride": 270
-          },
+          "animation": {"clip": "Armature|Intimidation Walk", "stride": "feet"},
           "instances": [
-            {
-              "position": [
-                -74,
-                0,
-                -35
-              ],
-              "scale": 0.0066,
-              "walk": {
-                "to": [
-                  -29,
-                  0,
-                  -48
-                ],
-                "via": [
-                  [
-                    -60,
-                    0,
-                    -40
-                  ],
-                  [
-                    -46,
-                    0,
-                    -44
-                  ]
-                ],
-                "smooth": true,
-                "speed": 1.62,
-                "fade": 0.1,
-                "ease": 1.4,
-                "stops": [
-                  {
-                    "at": 0.5,
-                    "for": 4.17,
-                    "clip": "Armature|Howl"
-                  }
-                ]
-              }
-            }
+            {"position": [-74, 0, -35], "scale": 0.0066, "walk": {"to": [-29, 0, -48], "via": [[-60, 0, -40], [-46, 0, -44]], "smooth": true, "speed": 2.7, "fade": 0.1, "ease": 1.4, "stops": [{"at": 0.5, "for": 4.17, "clip": "Armature|Howl"}]}}
           ],
-          "particles": {
-            "count": 16000,
-            "size": 0.11,
-            "brightness": 2.5,
-            "tint": "#8f877d",
-            "colorMix": 0.45,
-            "blend": "normal",
-            "jitter": 0.01,
-            "spread": 5,
-            "wind": [
-              1.2,
-              0.8,
-              0.2
-            ],
-            "bloom": 0.02,
-            "shading": 0.6,
-            "light": [
-              -0.3,
-              0.9,
-              0.8
-            ],
-            "seed": 31,
-            "style": "glowEdges",
-            "glow": {
-              "color": "#d6efff",
-              "textureMix": 0.1,
-              "core": 0.06,
-              "edge": 1.7,
-              "twinkle": 0.5,
-              "sparkle": 0.15,
-              "drift": 0.02,
-              "flow": 0.2,
-              "flowRate": 0.1,
-              "shed": 0.22,
-              "shedLife": 2,
-              "shedSpread": 0.8,
-              "breathe": 0.25,
-              "shimmer": 0.4,
-              "overlay": 0.3,
-              "size": 1.1,
-              "brightness": 0.9
-            },
-            "clearWave": 0.6
-          }
+          "particles": {"count": 16000, "size": 0.11, "brightness": 2.5, "tint": "#8f877d", "colorMix": 0.45, "blend": "normal", "jitter": 0.01, "spread": 5, "wind": [1.2, 0.8, 0.2], "bloom": 0.02, "shading": 0.6, "light": [-0.3, 0.9, 0.8], "seed": 31, "style": "glowEdges", "glow": {"color": "#d6efff", "textureMix": 0.1, "core": 0.06, "edge": 1.7, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.2, "flowRate": 0.1, "shed": 0.22, "shedLife": 2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.3, "size": 1.1, "brightness": 0.9}, "clearWave": 0.6}
         },
         "bind": []
       },
@@ -547,126 +464,12 @@
         "params": {
           "src": "/content/shared/creatures/elk.glb",
           "render": "particles",
-          "animation": {
-            "clip": "WalkSlow",
-            "inPlace": true
-          },
+          "animation": {"clip": "WalkSlow", "inPlace": true},
           "instances": [
-            {
-              "position": [
-                66,
-                0,
-                -38
-              ],
-              "scale": 2.6,
-              "walk": {
-                "to": [
-                  27,
-                  0,
-                  -48
-                ],
-                "via": [
-                  [
-                    54,
-                    0,
-                    -41
-                  ],
-                  [
-                    40,
-                    0,
-                    -44
-                  ]
-                ],
-                "smooth": true,
-                "speed": 2.2,
-                "fade": 0.12,
-                "ease": 1.4,
-                "stops": [
-                  {
-                    "at": 0.55,
-                    "for": 9,
-                    "clip": "Stand_Eating_01"
-                  }
-                ]
-              }
-            },
-            {
-              "position": [
-                72,
-                0,
-                -44
-              ],
-              "scale": 2.4,
-              "walk": {
-                "to": [
-                  33,
-                  0,
-                  -54
-                ],
-                "via": [
-                  [
-                    60,
-                    0,
-                    -47
-                  ],
-                  [
-                    46,
-                    0,
-                    -50
-                  ]
-                ],
-                "smooth": true,
-                "speed": 2.1,
-                "phase": 0.08,
-                "fade": 0.12,
-                "ease": 1.4
-              }
-            }
+            {"position": [66, 0, -38], "scale": 2.6, "walk": {"to": [27, 0, -48], "via": [[54, 0, -41], [40, 0, -44]], "smooth": true, "speed": 2.9, "fade": 0.12, "ease": 1.4, "stops": [{"at": 0.55, "for": 9, "clip": "Stand_Eating_01"}]}},
+            {"position": [72, 0, -44], "scale": 2.4, "walk": {"to": [33, 0, -54], "via": [[60, 0, -47], [46, 0, -50]], "smooth": true, "speed": 2.67, "phase": 0.08, "fade": 0.12, "ease": 1.4}}
           ],
-          "particles": {
-            "count": 10000,
-            "size": 0.09,
-            "brightness": 2.5,
-            "tint": "#8f877d",
-            "colorMix": 0.45,
-            "blend": "normal",
-            "jitter": 0.01,
-            "spread": 5,
-            "wind": [
-              1.2,
-              0.8,
-              0.2
-            ],
-            "bloom": 0.02,
-            "shading": 0.6,
-            "light": [
-              -0.3,
-              0.9,
-              0.8
-            ],
-            "seed": 35,
-            "style": "glowEdges",
-            "glow": {
-              "color": "#d6efff",
-              "textureMix": 0.1,
-              "core": 0.06,
-              "edge": 1.7,
-              "twinkle": 0.5,
-              "sparkle": 0.15,
-              "drift": 0.02,
-              "flow": 0.2,
-              "flowRate": 0.1,
-              "shed": 0.22,
-              "shedLife": 2,
-              "shedSpread": 0.8,
-              "breathe": 0.25,
-              "shimmer": 0.4,
-              "overlay": 0.3,
-              "size": 1.1,
-              "brightness": 0.9
-            },
-            "clearWave": 0.6
-          }
+          "particles": {"count": 10000, "size": 0.09, "brightness": 2.5, "tint": "#8f877d", "colorMix": 0.45, "blend": "normal", "jitter": 0.01, "spread": 5, "wind": [1.2, 0.8, 0.2], "bloom": 0.02, "shading": 0.6, "light": [-0.3, 0.9, 0.8], "seed": 35, "style": "glowEdges", "glow": {"color": "#d6efff", "textureMix": 0.1, "core": 0.06, "edge": 1.7, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.2, "flowRate": 0.1, "shed": 0.22, "shedLife": 2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.3, "size": 1.1, "brightness": 0.9}, "clearWave": 0.6}
         },
         "bind": []
       },

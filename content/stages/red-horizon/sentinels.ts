@@ -379,7 +379,7 @@ export const sentinelsComponent: ComponentFactory<Params> = {
         v: 0,
         turn: 0,
         phase: rand(),
-        cycle: (0.98 + rand() * 0.14) * Math.sqrt(scale),
+        cycle: (1.08 + rand() * 0.12) * Math.sqrt(scale),
         seed,
         power: 1,
         slump: 0,
@@ -488,7 +488,7 @@ export const sentinelsComponent: ComponentFactory<Params> = {
       const lineLen = line.length();
       const ride = lineLen / as.speed;
       const exit = polyline(as.exit, false);
-      const walkSpeed = 0.85;
+      const walkSpeed = 1.1;
       const walkTime = exit.length / walkSpeed;
       const cycle = ride + as.boot + walkTime + 6;
       const units = Math.max(2, Math.round(as.units * Math.max(0.6, k)));
@@ -599,18 +599,28 @@ export const sentinelsComponent: ComponentFactory<Params> = {
     let frame = 0;
     let stepBudget = 0;
     // Cadence rises with speed (shorter cycles, so the stride stays within the leg's reach).
-    const cycleOf = (a: Agent): number => a.cycle * Math.min(1.15, Math.max(0.78, Math.sqrt(0.9 / Math.max(0.3, a.v))));
+    const cycleOf = (a: Agent): number => a.cycle * Math.min(1.18, Math.max(0.8, Math.sqrt(1.15 / Math.max(0.3, a.v))));
+    // The leg at full stretch, kept a little short of straight so the knee never locks and pops.
+    const REACH = (L1 + L2) * 0.988;
+    const STAND = hipP[0]!.y - ankleH;
+    // Ankle to the ball of the foot: the lever the foot rolls over at heel-off.
+    const FOOT_LEVER = Math.hypot(bones[id.toe[0]!]!.pivot[2] - ankleP[0]!.z, bones[id.toe[0]!]!.pivot[1] - ankleP[0]!.y);
+    const smooth01 = (x: number): number => {
+      const t = Math.min(1, Math.max(0, x));
+      return t * t * (3 - 2 * t);
+    };
     const solveAgent = (a: Agent, dt: number): void => {
       const P = a.solver;
       P.reset();
       const vel = a.v;
       const T = cycleOf(a);
-      const duty = 0.62;
-      const walk = Math.min(1, vel / 0.85);
+      // Each foot is down for 60 % of the cycle: 10 % with both feet down at either end of a step.
+      const duty = 0.6;
+      const walk = Math.min(1, vel / 0.9);
       // Stride from the measured speed: the stance foot moves back exactly as fast as the body moves on.
       const S = vel * duty * T;
       const turning = Math.min(1, Math.abs(a.turn) / 0.35);
-      const lift = 0.085 * Math.max(Math.min(1, vel / 0.35), turning * 0.7);
+      const lift = 0.15 * Math.max(Math.min(1, vel / 0.5), turning * 0.5);
       // ---- Settle spring: kicked at every heel strike.
       const kk = 11;
       a.svy += (-kk * kk * a.sy - 2 * 0.32 * kk * a.svy) * dt;
@@ -627,18 +637,26 @@ export const sentinelsComponent: ComponentFactory<Params> = {
       const slump = a.slump;
       const ph = a.phase;
       const phases = [ph, (ph + 0.5) % 1];
-      // ---- Pelvis: the legs are nearly straight at rest, so a few centimetres of drop bend the knees a
-      // lot. Upright when standing; walking, it vaults over the stance leg (high at mid-stance) and
-      // dips at each heel strike, where both feet are furthest apart. Sways onto the stance leg.
-      const drop = 0.004 + 0.008 * walk + slump * 0.06;
-      const bob = -0.042 * walk * (0.5 + 0.5 * Math.cos(phases[0]! * TAU * 2)) + a.sy;
-      const sway = 0.026 * walk * Math.sin(phases[0]! * TAU) + a.shift;
+      // ---- Pelvis. It vaults over the stance leg: highest at mid-stance, lowest in double support,
+      // where the feet are furthest apart. How low comes from the legs themselves: the front leg must
+      // reach its heel strike half a stride ahead without straightening out, so a longer stride sinks
+      // the hips further. It also shifts and leans onto the stance leg and turns to carry the
+      // swinging leg forward.
+      const half = S / 2;
+      const low = STAND - Math.sqrt(Math.max(0.3, REACH * REACH - half * half - 0.006));
+      const high = 0.012 + 0.012 * walk + slump * 0.06;
+      const support = (duty - 0.5) / 2;
+      const vault = 0.5 + 0.5 * Math.cos((ph - support) * TAU * 2);
+      const drop = high + Math.max(0, low - high) * vault;
+      const bob = a.sy;
+      const side0 = Math.sin((ph - support) * TAU);
+      const sway = 0.034 * walk * side0 + a.shift;
       const pelvis = P.pose(id.pelvis);
       pelvis.tx = sway;
       pelvis.ty = -drop + bob;
       pelvis.rz = -sway * 0.9;
-      pelvis.ry = 0.05 * walk * Math.sin(phases[0]! * TAU);
-      pelvis.rx = 0.03 * walk + slump * 0.05;
+      pelvis.ry = 0.11 * walk * Math.cos(ph * TAU);
+      pelvis.rx = 0.025 * walk + slump * 0.05;
       for (let side = 0; side < 2; side++) {
         const sgn = side === 0 ? 1 : -1;
         const phi = phases[side]!;
@@ -646,27 +664,35 @@ export const sentinelsComponent: ComponentFactory<Params> = {
         let fy: number;
         let footPitch: number;
         if (phi < duty) {
+          // Stance: the heel lands with the toes up, the foot rolls flat, and from two thirds of the
+          // way through the heel peels off while the ball of the foot stays where it is.
           const u = phi / duty;
-          fz = -S / 2 + S * u;
-          // Heel-off in the last part of stance.
-          const off = Math.max(0, (u - 0.78) / 0.22) * walk;
-          footPitch = -0.38 * off * off;
-          fy = 0.05 * off * off;
+          fz = -half + S * u;
+          const strike = (1 - smooth01(u / 0.16)) * 0.24 * walk;
+          const off = smooth01((u - 0.64) / 0.36) * walk;
+          const peel = 0.62 * off;
+          footPitch = strike - peel;
+          fy = FOOT_LEVER * Math.sin(peel) * 0.9;
+          fz -= FOOT_LEVER * (1 - Math.cos(peel)) * 0.6;
         } else {
+          // Swing: the foot leaves toes-down, the knee folds to carry it clear (highest a third of
+          // the way through), and it reaches forward with the toes up for the next heel strike.
           const u = (phi - duty) / (1 - duty);
-          const sm = u * u * (3 - 2 * u);
-          fz = S / 2 - S * sm;
-          fy = Math.sin(Math.PI * u) * lift;
-          footPitch = 0.16 * Math.sin(Math.PI * u) * Math.min(1, walk + turning) - 0.1 * (1 - u) * walk;
+          const reachU = smooth01(u);
+          // (It leaves from where the heel-off left the ankle: a little ahead of the stride's end.)
+          fz = half - S * reachU - FOOT_LEVER * (1 - Math.cos(0.62 * walk)) * 0.6 * (1 - smooth01(u / 0.3));
+          const arc = Math.sin(Math.PI * Math.pow(u, 0.78));
+          fy = arc * lift + FOOT_LEVER * Math.sin(0.62) * 0.9 * walk * (1 - smooth01(u / 0.3));
+          footPitch = (-0.62 * (1 - smooth01(u / 0.45)) + 0.24 * smooth01((u - 0.5) / 0.5)) * Math.min(1, walk + turning * 0.5);
         }
         // Hip position after the pelvis translation (roll ignored: small).
         const hip = hipP[side]!;
         const hx = hip.x + sway;
         const hy = hip.y - drop + bob;
         const hz = hip.z;
-        // The feet come in a little under the body while walking (the rest stance is wide).
+        // The feet come in under the body while walking (the rest stance is wide).
         const ankle = ankleP[side]!;
-        const ax = ankle.x - sgn * 0.04 * walk;
+        const ax = ankle.x - sgn * 0.085 * walk;
         const ay = ankleH + fy;
         const az = ankle.z + fz;
         const dxL = ax - hx;
@@ -682,44 +708,50 @@ export const sentinelsComponent: ComponentFactory<Params> = {
         const th = P.pose(id.thigh[side]!);
         th.rx = thighAbs - thigh0 - pelvis.rx;
         th.rz = splay - pelvis.rz;
+        th.ry = -pelvis.ry * 0.7;
         const sh = P.pose(id.shin[side]!);
         sh.rx = shinAbs - shin0 - (thighAbs - thigh0);
         const ft = P.pose(id.foot[side]!);
         ft.rx = footPitch - (shinAbs - shin0);
         ft.rz = -splay;
         const toe = P.pose(id.toe[side]!);
-        toe.rx = -footPitch * 0.85;
-        // ---- Arms: swing against the same-side leg, elbows working, fingers servoing.
-        const swing = -0.2 * walk * Math.cos(phi * TAU);
+        // The toes stay flat on the ground through the heel-off and trail in the swing.
+        toe.rx = footPitch < 0 ? -footPitch * 0.9 : -footPitch * 0.3;
+        // ---- Arms: swing against the same-side leg from the shoulder, the elbow folding as the arm
+        // comes forward and opening as it trails; fingers servoing.
+        const legFwd = Math.cos((phi - support) * TAU);
+        const swing = 0.34 * walk * legFwd;
         const up = P.pose(id.upper[side]!);
-        up.rx = swing + a.armLift * 0.4 - slump * 0.1;
-        up.rz = sgn * (0.02 + 0.03 * walk);
+        up.rx = -swing + 0.03 * walk + a.armLift * 0.4 - slump * 0.1;
+        up.rz = sgn * (0.03 + 0.04 * walk);
         const fo = P.pose(id.fore[side]!);
-        fo.rx = 0.06 + 0.06 * walk + 0.05 * walk * Math.sin(phi * TAU - 0.6) + a.armLift * 0.6 - slump * 0.12;
+        fo.rx = 0.1 + 0.16 * walk + 0.16 * walk * Math.max(0, -legFwd) + a.armLift * 0.6 - slump * 0.12;
         const hd = P.pose(id.hand[side]!);
-        hd.rx = 0.04 + 0.05 * walk * Math.sin(phi * TAU - 1.2);
+        hd.rx = 0.04 + 0.06 * walk * Math.sin((phi - support) * TAU - 1.2);
         const grip = a.fingers * (1 - slump * 0.6);
         axisPose(P.pose(id.fingers[side]!), curl[side]!, grip);
         axisPose(P.pose(id.tips[side]!), curl[side]!, grip * 1.2);
       }
-      // ---- Spine, neck and head: the sensor leads, the body follows a little.
+      // ---- Spine, neck and head: the shoulders turn against the hips, the trunk leans into the
+      // walk and rights itself over the stance leg; the sensor leads and the head stays level.
       const sens = a.sensor;
-      const twist = -0.07 * walk * Math.sin(phases[0]! * TAU) + sens.yaw * 0.22;
-      const lean = 0.02 + 0.04 * walk + slump * 0.34 - a.sy * 1.5;
+      const counter = -pelvis.ry * 1.55;
+      const twist = counter + sens.yaw * 0.22;
+      const lean = 0.02 + 0.05 * walk + slump * 0.34 - a.sy * 1.5 + 0.012 * walk * Math.cos((ph - support) * TAU * 2);
       const spine = P.pose(id.spine);
       spine.ry = twist * 0.4;
       spine.rx = lean * 0.45;
-      spine.rz = sway * 0.16;
+      spine.rz = -pelvis.rz * 0.3;
       const torso = P.pose(id.torso);
       torso.ry = twist * 0.6;
       torso.rx = lean * 0.55;
-      torso.rz = sway * 0.24;
+      torso.rz = -pelvis.rz * 0.25;
       const neck = P.pose(id.neck);
-      neck.ry = sens.yaw * 0.3;
-      neck.rx = sens.pitch * 0.4 - slump * 0.25;
+      neck.ry = sens.yaw * 0.3 - counter * 0.2;
+      neck.rx = sens.pitch * 0.4 - slump * 0.25 - lean * 0.35;
       const head = P.pose(id.head);
-      head.ry = sens.yaw * 0.48;
-      head.rx = sens.pitch * 0.6 - slump * 0.3;
+      head.ry = sens.yaw * 0.48 - counter * 0.155;
+      head.rx = sens.pitch * 0.6 - slump * 0.3 - lean * 0.25;
       head.rz = slump * 0.12;
       // ---- Root: on the ground (or the conveyor), facing its heading.
       root.compose(vPos.set(a.x, a.y, a.z), q.setFromAxisAngle(yAxis, a.heading), vScale.setScalar(a.scale));
@@ -780,7 +812,7 @@ export const sentinelsComponent: ComponentFactory<Params> = {
         // Heel strikes: settle the frame, emit a metallic footfall near the viewer.
         const crossed = a.lastPhase > a.phase || (a.lastPhase < 0.5 && a.phase >= 0.5);
         if (crossed && (a.v > 0.2 || Math.abs(a.turn) > 0.2)) {
-          a.svy -= 0.16 * Math.min(1, a.v + 0.3);
+          a.svy -= 0.2 * Math.min(1, a.v * 0.8 + 0.25);
           const dcx = a.x - camP.x;
           const dcz = a.z - camP.z;
           const dist = Math.hypot(dcx, dcz);

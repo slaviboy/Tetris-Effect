@@ -1,4 +1,4 @@
-import { AnimationClip, CatmullRomCurve3, Matrix3, Matrix4, PropertyBinding, Vector3, VectorKeyframeTrack, type KeyframeTrack, type Object3D } from 'three/webgpu';
+import { AnimationClip, AnimationMixer, CatmullRomCurve3, Matrix3, Matrix4, PropertyBinding, Vector3, VectorKeyframeTrack, type KeyframeTrack, type Object3D } from 'three/webgpu';
 
 /**
  * Pure helpers behind the `model` component's walking creatures: root motion removal (so a clip
@@ -12,6 +12,8 @@ export interface InPlaceClip {
   readonly speed: number;
   /** Name of the bone whose horizontal motion was removed, or null when the clip had none. */
   readonly bone: string | null;
+  /** Unit direction the clip walked in, in `root` space (the model's own forward); null when it stood still. */
+  readonly forward: Vector3 | null;
 }
 
 const median = (values: number[]): number => {
@@ -44,7 +46,7 @@ export function inPlaceClip(clip: AnimationClip, root: Object3D): InPlaceClip {
     if (!best || weight > best.weight) best = { track, index, node, weight };
   });
   const chosen = best as { track: KeyframeTrack; index: number; node: Object3D; weight: number } | null;
-  if (!chosen || chosen.track.times.length < 2) return { clip, speed: 0, bone: null };
+  if (!chosen || chosen.track.times.length < 2) return { clip, speed: 0, bone: null, forward: null };
   const { track, index, node } = chosen;
   const parentWorld = node.parent!.matrixWorld;
   const toLocal = new Matrix4().copy(parentWorld).invert();
@@ -87,7 +89,174 @@ export function inPlaceClip(clip: AnimationClip, root: Object3D): InPlaceClip {
   const tracks = clip.tracks.slice();
   tracks[index] = new VectorKeyframeTrack(track.name, Array.from(times), Array.from(out));
   const speed = Math.hypot(velocity.x, velocity.z);
-  return { clip: new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode), speed, bone: node.name };
+  const forward = speed > 1e-6 ? new Vector3(velocity.x / speed, 0, velocity.z / speed) : null;
+  return { clip: new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode), speed, bone: node.name, forward };
+}
+
+export interface FeetSpeed {
+  /** Ground speed the feet walk at, in `root` units per second of clip time (0 when no stance was found). */
+  readonly speed: number;
+  /** Unit direction the model walks in, in `root` space: against the planted feet (null when none). */
+  readonly forward: Vector3 | null;
+  /** Names of the bones taken as feet. */
+  readonly feet: readonly string[];
+  /** Share of the cycle a foot spends on the ground (median over the feet). */
+  readonly duty: number;
+  /** Per foot: its own speed, ground share and how high it lifts (share of the model's height). */
+  readonly detail: readonly { readonly name: string; readonly speed: number; readonly duty: number; readonly lift: number }[];
+  /** Why the lowest bones that were not taken as feet were passed over (for review tools). */
+  readonly rejected: readonly string[];
+}
+
+/**
+ * Ground speed and heading of a walk clip that plays on the spot, measured from its feet: the
+ * skeleton is sampled over one cycle, the bones that come down to the ground are taken as feet, and
+ * the speed is how fast those travel under the body while they are planted (low and neither rising
+ * nor falling); the model walks the opposite way. A walker that covers exactly this distance per
+ * clip second never slides its feet, whatever the clip's root bone does. `root` is posed and then
+ * put back as it was.
+ */
+export function feetSpeed(clip: AnimationClip, root: Object3D): FeetSpeed {
+  const rejected: string[] = [];
+  const none: FeetSpeed = { speed: 0, forward: null, feet: [], duty: 0, detail: [], rejected };
+  if (clip.duration <= 0) return none;
+  const nodes: Object3D[] = [];
+  root.traverse((o) => nodes.push(o));
+  const saved = nodes.map((o) => ({ p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }));
+  const bones = nodes.filter((o) => (o as Object3D & { isBone?: boolean }).isBone === true);
+  if (bones.length === 0) return none;
+  const n = Math.max(24, Math.min(96, Math.round(clip.duration * 40)));
+  const dt = clip.duration / n;
+  const xs = bones.map(() => new Float64Array(n));
+  const ys = bones.map(() => new Float64Array(n));
+  const zs = bones.map(() => new Float64Array(n));
+  const mixer = new AnimationMixer(root);
+  mixer.clipAction(clip).play();
+  root.updateMatrixWorld(true);
+  const toRoot = new Matrix4().copy(root.matrixWorld).invert();
+  const v = new Vector3();
+  for (let i = 0; i < n; i++) {
+    mixer.setTime(i * dt);
+    root.updateMatrixWorld(true);
+    bones.forEach((b, k) => {
+      v.setFromMatrixPosition(b.matrixWorld).applyMatrix4(toRoot);
+      xs[k]![i] = v.x;
+      ys[k]![i] = v.y;
+      zs[k]![i] = v.z;
+    });
+  }
+  mixer.stopAllAction();
+  mixer.uncacheRoot(root);
+  nodes.forEach((o, i) => {
+    o.position.copy(saved[i]!.p);
+    o.quaternion.copy(saved[i]!.q);
+    o.scale.copy(saved[i]!.s);
+  });
+  root.updateMatrixWorld(true);
+
+  let ground = Infinity;
+  let top = -Infinity;
+  const lows = bones.map((_, k) => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < n; i++) {
+      lo = Math.min(lo, ys[k]![i]!);
+      hi = Math.max(hi, ys[k]![i]!);
+    }
+    ground = Math.min(ground, lo);
+    top = Math.max(top, hi);
+    return { lo, hi };
+  });
+  const height = top - ground;
+  if (!(height > 1e-9)) return none;
+  const found: { name: string; speed: number; duty: number; lift: number; vx: number; vz: number }[] = [];
+  const vy = new Float64Array(n);
+  const vx = new Float64Array(n);
+  const vz = new Float64Array(n);
+  const planted = new Uint8Array(n);
+  bones.forEach((b, k) => {
+    const { lo, hi } = lows[k]!;
+    const range = hi - lo;
+    // A foot comes down to the ground and lifts clear of it during the cycle.
+    if (lo > ground + height * 0.1) return;
+    if (range < height * 0.012) {
+      rejected.push(`${b.name}: still (lifts ${(range / height).toFixed(4)} of the height)`);
+      return;
+    }
+    let fastest = 0;
+    for (let i = 0; i < n; i++) {
+      const a = (i + n - 1) % n;
+      const c = (i + 1) % n;
+      vy[i] = (ys[k]![c]! - ys[k]![a]!) / (2 * dt);
+      vx[i] = (xs[k]![c]! - xs[k]![a]!) / (2 * dt);
+      vz[i] = (zs[k]![c]! - zs[k]![a]!) / (2 * dt);
+      fastest = Math.max(fastest, Math.abs(vy[i]!));
+    }
+    // Planted: low and hardly moving up or down. (The lowest point alone is not enough: a toe can
+    // dip below its standing height while it swings.)
+    let any = false;
+    for (let i = 0; i < n; i++) {
+      planted[i] = ys[k]![i]! - lo < range * 0.45 && Math.abs(vy[i]!) < fastest * 0.25 ? 1 : 0;
+      if (planted[i]) any = true;
+    }
+    if (!any) {
+      rejected.push(`${b.name}: never planted`);
+      return;
+    }
+    // Every run of planted samples around the loop is a stance (a clip may hold several strides);
+    // each gives its middle part, clear of the heel strike and the toe-off.
+    const sx: number[] = [];
+    const sz: number[] = [];
+    let down = 0;
+    const shortest = Math.max(2, Math.round(n * 0.03));
+    let whole = true;
+    for (let i = 0; i < n; i++) if (!planted[i]) whole = false;
+    const take = (from: number, len: number): void => {
+      if (len < shortest) return;
+      down += len;
+      const trim = Math.floor(len * 0.15);
+      for (let j = trim; j < len - trim; j++) {
+        sx.push(vx[(from + j) % n]!);
+        sz.push(vz[(from + j) % n]!);
+      }
+    };
+    if (whole) take(0, n);
+    else {
+      for (let i = 0; i < n; i++) {
+        if (!planted[i] || planted[(i + n - 1) % n]) continue;
+        let len = 0;
+        while (len < n && planted[(i + len) % n]) len++;
+        take(i, len);
+      }
+    }
+    const duty = down / n;
+    if (duty < 0.12 || duty > 0.92 || sx.length === 0) {
+      rejected.push(`${b.name}: planted ${duty.toFixed(2)} of the cycle`);
+      return;
+    }
+    const mx = median(sx);
+    const mz = median(sz);
+    const speed = Math.hypot(mx, mz);
+    if (!(speed > height * 0.02)) {
+      rejected.push(`${b.name}: planted but not travelling (${speed.toFixed(4)})`);
+      return;
+    }
+    found.push({ name: b.name, speed, duty, lift: range / height, vx: mx, vz: mz });
+  });
+  if (found.length === 0) return none;
+  // The feet that stay down longest give the cleanest reading: keep those close to the longest stance.
+  const longest = Math.max(...found.map((f) => f.duty));
+  const kept = found.filter((f) => f.duty >= longest * 0.7);
+  // They must agree on the way they travel (feet of a walk all move back together).
+  const sum = kept.reduce((acc, f) => acc.set(acc.x + f.vx / f.speed, 0, acc.z + f.vz / f.speed), new Vector3());
+  if (sum.length() < kept.length * 0.6) {
+    rejected.push('the planted feet travel in different directions');
+    return { ...none, detail: found };
+  }
+  const forward = sum.clone().normalize().negate();
+  const best = kept.filter((f) => -(f.vx * forward.x + f.vz * forward.z) > f.speed * 0.7);
+  if (best.length === 0) return { ...none, detail: found };
+  return { speed: median(best.map((f) => -(f.vx * forward.x + f.vz * forward.z))), forward, feet: best.map((f) => f.name), duty: median(best.map((f) => f.duty)), detail: found, rejected };
 }
 
 export interface PathStop {
