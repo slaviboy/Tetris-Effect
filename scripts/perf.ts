@@ -133,7 +133,7 @@ try {
             ({ p, st }) => {
               const h = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
               h.updateSection('graphics', { preset: p, showPerfOverlay: false });
-              if (st !== 'default') h.updateSection('setup', { stageId: st, unlockAll: true });
+              if (st !== 'default') h.updateSection('setup', { stageId: st });
               h.updateSection('setup', { lastMode: 'zen' });
             },
             { p: preset, st: stage },

@@ -1465,7 +1465,7 @@ kbd {
   color: var(--aqua);
 }
 
-.world-card.is-locked .world-card-art {
+.world-card.is-unavailable .world-card-art {
   filter: grayscale(0.85) brightness(0.55);
 }
 
@@ -1535,16 +1535,11 @@ kbd {
 }
 
 .world-details-desc,
-.world-details-music,
-.world-details-lock {
+.world-details-music {
   margin: 0 0 8px;
   font-size: 16px;
   line-height: 1.5;
   color: var(--haze);
-}
-
-.world-details-lock {
-  color: var(--amber);
 }
 
 /* World card on the mode setup screen. */
@@ -1623,10 +1618,6 @@ kbd {
   border-color: var(--starlight);
 }
 
-.area-card.is-locked .area-card-art {
-  filter: grayscale(0.85) brightness(0.55);
-}
-
 .area-legs {
   margin: 0 0 10px;
   padding: 0;
@@ -1641,12 +1632,6 @@ kbd {
   font-size: calc(13px * var(--hud-scale, 1));
   color: var(--haze);
   text-align: right;
-}
-
-.results-unlocked {
-  margin: 0 0 12px;
-  color: var(--aqua);
-  font-size: 17px;
 }
 
 

@@ -22,16 +22,15 @@ async function setUpOneLineClear(page: Page, linesBefore: number): Promise<void>
 }
 
 test.describe('voyage', () => {
-  test('a run travels through the worlds mid-game and completing it unlocks them', async ({ page }) => {
+  test('a run travels through the worlds mid-game and its completion is recorded', async ({ page }) => {
     test.setTimeout(90_000);
     await openMenu(page);
     await page.getByTestId('menu-voyage').click();
     await expect(page.getByTestId('voyage-screen')).toBeVisible();
-    // Only the first area is open on a fresh save.
-    await expect(page.getByTestId('area-first-light')).not.toHaveClass(/is-locked/);
-    await expect(page.getByTestId('area-under-pressure')).toHaveClass(/is-locked/);
-    await page.getByTestId('area-under-pressure').click();
-    await expect(page.getByTestId('voyage-screen')).toBeVisible();
+    // Every area is open as a starting point on a fresh save.
+    await expect(page.locator('.area-card')).toHaveCount(4);
+    await expect(page.locator('.area-card.is-locked')).toHaveCount(0);
+    await expect(page.getByTestId('area-under-pressure')).toContainText('Not reached yet');
 
     await page.getByTestId('area-first-light').click();
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 20_000 }).toBe('running');
@@ -59,21 +58,19 @@ test.describe('voyage', () => {
     await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('results-screen')).toContainText('Voyage complete');
     await expect(page.getByTestId('results-legs')).toHaveText('12 of 12');
-    await expect(page.getByTestId('results-unlocked')).toContainText('Ember Foundry');
-    await expect(page.getByTestId('results-unlocked')).toContainText('Deep Cosmos');
+    await expect(page.getByTestId('results-unlocked')).toHaveCount(0);
     const progress = await hooks<{ legs: string[]; areas: string[] }>(page, '({ legs: h.progressStore.getState().progress.voyage.completedLegs, areas: h.progressStore.getState().progress.voyage.completedAreas })');
     expect(progress.legs.length).toBe(12);
     expect(progress.areas.length).toBe(4);
 
-    // The unlocks persist: the worlds are open in world select and every area can be a start.
+    // The record persists: every area shows as completed, also after a reload.
     await page.getByTestId('results-menu').click();
     await page.getByTestId('menu-voyage').click();
-    await expect(page.getByTestId('area-under-pressure')).not.toHaveClass(/is-locked/);
+    await expect(page.getByTestId('area-under-pressure')).toContainText('Completed');
     await page.reload();
     await page.getByTestId('boot-start').click();
-    await page.getByTestId('menu-play').click();
-    await page.getByTestId('mode-marathon').click();
-    await page.getByTestId('setup-world').click();
-    await expect(page.getByTestId('world-ember-foundry')).not.toHaveClass(/is-locked/);
+    await page.getByTestId('menu-voyage').click();
+    await expect(page.getByTestId('area-first-light')).toContainText('Completed');
+    await expect(page.getByTestId('area-under-pressure')).toContainText('Completed');
   });
 });

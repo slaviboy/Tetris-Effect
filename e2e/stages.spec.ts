@@ -5,7 +5,6 @@ test('every stage loads, renders and plays', async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 2560, height: 1080 });
   await openMenu(page, '?');
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
   const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
   expect(ids.length).toBeGreaterThan(0);
   // Every run begins at night and only its progress brings the light up; this test is about the

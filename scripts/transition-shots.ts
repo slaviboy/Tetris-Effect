@@ -27,7 +27,6 @@ try {
   await page.goto('http://localhost:4174/');
   await page.getByTestId('boot-start').click();
   await page.getByTestId('main-menu').waitFor();
-  await page.evaluate(() => (window as unknown as Hooks).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
   await page.addStyleTag({ content: '.ui-layer { visibility: hidden !important; }' });
   await page.evaluate((id) => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.show(id, { transition: 0 }), from);
   await page.waitForTimeout(4000);

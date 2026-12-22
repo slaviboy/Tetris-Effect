@@ -14,7 +14,6 @@ async function choose(page: Page, testId: string, label: RegExp): Promise<void> 
 test.describe('level creator', () => {
   test('a player level brings its world, music and blocks into play, and is saved', async ({ page }) => {
     await openMenu(page);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection: (s: string, v: object) => void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
     await page.getByTestId('menu-creator').click();
     await expect(page.getByTestId('level-creator')).toBeVisible();
     await page.getByTestId('creator-new').click();

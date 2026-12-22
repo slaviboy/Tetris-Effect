@@ -66,7 +66,6 @@ try {
   await page.getByTestId('main-menu').waitFor();
   await page.evaluate(() => {
     const h = (window as unknown as Hooks).__PRISMFALL__;
-    h.updateSection('setup', { unlockAll: true });
     h.updateSection('audio', { musicPreview: false });
   });
   const ids = ((await page.evaluate(() => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.stages().map((s) => s.id))) as string[]).filter((id) => only.length === 0 || only.includes(id));

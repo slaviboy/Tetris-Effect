@@ -129,7 +129,7 @@ try {
   await page.getByTestId('main-menu').waitFor();
   await page.evaluate((bg) => {
     const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
-    h.updateSection('setup', { unlockAll: true, music: 'stage' });
+    h.updateSection('setup', { music: 'stage' });
     h.updateSection('audio', { enabled: true, muted: false, master: 0.8, music: 0.8 });
     h.updateSection('background', { preset: bg });
   }, background);

@@ -72,7 +72,6 @@ try {
     await page.goto(BASE);
     await page.getByTestId('boot-start').click();
     await page.getByTestId('main-menu').waitFor();
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
     const run = shell(page);
     const ids = (await run((s) => s.stageManager.stages().map((x) => x.id))) as string[];
     for (const id of ids) {

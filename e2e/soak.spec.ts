@@ -37,7 +37,6 @@ test('the game stays stable over a long session', async ({ page }, info) => {
     };
     requestAnimationFrame(tick);
   });
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection: (s: string, v: unknown) => void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
   const worlds = await hooks<string[]>(page, "h.shell['xrHost']().stages().map((s) => s.id)");
   expect(worlds.length).toBeGreaterThan(3);
 

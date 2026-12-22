@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 6;
+export const SETTINGS_VERSION = 7;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -347,7 +347,6 @@ export const settingsSchema = z.object({
       stageId: z.string().catch('luminous-tide').default('luminous-tide'),
       /** 'stage' = stage default, 'shuffle', or a track id. */
       music: z.string().catch('stage').default('stage'),
-      unlockAll: b(false),
       /** The player's level chosen for play (an id from creator.levels); '' = the world itself. */
       levelId: z.string().catch('').default(''),
     })
@@ -392,8 +391,8 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
   // v4: free play goes back to each world's own music (a track picked once in the Music Room
   // silently replaced every world's music).
   if (from < 4 && data.setup && typeof data.setup === 'object') data.setup = { ...(data.setup as Record<string, unknown>), music: 'stage' };
-  // v5: every world unlocked for the owner's testing (Settings > Data > Unlock every stage turns it off).
-  if (from < 5) data.setup = { ...(data.setup && typeof data.setup === 'object' ? (data.setup as Record<string, unknown>) : {}), unlockAll: true };
+  // v5 turned on an "unlock every world" switch; since v7 nothing is locked at all and the switch
+  // is gone (old saves still carry `setup.unlockAll`, which is dropped on parsing).
   // v6: one next piece is shown by default; saves still on the old default of five follow it.
   if (from < 6 && data.gameplay && typeof data.gameplay === 'object' && (data.gameplay as Record<string, unknown>).nextCount === 5) data.gameplay = { ...(data.gameplay as Record<string, unknown>), nextCount: 1 };
   data.version = SETTINGS_VERSION;

@@ -13,7 +13,6 @@ import { useNavScope } from '../navigation/useNavScope';
 import { BRAND } from '../../config/branding';
 import { useLatest } from '../useLatest';
 import { getCampaign, getStage } from '../../stages/registry';
-import { isStageUnlocked, unlockHint } from '../../stages/progression';
 import { PracticeOptions } from './PracticeOptions';
 import { StageArt, WorldBackdrop, orderedStages } from './StageSelect';
 import { hoverFocus } from '../navigation/hoverFocus';
@@ -100,15 +99,11 @@ export function ModeSelectScreen(props: { onPick: (id: ModeId) => void }): React
 /** The chosen world as a card; opens world selection. */
 function WorldRow(): ReactNode {
   const stageId = useSettings((s) => s.setup.stageId);
-  const unlockAll = useSettings((s) => s.setup.unlockAll);
   const level = useSettings(activeLevel);
-  const progress = useProgress((s) => s.progress);
   const stages = orderedStages();
   if (stages.length === 0) return null;
   const info = getStage(level?.stageId ?? stageId) ?? stages[0];
   const m = info?.manifest;
-  const locked = m ? !isStageUnlocked(m, progress, unlockAll) : false;
-  const name = (id: string): string => getStage(id)?.manifest?.name ?? id;
   return (
     <>
       <button type="button" className="setup-world" data-focusable onClick={() => navigate('stages')} onMouseEnter={hoverFocus} data-testid="setup-world">
@@ -116,7 +111,7 @@ function WorldRow(): ReactNode {
         <span className="setup-world-text">
           <span className="setup-world-label">{level ? 'Your level' : 'World'}</span>
           <span className="setup-world-name">{level ? level.name : (m?.name ?? stageId)}</span>
-          <span className="setup-world-desc">{locked && m ? unlockHint(m, name) : level ? `In ${m?.name ?? level.stageId}. Change world` : 'Change world'}</span>
+          <span className="setup-world-desc">{level ? `In ${m?.name ?? level.stageId}. Change world` : 'Change world'}</span>
         </span>
       </button>
       {level ? (
@@ -126,14 +121,6 @@ function WorldRow(): ReactNode {
       ) : null}
     </>
   );
-}
-
-export function useSelectedStageLocked(): boolean {
-  const stageId = useSettings((s) => s.setup.stageId);
-  const unlockAll = useSettings((s) => s.setup.unlockAll);
-  const progress = useProgress((s) => s.progress);
-  const m = getStage(stageId)?.manifest;
-  return m ? !isStageUnlocked(m, progress, unlockAll) : false;
 }
 
 export function LoadingScreen(): ReactNode {
@@ -152,7 +139,6 @@ export function LoadingScreen(): ReactNode {
 export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }): ReactNode {
   const hints = useHints();
   const mode = getMode(props.modeId);
-  const locked = useSelectedStageLocked();
   const variants = useSettings((s) => s.setup.variants);
   const variantId = getVariant(mode, variants[mode.id] ?? mode.defaultVariant).id;
   const [best, setBest] = useState<HighScoreEntry | null>(null);
@@ -198,7 +184,7 @@ export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }):
         ) : null}
       </div>
       <div className="setup-actions">
-        <Button tone="primary" onClick={props.onStart} autoFocus disabled={mode.stageSelectable && locked} testId="setup-start">
+        <Button tone="primary" onClick={props.onStart} autoFocus testId="setup-start">
           Start
         </Button>
       </div>
@@ -241,11 +227,6 @@ export function ResultsScreen(): ReactNode {
         <span className="results-number" data-testid="results-headline">{headline}</span>
         {r.isPersonalBest ? <span className="results-badge">New personal best</span> : r.rank ? <span className="results-badge quiet">Rank {r.rank} of 10</span> : null}
       </div>
-      {r.unlocked.length > 0 ? (
-        <p className="results-unlocked" data-testid="results-unlocked">
-          Unlocked: {r.unlocked.join(', ')}
-        </p>
-      ) : null}
       <dl className="results-stats">
         {r.voyage ? <div><dt>Worlds cleared</dt><dd data-testid="results-legs">{r.voyage.legsCleared} of {r.voyage.legs}</dd></div> : null}
         <div><dt>Score</dt><dd>{formatScore(r.score)}</dd></div>

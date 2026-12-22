@@ -44,8 +44,6 @@ export interface GameResults {
   readonly best: HighScoreEntry | null;
   readonly isPersonalBest: boolean;
   readonly replayId: string | null;
-  /** Names of worlds and areas unlocked by this run. */
-  readonly unlocked: readonly string[];
   readonly voyage: { readonly legsCleared: number; readonly legs: number; readonly lastStage: string; readonly areaName: string } | null;
 }
 

@@ -40,10 +40,16 @@ describe('settings schema', () => {
     expect(chosen.settings.camera.movementIntensity).toBe(0.4);
   });
 
-  it('v5 unlocks every world in older saves, and keeps a later choice to lock them', () => {
-    expect(migrateSettings({ version: 4, setup: { stageId: 'the-abyss' } }).settings.setup).toMatchObject({ unlockAll: true, stageId: 'the-abyss' });
-    expect(migrateSettings({ version: 2 }).settings.setup.unlockAll).toBe(true);
-    expect(migrateSettings({ version: 5, setup: { unlockAll: false } }).settings.setup.unlockAll).toBe(false);
+  it('v7 has no unlock switch: a save that carries one parses, keeps the rest and drops it', () => {
+    for (const unlockAll of [true, false]) {
+      const old = migrateSettings({ version: 6, setup: { unlockAll, stageId: 'the-abyss' } });
+      expect(old.valid).toBe(true);
+      expect(old.migrated).toBe(true);
+      expect(old.settings.setup.stageId).toBe('the-abyss');
+      expect('unlockAll' in old.settings.setup).toBe(false);
+    }
+    expect('unlockAll' in migrateSettings({ version: 2 }).settings.setup).toBe(false);
+    expect('unlockAll' in defaultSettings().setup).toBe(false);
   });
 
   it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {

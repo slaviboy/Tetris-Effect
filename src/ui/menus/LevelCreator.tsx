@@ -1,11 +1,9 @@
 import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { shell, type CatalogTrack } from '../../app/GameShell';
 import { goBack, navigate, toast } from '../../app/stores';
-import { useProgress } from '../../app/progressStore';
 import { BLOCK_DESIGNS, getBlockDesign } from '../../rendering/materials/blockDesigns';
 import type { CustomLevel } from '../../settings/schema';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
-import { isStageUnlocked } from '../../stages/progression';
 import { getStage } from '../../stages/registry';
 import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
 import { hoverFocus } from '../navigation/hoverFocus';
@@ -82,10 +80,8 @@ export function LevelCreatorScreen(): ReactNode {
 
 function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[]; isNew: boolean; onDone: () => void }): ReactNode {
   const [level, setLevel] = useState(props.level);
-  const unlockAll = useSettings((s) => s.setup.unlockAll);
-  const progress = useProgress((s) => s.progress);
   const hints = useHints();
-  const worlds = orderedStages().filter((st) => st.manifest && isStageUnlocked(st.manifest, progress, unlockAll));
+  const worlds = orderedStages().filter((st) => st.manifest);
   const update = (patch: Partial<CustomLevel>): void => setLevel((l) => ({ ...l, ...patch }));
 
   // The world shows behind the menu like in the world list: live, or as its picture.

@@ -23,7 +23,6 @@ async function boot(): Promise<void> {
   // ?devtools turns on developer mode with the audio analysis dashboard; F9 toggles the dashboard.
   if (new URLSearchParams(location.search).has('devtools')) {
     updateSection('developer', { enabled: true, audioDashboard: true });
-    updateSection('setup', { unlockAll: true });
   }
   window.addEventListener('keydown', (e) => {
     if (e.code !== 'F9' || !getSettings().developer.enabled) return;

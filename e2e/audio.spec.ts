@@ -28,7 +28,6 @@ test.describe('audio engine', () => {
     const desertBpm = await hooks<number>(page, 'h.shell.stageManager.stages().find((s) => s.id === "moving-sands").manifest.music.bpm');
     await expect.poll(() => hooks<number>(page, 'h.shell.audio.director.current?.composition?.bpm ?? 0'), { timeout: 10_000 }).toBe(desertBpm);
     // Choose the desert in Marathon setup and start: the music must stay the desert's.
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-world').click();
@@ -50,7 +49,7 @@ test.describe('audio engine', () => {
       '(() => { const s = h.shell.stageManager.stages().filter((x) => x.available && x.manifest.music.tracks.length > 1).sort((a, b) => b.manifest.music.tracks.length - a.manifest.music.tracks.length)[0]; const m = s.manifest.music; return { id: s.id, tracks: m.tracks.map((t) => t.id), first: m.defaultTrack ?? m.tracks[0].id }; })()',
     );
     const setup = (patch: Record<string, unknown>): Promise<void> => page.evaluate((p) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', p), patch);
-    await setup({ unlockAll: true, stageId: world.id, music: 'stage' });
+    await setup({ stageId: world.id, music: 'stage' });
     const playing = (): Promise<string | undefined> => hooks<string | undefined>(page, 'h.shell.audio.director.current?.id');
     const startZen = async (): Promise<void> => {
       await page.getByTestId('menu-play').click();

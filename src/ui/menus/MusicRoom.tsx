@@ -38,7 +38,7 @@ function NowPlaying(props: { track: CatalogTrack | undefined }): ReactNode {
   );
 }
 
-/** Music Room: listen to every unlocked world's music and the player's own files; pick free-play music. */
+/** Music Room: listen to every world's music and the player's own files; pick free-play music. */
 export function MusicRoom(): ReactNode {
   const [tracks, setTracks] = useState<CatalogTrack[]>([]);
   const [playing, setPlaying] = useState<string | null>(shell.currentTrackId);

@@ -5,7 +5,6 @@ test.describe('world select', () => {
 
   test('cards preview their world live; choosing one starts the game there', async ({ page }) => {
     await openMenu(page);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
     await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('interface', { liveWorldPreviews: true }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
@@ -30,43 +29,35 @@ test.describe('world select', () => {
     await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 15_000 }).toBe(target);
   });
 
-  test('locked worlds explain how to unlock them and cannot be chosen', async ({ page }) => {
+  test('every world is open on a fresh save, in developer mode too: nothing is locked', async ({ page }) => {
     await openMenu(page);
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-world').click();
-    const locked = page.locator('.world-card.is-locked').first();
-    await expect(locked).toBeVisible();
+    const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
+    await expect(page.locator('.world-card')).toHaveCount(ids.length);
+    await expect(page.locator('.world-card.is-locked')).toHaveCount(0);
+    await expect(page.getByTestId('world-unlock-all')).toHaveCount(0);
+    // A world that used to need its Voyage leg can be chosen straight away.
     // A pointer that just moved (the click above) would take focus from any card the list
     // scrolls under it; let it rest first, as a keyboard player's would.
     await page.mouse.move(4, 4);
     await page.waitForTimeout(200);
-    await locked.focus();
-    await expect(page.getByTestId('world-details')).toContainText('Voyage');
+    await page.getByTestId('world-ember-foundry').focus();
+    await expect(page.getByTestId('world-details')).toContainText('Ember Foundry');
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId('stage-select')).toBeVisible();
-    expect(await hooks<string>(page, 'h.getSettings().setup.stageId')).toBe('luminous-tide');
-    // The developer switch is only offered in developer mode.
-    await expect(page.getByTestId('world-unlock-all')).toHaveCount(0);
-  });
-
-  test('developer mode unlocks every world, with a switch on the world list', async ({ page }) => {
-    await openMenu(page);
+    await expect(page.getByTestId('mode-setup')).toBeVisible();
+    expect(await hooks<string>(page, 'h.getSettings().setup.stageId')).toBe('ember-foundry');
+    await expect(page.getByTestId('setup-start')).toBeEnabled();
+    // Settings has no unlock switch any more, with or without developer tools.
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
     await page.getByTestId('menu-settings').click();
     await page.getByRole('tab', { name: 'Data', exact: true }).click();
+    await expect(page.getByTestId('setting-unlock-all')).toHaveCount(0);
     await page.getByTestId('setting-developer').click();
-    expect(await hooks<boolean>(page, 'h.getSettings().setup.unlockAll')).toBe(true);
-    await page.keyboard.press('Escape');
-    await page.getByTestId('menu-play').click();
-    await page.getByTestId('mode-marathon').click();
-    await page.getByTestId('setup-world').click();
-    const toggle = page.getByTestId('world-unlock-all');
-    await expect(toggle).toHaveAttribute('aria-checked', 'true');
-    await expect(page.locator('.world-card.is-locked')).toHaveCount(0);
-    await toggle.click();
-    await expect(page.locator('.world-card.is-locked').first()).toBeVisible();
-    await toggle.click();
-    await expect(page.locator('.world-card.is-locked')).toHaveCount(0);
+    expect(await hooks<boolean>(page, 'h.getSettings().developer.enabled')).toBe(true);
+    await expect(page.getByTestId('setting-unlock-all')).toHaveCount(0);
   });
 
   test('backing out restores the selected world; music previews can be turned off', async ({ page }) => {
@@ -91,7 +82,6 @@ test.describe('world select', () => {
 
   test('without live previews the cards show pictures and no world is built while browsing', async ({ page }) => {
     await openMenu(page);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     const selected = await hooks<string>(page, 'h.getSettings().setup.stageId');

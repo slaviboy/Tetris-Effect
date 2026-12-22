@@ -3,11 +3,10 @@ import { shell } from '../../app/GameShell';
 import { goBack, toast } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import type { Progress } from '../../storage/repositories';
-import { isStageUnlocked, unlockHint } from '../../stages/progression';
 import { availableStages, discoverStages, getStage, resolveAsset, type StageInfo } from '../../stages/registry';
 import type { StageManifest } from '../../stages/schema';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
-import { MenuList, ToggleRow } from '../components/controls';
+import { MenuList } from '../components/controls';
 import { formatScore } from '../format';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
@@ -60,19 +59,17 @@ export function StageArt(props: { info: StageInfo | undefined; className?: strin
   return url ? <img className={`stage-art ${props.className ?? ''}`} src={url} alt="" loading="lazy" /> : <span className={`stage-art generated ${props.className ?? ''}`} style={style} aria-hidden />;
 }
 
-function statusLine(m: StageManifest, progress: Progress, locked: boolean): string {
-  if (locked) return 'Locked';
+function statusLine(m: StageManifest, progress: Progress): string {
   const rec = progress.stages[m.id];
   if (!rec || rec.plays === 0) return 'Not played yet';
   return `Best ${formatScore(rec.bestScore)}, ${rec.plays} ${rec.plays === 1 ? 'play' : 'plays'}`;
 }
 
 /** Details of the focused world, shown over its live preview. */
-function WorldDetails(props: { info: StageInfo | undefined; locked: boolean }): ReactNode {
+function WorldDetails(props: { info: StageInfo | undefined }): ReactNode {
   const m = props.info?.manifest;
   if (!m) return null;
   const track = m.music.tracks.find((t) => t.id === m.music.defaultTrack) ?? m.music.tracks[0];
-  const name = (id: string): string => getStage(id)?.manifest?.name ?? id;
   return (
     <div className="world-details" data-testid="world-details">
       <h2 className="world-details-name">{m.name}</h2>
@@ -83,7 +80,6 @@ function WorldDetails(props: { info: StageInfo | undefined; locked: boolean }): 
           {m.music.tracks.length > 1 ? `. Its ${m.music.tracks.length} tracks take turns, one per game.` : null}
         </p>
       ) : null}
-      {props.locked ? <p className="world-details-lock">{unlockHint(m, name)}</p> : null}
     </div>
   );
 }
@@ -91,29 +87,22 @@ function WorldDetails(props: { info: StageInfo | undefined; locked: boolean }): 
 /**
  * World selection: each card shows its world behind the menu, as a picture or, with live
  * previews on, built live (debounced, at most two environments resident), and, when enabled,
- * crossfades to its music.
+ * crossfades to its music. Every world is always open: nothing has to be unlocked.
  */
 export function StageSelectScreen(): ReactNode {
   const selected = useSettings((s) => s.setup.stageId);
-  const unlockAll = useSettings((s) => s.setup.unlockAll);
-  const developer = useSettings((s) => s.developer.enabled);
   const progress = useProgress((s) => s.progress);
   const live = useSettings((s) => s.interface.liveWorldPreviews);
   const stages = orderedStages();
   const [focusId, setFocusId] = useState(selected);
   const { confirm, back } = useConfirmBackLabels();
   const focus = getStage(focusId) ?? stages[0];
-  const lockedOf = (info: StageInfo): boolean => (info.manifest ? !isStageUnlocked(info.manifest, progress, unlockAll) : true);
 
   const cancel = (): void => {
     if (live) shell.stageManager?.preview(getSettings().setup.stageId, 0);
     goBack();
   };
   const choose = (info: StageInfo): void => {
-    if (lockedOf(info) && info.manifest) {
-      toast(unlockHint(info.manifest, (id) => getStage(id)?.manifest?.name ?? id), 'warning');
-      return;
-    }
     updateSection('setup', { stageId: info.id });
     goBack();
   };
@@ -124,7 +113,7 @@ export function StageSelectScreen(): ReactNode {
       onBack={cancel}
       testId="stage-select"
       backdrop={live ? undefined : <WorldBackdrop info={focus} />}
-      aside={<WorldDetails info={focus} locked={focus ? lockedOf(focus) : false} />}
+      aside={<WorldDetails info={focus} />}
       footer={
         <ControlHints
           hints={[
@@ -135,24 +124,14 @@ export function StageSelectScreen(): ReactNode {
       }
     >
       <MenuList className="world-list">
-        {developer ? (
-          <ToggleRow
-            label="Unlock all worlds"
-            description="Developer mode: test any world."
-            value={unlockAll}
-            onChange={(v) => updateSection('setup', { unlockAll: v })}
-            testId="world-unlock-all"
-          />
-        ) : null}
         {stages.map((info) => {
           const m = info.manifest;
           if (!m) return null;
-          const locked = lockedOf(info);
           return (
             <button
               key={info.id}
               type="button"
-              className={`world-card${locked ? ' is-locked' : ''}${info.id === selected ? ' is-selected' : ''}`}
+              className={`world-card${info.id === selected ? ' is-selected' : ''}`}
               data-focusable
               data-autofocus={info.id === selected ? '' : undefined}
               data-testid={`world-${info.id}`}
@@ -166,7 +145,7 @@ export function StageSelectScreen(): ReactNode {
               <StageArt info={info} className="world-card-art" />
               <span className="world-card-text">
                 <span className="world-card-name">{m.name}</span>
-                <span className="world-card-meta">{statusLine(m, progress, locked)}</span>
+                <span className="world-card-meta">{statusLine(m, progress)}</span>
               </span>
             </button>
           );
@@ -178,7 +157,7 @@ export function StageSelectScreen(): ReactNode {
             <button
               key={info.id}
               type="button"
-              className="world-card is-locked is-unavailable"
+              className="world-card is-unavailable"
               data-focusable
               data-testid={`world-${info.id}`}
               onMouseEnter={hoverFocus}

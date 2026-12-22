@@ -35,7 +35,6 @@ import { registerBuiltinEffects } from '../rendering/fx/lineClearEffects';
 import { registerBuiltinTransitions } from '../rendering/fx/transitions';
 import { StageManager } from '../stages/StageManager';
 import { availableStages, getStage } from '../stages/registry';
-import { isStageUnlocked } from '../stages/progression';
 import { getCampaign } from '../stages/registry';
 import { planVoyage, VoyageRun, type VoyageDifficulty, type VoyageLeg } from '../stages/campaign';
 import type { AudioFeatureSource, BeatEvent } from '../audio/analysis/features';
@@ -319,14 +318,12 @@ export class GameShell {
     return { url, meta: { title, bpm: raw?.bpm ?? info.manifest?.music.bpm ?? 120, beatsPerBar: raw?.beatsPerBar ?? 4, offset: raw?.offset ?? 0, loop: raw?.loop, sections: raw?.sections, stems: raw?.stems }, stems };
   }
 
-  /** Every playable track: music of unlocked worlds, then the player's own files. */
+  /** Every playable track: every world's music, then the player's own files. */
   async catalog(): Promise<CatalogTrack[]> {
-    const progress = progressStore.getState().progress;
-    const unlockAll = getSettings().setup.unlockAll;
     const out: CatalogTrack[] = [];
     for (const st of availableStages()) {
       const m = st.manifest;
-      if (!m || !isStageUnlocked(m, progress, unlockAll)) continue;
+      if (!m) continue;
       for (const t of m.music.tracks) out.push({ id: `stage:${m.id}:${t.id}`, title: t.title, subtitle: m.name, bpm: t.bpm ?? m.music.bpm, source: 'world' });
     }
     for (const u of await this.userMusic.list()) out.push({ id: `user:${u.id}`, title: u.name, subtitle: 'Your music', bpm: Math.round(u.analysis.bpm), source: 'user' });
@@ -416,12 +413,11 @@ export class GameShell {
     }
   }
 
-  /** The stage shown behind menus: the last selection if unlocked, else the first available. */
+  /** The stage shown behind menus: the last selection, else the first available. */
   menuStageId(): string {
     const s = getSettings();
-    const progress = progressStore.getState().progress;
     const chosen = getStage(s.setup.stageId);
-    if (chosen?.available && chosen.manifest && isStageUnlocked(chosen.manifest, progress, s.setup.unlockAll)) return chosen.id;
+    if (chosen?.available && chosen.manifest) return chosen.id;
     return availableStages()[0]?.id ?? s.setup.stageId;
   }
 
@@ -797,16 +793,13 @@ export class GameShell {
   }
 
   /**
-   * Voyage progress for a finished run: completed legs unlock their worlds, completed areas unlock
-   * the next area, and the best score per start area and difficulty is kept. Returns the names
-   * of everything newly unlocked.
+   * Voyage progress for a finished run: the legs and areas it completed are recorded, and the best
+   * score per start area and difficulty is kept. Nothing is locked behind them (every world and
+   * area is always open). Returns whether an area was completed for the first time.
    */
-  private recordVoyage(run: VoyageRun, progress: Progress, engine: Engine, outcome: 'complete' | 'gameOver' | 'quit', key: string): string[] {
+  private recordVoyage(run: VoyageRun, progress: Progress, engine: Engine, outcome: 'complete' | 'gameOver' | 'quit', key: string): boolean {
     if (outcome === 'complete') run.advance(engine.lines);
-    const unlockAll = getSettings().setup.unlockAll;
-    const before = new Set(availableStages().filter((st) => st.manifest && isStageUnlocked(st.manifest, progress, unlockAll)).map((st) => st.id));
-    const campaign = getCampaign('voyage').campaign;
-    const areasBefore = new Set(progress.voyage.completedAreas);
+    const areasBefore = progress.voyage.completedAreas.length;
     for (const leg of run.completed) {
       if (!progress.voyage.completedLegs.includes(leg.stage)) progress.voyage.completedLegs.push(leg.stage);
       const rec = progress.stages[leg.stage] ?? { unlocked: true, completed: false, plays: 0, bestScore: 0, bestLines: 0, lastPlayed: null };
@@ -814,16 +807,7 @@ export class GameShell {
     }
     for (const area of run.completedAreas()) if (!progress.voyage.completedAreas.includes(area)) progress.voyage.completedAreas.push(area);
     progress.voyage.bestScores[key] = Math.max(progress.voyage.bestScores[key] ?? 0, engine.score);
-    const names: string[] = [];
-    for (const st of availableStages()) {
-      if (st.manifest && !before.has(st.id) && isStageUnlocked(st.manifest, progress, unlockAll)) names.push(st.manifest.name);
-    }
-    // Completing an area opens the next one as a starting point.
-    campaign?.areas.forEach((area, i) => {
-      const prev = campaign.areas[i - 1];
-      if (prev && progress.voyage.completedAreas.includes(prev.id) && !areasBefore.has(prev.id)) names.push(`${area.name} (Voyage area)`);
-    });
-    return names;
+    return progress.voyage.completedAreas.length > areasBefore;
   }
 
   private async finishSession(outcome: 'complete' | 'gameOver' | 'quit', showResults: boolean): Promise<void> {
@@ -837,7 +821,7 @@ export class GameShell {
     const ranked = outcome !== 'quit' && mode.metric !== 'none' && (mode.metric !== 'time' || outcome === 'complete');
     let rank: number | null = null;
     let replayId: string | null = null;
-    const unlocked: string[] = [];
+    let firstAreaCleared = false;
     const voyageRun = mode.id === 'voyage' ? this.voyage : null;
     const key = highScoreKey(mode.id, session.config.variantId);
     try {
@@ -874,7 +858,7 @@ export class GameShell {
           bestLines: Math.max(stage.bestLines, engine.lines),
           lastPlayed: new Date().toISOString(),
         };
-        if (voyageRun) unlocked.push(...this.recordVoyage(voyageRun, progress, engine, outcome, key));
+        if (voyageRun) firstAreaCleared = this.recordVoyage(voyageRun, progress, engine, outcome, key);
         progress.modesPlayed[mode.id] = (progress.modesPlayed[mode.id] ?? 0) + 1;
         progress.bestByMode[mode.id] = Math.max(progress.bestByMode[mode.id] ?? 0, engine.score);
         progressStore.setState({ lifetime });
@@ -896,7 +880,6 @@ export class GameShell {
           best,
           isPersonalBest: rank === 1 && (previousBest === null || previousBest.id !== best?.id),
           replayId,
-          unlocked,
           voyage: voyageRun
             ? {
                 legsCleared: voyageRun.completed.length,
@@ -907,7 +890,8 @@ export class GameShell {
             : null,
         };
         appStore.setState({ results });
-        if (unlocked.length > 0) window.setTimeout(() => this.audio.play('unlock'), 900);
+        // A Voyage area cleared for the first time gets its chime.
+        if (firstAreaCleared) window.setTimeout(() => this.audio.play('unlock'), 900);
       }
     } catch (err) {
       console.error('[shell] failed to save results', err);
@@ -1051,11 +1035,7 @@ export class GameShell {
       resume: () => this.resume(),
       restart: () => this.restart(),
       quitToMenu: () => this.quitToMenu(),
-      stages: () => {
-        const progress = progressStore.getState().progress;
-        const unlockAll = getSettings().setup.unlockAll;
-        return availableStages().filter((st) => st.manifest && isStageUnlocked(st.manifest, progress, unlockAll)).map((st) => ({ id: st.id, name: st.manifest?.name ?? st.id }));
-      },
+      stages: () => availableStages().filter((st) => st.manifest).map((st) => ({ id: st.id, name: st.manifest?.name ?? st.id })),
       currentStage: () => getSettings().setup.stageId,
       chooseStage: (id) => {
         updateSection('setup', { stageId: id });

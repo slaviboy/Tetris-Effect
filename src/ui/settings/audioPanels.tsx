@@ -218,7 +218,7 @@ const SOUND_GROUPS: readonly { label: string; sounds: readonly [SfxId, string][]
   { label: 'Impacts', sounds: [['land', 'Land'], ['lock', 'Lock'], ['hardDrop', 'Hard drop'], ['hardDropHeavy', 'Hard drop (full height)'], ['impactResponse', 'World response']] },
   { label: 'Clears', sounds: [['clear1', 'Single'], ['clear2', 'Double'], ['clear3', 'Triple'], ['clear4', 'Quad'], ['signature', 'World quad answer'], ['tspin', 'Spin'], ['b2b', 'Back-to-back'], ['perfect', 'Perfect clear']] },
   { label: 'Combos', sounds: [['combo', 'Combo 1–2'], ['comboMid', 'Combo 3–5'], ['comboHigh', 'Combo 6+']] },
-  { label: 'Moments', sounds: [['levelUp', 'Level up'], ['stageComplete', 'Goal reached'], ['unlock', 'World unlocked'], ['danger', 'Danger'], ['gameOver', 'Game over'], ['pause', 'Pause'], ['resume', 'Resume']] },
+  { label: 'Moments', sounds: [['levelUp', 'Level up'], ['stageComplete', 'Goal reached'], ['unlock', 'Voyage area cleared'], ['danger', 'Danger'], ['gameOver', 'Game over'], ['pause', 'Pause'], ['resume', 'Resume']] },
 ];
 
 /** Sound test: the selected world's music and every gameplay sound, one button each. */

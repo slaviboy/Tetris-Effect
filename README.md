@@ -95,7 +95,7 @@ Menu navigation also uses fixed controls:
 
 Button names and glyphs follow the detected controller family (PlayStation, Xbox, generic), and you can override them per controller. Settings → Controller has a live button tester, a mapping wizard for non-standard pads, rumble test, dead zones and thresholds. It can also "Use only this controller" or ignore a pad, which helps when Steam Input or DS4Windows creates a duplicate.
 
-In play, the mouse wheel zooms the camera. With developer tools enabled (Settings → Data), F9 toggles the audio analysis dashboard, and every world is unlocked (a switch on the world list and in the Developer tab turns this off again).
+In play, the mouse wheel zooms the camera. With developer tools enabled (Settings → Data), F9 toggles the audio analysis dashboard. Every world and every Voyage area is open from the first launch: nothing has to be unlocked.
 
 **Level creator** (main menu): make your own levels from any world, any world's music (or your own files from the Music Room) and any block design. Levels are saved with your settings. Play one and it becomes the world in the mode setup, until you choose another world or press "Play … as it is". **Block design** (Settings → Graphics) uses one design in every world.
 
@@ -111,13 +111,13 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
   - http://localhost:4173 (preview and `Play.cmd`);
   - http://localhost:4174 (e2e);
   - every browser profile, including the `Play.cmd` Chrome profile.
-- **What is saved:** settings, world progress and unlocks, lifetime statistics, high scores, replays and music files you add in the Music Room.
+- **What is saved:** settings, world and Voyage completion records, lifetime statistics, high scores, replays and music files you add in the Music Room.
   - The newest 40 replays are kept, plus every replay attached to a high score.
   - The game asks the browser for persistent storage, so saves are not evicted automatically.
 - **Export and import:** **Settings → Data** can export a JSON save file and import one. Use it to back up a save or move it between origins and profiles. Settings saved by older versions are migrated on import.
   - The export holds settings, progress, lifetime statistics, high scores and replays.
   - It does **not** include music files you added in the Music Room.
-- **Reset:** Settings → Data can also erase progress or restore all settings, and has the "Unlock every stage" switch.
+- **Reset:** Settings → Data can also erase progress or restore all settings.
 
 ## Project layout
 

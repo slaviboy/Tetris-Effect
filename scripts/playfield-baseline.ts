@@ -224,7 +224,6 @@ try {
   // default graphics and the owner's accessibility defaults.
   await page.evaluate(() => {
     const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
-    h.updateSection('setup', { unlockAll: true });
     h.updateSection('audio', { enabled: false, musicPreview: false });
     h.updateSection('reactivity', { enabled: false });
     h.updateSection('interface', { liveWorldPreviews: false });

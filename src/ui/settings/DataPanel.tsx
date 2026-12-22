@@ -8,7 +8,6 @@ import { emptyProgress, exportSave, importSave } from '../../storage/repositorie
 import { Button, ToggleRow } from '../components/controls';
 
 export function DataPanel(): ReactNode {
-  const unlockAll = useSettings((s) => s.setup.unlockAll);
   const developer = useSettings((s) => s.developer.enabled);
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirming, setConfirming] = useState<'progress' | 'settings' | null>(null);
@@ -51,20 +50,10 @@ export function DataPanel(): ReactNode {
   return (
     <div className="data-panel">
       <ToggleRow
-        label="Unlock every stage"
-        description="Skips progression requirements. Completion records are unaffected."
-        value={unlockAll}
-        onChange={(v) => updateSection('setup', { unlockAll: v })}
-        testId="setting-unlock-all"
-      />
-      <ToggleRow
         label="Developer tools"
-        description="Adds the Developer tab (unlock all worlds, audio analysis dashboard, performance data). Turning it on unlocks every world."
+        description="Adds the Developer tab (audio analysis dashboard, performance data, content report)."
         value={developer}
-        onChange={(v) => {
-          updateSection('developer', { enabled: v });
-          if (v) updateSection('setup', { unlockAll: true });
-        }}
+        onChange={(v) => updateSection('developer', { enabled: v })}
         testId="setting-developer"
       />
       <div className="data-actions">
