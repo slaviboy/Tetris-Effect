@@ -314,6 +314,17 @@ export const AUDIO_TAB: TabDef = {
       label: 'Musical clear accents',
       description: 'Line clears and spins also play a short phrase in the music\u2019s key, timed to the beat. The main sound effects always play instantly.',
     },
+    {
+      kind: 'slider',
+      section: 'audio',
+      key: 'playAlong',
+      label: 'Play-along notes',
+      description: 'Moves, turns, drops and holds play notes from the chord the music is on, snapped to its beat: moving right climbs, moving left descends. 0 turns them off.',
+      min: 0,
+      max: 1,
+      step: 0.05,
+      format: (v) => (v === 0 ? 'Off' : percent(v)),
+    },
     { kind: 'group', label: 'Timing' },
     {
       kind: 'slider',

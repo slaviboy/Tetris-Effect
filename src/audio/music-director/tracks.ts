@@ -1,7 +1,10 @@
-import { expandComposition, STEPS_PER_BEAT, type Composition, type ExpandedSection, type SectionKind } from '../sequencer/composition';
-import { degreeToMidi, parseChord, voiceChord } from '../sequencer/theory';
+import { expandComposition, STEPS_PER_BEAT, type Composition, type ExpandedSection, type InstrumentSpec, type SectionKind } from '../sequencer/composition';
+import { degreeToMidi, parseChord, voiceChord, type Chord } from '../sequencer/theory';
 import { playNote } from '../synth/instruments';
 import { impulseResponse } from '../synth/resources';
+import { touchPhrase, type TouchKind, type TouchOptions } from './playAlong';
+
+export type { TouchKind, TouchOptions } from './playAlong';
 
 export interface SectionInfo {
   readonly index: number;
@@ -35,6 +38,11 @@ export interface TrackPlayer {
   upcoming(beat: number): { kind: SectionKind; beat: number } | null;
   setIntensity(x: number): void;
   stinger(at: number, strength: number): void;
+  /**
+   * Play-along: answers a gameplay moment at audio time `at` with notes from the chord the music
+   * is on, snapped to its grid. Players without a known key (file tracks) do nothing.
+   */
+  touch?(kind: TouchKind, at: number, options?: TouchOptions): void;
   dispose(): void;
   /** Test/debug hook: called for every scheduled note. */
   onNote: ((inst: string, time: number, note: number) => void) | null;
@@ -283,6 +291,50 @@ export class CompositionPlayer implements TrackPlayer {
     const step = this.spb / STEPS_PER_BEAT;
     const start = this.origin + Math.ceil((at - this.origin) / step) * step;
     seq.forEach((n, i) => playNote(this.ctx, ch.input, spec, n, start + i * step, step * 2, 0.3 + strength * 0.55));
+  }
+
+  /** The voice play-along notes use: the composition's stinger instrument (its signature timbre). */
+  private touchVoice(): { spec: InstrumentSpec; ch: Channel } | null {
+    const name = this.composition.stinger ?? Object.keys(this.composition.instruments).find((k) => ['bell', 'pluck', 'mallet', 'epiano'].includes(this.composition.instruments[k]?.kind ?? ''));
+    if (!name) return null;
+    const spec = this.composition.instruments[name];
+    const ch = this.channels.get(name);
+    return spec && ch ? { spec, ch } : null;
+  }
+
+  /** The chord of the bar at an absolute beat. */
+  private chordAt(beat: number): Chord {
+    const loc = this.locate(beat);
+    const sec = this.sections[loc.index] as ExpandedSection;
+    const bar = Math.floor(loc.within / this.beatsPerBar);
+    return parseChord(sec.spec.chords[bar % sec.spec.chords.length] ?? 'i');
+  }
+
+  /** The first grid line at or after `at`, with `div` lines to the beat (4 = sixteenths). */
+  private gridTime(at: number, div: number): number {
+    const step = this.spb / div;
+    return this.origin + Math.ceil((at - this.origin) / step - 1e-6) * step;
+  }
+
+  /** Time of the last play-along note per kind, so held keys do not machine-gun. */
+  private readonly lastTouch = new Map<TouchKind, number>();
+
+  touch(kind: TouchKind, at: number, o: TouchOptions = {}): void {
+    if (!this.started || this.paused) return;
+    const voice = this.touchVoice();
+    const level = Math.max(0, Math.min(1, o.level ?? 1));
+    if (!voice || level <= 0.001) return;
+    const phrase = touchPhrase(kind, this.composition.key, this.composition.scale, this.chordAt(this.beatAt(at)), o);
+    const sixteenth = this.spb / STEPS_PER_BEAT;
+    const start = this.gridTime(at, phrase.grid === 'fine' ? STEPS_PER_BEAT * 2 : STEPS_PER_BEAT);
+    // Held keys repeat fast: one phrase of a kind per grid slot.
+    if (phrase.gap > 0 && start - (this.lastTouch.get(kind) ?? -1) < sixteenth * phrase.gap) return;
+    this.lastTouch.set(kind, start);
+    for (const n of phrase.notes) {
+      const time = start + n.at * sixteenth;
+      playNote(this.ctx, voice.ch.input, voice.spec, n.note, Math.max(time, this.ctx.currentTime), sixteenth * n.steps, Math.min(1, n.vel * level));
+      this.onNote?.('touch', time, n.note);
+    }
   }
 
   fadeTo(level: number, at: number, seconds: number): void {

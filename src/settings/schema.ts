@@ -244,6 +244,8 @@ export const settingsSchema = z.object({
       pauseBehavior: e(['duck', 'stop'] as const, 'duck'),
       musicPreview: b(true),
       sfxAccentLayer: b(true),
+      /** Play-along: moves, turns and drops play notes of the music's chord on its grid (0 = off). */
+      playAlong: n(0, 1, 0.7),
     })
     .prefault({}),
   /**

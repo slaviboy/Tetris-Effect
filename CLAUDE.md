@@ -79,6 +79,7 @@ npm run build              # content validation + typecheck + vite build → dis
 
 - **Shell:** Git Bash or PowerShell on Windows. Bash heredocs that contain nested quotes or backticks are fragile and can break the tool wrapper. Write multi-step scripts to a file in the scratchpad and run that file instead.
 - **Python file writes:** text mode writes CRLF on this machine, but the repository is LF (`.gitattributes`). Use `open(path, 'w', encoding='utf-8', newline='')`.
+- **Run Vitest from `D:/…` with an upper-case drive letter** (`cd "D:/Projects/Web/TetrisEffect"`). When the working directory is `d:\…`, every test file fails before collecting with `Cannot read properties of undefined (reading 'config')`: the lower-case path loads a second copy of the runner. The shell tool sometimes resets to the lower-case path.
 - **Node cannot run `src/**` TypeScript directly** (extensionless imports). For quick experiments, use a temporary Vitest file and delete it before committing. `node:fs` imports also fail the app typecheck.
 - `scripts/*.ts` run with plain `node`.
 

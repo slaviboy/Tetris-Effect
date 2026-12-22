@@ -391,17 +391,32 @@ export class AudioSystem {
 
   onGameEvents(events: readonly GameEvent[], engine: Engine | null, dt: number): void {
     let hardDropped = false;
+    // Play-along: the music answers the player's own moves with notes of its chord, on its grid.
+    const playAlong = this.settings?.audio.playAlong ?? 0.7;
+    const accents = this.settings?.audio.sfxAccentLayer ?? true;
+    const musical = playAlong > 0.001 && this.hub.playing && this.director.canTouch;
+    // Where the piece is across the well, 0 (left wall) .. 1 (right wall): sets how high its notes are.
+    const column = (): number => {
+      const cells = engine?.active ? engine.activeCells() : [];
+      if (cells.length === 0) return 0.5;
+      let sum = 0;
+      for (const c of cells) sum += c.x;
+      return Math.max(0, Math.min(1, sum / cells.length / 9));
+    };
     for (const e of events) {
       switch (e.type) {
         case 'spawn':
           this.sfx.play('spawn', { gain: 0.45, minGapMs: 60 });
           break;
         case 'move':
-          this.sfx.play('move', { gain: e.auto ? 0.55 : 0.9, pan: engine?.active ? (engine.active.x - 4) / 8 : 0 });
+          // With play-along notes the mechanical tick steps back and the note carries the move.
+          this.sfx.play('move', { gain: (e.auto ? 0.55 : 0.9) * (musical ? 0.6 : 1), pan: engine?.active ? (engine.active.x - 4) / 8 : 0 });
+          if (musical) this.director.touch('move', { column: column(), direction: e.dx, level: playAlong * (e.auto ? 0.7 : 1) });
           break;
         case 'rotate': {
           const turn = (e.to - e.from + 4) % 4;
-          this.sfx.play(turn === 3 ? 'rotateCcw' : 'rotate', { pan: engine?.active ? (engine.active.x - 4) / 10 : 0 });
+          this.sfx.play(turn === 3 ? 'rotateCcw' : 'rotate', { gain: musical ? 0.7 : 1, pan: engine?.active ? (engine.active.x - 4) / 10 : 0 });
+          if (musical) this.director.touch('rotate', { column: column(), direction: turn === 3 ? -1 : 1, level: playAlong });
           break;
         }
         case 'rotateFailed':
@@ -410,6 +425,7 @@ export class AudioSystem {
           break;
         case 'softDrop':
           this.sfx.play('softDrop', { gain: 0.5, minGapMs: 45 });
+          if (musical) this.director.touch('softDrop', { level: playAlong });
           break;
         case 'hardDrop': {
           hardDropped = true;
@@ -418,16 +434,21 @@ export class AudioSystem {
           const pan = e.cells.length > 0 ? (e.cells.reduce((sum, c) => sum + c.x, 0) / e.cells.length - 4.5) / 9 : 0;
           this.sfx.play(heavy ? 'hardDropHeavy' : 'hardDrop', { gain: Math.min(1, 0.6 + e.rows * 0.025), pan });
           if (e.rows >= 6) this.sfx.play('impactResponse', { gain: Math.min(1, e.rows / 18) });
+          if (musical) this.director.touch('hardDrop', { column: e.cells.length > 0 ? Math.max(0, Math.min(1, e.cells.reduce((sum, c) => sum + c.x, 0) / e.cells.length / 9)) : 0.5, strength: Math.min(1, e.rows / 16), level: playAlong });
           break;
         }
         case 'land':
           if (!hardDropped) this.sfx.play('land', { gain: 0.7 });
           break;
         case 'lock':
-          if (!hardDropped) this.sfx.play('lock');
+          if (!hardDropped) {
+            this.sfx.play('lock');
+            if (musical) this.director.touch('lock', { level: playAlong });
+          }
           break;
         case 'hold':
           this.sfx.play('hold');
+          if (musical) this.director.touch('hold', { column: column(), level: playAlong });
           break;
         case 'holdDenied':
           this.sfx.play('holdDenied');
@@ -449,21 +470,31 @@ export class AudioSystem {
             this.caption('Perfect clear fanfare', 'music', 'perfect');
           }
           const strength = Math.min(1, e.lines / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
-          // Beat-quantised musical accent layer: a short phrase in the track's key on every clear,
-          // a full stinger on big ones. The SFX above always play instantly.
-          if (this.settings?.audio.sfxAccentLayer ?? true) this.director.stinger(strength >= 0.75 ? strength : Math.max(0.1, strength * 0.5));
+          // Beat-quantised musical accent layer: a run up the track's chord on every clear, longer and
+          // higher for bigger clears and combos, the whole chord on a QUAD. The SFX above always
+          // play instantly.
+          if (accents) {
+            if (musical) this.director.touch('clear', { lines: e.perfectClear ? 4 : e.lines, combo: Math.max(0, e.combo), strength, level: Math.max(0.5, playAlong) });
+            else this.director.stinger(strength >= 0.75 ? strength : Math.max(0.1, strength * 0.5));
+          }
           this.clearEnergy = Math.min(1, this.clearEnergy + strength * 0.6);
           break;
         }
         case 'spinNoLines':
           this.sfx.play('tspin', { gain: 0.6 });
-          if (this.settings?.audio.sfxAccentLayer ?? true) this.director.stinger(0.1);
+          if (accents) {
+            if (musical) this.director.touch('spin', { level: playAlong });
+            else this.director.stinger(0.1);
+          }
           break;
         case 'levelUp':
           this.sfx.play('levelUp');
           this.caption('Level-up fanfare', 'music', 'levelUp');
           // The music answers too: a beat-quantised phrase (its intensity also steps up with the level).
-          if (this.settings?.audio.sfxAccentLayer ?? true) this.director.stinger(0.6);
+          if (accents) {
+            if (musical) this.director.touch('levelUp', { level: Math.max(0.5, playAlong) });
+            else this.director.stinger(0.6);
+          }
           break;
         case 'goal':
           this.sfx.play('stageComplete');

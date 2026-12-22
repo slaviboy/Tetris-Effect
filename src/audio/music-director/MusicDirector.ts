@@ -1,7 +1,7 @@
 import type { AudioFeatures, BeatEvent } from '../analysis/features';
 import { emitCue, hasCueListeners } from '../cues';
 import type { AudioEngine } from '../engine/AudioEngine';
-import type { TrackPlayer } from './tracks';
+import type { TouchKind, TouchOptions, TrackPlayer } from './tracks';
 
 const LOOKAHEAD_S = 0.15;
 const SECTION_CAPTIONS: Partial<Record<string, string>> = {
@@ -111,6 +111,18 @@ export class MusicDirector {
     const ctx = this.engine.ctx;
     if (!ctx || !this.current || this.pausedState) return;
     this.current.stinger(ctx.currentTime + 0.03, Math.max(0, Math.min(1, strength)));
+  }
+
+  /** Whether the playing track can answer gameplay with notes of its own (it knows its key and chords). */
+  get canTouch(): boolean {
+    return !!this.current?.touch && !this.pausedState;
+  }
+
+  /** Play-along: the music answers a gameplay moment with notes from its current chord, on its grid. */
+  touch(kind: TouchKind, options: TouchOptions = {}): void {
+    const ctx = this.engine.ctx;
+    if (!ctx || !this.current || this.pausedState || !this.current.touch) return;
+    this.current.touch(kind, ctx.currentTime + 0.012, options);
   }
 
   pause(): void {
