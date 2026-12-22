@@ -84,16 +84,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "carvedWood",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#4f8fa3",
-      "O": "#d6a03c",
-      "T": "#8b5a9f",
-      "S": "#6c9a45",
-      "Z": "#b44a35",
-      "J": "#3d5c94",
-      "L": "#c97632"
+      "I": "#f36892",
+      "O": "#f47698",
+      "T": "#f1558c",
+      "S": "#f25f83",
+      "Z": "#f04785",
+      "J": "#f25a8a",
+      "L": "#f47190"
     }
   },
   "requires": {

@@ -4,7 +4,7 @@ import { z } from 'zod';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 5;
+export const SETTINGS_VERSION = 6;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -117,7 +117,7 @@ export const settingsSchema = z.object({
   gameplay: z
     .object({
       showNext: b(true),
-      nextCount: n(1, 6, 5),
+      nextCount: n(1, 6, 1),
       showHold: b(true),
       ghost: b(true),
       ghostOpacity: n(0.1, 1, 0.5),
@@ -394,6 +394,8 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
   if (from < 4 && data.setup && typeof data.setup === 'object') data.setup = { ...(data.setup as Record<string, unknown>), music: 'stage' };
   // v5: every world unlocked for the owner's testing (Settings > Data > Unlock every stage turns it off).
   if (from < 5) data.setup = { ...(data.setup && typeof data.setup === 'object' ? (data.setup as Record<string, unknown>) : {}), unlockAll: true };
+  // v6: one next piece is shown by default; saves still on the old default of five follow it.
+  if (from < 6 && data.gameplay && typeof data.gameplay === 'object' && (data.gameplay as Record<string, unknown>).nextCount === 5) data.gameplay = { ...(data.gameplay as Record<string, unknown>), nextCount: 1 };
   data.version = SETTINGS_VERSION;
   const parsed = settingsSchema.safeParse(data);
   if (!parsed.success) return { settings: defaultSettings(), migrated: false, valid: false };

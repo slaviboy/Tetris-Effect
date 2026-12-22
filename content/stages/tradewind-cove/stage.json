@@ -89,20 +89,15 @@
   },
   "blocks": {
     "geometry": "soft",
-    "material": "oceanGlass",
+    "material": "litGlass",
     "palette": {
-      "I": "#22c3d6",
-      "O": "#ffd23f",
-      "T": "#b25ad8",
-      "S": "#4cc45a",
-      "Z": "#ff5252",
-      "J": "#3a6ee8",
-      "L": "#ff963a"
-    },
-    "overrides": {
-      "envIntensity": 0.18,
-      "clearcoat": 0.55,
-      "clearcoatRoughness": 0.18
+      "I": "#2ce8db",
+      "O": "#3ae9e3",
+      "T": "#19e6ce",
+      "S": "#23e7e3",
+      "Z": "#18d8be",
+      "J": "#1ee6d5",
+      "L": "#35e9e9"
     }
   },
   "clearWave": {

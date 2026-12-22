@@ -30,7 +30,7 @@ import type { Node } from 'three/webgpu';
  * Procedural block surfaces for stage block themes. Every surface keeps the piece colour as its
  * identity (tint, glow or crack colour), so the seven pieces stay distinguishable in any theme.
  */
-export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk', 'azure', 'hologram', 'gemcut', 'plasma', 'enamel', 'circuit', 'honeycomb', 'pixel', 'carbon', 'stained', 'opal', 'mosaic', 'ink', 'chrome'] as const;
+export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk', 'azure', 'hologram', 'gemcut', 'plasma', 'enamel', 'circuit', 'honeycomb', 'pixel', 'carbon', 'stained', 'opal', 'mosaic', 'ink', 'chrome', 'litglass'] as const;
 export type BlockSurface = (typeof BLOCK_SURFACES)[number];
 
 type F = Node<'float'>;
@@ -55,6 +55,11 @@ export interface SurfaceInputs {
   readonly time: F;
   /** Music energy for living details (0..1, already scaled by reactivity). */
   readonly music: F;
+  /**
+   * How full of light the block is (0..1): 1 while it falls and at the moment it locks, draining
+   * away over the next seconds. Surfaces that hold light use it; the others ignore it.
+   */
+  readonly lit: F;
 }
 
 export interface SurfaceOutputs {
@@ -103,7 +108,7 @@ function webThreads(spokeDist: F, spokeGap: F, spiralDist: F, spiralGap: number,
 
 /** Builds the TSL nodes for one surface kind. */
 export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutputs {
-  const { p, seed, cell, base, ndv, edge, time, music } = i;
+  const { p, seed, cell, base, ndv, edge, time, music, lit } = i;
   const q = p.add(seed.mul(7.31));
   const zero = cast<V3>(vec3(0, 0, 0));
   switch (kind) {
@@ -515,6 +520,38 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
         .add(base.mul(ndv.pow(2.4).mul(well).mul(float(0.1).add(music.mul(0.05)))))
         .add(pale.mul(sheen.mul(ndv.pow(2)).mul(0.05)));
       return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.05), float(0.14), well)) };
+    }
+    case 'litglass': {
+      // Glass that holds light. At rest it is clear glass in its own colour, lit from its rim: a
+      // soft band of light along every edge with one fine bright line in it, a darker bevel line
+      // further in, and a face that is lighter towards the top with a small soft highlight in its
+      // upper left corner. When the block is full of light (`lit`: falling, or just locked) the
+      // whole face glows, paler towards the middle; the light then drains back to the rim.
+      const uv = faceUV(p);
+      const d = borderDistance(p);
+      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const band = smoothstep(0.15, 0.02, d);
+      const line = fineLine(abs(d.sub(0.05)), 0.012, px);
+      const bevel = fineLine(abs(d.sub(0.165)), 0.009, px);
+      const face = smoothstep(0.04, 0.2, d);
+      const lift = uv.y.mul(0.9).add(0.55).clamp(0, 1);
+      const spot = smoothstep(0.21, 0, length(uv.sub(vec2(-0.19, 0.21)).mul(vec2(1, 1.45))));
+      const pale = mix(base, vec3(0.9, 0.97, 1), 0.5);
+      const beat = float(1).add(music.mul(0.3));
+      const albedo = base.mul(mix(float(0.1), float(0.2), lift)).mul(mix(float(1), float(1.5), lit));
+      const rest = base
+        .mul(band.mul(1.25).mul(beat).add(face.mul(mix(float(0.16), float(0.46), lift))))
+        .mul(float(1).sub(bevel.mul(0.45)))
+        .add(pale.mul(line.mul(0.8)))
+        .add(pale.mul(spot.mul(0.2)));
+      const full = mix(base, pale, face.mul(0.6))
+        .mul(mix(float(1.15), float(1.8), lift))
+        .add(pale.mul(line.mul(0.6)))
+        .add(vec3(1, 1, 1).mul(spot.mul(0.4)));
+      // The light does not drain evenly: it lingers in the middle of the face for a moment.
+      const fill = lit.mul(mix(float(1), lit, face.oneMinus()));
+      const emissive = mix(rest, full, fill);
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.05), float(0.12), face)) };
     }
     case 'hologram': {
       // A projected block: dark glass carrying fine scan lines that drift upward, a lit frame, a

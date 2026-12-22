@@ -28,10 +28,11 @@ export const frameUniforms = {
   /** Gameplay-driven pulses (0..1+). */
   clearPulse: uniform(0),
   /**
-   * The ripple a clear sends through the stack: (board-space y of the cleared rows, start time,
-   * strength 0..1, unused). Blocks light up briefly as the front passes them.
+   * The stack's tone (read by blocks that hold light): x = board row a clear's ripple starts from,
+   * y = its start time, z = the tone before it and w = the tone after it. Every clear moves the
+   * tone on; the ripple carries the change through the standing blocks. 0 = a fresh board.
    */
-  clearRipple: uniform(new Vector4(0, -1000, 0, 0)),
+  stackTone: uniform(new Vector4(0, -1000, 0, 0)),
   /** Current combo, 0 (none) .. 1 (eight or more). */
   comboLevel: uniform(0),
   danger: uniform(0),

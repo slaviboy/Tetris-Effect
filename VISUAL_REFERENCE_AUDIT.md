@@ -85,6 +85,64 @@ The desert is real terrain: rolling dunes with a strong glitter-like sand sparkl
 
 The recording runs at 60 fps; motion in the extracted sequences is even (no visible hitches). Board events are fast and snappy (flash, burst, drop within half a second), while the environment moves slowly and continuously. A per-frame pacing measurement of the reference was not done (the capture is limited to 60 fps and the display runs at 144 Hz).
 
+## The playfield, frame by frame (2026-12-22)
+
+A second pass over the same material, made because Prismfall's own clear effects had drifted away from it. Sources: the 16 key frames in `reference-capture\frames` and every frame (60 fps) around the line clears in the clips in `reference-capture\te-clips` (found by scanning for rows of the well that turn white).
+
+### Blocks
+
+- A rounded cube with a visible gap to its neighbours. It is **lit from itself**, not by the scene: a bright rim along its edges, a body in the same colour that is darker towards the lower right, a soft highlight in the upper left.
+- **One colour per stage.** The abyssal stack is one blue, the desert one gold, the dolphin stage one cyan, the forest one green. Pieces are told apart by shape, not by colour; where a stage has a second or third hue (the abyssal stage later on, the balloon stages), they are neighbours of the first or a single accent.
+- The well around them is dark, so the blocks are the brightest things in it.
+
+### How the blocks change: illumination
+
+- **A piece is full of light when it lands and the light drains out of it.** On the night stage every block is a dark cell with a small coloured core, and the last few pieces placed are whole glowing cubes at different stages of fading; on the abyssal stage the last piece is a pale, filled cyan against the deeper blue of the older stack. The stack therefore shows where the player has just been.
+- **After a clear the stack that remains changes colour in a ripple**, over about half a second: on the abyssal stage one blue becomes blue, violet and cyan. The colours stay in the stage's family.
+
+### A line clear, at 60 fps
+
+| Frames | Seconds | What is on screen |
+|---|---|---|
+| 1–2 | 0–0.03 | The cleared rows are thin horizontal streaks of white light, wider than the cells. |
+| 3–24 | 0.03–0.4 | They are **solid white blocks**, still block-shaped, still with gaps. Nothing else in the well changes. A few sparks lift off them. |
+| 25–30 | 0.4–0.5 | The white goes translucent and **breaks into a dense band of fine dust** (hundreds of points a few pixels across) in the stage's light. |
+| 31–40 | 0.5–0.65 | The dust hangs where the rows were and drifts upward; then the stack above falls, smoothly, in about 0.15 s. |
+| to 80 | to 1.3 | The dust thins and goes. |
+
+There are **no beams across the screen, no rings, no flares and no pillars**. A four-line clear is the same event with four rows, more dust thrown past the walls, and a typographic callout beside the well.
+
+### A hard drop and a lock
+
+- A hard drop leaves **one soft column of light** as wide as the piece, from where it fell to where it landed: faint and stage-coloured early in the abyssal stage, near white on the dolphin and forest stages. Feathered sides, brightest at the foot, gone in about 0.3 s.
+- The lock itself is the illumination above. No sparks.
+
+### The landing shadow, and what comes next
+
+- The landing position is **a single white line around the whole piece's silhouette**, with rounded corners and nothing inside it (a dark line on the one bright stage).
+- **One** next piece is shown, small, at the top right of the well.
+
+### The background
+
+- It never stops for the player: creatures, balloons and dunes keep their own slow motion.
+- What the player does makes it **more vivid, not different**: on a clear the stage's own particles flare, swell and multiply across the whole screen for about a second (large soft orbs and bright points on the abyssal stage, gold sparks from the ground in the desert), then settle.
+
+### What Prismfall does with it
+
+Built as original work to those observations, none of it copied:
+
+| Observation | Prismfall |
+|---|---|
+| White rows, hold, dust, then the fall | `FeedbackDirector` (cleared blocks as light, `clearDust`), `clearHold` and `clearSettle` in `BoardView` time it inside each mode's clear delay |
+| No beams, rings or flares | Removed (they were added on 2026-12-22 and looked wrong) |
+| One soft drop column | `DropBeams` |
+| Light-holding blocks in one colour | The `litGlass` block preset (`litglass` surface) and a one-colour palette in 22 worlds; Moving Sands keeps its own blocks |
+| Lit when it lands, then draining | Per-block lock time in the block material (`lit`) |
+| The stack recolours in a ripple | `frameUniforms.stackTone` and the preset's `hueDrift` |
+| Outline landing shadow | The ghost material |
+| One next piece | The default of Settings → Gameplay → Next pieces shown |
+| The world gets more vivid with play | The play kick (`living/playKick.ts`) on the music drives, and the `particles` layer's `play` |
+
 ## Implications for Prismfall (principles, not designs)
 
 1. Give each world a decisive value key: near black, or bright with a dark board interior. Remove the murky mid-tone haze.

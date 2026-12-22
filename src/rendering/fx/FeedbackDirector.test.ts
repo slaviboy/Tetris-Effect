@@ -6,8 +6,10 @@ import { buildModeRules } from '../../game/modes/modes';
 import type { StageGameEvent } from '../../sdk/types';
 import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
+import type { BurstParticle } from '../particles/BurstSystem';
+import { clearHold, clearSettle } from '../board/BoardView';
 import { frameUniforms } from '../shaders/uniforms';
-import { FeedbackDirector, columnOf } from './FeedbackDirector';
+import { FeedbackDirector, columnOf, toneStep } from './FeedbackDirector';
 
 const bursts = { budget: (n: number) => Math.round(n), emit: () => undefined, flush: () => undefined } as unknown as BurstSystem;
 const camera = { addTrauma: () => undefined, addPush: () => undefined } as unknown as CameraRig;
@@ -64,8 +66,8 @@ describe('feedback director: piece motion for the world (SDK 1.5)', () => {
   });
 });
 
-describe('feedback director: the light of a clear', () => {
-  /** A clear of `rows` (full rows of one colour) as the engine reports it. */
+describe('feedback director: a clear', () => {
+  /** A clear of `rows` (full rows) as the engine reports it. */
   const clear = (rows: number[], extra: Partial<Extract<GameEvent, { type: 'lineClear' }>> = {}): GameEvent => ({
     type: 'lineClear',
     tick: 0,
@@ -81,101 +83,131 @@ describe('feedback director: the light of a clear', () => {
     clearedCells: rows.flatMap((y) => Array.from({ length: 10 }, (_, x) => ({ x, y, cell: 1 }))),
     ...extra,
   });
-  const live = (fd: FeedbackDirector, now: number): Float32Array[] => {
-    const data = (fd.beams as unknown as { data: Float32Array }).data;
+  /** A burst system that records what was emitted. */
+  const recorder = (): { system: BurstSystem; out: BurstParticle[] } => {
+    const out: BurstParticle[] = [];
+    return { out, system: { budget: (n: number) => Math.round(n), emit: (p: BurstParticle) => out.push(p), flush: () => undefined } as unknown as BurstSystem };
+  };
+  const make = (system: BurstSystem): FeedbackDirector => {
+    const fd = new FeedbackDirector(system, camera, new BoxGeometry());
+    // No world effect registered under this name in the test: only the clear's own dust is emitted.
+    fd.lineClearEffect = { effect: 'none-registered', params: {} };
+    return fd;
+  };
+  /** The cleared blocks standing at `now`: [x y z t0] [r g b hold]. */
+  const standing = (fd: FeedbackDirector, now: number): Float32Array[] => {
+    const data = (fd as unknown as { ghostData: Float32Array }).ghostData;
     const out: Float32Array[] = [];
-    for (let i = 0; i < data.length; i += 12) if ((data[i + 3] as number) > now - 5) out.push(data.subarray(i, i + 12));
+    for (let i = 0; i < data.length; i += 8) if ((data[i + 3] as number) > now - 1 && (data[i + 3] as number) <= now) out.push(data.subarray(i, i + 8));
     return out;
   };
-  const kindOf = (b: Float32Array): number => b[10] as number;
 
-  it('sends a beam along every cleared row with a flare at each wall, and a ripple into the stack', () => {
-    const fd = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    fd.handle([clear([3])], null, 10);
-    const one = live(fd, 10);
-    expect(one.filter((b) => kindOf(b) === 0)).toHaveLength(1);
-    expect(one.filter((b) => kindOf(b) === 2)).toHaveLength(2);
-    expect(one.filter((b) => kindOf(b) === 1)).toHaveLength(0);
-    // The beam lies on the cleared row and reaches past both walls of the ten-wide well.
-    const beam = one.find((b) => kindOf(b) === 0)!;
-    expect(beam[1]).toBeCloseTo(3 - 10 + 0.5);
-    expect(beam[8]).toBeGreaterThan(10);
-    expect(frameUniforms.clearRipple.value.y).toBe(10);
-    expect(frameUniforms.clearRipple.value.z).toBeGreaterThan(0);
+  it('holds the cleared rows as white blocks for as long as the mode allows, the stack falling a beat later', () => {
+    expect(clearHold(300)).toBeCloseTo(0.18);
+    expect(clearHold(250)).toBeCloseTo(0.15);
+    expect(clearHold(0)).toBeCloseTo(0.05);
+    expect(clearHold(2000)).toBeCloseTo(0.2);
+    for (const delay of [0, 200, 250, 300, 1000]) {
+      expect(clearSettle(delay)).toBeGreaterThanOrEqual(clearHold(delay));
+      expect(clearSettle(delay) - clearHold(delay)).toBeLessThanOrEqual(0.06 + 1e-9);
+    }
+    // Without a clear delay nothing waits on the dust: the stack falls as the rows break up.
+    expect(clearSettle(0)).toBeCloseTo(clearHold(0));
+  });
+
+  it('stands every cleared block up as light, then breaks it into fine dust once it stops standing', () => {
+    const { system, out } = recorder();
+    const fd = make(system);
+    fd.handle([clear([3, 4])], null, 10);
+    const blocks = standing(fd, 10);
+    expect(blocks).toHaveLength(20);
+    const hold = blocks[0]![7] as number;
+    expect(hold).toBeCloseTo(clearHold(250));
+    expect(blocks.every((b) => b[7] === hold && b[3] === 10)).toBe(true);
+    // Dust only: small soft motes, nearly all of them released as the blocks break up.
+    expect(out.length).toBeGreaterThan(20 * 15);
+    expect(out.every((p) => (p.shape ?? 'soft') === 'soft' && p.size <= 0.4)).toBe(true);
+    const late = out.filter((p) => (p.delay ?? 0) >= hold - 1e-6);
+    expect(late.length).toBeGreaterThan(out.length * 0.9);
+    // It starts where the blocks were.
+    expect(late.every((p) => Math.abs(p.x) <= 5.6 && p.y >= 3 - 10 - 0.6 && p.y <= 4 - 10 + 1.6)).toBe(true);
     fd.dispose();
   });
 
-  it('grows with the clear: a QUAD adds a pillar on each side and wider, longer beams', () => {
-    const single = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    single.handle([clear([0])], null, 20);
-    const quad = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    quad.handle([clear([0, 1, 2, 3])], null, 20);
-    const q = live(quad, 20);
-    expect(q.filter((b) => kindOf(b) === 0)).toHaveLength(4);
-    expect(q.filter((b) => kindOf(b) === 1)).toHaveLength(2);
-    const width = (fd: FeedbackDirector): number => live(fd, 20).find((b) => kindOf(b) === 0)![8] as number;
-    const length = (fd: FeedbackDirector): number => live(fd, 20).find((b) => kindOf(b) === 0)![7] as number;
-    expect(width(quad)).toBeGreaterThan(width(single));
-    expect(length(quad)).toBeGreaterThan(length(single));
-    single.dispose();
-    quad.dispose();
+  it('throws more dust for a bigger clear, and past the walls from three lines', () => {
+    const single = recorder();
+    make(single.system).handle([clear([0])], null, 20);
+    const quad = recorder();
+    make(quad.system).handle([clear([0, 1, 2, 3])], null, 20);
+    expect(quad.out.length / 4).toBeGreaterThan(single.out.length);
+    const escaping = (out: BurstParticle[]): number => out.filter((p) => Math.abs(p.x) >= 5 && Math.abs(p.vx) >= 2).length;
+    expect(escaping(single.out)).toBe(0);
+    expect(escaping(quad.out)).toBeGreaterThan(40);
+    // No rings, stars or sparks: a clear is light and dust.
+    expect(quad.out.some((p) => p.shape && p.shape !== 'soft')).toBe(false);
   });
 
-  it('shows nothing when effects are turned right down', () => {
-    const fd = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    fd.settings = { intensity: 0, reducedMotion: false, screenEffects: 1 };
+  it('keeps the white rows and calms the dust under reduced motion; nothing flies with effects right down', () => {
+    const lively = recorder();
+    make(lively.system).handle([clear([5, 6])], null, 30);
+    const calm = recorder();
+    const fd = make(calm.system);
+    fd.settings = { intensity: 1, reducedMotion: true, screenEffects: 1 };
     fd.handle([clear([5, 6])], null, 30);
-    expect(live(fd, 30)).toHaveLength(0);
+    expect(standing(fd, 30)).toHaveLength(20);
+    expect(calm.out.length).toBeLessThan(lively.out.length / 2);
+    const fastest = (out: BurstParticle[]): number => Math.max(...out.map((p) => Math.hypot(p.vx, p.vy)));
+    expect(fastest(calm.out)).toBeLessThan(fastest(lively.out) / 2);
+    const off = recorder();
+    const quiet = make(off.system);
+    quiet.settings = { intensity: 0, reducedMotion: false, screenEffects: 1 };
+    quiet.handle([clear([5, 6])], null, 30);
+    expect(off.out).toHaveLength(0);
+    expect(standing(quiet, 30)).toHaveLength(20);
+    fd.dispose();
+    quiet.dispose();
+  });
+
+  it('moves the tone of the stack on with every clear, starting from the cleared rows as they break up', () => {
+    frameUniforms.stackTone.value.set(0, -1000, 0, 0);
+    const fd = make(recorder().system);
+    fd.handle([clear([2, 3])], null, 40);
+    const tone = frameUniforms.stackTone.value;
+    expect(tone.x).toBeCloseTo(2.5 - 10 + 0.5);
+    expect(tone.y).toBeCloseTo(40 + clearHold(250));
+    expect(tone.z).toBe(0);
+    expect(tone.w).toBeCloseTo(toneStep(2));
+    // The next clear carries on from where the last one left the stack; a bigger clear moves it further.
+    fd.handle([clear([0, 1, 2, 3])], null, 45);
+    expect(tone.z).toBeCloseTo(toneStep(2));
+    expect(tone.w).toBeCloseTo(toneStep(2) + toneStep(4));
+    expect(toneStep(4)).toBeGreaterThan(toneStep(1));
     fd.dispose();
   });
 
-  it('leaves a streak of light in every column of a long hard drop, and none under a short one', () => {
-    // An S piece lying flat: three columns, two of them two cells deep.
+  it('leaves one soft beam behind a long hard drop, as wide as the piece, and none behind a short hop', () => {
+    // An S piece lying flat: three columns wide.
     const cells = [{ x: 3, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 5, y: 1 }];
     const drop = (rows: number): GameEvent => ({ type: 'hardDrop', tick: 0, rows, piece: 'S', cells });
-    const short = new FeedbackDirector(bursts, camera, new BoxGeometry());
+    const short = make(recorder().system);
     short.handle([drop(2)], null, 50);
-    expect(live(short, 50)).toHaveLength(0);
-    const long = new FeedbackDirector(bursts, camera, new BoxGeometry());
+    expect(short.beams.live(50.01)).toHaveLength(0);
+    const long = make(recorder().system);
     long.handle([drop(12)], null, 50);
-    const streaks = live(long, 50);
-    expect(streaks).toHaveLength(3);
-    expect(streaks.every((b) => kindOf(b) === 1)).toBe(true);
-    // Each streak starts on top of the piece's highest cell in its column and is as tall as the drop.
-    const heights = streaks.map((b) => b[9] as number);
-    expect(Math.max(...heights)).toBeCloseTo(12);
-    // A longer drop is brighter.
-    const light = (b: Float32Array): number => (b[4] as number) + (b[5] as number) + (b[6] as number);
-    const mid = new FeedbackDirector(bursts, camera, new BoxGeometry());
+    const beams = long.beams.live(50.01);
+    expect(beams).toHaveLength(1);
+    const beam = beams[0]!;
+    expect(beam.width).toBeGreaterThan(3);
+    expect(beam.width).toBeLessThan(5);
+    expect(beam.x).toBeCloseTo(4 - 5 + 0.5);
+    // From the foot of the piece up to where it came from.
+    expect(beam.y - beam.height / 2).toBeCloseTo(0 - 10);
+    expect(beam.height).toBeGreaterThan(12);
+    // A longer fall is brighter, and the light is gone in a moment.
+    const mid = make(recorder().system);
     mid.handle([drop(4)], null, 50);
-    expect(light(live(mid, 50)[0]!)).toBeLessThan(light(streaks[0]!));
+    expect(mid.beams.live(50.01)[0]!.light).toBeLessThan(beam.light);
+    expect(long.beams.live(50.5)).toHaveLength(0);
     for (const fd of [short, long, mid]) fd.dispose();
-  });
-
-  it('lights both rails on a level up, unless effects are turned right down', () => {
-    const fd = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    fd.handle([{ type: 'levelUp', tick: 0, level: 2 }], null, 60);
-    const rails = live(fd, 60);
-    expect(rails).toHaveLength(2);
-    expect(rails.every((b) => kindOf(b) === 1)).toBe(true);
-    expect(Math.sign(rails[0]![0] as number)).toBe(-Math.sign(rails[1]![0] as number));
-    const off = new FeedbackDirector(bursts, camera, new BoxGeometry());
-    off.settings = { intensity: 0, reducedMotion: false, screenEffects: 1 };
-    off.handle([{ type: 'levelUp', tick: 0, level: 2 }], null, 60);
-    expect(live(off, 60)).toHaveLength(0);
-    fd.dispose();
-    off.dispose();
-  });
-
-  it('keeps the light and drops the flying sparks under reduced motion', () => {
-    let sparks = 0;
-    const counting = { budget: (n: number) => Math.round(n), emit: (p: { shape?: string }) => (p.shape === 'spark' || p.shape === 'star' ? sparks++ : 0), flush: () => undefined } as unknown as BurstSystem;
-    const fd = new FeedbackDirector(counting, camera, new BoxGeometry());
-    fd.lineClearEffect = { effect: 'none-registered', params: {} };
-    fd.settings = { intensity: 1, reducedMotion: true, screenEffects: 1 };
-    fd.handle([clear([0, 1, 2, 3], { combo: 5, spin: 'full' })], null, 40);
-    expect(sparks).toBe(0);
-    expect(live(fd, 40).length).toBeGreaterThan(8);
-    fd.dispose();
   });
 });

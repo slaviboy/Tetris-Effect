@@ -39,6 +39,20 @@ export interface BoardViewOptions {
 /** Ghost cells are scaled so the 0.94-wide block geometry closes the gaps between cells. */
 const GHOST_SCALE = 1.06;
 
+/**
+ * Seconds cleared rows stand (as white blocks) before they break up: as long as the mode's
+ * line-clear delay leaves room for, so the board has settled about when the next piece is in play.
+ * Modes without a delay keep it to a few frames.
+ */
+export function clearHold(lineClearDelayMs: number): number {
+  return Math.min(0.2, Math.max(0.05, (lineClearDelayMs * 0.6) / 1000));
+}
+
+/** Seconds after a clear at which the stack above starts to fall: a beat after the rows break up, so their dust is seen. */
+export function clearSettle(lineClearDelayMs: number): number {
+  return clearHold(lineClearDelayMs) + Math.min(0.06, (lineClearDelayMs * 0.2) / 1000);
+}
+
 export function cellToWorld(x: number, y: number, out = new Vector3()): Vector3 {
   return out.set(x - BOARD_W / 2 + 0.5, y - BOARD_H / 2 + 0.5, 0);
 }
@@ -49,10 +63,15 @@ class InstanceSet {
   readonly mesh: InstancedMesh;
   handle: BlockMaterialHandle;
 
-  constructor(geometry: BufferGeometry, capacity: number, preset: BlockMaterialPreset) {
+  /**
+   * `lit`: light the whole set holds whatever its blocks' lock times say (the falling piece is full
+   * of light, the previews hold some, the settled stack none of its own).
+   */
+  constructor(geometry: BufferGeometry, capacity: number, preset: BlockMaterialPreset, private readonly lit = 0) {
     this.data = new Float32Array(capacity * BLOCK_STRIDE);
     this.buffer = new InstancedInterleavedBuffer(this.data, BLOCK_STRIDE, 1);
     this.handle = createBlockMaterial(this.buffer, preset);
+    this.handle.lit.value = lit;
     this.mesh = new InstancedMesh(geometry, this.handle.material, capacity);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
@@ -107,6 +126,7 @@ class InstanceSet {
     next.glyphs.value = old.glyphs.value;
     next.intensity.value = old.intensity.value;
     next.dropDuration.value = old.dropDuration.value;
+    next.lit.value = this.lit;
     this.handle = next;
     this.mesh.material = next.material;
     old.material.dispose();
@@ -187,8 +207,8 @@ export class BoardView {
     this.palette = options.palette;
     this.geometry = createRoundedBlock();
     this.settled = new InstanceSet(this.geometry, BOARD_W * MAX_ROWS, options.preset);
-    this.active = new InstanceSet(this.geometry, 4, options.preset);
-    this.pods = new InstanceSet(this.geometry, 4 * 7, options.preset);
+    this.active = new InstanceSet(this.geometry, 4, options.preset, 1);
+    this.pods = new InstanceSet(this.geometry, 4 * 7, options.preset, 0.55);
     this.pods.mesh.castShadow = false;
     this.ghostMesh = new InstancedMesh(this.ghostGeometry, this.ghost.material, 4);
     this.ghostMesh.count = 0;
@@ -323,6 +343,8 @@ export class BoardView {
   sync(engine: Engine | null, events: readonly GameEvent[], nowSec: number): void {
     if (engine !== this.engineRef) {
       this.engineRef = engine;
+      // A new game starts on a fresh board: one colour, no tone yet.
+      frameUniforms.stackTone.value.set(0, -1000, 0, 0);
       this.collapseAt = -1000;
       this.lockTimes.fill(-1000);
       this.dropRows.fill(0);
@@ -375,7 +397,7 @@ export class BoardView {
       const lock = new Float32Array(this.lockTimes.length).fill(-1000);
       this.dropRows.fill(0);
       this.dropTimes.fill(-1000);
-      const delay = Math.min(engine.rules.lineClearDelayMs * 0.55, 140) / 1000;
+      const delay = clearSettle(engine.rules.lineClearDelayMs);
       let below = 0;
       for (let r = 0; r < MAX_ROWS; r++) {
         if (cleared.has(r)) {
@@ -455,7 +477,8 @@ export class BoardView {
     this.active.commit(cells.length);
     this.ghost.color.value.set(color.r, color.g, color.b);
     this.ghostMesh.count = this.showGhost && gy !== p.y ? cells.length : 0;
-    this.ghostDepthMesh.count = this.ghostMesh.count;
+    // The ghost is a line now, with nothing to hide behind it: the depth pre-pass stays empty.
+    this.ghostDepthMesh.count = 0;
     this.ghostMesh.instanceMatrix.needsUpdate = true;
   }
 

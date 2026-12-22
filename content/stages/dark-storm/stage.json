@@ -89,16 +89,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "stormCrystal",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#22b4e6",
-      "O": "#ffd21a",
-      "T": "#9a4ee6",
-      "S": "#3cc04a",
-      "Z": "#e82a2a",
-      "J": "#3a5ff0",
-      "L": "#ff8c1a"
+      "I": "#5e95e8",
+      "O": "#6c9aea",
+      "T": "#4c91e6",
+      "S": "#5588e7",
+      "Z": "#3f8ce4",
+      "J": "#518fe6",
+      "L": "#6793e9"
     }
   },
   "environment": {

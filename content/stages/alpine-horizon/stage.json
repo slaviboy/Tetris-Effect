@@ -84,16 +84,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "alpineStone",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#5ab0c8",
-      "O": "#e0c060",
-      "T": "#9a72b8",
-      "S": "#6aa860",
-      "Z": "#c25a48",
-      "J": "#4a6ab0",
-      "L": "#d88a48"
+      "I": "#f5b13d",
+      "O": "#f6bd4c",
+      "T": "#f4a02a",
+      "S": "#f4b734",
+      "Z": "#f3961b",
+      "J": "#f4a82f",
+      "L": "#f5c147"
     }
   },
   "requires": {

@@ -85,16 +85,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "washiSheet",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#4ab0c8",
-      "O": "#f2c14e",
-      "T": "#9a6ac8",
-      "S": "#6ab05a",
-      "Z": "#e85a4a",
-      "J": "#4a7ad8",
-      "L": "#e8904a"
+      "I": "#6ca8e5",
+      "O": "#79ace7",
+      "T": "#5aa5e2",
+      "S": "#639de3",
+      "Z": "#4da0e0",
+      "J": "#5fa3e3",
+      "L": "#74a6e7"
     }
   },
   "requires": {

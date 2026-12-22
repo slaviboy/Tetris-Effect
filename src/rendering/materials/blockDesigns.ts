@@ -29,6 +29,7 @@ const PHOSPHOR_PALETTE: PiecePalette = { I: '#5cf2ff', O: '#f2ff6a', T: '#ff5cf0
  * stored in settings and custom levels, so keep them stable.
  */
 export const BLOCK_DESIGNS: readonly BlockDesign[] = [
+  { id: 'glass', name: 'Lit glass', description: 'Clear dark glass with a lit rim; it fills with light as it falls and locks, then the light drains away.', material: 'litGlass', geometry: 'soft' },
   { id: 'prism', name: 'Prism', description: 'Polished glass with a softly lit core.', material: 'prism', geometry: 'framed' },
   { id: 'lumen', name: 'Lumen', description: 'Dark smoked tiles, each outlined by one crisp lit line.', material: 'lumenFrame', geometry: 'chamfer' },
   { id: 'dichroic', name: 'Dichroic', description: 'Glass with a thin-film sheen that shifts hue as you look across it.', material: 'dichroicGlass', geometry: 'chamfer' },

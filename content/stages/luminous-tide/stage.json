@@ -84,7 +84,16 @@
   },
   "blocks": {
     "geometry": "soft",
-    "material": "pearlGlass"
+    "material": "litGlass",
+    "palette": {
+      "I": "#39efce",
+      "O": "#47f0d7",
+      "T": "#26edbf",
+      "S": "#2feed5",
+      "Z": "#18ecb7",
+      "J": "#2beec7",
+      "L": "#42f0db"
+    }
   },
   "requires": {
     "sdk": "^1.5.0"

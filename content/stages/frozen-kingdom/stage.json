@@ -84,16 +84,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "faceted",
-    "material": "frozenCrystal",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#5fe3ff",
-      "O": "#ffe27a",
-      "T": "#b88cff",
-      "S": "#7cf0a6",
-      "Z": "#ff7a8f",
-      "J": "#6f8dff",
-      "L": "#ffb36b"
+      "I": "#68d9f3",
+      "O": "#76d9f4",
+      "T": "#55dcf1",
+      "S": "#5fd0f2",
+      "Z": "#47dcf0",
+      "J": "#5ad8f2",
+      "L": "#71d3f4"
     }
   },
   "requires": {

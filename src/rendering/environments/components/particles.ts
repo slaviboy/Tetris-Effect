@@ -19,6 +19,7 @@ import {
 import { z } from 'zod';
 import type { ComponentFactory } from '../../../sdk/types';
 import { additiveFog, frameUniforms } from '../../shaders/uniforms';
+import { environmentUniforms } from '../../shaders/environmentUniforms';
 import { clearFront, clearFrontMotion } from '../../shaders/clearFront';
 import { colorUniform, floatUniform, scaledCount, seeded, zColor, zVec3 } from './common';
 
@@ -52,6 +53,13 @@ const schema = z.object({
    * `stir` world units at the front's peak.
    */
   clearWave: z.object({ brightness: z.number().min(0).default(0), stir: z.number().min(0).default(0) }).prefault({}),
+  /**
+   * The player's part (since SDK 1.8): while the play kick lasts (every clear, a little for drops
+   * and locks; about a second), the particles brighten by up to `glow` x their light and swell by
+   * `swell` x their size, wherever they are: the field keeps drifting as it was, only more vivid.
+   * Light is only added to additive particles. 0 turns either off.
+   */
+  play: z.object({ glow: z.number().min(0).default(1), swell: z.number().min(0).default(0.4) }).prefault({}),
 });
 
 export type ParticleFieldParams = z.infer<typeof schema>;
@@ -114,7 +122,8 @@ export const particlesComponent: ComponentFactory<ParticleFieldParams> = {
     const edge = smoothstep(0, 0.08, local.x).mul(smoothstep(1, 0.92, local.x)).mul(smoothstep(0, 0.08, local.y)).mul(smoothstep(1, 0.92, local.y)).mul(smoothstep(0, 0.08, local.z)).mul(smoothstep(1, 0.92, local.z));
     const visible = step(s.w, u.density);
     const twinkle = mix(float(1), sin(time.mul(s.x.mul(2).add(0.6)).add(s.y.mul(40))).mul(0.5).add(0.5), p.twinkle);
-    const size = mix(float(p.minSize), float(p.maxSize), s.z.pow(2)).mul(u.size).mul(visible).mul(edge);
+    const kick = environmentUniforms.play;
+    const size = mix(float(p.minSize), float(p.maxSize), s.z.pow(2)).mul(u.size).mul(visible).mul(edge).mul(float(1).add(kick.mul(p.play.swell)));
 
     const q = uv().sub(0.5).mul(2);
     const r = length(q);
@@ -138,7 +147,8 @@ export const particlesComponent: ComponentFactory<ParticleFieldParams> = {
     })();
     const tint = mix(colorA, colorB, s.y);
     const flare = cw.brightness > 0 ? float(1).add(clearFront(wrapped).mul(cw.brightness)) : float(1);
-    const light = tint.mul(shapeMask).mul(twinkle).mul(u.brightness).mul(flare).mul(u.presence);
+    const lively = p.additive && p.play.glow > 0 ? float(1).add(kick.mul(p.play.glow)) : float(1);
+    const light = tint.mul(shapeMask).mul(twinkle).mul(u.brightness).mul(flare).mul(lively).mul(u.presence);
 
     const material = new SpriteNodeMaterial();
     material.positionNode = pos;

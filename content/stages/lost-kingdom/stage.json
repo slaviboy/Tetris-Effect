@@ -89,16 +89,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "carvedJade",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#1fa58c",
-      "O": "#dca73a",
-      "T": "#8b55b8",
-      "S": "#46a23c",
-      "Z": "#c9442e",
-      "J": "#2f5fb8",
-      "L": "#dc7a2a"
+      "I": "#29e0a6",
+      "O": "#36e2b2",
+      "T": "#1fd693",
+      "S": "#20dfac",
+      "Z": "#1dc987",
+      "J": "#1fdb9c",
+      "L": "#32e2b6"
     }
   },
   "clearWave": {

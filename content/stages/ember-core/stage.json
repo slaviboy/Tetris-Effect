@@ -87,16 +87,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "faceted",
-    "material": "volcanicObsidian",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#33d6ff",
-      "O": "#ffcf33",
-      "T": "#c266ff",
-      "S": "#5cff7a",
-      "Z": "#ff3d3d",
-      "J": "#4d6bff",
-      "L": "#ff8a1f"
+      "I": "#fa6829",
+      "O": "#fa7938",
+      "T": "#f94e15",
+      "S": "#f96c1f",
+      "Z": "#f93f06",
+      "J": "#f9591a",
+      "L": "#fa7c33"
     }
   },
   "clearWave": {

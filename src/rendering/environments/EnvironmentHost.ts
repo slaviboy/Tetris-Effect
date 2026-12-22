@@ -10,7 +10,8 @@ import { emitStormSound, emitWeather, emitWorldSound, setWorldDrone } from '../.
 import { environmentUniforms } from '../shaders/environmentUniforms';
 import { createGround } from './ground';
 import { NEUTRAL_LEVELS, type BackgroundLevels } from './living/intensity';
-import { EnvironmentMusicDirector, MUSIC_DRIVES } from './living/musicDirector';
+import { EnvironmentMusicDirector, MUSIC_DRIVES, createMusicDrive } from './living/musicDirector';
+import { PLAY_KICK, decayKick, kickOf, kickScale, liftDrive } from './living/playKick';
 import { StageEnvironment } from './StageEnvironment';
 import type { ReactivitySettings } from './reactivity';
 
@@ -57,6 +58,9 @@ export class EnvironmentHost {
   levels: BackgroundLevels = NEUTRAL_LEVELS;
   /** Comfort settings the music director follows. */
   private comfort = { flashReduction: false, reducedMotion: false };
+  /** The player's kick on the world (see living/playKick.ts) and the music drives lifted by it. */
+  private playKick = 0;
+  private readonly lifted = createMusicDrive();
 
   constructor(private readonly render: RenderSystem) {
     render.scene.fog = this.fog;
@@ -260,7 +264,11 @@ export class EnvironmentHost {
       beatsPerBar: lead?.manifest.music.beatsPerBar ?? 4,
       phraseBars: lead?.living.phraseBars ?? lead?.manifest.phraseBars ?? 4,
     });
-    const drive = this.music.drive;
+    // What the player does lifts the music's drives for a moment: the world answers play as well.
+    this.playKick = decayKick(this.playKick, dt);
+    const kick = this.playKick * kickScale(this.levels, this.comfort);
+    const drive = liftDrive(this.music.drive, kick, this.lifted);
+    environmentUniforms.play.value = kick;
     const mu = environmentUniforms.music;
     const level = this.levels.music;
     for (const k of MUSIC_DRIVES) (mu[k] as { value: number }).value = k === 'phrase' || k === 'calm' ? drive[k] : drive[k] * level;
@@ -295,6 +303,7 @@ export class EnvironmentHost {
   }
 
   onGameEvent(event: StageGameEvent): void {
+    this.playKick = Math.min(PLAY_KICK.max, this.playKick + kickOf(event));
     for (const a of this.active) a.env.onGameEvent(event);
   }
 

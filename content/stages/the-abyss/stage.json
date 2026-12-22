@@ -85,15 +85,15 @@
   },
   "blocks": {
     "geometry": "soft",
-    "material": "oceanGlass",
+    "material": "litGlass",
     "palette": {
-      "I": "#3ae0ff",
-      "O": "#ffe27a",
-      "T": "#b48cff",
-      "S": "#5cf0b0",
-      "Z": "#ff6a8a",
-      "J": "#4a7aff",
-      "L": "#ffa45a"
+      "I": "#3db1f5",
+      "O": "#4cb2f6",
+      "T": "#2ab4f4",
+      "S": "#34a4f4",
+      "Z": "#1bb2f3",
+      "J": "#2faff4",
+      "L": "#47aaf5"
     }
   },
   "requires": {

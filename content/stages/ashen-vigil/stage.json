@@ -86,20 +86,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "volcanicObsidian",
-    "overrides": {
-      "clearcoatRoughness": 0.34,
-      "envIntensity": 0.32
-    },
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#24a6d0",
-      "O": "#f4cf3a",
-      "T": "#9a4fd4",
-      "S": "#56b840",
-      "Z": "#d62c2c",
-      "J": "#3460e0",
-      "L": "#f07c1c"
+      "I": "#f48a34",
+      "O": "#f59942",
+      "T": "#f37520",
+      "S": "#f48f2a",
+      "Z": "#f36812",
+      "J": "#f47e25",
+      "L": "#f59c3d"
     }
   },
   "environment": {

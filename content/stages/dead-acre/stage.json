@@ -85,16 +85,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "polishedIngot",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#3fb8c8",
-      "O": "#e0b43a",
-      "T": "#9a5cc8",
-      "S": "#58b04a",
-      "Z": "#d6453c",
-      "J": "#5a80ec",
-      "L": "#e07a34"
+      "I": "#ecb851",
+      "O": "#edc25e",
+      "T": "#eaa83e",
+      "S": "#ebbc47",
+      "Z": "#e89f30",
+      "J": "#eab043",
+      "L": "#edc55a"
     }
   },
   "environment": {

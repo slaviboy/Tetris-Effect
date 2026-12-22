@@ -31,6 +31,12 @@ export interface BlockMaterialPreset {
   readonly saturation: number;
   /** Jelly squash and rebound when a block locks (0 or absent = rigid). */
   readonly wobble?: number;
+  /**
+   * How far (degrees of hue) the stack's colours wander from the piece colour as the run goes on:
+   * every clear sends a ripple through the standing blocks that moves their colours on within the
+   * same family. 0 or absent = the blocks keep their colour.
+   */
+  readonly hueDrift?: number;
 }
 
 export const BLOCK_PRESETS = {
@@ -75,6 +81,8 @@ export const BLOCK_PRESETS = {
   frontierTimber: { surface: 'frontier', roughness: 0.66, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.45, emissive: 0, core: 0, edgeGlow: 0, edgeColor: null, rim: 0.05, surfaceNoise: 0, ao: 0.62, albedo: 1, musicGlow: 0, envIntensity: 0.38, saturation: 1.06 },
   stormCrystal: { surface: 'storm', roughness: 0.22, metalness: 0.06, clearcoat: 0.5, clearcoatRoughness: 0.3, emissive: 0, core: 0.03, edgeGlow: 0.04, edgeColor: [0.82, 0.88, 1], rim: 0.1, surfaceNoise: 0, ao: 0.5, albedo: 1, musicGlow: 0.08, envIntensity: 0.28, saturation: 1.08 },
   silkObsidian: { surface: 'silk', roughness: 0.26, metalness: 0.14, clearcoat: 0.55, clearcoatRoughness: 0.16, emissive: 0, core: 0.03, edgeGlow: 0.04, edgeColor: [0.72, 0.58, 1], rim: 0.08, surfaceNoise: 0, ao: 0.55, albedo: 1, musicGlow: 0.08, envIntensity: 0.5, saturation: 1.08 },
+  // Glass that holds light: dark and rim-lit at rest, full of light while it falls and when it locks.
+  litGlass: { surface: 'litglass', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0, core: 0, edgeGlow: 0.1, edgeColor: null, rim: 0.1, surfaceNoise: 0, ao: 0.25, albedo: 1, musicGlow: 0.12, envIntensity: 0.5, saturation: 1.1, hueDrift: 34 },
   // Second library set: lit glass and its relatives (Graphics → Block design, and the level creator).
   azureGlass: { surface: 'azure', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0.02, core: 0.06, edgeGlow: 0.32, edgeColor: [0.86, 0.95, 1], rim: 0.2, surfaceNoise: 0, ao: 0.4, albedo: 1, musicGlow: 0.3, envIntensity: 0.65, saturation: 1.08 },
   hologramGlass: { surface: 'hologram', roughness: 0.2, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.1, emissive: 0, core: 0.03, edgeGlow: 0.2, edgeColor: [0.7, 0.95, 1], rim: 0.2, surfaceNoise: 0, ao: 0.4, albedo: 1, musicGlow: 0.35, envIntensity: 0.4, saturation: 1.1 },

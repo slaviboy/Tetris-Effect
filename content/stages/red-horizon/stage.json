@@ -89,16 +89,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "machinedGunmetal",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#1fa4d6",
-      "O": "#f0b82a",
-      "T": "#9a4ad8",
-      "S": "#46b83c",
-      "Z": "#e0281e",
-      "J": "#3058e8",
-      "L": "#f0701e"
+      "I": "#f44a34",
+      "O": "#f55d42",
+      "T": "#f32e20",
+      "S": "#f44b2a",
+      "Z": "#f31d12",
+      "J": "#f43a25",
+      "L": "#f55f3d"
     }
   },
   "clearWave": {

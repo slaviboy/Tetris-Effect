@@ -59,6 +59,11 @@ export interface BlockMaterialHandle {
   readonly collapseAt: FloatUniform;
   /** Spin of the collapsing blocks (1 normal, lower with reduced motion). */
   readonly collapseSpin: FloatUniform;
+  /**
+   * Light the whole set holds whatever its blocks' lock times say: 1 for the falling piece (it is
+   * full of light until it locks), part of it for the previews, 0 for the settled stack.
+   */
+  readonly lit: FloatUniform;
   apply(preset: BlockMaterialPreset): void;
 }
 
@@ -82,6 +87,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     musicGlow: uniform(preset.musicGlow),
     saturation: uniform(preset.saturation),
     wobble: uniform(preset.wobble ?? 0),
+    hueDrift: uniform(((preset.hueDrift ?? 0) * Math.PI) / 180),
   };
   const intensity = uniform(1);
   const spawnTime = uniform(-1000);
@@ -90,6 +96,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const glowScale = uniform(0.6);
   const collapseAt = uniform(-1000);
   const collapseSpin = uniform(1);
+  const litBase = uniform(0);
   const t = frameUniforms.time;
 
   // Per-cell shading uses the raw geometry position: on an InstancedMesh, positionLocal already
@@ -156,17 +163,6 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const flash = exp(max(t.sub(a1.w), 0).mul(-10)).mul(step(0, t.sub(a1.w))).mul(frameUniforms.flashLimit);
   const spawnPulse = exp(max(t.sub(spawnTime), 0).mul(-14)).mul(0.9);
 
-  // Clear ripple: a front of light leaves the cleared rows and runs through the blocks still
-  // standing in the well (not the pods beside it), fading as it goes.
-  const rip = frameUniforms.clearRipple;
-  const ripAge = max(t.sub(rip.y), 0);
-  const ripDist = abs(cellCentre.y.sub(rip.x)).add(abs(cellCentre.x).mul(0.35));
-  const ripple = exp(ripDist.sub(ripAge.mul(30)).div(1.7).pow(2).negate())
-    .mul(exp(ripAge.mul(-3.2)))
-    .mul(rip.z)
-    .mul(step(abs(cellCentre.x), 5.2))
-    .mul(frameUniforms.flashLimit);
-
   // View-dependent terms.
   const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
   const rim = ndv.oneMinus().pow(3).mul(u.rim);
@@ -193,18 +189,45 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const glyph = is(1).mul(g1).add(is(2).mul(g2)).add(is(3).mul(g3)).add(is(4).mul(g4)).add(is(5).mul(g5)).add(is(6).mul(g6)).add(is(7).mul(g7));
   const glyphMask = clamp(glyph, 0, 1).mul(front).mul(glyphs);
 
-  // Piece colour with a saturation lift, so lighting, clearcoat and bloom can't bleach it.
-  const raw = a0.xyz;
+  // The stack's tone. A slow field of colour lies across the well: bands that lean, a few cells
+  // wide. Where a block stands in it turns its hue a little either way, and every clear moves the
+  // field on. The change travels: a front leaves the cleared rows and each block takes the new
+  // tone, flaring as the front passes it. A fresh board has no spread at all (one colour); it opens
+  // up over the first few clears. Falling rows keep the tone of where they are seen, not of where
+  // they will land.
+  const tone = frameUniforms.stackTone;
+  const seenY = cellCentre.y.add(a1.y.mul(dropRemain));
+  const toneAge = max(t.sub(tone.y), 0);
+  const toneReach = toneAge.mul(26).sub(abs(seenY.sub(tone.x)).add(abs(cellCentre.x).mul(0.4)));
+  const toneBlend = smoothstep(0, 2.5, toneReach).mul(step(0, t.sub(tone.y)));
+  const toneFront = exp(toneReach.sub(1.2).div(1.6).pow(2).negate()).mul(exp(toneAge.mul(-2.2))).mul(step(0, t.sub(tone.y))).mul(step(0.001, tone.w));
+  const field = (phase: Node<'float'>) =>
+    sin(phase.add(cellCentre.x.mul(0.52)).add(seenY.mul(0.4)))
+      .mul(0.65)
+      .add(sin(phase.mul(1.7).sub(cellCentre.x.mul(0.31)).add(seenY.mul(0.74))).mul(0.35))
+      .mul(clamp(phase.div(4.5), 0, 1));
+  const hueTurn = mix(field(tone.z), field(tone.w), toneBlend).mul(u.hueDrift);
+
+  // Illumination: a block is full of light at the moment it locks and the light drains out of it
+  // over the next seconds, so the stack shows where the last few pieces went; the tone's front
+  // fills it for an instant as well.
+  const lit = clamp(max(max(exp(max(sinceLock, 0).mul(-1.05)).mul(step(0, sinceLock)), litBase), toneFront.mul(0.85).mul(step(0.0001, u.hueDrift)).mul(frameUniforms.flashLimit)), 0, 1);
+
+  // Piece colour, turned about the grey axis by the stack's tone, with a saturation lift so
+  // lighting, clearcoat and bloom can't bleach it.
+  const grey = vec3(0.57735, 0.57735, 0.57735);
+  const turned = a0.xyz.mul(cos(hueTurn)).add(cross(grey, a0.xyz).mul(sin(hueTurn))).add(grey.mul(dot(grey, a0.xyz).mul(cos(hueTurn).oneMinus())));
+  const raw = max(turned, 0);
   const base = max(mix(vec3(dot(raw, vec3(0.2126, 0.7152, 0.0722))), raw, u.saturation), 0);
   // Themed surface pattern; the cell position (rounded instance translation) varies it per block.
   const seed = round(positionLocal.sub(positionGeometry));
-  const surf = buildSurface(preset.surface, { p, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity) });
+  const surf = buildSurface(preset.surface, { p, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
   const music = frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(u.musicGlow).mul(frameUniforms.reactivity);
   const albedo = surf.albedo.mul(u.albedo).mul(ao).mul(surface).mul(mix(float(1), float(0.3), glyphMask));
   // A preset edge colour only tints the piece colour (at most 40 %); pure white edges washed blocks out.
   const edgeTint = mix(mix(base, u.edgeColor, 0.4), base, u.edgeUsePiece);
   const glow = base
-    .mul(u.emissive.add(core).add(rim).add(music).add(flash.mul(1.4)).add(spawnPulse).add(ripple.mul(0.6)))
+    .mul(u.emissive.add(core).add(rim).add(music).add(flash.mul(1.4)).add(spawnPulse))
     .add(edgeTint.mul(edge.mul(u.edgeGlow).mul(float(1).add(music))))
     .add(surf.emissive)
     .mul(ao)
@@ -232,6 +255,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     surface: preset.surface,
     collapseAt,
     collapseSpin,
+    lit: litBase,
     apply(next: BlockMaterialPreset): void {
       material.roughness = next.roughness;
       material.metalness = next.metalness;
@@ -250,6 +274,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
       u.musicGlow.value = next.musicGlow;
       u.saturation.value = next.saturation;
       u.wobble.value = next.wobble ?? 0;
+      u.hueDrift.value = ((next.hueDrift ?? 0) * Math.PI) / 180;
     },
   };
   handle.apply(preset);

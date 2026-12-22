@@ -45,10 +45,12 @@ export function createGhostDepthMaterial(): MeshBasicNodeMaterial {
 }
 
 /**
- * Ghost piece: an even translucent body in the piece colour with an outline on the piece's
- * outer silhouette only (per-cell neighbour mask: bits left, right, down, up), so it reads as
- * one shape. Drawn on a unit box (not the block geometry), slightly enlarged so cells meet; the
- * depth pre-pass resolves overlaps.
+ * Ghost piece: nothing but a line around the piece's outer silhouette, where it will land. Each
+ * cell works out the silhouette inside itself from its neighbours (per-cell mask: bits left, right,
+ * down, up): its own square, carried on through the sides that have a neighbour, with the free
+ * corners rounded; the line is the band just inside that border. Drawn on the front of a unit box
+ * (not the block geometry), slightly enlarged so the cells' lines join. Ghost visibility sets how
+ * strongly the line shows.
  */
 export function createGhostMaterial(mask: InstancedBufferAttribute): { material: MeshBasicNodeMaterial; color: ColorUniform; opacity: FloatUniform } {
   const color = uniform(new Vector3(1, 1, 1));
@@ -56,24 +58,21 @@ export function createGhostMaterial(mask: InstancedBufferAttribute): { material:
   const p = positionGeometry;
   const m = (instancedBufferAttribute(mask, 'vec4') as unknown as Node<'vec4'>).x;
   const bit = (i: number) => mod(floor(m.div(2 ** i)), 2);
-  // A crisp band along the silhouette (sharp inner edge), so it stays legible over bright worlds.
-  const near = (v: Parameters<typeof smoothstep>[2]) => smoothstep(GHOST_HALF - 0.075, GHOST_HALF - 0.06, v);
-  const outer = max(
-    max(bit(0).oneMinus().mul(near(p.x.negate())), bit(1).oneMinus().mul(near(p.x))),
-    max(bit(2).oneMinus().mul(near(p.y.negate())), bit(3).oneMinus().mul(near(p.y))),
-  );
-  // Outline only toward the front, so the silhouette reads from the camera.
-  const front = smoothstep(GHOST_HALF - 0.1, GHOST_HALF - 0.01, p.z);
-  const outline = outer.mul(front) as unknown as Node<'float'>;
-  const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
-  // Flat translucent fill (front face strongest) under a light outline: unmistakably a ghost
-  // next to the glossy bevelled blocks. Ghost visibility 0.5 (default) gives fill 0.3, outline 1.
-  const fill = mix(float(0.2), float(0.3), front).add(ndv.oneMinus().mul(0.05)).mul(opacity.mul(1.2).add(0.4));
-  const lineAlpha = clamp(opacity.mul(0.8).add(0.6), 0, 1);
-  const alpha = clamp(mix(fill, lineAlpha, outline), 0, 1);
-  const lineColor = mix(color, vec3(1), 0.45).mul(1.15);
+  const lo = vec2(mix(float(-GHOST_HALF), float(-GHOST_HALF - 1), bit(0)), mix(float(-GHOST_HALF), float(-GHOST_HALF - 1), bit(2)));
+  const hi = vec2(mix(float(GHOST_HALF), float(GHOST_HALF + 1), bit(1)), mix(float(GHOST_HALF), float(GHOST_HALF + 1), bit(3)));
+  const radius = 0.17;
+  const q = abs(p.xy.sub(lo.add(hi).mul(0.5))).sub(hi.sub(lo).mul(0.5).sub(radius));
+  // Signed distance to the rounded silhouette: negative inside it.
+  const sd = length(max(q, 0)).add(min(max(q.x, q.y), 0)).sub(radius);
+  const width = 0.075;
+  const line = smoothstep(-width - 0.014, -width + 0.004, sd).mul(smoothstep(0.004, -0.012, sd));
+  // A faint glow inside the line, so it reads as light and not as a drawn frame.
+  const glow = smoothstep(-0.36, -width, sd).mul(smoothstep(0.004, -0.012, sd)).mul(0.1);
+  // Only the face towards the camera: the box's sides would double the line in perspective.
+  const front = step(GHOST_HALF - 0.004, p.z);
+  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))), 0, 1).mul(front);
   const material = new MeshBasicNodeMaterial();
-  material.colorNode = vec4(mix(color.mul(0.62), lineColor, outline), alpha);
+  material.colorNode = vec4(mix(color, vec3(1, 1, 1), 0.82).mul(1.25), alpha as unknown as Node<'float'>);
   material.transparent = true;
   material.depthWrite = false;
   noBloom(material);
@@ -106,13 +105,7 @@ export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: Pla
   const floorGlow = exp(vy.mul(-9)).mul(0.35);
   const danger = frameUniforms.danger.mul(smoothstep(0.55, 1, vy)).mul(0.5);
   const accent = u.accent;
-  // The grid lifts with every clear and, faintly, with the beat; the floor glow breathes with it.
-  const beat = frameUniforms.beatPulse.mul(frameUniforms.reactivity);
-  const lift = frameUniforms.clearPulse.mul(frameUniforms.flashLimit);
-  const base = u.tint
-    .add(accent.mul(gridLine.mul(float(0.035).add(lift.mul(0.05)).add(beat.mul(0.012)))))
-    .add(accent.mul(floorGlow.mul(float(0.06).add(beat.mul(0.05)).add(lift.mul(0.08)))))
-    .add(vec3(0.9, 0.15, 0.25).mul(danger));
+  const base = u.tint.add(accent.mul(gridLine.mul(0.035))).add(accent.mul(floorGlow.mul(0.06))).add(vec3(0.9, 0.15, 0.25).mul(danger));
   const material = new MeshBasicNodeMaterial();
   material.colorNode = vec4(base, u.opacity);
   material.transparent = true;
@@ -131,19 +124,9 @@ export function createFrameMaterial(): { material: MeshStandardNodeMaterial; acc
   material.metalness = 0.85;
   material.envMapIntensity = 0.25;
   const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
-  // The rails flash with a clear and tick with the beat; while music plays, a soft light also
-  // climbs the two side rails once per beat (the bottom rail is the only part wider than they are).
-  const beat = frameUniforms.beatPulse.mul(frameUniforms.reactivity);
-  const pulse = float(0.55).add(frameUniforms.clearPulse.mul(frameUniforms.flashLimit).mul(0.7)).add(beat.mul(0.12));
+  const pulse = float(0.55);
   const danger = mix(accent, vec3(1, 0.25, 0.35), frameUniforms.danger.mul(0.85));
-  const sideRail = step(abs(positionGeometry.x), 0.11);
-  const climb = positionGeometry.y.sub(frameUniforms.beatPhase.mul(22).sub(11)).div(1.5);
-  const runner = exp(climb.mul(climb).negate())
-    .mul(sideRail)
-    .mul(smoothstep(0.02, 0.15, frameUniforms.energy))
-    .mul(frameUniforms.reactivity)
-    .mul(0.28);
-  material.emissiveNode = danger.mul(ndv.pow(6).mul(0.32).add(0.035).mul(pulse).add(runner)).mul(glow);
+  material.emissiveNode = danger.mul(ndv.pow(6).mul(0.32).add(0.035)).mul(pulse).mul(glow);
   return { material, accent, glow };
 }
 

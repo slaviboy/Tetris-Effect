@@ -6,7 +6,10 @@ import { uniform } from 'three/tsl';
  * - `music.*`: the Environment Music Director's drives (0..1), already scaled by the Background
  *   intensity music level, so a shader multiplies them straight into its response;
  * - `level.*`: the Background intensity levels themselves (1 = as authored), for custom shaders
- *   that animate, light, thicken or populate something the reactive targets do not cover.
+ *   that animate, light, thicken or populate something the reactive targets do not cover;
+ * - `play`: the player's own kick (0..1.2, since SDK 1.8): it jumps with every clear (more for a
+ *   bigger one), a little with a hard drop or a lock, and decays in about a second. The music
+ *   drives above already include it; a custom shader can read it to answer play directly.
  *
  * Board, block, light-rig and post code never read these, and the protected `frameUniforms` keep
  * their meaning (PROTECTED_PLAYFIELD.md), so nothing here can change how the playfield looks.
@@ -38,6 +41,7 @@ export const environmentUniforms = {
     creatures: uniform(1),
     atmosphere: uniform(1),
   },
+  play: uniform(0),
 };
 
 export type EnvironmentUniforms = typeof environmentUniforms;

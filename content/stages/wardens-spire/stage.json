@@ -88,16 +88,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "wardenBasalt",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#36b6d6",
-      "O": "#e8b830",
-      "T": "#a050d0",
-      "S": "#4cb848",
-      "Z": "#e0402e",
-      "J": "#3a6ee0",
-      "L": "#ec7a2a"
+      "I": "#f4602f",
+      "O": "#f5713d",
+      "T": "#f3461b",
+      "S": "#f46325",
+      "Z": "#f2370d",
+      "J": "#f35120",
+      "L": "#f57438"
     }
   },
   "environment": {

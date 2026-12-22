@@ -89,16 +89,16 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "frontierTimber",
+    "geometry": "soft",
+    "material": "litGlass",
     "palette": {
-      "I": "#2f9fb0",
-      "O": "#d9a32c",
-      "T": "#8c4aa8",
-      "S": "#5c9a38",
-      "Z": "#c43c2c",
-      "J": "#3561b8",
-      "L": "#d6702a"
+      "I": "#f0a242",
+      "O": "#f1ae50",
+      "T": "#ee8f2f",
+      "S": "#efa639",
+      "Z": "#ed8421",
+      "J": "#ef9834",
+      "L": "#f0b14c"
     }
   },
   "clearWave": {

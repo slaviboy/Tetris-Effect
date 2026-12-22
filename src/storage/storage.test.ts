@@ -46,6 +46,17 @@ describe('settings schema', () => {
     expect(migrateSettings({ version: 5, setup: { unlockAll: false } }).settings.setup.unlockAll).toBe(false);
   });
 
+  it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {
+    expect(defaultSettings().gameplay.nextCount).toBe(1);
+    const old = migrateSettings({ version: 5, gameplay: { nextCount: 5, dasMs: 120 } });
+    expect(old.migrated).toBe(true);
+    expect(old.settings.gameplay.nextCount).toBe(1);
+    expect(old.settings.gameplay.dasMs).toBe(120);
+    expect(migrateSettings({ version: 5, gameplay: { nextCount: 3 } }).settings.gameplay.nextCount).toBe(3);
+    // Five chosen after the change stays five.
+    expect(migrateSettings({ version: 6, gameplay: { nextCount: 5 } }).settings.gameplay.nextCount).toBe(5);
+  });
+
   it('replaces invalid values with defaults instead of failing', () => {
     const { settings } = migrateSettings({ gameplay: { dasMs: 'fast', arrMs: -5 }, graphics: { preset: 'insane' } });
     expect(settings.gameplay.dasMs).toBe(167);

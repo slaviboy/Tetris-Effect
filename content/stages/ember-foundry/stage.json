@@ -86,8 +86,17 @@
     "targetY": 0
   },
   "blocks": {
-    "geometry": "chamfer",
-    "material": "forgedMetal"
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#fa832e",
+      "O": "#fa923d",
+      "T": "#f96c1a",
+      "S": "#f98824",
+      "Z": "#f95e0b",
+      "J": "#f9761f",
+      "L": "#fa9638"
+    }
   },
   "clearWave": {
     "far": 420,

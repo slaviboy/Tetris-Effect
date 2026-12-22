@@ -15,7 +15,10 @@
  *     --moving                         first step the clock until the followed object is moving
  *     --shot                           one screenshot per stage instead
  *     --game [--board]                 start a Zen game (and keep the board visible); default: the world alone
- *     --quad                           before filming, stack four rows and drop an I piece into them
+ *     --quad [--lines 4]               before filming, stack rows and drop an I piece into them: a clear of 1 to 4 lines
+ *                                      (--lines 0: the drop clears nothing, to look at the lock alone)
+ *     --set graphics.blockDesign=azure,gameplay.nextCount=1   settings to change first
+ *     --crop x,y,w,h                   crop every frame of the filmstrip (pixels of the capture)
  *     --progress 0.5                   the run's progress, for worlds that change with it (world view)
  *   Report:
  *     --strides                        each walking model: clip, stride and where it came from, clip rate
@@ -169,15 +172,15 @@ const STRIDES = `(s) => {
   return out.join('\\n') || 'no walking models';
 }`;
 
-/** Four rows full but for the right column, a ragged pile above, and an I piece dropped into the gap. */
-const QUAD = `async (s) => {
+/** Rows full but for the right column, a ragged pile above, and an I piece dropped into the gap. */
+const QUAD = `async (s, lines) => {
   const e = s.session.engine;
   const snap = e.snapshot();
   const W = e.board.width, H = e.board.height;
   const cells = new Uint8Array(W * H);
   let seed = 4242;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
-  for (let y = 0; y < 4; y++) { let x = 0; while (x < W) { const run = 2 + Math.floor(rnd() * 3), c = 1 + Math.floor(rnd() * 7); for (let i = 0; i < run && x < W; i++, x++) if (x !== W - 1) cells[y * W + x] = c; } }
+  for (let y = 0; y < 4; y++) { let x = 0; while (x < W) { const run = 2 + Math.floor(rnd() * 3), c = 1 + Math.floor(rnd() * 7); for (let i = 0; i < run && x < W; i++, x++) if (x !== W - 1 && (y < lines || x !== 0)) cells[y * W + x] = c; } }
   for (let y = 4; y < 11; y++) for (let x = 0; x < W - 1; x++) if (rnd() < 0.72 - (y - 4) * 0.05) cells[y * W + x] = 1 + Math.floor(rnd() * 7);
   e.restore({ ...snap, cells, active: { type: 'I', rotation: 1, x: W - 3, y: 15 }, hold: 'T', holdUsed: false, queue: { items: ['S', 'L', 'O', 'Z', 'J', 'I', 'T', 'O', 'L', 'S', 'J', 'Z', 'T', 'I'], rng: [11, 22, 33, 44] }, score: 0, lines: 0, level: 1, combo: -1, backToBackActive: false, backToBackCount: 0 });
   await window.__clock.step(120, 4);
@@ -198,6 +201,21 @@ const WAIT_MOVING = `async (s, a) => {
   return false;
 }`;
 
+/**
+ * Against the dev server, edits made elsewhere while a film is being shot would make Vite reload the
+ * page and lose the game in progress. This stand-in for Vite's client keeps styles working and
+ * ignores updates (the same one e2e/audio-tracks.spec.ts uses).
+ */
+const STATIC_VITE_CLIENT = `
+import '/@vite/env';
+const sheets = new Map();
+export function updateStyle(id, css) { let s = sheets.get(id); if (!s) { s = document.createElement('style'); s.dataset.viteDevId = id; document.head.appendChild(s); sheets.set(id, s); } s.textContent = css; }
+export function removeStyle(id) { sheets.get(id)?.remove(); sheets.delete(id); }
+export function injectQuery(url) { return url; }
+export function createHotContext() { return { data: {}, accept() {}, acceptExports() {}, dispose() {}, prune() {}, decline() {}, invalidate() {}, on() {}, off() {}, send() {} }; }
+export class ErrorOverlay extends HTMLElement {}
+`;
+
 const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: unknown } }).__PRISMFALL__.shell, a), { e: expr, a: arg });
 
 const server = await ensureServer();
@@ -213,6 +231,7 @@ try {
     if (m.type() === 'error') console.log(`  [error] ${m.text().slice(0, 300)}`);
   });
   await page.addInitScript(CLOCK);
+  if (dev) await page.route('**/@vite/client', (route) => route.fulfill({ contentType: 'text/javascript', body: STATIC_VITE_CLIENT }));
   await page.goto(has('webgl2') ? `${BASE}?backend=webgl2` : BASE);
   await page.getByTestId('boot-start').click({ timeout: 120_000 });
   await page.getByTestId('main-menu').waitFor({ timeout: 120_000 });
@@ -221,14 +240,21 @@ try {
     h.updateSection('setup', { unlockAll: true });
     h.updateSection('interface', { liveWorldPreviews: false });
   });
+  for (const pair of opt('set', '').split(',').filter(Boolean)) {
+    const [path, raw = ''] = pair.split('=');
+    const [section, key] = (path as string).split('.');
+    const value = raw === 'true' ? true : raw === 'false' ? false : raw !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
+    await page.evaluate(([sec, k, v]) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection(sec as string, { [k as string]: v }), [section, key, value]);
+  }
   const run = shell(page);
   mkdirSync(outDir, { recursive: true });
   let installed = false;
   for (const stage of stages) {
     if (stages.length > 1) console.log(`== ${stage}`);
     if (has('game')) {
-      await run(`(s, id) => s.startGame({ modeId: 'zen', variantId: 'still', stageId: id, seed: 4242 })`, stage);
-      for (let i = 0; i < 240 && (await run('(s) => s.session && s.session.status')) !== 'running'; i++) await page.waitForTimeout(250);
+      // Wait for this stage's own session: the one from the stage before may still be running.
+      await run(`(s, id) => { window.__before = s.session; return s.startGame({ modeId: 'zen', variantId: 'still', stageId: id, seed: 4242 }); }`, stage);
+      for (let i = 0; i < 240 && (await run('(s) => s.session && s.session !== window.__before && s.session.status')) !== 'running'; i++) await page.waitForTimeout(250);
       await page.waitForTimeout(4500);
     } else {
       await run(`(s, id) => s.stageManager.show(id, { transition: 0 })`, stage);
@@ -254,14 +280,16 @@ try {
       mkdirSync(dir, { recursive: true });
       await page.evaluate(() => (window as unknown as { __clock: { freeze(): void } }).__clock.freeze());
       if (has('moving') && camera.layer && !(await run(WAIT_MOVING, { layer: camera.layer, child: camera.child }))) console.log('  the followed object never moved');
-      if (has('quad') && has('game')) await run(QUAD);
+      if (has('quad') && has('game')) await run(QUAD, Math.max(0, Math.min(4, Number(opt('lines', '4')))));
       for (let i = 0; i < frames; i++) {
         await page.evaluate(([ms, sub]) => (window as unknown as { __clock: { step(ms: number, sub: number): Promise<void> } }).__clock.step(ms as number, sub as number), [dtMs, Math.max(1, Math.round(dtMs / 20))]);
         await page.screenshot({ path: join(dir, `f-${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 88 });
       }
       await page.evaluate(() => (window as unknown as { __clock: { thaw(): void } }).__clock.thaw());
       const rows = Math.ceil(frames / cols);
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(dir, 'f-%03d.jpg'), '-vf', `scale=${Math.floor(1920 / cols)}:-2,tile=${cols}x${rows}:padding=4:color=white`, '-frames:v', '1', '-q:v', '3', join(dir, 'sheet.jpg')]);
+      const crop = opt('crop', '');
+      const cut = crop ? `crop=${crop.split(',').slice(2).concat(crop.split(',').slice(0, 2)).join(':')},` : '';
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(dir, 'f-%03d.jpg'), '-vf', `${cut}scale=${Math.floor(1920 / cols)}:-2,tile=${cols}x${rows}:padding=4:color=white`, '-frames:v', '1', '-q:v', '3', join(dir, 'sheet.jpg')]);
       console.log(`sheet: ${join(dir, 'sheet.jpg')}`);
     }
   }
