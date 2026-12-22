@@ -1,5 +1,5 @@
 import { AdditiveBlending, CylinderGeometry, DoubleSide, InstancedBufferAttribute, InstancedMesh, Matrix4, MeshBasicNodeMaterial, Quaternion, Vector3 } from 'three/webgpu';
-import { abs, clamp, dot, exp, float, fract, instancedBufferAttribute, mrt, normalView, positionGeometry, positionViewDirection, smoothstep, vec4 } from 'three/tsl';
+import { abs, cameraPosition, clamp, dot, exp, float, fract, instancedBufferAttribute, length, mrt, normalView, positionGeometry, positionViewDirection, positionWorld, smoothstep, vec4 } from 'three/tsl';
 import { z } from 'zod';
 import type { ComponentFactory } from '../../../sdk/types';
 import { additiveFog } from '../../shaders/uniforms';
@@ -21,6 +21,11 @@ const schema = z.object({
   sequence: z.number().int().min(1).default(4),
   tilt: zVec3.default([0, 0, 0]),
   seed: z.number().default(3),
+  /**
+   * How much of the scene fog dims the beams with distance (since SDK 1.8): 1 = all of it, lower
+   * lets far beams show through a thick fog.
+   */
+  fog: z.number().min(0).max(1).default(1),
 });
 
 /** Vertical light pillars that flash in a beat-synchronised sequence. */
@@ -29,7 +34,7 @@ export const beamsComponent: ComponentFactory<z.infer<typeof schema>> = {
   version: 1,
   description: 'Light pillars arranged in an arc that flash in sequence with the beat.',
   schema,
-  create(_ctx, p) {
+  create(ctx, p) {
     const geometry = new CylinderGeometry(p.width, p.width * 0.6, p.height, 16, 1, true);
     geometry.translate(0, p.height / 2, 0);
     const phases = new Float32Array(p.count);
@@ -50,7 +55,12 @@ export const beamsComponent: ComponentFactory<z.infer<typeof schema>> = {
     const edge = float(1).sub(abs(dot(normalView, positionViewDirection))).pow(0.5).oneMinus().add(0.15);
     const color = colorUniform(p.color).mul(float(p.base).add(flash)).mul(vertical).mul(clamp(edge, 0, 1)).mul(u.intensity).mul(u.presence);
     const material = new MeshBasicNodeMaterial();
-    material.colorNode = vec4(additiveFog(color), 1);
+    // Additive light fades with the fog's transmittance; `fog` below 1 takes that share of its density.
+    const thinFog = (): typeof color => {
+      const d = length(positionWorld.sub(cameraPosition)).mul(ctx.uniforms.fogDensity).mul(p.fog);
+      return color.mul(exp(d.mul(d).negate()));
+    };
+    material.colorNode = vec4(p.fog === 1 ? additiveFog(color) : thinFog(), 1);
     material.transparent = true;
     material.depthWrite = false;
     material.blending = AdditiveBlending;

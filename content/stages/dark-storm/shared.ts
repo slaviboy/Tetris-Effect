@@ -81,8 +81,8 @@ export const FLASH_POWER = 9000;
 /** Lightning's colour: a cold blue-white (linear). */
 export const FLASH_COLOR: [number, number, number] = [0.78, 0.86, 1.0];
 /** The storm's ambient: almost black blue-grey sky light, and a darker ground. */
-const AMBIENT_SKY: [number, number, number] = [0.075, 0.09, 0.12];
-const AMBIENT_GROUND: [number, number, number] = [0.008, 0.0088, 0.01];
+const AMBIENT_SKY: [number, number, number] = [0.11, 0.132, 0.176];
+const AMBIENT_GROUND: [number, number, number] = [0.013, 0.0143, 0.0163];
 /** A faint break in the storm far to the right: the horizon's last light. */
 export const GLOW_AZIMUTH = 34;
 export const GLOW_COLOR: [number, number, number] = [0.05, 0.058, 0.064];
@@ -663,8 +663,8 @@ export function hash2(p: V2): F {
 export function skyRadiance(s: Storm, dir: V3, blur: F | number = 0): V3 {
   const blurN = cast<F>(typeof blur === 'number' ? float(blur) : blur);
   const el = cast<F>(dir.y);
-  const zenith = vec3(0.008, 0.0095, 0.013);
-  const horizon = vec3(0.028, 0.033, 0.042);
+  const zenith = vec3(0.012, 0.0143, 0.0195);
+  const horizon = vec3(0.042, 0.05, 0.064);
   let col = cast<V3>(mix(horizon, zenith, smoothstep(0.0, 0.32, el)));
   // The break in the storm: a long, low band of slightly brighter sky.
   const az = (GLOW_AZIMUTH * Math.PI) / 180;

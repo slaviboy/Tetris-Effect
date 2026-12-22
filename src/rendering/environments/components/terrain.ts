@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Mesh, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, Color, Mesh, MeshStandardNodeMaterial, type Node } from 'three/webgpu';
 import {
   attribute,
   cameraPosition,
@@ -14,12 +14,15 @@ import {
   mx_worley_noise_vec2,
   normalWorldGeometry,
   normalize,
+  output,
   positionLocal,
+  positionView,
   positionWorld,
   sin,
   smoothstep,
   step,
   transformNormalToView,
+  uniform,
   vec2,
   vec3,
   vec4,
@@ -85,6 +88,13 @@ const schema = z.object({
    * on the ground it crosses, most on crests and ripple faces, in `color` (default `colors.sparkle`).
    */
   clearWave: z.object({ glint: z.number().min(0).default(0), sheen: z.number().min(0).default(0), color: zColor.optional() }).prefault({}),
+  /**
+   * The ground's own distance haze (since SDK 1.8): it fades into `color` at `density` exactly as
+   * the scene fog would with those values, and takes no scene fog. For a world whose air or water
+   * should be brighter or thinner in the distance than the fog that also falls on the blocks. Left
+   * out, the ground takes the scene fog as before.
+   */
+  haze: z.object({ color: zColor, density: z.number().positive().max(0.1) }).optional(),
 });
 
 type Params = z.infer<typeof schema>;
@@ -258,7 +268,13 @@ export const terrainComponent: ComponentFactory<Params> = {
     material.metalness = 0;
     material.emissiveNode = emissive;
     material.mrtNode = mrt({ emissive: vec4(bloomSource, 1) });
-    material.fog = true;
+    if (p.haze) {
+      // Exponential-squared fog on view depth towards the world's own colour, read as the scene
+      // fog's colour is (not through `colorUniform`), so the same two values give the same picture.
+      const depth = positionView.z.negate().mul(p.haze.density);
+      material.fog = false;
+      material.outputNode = vec4(mix(output.rgb, uniform(new Color(p.haze.color)), depth.mul(depth).negate().exp().oneMinus()), output.a);
+    } else material.fog = true;
     // Stage crossfades reveal the ground outward from the playfield instead of fading it to black.
     material.opacityNode = revealMask(u.presence);
     material.alphaTest = 0.5;

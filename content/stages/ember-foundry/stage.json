@@ -26,9 +26,9 @@
     "density": 0.0034
   },
   "backdrop": {
-    "top": "#080302",
+    "top": "#0c0503",
     "bottom": "#010000",
-    "glow": "#3a1206"
+    "glow": "#6a220a"
   },
   "lighting": {
     "key": {
@@ -115,10 +115,10 @@
         "id": "sky",
         "type": "sky",
         "params": {
-          "top": "#050202",
-          "horizon": "#2a0d05",
+          "top": "#0a0403",
+          "horizon": "#5a1a08",
           "bottom": "#000000",
-          "horizonGlow": 0.5,
+          "horizonGlow": 0.7,
           "horizonWidth": 0.2,
           "stars": 0,
           "nebula": 0
@@ -130,80 +130,22 @@
         "params": {
           "src": "models/foundry.glb",
           "materials": [
-            {
-              "match": "^darkMetal",
-              "preset": "darkMetal",
-              "color": "#4a3e36",
-              "roughness": 0.6,
-              "metalness": 0.3
-            },
-            {
-              "match": "^steel",
-              "preset": "metal",
-              "color": "#7a7a84",
-              "roughness": 0.4,
-              "metalness": 0.55
-            },
-            {
-              "match": "^brass",
-              "preset": "metal",
-              "color": "#b8843e",
-              "roughness": 0.3,
-              "metalness": 0.6
-            },
-            {
-              "match": "^hotMetal",
-              "preset": "hot",
-              "color": "#2a0a04",
-              "emissive": "#ff7a2a",
-              "emissiveIntensity": 0.85,
-              "musicGlow": 0.8
-            },
-            {
-              "match": "^furnaceGlow",
-              "preset": "emissive",
-              "color": "#3a1206",
-              "emissive": "#ff8a3a",
-              "emissiveIntensity": 0.7,
-              "musicGlow": 0.5
-            },
-            {
-              "match": "^molten",
-              "preset": "emissive",
-              "color": "#4a1a06",
-              "emissive": "#ffb34a",
-              "emissiveIntensity": 1.1,
-              "musicGlow": 0.4
-            }
+            {"match": "^darkMetal", "preset": "darkMetal", "color": "#4e4239", "roughness": 0.6, "metalness": 0.3},
+            {"match": "^steel", "preset": "metal", "color": "#81818c", "roughness": 0.4, "metalness": 0.55},
+            {"match": "^brass", "preset": "metal", "color": "#c38c42", "roughness": 0.3, "metalness": 0.6},
+            {"match": "^hotMetal", "preset": "hot", "color": "#2a0a04", "emissive": "#ff7a2a", "emissiveIntensity": 0.97, "musicGlow": 0.8},
+            {"match": "^furnaceGlow", "preset": "emissive", "color": "#3a1206", "emissive": "#ff8a3a", "emissiveIntensity": 0.8, "musicGlow": 0.5},
+            {"match": "^molten", "preset": "emissive", "color": "#4a1a06", "emissive": "#ffb34a", "emissiveIntensity": 1.25, "musicGlow": 0.4}
           ],
           "rotate": [
-            {
-              "match": "^gear_",
-              "axis": "z",
-              "speed": 0.22,
-              "alternate": true,
-              "beatSync": 0.8
-            }
+            {"match": "^gear_", "axis": "z", "speed": 0.22, "alternate": true, "beatSync": 0.8}
           ],
           "pistons": [
-            {
-              "match": "^piston_rod_",
-              "axis": "y",
-              "distance": 9.6,
-              "beats": 4,
-              "stagger": 0.1667
-            }
+            {"match": "^piston_rod_", "axis": "y", "distance": 9.6, "beats": 4, "stagger": 0.1667}
           ]
         },
         "bind": [
-          {
-            "target": "emissive",
-            "feature": "bass",
-            "amount": 0.5,
-            "category": "lighting",
-            "attackMs": 30,
-            "releaseMs": 450
-          }
+          {"target": "emissive", "feature": "bass", "amount": 0.5, "category": "lighting", "attackMs": 30, "releaseMs": 450}
         ]
       },
       {
@@ -215,38 +157,22 @@
             {"position": [-48, -14, -74], "yaw": 40, "scale": 0.15, "snapToGround": false},
             {"position": [52, -14, -80], "yaw": -40, "scale": 0.15, "snapToGround": false}
           ],
-          "animation": {
-            "clip": "Take 001",
-            "speed": 1,
-            "vary": 0.1
-          },
+          "animation": {"clip": "Take 001", "speed": 1, "vary": 0.1},
           "render": "solid",
-          "exposure": 0.85
+          "exposure": 0.97
         }
       },
       {
         "id": "molten-channel",
         "type": "lava",
         "params": {
-          "position": [
-            0,
-            -14.4,
-            -150
-          ],
-          "rotation": [
-            -1.5708,
-            0,
-            0
-          ],
+          "position": [0, -14.4, -150],
+          "rotation": [-1.5708, 0, 0],
           "width": 37,
           "depth": 250,
-          "heat": 1.1,
+          "heat": 1.35,
           "scale": 0.07,
-          "flow": [
-            0,
-            0,
-            0.9
-          ]
+          "flow": [0, 0, 0.9]
         },
         "bind": []
       },
@@ -339,84 +265,39 @@
         "id": "embers",
         "type": "particles",
         "params": {
-          "clearWave": {
-            "brightness": 1.4,
-            "stir": 1.8
-          },
-          "count": 3500,
-          "center": [
-            0,
-            5,
-            -110
-          ],
-          "size": [
-            300,
-            90,
-            200
-          ],
+          "clearWave": {"brightness": 1.4, "stir": 1.8},
+          "count": 4500,
+          "center": [0, 5, -110],
+          "size": [300, 90, 200],
           "color": "#ff7a2a",
           "colorB": "#ffd27a",
           "minSize": 0.08,
           "maxSize": 0.3,
-          "velocity": [
-            0.2,
-            1.4,
-            0.3
-          ],
+          "velocity": [0.2, 1.4, 0.3],
           "turbulence": 0.9,
           "twinkle": 0.8,
-          "brightness": 1.7,
+          "brightness": 1.9,
           "shape": "spark",
           "seed": 31
         },
         "bind": [
-          {
-            "target": "brightness",
-            "feature": "bass",
-            "amount": 0.8,
-            "category": "particles",
-            "attackMs": 30,
-            "releaseMs": 400
-          },
-          {
-            "target": "speed",
-            "feature": "spectralFlux",
-            "amount": 0.8,
-            "category": "particles"
-          }
+          {"target": "brightness", "feature": "bass", "amount": 0.8, "category": "particles", "attackMs": 30, "releaseMs": 400},
+          {"target": "speed", "feature": "spectralFlux", "amount": 0.8, "category": "particles"}
         ]
       },
       {
         "id": "smoke",
         "type": "clouds",
         "params": {
-          "clearWave": {
-            "glow": 0.12,
-            "color": "#ff7a30"
-          },
+          "clearWave": {"glow": 0.12, "color": "#ff7a30"},
           "count": 34,
-          "center": [
-            0,
-            25,
-            -190
-          ],
-          "spread": [
-            420,
-            70,
-            160
-          ],
-          "size": [
-            70,
-            160
-          ],
-          "color": "#2a1610",
-          "colorB": "#4a2010",
-          "opacity": 0.4,
-          "drift": [
-            0.6,
-            0.4,
-            0
-          ],
+          "center": [0, 25, -190],
+          "spread": [420, 70, 160],
+          "size": [70, 160],
+          "color": "#3a1e14",
+          "colorB": "#6a2a14",
+          "opacity": 0.3,
+          "drift": [0.6, 0.4, 0],
           "additive": false,
           "seed": 7
         },

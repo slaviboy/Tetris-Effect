@@ -127,45 +127,31 @@
         "id": "sky",
         "type": "sky",
         "params": {
-          "clearWave": {
-            "glow": 0.3,
-            "color": "#ff5a1a"
-          },
-          "top": "#050303",
-          "mid": "#1e0a06",
-          "midHeight": 0.1,
-          "horizon": "#5a1a08",
+          "clearWave": {"glow": 0.3, "color": "#ff5a1a"},
+          "top": "#160806",
+          "mid": "#3a1208",
+          "midHeight": 0.2,
+          "horizon": "#8a2a0c",
           "bottom": "#1a0806",
-          "horizonGlow": 0.45,
-          "horizonWidth": 0.08,
+          "horizonGlow": 0.7,
+          "horizonWidth": 0.16,
           "stars": 0.12,
           "starSize": 0.7
         },
         "bind": [
-          {
-            "target": "glow",
-            "feature": "bass",
-            "amount": 0.25,
-            "attackMs": 80,
-            "releaseMs": 900
-          }
+          {"target": "glow", "feature": "bass", "amount": 0.25, "attackMs": 80, "releaseMs": 900}
         ]
       },
       {
         "id": "fire-streaks",
         "type": "meteors",
         "params": {
-          "interval": 26,
+          "interval": 12,
           "intensityBoost": 0.5,
           "fireballs": 0,
-          "showers": {
-            "enabled": false
-          },
+          "showers": {"enabled": false},
           "elevation": [8, 40],
-          "colors": {
-            "green": 0,
-            "orange": 1
-          },
+          "colors": {"green": 0, "orange": 1},
           "brightness": 0.8,
           "avoid": [
             {"direction": [0.47, 0.22, -0.88], "radius": 8}
@@ -178,121 +164,29 @@
         "id": "lava-fields",
         "type": "terrain",
         "params": {
-          "clearWave": {
-            "glint": 0.7,
-            "sheen": 0.3,
-            "color": "#ffb060"
-          },
-          "height": {
-            "base": -15,
-            "seed": 61,
-            "layers": [
-              {
-                "type": "ridged",
-                "amplitude": 9,
-                "scale": 60,
-                "octaves": 4,
-                "sharpness": 2.2
-              },
-              {
-                "type": "fbm",
-                "amplitude": 5,
-                "scale": 90,
-                "octaves": 3
-              },
-              {
-                "type": "cone",
-                "amplitude": 135,
-                "center": [
-                  250,
-                  -470
-                ],
-                "radius": 250,
-                "crater": 0.16,
-                "roughness": 0.25
-              },
-              {
-                "type": "ridged",
-                "amplitude": 70,
-                "scale": 160,
-                "octaves": 4,
-                "sharpness": 2.0,
-                "band": {
-                  "near": 300,
-                  "ramp": 120,
-                  "far": 5000
-                },
-                "offset": [
-                  400,
-                  0
-                ]
-              }
-            ],
-            "clearing": {
-              "center": [
-                0,
-                -8
-              ],
-              "radius": 26,
-              "falloff": 24,
-              "depth": 2.5
-            }
-          },
-          "mesh": {
-            "near": 12,
-            "far": 1000,
-            "rows": 230,
-            "cols": 230,
-            "spread": 1.45
-          },
-          "colors": {
-            "low": "#0c0908",
-            "high": "#1a1412",
-            "rock": "#0a0808",
-            "sparkle": "#ffb06a"
-          },
-          "ripples": {
-            "strength": 0.0
-          },
-          "sparkle": 0.2,
+          "clearWave": {"glint": 0.7, "sheen": 0.3, "color": "#ffb060"},
+          "height": {"base": -15, "seed": 61, "layers": [{"type": "ridged", "amplitude": 9, "scale": 60, "octaves": 4, "sharpness": 2.2}, {"type": "fbm", "amplitude": 5, "scale": 90, "octaves": 3}, {"type": "cone", "amplitude": 135, "center": [250, -470], "radius": 250, "crater": 0.16, "roughness": 0.25}, {"type": "ridged", "amplitude": 70, "scale": 160, "octaves": 4, "sharpness": 2.0, "band": {"near": 300, "ramp": 120, "far": 5000}, "offset": [400, 0]}], "clearing": {"center": [0, -8], "radius": 26, "falloff": 24, "depth": 2.5}},
+          "mesh": {"near": 12, "far": 1000, "rows": 230, "cols": 230, "spread": 1.45},
+          "colors": {"low": "#170f0c", "high": "#2c1e18", "rock": "#140d0a", "sparkle": "#ffb06a"},
+          "ripples": {"strength": 0.0},
+          "sparkle": 0.3,
           "roughness": 0.6,
           "rockSlope": 0.4,
-          "glow": {
-            "color": "#ff4a1a",
-            "strength": 0.0
-          },
-          "lava": {
-            "strength": 1.1,
-            "y": -13.8,
-            "color": "#ff3a0a",
-            "hot": "#ffb050",
-            "speed": 0.06
-          },
+          "glow": {"color": "#ff4a1a", "strength": 0.1},
+          "lava": {"strength": 1.25, "y": -12.8, "color": "#ff3a0a", "hot": "#ffb050", "speed": 0.06},
           "heatHaze": 0.3
         },
         "bind": [
-          {
-            "target": "glow",
-            "feature": "bass",
-            "amount": 0.15,
-            "attackMs": 60,
-            "releaseMs": 700
-          }
+          {"target": "glow", "feature": "bass", "amount": 0.15, "attackMs": 60, "releaseMs": 700}
         ]
       },
       {
         "id": "eruption",
         "type": "emitter",
         "params": {
-          "positions": [
-            [
-              250,
-              118,
-              -470
-            ]
-          ],
+          "positions": [[250, 118, -470]],
           "trigger": "bar",
-          "count": 90,
+          "count": 140,
           "shape": "spark",
           "color": "#ffb04a",
           "colorB": "#ff4a12",
@@ -304,20 +198,10 @@
           "drag": 0.25,
           "life": 3.2,
           "swirl": 0.4,
-          "direction": [
-            0,
-            1,
-            0
-          ]
+          "direction": [0, 1, 0]
         },
         "bind": [
-          {
-            "target": "amount",
-            "feature": "sectionIntensity",
-            "amount": 0.7,
-            "attackMs": 300,
-            "releaseMs": 1500
-          }
+          {"target": "amount", "feature": "sectionIntensity", "amount": 0.7, "attackMs": 300, "releaseMs": 1500}
         ]
       },
       {
@@ -377,86 +261,43 @@
         "id": "crater-glow",
         "type": "clouds",
         "params": {
-          "count": 10,
-          "center": [
-            250,
-            122,
-            -470
-          ],
-          "spread": [
-            40,
-            18,
-            30
-          ],
-          "size": [
-            28,
-            55
-          ],
+          "count": 14,
+          "center": [250, 122, -470],
+          "spread": [40, 18, 30],
+          "size": [28, 55],
           "color": "#ff5a1a",
           "colorB": "#ffb04a",
-          "opacity": 0.16,
-          "drift": [
-            0.4,
-            0.6,
-            0
-          ],
+          "opacity": 0.3,
+          "drift": [0.4, 0.6, 0],
           "additive": true,
           "seed": 11
         },
         "bind": [
-          {
-            "target": "opacity",
-            "feature": "bass",
-            "amount": 0.6,
-            "attackMs": 60,
-            "releaseMs": 800
-          }
+          {"target": "opacity", "feature": "bass", "amount": 0.6, "attackMs": 60, "releaseMs": 800}
         ]
       },
       {
         "id": "embers",
         "type": "particles",
         "params": {
-          "clearWave": {
-            "brightness": 1.5,
-            "stir": 1.8
-          },
-          "count": 1800,
-          "center": [
-            0,
-            0,
-            -50
-          ],
-          "size": [
-            180,
-            40,
-            110
-          ],
+          "clearWave": {"brightness": 1.5, "stir": 1.8},
+          "count": 2800,
+          "center": [0, 0, -50],
+          "size": [180, 40, 110],
           "color": "#ffb04a",
           "colorB": "#ff4a12",
           "minSize": 0.05,
           "maxSize": 0.14,
-          "velocity": [
-            0.6,
-            1.8,
-            0.2
-          ],
+          "velocity": [0.6, 1.8, 0.2],
           "turbulence": 1.2,
           "twinkle": 0.8,
-          "brightness": 1.1,
+          "brightness": 1.25,
           "shape": "spark",
           "seed": 81,
           "bloom": 0.7
         },
         "bind": [
-          {
-            "target": "speed",
-            "feature": "overallEnergy",
-            "amount": 0.6,
-            "category": "particles",
-            "attackMs": 200,
-            "releaseMs": 1200
-          }
+          {"target": "speed", "feature": "overallEnergy", "amount": 0.6, "category": "particles", "attackMs": 200, "releaseMs": 1200}
         ]
       },
       {
@@ -501,44 +342,20 @@
         "id": "heat-smoke",
         "type": "clouds",
         "params": {
-          "clearWave": {
-            "glow": 0.08,
-            "color": "#ff6a2a"
-          },
+          "clearWave": {"glow": 0.08, "color": "#ff6a2a"},
           "count": 24,
-          "center": [
-            0,
-            -6,
-            -220
-          ],
-          "spread": [
-            600,
-            20,
-            220
-          ],
-          "size": [
-            60,
-            140
-          ],
-          "color": "#3a1e18",
-          "colorB": "#5a2a1a",
-          "opacity": 0.2,
-          "drift": [
-            1.5,
-            0.3,
-            0.2
-          ],
+          "center": [0, -6, -220],
+          "spread": [600, 20, 220],
+          "size": [60, 140],
+          "color": "#4a241a",
+          "colorB": "#7a3418",
+          "opacity": 0.26,
+          "drift": [1.5, 0.3, 0.2],
           "additive": false,
           "seed": 13
         },
         "bind": [
-          {
-            "target": "opacity",
-            "feature": "sectionIntensity",
-            "amount": 0.3,
-            "attackMs": 1200,
-            "releaseMs": 3000
-          }
+          {"target": "opacity", "feature": "sectionIntensity", "amount": 0.3, "attackMs": 1200, "releaseMs": 3000}
         ]
       }
     ]

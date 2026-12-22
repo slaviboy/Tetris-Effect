@@ -103,7 +103,7 @@ export const skyComponent: ComponentFactory<Params> = {
           // Light: a faint glow from below and from the horizon's break, and every flash inside.
           // Mottled: lumps hanging low are darker, thinner edges catch a little more of the night.
           const mottle = float(1.25).sub(lumps.b.mul(0.9)).add(lumps.a.sub(0.5).mul(0.12));
-          const ambient = vec3(0.012, 0.0142, 0.0188).mul(h.mul(0.5).add(0.5)).mul(mottle).add(vec3(0.01, 0.012, 0.014).mul(near).mul(smoothstep(3000, 11000, t)));
+          const ambient = vec3(0.019, 0.0225, 0.03).mul(h.mul(0.5).add(0.5)).mul(mottle).add(vec3(0.01, 0.012, 0.014).mul(near).mul(smoothstep(3000, 11000, t)));
           let light: V3 = cast<V3>(ambient);
           for (let k = 0; k < MAX_FLASH; k++) {
             const fp = cast<V4>(u.flashPos.element(int(k)));

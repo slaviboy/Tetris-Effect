@@ -24,8 +24,8 @@
     "density": 0.0085
   },
   "backdrop": {
-    "top": "#08303e",
-    "bottom": "#000205",
+    "top": "#0c5a74",
+    "bottom": "#01080c",
     "glow": "#2a9ab8"
   },
   "lighting": {
@@ -216,248 +216,83 @@
         "id": "sky",
         "type": "sky",
         "params": {
-          "top": "#02080c",
-          "mid": "#010406",
-          "midHeight": 0.12,
-          "horizon": "#000203",
-          "bottom": "#000000",
-          "horizonGlow": 0.0,
+          "top": "#0a4f6c",
+          "mid": "#06293a",
+          "midHeight": 0.3,
+          "horizon": "#041c28",
+          "bottom": "#01090d",
+          "horizonGlow": 0.15,
           "horizonWidth": 0.2,
           "stars": 0.0,
-          "disc": {
-            "direction": [
-              0.1,
-              1,
-              -0.35
-            ],
-            "color": "#d8ffff",
-            "size": 6,
-            "halo": 30,
-            "intensity": 0.06
-          },
-          "dusk": {
-            "top": "#0c4658",
-            "mid": "#03141b",
-            "horizon": "#010810",
-            "exposure": 1
-          }
+          "disc": {"direction": [0.1, 1, -0.35], "color": "#d8ffff", "size": 10, "halo": 44, "intensity": 0.3},
+          "dusk": {"top": "#1a86a8", "mid": "#0a3b4f", "horizon": "#052430", "exposure": 1.1}
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "curve": "smooth",
-            "attackMs": 12000,
-            "releaseMs": 6000,
-            "target": "dusk",
-            "amount": 1.0
-          },
-          {
-            "feature": "game.progress",
-            "mode": "mul",
-            "curve": "smooth",
-            "attackMs": 12000,
-            "releaseMs": 6000,
-            "target": "disc",
-            "amount": 9.0
-          }
+          {"feature": "game.progress", "mode": "add", "curve": "smooth", "attackMs": 12000, "releaseMs": 6000, "target": "dusk", "amount": 1},
+          {"feature": "game.progress", "mode": "mul", "curve": "smooth", "attackMs": 12000, "releaseMs": 6000, "target": "disc", "amount": 1.5}
         ]
       },
       {
         "id": "seafloor",
         "type": "terrain",
         "params": {
-          "height": {
-            "base": -16,
-            "seed": 41,
-            "layers": [
-              {
-                "type": "dunes",
-                "amplitude": 2.4,
-                "wavelength": 14,
-                "direction": 15,
-                "crest": 0.6,
-                "warp": 0.5,
-                "variation": 0.6
-              },
-              {
-                "type": "fbm",
-                "amplitude": 8,
-                "scale": 70,
-                "octaves": 4
-              },
-              {
-                "type": "ridged",
-                "amplitude": 90,
-                "scale": 140,
-                "octaves": 4,
-                "sharpness": 1.6,
-                "band": {
-                  "near": 160,
-                  "ramp": 120,
-                  "far": 5000
-                }
-              }
-            ],
-            "clearing": {
-              "center": [
-                0,
-                -10
-              ],
-              "radius": 30,
-              "falloff": 30,
-              "depth": -1
-            }
-          },
-          "mesh": {
-            "near": 12,
-            "far": 700,
-            "rows": 200,
-            "cols": 200,
-            "spread": 1.45
-          },
-          "colors": {
-            "low": "#03080b",
-            "high": "#071014",
-            "rock": "#040a0d",
-            "sparkle": "#bfffff"
-          },
-          "ripples": {
-            "strength": 0.12,
-            "wavelength": 1.2,
-            "direction": 15,
-            "speed": 0.0,
-            "fadeDistance": 70
-          },
-          "sparkle": 0.1,
+          "height": {"base": -16, "seed": 41, "layers": [{"type": "dunes", "amplitude": 2.4, "wavelength": 14, "direction": 15, "crest": 0.6, "warp": 0.5, "variation": 0.6}, {"type": "fbm", "amplitude": 8, "scale": 70, "octaves": 4}, {"type": "ridged", "amplitude": 90, "scale": 140, "octaves": 4, "sharpness": 1.6, "band": {"near": 160, "ramp": 120, "far": 5000}}], "clearing": {"center": [0, -10], "radius": 30, "falloff": 30, "depth": -1}},
+          "mesh": {"near": 12, "far": 700, "rows": 200, "cols": 200, "spread": 1.45},
+          "colors": {"low": "#06222c", "high": "#0e3d4c", "rock": "#082630", "sparkle": "#bfffff"},
+          "ripples": {"strength": 0.12, "wavelength": 1.2, "direction": 15, "speed": 0.0, "fadeDistance": 70},
+          "sparkle": 0.25,
           "roughness": 0.9,
           "rockSlope": 0.4,
-          "caustics": {
-            "strength": 0.0,
-            "scale": 0.11,
-            "speed": 0.32,
-            "color": "#9ff6ff"
-          },
-          "glow": {
-            "color": "#2ad8ff",
-            "strength": 0.0
-          },
-          "clearWave": {
-            "glint": 1.1,
-            "sheen": 0.55,
-            "color": "#9ff6ff"
-          }
+          "caustics": {"strength": 0.42, "scale": 0.19, "speed": 0.32, "color": "#9ff6ff"},
+          "glow": {"color": "#2ad8ff", "strength": 0.12},
+          "clearWave": {"glint": 1.1, "sheen": 0.55, "color": "#9ff6ff"},
+          "haze": {"color": "#052d3d", "density": 0.0062}
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "curve": "smooth",
-            "attackMs": 14000,
-            "releaseMs": 6000,
-            "target": "glow",
-            "amount": 0.55
-          },
-          {
-            "target": "glow",
-            "feature": "bass",
-            "amount": 0.08,
-            "mode": "add",
-            "attackMs": 120,
-            "releaseMs": 1200
-          }
+          {"feature": "game.progress", "mode": "add", "curve": "smooth", "attackMs": 14000, "releaseMs": 6000, "target": "glow", "amount": 0.45},
+          {"target": "glow", "feature": "bass", "amount": 0.08, "mode": "add", "attackMs": 120, "releaseMs": 1200}
         ]
       },
       {
         "id": "light-shafts",
         "type": "beams",
         "params": {
-          "count": 5,
+          "count": 9,
           "radius": 150,
           "y": -16,
           "z": -120,
           "arc": 150,
           "height": 220,
-          "width": 12,
+          "width": 16,
           "color": "#8fe8ff",
-          "base": 0.012,
-          "pulse": 0.03,
+          "base": 0.075,
+          "pulse": 0.05,
           "sequence": 9,
-          "tilt": [
-            0,
-            0,
-            0.32
-          ],
-          "seed": 7
+          "tilt": [0, 0, 0.32],
+          "seed": 7,
+          "fog": 0.73
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "mul",
-            "curve": "smooth",
-            "attackMs": 14000,
-            "releaseMs": 6000,
-            "target": "intensity",
-            "amount": 9.0,
-            "category": "lighting"
-          },
-          {
-            "target": "intensity",
-            "feature": "sectionIntensity",
-            "amount": 0.3,
-            "category": "lighting",
-            "attackMs": 1500,
-            "releaseMs": 4000
-          }
+          {"feature": "game.progress", "mode": "mul", "curve": "smooth", "attackMs": 14000, "releaseMs": 6000, "target": "intensity", "amount": 1.2, "category": "lighting"},
+          {"target": "intensity", "feature": "sectionIntensity", "amount": 0.3, "category": "lighting", "attackMs": 1500, "releaseMs": 4000}
         ]
       },
       {
         "id": "jellyfish",
         "type": "jellyfish",
         "params": {
-          "count": 4,
-          "size": [
-            4,
-            6.5
-          ],
-          "area": {
-            "center": [
-              0,
-              9,
-              -38
-            ],
-            "size": [
-              72,
-              20,
-              26
-            ],
-            "clearance": 0.42,
-            "viewZ": 33
-          },
+          "count": 8,
+          "size": [3.6, 5.6],
+          "area": {"center": [0, 9, -38], "size": [104.0, 24.0, 30.0], "clearance": 0.42, "viewZ": 33},
           "tentacles": 30,
           "tentacleLength": 2.2,
           "pulseRate": 0.75,
           "seed": 7,
-          "brightness": 0.1
+          "brightness": 0.55
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "mul",
-            "curve": "smooth",
-            "attackMs": 12000,
-            "releaseMs": 6000,
-            "target": "brightness",
-            "amount": 8.0
-          },
-          {
-            "target": "glow",
-            "feature": "bass",
-            "amount": 0.4,
-            "category": "lighting",
-            "attackMs": 200,
-            "releaseMs": 1500
-          }
+          {"feature": "game.progress", "mode": "mul", "curve": "smooth", "attackMs": 12000, "releaseMs": 6000, "target": "brightness", "amount": 0.8},
+          {"target": "glow", "feature": "bass", "amount": 0.4, "category": "lighting", "attackMs": 200, "releaseMs": 1500}
         ]
       },
       {
@@ -465,40 +300,15 @@
         "type": "glowSchool",
         "params": {
           "count": 280,
-          "motion": {
-            "kind": "school",
-            "center": [
-              -58,
-              4,
-              -58
-            ],
-            "radius": [
-              20,
-              3,
-              12
-            ],
-            "speed": 5.5,
-            "spread": [
-              6,
-              2.5,
-              4
-            ],
-            "clockwise": false
-          },
-          "length": [
-            1.0,
-            1.7
-          ],
+          "motion": {"kind": "school", "center": [-58, 4, -58], "radius": [20, 3, 12], "speed": 5.5, "spread": [6, 2.5, 4], "clockwise": false},
+          "length": [1.0, 1.7],
           "width": 0.3,
           "color": "#4ae0ff",
           "colorB": "#8ab0ff",
           "brightness": 1.25,
           "twinkle": 0.45,
           "bloom": 0.12,
-          "reveal": {
-            "from": 0.06,
-            "to": 0.2
-          },
+          "reveal": {"from": 0, "to": 0.02},
           "seed": 3
         },
         "bind": []
@@ -508,40 +318,15 @@
         "type": "glowSchool",
         "params": {
           "count": 240,
-          "motion": {
-            "kind": "school",
-            "center": [
-              66,
-              -2,
-              -86
-            ],
-            "radius": [
-              24,
-              4,
-              14
-            ],
-            "speed": 5,
-            "spread": [
-              6,
-              2.5,
-              4
-            ],
-            "clockwise": true
-          },
-          "length": [
-            1.0,
-            1.7
-          ],
+          "motion": {"kind": "school", "center": [66, -2, -86], "radius": [24, 4, 14], "speed": 5, "spread": [6, 2.5, 4], "clockwise": true},
+          "length": [1.0, 1.7],
           "width": 0.3,
           "color": "#4ae0ff",
           "colorB": "#8ab0ff",
           "brightness": 1.25,
           "twinkle": 0.45,
           "bloom": 0.12,
-          "reveal": {
-            "from": 0.14,
-            "to": 0.3
-          },
+          "reveal": {"from": 0, "to": 0.02},
           "seed": 5
         },
         "bind": []
@@ -1515,56 +1300,25 @@
         "type": "particles",
         "params": {
           "count": 4200,
-          "center": [
-            0,
-            4,
-            -45
-          ],
-          "size": [
-            180,
-            50,
-            100
-          ],
+          "center": [0, 4, -45],
+          "size": [180, 50, 100],
           "color": "#d8f8ff",
           "colorB": "#9fe0ff",
           "minSize": 0.03,
           "maxSize": 0.09,
-          "velocity": [
-            0.3,
-            -0.35,
-            0.1
-          ],
+          "velocity": [0.3, -0.35, 0.1],
           "turbulence": 0.7,
           "twinkle": 0.4,
-          "brightness": 0.3,
+          "brightness": 0.45,
           "shape": "soft",
           "seed": 61,
           "bloom": 0.3,
-          "density": 0.16,
-          "clearWave": {
-            "brightness": 1.8,
-            "stir": 1.6
-          }
+          "density": 0.55,
+          "clearWave": {"brightness": 1.8, "stir": 1.6}
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "curve": "smooth",
-            "attackMs": 9000,
-            "releaseMs": 6000,
-            "target": "density",
-            "amount": 0.6
-          },
-          {
-            "feature": "game.progress",
-            "mode": "mul",
-            "curve": "smooth",
-            "attackMs": 9000,
-            "releaseMs": 6000,
-            "target": "brightness",
-            "amount": 0.8
-          }
+          {"feature": "game.progress", "mode": "add", "curve": "smooth", "attackMs": 9000, "releaseMs": 6000, "target": "density", "amount": 0.35},
+          {"feature": "game.progress", "mode": "mul", "curve": "smooth", "attackMs": 9000, "releaseMs": 6000, "target": "brightness", "amount": 0.5}
         ]
       },
       {
@@ -1572,56 +1326,25 @@
         "type": "particles",
         "params": {
           "count": 1400,
-          "center": [
-            0,
-            0,
-            -30
-          ],
-          "size": [
-            120,
-            30,
-            70
-          ],
+          "center": [0, 0, -30],
+          "size": [120, 30, 70],
           "color": "#4af0ff",
           "colorB": "#6a8aff",
           "minSize": 0.03,
           "maxSize": 0.08,
-          "velocity": [
-            0.2,
-            0.1,
-            0.1
-          ],
+          "velocity": [0.2, 0.1, 0.1],
           "turbulence": 0.6,
           "twinkle": 0.6,
-          "brightness": 0.5,
+          "brightness": 0.7,
           "shape": "soft",
           "seed": 65,
           "bloom": 0.6,
-          "density": 0.05,
-          "clearWave": {
-            "brightness": 1.6,
-            "stir": 1.2
-          }
+          "density": 0.45,
+          "clearWave": {"brightness": 1.6, "stir": 1.2}
         },
         "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "curve": "smooth",
-            "attackMs": 12000,
-            "releaseMs": 6000,
-            "target": "density",
-            "amount": 0.95
-          },
-          {
-            "feature": "game.progress",
-            "mode": "mul",
-            "curve": "smooth",
-            "attackMs": 12000,
-            "releaseMs": 6000,
-            "target": "brightness",
-            "amount": 1.2
-          }
+          {"feature": "game.progress", "mode": "add", "curve": "smooth", "attackMs": 12000, "releaseMs": 6000, "target": "density", "amount": 0.5},
+          {"feature": "game.progress", "mode": "mul", "curve": "smooth", "attackMs": 12000, "releaseMs": 6000, "target": "brightness", "amount": 0.6}
         ]
       }
     ]
