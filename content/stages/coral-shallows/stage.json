@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 1,
+  "id": "coral-shallows",
+  "name": "Coral Shallows",
+  "description": "A sunlit lagoon a few metres down. Light ripples over white sand, shoals of silver fish wheel through the shafts, and turtles and a manta glide past the reef.",
+  "order": 12,
+  "tags": [
+    "ocean",
+    "underwater",
+    "bright",
+    "creatures"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#3ff0e0",
+    "secondary": "#ffd98a",
+    "highlight": "#eafffb",
+    "fog": "#0e6f92",
+    "plate": "#021c26"
+  },
+  "fog": {
+    "color": "#1487aa",
+    "density": 0.0014
+  },
+  "backdrop": {
+    "top": "#8feef0",
+    "bottom": "#0a4a62",
+    "glow": "#9ff6ee"
+  },
+  "lighting": {
+    "key": {
+      "color": "#e8fffa",
+      "intensity": 1.5,
+      "azimuth": -15,
+      "elevation": 68
+    },
+    "rim": {
+      "color": "#8ff5ee",
+      "intensity": 0.8
+    },
+    "ambient": {
+      "sky": "#2a8fa8",
+      "ground": "#0a3a48",
+      "intensity": 0.7
+    },
+    "accents": [
+      {
+        "color": "#3ff0e0",
+        "intensity": 8,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffd98a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.08,
+    "contrast": 1.08,
+    "tint": [
+      0.95,
+      1.02,
+      1.04
+    ],
+    "vignette": 0.3,
+    "bloomThreshold": 0.36,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.4,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.6,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#39efdd",
+      "O": "#47f0e5",
+      "T": "#26edcf",
+      "S": "#2feee5",
+      "Z": "#18ecc9",
+      "J": "#2beed7",
+      "L": "#42f0ea"
+    }
+  },
+  "requires": {
+    "sdk": "^1.8.0"
+  },
+  "clearWave": {
+    "far": 420,
+    "travel": 3.2
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "sun-shafts",
+        "target": "intensity",
+        "scale": 1.35,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "glitter",
+        "target": "brightness",
+        "scale": 1.4,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "sun-shafts",
+        "target": "intensity",
+        "scale": 0.7
+      }
+    ]
+  },
+  "events": [
+    {
+      "layer": "manta",
+      "on": "clear>=4",
+      "quantize": "bar",
+      "cooldown": 16,
+      "action": "pass"
+    },
+    {
+      "layer": "manta",
+      "on": "combo>=4",
+      "quantize": "bar",
+      "cooldown": 24,
+      "action": "pass"
+    }
+  ],
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#c8fff6",
+          "mid": "#74e2e4",
+          "midHeight": 0.4,
+          "horizon": "#36bcd0",
+          "bottom": "#0a4a62",
+          "horizonGlow": 0.3,
+          "horizonWidth": 0.24,
+          "stars": 0,
+          "disc": {
+            "direction": [
+              0.12,
+              1,
+              -0.3
+            ],
+            "color": "#ffffff",
+            "size": 18,
+            "halo": 80,
+            "intensity": 0.6
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "seafloor",
+        "type": "terrain",
+        "params": {
+          "height": {
+            "base": -15.5,
+            "seed": 77,
+            "layers": [
+              {
+                "type": "dunes",
+                "amplitude": 1.1,
+                "wavelength": 9,
+                "direction": 20,
+                "crest": 0.5,
+                "warp": 0.6,
+                "variation": 0.6
+              },
+              {
+                "type": "fbm",
+                "amplitude": 5,
+                "scale": 64,
+                "octaves": 4
+              },
+              {
+                "type": "ridged",
+                "amplitude": 46,
+                "scale": 110,
+                "octaves": 4,
+                "sharpness": 1.3,
+                "band": {
+                  "near": 150,
+                  "ramp": 110,
+                  "far": 5000
+                }
+              }
+            ],
+            "clearing": {
+              "center": [
+                0,
+                -10
+              ],
+              "radius": 30,
+              "falloff": 30,
+              "depth": -1
+            }
+          },
+          "mesh": {
+            "near": 12,
+            "far": 620,
+            "rows": 200,
+            "cols": 200,
+            "spread": 1.45
+          },
+          "colors": {
+            "low": "#8fdccb",
+            "high": "#e6fbf0",
+            "rock": "#4aa6a8",
+            "sparkle": "#ffffff"
+          },
+          "ripples": {
+            "strength": 0.3,
+            "wavelength": 1.1,
+            "direction": 20,
+            "speed": 0,
+            "fadeDistance": 80
+          },
+          "sparkle": 0.35,
+          "roughness": 0.9,
+          "rockSlope": 0.42,
+          "caustics": {
+            "strength": 0.7,
+            "scale": 0.26,
+            "speed": 0.55,
+            "color": "#f4fff8",
+            "style": "waves"
+          },
+          "glow": {
+            "color": "#7ff2ea",
+            "strength": 0.1
+          },
+          "clearWave": {
+            "glint": 1.2,
+            "sheen": 0.6,
+            "color": "#eafffb"
+          },
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          }
+        },
+        "bind": [
+          {
+            "target": "glow",
+            "feature": "bass",
+            "amount": 0.08,
+            "mode": "add",
+            "attackMs": 120,
+            "releaseMs": 1200
+          }
+        ]
+      },
+      {
+        "id": "sun-shafts",
+        "type": "godRays",
+        "params": {
+          "count": 150,
+          "sun": [
+            0.22,
+            1,
+            -0.18
+          ],
+          "center": [
+            0,
+            44,
+            -92
+          ],
+          "size": [
+            300,
+            150
+          ],
+          "length": [
+            46,
+            100
+          ],
+          "width": [
+            0.6,
+            8
+          ],
+          "color": "#e6fff6",
+          "intensity": 0.26,
+          "shimmer": 0.55,
+          "sway": 1.6,
+          "near": 26,
+          "fog": 0.5,
+          "play": 0.7,
+          "seed": 11
+        },
+        "bind": [
+          {
+            "target": "intensity",
+            "feature": "sectionIntensity",
+            "amount": 0.3,
+            "category": "lighting",
+            "attackMs": 1500,
+            "releaseMs": 4000
+          },
+          {
+            "target": "intensity",
+            "feature": "game.clearWave",
+            "amount": 0.6,
+            "category": "lighting",
+            "attackMs": 400,
+            "releaseMs": 3500
+          }
+        ]
+      },
+      {
+        "id": "shoals",
+        "type": "fishSchool",
+        "params": {
+          "count": 420,
+          "schools": [
+            {
+              "center": [
+                -52,
+                2,
+                -52
+              ],
+              "radius": [
+                22,
+                4,
+                12
+              ],
+              "speed": 6.5,
+              "share": 1.2
+            },
+            {
+              "center": [
+                56,
+                5,
+                -60
+              ],
+              "radius": [
+                24,
+                5,
+                14
+              ],
+              "speed": 7,
+              "share": 1.2,
+              "clockwise": true,
+              "start": 0.4
+            },
+            {
+              "center": [
+                0,
+                12,
+                -110
+              ],
+              "radius": [
+                46,
+                6,
+                18
+              ],
+              "speed": 8,
+              "share": 1,
+              "start": 0.7
+            }
+          ],
+          "shape": [
+            24,
+            6,
+            12
+          ],
+          "length": [
+            1.3,
+            1.9
+          ],
+          "back": "#2a6a80",
+          "flank": "#c2e2ea",
+          "belly": "#f2fbff",
+          "deep": "#0b5570",
+          "surface": "#a8f0f0",
+          "light": 1,
+          "flash": 2,
+          "flashColor": "#ffffff",
+          "shimmer": 0.5,
+          "bloom": 0.16,
+          "seed": 5
+        },
+        "bind": []
+      },
+      {
+        "id": "turtles",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/sea-turtle.glb",
+          "render": "solid",
+          "exposure": 1.25,
+          "flex": [
+            {
+              "match": "^shoulder_L_body_rig$",
+              "axis": [
+                0.15,
+                0.95,
+                0.28
+              ],
+              "degrees": 30,
+              "period": 3,
+              "phase": 0,
+              "offset": 4
+            },
+            {
+              "match": "^shoulder_R_body_rig$",
+              "axis": [
+                0.55,
+                -0.83,
+                -0.08
+              ],
+              "degrees": 30,
+              "period": 3,
+              "phase": 0,
+              "offset": 4
+            },
+            {
+              "match": "^ulna_[LR]_body_rig$",
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "degrees": 18,
+              "period": 3,
+              "phase": 0.25
+            },
+            {
+              "match": "^wrist_[LR]_body_rig$",
+              "axis": [
+                0,
+                1,
+                0
+              ],
+              "degrees": 8,
+              "period": 3,
+              "phase": 0.3
+            },
+            {
+              "match": "^thigh_L_body_rig$",
+              "axis": [
+                0.79,
+                -0.59,
+                -0.18
+              ],
+              "degrees": 9,
+              "period": 3,
+              "phase": 0.5
+            },
+            {
+              "match": "^thigh_R_body_rig$",
+              "axis": [
+                0.63,
+                0.68,
+                0.36
+              ],
+              "degrees": 9,
+              "period": 3,
+              "phase": 0.5
+            },
+            {
+              "match": "^neckBase_body_rig$",
+              "axis": [
+                -1,
+                0,
+                0
+              ],
+              "degrees": 3,
+              "period": 3,
+              "phase": 0.1
+            }
+          ],
+          "instances": [
+            {
+              "position": [
+                -150,
+                -5,
+                -90
+              ],
+              "scale": 3.6,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -34,
+                  -2,
+                  -46
+                ],
+                "via": [
+                  [
+                    -112,
+                    -7,
+                    -78
+                  ],
+                  [
+                    -78,
+                    -3,
+                    -66
+                  ],
+                  [
+                    -52,
+                    -5,
+                    -54
+                  ]
+                ],
+                "smooth": true,
+                "speed": 2.4,
+                "phase": 0.15,
+                "fade": 0.1,
+                "bank": 18
+              }
+            },
+            {
+              "position": [
+                156,
+                -7,
+                -80
+              ],
+              "scale": 3.2,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  40,
+                  -4,
+                  -42
+                ],
+                "via": [
+                  [
+                    122,
+                    -9,
+                    -72
+                  ],
+                  [
+                    88,
+                    -6,
+                    -60
+                  ],
+                  [
+                    60,
+                    -7,
+                    -50
+                  ]
+                ],
+                "smooth": true,
+                "speed": 2.1,
+                "phase": 0.6,
+                "fade": 0.1,
+                "bank": 18
+              }
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "manta",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/manta.glb",
+          "render": "solid",
+          "exposure": 1.2,
+          "animation": {
+            "clip": "manta_new",
+            "speed": 1,
+            "vary": 0
+          },
+          "instances": [
+            {
+              "position": [
+                0,
+                8,
+                -220
+              ],
+              "scale": 1,
+              "snapToGround": false,
+              "pass": true
+            }
+          ],
+          "pass": {
+            "duration": 9,
+            "distance": [
+              16,
+              50
+            ],
+            "height": 0.4,
+            "margin": 0.2,
+            "side": "alternate",
+            "direction": "in"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "bubbles",
+        "type": "particles",
+        "params": {
+          "count": 700,
+          "center": [
+            0,
+            2,
+            -40
+          ],
+          "size": [
+            150,
+            46,
+            90
+          ],
+          "color": "#f2fffb",
+          "colorB": "#aef2ea",
+          "minSize": 0.08,
+          "maxSize": 0.32,
+          "velocity": [
+            0.15,
+            1.4,
+            0.05
+          ],
+          "turbulence": 0.5,
+          "twinkle": 0.2,
+          "brightness": 0.55,
+          "shape": "bubble",
+          "seed": 21,
+          "bloom": 0.2,
+          "clearWave": {
+            "brightness": 1.6,
+            "stir": 1.4
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "glitter",
+        "type": "particles",
+        "params": {
+          "count": 3200,
+          "center": [
+            0,
+            4,
+            -45
+          ],
+          "size": [
+            180,
+            50,
+            100
+          ],
+          "color": "#ffffff",
+          "colorB": "#9ff0e6",
+          "minSize": 0.03,
+          "maxSize": 0.1,
+          "velocity": [
+            0.3,
+            0.12,
+            0.1
+          ],
+          "turbulence": 0.7,
+          "twinkle": 0.7,
+          "brightness": 0.6,
+          "shape": "soft",
+          "seed": 61,
+          "bloom": 0.4,
+          "clearWave": {
+            "brightness": 1.8,
+            "stir": 1.6
+          }
+        },
+        "bind": []
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [
+      {
+        "name": "treble-sparkle",
+        "layers": [
+          "glitter"
+        ]
+      },
+      {
+        "name": "flux-turbulence",
+        "layers": [
+          "glitter",
+          "bubbles"
+        ]
+      },
+      {
+        "name": "clear-gust",
+        "layers": [
+          "glitter",
+          "bubbles"
+        ]
+      },
+      {
+        "name": "clear-glow",
+        "layers": [
+          "seafloor",
+          "glitter"
+        ],
+        "amount": 0.8
+      }
+    ],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "bubbleAscent",
+      "params": {}
+    },
+    "landing": {
+      "shape": "bubble"
+    },
+    "transition": {
+      "effect": "bubbles",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 112,
+    "beatsPerBar": 4,
+    "defaultTrack": "coral-shallows-sunlit-shoal",
+    "tracks": [
+      {
+        "id": "coral-shallows-sunlit-shoal",
+        "title": "Sunlit Shoal",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "coral-shallows-turtle-current",
+        "title": "Turtle Current",
+        "kind": "composition",
+        "src": "music/turtle-current.ts",
+        "bpm": 80
+      }
+    ]
+  },
+  "ambience": {
+    "preset": "ocean",
+    "level": 0.8
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "water"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

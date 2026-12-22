@@ -1512,7 +1512,8 @@
         "src": "music/eyes-in-the-dark.ts",
         "bpm": 68
       },
-      {"id": "the-web-spinneret", "title": "Spinneret", "kind": "composition", "src": "music/spinneret.ts", "bpm": 108}
+      {"id": "the-web-spinneret", "title": "Spinneret", "kind": "composition", "src": "music/spinneret.ts", "bpm": 108},
+      {"id": "the-web-widows-tango", "title": "Widow's Tango", "kind": "composition", "src": "music/widows-tango.ts", "bpm": 120}
     ],
     "defaultTrack": "the-web-silk-and-shadow"
   },

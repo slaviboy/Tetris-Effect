@@ -2341,7 +2341,8 @@
         "bpm": 116
       },
       {"id": "last-frontier-tumbleweed-two-step", "title": "Tumbleweed Two-Step", "kind": "composition", "src": "music/tumbleweed-two-step.ts", "bpm": 132},
-      {"id": "last-frontier-campfire-embers", "title": "Campfire Embers", "kind": "composition", "src": "music/campfire-embers.ts", "bpm": 66}
+      {"id": "last-frontier-campfire-embers", "title": "Campfire Embers", "kind": "composition", "src": "music/campfire-embers.ts", "bpm": 66},
+      {"id": "last-frontier-standoff-at-red-rock", "title": "Standoff at Red Rock", "kind": "composition", "src": "music/standoff-at-red-rock.ts", "bpm": 100}
     ],
     "defaultTrack": "last-frontier-long-shadows"
   },

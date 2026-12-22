@@ -3,6 +3,7 @@ import { aircraftComponent } from './components/aircraft';
 import { matteComponent } from './components/matte';
 import { auroraComponent } from './components/aurora';
 import { beamsComponent } from './components/beams';
+import { godRaysComponent } from './components/godRays';
 import { birdFlockComponent } from './components/birdFlock';
 import { cityComponent } from './components/city';
 import { cloudsComponent } from './components/clouds';
@@ -39,6 +40,7 @@ export const BUILTIN_COMPONENTS: readonly ComponentFactory[] = [
   particlesComponent,
   waterComponent,
   beamsComponent,
+  godRaysComponent,
   planetComponent,
   ringsComponent,
   gltfSceneComponent,

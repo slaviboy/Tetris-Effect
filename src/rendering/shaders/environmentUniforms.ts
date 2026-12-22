@@ -9,7 +9,10 @@ import { uniform } from 'three/tsl';
  *   that animate, light, thicken or populate something the reactive targets do not cover;
  * - `play`: the player's own kick (0..1.2, since SDK 1.8): it jumps with every clear (more for a
  *   bigger one), a little with a hard drop or a lock, and decays in about a second. The music
- *   drives above already include it; a custom shader can read it to answer play directly.
+ *   drives above already include it; a custom shader can read it to answer play directly;
+ * - `daylight`: 0 (night, where every run begins) .. 1 (the world as authored), since SDK 1.8. The
+ *   host already grades every layer's materials by it (rendering/environments/daylight.ts); read it
+ *   only to change something else with the light (which creatures are about, say).
  *
  * Board, block, light-rig and post code never read these, and the protected `frameUniforms` keep
  * their meaning (PROTECTED_PLAYFIELD.md), so nothing here can change how the playfield looks.
@@ -42,6 +45,7 @@ export const environmentUniforms = {
     atmosphere: uniform(1),
   },
   play: uniform(0),
+  daylight: uniform(1),
 };
 
 export type EnvironmentUniforms = typeof environmentUniforms;

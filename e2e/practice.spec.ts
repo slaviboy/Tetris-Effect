@@ -27,8 +27,13 @@ test.describe('practice mode', () => {
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => hooks<string>(page, 'h.getSettings().practice.randomizer')).toBe('drill');
     // The drill can't be emptied, so add I before removing the default T.
-    await page.getByTestId('practice-drill-I').click();
-    await page.getByTestId('practice-drill-T').click();
+    // From the keyboard, one step at a time: a click here races the hover focus, which scrolls the
+    // list under the pointer between the press and the release.
+    await page.getByTestId('practice-drill-I').focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => hooks<string[]>(page, 'h.getSettings().practice.drillPieces')).toEqual(['I', 'T']);
+    await page.getByTestId('practice-drill-T').focus();
+    await page.keyboard.press('Enter');
     await expect.poll(() => hooks<string[]>(page, 'h.getSettings().practice.drillPieces')).toEqual(['I']);
 
     await page.getByTestId('setup-start').click();

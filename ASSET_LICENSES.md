@@ -73,6 +73,12 @@ Spider and ruin models imported from the owner's Sketchfab downloads with `scrip
 | `content/stages/the-web/textures/mud_arm.webp` | Poly Haven "Brown Mud Leaves 01" (https://polyhaven.com/a/brown_mud_leaves_01), the 2k map resized to 1024 px WebP | CC0 1.0 |
 | `content/stages/the-web/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/the-web/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/coral-shallows/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/coral-shallows/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/mirror-flats/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/mirror-flats/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/golden-steppe/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/golden-steppe/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/the-web/stage.json`, `stage.ts`, `shared.ts`, `ruins.ts`, `webs.ts`, `spiders.ts`, `eyes.ts`, `director.ts`, `director.test.ts`, `mist.ts`, `effects.ts`, `assets.json`, `music/silk-and-shadow.ts`, `music/eyes-in-the-dark.ts` | The Web: manifest, SDK module, procedural webs, spider behaviours and calibration, eyes, the setpiece director, mist and moon shafts, effects, and two original compositions | Original work for Prismfall |
 
 ### Sketchfab robot used by Red Horizon
@@ -110,8 +116,8 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts --zip` (pac
 | `content/shared/creatures/humpback-whale.glb` | Sketchfab "Humpback Whale (Idle)" by Connlan_Immure (https://sketchfab.com/3d-models/humpback-whale-idle-bd64878acb0844b2be796ee91855c69e); converted to particles in The Abyss | CC BY 4.0 (attribution: Connlan_Immure) |
 | `content/shared/creatures/sea-turtle.glb` | Sketchfab "Model 53A - Flatback Sea Turtle" by DigitalLife3D (https://sketchfab.com/3d-models/model-53a-flatback-sea-turtle-442372b7f02b4730882d41d959726156); specular-glossiness materials converted to metal-roughness; its flippers are swung procedurally (the archive has no swim clip); converted to particles in The Abyss | CC BY 4.0 (attribution: DigitalLife3D) |
 | `content/shared/creatures/wolf.glb` | Sketchfab "Alpha wolf" by PrinceAli (https://sketchfab.com/3d-models/alpha-wolf-eabfb1220f3d4c4c88f3216bcf3d3bd0); converted to particles in Frozen Kingdom | CC BY 4.0 (attribution: PrinceAli) |
-| `content/shared/creatures/zombie-walker.glb` | Sketchfab "Zombie Walk Test" by OSCAR CREATIVO (https://sketchfab.com/3d-models/zombie-walk-test-165fd9342c364216bfdd8c2f1102223c); specular-glossiness material converted to metal-roughness; converted to particles in Dead Acre | CC BY 4.0 (attribution: OSCAR CREATIVO) |
-| `content/shared/creatures/zombie-woman.glb` | Sketchfab ".fuse female zombie 1" by Leonardo Carvalho (https://sketchfab.com/3d-models/fuse-female-zombie-1-98415df5d3124381a46ccef5c2e02b71); converted to particles in Dead Acre | CC BY 4.0 (attribution: Leonardo Carvalho) |
+| `content/shared/creatures/zombie-walker.glb` | Sketchfab "Zombie Walk Test" by OSCAR CREATIVO (https://sketchfab.com/3d-models/zombie-walk-test-165fd9342c364216bfdd8c2f1102223c); specular-glossiness material converted to metal-roughness; shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: OSCAR CREATIVO) |
+| `content/shared/creatures/zombie-woman.glb` | Sketchfab ".fuse female zombie 1" by Leonardo Carvalho (https://sketchfab.com/3d-models/fuse-female-zombie-1-98415df5d3124381a46ccef5c2e02b71); shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: Leonardo Carvalho) |
 | `content/shared/creatures/bald-eagle.glb` | Sketchfab "animated EAGLE" by Asim3d (https://sketchfab.com/3d-models/animated-eagle-8fb150270adb45aa9653e857f3fa351b); converted to particles in Alpine Horizon | CC BY 4.0 (attribution: Asim3d) |
 | `content/shared/creatures/red-deer.glb` | Sketchfab "Animated Deer" by igor-lir (https://sketchfab.com/3d-models/animated-deer-4cff1e63f4e941198b3d56300b3393b9); its 148 morph targets (vertex animation) drive the particles; converted to particles in Enchanted Wilderness | CC BY 4.0 (attribution: igor-lir) |
 | `content/shared/creatures/dolphin.glb` | Sketchfab "Dolphin" by Alex_Pfe (https://sketchfab.com/3d-models/dolphin-c24dc835a6aa4d3c827450513525cdb8); simplified from 188,492 to 43,615 triangles; its animated splash cubes are not drawn; converted to particles in Tradewind Cove, and in Luminous Tide as the glowing dolphins that leap past on QUADs and long combos | CC BY 4.0 (attribution: Alex_Pfe) |
@@ -569,5 +575,23 @@ Everything in `content/stages/dark-storm/` is original work for Prismfall: the l
 | `content/stages/tradewind-cove/music/hammock-hour.ts` | "Hammock Hour", authored composition | Original work for Prismfall |
 | `content/stages/tradewind-cove/music/flying-fish.ts` | "Flying Fish", authored composition | Original work for Prismfall |
 | `content/stages/wardens-spire/music/beacon-fire.ts` | "Beacon Fire", authored composition | Original work for Prismfall |
+| `content/stages/ashen-vigil/music/salt-flat-serenade.ts` | "Salt Flat Serenade", authored composition | Original work for Prismfall |
+| `content/stages/dark-storm/music/kelpie.ts` | "Kelpie", authored composition | Original work for Prismfall |
+| `content/stages/dead-acre/music/rigor-mortis-rag.ts` | "Rigor Mortis Rag", authored composition | Original work for Prismfall |
+| `content/stages/red-horizon/music/red-optics.ts` | "Red Optics", authored composition | Original work for Prismfall |
+| `content/stages/the-veil/music/the-heron-waits.ts` | "The Heron Waits", authored composition | Original work for Prismfall |
+| `content/stages/the-web/music/widows-tango.ts` | "Widow's Tango", authored composition | Original work for Prismfall |
+| `content/stages/wardens-spire/music/the-caged-fire.ts` | "The Caged Fire", authored composition | Original work for Prismfall |
+| `content/stages/future-nights/music/night-market.ts` | "Night Market", authored composition | Original work for Prismfall |
+| `content/stages/last-frontier/music/standoff-at-red-rock.ts` | "Standoff at Red Rock", authored composition | Original work for Prismfall |
+| `content/stages/luminous-tide/music/midnight-breakers.ts` | "Midnight Breakers", authored composition | Original work for Prismfall |
+| `content/stages/ember-core/music/obsidian-fandango.ts` | "Obsidian Fandango", authored composition | Original work for Prismfall |
+| `content/stages/celestial-drift/music/orrery.ts` | "Orrery", authored composition | Original work for Prismfall |
+| `content/stages/coral-shallows/music/main.ts` | "Sunlit Shoal", authored composition | Original work for Prismfall |
+| `content/stages/coral-shallows/music/turtle-current.ts` | "Turtle Current", authored composition | Original work for Prismfall |
+| `content/stages/mirror-flats/music/main.ts` | "First Light", authored composition | Original work for Prismfall |
+| `content/stages/mirror-flats/music/flamingo-walk.ts` | "Flamingo Walk", authored composition | Original work for Prismfall |
+| `content/stages/golden-steppe/music/main.ts` | "Open Country", authored composition | Original work for Prismfall |
+| `content/stages/golden-steppe/music/tall-grass.ts` | "Tall Grass", authored composition | Original work for Prismfall |
 | `content/stages/dark-storm/stage.json`, `stage.ts`, `shared.ts`, `director.ts`, `director.test.ts`, `bolt.ts`, `terrain.ts`, `terrain.test.ts`, `sky.ts`, `land.ts`, `props.ts`, `grass.ts`, `lightning.ts`, `rain.ts`, `effects.ts`, `assets.json` | Dark Storm manifest and SDK module: the storm director, procedural lightning channels, terrain, ray-marched cloud deck, wet ground and loch, props, grass, GPU rain, line clear and transition | Original work for Prismfall |
 | `src/audio/weather/stormSynth.ts`, `stormJobs.ts`, `stormRender.worker.ts`, `StormAudio.ts` | The weather sound engine: synthesised thunder, lightning cracks, rain droplet loops and noise beds | Original work for Prismfall |

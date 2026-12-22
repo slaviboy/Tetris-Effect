@@ -431,6 +431,10 @@ export class RenderSystem implements GameView {
     ws.fronts.forEach((f, i) => slots[i]?.value.set(f.start, f.strength, f.reach, f.width));
     this.boardRoot.getWorldPosition(this.boardOrigin);
     frameUniforms.waveOrigin.value.copy(this.boardOrigin);
+    // A world shows in full light unless a game is being played in it (then the run brings the light up).
+    this.environments.playing = engine !== null && engine !== undefined;
+    this.environments.runLines = engine?.lines ?? 0;
+    this.environments.runSeconds = (engine?.tick ?? 0) / 1000;
     this.environments.update(frame.dt, time, audio, frame.beats ?? [], sig as GameSignals, frame.musicActive ?? frame.audio !== undefined);
     // Environment emitters write world bursts during their update; upload the new spawns once.
     this.bursts.flush();

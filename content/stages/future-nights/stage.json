@@ -565,7 +565,8 @@
         "src": "music/neon-boulevard.ts",
         "bpm": 104
       },
-      {"id": "future-nights-vending-machine-glow", "title": "Vending Machine Glow", "kind": "composition", "src": "music/vending-machine-glow.ts", "bpm": 86}
+      {"id": "future-nights-vending-machine-glow", "title": "Vending Machine Glow", "kind": "composition", "src": "music/vending-machine-glow.ts", "bpm": 86},
+      {"id": "future-nights-night-market", "title": "Night Market", "kind": "composition", "src": "music/night-market.ts", "bpm": 126}
     ],
     "defaultTrack": "future-nights-afterglow"
   },

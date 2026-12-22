@@ -142,6 +142,7 @@ Built as original work to those observations, none of it copied:
 | Outline landing shadow | The ghost material |
 | One next piece | The default of Settings → Gameplay → Next pieces shown |
 | The world gets more vivid with play | The play kick (`living/playKick.ts`) on the music drives, and the `particles` layer's `play` |
+| Stages begin dark and build as the run goes on (finding 1) | Daylight (`rendering/environments/daylight.ts`): every run begins at night, with only what shines of itself showing, and the light comes up with the run's progress |
 
 ## Implications for Prismfall (principles, not designs)
 

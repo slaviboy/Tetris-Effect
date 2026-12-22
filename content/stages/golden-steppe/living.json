@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "description": "Grassland: the bass warms the horizon, the mids drive the wind that carries the seeds, the treble makes them catch the sun, and the sections gather and clear the cloud.",
+  "music": [
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "body",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "sky",
+      "target": "disc",
+      "drive": "swell",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "seeds",
+      "target": "speed",
+      "drive": "motion",
+      "amount": 0.5,
+      "role": "mid"
+    },
+    {
+      "layer": "seeds",
+      "target": "turbulence",
+      "drive": "flux",
+      "amount": 0.4,
+      "role": "mid"
+    },
+    {
+      "layer": "seeds",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.4,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "nebula",
+      "drive": "intensity",
+      "amount": 0.2,
+      "role": "section"
+    },
+    {
+      "layer": "cumulus",
+      "target": "opacity",
+      "drive": "intensity",
+      "amount": 0.12,
+      "role": "section"
+    },
+    {
+      "layer": "seeds",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    }
+  ]
+}

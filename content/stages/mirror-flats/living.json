@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "description": "Salt flat at dawn: the bass breathes in the sun and the glow on the horizon, the mids drift the motes, the treble lights them, and the sections thicken and thin the cloud.",
+  "music": [
+    {
+      "layer": "sky",
+      "target": "disc",
+      "drive": "swell",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "body",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "motes",
+      "target": "speed",
+      "drive": "motion",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "motes",
+      "target": "turbulence",
+      "drive": "flux",
+      "amount": 0.4,
+      "role": "mid"
+    },
+    {
+      "layer": "motes",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.45,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "nebula",
+      "drive": "intensity",
+      "amount": 0.25,
+      "role": "section"
+    },
+    {
+      "layer": "high-cloud",
+      "target": "opacity",
+      "drive": "intensity",
+      "amount": 0.15,
+      "role": "section"
+    },
+    {
+      "layer": "motes",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    }
+  ]
+}

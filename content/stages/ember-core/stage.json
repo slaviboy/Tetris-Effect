@@ -409,7 +409,8 @@
         "src": "music/caldera-rite.ts",
         "bpm": 144
       },
-      {"id": "ember-core-magma-chamber", "title": "Magma Chamber", "kind": "composition", "src": "music/magma-chamber.ts", "bpm": 100}
+      {"id": "ember-core-magma-chamber", "title": "Magma Chamber", "kind": "composition", "src": "music/magma-chamber.ts", "bpm": 100},
+      {"id": "ember-core-obsidian-fandango", "title": "Obsidian Fandango", "kind": "composition", "src": "music/obsidian-fandango.ts", "bpm": 132}
     ],
     "defaultTrack": "ember-core-heart-of-the-mountain"
   },

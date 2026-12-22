@@ -1,0 +1,758 @@
+{
+  "schemaVersion": 1,
+  "id": "golden-steppe",
+  "name": "Golden Steppe",
+  "description": "Open grassland in the last hour of sun. Wind combs the hills, a herd of horses runs the valley at full gallop, and eagles turn slowly over the far ranges.",
+  "order": 36,
+  "tags": [
+    "grassland",
+    "golden hour",
+    "bright",
+    "creatures"
+  ],
+  "intensity": 0.55,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#ffcf5a",
+    "secondary": "#8fc46a",
+    "highlight": "#fff6da",
+    "fog": "#e8cf98",
+    "plate": "#121006"
+  },
+  "fog": {
+    "color": "#ecd49c",
+    "density": 0.0007
+  },
+  "backdrop": {
+    "top": "#a8c8ff",
+    "bottom": "#c8a860",
+    "glow": "#ffe2a0"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffe2a8",
+      "intensity": 1.9,
+      "azimuth": 27,
+      "elevation": 15
+    },
+    "rim": {
+      "color": "#ffd080",
+      "intensity": 0.8
+    },
+    "ambient": {
+      "sky": "#9cb8e8",
+      "ground": "#7a6a38",
+      "intensity": 0.62
+    },
+    "accents": [
+      {
+        "color": "#ffcf5a",
+        "intensity": 7,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#8fc46a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "tint": [
+      1.03,
+      1,
+      0.96
+    ],
+    "vignette": 0.26,
+    "bloomThreshold": 0.52,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.45,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.5,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#f5ca3d",
+      "O": "#f6d44c",
+      "T": "#f4bb2a",
+      "S": "#f4d134",
+      "Z": "#f3b21b",
+      "J": "#f4c32f",
+      "L": "#f5d847"
+    }
+  },
+  "requires": {
+    "sdk": "^1.8.0"
+  },
+  "clearWave": {
+    "far": 900,
+    "travel": 3.2
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "seeds",
+        "target": "brightness",
+        "scale": 1.5,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "seeds",
+        "target": "speed",
+        "scale": 1.6,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "seeds",
+        "target": "speed",
+        "scale": 0.6
+      }
+    ]
+  },
+  "events": [],
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#86b4ff",
+          "mid": "#ffeccc",
+          "midHeight": 0.3,
+          "horizon": "#ffd88c",
+          "bottom": "#c8a860",
+          "horizonGlow": 0.7,
+          "horizonWidth": 0.16,
+          "stars": 0,
+          "nebula": 0.85,
+          "nebulaA": "#ffffff",
+          "nebulaB": "#ffd9a0",
+          "nebulaScale": 1.6,
+          "disc": {
+            "direction": [
+              0.5,
+              0.17,
+              -1
+            ],
+            "color": "#fff2cc",
+            "size": 1.5,
+            "halo": 11,
+            "intensity": 1.7
+          },
+          "clearWave": {
+            "glow": 0.4,
+            "color": "#fff2d0"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "cumulus",
+        "type": "clouds",
+        "params": {
+          "count": 12,
+          "center": [
+            0,
+            130,
+            -640
+          ],
+          "spread": [
+            1500,
+            46,
+            320
+          ],
+          "size": [
+            180,
+            380
+          ],
+          "color": "#fff8ea",
+          "colorB": "#ffdcae",
+          "opacity": 0.5,
+          "drift": [
+            1.6,
+            0,
+            0
+          ],
+          "additive": false,
+          "seed": 15,
+          "clearWave": {
+            "glow": 0.4
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "hills",
+        "type": "terrain",
+        "params": {
+          "height": {
+            "base": -15,
+            "seed": 23,
+            "floor": 0.3,
+            "layers": [
+              {
+                "type": "fbm",
+                "amplitude": 21,
+                "scale": 120,
+                "octaves": 4
+              },
+              {
+                "type": "dunes",
+                "amplitude": 1.6,
+                "wavelength": 44,
+                "direction": 30,
+                "crest": 0.55,
+                "warp": 0.6,
+                "variation": 0.7
+              },
+              {
+                "type": "ridged",
+                "amplitude": 80,
+                "scale": 200,
+                "octaves": 4,
+                "sharpness": 1.4,
+                "band": {
+                  "near": 460,
+                  "ramp": 220,
+                  "far": 5000
+                }
+              }
+            ],
+            "clearing": {
+              "center": [
+                0,
+                -30
+              ],
+              "radius": 70,
+              "falloff": 80,
+              "depth": -1
+            }
+          },
+          "mesh": {
+            "near": 12,
+            "far": 1100,
+            "rows": 220,
+            "cols": 240,
+            "spread": 1.45
+          },
+          "colors": {
+            "low": "#6c8a38",
+            "high": "#f6dc84",
+            "rock": "#9a8450",
+            "sparkle": "#fff4c8"
+          },
+          "ripples": {
+            "strength": 0.34,
+            "wavelength": 1.4,
+            "direction": 35,
+            "speed": 0.12,
+            "fadeDistance": 110
+          },
+          "sparkle": 0.05,
+          "roughness": 0.95,
+          "rockSlope": 0.5,
+          "clearWave": {
+            "glint": 0.8,
+            "sheen": 0.6,
+            "color": "#fff2c0"
+          },
+          "haze": {
+            "color": "#ffe0a4",
+            "density": 0.0011
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "herd",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/akhal-teke.glb",
+          "render": "solid",
+          "exposure": 1.1,
+          "animation": {
+            "clip": "Run_Gallop",
+            "inPlace": true,
+            "stride": "feet",
+            "vary": 0.06
+          },
+          "instances": [
+            {
+              "position": [
+                -190,
+                0,
+                -40
+              ],
+              "scale": 2.0,
+              "walk": {
+                "to": [
+                  190,
+                  0,
+                  -50
+                ],
+                "speed": 12.24,
+                "fade": 0.08,
+                "phase": 0.0
+              }
+            },
+            {
+              "position": [
+                -198,
+                0,
+                -46
+              ],
+              "scale": 1.85,
+              "walk": {
+                "to": [
+                  182,
+                  0,
+                  -56
+                ],
+                "speed": 11.32,
+                "fade": 0.08,
+                "phase": 0.03
+              }
+            },
+            {
+              "position": [
+                -186,
+                0,
+                -52
+              ],
+              "scale": 1.95,
+              "walk": {
+                "to": [
+                  194,
+                  0,
+                  -62
+                ],
+                "speed": 11.93,
+                "fade": 0.08,
+                "phase": 0.06
+              }
+            },
+            {
+              "position": [
+                -204,
+                0,
+                -36
+              ],
+              "scale": 1.8,
+              "walk": {
+                "to": [
+                  176,
+                  0,
+                  -46
+                ],
+                "speed": 11.01,
+                "fade": 0.08,
+                "phase": 0.09
+              }
+            },
+            {
+              "position": [
+                -194,
+                0,
+                -60
+              ],
+              "scale": 2.0,
+              "walk": {
+                "to": [
+                  186,
+                  0,
+                  -70
+                ],
+                "speed": 12.24,
+                "fade": 0.08,
+                "phase": 0.12
+              }
+            },
+            {
+              "position": [
+                200,
+                0,
+                -82
+              ],
+              "scale": 1.9,
+              "walk": {
+                "to": [
+                  -180,
+                  0,
+                  -72
+                ],
+                "speed": 11.63,
+                "fade": 0.08,
+                "phase": 0.5
+              }
+            },
+            {
+              "position": [
+                208,
+                0,
+                -88
+              ],
+              "scale": 1.8,
+              "walk": {
+                "to": [
+                  -172,
+                  0,
+                  -78
+                ],
+                "speed": 11.01,
+                "fade": 0.08,
+                "phase": 0.53
+              }
+            },
+            {
+              "position": [
+                196,
+                0,
+                -76
+              ],
+              "scale": 1.95,
+              "walk": {
+                "to": [
+                  -184,
+                  0,
+                  -66
+                ],
+                "speed": 11.93,
+                "fade": 0.08,
+                "phase": 0.56
+              }
+            },
+            {
+              "position": [
+                212,
+                0,
+                -94
+              ],
+              "scale": 1.75,
+              "walk": {
+                "to": [
+                  -168,
+                  0,
+                  -84
+                ],
+                "speed": 10.71,
+                "fade": 0.08,
+                "phase": 0.59
+              }
+            },
+            {
+              "position": [
+                204,
+                0,
+                -100
+              ],
+              "scale": 1.9,
+              "walk": {
+                "to": [
+                  -176,
+                  0,
+                  -90
+                ],
+                "speed": 11.63,
+                "fade": 0.08,
+                "phase": 0.62
+              }
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "eagles",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/bald-eagle.glb",
+          "render": "solid",
+          "exposure": 1,
+          "animation": {
+            "clip": "motion4",
+            "speed": 1,
+            "vary": 0.08
+          },
+          "instances": [
+            {
+              "position": [
+                -33.4,
+                31,
+                -55.7
+              ],
+              "scale": 0.05,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -32.5,
+                  29.4,
+                  -62.5
+                ],
+                "via": [
+                  [
+                    -40.7,
+                    32.1,
+                    -50.6
+                  ],
+                  [
+                    -51.5,
+                    32.5,
+                    -49
+                  ],
+                  [
+                    -61.8,
+                    31.9,
+                    -51.7
+                  ],
+                  [
+                    -67.5,
+                    30.6,
+                    -57.5
+                  ],
+                  [
+                    -66.6,
+                    29,
+                    -64.3
+                  ],
+                  [
+                    -59.3,
+                    27.9,
+                    -69.4
+                  ],
+                  [
+                    -48.5,
+                    27.5,
+                    -71
+                  ],
+                  [
+                    -38.2,
+                    28.1,
+                    -68.3
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 6.5,
+                "phase": 0,
+                "bank": 28
+              }
+            },
+            {
+              "position": [
+                82,
+                42.7,
+                -97.3
+              ],
+              "scale": 0.05,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  92.9,
+                  41.5,
+                  -103.1
+                ],
+                "via": [
+                  [
+                    67.3,
+                    42.9,
+                    -96.3
+                  ],
+                  [
+                    54.3,
+                    42,
+                    -100.5
+                  ],
+                  [
+                    48.2,
+                    40.3,
+                    -108.4
+                  ],
+                  [
+                    51.1,
+                    38.5,
+                    -116.9
+                  ],
+                  [
+                    62,
+                    37.3,
+                    -122.7
+                  ],
+                  [
+                    76.7,
+                    37.1,
+                    -123.7
+                  ],
+                  [
+                    89.7,
+                    38,
+                    -119.5
+                  ],
+                  [
+                    95.8,
+                    39.7,
+                    -111.6
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 7,
+                "phase": 0.35,
+                "bank": 28
+              }
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "seeds",
+        "type": "particles",
+        "params": {
+          "clearWave": {
+            "brightness": 2.2,
+            "stir": 2.2
+          },
+          "count": 1400,
+          "center": [
+            0,
+            -3,
+            -34
+          ],
+          "size": [
+            180,
+            30,
+            80
+          ],
+          "color": "#fff8e2",
+          "colorB": "#ffe29a",
+          "minSize": 0.05,
+          "maxSize": 0.16,
+          "velocity": [
+            1.5,
+            0.2,
+            0.25
+          ],
+          "turbulence": 0.9,
+          "twinkle": 0.35,
+          "brightness": 0.55,
+          "shape": "soft",
+          "additive": true,
+          "seed": 33,
+          "bloom": 0.06
+        },
+        "bind": [
+          {
+            "target": "speed",
+            "feature": "overallEnergy",
+            "amount": 0.4,
+            "category": "particles",
+            "attackMs": 300,
+            "releaseMs": 1500
+          }
+        ]
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [
+      {
+        "name": "treble-sparkle",
+        "layers": [
+          "seeds"
+        ]
+      },
+      {
+        "name": "flux-turbulence",
+        "layers": [
+          "seeds"
+        ]
+      },
+      {
+        "name": "clear-gust",
+        "layers": [
+          "seeds"
+        ]
+      },
+      {
+        "name": "clear-glow",
+        "layers": [
+          "sky",
+          "seeds",
+          "hills"
+        ],
+        "amount": 0.7
+      }
+    ],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "bloomSeeds",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "leaves",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 132,
+    "beatsPerBar": 6,
+    "defaultTrack": "golden-steppe-open-country",
+    "tracks": [
+      {
+        "id": "golden-steppe-open-country",
+        "title": "Open Country",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "golden-steppe-tall-grass",
+        "title": "Tall Grass",
+        "kind": "composition",
+        "src": "music/tall-grass.ts",
+        "bpm": 88
+      }
+    ]
+  },
+  "ambience": {
+    "preset": "wind",
+    "level": 0.8
+  },
+  "sfx": {
+    "preset": "organic",
+    "material": "wood"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

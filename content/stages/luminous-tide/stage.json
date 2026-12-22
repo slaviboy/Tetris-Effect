@@ -319,7 +319,8 @@
         "bpm": 124
       },
       {"id": "luminous-tide-night-swim", "title": "Night Swim", "kind": "composition", "src": "music/night-swim.ts", "bpm": 100},
-      {"id": "luminous-tide-sea-glass", "title": "Sea Glass", "kind": "composition", "src": "music/sea-glass.ts", "bpm": 68}
+      {"id": "luminous-tide-sea-glass", "title": "Sea Glass", "kind": "composition", "src": "music/sea-glass.ts", "bpm": 68},
+      {"id": "luminous-tide-midnight-breakers", "title": "Midnight Breakers", "kind": "composition", "src": "music/midnight-breakers.ts", "bpm": 156}
     ],
     "defaultTrack": "luminous-tide-moonwater"
   },

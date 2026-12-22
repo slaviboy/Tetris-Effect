@@ -8,6 +8,11 @@ test('every stage loads, renders and plays', async ({ page }) => {
   await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { unlockAll: true }));
   const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
   expect(ids.length).toBeGreaterThan(0);
+  // Every run begins at night and only its progress brings the light up; this test is about the
+  // worlds themselves, so it looks at each in full light.
+  await page.evaluate(() => {
+    (window as unknown as { __PRISMFALL__: { shell: { previewProgress: number | null } } }).__PRISMFALL__.shell.previewProgress = 1;
+  });
   // About ten seconds a world, plus headroom for a busy GPU (23 worlds took 3.5 to 4 minutes).
   test.setTimeout(60_000 + ids.length * 15_000);
   for (const id of ids) {

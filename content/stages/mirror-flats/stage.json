@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "id": "mirror-flats",
+  "name": "Mirror Flats",
+  "description": "Dawn over a flooded salt flat. A hand's depth of still water mirrors a rose and gold sky, flamingos wade through their own reflections and the far ranges float on the horizon.",
+  "order": 13,
+  "tags": [
+    "dawn",
+    "water",
+    "bright",
+    "calm",
+    "creatures"
+  ],
+  "intensity": 0.4,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#ff9fb4",
+    "secondary": "#ffd0a0",
+    "highlight": "#fff4ec",
+    "fog": "#e0bcc8",
+    "plate": "#150b14"
+  },
+  "fog": {
+    "color": "#e6c2cc",
+    "density": 0.0006
+  },
+  "backdrop": {
+    "top": "#b8c8ff",
+    "bottom": "#d8a8b8",
+    "glow": "#ffe0c0"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffe0c8",
+      "intensity": 1.45,
+      "azimuth": -28,
+      "elevation": 24
+    },
+    "rim": {
+      "color": "#ffb4c8",
+      "intensity": 0.75
+    },
+    "ambient": {
+      "sky": "#b8b0e0",
+      "ground": "#8a6a80",
+      "intensity": 0.8
+    },
+    "accents": [
+      {
+        "color": "#ff9fb4",
+        "intensity": 7,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffd0a0",
+        "intensity": 6,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.06,
+    "contrast": 1.04,
+    "tint": [
+      1.03,
+      0.99,
+      1
+    ],
+    "vignette": 0.26,
+    "bloomThreshold": 0.5,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.45,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.5,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#f25f81",
+      "O": "#f36d88",
+      "T": "#f04c7a",
+      "S": "#f15572",
+      "Z": "#ef3e73",
+      "J": "#f15079",
+      "L": "#f3687f"
+    }
+  },
+  "requires": {
+    "sdk": "^1.8.0"
+  },
+  "clearWave": {
+    "far": 900,
+    "travel": 3.4
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "motes",
+        "target": "brightness",
+        "scale": 1.5,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "sky",
+        "target": "glow",
+        "scale": 1.25,
+        "anticipate": 0.6
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "motes",
+        "target": "brightness",
+        "scale": 0.7
+      }
+    ]
+  },
+  "events": [],
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#a9bfff",
+          "mid": "#ffc6d6",
+          "midHeight": 0.3,
+          "horizon": "#ffe4bc",
+          "bottom": "#d0a0b4",
+          "horizonGlow": 0.6,
+          "horizonWidth": 0.2,
+          "stars": 0,
+          "nebula": 0.55,
+          "nebulaA": "#ffb4c6",
+          "nebulaB": "#ffe6cc",
+          "nebulaScale": 2.4,
+          "disc": {
+            "direction": [
+              -0.55,
+              0.13,
+              -1
+            ],
+            "color": "#fff3d6",
+            "size": 1.7,
+            "halo": 9,
+            "intensity": 1.5
+          },
+          "clearWave": {
+            "glow": 0.4,
+            "color": "#fff0e0"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "high-cloud",
+        "type": "clouds",
+        "params": {
+          "count": 16,
+          "center": [
+            0,
+            70,
+            -460
+          ],
+          "spread": [
+            1100,
+            34,
+            220
+          ],
+          "size": [
+            140,
+            300
+          ],
+          "color": "#ffc2d2",
+          "colorB": "#ffe8cc",
+          "opacity": 0.32,
+          "drift": [
+            1.1,
+            0,
+            0
+          ],
+          "additive": false,
+          "seed": 9,
+          "clearWave": {
+            "glow": 0.5
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "ranges",
+        "type": "ridges",
+        "params": {
+          "clearWave": {
+            "sheen": 0.4
+          },
+          "span": [
+            -100,
+            100
+          ],
+          "hazeColor": "#f0c8cc",
+          "rimColor": "#ffe2c8",
+          "layers": [
+            {
+              "distance": 760,
+              "height": 46,
+              "base": -14,
+              "scale": 0.8,
+              "roughness": 0.7,
+              "seed": 5,
+              "rock": "#8a78b0",
+              "snow": "#f6e6ee",
+              "snowAmount": 0.25,
+              "haze": 0.62,
+              "rim": 0.12
+            },
+            {
+              "distance": 520,
+              "height": 24,
+              "base": -14,
+              "scale": 1.2,
+              "roughness": 0.6,
+              "seed": 12,
+              "rock": "#7a6898",
+              "snow": "#f0dce6",
+              "snowAmount": 0,
+              "haze": 0.42,
+              "rim": 0.08
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "flats",
+        "type": "water",
+        "params": {
+          "clearWave": {
+            "glitter": 1,
+            "swell": 0.25,
+            "surf": 0,
+            "color": "#fff0e6"
+          },
+          "y": -14,
+          "size": 2600,
+          "deep": "#8a7ab0",
+          "shallow": "#e6c0d0",
+          "skyTop": "#a9bfff",
+          "skyHorizon": "#ffe0c4",
+          "glow": "#ffb4c8",
+          "glowStrength": 0,
+          "amplitude": 0.015,
+          "wavelength": 26,
+          "speed": 0.06,
+          "moonDirection": [
+            -0.55,
+            0.13,
+            -1
+          ],
+          "moonColor": "#fff0d0",
+          "rippleColor": "#ffc8d6",
+          "reflection": {
+            "strength": 0.9,
+            "resolution": 0.5,
+            "distortion": 0.004,
+            "tint": "#fff0f2"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "flamingos",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/flamingo.glb",
+          "render": "solid",
+          "exposure": 1.1,
+          "animation": {
+            "clip": "Animation",
+            "speed": 0.9,
+            "vary": 0.3
+          },
+          "instances": [
+            {
+              "position": [
+                -38,
+                -14.25,
+                -26
+              ],
+              "yaw": 60,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -44,
+                -14.25,
+                -30
+              ],
+              "yaw": 110,
+              "scale": 0.028,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -33,
+                -14.25,
+                -32
+              ],
+              "yaw": -20,
+              "scale": 0.029,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -48,
+                -14.25,
+                -24
+              ],
+              "yaw": 30,
+              "scale": 0.027,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -41,
+                -14.25,
+                -36
+              ],
+              "yaw": 150,
+              "scale": 0.028,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -52,
+                -14.25,
+                -33
+              ],
+              "yaw": 80,
+              "scale": 0.026,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                40,
+                -14.25,
+                -28
+              ],
+              "yaw": -70,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                46,
+                -14.25,
+                -33
+              ],
+              "yaw": -120,
+              "scale": 0.028,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                36,
+                -14.25,
+                -35
+              ],
+              "yaw": 10,
+              "scale": 0.027,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                51,
+                -14.25,
+                -27
+              ],
+              "yaw": -40,
+              "scale": 0.028,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                44,
+                -14.25,
+                -40
+              ],
+              "yaw": -160,
+              "scale": 0.026,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -90,
+                -14.25,
+                -90
+              ],
+              "yaw": 40,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -97,
+                -14.25,
+                -96
+              ],
+              "yaw": 100,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -84,
+                -14.25,
+                -98
+              ],
+              "yaw": -30,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                96,
+                -14.25,
+                -104
+              ],
+              "yaw": -60,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                104,
+                -14.25,
+                -98
+              ],
+              "yaw": -110,
+              "scale": 0.03,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                88,
+                -14.25,
+                -110
+              ],
+              "yaw": 20,
+              "scale": 0.03,
+              "snapToGround": false
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "flight",
+        "type": "birdFlock",
+        "params": {
+          "kind": "soaring",
+          "birds": [
+            {
+              "at": {
+                "azimuth": -34,
+                "elevation": 14,
+                "distance": 210
+              },
+              "radius": 20,
+              "speed": 10,
+              "drift": 12,
+              "climb": 4,
+              "start": 0.2,
+              "wingspan": 2.4
+            },
+            {
+              "at": {
+                "azimuth": 30,
+                "elevation": 17,
+                "distance": 260
+              },
+              "radius": 24,
+              "speed": 10.5,
+              "drift": 12,
+              "climb": 5,
+              "clockwise": true,
+              "start": 0.6,
+              "wingspan": 2.4
+            },
+            {
+              "at": {
+                "azimuth": 8,
+                "elevation": 22,
+                "distance": 340
+              },
+              "radius": 28,
+              "speed": 11,
+              "drift": 14,
+              "climb": 5,
+              "start": 0.4,
+              "wingspan": 2.4
+            }
+          ],
+          "plumage": "#3a2c36",
+          "coverts": "#5a4450",
+          "nape": "#44343e",
+          "flight": "#2a2028",
+          "under": "#6a4c58",
+          "underFlight": "#5a424e",
+          "sun": {
+            "azimuth": -151,
+            "elevation": 7.5
+          },
+          "sunColor": "#ffe2c0",
+          "sunIntensity": 1.5,
+          "sky": "#b8c4f0",
+          "ground": "#d8a8b8",
+          "ambient": 0.55,
+          "translucency": 0.3,
+          "flapEvery": 50,
+          "hazeColor": "#f0ccd4",
+          "visibility": 2600,
+          "seed": 3
+        },
+        "bind": []
+      },
+      {
+        "id": "motes",
+        "type": "particles",
+        "params": {
+          "clearWave": {
+            "brightness": 2,
+            "stir": 1.8
+          },
+          "count": 1500,
+          "center": [
+            0,
+            -2,
+            -34
+          ],
+          "size": [
+            170,
+            30,
+            80
+          ],
+          "color": "#fff4e6",
+          "colorB": "#ffc8d8",
+          "minSize": 0.05,
+          "maxSize": 0.15,
+          "velocity": [
+            0.5,
+            0.18,
+            0.1
+          ],
+          "turbulence": 0.7,
+          "twinkle": 0.5,
+          "brightness": 0.5,
+          "shape": "soft",
+          "additive": true,
+          "seed": 27,
+          "bloom": 0.1
+        },
+        "bind": []
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [
+      {
+        "name": "treble-sparkle",
+        "layers": [
+          "motes"
+        ]
+      },
+      {
+        "name": "flux-turbulence",
+        "layers": [
+          "motes"
+        ]
+      },
+      {
+        "name": "clear-gust",
+        "layers": [
+          "motes"
+        ]
+      },
+      {
+        "name": "clear-glow",
+        "layers": [
+          "sky",
+          "motes"
+        ],
+        "amount": 0.7
+      }
+    ],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "petalShatter",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "mist",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 76,
+    "beatsPerBar": 4,
+    "defaultTrack": "mirror-flats-first-light",
+    "tracks": [
+      {
+        "id": "mirror-flats-first-light",
+        "title": "First Light",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "mirror-flats-flamingo-walk",
+        "title": "Flamingo Walk",
+        "kind": "composition",
+        "src": "music/flamingo-walk.ts",
+        "bpm": 108
+      }
+    ]
+  },
+  "ambience": {
+    "preset": "wind",
+    "level": 0.5
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "pearl"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

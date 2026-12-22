@@ -12,6 +12,7 @@ import { createGround } from './ground';
 import { NEUTRAL_LEVELS, type BackgroundLevels } from './living/intensity';
 import { EnvironmentMusicDirector, MUSIC_DRIVES, createMusicDrive } from './living/musicDirector';
 import { PLAY_KICK, decayKick, kickOf, kickScale, liftDrive } from './living/playKick';
+import { daylightShown, daylightTarget, easeDaylight, installDaylight } from './daylight';
 import { StageEnvironment } from './StageEnvironment';
 import type { ReactivitySettings } from './reactivity';
 
@@ -61,6 +62,14 @@ export class EnvironmentHost {
   /** The player's kick on the world (see living/playKick.ts) and the music drives lifted by it. */
   private playKick = 0;
   private readonly lifted = createMusicDrive();
+  /** A game is being played (set each frame by the renderer): without one the worlds show in full light. */
+  playing = false;
+  /** Lines cleared in the game being played, and the seconds it has run (set each frame by the renderer). */
+  runLines = 0;
+  runSeconds = 0;
+  /** The light the run has earned so far (0 night .. 1 day), eased; see daylight.ts. */
+  private daylight = 1;
+  private daylightCheck = 0;
 
   constructor(private readonly render: RenderSystem) {
     render.scene.fog = this.fog;
@@ -134,6 +143,8 @@ export class EnvironmentHost {
       view: this.view,
     };
     const env = await StageEnvironment.build(manifest, ctx, (f) => onProgress?.(f * 0.85));
+    // Every material of the world answers the daylight (before its shaders are compiled).
+    installDaylight(env.group);
     // The `wave` action: a front from the music, only for the world on screen.
     env.onWave = (strength) => {
       if (this.current === env) this.render.worldSignals.musicFront(strength, this.clock);
@@ -269,6 +280,14 @@ export class EnvironmentHost {
     const kick = this.playKick * kickScale(this.levels, this.comfort);
     const drive = liftDrive(this.music.drive, kick, this.lifted);
     environmentUniforms.play.value = kick;
+    // Every run begins at night; the light comes up with its progress, and play lifts it for a moment.
+    this.daylight = easeDaylight(this.daylight, daylightTarget(game.progress, this.playing, this.runLines, this.runSeconds), dt);
+    environmentUniforms.daylight.value = daylightShown(this.daylight, kick);
+    // Layers may add objects after they were built (late loads, spawned props): grade those too.
+    if (time - this.daylightCheck > 2) {
+      this.daylightCheck = time;
+      for (const a of this.active) installDaylight(a.env.group);
+    }
     const mu = environmentUniforms.music;
     const level = this.levels.music;
     for (const k of MUSIC_DRIVES) (mu[k] as { value: number }).value = k === 'phrase' || k === 'calm' ? drive[k] : drive[k] * level;

@@ -106,9 +106,14 @@ test.describe('music analysis acceptance corpus', () => {
   });
 
   test('every SFX in every preset and every shipped track keeps headroom without NaN or DC', async ({ page }) => {
-    // Two 12 s renders per track: about 3 s a track, and the soundtrack has 84 of them.
-    test.setTimeout(600_000);
     await openMenu(page);
+    // Two 12 s renders per track, beside a world that keeps drawing: the time allowed follows the
+    // size of the soundtrack (it outgrew a fixed ten minutes at 102 tracks).
+    const shipped = await page.evaluate(async () => {
+      const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+      return ((await lab.shippedCompositions!()) as unknown[]).length;
+    });
+    test.setTimeout(180_000 + shipped * 10_000);
     const result = await page.evaluate(async () => {
       const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
       const names = (await lab.sfxPresetNames!()) as string[];
@@ -122,7 +127,8 @@ test.describe('music analysis acceptance corpus', () => {
       expect.soft(e.peakDb, `${e.preset}/${e.id} peak`).toBeLessThanOrEqual(-1);
       expect.soft(e.peakDb, `${e.preset}/${e.id} audible`).toBeGreaterThan(-40);
     }
-    expect(result.tracks.length).toBeGreaterThanOrEqual(3);
+    expect(result.tracks.length).toBe(shipped);
+    expect(shipped).toBeGreaterThanOrEqual(3);
     for (const t of result.tracks) {
       expect.soft(t.nan, t.id).toBe(false);
       expect.soft(t.peakDb, `${t.id} peak`).toBeLessThanOrEqual(-1);

@@ -182,155 +182,15 @@
         "type": "model",
         "params": {
           "src": "/content/shared/creatures/zombie-walker.glb",
-          "render": "particles",
-          "animation": {
-            "clip": "ANIMATION ZOMBIE",
-            "inPlace": true
-          },
+          "render": "solid",
+          "animation": {"clip": "ANIMATION ZOMBIE", "inPlace": true, "vary": 0.12},
           "instances": [
-            {
-              "position": [
-                -50,
-                -1.05,
-                -14
-              ],
-              "scale": 0.58,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  -17,
-                  -1.05,
-                  -15
-                ],
-                "via": [
-                  [
-                    -40,
-                    -1.05,
-                    -13
-                  ],
-                  [
-                    -30,
-                    -1.05,
-                    -14
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.34,
-                "phase": 0.1,
-                "fade": 0.07,
-                "tilt": false
-              }
-            },
-            {
-              "position": [
-                -56,
-                -1.05,
-                -24
-              ],
-              "scale": 0.6,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  -21,
-                  -1.05,
-                  -23
-                ],
-                "via": [
-                  [
-                    -45,
-                    -1.05,
-                    -22
-                  ],
-                  [
-                    -34,
-                    -1.05,
-                    -22
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.3,
-                "phase": 0.55,
-                "fade": 0.07,
-                "tilt": false
-              }
-            },
-            {
-              "position": [
-                52,
-                -1.05,
-                -19
-              ],
-              "scale": 0.57,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  19,
-                  -1.05,
-                  -19
-                ],
-                "via": [
-                  [
-                    42,
-                    -1.05,
-                    -18
-                  ],
-                  [
-                    31,
-                    -1.05,
-                    -18
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.36,
-                "phase": 0.3,
-                "fade": 0.07,
-                "tilt": false
-              }
-            }
+            {"position": [-50, -1.05, -14], "scale": 0.58, "snapToGround": false, "walk": {"to": [-17, -1.05, -15], "via": [[-40, -1.05, -13], [-30, -1.05, -14]], "smooth": true, "speed": 0.299, "phase": 0.1, "fade": 0.07, "tilt": false}},
+            {"position": [-56, -1.05, -24], "scale": 0.6, "snapToGround": false, "walk": {"to": [-21, -1.05, -23], "via": [[-45, -1.05, -22], [-34, -1.05, -22]], "smooth": true, "speed": 0.309, "phase": 0.55, "fade": 0.07, "tilt": false}},
+            {"position": [52, -1.05, -19], "scale": 0.57, "snapToGround": false, "walk": {"to": [19, -1.05, -19], "via": [[42, -1.05, -18], [31, -1.05, -18]], "smooth": true, "speed": 0.294, "phase": 0.3, "fade": 0.07, "tilt": false}}
           ],
-          "particles": {
-            "tint": "#353b39",
-            "colorMix": 0.0,
-            "blend": "additive",
-            "jitter": 0.006,
-            "spread": 0.8,
-            "wind": [
-              0.25,
-              0.4,
-              0.1
-            ],
-            "bloom": 0.1,
-            "shading": 0.8,
-            "light": [
-              0.35,
-              1,
-              0.6
-            ],
-            "count": 6500,
-            "size": 0.07,
-            "brightness": 0.85,
-            "seed": 41,
-            "clearWave": 1.0,
-            "style": "glow",
-            "glow": {
-              "color": "#a6ffc8",
-              "textureMix": 0.25,
-              "core": 0.25,
-              "edge": 1.4,
-              "twinkle": 0.4,
-              "sparkle": 0.08,
-              "drift": 0.015,
-              "flow": 0.25,
-              "flowRate": 0.08,
-              "shed": 0.14,
-              "shedLife": 3.2,
-              "shedSpread": 0.9,
-              "breathe": 0.3,
-              "shimmer": 0.35,
-              "size": 1.1,
-              "brightness": 1.0
-            }
-          }
+          "exposure": 0.3,
+          "tint": "#9fb0b6"
         },
         "bind": []
       },
@@ -339,155 +199,15 @@
         "type": "model",
         "params": {
           "src": "/content/shared/creatures/zombie-woman.glb",
-          "render": "particles",
-          "animation": {
-            "clip": "mixamo.com",
-            "inPlace": true
-          },
+          "render": "solid",
+          "animation": {"clip": "mixamo.com", "inPlace": true, "vary": 0.12},
           "instances": [
-            {
-              "position": [
-                -52,
-                -1.05,
-                -10
-              ],
-              "scale": 0.54,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  -16,
-                  -1.05,
-                  -11
-                ],
-                "via": [
-                  [
-                    -42,
-                    -1.05,
-                    -9
-                  ],
-                  [
-                    -31,
-                    -1.05,
-                    -10
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.32,
-                "phase": 0.72,
-                "fade": 0.07,
-                "tilt": false
-              }
-            },
-            {
-              "position": [
-                50,
-                -1.05,
-                -12
-              ],
-              "scale": 0.55,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  16,
-                  -1.05,
-                  -14
-                ],
-                "via": [
-                  [
-                    40,
-                    -1.05,
-                    -12
-                  ],
-                  [
-                    29,
-                    -1.05,
-                    -13
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.33,
-                "phase": 0.05,
-                "fade": 0.07,
-                "tilt": false
-              }
-            },
-            {
-              "position": [
-                56,
-                -1.05,
-                -26
-              ],
-              "scale": 0.53,
-              "snapToGround": false,
-              "walk": {
-                "to": [
-                  21,
-                  -1.05,
-                  -26
-                ],
-                "via": [
-                  [
-                    45,
-                    -1.05,
-                    -25
-                  ],
-                  [
-                    34,
-                    -1.05,
-                    -25
-                  ]
-                ],
-                "smooth": true,
-                "speed": 0.3,
-                "phase": 0.6,
-                "fade": 0.07,
-                "tilt": false
-              }
-            }
+            {"position": [-52, -1.05, -10], "scale": 0.54, "snapToGround": false, "walk": {"to": [-16, -1.05, -11], "via": [[-42, -1.05, -9], [-31, -1.05, -10]], "smooth": true, "speed": 0.297, "phase": 0.72, "fade": 0.07, "tilt": false}},
+            {"position": [50, -1.05, -12], "scale": 0.55, "snapToGround": false, "walk": {"to": [16, -1.05, -14], "via": [[40, -1.05, -12], [29, -1.05, -13]], "smooth": true, "speed": 0.303, "phase": 0.05, "fade": 0.07, "tilt": false}},
+            {"position": [56, -1.05, -26], "scale": 0.53, "snapToGround": false, "walk": {"to": [21, -1.05, -26], "via": [[45, -1.05, -25], [34, -1.05, -25]], "smooth": true, "speed": 0.292, "phase": 0.6, "fade": 0.07, "tilt": false}}
           ],
-          "particles": {
-            "tint": "#4a5452",
-            "colorMix": 0.0,
-            "blend": "additive",
-            "jitter": 0.006,
-            "spread": 0.8,
-            "wind": [
-              0.25,
-              0.4,
-              0.1
-            ],
-            "bloom": 0.1,
-            "shading": 0.8,
-            "light": [
-              0.35,
-              1,
-              0.6
-            ],
-            "count": 6500,
-            "size": 0.07,
-            "brightness": 0.85,
-            "seed": 42,
-            "clearWave": 1.0,
-            "style": "glow",
-            "glow": {
-              "color": "#a6ffc8",
-              "textureMix": 0.25,
-              "core": 0.25,
-              "edge": 1.4,
-              "twinkle": 0.4,
-              "sparkle": 0.08,
-              "drift": 0.015,
-              "flow": 0.25,
-              "flowRate": 0.08,
-              "shed": 0.14,
-              "shedLife": 3.2,
-              "shedSpread": 0.9,
-              "breathe": 0.3,
-              "shimmer": 0.35,
-              "size": 1.1,
-              "brightness": 1.0
-            }
-          }
+          "exposure": 0.32,
+          "tint": "#a2b2b8"
         },
         "bind": []
       },
@@ -594,7 +314,8 @@
         "src": "music/last-lamp.ts",
         "bpm": 96
       },
-      {"id": "dead-acre-scarecrow-waltz", "title": "Scarecrow Waltz", "kind": "composition", "src": "music/scarecrow-waltz.ts", "bpm": 108}
+      {"id": "dead-acre-scarecrow-waltz", "title": "Scarecrow Waltz", "kind": "composition", "src": "music/scarecrow-waltz.ts", "bpm": 108},
+      {"id": "dead-acre-rigor-mortis-rag", "title": "Rigor Mortis Rag", "kind": "composition", "src": "music/rigor-mortis-rag.ts", "bpm": 84}
     ],
     "defaultTrack": "dead-acre-fog-line"
   },

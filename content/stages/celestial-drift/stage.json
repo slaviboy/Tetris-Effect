@@ -555,7 +555,8 @@
         "src": "music/hidden-sun.ts",
         "bpm": 64
       },
-      {"id": "celestial-drift-perihelion", "title": "Perihelion", "kind": "composition", "src": "music/perihelion.ts", "bpm": 122}
+      {"id": "celestial-drift-perihelion", "title": "Perihelion", "kind": "composition", "src": "music/perihelion.ts", "bpm": 122},
+      {"id": "celestial-drift-orrery", "title": "Orrery", "kind": "composition", "src": "music/orrery.ts", "bpm": 108}
     ],
     "defaultTrack": "celestial-drift-leviathan"
   },

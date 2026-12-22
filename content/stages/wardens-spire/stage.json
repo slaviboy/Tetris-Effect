@@ -289,7 +289,8 @@
         "src": "music/cinder-road.ts",
         "bpm": 96
       },
-      {"id": "wardens-spire-beacon-fire", "title": "Beacon Fire", "kind": "composition", "src": "music/beacon-fire.ts", "bpm": 126}
+      {"id": "wardens-spire-beacon-fire", "title": "Beacon Fire", "kind": "composition", "src": "music/beacon-fire.ts", "bpm": 126},
+      {"id": "wardens-spire-the-caged-fire", "title": "The Caged Fire", "kind": "composition", "src": "music/the-caged-fire.ts", "bpm": 84}
     ],
     "defaultTrack": "wardens-spire-sleepless-watch"
   },
