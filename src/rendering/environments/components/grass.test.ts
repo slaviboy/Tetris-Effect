@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Scene, type Mesh } from 'three/webgpu';
 import type { EnvironmentContext } from '../../../sdk/types';
 import { frameUniforms } from '../../shaders/uniforms';
-import { bladeGeometry, grassComponent, plantGrass } from './grass';
+import { DRY_STEPS, bladeGeometry, grassComponent, plantGrass } from './grass';
 
 const flat = { height: () => -15, surface: () => -15 };
 const params = (over: Record<string, unknown> = {}) => grassComponent.schema.parse(over);
@@ -81,6 +81,33 @@ describe('grass planting', () => {
     expect(nearCount / nearArea).toBeGreaterThan((farCount / farArea) * 4);
     expect(farCount).toBeGreaterThan(count * 0.25);
     expect(farWidth / farCount).toBeGreaterThan((nearWidth / nearCount) * 2);
+  });
+
+  it('is planted nearest first, and every blade carries how dry it is beside its tone', () => {
+    // Tussock by tussock the distance only grows (a tussock's own blades lie within its radius).
+    const slack = p.tuftRadius * Math.pow(p.far / p.near, 0.9) * 2 + 0.01;
+    let furthest = 0;
+    for (let i = 0; i < count; i += p.tuft) {
+      const d = Math.hypot(A[i * 4]! - p.viewer[0], A[i * 4 + 2]! - p.viewer[1]);
+      expect(d).toBeGreaterThan(furthest - slack);
+      furthest = Math.max(furthest, d);
+    }
+    let straw = 0;
+    let green = 0;
+    for (let i = 0; i < count; i++) {
+      const packed = B[i * 4 + 2]!;
+      const dry = Math.floor(packed) / DRY_STEPS;
+      const tone = (packed - Math.floor(packed)) / 0.98;
+      expect(dry).toBeGreaterThanOrEqual(0);
+      expect(dry).toBeLessThanOrEqual(1);
+      expect(tone).toBeGreaterThanOrEqual(0);
+      expect(tone).toBeLessThan(1.001);
+      if (dry > 0.8) straw++;
+      if (dry < 0.2) green++;
+    }
+    // The field has both, in patches: neither all straw nor all green.
+    expect(straw).toBeGreaterThan(count * 0.12);
+    expect(green).toBeGreaterThan(count * 0.12);
   });
 
   it('leaves water and steep ground bare', () => {

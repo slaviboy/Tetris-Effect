@@ -19,10 +19,10 @@ import {
   normalize,
   output,
   positionView,
-  positionWorld,
   sign,
   sin,
   smoothstep,
+  step,
   uniform,
   varying,
   vec2,
@@ -35,7 +35,7 @@ import type { ComponentFactory, GroundField } from '../../../sdk/types';
 import { clearFront, clearFrontMotion } from '../../shaders/clearFront';
 import { environmentUniforms } from '../../shaders/environmentUniforms';
 import { colorUniform, floatUniform, scaledCount, seeded, zColor, zVec3 } from './common';
-import { revealMask } from './reveal';
+import { Noise2 } from '../terrain/heightfield';
 
 const schema = z.object({
   /** Blades at full detail (the quality level scales it). */
@@ -127,6 +127,9 @@ const schema = z.object({
 
 type Params = z.infer<typeof schema>;
 
+/** How finely a blade's dryness is stored beside its tone (see plantGrass). */
+export const DRY_STEPS = 200;
+
 /** Where along a blade its rows of vertices sit (more of them where a plume swells). */
 const ROWS = [0, 0.3, 0.55, 0.75, 0.9, 1] as const;
 
@@ -153,9 +156,10 @@ export function bladeGeometry(): BufferGeometry {
 
 /**
  * Plants the field: tussocks in a fan in front of the viewer, thinning with distance, each blade
- * on the ground under it. Returns the two per-blade attributes and how many blades were planted:
- * `A` = (x, y, z of the root, the heading of the blade's width), `B` = (height, width, tone 0..1,
- * plume (0 or 1) + lean (0..0.98)). Bare where the ground is under water or steeper than `maxSlope`.
+ * on the ground under it, nearest first. Returns the two per-blade attributes and how many blades
+ * were planted: `A` = (x, y, z of the root, the heading of the blade's width), `B` = (height,
+ * width, dryness (0..DRY_STEPS, whole) + tone (0..0.98), plume (0 or 1) + lean (0..0.98)). Bare
+ * where the ground is under water or steeper than `maxSlope`.
  */
 export function plantGrass(p: Params, ground: Pick<GroundField, 'height' | 'surface'>, blades: number): { A: Float32Array; B: Float32Array; count: number } {
   const rand = seeded(p.seed * 7919 + 13);
@@ -174,22 +178,31 @@ export function plantGrass(p: Params, ground: Pick<GroundField, 'height' | 'surf
     const dz = ground.height(x, zz + e) - ground.height(x, zz - e);
     return Math.hypot(dx, dz) / (2 * e);
   };
-  let made = 0;
-  for (let t = 0, tries = 0; t < tufts && made < blades && tries < tufts * 4; tries++) {
+  // The tussocks first, then sorted nearest first: drawn in that order the near blades are in the
+  // depth buffer before the far ones behind them are shaded, which is most of the field's cost.
+  const centres: { d: number; x: number; z: number }[] = [];
+  for (let tries = 0; centres.length < tufts && tries < tufts * 4; tries++) {
     // Distance from the viewer with density falling as d^-thinning along it (and so faster by area).
     const d = Math.pow(nearQ + rand() * (farQ - nearQ), 1 / q);
     const az = head + (rand() * 2 - 1) * fan;
-    const cx = p.viewer[0] + Math.sin(az) * d;
-    const cz = p.viewer[1] - Math.cos(az) * d;
-    const level = ground.height(cx, cz);
-    if (ground.surface(cx, cz) > level + 0.05 || slopeAt(cx, cz) > p.maxSlope) continue;
-    t++;
+    const x = p.viewer[0] + Math.sin(az) * d;
+    const z = p.viewer[1] - Math.cos(az) * d;
+    if (ground.surface(x, z) > ground.height(x, z) + 0.05 || slopeAt(x, z) > p.maxSlope) continue;
+    centres.push({ d, x, z });
+  }
+  centres.sort((a, b) => a.d - b.d);
+  // Where the field has dried to straw: broad patches with ragged edges, fixed for the world.
+  const patches = new Noise2(p.seed * 31 + 7);
+  let made = 0;
+  for (const { d, x: cx, z: cz } of centres) {
+    if (made >= blades) break;
     // Far tussocks are drawn broader (they stay a pixel or two wide) and a little taller; the
     // field's near and far edges are grown short, so it has no hard line.
     const lod = d / Math.max(1, p.near);
     const edge = Math.min(1, (d - p.near) / 5 + 0.35) * Math.min(1, ((p.far - d) / p.far) * 5);
     const radius = p.tuftRadius * Math.pow(lod, 0.9);
     const size = 0.75 + rand() * 0.5;
+    const patch = patches.get(cx * 0.013, cz * 0.013) * 0.65 + patches.get(cx * 0.05 + 31.7, cz * 0.05 + 17.3) * 0.35;
     for (let k = 0; k < p.tuft && made < blades; k++) {
       const r = Math.sqrt(rand()) * radius;
       const a = rand() * Math.PI * 2;
@@ -202,8 +215,11 @@ export function plantGrass(p: Params, ground: Pick<GroundField, 'height' | 'surf
       // A blade leans out of its tussock; its width lies across the lean.
       const lean = 0.1 + (1 - inner) * 0.3 + rand() * 0.14;
       const plume = rand() < p.plumes && tall > (p.height[0] + p.height[1]) * 0.5 ? 1 : 0;
+      const tone = rand();
+      const edge0 = Math.min(1, Math.max(0, (patch + (tone - 0.5) * 0.5 + (p.dryness - 0.5) * 1.1 + 0.25) / 0.5));
+      const dry = edge0 * edge0 * (3 - 2 * edge0);
       A.set([x, ground.height(x, zz) - 0.04, zz, a + Math.PI / 2 + (rand() - 0.5) * 0.9], made * 4);
-      B.set([h, w, rand(), plume + Math.min(0.98, lean)], made * 4);
+      B.set([h, w, Math.round(dry * DRY_STEPS) + tone * 0.98, plume + Math.min(0.98, lean)], made * 4);
       made++;
     }
   }
@@ -219,7 +235,8 @@ export function plantGrass(p: Params, ground: Pick<GroundField, 'height' | 'surf
  * dense near, sparser and broader far away, in a fan in front of them (nothing is grown behind).
  * A line clear's front lays the grass over as it passes, and the player's kick lifts the wind.
  *
- * One draw call; two packed per-instance attributes. Put it after the terrain it grows on.
+ * One draw call; two packed per-instance attributes; lit per vertex and planted nearest first, so
+ * the field costs little to fill. Put it after the terrain it grows on.
  */
 export const grassComponent: ComponentFactory<Params> = {
   type: 'grass',
@@ -247,7 +264,8 @@ export const grassComponent: ComponentFactory<Params> = {
     const yaw = iA.w;
     const h = iB.x;
     const w = iB.y;
-    const tone = iB.z;
+    const tone = fract(iB.z).div(0.98);
+    const dry = floor(iB.z).div(DRY_STEPS);
     const lean = fract(iB.w);
     const plume = floor(iB.w);
     const calm = ctx.quality.reducedMotion ? 0.3 : 1;
@@ -297,42 +315,37 @@ export const grassComponent: ComponentFactory<Params> = {
     const sideways = widthAxis.mul(side.mul(half));
     const local = vec3(root.x.add(bendDir.x.mul(outward)).add(sideways.x), root.y.add(up), root.z.add(bendDir.y.mul(outward)).add(sideways.y));
 
-    const vT = varying(t);
+    // Everything below is worked out once per vertex and handed to the fragment stage as two
+    // colours: a blade is a few pixels wide, so there is nothing to gain from shading its pixels
+    // one by one, and a great deal to lose (the field is most of this world's frame).
     // How far over the wind has this blade (0..1), for the pale side it turns up.
-    const vGust = varying(clamp(gust.mul(min(u.wind.mul(kick).mul(2.4), 1.3)).add(push.mul(1.2)), 0, 1.4));
-    const vTone = varying(tone);
-    const vPlume = varying(plume);
-    const vRoot = varying(root);
+    const over = clamp(gust.mul(min(u.wind.mul(kick).mul(2.4), 1.3)).add(push.mul(1.2)), 0, 1.4);
     // Laid towards the sun a blade turns its lit face away; laid away from it, towards it.
     const sunV = new Vector3(...p.sun.direction).normalize();
     const sunFlat = Math.hypot(sunV.x, sunV.z) || 1;
-    const vTilt = varying(dot(bendDir, vec2(sunV.x / sunFlat, sunV.z / sunFlat)).mul(bent));
+    const tilt = dot(bendDir, vec2(sunV.x / sunFlat, sunV.z / sunFlat)).mul(bent);
 
     // Colour: dark at the root, the blade's own green or straw above it, pale at the tip.
     const c = p.colors;
-    const patch = mx_noise_float(vec3(vRoot.x.mul(0.013), vRoot.z.mul(0.013), p.seed * 0.37))
-      .mul(0.65)
-      .add(mx_noise_float(vec3(vRoot.x.mul(0.05), vRoot.z.mul(0.05), p.seed * 0.11 + 4)).mul(0.35));
-    const dry = smoothstep(-0.25, 0.25, patch.add(vTone.sub(0.5).mul(0.5)).add((p.dryness - 0.5) * 1.1));
     const body = mix(colorUniform(c.blade), colorUniform(c.dry), dry);
-    let albedo: Node<'vec3'> = mix(colorUniform(c.root), body, smoothstep(0, 0.42, vT));
-    albedo = mix(albedo, colorUniform(c.tip), smoothstep(0.5, 1, vT).mul(dry.mul(0.45).add(0.3)));
-    albedo = mix(albedo, colorUniform(c.plume), vPlume.mul(smoothstep(0.55, 0.74, vT)).mul(0.9));
-    albedo = albedo.mul(vTone.mul(0.36).add(0.82));
+    let albedo: Node<'vec3'> = mix(colorUniform(c.root), body, smoothstep(0, 0.42, t));
+    albedo = mix(albedo, colorUniform(c.tip), smoothstep(0.5, 1, t).mul(dry.mul(0.45).add(0.3)));
+    albedo = mix(albedo, colorUniform(c.plume), plume.mul(smoothstep(0.55, 0.74, t)).mul(0.9));
+    albedo = albedo.mul(tone.mul(0.36).add(0.82));
     // Light: little reaches the roots; the sun on the blade's face; the sun through the blade.
     const sunDir = vec3(sunV.x, sunV.y, sunV.z);
     const sunColor = colorUniform(p.sun.color);
-    const view = normalize(cameraPosition.sub(positionWorld));
+    const view = normalize(cameraPosition.sub(local));
     const against = clamp(dot(view, sunDir).negate(), 0, 1);
-    const depth = smoothstep(0, 0.5, vT).mul(0.42).add(0.58);
-    const facing = clamp(float(0.55).sub(vTilt.mul(0.5)), 0.15, 1);
+    const depth = smoothstep(0, 0.5, t).mul(0.42).add(0.58);
+    const facing = clamp(float(0.55).sub(tilt.mul(0.5)), 0.15, 1);
     const through = against
       .pow(2.4)
-      .mul(smoothstep(0.08, 0.85, vT))
+      .mul(smoothstep(0.08, 0.85, t))
       .mul(p.sun.through);
     // Cloud shadows: broad soft patches of shade drifting downwind over the whole field.
     const drift = wd.mul(ctx.uniforms.time.mul(calm * p.shade.speed));
-    const cloud = mx_noise_float(vec3(vRoot.xz.sub(drift).div(p.shade.size), 3.7));
+    const cloud = mx_noise_float(vec3(root.xz.sub(drift).div(p.shade.size), 3.7));
     const sunlit = float(1).sub(smoothstep(-0.1, 0.45, cloud).mul(p.shade.strength));
     const lit = colorUniform(p.ambient)
       .mul(0.9)
@@ -346,35 +359,46 @@ export const grassComponent: ComponentFactory<Params> = {
       .mul(sunlit);
     // The pale side a gust turns up: where the wind has the grass well over it shows as a lighter
     // band, which is how the eye follows a gust across a field.
-    const turned = smoothstep(0.2, 1, vT)
-      .mul(smoothstep(0.3, 0.95, vGust))
+    const turned = smoothstep(0.2, 1, t)
+      .mul(smoothstep(0.3, 0.95, over))
       .mul(u.sheen);
     const pale = mix(colorUniform(c.tip), vec3(1, 1, 1), 0.35);
     const sky = colorUniform(p.ambient);
-    let color: Node<'vec3'> = albedo
+    let shaded: Node<'vec3'> = albedo
       .mul(lit)
       .add(glow)
       .add(pale.mul(sunColor.mul(sunlit).mul(against.mul(0.45).add(0.35)).add(sky.mul(0.3))).mul(turned));
     let waveGlow: Node<'vec3'> = vec3(0, 0, 0);
     if (p.clearWave.sheen > 0) {
-      waveGlow = colorUniform(p.clearWave.color ?? c.tip).mul(clearFront().mul(smoothstep(0.2, 1, vT)).mul(p.clearWave.sheen * 0.5));
-      color = color.add(waveGlow);
+      waveGlow = colorUniform(p.clearWave.color ?? c.tip).mul(clearFront(root).mul(smoothstep(0.2, 1, t)).mul(p.clearWave.sheen * 0.5));
+      shaded = shaded.add(waveGlow);
     }
-    color = color.mul(u.light);
+    const color = varying(shaded.mul(u.light));
+    const bloom = varying(glow.mul(p.bloom).add(waveGlow.mul(0.15)).mul(u.presence));
+    // Stage crossfades reveal the field outward from the viewer with the ground it grows on (the
+    // same ragged front as `revealMask`, taken at the blade's root).
+    const shown = varying(
+      step(
+        length(root.sub(cameraPosition))
+          .div(1400)
+          .add(mx_noise_float(root.mul(0.045)).mul(0.08))
+          .add(0.02),
+        smoothstep(0, 1, u.presence).mul(1.12),
+      ),
+    );
 
     const material = new MeshBasicNodeMaterial();
     material.positionNode = local;
     material.colorNode = vec4(color, 1);
     material.side = DoubleSide;
-    material.mrtNode = mrt({ emissive: vec4(glow.mul(p.bloom).add(waveGlow.mul(0.15)).mul(u.presence), 1) });
+    material.mrtNode = mrt({ emissive: vec4(bloom, 1) });
     if (p.haze) {
       // The same haze as the terrain's, so the field and the ground under it fade together.
       const far = positionView.z.negate().mul(p.haze.density);
       material.fog = false;
       material.outputNode = vec4(mix(output.rgb, uniform(new Color(p.haze.color)), far.mul(far).negate().exp().oneMinus()), output.a);
     } else material.fog = true;
-    // Stage crossfades reveal the field outward with the ground it grows on.
-    material.opacityNode = revealMask(u.presence);
+    material.opacityNode = shown;
     material.alphaTest = 0.5;
 
     const mesh = new Mesh(geometry, material);
