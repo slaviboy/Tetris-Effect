@@ -116,7 +116,7 @@ The SDK exports:
 | 1.4 | creature world sounds: `ctx.sounds.emit()` accepts `skitter`, `crawl`, `silk` and `webHum` (see "World sounds" in section 9), and the `WorldSoundName` type |
 | 1.5 | liveliness (section 6.1): the world clear wave (`clearFront()`, manifest `clearWave`, the built-in components' `clearWave` parameters), the long-lived signals `game.heat`, `game.clearWave`, `game.backToBack` and `game.stackHeight`, section states (`sectionStates`, binding `when`, `onSection`), event call-ins (`events`, `onCall`, `ctx.view`), piece-motion events (`move`, `rotate`, `spawn`, `hold`, columns) and `AudioFeatures.sectionKind` |
 | 1.7 | Living worlds (§6.5): the Environment Music Director's drives as bindable features (`music.body`, `music.motion`, `music.detail`, `music.intensity`, `music.tension`, …) and shader uniforms (`environmentUniforms.music.*`, `environmentUniforms.level.*`), `EnvFrame.music` and `EnvFrame.levels`, `EnvironmentComponent.onMusicCue`, the call-in triggers `music:<cue>` and `ambient` (with `every`), the call-in fields `group`, `weight`, `vary` and `when`, the `pulse` and `wave` actions, Background intensity classes, `living.json` per world, and side-on `model` passes (`pass.path: "lateral"`) |
-| 1.8 | Music: the generators `riff`, `euclid` and `strum`, and the instrument kinds `organ`, `guitar`, `flute` and `brass`. Play-along: a composition's `stinger` instrument also voices the notes the music plays in answer to the player's moves (nothing to author). Worlds: `terrain` takes its own distance `haze` and `beams` a `fog` share, so a world's air or water can be brighter or thinner than the scene fog, which also falls on the blocks. Play: `environmentUniforms.play` is the player's kick (it jumps with every clear and decays in about a second; the music drives already include it), and `particles` layers answer it through `play` {`glow`, `swell`}. Blocks: the `litGlass` material (glass that holds light; set a one-colour `palette` with it). Daylight: every run begins at night and the light comes up with its progress, its lines or its minutes (`environmentUniforms.daylight`); the host grades every layer's materials, a model's own included, so a world needs to do nothing, but whatever should shine through the night must be an additive layer or brighter than white (HDR), as lamps, lava and stars are. Natural light: the `godRays` layer and the terrain's `waves` caustics. Ground cover: the `grass` layer. Standing things: `model` layers take the world's `haze`, a soft foot in the `ground` and the water's `caustics`; the terrain takes `patches` and pools of `shade` |
+| 1.8 | Music: the generators `riff`, `euclid` and `strum`, and the instrument kinds `organ`, `guitar`, `flute` and `brass`. Play-along: a composition's `stinger` instrument also voices the notes the music plays in answer to the player's moves (nothing to author). Worlds: `terrain` takes its own distance `haze` and `beams` a `fog` share, so a world's air or water can be brighter or thinner than the scene fog, which also falls on the blocks. Play: `environmentUniforms.play` is the player's kick (it jumps with every clear and decays in about a second; the music drives already include it), and `particles` layers answer it through `play` {`glow`, `swell`}. Blocks: the `litGlass` material (glass that holds light; set a one-colour `palette` with it). It also tells a landing itself, with light that swells in the piece and spills into the blocks around it instead of a flash and sparks (preset field `landing`, 1 for lit glass), and stands in a well drawn as one thin line of light in the world's accent instead of the metal rails (preset field `well: "light"`); a world can set either in `blocks.overrides`. Daylight: every run begins at night and the light comes up with its progress, its lines or its minutes (`environmentUniforms.daylight`); the host grades every layer's materials, a model's own included, so a world needs to do nothing, but whatever should shine through the night must be an additive layer or brighter than white (HDR), as lamps, lava and stars are. Natural light: the `godRays` layer and the terrain's `waves` caustics. Ground cover: the `grass` layer. Standing things: `model` layers take the world's `haze`, a soft foot in the `ground` and the water's `caustics`; the terrain takes `patches` and pools of `shade` |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -196,7 +196,7 @@ The top of Folded Sky's manifest:
 | `music` | `bpm`, `beatsPerBar` (default 4), `tracks`, `defaultTrack` (section 7). |
 | `ambience` | `{ preset, level }` (section 8). |
 | `sfx` | `preset`, `material`, `overrides` (section 8). |
-| `unlock` | Unlock rule (section 10); default `{ "type": "always" }`. |
+| `unlock` | No longer read: every world is always open (section 10). Still parsed, so older manifests stay valid; default `{ "type": "always" }`. |
 | `thumbnail` | Stage-relative image path. |
 | `requires` | `sdk` range (default `^1.0.0`) and `components` (list). |
 | `placeholder` | Marks unfinished content; validation warns, and release builds (`PRISMFALL_RELEASE=1`) fail the content test. |
@@ -782,16 +782,7 @@ From `src/rendering/fx/transitions.ts`. Every transition except `warp` accepts `
 
 ## 10. Step 7: unlocking and the Voyage campaign
 
-`unlock` (`src/stages/progression.ts`) decides whether a stage is playable outside Voyage. The "unlock all" setting overrides it.
-
-| Rule | Unlocked when |
-|---|---|
-| `{ "type": "always" }` | always (Folded Sky, Luminous Tide, Ancient Garden, Frozen Kingdom, Moving Sands) |
-| `{ "type": "voyageLeg", "leg": "<stage-id>" }` | that leg has been completed in Voyage, or the stage's own progress record is marked unlocked |
-| `{ "type": "stageCompleted", "stage": "<stage-id>" }` | that stage is recorded as completed |
-| `{ "type": "score", "mode": "<mode-id>", "score": n }` | the best score in that mode (`marathon`, `sprint`, `ultra`, `zen`, …) reaches `n` |
-
-Locked stages appear in the stage select with a hint (`unlockHint`).
+**Nothing is locked.** Since 2026-12-22 every world and every Voyage area is open from the first launch, at the owner's request: the unlock gate (`src/stages/progression.ts`), its hints and the "unlock all" setting are gone. A manifest's `unlock` rule (`always`, `voyageLeg`, `stageCompleted`, `score`) is still accepted by the schema, so existing manifests stay valid, but nothing reads it; new worlds can leave it out. Voyage still records which legs and areas have been completed and each area's best score.
 
 The Voyage is `content/campaigns/voyage.json`: four areas of three legs. Each leg is `{ "stage", "lines", "level" }` at Standard difficulty, and `difficulties.relaxed` / `standard` / `intense` scale lines (`linesScale`) and shift the speed level (`levelOffset`). A stage id is also its leg id and may appear only once. Every leg must name an available stage. If one does not, `getCampaign` returns no campaign, and the Voyage screen shows "The Voyage campaign could not be loaded: …" with the errors instead of the areas. Folded Sky is not part of the campaign. To add a world to Voyage, add a leg:
 
@@ -886,7 +877,7 @@ Stages can also ship as a pack: `content/packs/<pack>/pack.json` (`{ "id", "name
 4. Write `music/main.ts` with the composition DSL and list it in `music.tracks`.
 5. Choose `ambience`, `sfx.preset` and `sfx.material`.
 6. If you need something new, write `stage.ts`, set `module`, and set `requires.sdk` to the SDK version the module needs.
-7. Choose `effects.lineClear`, `effects.transition` and `unlock`; optionally add a Voyage leg.
+7. Choose `effects.lineClear` and `effects.transition`; optionally add a Voyage leg.
 8. Write `assets.json` and add every binary file to `ASSET_LICENSES.md`.
 9. Run `npm run content:validate`, then `npm run build:test` and `npm run content:thumbnails -- --stages <id>`.
 10. Review `npm run content:shots -- --stages <id>` on a tall stack as well as an empty board.

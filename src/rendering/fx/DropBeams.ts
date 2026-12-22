@@ -3,6 +3,8 @@ import { abs, clamp, exp, float, instancedBufferAttribute, max, mix, mrt, positi
 import { frameUniforms } from '../shaders/uniforms';
 
 const CAP = 16;
+/** How fast the trail thins with height (per trail length): 3.4 leaves a third of it at a third of the way up. */
+const TRAIL_FALLOFF = 3.4;
 const STRIDE = 12; // [x y z t0] [r g b dur] [w h seed -]
 
 export interface DropBeam {
@@ -20,10 +22,13 @@ export interface DropBeam {
 }
 
 /**
- * The light a hard drop leaves behind: one soft column as wide as the piece, from where it fell to
- * where it landed, brightest at the foot, feathered at the sides and the top, gone in a moment.
+ * The trail a hard drop leaves behind: a faint streak of the piece's own light above where it
+ * landed, as wide as the piece at its foot and narrower towards where it came from, with soft
+ * sides and no hard edge anywhere. It is brightest just above the piece and has thinned to almost
+ * nothing a third of the way up; gone in a fifth of a second. A trail, never a flash: the landing
+ * itself is told by the blocks (their light swells; see `landing` in the block material).
  * It sits behind the blocks' faces, so the piece and the stack stay in front of it. The CPU writes
- * a beam only when a piece drops; its fade is worked out in the shader. One draw call.
+ * a trail only when a piece drops; its fade is worked out in the shader. One draw call.
  */
 export class DropBeams {
   readonly mesh: InstancedMesh;
@@ -44,14 +49,14 @@ export class DropBeams {
 
     const p = uv().sub(0.5);
     const up = uv().y;
-    // A flat core with sides feathered over about half a cell, whatever the beam's width.
-    const feather = clamp(float(1.1).div(max(width, 0.5)), 0.08, 0.95);
-    const sides = smoothstep(1, float(1).sub(feather), abs(p.x).mul(2));
-    // Brightest where the piece landed, thinning out towards where it came from.
-    const rise = mix(float(1), float(0.3), up).mul(smoothstep(1, 0.72, up)).mul(smoothstep(0, 0.02, up));
+    // Narrower towards where the piece came from, and soft from the middle to the side all the way.
+    const half = mix(float(0.5), float(0.3), up);
+    const sides = smoothstep(half, half.mul(0.15), abs(p.x));
+    // Brightest just above the piece, thinning quickly: it never reads as a column.
+    const rise = exp(up.mul(-TRAIL_FALLOFF)).mul(smoothstep(1, 0.6, up)).mul(smoothstep(0, 0.03, up));
     // Fine vertical streaks, as of something that moved fast.
     const across = p.x.mul(width);
-    const streaks = sin(across.mul(21).add(a2.z.mul(40))).mul(sin(across.mul(47).add(a2.z.mul(17)))).mul(0.16).add(0.84);
+    const streaks = sin(across.mul(21).add(a2.z.mul(40))).mul(sin(across.mul(47).add(a2.z.mul(17)))).mul(0.22).add(0.78);
     const fade = exp(k.mul(-2.6)).mul(float(1).sub(k));
     const shape = sides.mul(rise).mul(streaks).mul(fade);
     const color = a1.xyz.mul(shape).mul(alive).mul(frameUniforms.effectsIntensity).mul(frameUniforms.flashLimit.mul(0.6).add(0.4));
@@ -59,7 +64,8 @@ export class DropBeams {
     const material = new MeshBasicNodeMaterial();
     material.positionNode = positionGeometry.mul(vec3(width, a2.y, 1)).add(a0.xyz);
     material.colorNode = vec4(color, 1);
-    material.mrtNode = mrt({ emissive: vec4(color.mul(0.3), 1) });
+    // Almost none of it reaches the bloom pass: a halo would turn the trail back into a column of light.
+    material.mrtNode = mrt({ emissive: vec4(color.mul(0.08), 1) });
     material.transparent = true;
     material.depthWrite = false;
     material.blending = AdditiveBlending;

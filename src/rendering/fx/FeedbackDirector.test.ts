@@ -8,8 +8,8 @@ import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
 import type { BurstParticle } from '../particles/BurstSystem';
 import { clearHold, clearSettle } from '../board/BoardView';
-import { frameUniforms } from '../shaders/uniforms';
-import { FeedbackDirector, columnOf, toneStep } from './FeedbackDirector';
+import { clearLandings, frameUniforms, liveLandings } from '../shaders/uniforms';
+import { FeedbackDirector, columnOf, landingStrength, toneStep } from './FeedbackDirector';
 
 const bursts = { budget: (n: number) => Math.round(n), emit: () => undefined, flush: () => undefined } as unknown as BurstSystem;
 const camera = { addTrauma: () => undefined, addPush: () => undefined } as unknown as CameraRig;
@@ -185,6 +185,50 @@ describe('feedback director: a clear', () => {
     fd.dispose();
   });
 
+  it('tells a landing with light on blocks that hold it: it starts in the middle of the piece, brighter after a long drop, and nothing sparks', () => {
+    // An S piece lying flat on the floor.
+    const cells = [{ x: 3, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 5, y: 1 }];
+    const drop = (rows: number): GameEvent => ({ type: 'hardDrop', tick: 0, rows, piece: 'S', cells });
+    const lock: GameEvent = { type: 'lock', tick: 0, piece: 'S', cells, spin: 'none' };
+    const spawn: GameEvent = { type: 'spawn', tick: 0, piece: 'T', x: 3, y: 18, rotation: 0, fromHold: false };
+    clearLandings();
+    const lit = recorder();
+    const fd = make(lit.system);
+    fd.landingLight = 1;
+    fd.handle([drop(12), lock, spawn], null, 60);
+    const landings = liveLandings(60.1);
+    expect(landings).toHaveLength(1);
+    expect(landings[0]!.x).toBeCloseTo(4 - 5 + 0.5);
+    expect(landings[0]!.y).toBeCloseTo(0.5 - 10 + 0.5);
+    expect(landings[0]!.strength).toBeCloseTo(landingStrength(12));
+    expect(lit.out).toHaveLength(0);
+    // A piece that settles on its own glows less; the drop before it is not counted twice.
+    fd.handle([lock], null, 61);
+    const settled = liveLandings(61.1).find((l) => l.age < 0.5);
+    expect(settled!.strength).toBeCloseTo(landingStrength(0));
+    expect(landingStrength(0)).toBeLessThan(landingStrength(3));
+    expect(landingStrength(3)).toBeLessThan(landingStrength(12));
+    expect(landingStrength(40)).toBe(1);
+    // Only three landings are alight at once: the oldest gives way.
+    for (let i = 0; i < 5; i++) fd.handle([lock], null, 62 + i * 0.1);
+    expect(liveLandings(62.5)).toHaveLength(3);
+    // With effects right down there is no light either.
+    clearLandings();
+    fd.settings = { intensity: 0, reducedMotion: false, screenEffects: 1 };
+    fd.handle([drop(12), lock], null, 70);
+    expect(liveLandings(70.1)).toHaveLength(0);
+    fd.dispose();
+
+    // Blocks that hold no light keep their sparks, and light nothing.
+    clearLandings();
+    const plain = recorder();
+    const old = make(plain.system);
+    old.handle([drop(12), lock, spawn], null, 80);
+    expect(liveLandings(80.1)).toHaveLength(0);
+    expect(plain.out.length).toBeGreaterThan(10);
+    old.dispose();
+  });
+
   it('leaves one soft beam behind a long hard drop, as wide as the piece, and none behind a short hop', () => {
     // An S piece lying flat: three columns wide.
     const cells = [{ x: 3, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 5, y: 1 }];
@@ -207,7 +251,13 @@ describe('feedback director: a clear', () => {
     const mid = make(recorder().system);
     mid.handle([drop(4)], null, 50);
     expect(mid.beams.live(50.01)[0]!.light).toBeLessThan(beam.light);
-    expect(long.beams.live(50.5)).toHaveLength(0);
-    for (const fd of [short, long, mid]) fd.dispose();
+    expect(long.beams.live(50.3)).toHaveLength(0);
+    // It is a trail in the piece's own colour, far from white: a fall the whole height of the well
+    // stays under half of full brightness in every channel (it used to be a white column).
+    const tall = make(recorder().system);
+    tall.piecePalette = { I: '#3db1f5', O: '#3db1f5', T: '#3db1f5', S: '#3db1f5', Z: '#3db1f5', J: '#3db1f5', L: '#3db1f5' };
+    tall.handle([drop(19)], null, 50);
+    expect(tall.beams.live(50.01)[0]!.light).toBeLessThan(1.5 * 0.5);
+    for (const fd of [short, long, mid, tall]) fd.dispose();
   });
 });

@@ -17,6 +17,9 @@
  *     --game [--board]                 start a Zen game (and keep the board visible); default: the world alone
  *     --quad [--lines 4]               before filming, stack rows and drop an I piece into them: a clear of 1 to 4 lines
  *                                      (--lines 0: the drop clears nothing, to look at the lock alone)
+ *     --piece T [--col 3] [--rot 0]    with --quad --lines 0: hard-drop this piece from the top onto the pile instead
+ *                                      (col = the piece box's left column), to look at a landing among other blocks
+ *     --hover 9                        with --piece: leave it hanging at this row instead of dropping it
  *     --set graphics.blockDesign=azure,gameplay.nextCount=1   settings to change first
  *     --crop x,y,w,h                   crop every frame of the filmstrip (pixels of the capture)
  *     --progress 0.5                   the run's progress, for worlds that change with it (world view)
@@ -173,7 +176,8 @@ const STRIDES = `(s) => {
 }`;
 
 /** Rows full but for the right column, a ragged pile above, and an I piece dropped into the gap. */
-const QUAD = `async (s, lines) => {
+const QUAD = `async (s, a) => {
+  const lines = a.lines;
   const e = s.session.engine;
   const snap = e.snapshot();
   const W = e.board.width, H = e.board.height;
@@ -182,8 +186,10 @@ const QUAD = `async (s, lines) => {
   const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
   for (let y = 0; y < 4; y++) { let x = 0; while (x < W) { const run = 2 + Math.floor(rnd() * 3), c = 1 + Math.floor(rnd() * 7); for (let i = 0; i < run && x < W; i++, x++) if (x !== W - 1 && (y < lines || x !== 0)) cells[y * W + x] = c; } }
   for (let y = 4; y < 11; y++) for (let x = 0; x < W - 1; x++) if (rnd() < 0.72 - (y - 4) * 0.05) cells[y * W + x] = 1 + Math.floor(rnd() * 7);
-  e.restore({ ...snap, cells, active: { type: 'I', rotation: 1, x: W - 3, y: 15 }, hold: 'T', holdUsed: false, queue: { items: ['S', 'L', 'O', 'Z', 'J', 'I', 'T', 'O', 'L', 'S', 'J', 'Z', 'T', 'I'], rng: [11, 22, 33, 44] }, score: 0, lines: 0, level: 1, combo: -1, backToBackActive: false, backToBackCount: 0 });
+  const active = a.piece ? { type: a.piece, rotation: a.rot, x: a.col, y: a.hover >= 0 ? a.hover : 17 } : { type: 'I', rotation: 1, x: W - 3, y: 15 };
+  e.restore({ ...snap, cells, active, hold: 'T', holdUsed: false, queue: { items: ['S', 'L', 'O', 'Z', 'J', 'I', 'T', 'O', 'L', 'S', 'J', 'Z', 'T', 'I'], rng: [11, 22, 33, 44] }, score: 0, lines: 0, level: 1, combo: -1, backToBackActive: false, backToBackCount: 0 });
   await window.__clock.step(120, 4);
+  if (a.piece && a.hover >= 0) return;
   const t = performance.now();
   s.session.handleAction('hardDrop', true, t);
   s.session.handleAction('hardDrop', false, t + 1);
@@ -237,7 +243,6 @@ try {
   await page.getByTestId('main-menu').waitFor({ timeout: 120_000 });
   await page.evaluate(() => {
     const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
-    h.updateSection('setup', { unlockAll: true });
     h.updateSection('interface', { liveWorldPreviews: false });
   });
   for (const pair of opt('set', '').split(',').filter(Boolean)) {
@@ -280,7 +285,7 @@ try {
       mkdirSync(dir, { recursive: true });
       await page.evaluate(() => (window as unknown as { __clock: { freeze(): void } }).__clock.freeze());
       if (has('moving') && camera.layer && !(await run(WAIT_MOVING, { layer: camera.layer, child: camera.child }))) console.log('  the followed object never moved');
-      if (has('quad') && has('game')) await run(QUAD, Math.max(0, Math.min(4, Number(opt('lines', '4')))));
+      if (has('quad') && has('game')) await run(QUAD, { lines: Math.max(0, Math.min(4, Number(opt('lines', '4')))), piece: opt('piece', ''), rot: Number(opt('rot', '0')), col: Number(opt('col', '3')), hover: Number(opt('hover', '-1')) });
       for (let i = 0; i < frames; i++) {
         await page.evaluate(([ms, sub]) => (window as unknown as { __clock: { step(ms: number, sub: number): Promise<void> } }).__clock.step(ms as number, sub as number), [dtMs, Math.max(1, Math.round(dtMs / 20))]);
         await page.screenshot({ path: join(dir, `f-${String(i).padStart(3, '0')}.jpg`), type: 'jpeg', quality: 88 });

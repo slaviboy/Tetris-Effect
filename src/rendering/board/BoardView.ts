@@ -17,8 +17,8 @@ import type { GameEvent } from '../../game/core/types';
 import { PIECE_TYPES, pieceCells, pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { BLOCK_STRIDE, createBlockMaterial, type BlockMaterialHandle } from '../materials/blockMaterial';
-import { frameUniforms } from '../shaders/uniforms';
-import { createDimMaterial, createFrameMaterial, createGhostDepthMaterial, createGhostMaterial, createPlateMaterial } from '../materials/boardMaterials';
+import { clearLandings, frameUniforms } from '../shaders/uniforms';
+import { createDimMaterial, createFrameLineMaterial, createFrameMaterial, createGhostDepthMaterial, createGhostMaterial, createPlateMaterial } from '../materials/boardMaterials';
 import type { BlockMaterialPreset } from '../materials/blockPresets';
 import { createRoundedBlock } from './blockGeometry';
 
@@ -35,9 +35,17 @@ export interface BoardViewOptions {
   readonly preset: BlockMaterialPreset;
 }
 
-/** World position of a cell centre in board space (board centred on the origin). */
 /** Ghost cells are scaled so the 0.94-wide block geometry closes the gaps between cells. */
 const GHOST_SCALE = 1.06;
+/** Thickness of the well's line of light, in cells. */
+const WELL_LINE = 0.075;
+/**
+ * How much light the falling piece and the previews hold (0 = glass at rest, 1 = full). The falling
+ * piece carries some, enough to stand out from the stack, and the rest arrives when it lands: the
+ * landing is the bright moment, not the fall.
+ */
+export const FALLING_LIGHT = 0.4;
+export const PREVIEW_LIGHT = 0.26;
 
 /**
  * Seconds cleared rows stand (as white blocks) before they break up: as long as the mode's
@@ -53,6 +61,7 @@ export function clearSettle(lineClearDelayMs: number): number {
   return clearHold(lineClearDelayMs) + Math.min(0.06, (lineClearDelayMs * 0.2) / 1000);
 }
 
+/** World position of a cell centre in board space (board centred on the origin). */
 export function cellToWorld(x: number, y: number, out = new Vector3()): Vector3 {
   return out.set(x - BOARD_W / 2 + 0.5, y - BOARD_H / 2 + 0.5, 0);
 }
@@ -64,14 +73,16 @@ class InstanceSet {
   handle: BlockMaterialHandle;
 
   /**
-   * `lit`: light the whole set holds whatever its blocks' lock times say (the falling piece is full
-   * of light, the previews hold some, the settled stack none of its own).
+   * `lit`: light the whole set holds whatever its blocks' lock times say (the falling piece and
+   * the previews hold some, the settled stack none of its own). `inWell`: the set stands in the
+   * well, so it takes the light of landings (the previews beside the well do not).
    */
-  constructor(geometry: BufferGeometry, capacity: number, preset: BlockMaterialPreset, private readonly lit = 0) {
+  constructor(geometry: BufferGeometry, capacity: number, preset: BlockMaterialPreset, private readonly lit = 0, private readonly inWell = true) {
     this.data = new Float32Array(capacity * BLOCK_STRIDE);
     this.buffer = new InstancedInterleavedBuffer(this.data, BLOCK_STRIDE, 1);
     this.handle = createBlockMaterial(this.buffer, preset);
     this.handle.lit.value = lit;
+    this.handle.spill.value = inWell ? 1 : 0;
     this.mesh = new InstancedMesh(geometry, this.handle.material, capacity);
     this.mesh.count = 0;
     this.mesh.frustumCulled = false;
@@ -127,6 +138,7 @@ class InstanceSet {
     next.intensity.value = old.intensity.value;
     next.dropDuration.value = old.dropDuration.value;
     next.lit.value = this.lit;
+    next.spill.value = this.inWell ? 1 : 0;
     this.handle = next;
     this.mesh.material = next.material;
     old.material.dispose();
@@ -165,8 +177,11 @@ export class BoardView {
   private readonly ghost = createGhostMaterial(this.ghostMask);
   private readonly plate = createPlateMaterial();
   private readonly frame = createFrameMaterial();
+  /** The well as a line of light (blocks that hold light), sharing the rails' accent and glow. */
+  private readonly frameLine = createFrameLineMaterial(this.frame.accent, this.frame.glow);
   private readonly dim = createDimMaterial();
   private readonly frameMeshes: Mesh[] = [];
+  private readonly lineMeshes: Mesh[] = [];
   private readonly plateMesh: Mesh;
   private readonly dimMesh: Mesh;
 
@@ -207,8 +222,8 @@ export class BoardView {
     this.palette = options.palette;
     this.geometry = createRoundedBlock();
     this.settled = new InstanceSet(this.geometry, BOARD_W * MAX_ROWS, options.preset);
-    this.active = new InstanceSet(this.geometry, 4, options.preset, 1);
-    this.pods = new InstanceSet(this.geometry, 4 * 7, options.preset, 0.55);
+    this.active = new InstanceSet(this.geometry, 4, options.preset, FALLING_LIGHT);
+    this.pods = new InstanceSet(this.geometry, 4 * 7, options.preset, PREVIEW_LIGHT, false);
     this.pods.mesh.castShadow = false;
     this.ghostMesh = new InstancedMesh(this.ghostGeometry, this.ghost.material, 4);
     this.ghostMesh.count = 0;
@@ -239,6 +254,18 @@ export class BoardView {
     rail(0.2, BOARD_H + 0.5, 1.15, -BOARD_W / 2 - 0.12, -0.05);
     rail(0.2, BOARD_H + 0.5, 1.15, BOARD_W / 2 + 0.12, -0.05);
     rail(BOARD_W + 0.44, 0.34, 1.25, 0, -BOARD_H / 2 - 0.19);
+    // The same well as one thin line: two sides and the floor, just outside the cells.
+    const line = (w: number, h: number, x: number, y: number): void => {
+      const mesh = new Mesh(new BoxGeometry(w, h, WELL_LINE), this.frameLine);
+      mesh.position.set(x, y, 0.2);
+      mesh.visible = false;
+      this.lineMeshes.push(mesh);
+      this.group.add(mesh);
+    };
+    const side = BOARD_W / 2 + 0.05 + WELL_LINE / 2;
+    line(WELL_LINE, BOARD_H + 0.05 + WELL_LINE, -side, WELL_LINE / 2 - 0.025 - WELL_LINE / 2);
+    line(WELL_LINE, BOARD_H + 0.05 + WELL_LINE, side, WELL_LINE / 2 - 0.025 - WELL_LINE / 2);
+    line(side * 2 + WELL_LINE, WELL_LINE, 0, -BOARD_H / 2 - 0.05 - WELL_LINE / 2);
 
     this.group.add(this.dimMesh, this.plateMesh, this.settled.mesh, this.active.mesh, this.ghostDepthMesh, this.ghostMesh, this.podsGroup);
     this.podsGroup.add(this.pods.mesh);
@@ -261,6 +288,15 @@ export class BoardView {
 
   setPreset(preset: BlockMaterialPreset): void {
     for (const set of [this.settled, this.active, this.pods]) set.setPreset(preset);
+    // Blocks that are light themselves stand in a well drawn in light; the others keep the rails.
+    const light = preset.well === 'light';
+    for (const m of this.frameMeshes) m.visible = !light;
+    for (const m of this.lineMeshes) m.visible = light;
+  }
+
+  /** How the well is drawn right now (tests and the review tools). */
+  get wellStyle(): 'light' | 'rails' {
+    return this.lineMeshes[0]?.visible ? 'light' : 'rails';
   }
 
   /** Compiles the block materials for an upcoming preset in the background. */
@@ -345,6 +381,7 @@ export class BoardView {
       this.engineRef = engine;
       // A new game starts on a fresh board: one colour, no tone yet.
       frameUniforms.stackTone.value.set(0, -1000, 0, 0);
+      clearLandings();
       this.collapseAt = -1000;
       this.lockTimes.fill(-1000);
       this.dropRows.fill(0);
@@ -417,6 +454,7 @@ export class BoardView {
     } else if (e.type === 'spawn') {
       this.active.handle.spawnTime.value = now;
     } else if (e.type === 'boardReset') {
+      clearLandings();
       this.lockTimes.fill(-1000);
       this.dropRows.fill(0);
     }
@@ -525,6 +563,8 @@ export class BoardView {
     this.ghostGeometry.dispose();
     this.plate.material.dispose();
     this.frame.material.dispose();
+    this.frameLine.dispose();
+    for (const m of this.lineMeshes) m.geometry.dispose();
     this.dim.material.dispose();
     this.plateMesh.geometry.dispose();
     this.dimMesh.geometry.dispose();

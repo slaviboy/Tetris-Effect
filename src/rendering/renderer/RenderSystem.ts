@@ -240,7 +240,10 @@ export class RenderSystem implements GameView {
     const palette = s?.accessibility.highContrast ? paletteFor(true) : (design?.palette ?? (classic || !this.stageBlocks.palette ? DEFAULT_PALETTE : this.stageBlocks.palette));
     this.board.setPalette(palette);
     this.feedback.piecePalette = palette;
-    this.board.setPreset(classic ? resolveBlockPreset('prism') : design ? resolveBlockPreset(design.material) : this.stageBlocks.preset);
+    const preset = classic ? resolveBlockPreset('prism') : design ? resolveBlockPreset(design.material) : this.stageBlocks.preset;
+    this.board.setPreset(preset);
+    // Blocks that hold light tell a landing themselves; the others keep their sparks.
+    this.feedback.landingLight = preset.landing ?? 0;
     void this.setBlockDesign(classic ? 'framed' : design ? design.geometry : this.stageBlocks.geometry);
   }
 

@@ -13,6 +13,7 @@ import {
   min,
   mix,
   mod,
+  mrt,
   normalView,
   positionGeometry,
   positionViewDirection,
@@ -128,6 +129,22 @@ export function createFrameMaterial(): { material: MeshStandardNodeMaterial; acc
   const danger = mix(accent, vec3(1, 0.25, 0.35), frameUniforms.danger.mul(0.85));
   material.emissiveNode = danger.mul(ndv.pow(6).mul(0.32).add(0.035)).mul(pulse).mul(glow);
   return { material, accent, glow };
+}
+
+/**
+ * The well drawn in light: one thin luminous line in the stage accent (the same accent and glow
+ * the rails use, so the level tint, the level-up surge and the danger tint carry over). For worlds
+ * whose blocks are light themselves; a heavy frame around them reads as furniture.
+ */
+export function createFrameLineMaterial(accent: ColorUniform, glow: FloatUniform): MeshBasicNodeMaterial {
+  const tint = mix(accent, vec3(1, 0.25, 0.35), frameUniforms.danger.mul(0.85));
+  // Lifted a little towards white so a deep accent still reads as a line of light.
+  const color = mix(tint, vec3(1, 1, 1), 0.22).mul(glow.mul(0.3).add(0.62));
+  const material = new MeshBasicNodeMaterial();
+  material.colorNode = vec4(color, 1);
+  material.mrtNode = mrt({ emissive: vec4(color.mul(0.45), 1) });
+  material.fog = false;
+  return material;
 }
 
 /** Soft dark ellipse behind the well that keeps the playfield readable over busy worlds. */

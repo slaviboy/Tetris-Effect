@@ -7,7 +7,8 @@ import type { MusicDrive } from './musicDirector';
  * Director's drives); what the player does lifts those same drives for a moment, so everything in
  * the world that follows the music (light, density, pace, sparkle) answers the play too: it keeps
  * moving as it was, only more vividly. A clear is the big one and grows with its size; a long hard
- * drop and a lock are small nudges. The lift decays in about a second.
+ * drop and a lock are the faintest of nudges (a player who drops every piece must not make the
+ * world's light flicker). The lift decays in about a second.
  */
 export const PLAY_KICK = { decay: 0.85, max: 1.2 } as const;
 
@@ -17,9 +18,9 @@ export function kickOf(event: StageGameEvent): number {
     case 'clear':
       return Math.min(1.1, 0.3 + event.lines * 0.16 + (event.perfectClear ? 0.3 : 0) + (event.spin ? 0.12 : 0) + (event.backToBack ? 0.08 : 0) + Math.min(0.2, Math.max(0, event.combo) * 0.03));
     case 'hardDrop':
-      return Math.min(0.2, 0.05 + event.rows * 0.008);
+      return Math.min(0.07, 0.02 + event.rows * 0.003);
     case 'lock':
-      return 0.04;
+      return 0.015;
     case 'levelUp':
       return 0.7;
     default:

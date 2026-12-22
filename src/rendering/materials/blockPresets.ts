@@ -37,6 +37,17 @@ export interface BlockMaterialPreset {
    * same family. 0 or absent = the blocks keep their colour.
    */
   readonly hueDrift?: number;
+  /**
+   * How strongly the light of a landing swells in the piece and spills into the blocks around it
+   * (1 = fully). Surfaces that hold light set it; with 0 or without it a block flares for an
+   * instant when it spawns and locks instead, and the landing throws sparks.
+   */
+  readonly landing?: number;
+  /**
+   * How the well around the blocks is drawn: 'light' = one thin luminous line in the world's
+   * accent (for blocks that are light themselves); absent = the dark metal rails.
+   */
+  readonly well?: 'light';
 }
 
 export const BLOCK_PRESETS = {
@@ -82,7 +93,7 @@ export const BLOCK_PRESETS = {
   stormCrystal: { surface: 'storm', roughness: 0.22, metalness: 0.06, clearcoat: 0.5, clearcoatRoughness: 0.3, emissive: 0, core: 0.03, edgeGlow: 0.04, edgeColor: [0.82, 0.88, 1], rim: 0.1, surfaceNoise: 0, ao: 0.5, albedo: 1, musicGlow: 0.08, envIntensity: 0.28, saturation: 1.08 },
   silkObsidian: { surface: 'silk', roughness: 0.26, metalness: 0.14, clearcoat: 0.55, clearcoatRoughness: 0.16, emissive: 0, core: 0.03, edgeGlow: 0.04, edgeColor: [0.72, 0.58, 1], rim: 0.08, surfaceNoise: 0, ao: 0.55, albedo: 1, musicGlow: 0.08, envIntensity: 0.5, saturation: 1.08 },
   // Glass that holds light: dark and rim-lit at rest, full of light while it falls and when it locks.
-  litGlass: { surface: 'litglass', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0, core: 0, edgeGlow: 0.1, edgeColor: null, rim: 0.1, surfaceNoise: 0, ao: 0.25, albedo: 1, musicGlow: 0.12, envIntensity: 0.5, saturation: 1.1, hueDrift: 34 },
+  litGlass: { surface: 'litglass', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0, core: 0, edgeGlow: 0.1, edgeColor: null, rim: 0.1, surfaceNoise: 0, ao: 0.25, albedo: 1, musicGlow: 0.12, envIntensity: 0.3, saturation: 1.1, hueDrift: 34, landing: 1, well: 'light' },
   // Second library set: lit glass and its relatives (Graphics → Block design, and the level creator).
   azureGlass: { surface: 'azure', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0.02, core: 0.06, edgeGlow: 0.32, edgeColor: [0.86, 0.95, 1], rim: 0.2, surfaceNoise: 0, ao: 0.4, albedo: 1, musicGlow: 0.3, envIntensity: 0.65, saturation: 1.08 },
   hologramGlass: { surface: 'hologram', roughness: 0.2, metalness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.1, emissive: 0, core: 0.03, edgeGlow: 0.2, edgeColor: [0.7, 0.95, 1], rim: 0.2, surfaceNoise: 0, ao: 0.4, albedo: 1, musicGlow: 0.35, envIntensity: 0.4, saturation: 1.1 },

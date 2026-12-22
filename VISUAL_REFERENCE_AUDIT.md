@@ -117,6 +117,22 @@ There are **no beams across the screen, no rings, no flares and no pillars**. A 
 - A hard drop leaves **one soft column of light** as wide as the piece, from where it fell to where it landed: faint and stage-coloured early in the abyssal stage, near white on the dolphin and forest stages. Feathered sides, brightest at the foot, gone in about 0.3 s.
 - The lock itself is the illumination above. No sparks.
 
+### A landing, at 60 fps (third pass, 2026-12-22)
+
+Made after the owner found Prismfall's hard drop "an extreme flash", and then its glow "too big" and "outside the blocks". Sources: 60 fps strips of the well around ten landings in `reference-capture\te-clips\deep-run-v0.mp4` (found by scanning for light that jumps in the upper well), and the key frame `deep-fish` at full size.
+
+| Frames | Seconds | What is on screen |
+|---|---|---|
+| 1 | 0 | The piece is in its place. **Nothing flashes**: no frame is brighter than the one after it. |
+| 2–8 | 0.02–0.13 | Light **swells** in the piece and in the blocks around it, further for the nearer ones: a soft patch three or four cells across. |
+| 9–13 | 0.15–0.22 | The top of the swell: the piece's own blocks are nearly white at their rims; the neighbours are filled with the stage's light. |
+| to 60 | to 1 | It drains. The piece stays the brightest thing in the stack for a second or two more. |
+
+- **The light is in the blocks.** A lit block is a bright rim and a filled body; around it there is next to no halo. A block at rest is a bright rim around an almost black body.
+- **The falling piece is not lit** on that stage: it is the same dark glass with a bright rim as the resting stack. The light arrives with the landing.
+- **Lit is not paler, it is hotter**: the blue blocks turn towards cyan as they fill, and only the very brightest rims go white.
+- On that stage the drop column is too faint to find in the strips; the two key frames with a strong white column are other stages.
+
 ### The landing shadow, and what comes next
 
 - The landing position is **a single white line around the whole piece's silhouette**, with rounded corners and nothing inside it (a dark line on the one bright stage).
@@ -135,9 +151,14 @@ Built as original work to those observations, none of it copied:
 |---|---|
 | White rows, hold, dust, then the fall | `FeedbackDirector` (cleared blocks as light, `clearDust`), `clearHold` and `clearSettle` in `BoardView` time it inside each mode's clear delay |
 | No beams, rings or flares | Removed (they were added on 2026-12-22 and looked wrong) |
-| One soft drop column | `DropBeams` |
-| Light-holding blocks in one colour | The `litGlass` block preset (`litglass` surface) and a one-colour palette in 22 worlds; Moving Sands keeps its own blocks |
+| One soft drop column | `DropBeams`, since the third pass a faint trail in the piece's own colour that thins out a third of the way up (the white column read as a flash on every drop) |
+| Light-holding blocks in one colour | The `litGlass` block preset (`litglass` surface) and a one-colour palette in 25 worlds; Moving Sands keeps its own blocks |
 | Lit when it lands, then draining | Per-block lock time in the block material (`lit`) |
+| The landing swells and spills into the blocks around | `frameUniforms.landing0..2` (the last three landings, `emitLanding`) and `landingSpill` in the block material: a swell over 0.1 s that reaches about 2.6 cells and drains in a second; harder landings are stronger (`landingStrength`) |
+| The light is in the block; rest is a rim around a dark body | The `litglass` surface: dark glass with a lit rim at rest, a lit body and a pale bright rim when full, white from the rim inwards past full. Nothing is drawn around a block, and lit blocks send no extra light to bloom |
+| The falling piece is not the bright thing | `FALLING_LIGHT` (0.4) and `PREVIEW_LIGHT` in `BoardView` |
+| Lit is hotter, not paler | The surface's `hot` colour: the middle channel lifted most (blue to cyan, red to orange, green to lime) |
+| A well drawn in light | The preset's `well: 'light'`: one thin line in the world's accent instead of the metal rails (`createFrameLineMaterial`) |
 | The stack recolours in a ripple | `frameUniforms.stackTone` and the preset's `hueDrift` |
 | Outline landing shadow | The ghost material |
 | One next piece | The default of Settings → Gameplay → Next pieces shown |

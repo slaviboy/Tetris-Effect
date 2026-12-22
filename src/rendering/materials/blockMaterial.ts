@@ -29,6 +29,7 @@ import {
   step,
   transformNormalToView,
   uniform,
+  vec2,
   vec3,
   vec4,
 } from 'three/tsl';
@@ -42,6 +43,68 @@ const HALF = 0.47;
 /** Fraction of block glow that reaches the bloom pass. */
 const BLOOM_SHARE = 0.35;
 
+/**
+ * The light of a landing: it reaches about `reach` cells from where the piece came down, arrives
+ * `lag` seconds later per cell of distance, takes `rise` seconds to swell and then drains at
+ * `drain` per second. A swell, never a flash: nothing in it changes within one frame.
+ */
+export const LANDING = { reach: 2.6, lag: 0.03, rise: 0.1, drain: 2.6 } as const;
+
+/** How much of a landing's light a block `distance` cells away holds `age` seconds after it (CPU mirror of the shader). */
+export function landingLightAt(distance: number, age: number, strength = 1): number {
+  const a = age - distance * LANDING.lag;
+  if (a <= 0) return 0;
+  const x = Math.min(1, a / LANDING.rise);
+  const swell = x * x * (3 - 2 * x) * Math.exp(-a * LANDING.drain);
+  return Math.exp(-(distance * distance) / (LANDING.reach * LANDING.reach)) * swell * strength;
+}
+
+type F = Node<'float'>;
+type V3 = Node<'vec3'>;
+
+/**
+ * The stack's tone at a block. A slow field of colour lies across the well: bands that lean, a few
+ * cells wide. Where a block stands in it turns its hue a little either way, and every clear moves
+ * the field on. The change travels: a front leaves the cleared rows and each block takes the new
+ * tone, flaring as the front passes it. A fresh board has no spread at all (one colour); it opens
+ * up over the first few clears. `seenY` is where the block is seen (falling rows keep the tone of
+ * where they are, not of where they will land). Returns the hue turn in radians and the flare.
+ */
+function stackToneAt(cellCentre: V3, seenY: F, t: F, hueDrift: F): { hueTurn: F; toneFront: F } {
+  const tone = frameUniforms.stackTone;
+  const toneAge = max(t.sub(tone.y), 0);
+  const toneReach = toneAge.mul(26).sub(abs(seenY.sub(tone.x)).add(abs(cellCentre.x).mul(0.4)));
+  const toneBlend = smoothstep(0, 2.5, toneReach).mul(step(0, t.sub(tone.y)));
+  const toneFront = exp(toneReach.sub(1.2).div(1.6).pow(2).negate()).mul(exp(toneAge.mul(-2.2))).mul(step(0, t.sub(tone.y))).mul(step(0.001, tone.w));
+  const field = (phase: F) =>
+    sin(phase.add(cellCentre.x.mul(0.52)).add(seenY.mul(0.4)))
+      .mul(0.65)
+      .add(sin(phase.mul(1.7).sub(cellCentre.x.mul(0.31)).add(seenY.mul(0.74))).mul(0.35))
+      .mul(clamp(phase.div(4.5), 0, 1));
+  const hueTurn = mix(field(tone.z as unknown as F), field(tone.w as unknown as F), toneBlend).mul(hueDrift);
+  return { hueTurn: hueTurn as unknown as F, toneFront: toneFront as unknown as F };
+}
+
+/** A colour turned about the grey axis by `turn` radians (its hue moves, its lightness stays). */
+function turnHue(rgb: V3, turn: F): V3 {
+  const grey = vec3(0.57735, 0.57735, 0.57735);
+  return rgb.mul(cos(turn)).add(cross(grey, rgb).mul(sin(turn))).add(grey.mul(dot(grey, rgb).mul(cos(turn).oneMinus()))) as unknown as V3;
+}
+
+/**
+ * The light of the last landings at a block standing at (x, y) in board space: where a piece comes
+ * down its light swells for a moment and spills into the blocks around it, then drains (LANDING).
+ * Eased under flash reduction.
+ */
+function landingSpill(x: F, y: F, t: F): F {
+  const one = (l: Node<'vec4'>): F => {
+    const d = length(vec2(x.sub(l.x), y.sub(l.y)));
+    const age = t.sub(l.z).sub(d.mul(LANDING.lag));
+    const swell = smoothstep(0, LANDING.rise, age).mul(exp(max(age, 0).mul(-LANDING.drain)));
+    return exp(d.mul(d).mul(-1 / (LANDING.reach * LANDING.reach))).mul(swell).mul(l.w) as unknown as F;
+  };
+  return one(frameUniforms.landing0).add(one(frameUniforms.landing1)).add(one(frameUniforms.landing2)).mul(frameUniforms.flashLimit.mul(0.4).add(0.6)) as unknown as F;
+}
 
 export interface BlockMaterialHandle {
   readonly material: MeshPhysicalNodeMaterial;
@@ -64,6 +127,8 @@ export interface BlockMaterialHandle {
    * full of light until it locks), part of it for the previews, 0 for the settled stack.
    */
   readonly lit: FloatUniform;
+  /** Share of a landing's light this set takes: 1 for the stack and the falling piece, 0 for the previews beside the well. */
+  readonly spill: FloatUniform;
   apply(preset: BlockMaterialPreset): void;
 }
 
@@ -88,6 +153,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     saturation: uniform(preset.saturation),
     wobble: uniform(preset.wobble ?? 0),
     hueDrift: uniform(((preset.hueDrift ?? 0) * Math.PI) / 180),
+    landing: uniform(preset.landing ?? 0),
   };
   const intensity = uniform(1);
   const spawnTime = uniform(-1000);
@@ -97,6 +163,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const collapseAt = uniform(-1000);
   const collapseSpin = uniform(1);
   const litBase = uniform(0);
+  const spillShare = uniform(1);
   const t = frameUniforms.time;
 
   // Per-cell shading uses the raw geometry position: on an InstancedMesh, positionLocal already
@@ -159,9 +226,10 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const shrink = float(1).sub(smoothstep(1.25, 2.1, ct));
   const collapsed = cellCentre.add(spin(positionGeometry).mul(shrink)).add(offset);
 
-  // Lock flash and spawn materialize pulse.
-  const flash = exp(max(t.sub(a1.w), 0).mul(-10)).mul(step(0, t.sub(a1.w))).mul(frameUniforms.flashLimit);
-  const spawnPulse = exp(max(t.sub(spawnTime), 0).mul(-14)).mul(0.9);
+  // Lock flash and spawn materialize pulse: only on surfaces that do not hold a landing's light.
+  const flares = clamp(u.landing, 0, 1).oneMinus();
+  const flash = exp(max(t.sub(a1.w), 0).mul(-10)).mul(step(0, t.sub(a1.w))).mul(frameUniforms.flashLimit).mul(flares);
+  const spawnPulse = exp(max(t.sub(spawnTime), 0).mul(-14)).mul(0.9).mul(flares);
 
   // View-dependent terms.
   const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
@@ -189,35 +257,22 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const glyph = is(1).mul(g1).add(is(2).mul(g2)).add(is(3).mul(g3)).add(is(4).mul(g4)).add(is(5).mul(g5)).add(is(6).mul(g6)).add(is(7).mul(g7));
   const glyphMask = clamp(glyph, 0, 1).mul(front).mul(glyphs);
 
-  // The stack's tone. A slow field of colour lies across the well: bands that lean, a few cells
-  // wide. Where a block stands in it turns its hue a little either way, and every clear moves the
-  // field on. The change travels: a front leaves the cleared rows and each block takes the new
-  // tone, flaring as the front passes it. A fresh board has no spread at all (one colour); it opens
-  // up over the first few clears. Falling rows keep the tone of where they are seen, not of where
-  // they will land.
-  const tone = frameUniforms.stackTone;
-  const seenY = cellCentre.y.add(a1.y.mul(dropRemain));
-  const toneAge = max(t.sub(tone.y), 0);
-  const toneReach = toneAge.mul(26).sub(abs(seenY.sub(tone.x)).add(abs(cellCentre.x).mul(0.4)));
-  const toneBlend = smoothstep(0, 2.5, toneReach).mul(step(0, t.sub(tone.y)));
-  const toneFront = exp(toneReach.sub(1.2).div(1.6).pow(2).negate()).mul(exp(toneAge.mul(-2.2))).mul(step(0, t.sub(tone.y))).mul(step(0.001, tone.w));
-  const field = (phase: Node<'float'>) =>
-    sin(phase.add(cellCentre.x.mul(0.52)).add(seenY.mul(0.4)))
-      .mul(0.65)
-      .add(sin(phase.mul(1.7).sub(cellCentre.x.mul(0.31)).add(seenY.mul(0.74))).mul(0.35))
-      .mul(clamp(phase.div(4.5), 0, 1));
-  const hueTurn = mix(field(tone.z), field(tone.w), toneBlend).mul(u.hueDrift);
+  // The stack's tone (stackToneAt): the block's hue turned by the field of colour across the well.
+  const seenY = cellCentre.y.add(a1.y.mul(dropRemain)) as unknown as F;
+  const { hueTurn, toneFront } = stackToneAt(cellCentre as unknown as V3, seenY, t as unknown as F, u.hueDrift as unknown as F);
 
   // Illumination: a block is full of light at the moment it locks and the light drains out of it
   // over the next seconds, so the stack shows where the last few pieces went; the tone's front
   // fills it for an instant as well.
-  const lit = clamp(max(max(exp(max(sinceLock, 0).mul(-1.05)).mul(step(0, sinceLock)), litBase), toneFront.mul(0.85).mul(step(0.0001, u.hueDrift)).mul(frameUniforms.flashLimit)), 0, 1);
+  const held = clamp(max(max(exp(max(sinceLock, 0).mul(-1.05)).mul(step(0, sinceLock)), litBase), toneFront.mul(0.85).mul(step(0.0001, u.hueDrift)).mul(frameUniforms.flashLimit)), 0, 1);
+  // The light of a landing (landingSpill): the stack answers the player with a soft glow around
+  // the spot. Above 1 a block is brighter than full: the piece itself, at the top of the swell.
+  const spill = landingSpill(cellCentre.x as unknown as F, seenY, t as unknown as F).mul(u.landing).mul(spillShare);
+  const lit = held.add(spill);
 
   // Piece colour, turned about the grey axis by the stack's tone, with a saturation lift so
   // lighting, clearcoat and bloom can't bleach it.
-  const grey = vec3(0.57735, 0.57735, 0.57735);
-  const turned = a0.xyz.mul(cos(hueTurn)).add(cross(grey, a0.xyz).mul(sin(hueTurn))).add(grey.mul(dot(grey, a0.xyz).mul(cos(hueTurn).oneMinus())));
-  const raw = max(turned, 0);
+  const raw = max(turnHue(a0.xyz as unknown as V3, hueTurn), 0);
   const base = max(mix(vec3(dot(raw, vec3(0.2126, 0.7152, 0.0722))), raw, u.saturation), 0);
   // Themed surface pattern; the cell position (rounded instance translation) varies it per block.
   const seed = round(positionLocal.sub(positionGeometry));
@@ -240,9 +295,12 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   material.normalNode = transformNormalToView(mix(normalLocal, spin(normalLocal), collapsing));
   material.colorNode = vec4(albedo, 1);
   if (surf.roughness) material.roughnessNode = surf.roughness;
+  if (surf.clearcoat) material.clearcoatNode = surf.clearcoat;
+  if (surf.specular) material.specularIntensityNode = surf.specular;
   material.emissiveNode = glow;
   // Blocks feed only part of their glow to bloom: full-strength halos merged neighbouring blocks
-  // into a bright haze that was tiring to look at.
+  // into a bright haze that was tiring to look at. A lit block's light is in the block (its rim
+  // and its body), not around it, so being lit sends no more of it to bloom.
   material.mrtNode = mrt({ emissive: vec4(glow.mul(BLOOM_SHARE), 1) });
 
   const handle: BlockMaterialHandle = {
@@ -256,6 +314,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     collapseAt,
     collapseSpin,
     lit: litBase,
+    spill: spillShare,
     apply(next: BlockMaterialPreset): void {
       material.roughness = next.roughness;
       material.metalness = next.metalness;
@@ -275,6 +334,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
       u.saturation.value = next.saturation;
       u.wobble.value = next.wobble ?? 0;
       u.hueDrift.value = ((next.hueDrift ?? 0) * Math.PI) / 180;
+      u.landing.value = next.landing ?? 0;
     },
   };
   handle.apply(preset);

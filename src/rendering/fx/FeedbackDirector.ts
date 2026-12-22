@@ -9,7 +9,7 @@ import type { PiecePalette } from '../../config/palette';
 import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
 import { BOARD_H, clearHold, cellToWorld } from '../board/BoardView';
-import { frameUniforms } from '../shaders/uniforms';
+import { emitLanding, frameUniforms } from '../shaders/uniforms';
 import { DropBeams } from './DropBeams';
 
 const GHOST_CAP = 160;
@@ -19,6 +19,14 @@ const GHOST_FADE = 0.1;
 /** How far one clear moves the stack's tone on (radians of the colour field's phase). */
 export function toneStep(lines: number): number {
   return 1.1 + Math.max(1, Math.min(4, lines)) * 0.4;
+}
+
+/**
+ * How strong the light of a landing is (0..1): a piece that settled on its own glows a little, a
+ * hard drop more the further it fell.
+ */
+export function landingStrength(rows: number): number {
+  return rows <= 0 ? 0.4 : Math.min(1, 0.5 + 0.5 * Math.min(1, rows / 12));
 }
 
 /** Centre column of a set of cells, 0 (left wall) .. 10 (right wall); the middle without cells. */
@@ -42,8 +50,17 @@ export interface FeedbackSettings {
  */
 export class FeedbackDirector {
   readonly ghosts: InstancedMesh;
-  /** The light a hard drop leaves in the columns it fell through. */
+  /** The faint trail a hard drop leaves above the piece. */
   readonly beams = new DropBeams();
+  /**
+   * How strongly the blocks in play hold the light of a landing (the block preset's `landing`).
+   * Above 0 a landing is told by the blocks themselves: light swells in the piece and spills into
+   * the blocks around it, and nothing sparks. At 0 (surfaces that hold no light) a landing throws
+   * its sparks as it always did.
+   */
+  landingLight = 0;
+  /** Rows the piece fell in the hard drop that is about to lock (0 = it settled on its own). */
+  private dropped = 0;
   private readonly ghostData = new Float32Array(GHOST_CAP * GHOST_STRIDE);
   private readonly ghostBuffer: InstancedInterleavedBuffer;
   private ghostCursor = 0;
@@ -226,11 +243,11 @@ export class FeedbackDirector {
   }
 
   /**
-   * The light of a hard drop: one soft column as wide as the piece, from where it fell to where
-   * it landed, in the world's highlight burnt towards white; taller drops are brighter. Short hops
-   * leave nothing.
+   * The trail of a hard drop: a faint streak of the piece's own colour above where it landed, as
+   * wide as the piece, thinning out towards where it fell from; taller drops leave a little more.
+   * Short hops leave nothing. It is a trail, not a light: the landing itself is told by the blocks.
    */
-  private dropLight(cells: readonly { x: number; y: number }[], rows: number, now: number): void {
+  private dropLight(cells: readonly { x: number; y: number }[], rows: number, color: readonly [number, number, number], now: number): void {
     const k = Math.min(1.2, this.settings.intensity);
     if (rows < 3 || k <= 0.01 || cells.length === 0) return;
     let minX = 99;
@@ -247,8 +264,26 @@ export class FeedbackDirector {
     const top = Math.min(BOARD_H / 2, left.y + rows + 2.5);
     if (top - foot < 1.5) return;
     const hi = this.hex(this.palette.highlight);
-    const gain = (0.35 + 0.75 * Math.min(1, rows / 12)) * k * 1.15;
-    this.beams.emit({ x: (left.x + right.x) / 2, y: (foot + top) / 2, width: right.x - left.x + 1.25, height: top - foot, r: (0.55 + hi[0] * 0.45) * gain, g: (0.55 + hi[1] * 0.45) * gain, b: (0.55 + hi[2] * 0.45) * gain, duration: 0.3 }, now);
+    const gain = (0.2 + 0.22 * Math.min(1, rows / 12)) * k;
+    this.beams.emit({ x: (left.x + right.x) / 2, y: (foot + top) / 2, width: right.x - left.x + 1.25, height: top - foot, r: (color[0] * 0.8 + hi[0] * 0.2) * gain, g: (color[1] * 0.8 + hi[1] * 0.2) * gain, b: (color[2] * 0.8 + hi[2] * 0.2) * gain, duration: 0.22 }, now);
+  }
+
+  /**
+   * A piece has come down: on blocks that hold light, the light of the landing starts in the
+   * middle of the piece (it swells there and spills into the blocks around it; the block material
+   * does the rest). Harder landings are brighter.
+   */
+  private landing(cells: readonly { x: number; y: number }[], rows: number, now: number): void {
+    const k = Math.min(1, this.settings.intensity) * Math.min(1, this.landingLight);
+    if (k <= 0.01 || cells.length === 0) return;
+    let x = 0;
+    let y = 0;
+    for (const c of cells) {
+      const p = cellToWorld(c.x, c.y);
+      x += p.x;
+      y += p.y;
+    }
+    emitLanding(x / cells.length, y / cells.length, now, landingStrength(rows) * k);
   }
 
   private hex(hex: string, scale = 1): [number, number, number] {
@@ -270,8 +305,11 @@ export class FeedbackDirector {
           break;
         case 'spawn': {
           this.onStageEvent?.({ kind: 'spawn', piece: e.piece, column: column() });
-          const p = cellToWorld(e.x + 1, Math.min(e.y + 1, 20));
-          this.puff(p.x, p.y, 0.6, 5, this.cellColor(PIECE_TYPES.indexOf(e.piece) + 1).map((c) => c * 1.5) as [number, number, number], nowSec, { speed: 1.2, size: 0.18, up: 0.2, life: 0.35, shape: 'star' });
+          // Blocks that hold light arrive full of it; the others materialise with a few stars.
+          if (this.landingLight <= 0) {
+            const p = cellToWorld(e.x + 1, Math.min(e.y + 1, 20));
+            this.puff(p.x, p.y, 0.6, 5, this.cellColor(PIECE_TYPES.indexOf(e.piece) + 1).map((c) => c * 1.5) as [number, number, number], nowSec, { speed: 1.2, size: 0.18, up: 0.2, life: 0.35, shape: 'star' });
+          }
           break;
         }
         case 'rotate':
@@ -287,22 +325,30 @@ export class FeedbackDirector {
           break;
         case 'hardDrop': {
           const color = this.cellColor(PIECE_TYPES.indexOf(e.piece) + 1);
-          this.dropLight(e.cells, e.rows, nowSec);
-          const low = e.cells.reduce((m, c) => Math.min(m, c.y), 99);
-          for (const c of e.cells.filter((cc) => cc.y === low)) {
-            const p = cellToWorld(c.x, c.y);
-            this.puff(p.x, p.y - 0.5, 0.5, 6, color.map((v) => v * 1.2) as [number, number, number], nowSec, { speed: 3, size: 0.25, up: 0.3 });
+          this.dropLight(e.cells, e.rows, color, nowSec);
+          this.dropped = e.rows;
+          if (this.landingLight <= 0) {
+            const low = e.cells.reduce((m, c) => Math.min(m, c.y), 99);
+            for (const c of e.cells.filter((cc) => cc.y === low)) {
+              const p = cellToWorld(c.x, c.y);
+              this.puff(p.x, p.y - 0.5, 0.5, 6, color.map((v) => v * 1.2) as [number, number, number], nowSec, { speed: 3, size: 0.25, up: 0.3 });
+            }
           }
           this.camera.addTrauma(Math.min(0.35, 0.08 + e.rows * 0.012));
           this.onStageEvent?.({ kind: 'hardDrop', rows: e.rows, column: columnOf(e.cells) });
           break;
         }
         case 'lock': {
-          const low = e.cells.reduce((m, c) => Math.min(m, c.y), 99);
-          for (const c of e.cells.filter((cc) => cc.y === low)) {
-            const p = cellToWorld(c.x, c.y);
-            this.puff(p.x, p.y - 0.5, 0.5, 2, [0.6, 0.65, 0.9], nowSec, { speed: 1.6, size: 0.2, up: 0.2, life: 0.45 });
+          if (this.landingLight > 0) {
+            this.landing(e.cells, this.dropped, nowSec);
+          } else {
+            const low = e.cells.reduce((m, c) => Math.min(m, c.y), 99);
+            for (const c of e.cells.filter((cc) => cc.y === low)) {
+              const p = cellToWorld(c.x, c.y);
+              this.puff(p.x, p.y - 0.5, 0.5, 2, [0.6, 0.65, 0.9], nowSec, { speed: 1.6, size: 0.2, up: 0.2, life: 0.45 });
+            }
           }
+          this.dropped = 0;
           this.onStageEvent?.({ kind: 'lock', column: columnOf(e.cells) });
           break;
         }

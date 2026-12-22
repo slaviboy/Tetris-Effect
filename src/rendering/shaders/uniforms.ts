@@ -33,6 +33,15 @@ export const frameUniforms = {
    * tone on; the ripple carries the change through the standing blocks. 0 = a fresh board.
    */
   stackTone: uniform(new Vector4(0, -1000, 0, 0)),
+  /**
+   * The light of the last three landings (read by blocks that hold light; write them through
+   * `emitLanding`): xy = where the piece came down in board space (the middle of its cells),
+   * z = when (frame time, s), w = how strong (0..1). The light swells in the piece and spills into
+   * the blocks around it, then drains.
+   */
+  landing0: uniform(new Vector4(0, 0, -1000, 0)),
+  landing1: uniform(new Vector4(0, 0, -1000, 0)),
+  landing2: uniform(new Vector4(0, 0, -1000, 0)),
   /** Current combo, 0 (none) .. 1 (eight or more). */
   comboLevel: uniform(0),
   danger: uniform(0),
@@ -70,6 +79,25 @@ export const frameUniforms = {
   /** Current scene fog density (FogExp2), for materials that fog themselves. */
   fogDensity: uniform(0),
 };
+
+const LANDINGS = [frameUniforms.landing0, frameUniforms.landing1, frameUniforms.landing2] as const;
+
+/** A piece has come down at (x, y) in board space: its light takes the oldest of the three slots. */
+export function emitLanding(x: number, y: number, time: number, strength: number): void {
+  let oldest = LANDINGS[0];
+  for (const l of LANDINGS) if (l.value.z < oldest.value.z) oldest = l;
+  oldest.value.set(x, y, time, Math.min(1, Math.max(0, strength)));
+}
+
+/** No landing is alight (a new game, a board reset). */
+export function clearLandings(): void {
+  for (const l of LANDINGS) l.value.set(0, 0, -1000, 0);
+}
+
+/** The landings still alight at `time` (tests and the review tools). */
+export function liveLandings(time: number): { x: number; y: number; age: number; strength: number }[] {
+  return LANDINGS.map((l) => ({ x: l.value.x, y: l.value.y, age: time - l.value.z, strength: l.value.w })).filter((l) => l.age >= 0 && l.age < 2 && l.strength > 0);
+}
 
 /**
  * Fog for additive materials. Built-in fog mixes towards the fog colour, which on an additive quad

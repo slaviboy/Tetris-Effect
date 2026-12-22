@@ -56,8 +56,9 @@ export interface SurfaceInputs {
   /** Music energy for living details (0..1, already scaled by reactivity). */
   readonly music: F;
   /**
-   * How full of light the block is (0..1): 1 while it falls and at the moment it locks, draining
-   * away over the next seconds. Surfaces that hold light use it; the others ignore it.
+   * How full of light the block is: 1 while it falls and at the moment it locks, draining away
+   * over the next seconds; a landing nearby lifts it for a moment, above 1 for the piece itself
+   * (brighter than full). Surfaces that hold light use it; the others ignore it.
    */
   readonly lit: F;
 }
@@ -66,6 +67,10 @@ export interface SurfaceOutputs {
   readonly albedo: V3;
   readonly emissive: V3;
   readonly roughness: F | null;
+  /** Clear coat per point (0..1), for surfaces that are glossy only in places; absent = the preset's value everywhere. */
+  readonly clearcoat?: F;
+  /** Strength of the mirror reflection per point (0..1); absent = full everywhere. */
+  readonly specular?: F;
 }
 
 const cast = <T>(n: unknown): T => n as T;
@@ -526,32 +531,53 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // soft band of light along every edge with one fine bright line in it, a darker bevel line
       // further in, and a face that is lighter towards the top with a small soft highlight in its
       // upper left corner. When the block is full of light (`lit`: falling, or just locked) the
-      // whole face glows, paler towards the middle; the light then drains back to the rim.
+      // whole face glows, paler towards the middle; the light then drains back to the rim. A
+      // landing nearby lends it light for a moment, and the piece that landed goes past full: its
+      // faces turn towards white at the top of the swell.
       const uv = faceUV(p);
       const d = borderDistance(p);
       const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
-      const band = smoothstep(0.15, 0.02, d);
+      const band = smoothstep(0.17, 0.015, d);
       const line = fineLine(abs(d.sub(0.05)), 0.012, px);
       const bevel = fineLine(abs(d.sub(0.165)), 0.009, px);
       const face = smoothstep(0.04, 0.2, d);
       const lift = uv.y.mul(0.9).add(0.55).clamp(0, 1);
       const spot = smoothstep(0.21, 0, length(uv.sub(vec2(-0.19, 0.21)).mul(vec2(1, 1.45))));
-      const pale = mix(base, vec3(0.9, 0.97, 1), 0.5);
+      // The colour of the block's light where it is strongest: not the colour washed towards white
+      // but the colour heated, its hue moved towards its brighter neighbour (blue to cyan, red to
+      // orange, green to lime) by lifting its middle channel most, with only a little white in it.
+      const mx = max(base.x, max(base.y, base.z));
+      const mn = min(base.x, min(base.y, base.z));
+      const mid = base.x.add(base.y).add(base.z).sub(mx).sub(mn);
+      const share = clamp(base.sub(mn).div(max(mid.sub(mn), 0.001)), 0, 1);
+      const hot = base.add(vec3(mx, mx, mx).sub(base).mul(share.mul(0.5).add(0.14)));
+      const pale = mix(hot, vec3(1, 1, 1), 0.16);
       const beat = float(1).add(music.mul(0.3));
-      const albedo = base.mul(mix(float(0.1), float(0.2), lift)).mul(mix(float(1), float(1.5), lit));
+      const held = lit.clamp(0, 1);
+      const over = lit.sub(1).clamp(0, 1);
+      const albedo = base.mul(mix(float(0.03), float(0.09), lift)).mul(mix(float(1), float(2.2), held));
+      // At rest it is dark glass: the body keeps only a deep tint of its colour, lighter towards
+      // the top, and the light lives in the rim.
       const rest = base
-        .mul(band.mul(1.25).mul(beat).add(face.mul(mix(float(0.16), float(0.46), lift))))
+        .mul(band.mul(band).mul(1.7).mul(beat).add(face.mul(mix(float(0.025), float(0.13), lift))))
         .mul(float(1).sub(bevel.mul(0.45)))
-        .add(pale.mul(line.mul(0.8)))
-        .add(pale.mul(spot.mul(0.2)));
-      const full = mix(base, pale, face.mul(0.6))
-        .mul(mix(float(1.15), float(1.8), lift))
-        .add(pale.mul(line.mul(0.6)))
-        .add(vec3(1, 1, 1).mul(spot.mul(0.4)));
+        .add(pale.mul(line.mul(0.85)))
+        .add(pale.mul(spot.mul(0.16)));
+      // Full of light, the glow is in the block itself: the whole face shines in its own colour and
+      // the rim, where the light gathers, turns pale and bright. Nothing of it is drawn outside.
+      const full = mix(base, hot, face.mul(0.3))
+        .mul(mix(float(0.72), float(1.1), lift))
+        .add(hot.mul(band.mul(0.8)))
+        .add(pale.mul(line.mul(0.7)))
+        .add(vec3(1, 1, 1).mul(spot.mul(0.2)));
       // The light does not drain evenly: it lingers in the middle of the face for a moment.
-      const fill = lit.mul(mix(float(1), lit, face.oneMinus()));
-      const emissive = mix(rest, full, fill);
-      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.05), float(0.12), face)) };
+      const fill = held.mul(mix(float(1), held, face.oneMinus()));
+      // Past full (the top of a landing's swell) the rim goes white first, then the face follows.
+      const emissive = mix(rest, full, fill).add(mix(hot, vec3(1, 1, 1), 0.35).mul(over.mul(band.mul(0.7).add(face.mul(0.55)).add(0.15))));
+      // Polished along the rim and the bevels, where a glint belongs; the flat of the face is
+      // satin, so it shows the block's own light and never a mirror image of the lights around it
+      // (which turned whole faces white wherever one happened to be reflected).
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.06), float(0.5), face)), clearcoat: cast<F>(mix(float(1), float(0.12), face)), specular: cast<F>(mix(float(1), float(0.25), face)) };
     }
     case 'hologram': {
       // A projected block: dark glass carrying fine scan lines that drift upward, a lit frame, a
