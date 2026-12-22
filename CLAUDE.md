@@ -23,6 +23,7 @@ npm run build              # content validation + typecheck + vite build → dis
 - `npm run build:test`: test build in `dist-test/`, with the debug hooks.
 - `npm run content:validate`: stage manifests, profiles and the campaign.
 - `npm run content:record`: gameplay video of every world (transitions, play, clears 1–4) plus frame pacing, into `reference-capture/ours/`. `-- --stages <id>` for one world.
+- `node scripts/inspect-world.ts --stage <id> …`: looks closely at one thing. It parks a camera beside a creature (`--layer <id> --moving --frames 12`) and films a filmstrip on a frozen clock, plays a scripted QUAD (`--game --board --quad --frames 12 --dt 50`), or prints how every walking model is paced against the ground (`--strides`: a clip rate far from 1 means racing or dragging legs). `--dev` uses the dev server, `--webgl2` the other backend. **Judge animation from a filmstrip, not from the code.**
 
 **Ports** (all `strictPort`):
 - 5173 dev;
@@ -72,6 +73,8 @@ npm run build              # content validation + typecheck + vite build → dis
   - Keep the old-save fixture tests in `src/storage/storage.test.ts` passing.
 - **Tests sit next to their modules** (`foo.ts` → `foo.test.ts`). Browser flows go in `e2e/*.spec.ts`.
 - **Debug hooks** (`window.__PRISMFALL__`) exist only in dev and test builds, behind the `__PRISMFALL_HOOKS__` define. Never rely on them in game code, and never ship them in production.
+- **Walking creatures** (`model` layers with `walk`): the clip's ground speed must match the distance walked, or feet slide and legs race. Leave `animation.stride` out when the clip has root motion, set `"feet"` when it plays on the spot, and pick `walk.speed` so the clip rate stays near 1 (`inspect-world.ts --strides`). A model's `yaw` of 0 means "face the way the clip walks".
+- **Relighting a world** never goes through the manifest's `fog` or `grade`: they colour the blocks too, and the protected-playfield test fails. Use the layers' own colours and exposures, `terrain` `haze` and `beams` `fog` ([PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md)).
 - **Visual taste:** blocks must read as solid, saturated, crisp cubes. Avoid strong self-glow, bloom halos and washed-out pastels. Check new block themes and worlds with a tall-stack screenshot.
 - **Measurements, not estimates:** performance numbers go in [PERFORMANCE.md](PERFORMANCE.md) only when measured with `npm run perf` or `npm run test:soak`.
 

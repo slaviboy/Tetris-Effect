@@ -1,6 +1,6 @@
 # Features: requirements audit
 
-This audit checks the brief (`prompt.md`, §1–§27, and the §40 background overhaul) against the code as of 2026-11-04.
+This audit checks the brief (`prompt.md`, §1–§27, and the §40 background overhaul) against the code as of 2026-12-22.
 
 | Status | Meaning |
 |---|---|
@@ -38,7 +38,7 @@ How to read the Evidence column:
 | Keyboard and controllers | Done | `src/input/`; `input.test.ts`, `e2e/controls.spec.ts`, `e2e/gamepad.spec.ts` |
 | Mouse control (optional): piece follows the pointer, left click hard drop, right click rotate, middle click hold | Done | `src/input/mouse/mouseControl.ts` (one-cell `nudge` actions, replay-safe); `mouseControl.test.ts`, `e2e/mouse.spec.ts` |
 | Level creator: your own levels from any world, music and block design, saved with the settings and played in any free-play mode | Done | `src/ui/menus/LevelCreator.tsx`, `src/app/levels.ts`, `GameShell.ts`; `levels.test.ts`, `e2e/level-creator.spec.ts` |
-| Block design setting: one design (22 in the library) in every world | Done | `src/rendering/materials/blockDesigns.ts`, `RenderSystem.applyBlockStyle`; `blockDesigns.test.ts` |
+| Block design setting: one design (45 in the library) in every world; a design may bring its own piece colours (Azure, Ember glass, Hologram) | Done | `src/rendering/materials/blockDesigns.ts`, `RenderSystem.applyBlockStyle`; `blockDesigns.test.ts` (palettes keep the seven pieces a clear step apart) |
 | Developer mode unlocks every world, with a switch | Done | `DataPanel.tsx`, `StageSelect.tsx`, Developer tab; `e2e/stage-select.spec.ts` |
 | Extensive settings | Partial | See §11: reflection quality is not implemented |
 | Data-driven levels | Done | `src/stages/`, `content/stages/`; `src/stages/content.test.ts` |
@@ -105,7 +105,7 @@ How to read the Evidence column:
 |---|---|---|
 | Data-driven definition: name, description, environment, palette, lighting, particles, geometry, music, BPM, intensity, camera, line clears, unlocks | Done | `src/stages/schema.ts`; `content.test.ts` |
 | Special environmental events | Done / Manual check | Manifest `events` call-ins (clears, combos, back-to-back, level-ups, sections, progress, heat, danger; quantised to beat, bar or phrase) drive layers through `onCall`: creature clips, near-field passes, show and hide, reveals, meteor bursts. Every clear also sends a front out through the world (`clearFront()`), and `sectionStates` change layers per song section. Wired in Moving Sands, Luminous Tide and Northern Lights so far. `callins.test.ts`, `worldSignals.test.ts`, `StageEnvironment.test.ts`, `model.test.ts` |
-| At least 10 distinct, playable worlds | Done | 13 worlds in `content/stages/`; `e2e/stages.spec.ts` ("every stage loads, renders and plays") |
+| At least 10 distinct, playable worlds | Done | 23 worlds in `content/stages/`; `e2e/stages.spec.ts` ("every stage loads, renders and plays") |
 | Stage selection, locked and unlocked stages, saved completion | Done | `src/ui/menus/StageSelect.tsx`, `src/stages/progression.ts`; `e2e/stage-select.spec.ts`, `e2e/voyage.spec.ts`, `campaign.test.ts` |
 | New stages need no engine changes | Done | Folded Sky (see §22 I) |
 
@@ -115,7 +115,7 @@ How to read the Evidence column:
 |---|---|---|
 | Music, SFX and ambience channels; master and individual volumes; mute; enable and disable | Done | `AudioEngine.ts`; `e2e/audio.spec.ts` ("mute silences the output and volume scales it"), `e2e/audio-settings.spec.ts` |
 | Track selection, looping, fades, transitions, pause and resume | Done | `src/audio/music-director/`, `src/ui/menus/MusicRoom.tsx`; a world's tracks take turns game by game in free play (`trackRotation.ts`); `trackRotation.test.ts`, `e2e/audio.spec.ts` (bar-line crossfade, stop-mode pause, tracks taking turns), `e2e/music-room.spec.ts` |
-| Original music | Done / Manual check | 34 procedural compositions in `content/stages/*/music/*.ts`; `composition.test.ts`, `content.test.ts`; whole-track mix measurements in `e2e/audio-tracks.spec.ts` (on demand). Musical quality is a manual check |
+| Original music | Done / Manual check | 84 procedural compositions in `content/stages/*/music/*.ts` (thirty added 2026-12-22, with organ, plucked-string, flute and brass voices); `composition.test.ts`, `content.test.ts`; whole-track mix measurements in `e2e/audio-tracks.spec.ts` (on demand). Musical quality is a manual check |
 | Architecture for the owner's own audio files | Done | `FileTrackPlayer` in `src/audio/music-director/tracks.ts`, `src/audio/library/UserMusic.ts`; `tracks.test.ts`, `e2e/audio.spec.ts` (WAV with beat metadata) |
 | Beat metadata: BPM, beat and bar position, sections, intensity, cues | Done | `src/audio/sequencer/composition.ts`, `tracks.ts`; `tracks.test.ts` |
 | Analyser-driven reactivity; gameplay never depends on analysis | Done | `src/audio/analysis/`, `src/rendering/environments/reactivity.ts`; `reactivity.test.ts`, `e2e/stages.spec.ts` |
@@ -127,6 +127,9 @@ How to read the Evidence column:
 |---|---|---|
 | Spawn, move, rotate, land, clears 1–4, combos, major events and level transitions each have visual and audio responses | Done / Manual check | `FeedbackDirector.ts`, `lineClearEffects.ts`, `src/audio/sound-effects/SfxBank.ts`; `e2e/rendering.spec.ts` (level-up tint and surge), `e2e/audio-acceptance.spec.ts` |
 | Effects never block gameplay | Done | Events are drained after simulation, and rendering may be skipped without affecting the engine (`GameShell.ts`) |
+| Clears as a light show that grows with their size | Done / Manual check | Beams along the cleared rows past the walls, flares, a ripple through the standing blocks, a ring from two lines, spark fountains from three, pillars and a rain of stars on a QUAD or perfect clear; spirals for spins, rail sparks for combos, a gold flare for back-to-back; a light streak down a hard drop; rail pillars on a level up (`src/rendering/fx/ClearBeams.ts`, `FeedbackDirector.spectacle`; `FeedbackDirector.test.ts`). Scaled by effects intensity and flash reduction; reduced motion keeps the light and drops the flying sparks |
+| The well keeps time with the music | Done | The rails tick with the beat and a soft light climbs them once per beat while music plays; the grid lifts with the beat and with clears (`boardMaterials.ts`) |
+| Play-along: the music answers the player's moves | Done / Manual check | Moves, turns, drops, locks and holds play notes of the chord the track is on, on its grid, in the track's own voice; clears run up the chord (`src/audio/music-director/playAlong.ts`, `AudioSystem.onGameEvents`; `playAlong.test.ts`: every phrase stays in the scale). Settings → Audio → Play-along notes |
 
 ## §9 UI, HUD and menus
 
@@ -312,7 +315,8 @@ How to read the Evidence column:
 |---|---|---|
 | Every world: environment, identity, animation, blocks, particles, music, reactivity profile, clear effect, landing, lighting, preview image, manifest | Done / Manual check | All 13 manifests validate (`content.test.ts`); every world has `previews/thumb.jpg` |
 | Living creature system: Blender models, procedural skeletal gait on the GPU, particles sampled from the mesh surface, paths, distance LOD, footsteps | Done | `src/rendering/creatures/` (`rig.ts`, `surface.ts`, `paths.ts`), `components/creatureHerd.ts`, `swarm.ts`; `creatures.test.ts` |
-| BlockTheme: material, surface, palette, roughness, metalness, emissive, edges, internal effects, per-world clear and landing, classic option | Done | `blockPresets.ts`, `blockSurfaces.ts` (12 surface types), Graphics → Block style; `e2e/block-themes.spec.ts` (all themes, both backends) |
+| Walkers keep their feet on the ground | Done | `model` walkers pace their clip by the distance covered; the clip's ground speed is given, taken from its root motion, or measured from its planted feet (`animation.stride: "feet"`, `feetSpeed` in `modelMotion.ts`), which also gives the model's forward axis. `modelMotion.test.ts`. Red Horizon's machines solve their own gait (heel strike, roll, toe-off, knee fold, hip vault, arm swing) in `content/stages/red-horizon/sentinels.ts` |
+| BlockTheme: material, surface, palette, roughness, metalness, emissive, edges, internal effects, per-world clear and landing, classic option | Done | `blockPresets.ts`, `blockSurfaces.ts` (41 surface types), Graphics → Block style; `e2e/block-themes.spec.ts` (all themes, both backends) |
 | BlockTheme: transparency, optional particles, spawn animation | Partial | Blocks are opaque: translucency (ice, glass, water) is simulated in the shader, with no refraction pass. No per-theme block particles or spawn animation |
 | Seven pieces always distinguishable | Done / Manual check | Every surface keeps the piece colour (`blockSurfaces.ts`); high-contrast palette and piece symbols |
 | Cinematic transitions with preloading, progress and music crossfade | Done | `src/rendering/fx/transitions.ts`, Voyage preloading (`StageManager.preload`); `transitions.test.ts`, `e2e/voyage.spec.ts`, `e2e/audio.spec.ts` |
@@ -346,7 +350,7 @@ How to read the Evidence column:
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| A. An original soundtrack per world | Done / Manual check | 13 worlds, 34 compositions (two or three per world), each with its own tempo, meter, key and instrumentation; in free play a world's tracks take turns. All are procedural; listening review pending |
+| A. An original soundtrack per world | Done / Manual check | 23 worlds, 84 compositions (three or four per world), each with its own tempo, meter, key and instrumentation; in free play a world's tracks take turns. All are procedural; listening review pending |
 | B. Adaptive layers and sections that follow gameplay (calm, active, combo, climax, pause, transitions) | Done | Layer thresholds in `composition.ts`, intensity in `src/audio/AudioSystem.ts`, stems for recorded tracks in `tracks.ts`; `tracks.test.ts` (stems in sync, fading by intensity) |
 | C. Full event library: spawn, move, both rotations, drops, lock, clears 1–4, hold, combo, back-to-back, spin, level up, stage complete, game over, pause, resume, menu sounds, unlock | Done | `SFX_IDS` in `SfxBank.ts`; `e2e/audio-acceptance.spec.ts` (headroom, no NaN or DC) |
 | D. Material-aware impact profiles per world | Done | 14 profiles in `src/audio/sound-effects/materialAudio.ts`, `impactSynth.ts`; `impactSynth.test.ts`, `e2e/audio-acceptance.spec.ts` ("hard drop outweighs lock and soft drop, and each world has its own colour") |
@@ -399,3 +403,6 @@ How to read the Evidence column:
 12. **External audio analysis is experimental.** It is a developer-tools feature, and it depends on the browser's screen-share prompt including audio.
 13. **GPU memory is not measured in bytes.** It is reported as geometry and texture counts plus JS heap.
 14. **Tempo detection has known weak spots.** It can lock to double or half tempo on very slow or very fast unknown music, and syncopated grooves take longer to lock (AUDIO_ANALYSIS.md §10). The game's own tracks use their exact beat grid.
+15. **The Last Frontier has no mounted riders.** The two rider models (`horse-rider-a.glb`, `horse-rider-b.glb`, from `assets/blender/scripts/frontier_riders.py`) are corrupt at the source: the horse is tipped on its side and the rider is not seated, which is why the script's own previews are blank. They used to walk the road underground. The layers now use the saddled horse on its own; the rider files are left in place, unused, until the script is fixed.
+16. **New music has been measured, not heard.** The thirty tracks added on 2026-12-22 pass the composition tests and the whole-track mix measurements (all 84 tracks do; the figures are in AUDIO_ASSETS.md), but nobody has listened to them yet.
+17. **Seven worlds were relit on 2026-12-22, not all.** The Abyss, Luminous Tide, Northern Lights, Deep Cosmos, Ember Core, Ember Foundry and Dark Storm were brightened and enriched through their own layers. Moving Sands was left alone on purpose; the other fifteen got only what every world got that day (the clear light show, the beat in the well, the walkers' gait, new music). The relit worlds were judged by eye on WebGPU; on WebGL 2 only The Abyss was looked at.
