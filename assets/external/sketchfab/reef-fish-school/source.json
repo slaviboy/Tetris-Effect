@@ -1,0 +1,25 @@
+{
+  "uid": "62ccf83b35c744d7b5ffb7be80d4ea99",
+  "name": "Animated Swimming Tropical Fish School Loop",
+  "page": "https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99",
+  "author": {
+    "name": "LasquetiSpice",
+    "username": "LasquetiSpice",
+    "profile": "https://sketchfab.com/LasquetiSpice"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Animated Swimming Tropical Fish School Loop\" by LasquetiSpice (https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99), CC Attribution",
+  "downloaded": "2026-12-22",
+  "faces": 8932,
+  "vertices": 4484,
+  "animations": 1,
+  "files": [
+    {
+      "path": "reef-fish-school.gltf.zip",
+      "md5": "635fe0638aa2d8255dcb9047ccfba9c0",
+      "size": 18490314,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

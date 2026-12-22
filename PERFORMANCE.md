@@ -99,10 +99,13 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 | golden-steppe | WebGL 2 | 70 (18.5) | 75 (16.6) | 54 (25.8) | 61 (19.7) |
 | mirror-flats | WebGPU | 443 (2.6) · 1.4 | 308 (4.0) · 2.4 | 169 (7.8) · 3.8 | 105 (13.3) · 7.3 |
 | mirror-flats | WebGL 2 | 164 (9.5) | 130 (12.4) | 126 (10.9) | 104 (15.6) |
-| coral-shallows | WebGPU | not kept | 333 (5.4) · 1.8 | not kept | 159 (7.0) · 5.3 |
-| coral-shallows | WebGL 2 | not kept | 163 (8.0) | not kept | 101 (16.9) |
+| coral-shallows, before its reef | WebGPU | not kept | 333 (5.4) · 1.8 | not kept | 159 (7.0) · 5.3 |
+| coral-shallows, before its reef | WebGL 2 | not kept | 163 (8.0) | not kept | 101 (16.9) |
+| coral-shallows, with its reef | WebGPU | 221 (5.6) · 3.5 | 211 (5.3) · 3.9 | 108 (9.7) · 7.4 | 93 (11.2) · 9.8 |
+| coral-shallows, with its reef | WebGL 2 | 116 (14.3) | 91 (16.0) | 76 (16.4) | 79 (14.0) |
 
-- **Coral Shallows' High cells are not kept.** It was measured straight after Golden Steppe, and its first cell at each resolution still counted the outgoing world (118 draw calls against 66 once it was alone), eight seconds of settling notwithstanding. It was measured before its reef was added.
+- **Coral Shallows' first High cells are not kept.** It was measured straight after Golden Steppe, and its first cell at each resolution still counted the outgoing world (118 draw calls against 66 once it was alone), eight seconds of settling notwithstanding.
+- **The reef costs Coral Shallows about a third of its frame rate.** Measured alone later the same day (`--stages coral-shallows`, raw data `perf-results/perf-2026-12-22T16-34-52-521Z.json`): twelve coral mounds and fifteen sea fans from the downloaded models, about 1.4 million triangles in all (two of the mound models would not simplify below 312,000 and 179,000 triangles), three schools of fish, and the water's light and haze on each.
 - **Golden Steppe is now the heaviest world**, and the `grass` layer is why: 200,000 blades at High (280,000 at Ultra), twelve vertices each, drawn unsorted. Its GPU time doubles from 2560×1080 to 4K, so about half the cost is fill. On WebGL 2 it falls below 60 fps at 4K High on this machine. Not yet done: planting the blades front to back, and moving the per-blade colour work from the fragment to the vertex stage.
 
 ## Dark Storm

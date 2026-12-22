@@ -1,0 +1,25 @@
+{
+  "uid": "f438cf7717284f9ea70b8fbff89dc836",
+  "name": "Fan Coral Med",
+  "page": "https://sketchfab.com/3d-models/fan-coral-med-f438cf7717284f9ea70b8fbff89dc836",
+  "author": {
+    "name": "Valery.Li",
+    "username": "Valery.Li",
+    "profile": "https://sketchfab.com/Valery.Li"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Fan Coral Med\" by Valery.Li (https://sketchfab.com/3d-models/fan-coral-med-f438cf7717284f9ea70b8fbff89dc836), CC Attribution",
+  "downloaded": "2026-12-22",
+  "faces": 105208,
+  "vertices": 58468,
+  "animations": 0,
+  "files": [
+    {
+      "path": "coral-fan.gltf.zip",
+      "md5": "f514206e29ec9960e1747dc7e95907a8",
+      "size": 4014428,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

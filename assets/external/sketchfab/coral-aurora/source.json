@@ -1,0 +1,25 @@
+{
+  "uid": "0051900df4da493eb2d6c8646eaefff7",
+  "name": "Aurora Reef - coral",
+  "page": "https://sketchfab.com/3d-models/aurora-reef-coral-0051900df4da493eb2d6c8646eaefff7",
+  "author": {
+    "name": "Brian Trepanier",
+    "username": "CMBC",
+    "profile": "https://sketchfab.com/CMBC"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Aurora Reef - coral\" by Brian Trepanier (https://sketchfab.com/3d-models/aurora-reef-coral-0051900df4da493eb2d6c8646eaefff7), CC Attribution",
+  "downloaded": "2026-12-22",
+  "faces": 626627,
+  "vertices": 309100,
+  "animations": 0,
+  "files": [
+    {
+      "path": "coral-aurora.gltf.zip",
+      "md5": "2f8da53b22b1533e4d6af15cacb89e21",
+      "size": 27038466,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

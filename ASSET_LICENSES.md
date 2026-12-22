@@ -162,6 +162,19 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name
 | `content/shared/creatures/bat.glb` | Sketchfab "Bat" by ice9 (https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c; the licence file in the download names the author Dzimge, https://sketchfab.com/Dzimge, while the page now shows ice9); simplified from 131,692 to 10,088 triangles; used in The Web, Dead Acre (passes out of the fog) and around The Warden's Spire | CC BY 4.0 (attribution: ice9 / Dzimge) |
 | `content/shared/creatures/crow.glb` | Sketchfab "Crow" by Alexei Ostapenko (https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2); its rest pose set to the first frame of its clip | CC BY 4.0 (attribution: Alexei Ostapenko) |
 
+### Sketchfab reef models used by Coral Shallows
+
+Imported on 2026-12-22 from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name> --zip <zip>` (packed to GLB, optimised with glTF-Transform: meshopt, WebP textures); `source.json` in `assets/external/sketchfab/<name>/` records the author, page, licence and archive MD5. They are drawn as solid models with their own textures, with the world's haze, the water's light and a soft foot in the sand added by the `model` layer.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/shared/creatures/coral-rainbow-haven.glb` | Sketchfab "Rainbow Haven Reef - coral" by Brian Trepanier (https://sketchfab.com/3d-models/rainbow-haven-reef-coral-5b55156920cf4a5dbb8af86a18279d22); simplified from 632,429 to 69,991 triangles; texture at most 2048 px; reef mounds, near and far | CC BY 4.0 (attribution: Brian Trepanier) |
+| `content/shared/creatures/coral-aurora.glb` | Sketchfab "Aurora Reef - coral" by Brian Trepanier (https://sketchfab.com/3d-models/aurora-reef-coral-0051900df4da493eb2d6c8646eaefff7); simplified from 626,627 to 311,814 triangles (the simplifier would go no further); texture at most 2048 px; one reef slab in the middle distance | CC BY 4.0 (attribution: Brian Trepanier) |
+| `content/shared/creatures/coral-lazulight.glb` | Sketchfab "Lazulight - coral" by Brian Trepanier (https://sketchfab.com/3d-models/lazulight-coral-109f3290b9304b8fa9802ccd73656b34); simplified from 580,673 to 80,211 triangles; texture at most 2048 px; reef mounds, near and far | CC BY 4.0 (attribution: Brian Trepanier) |
+| `content/shared/creatures/coral-whispering-crown.glb` | Sketchfab "Whispering Crown - coral" by Brian Trepanier (https://sketchfab.com/3d-models/whispering-crown-coral-5cc750a5fb2546c8a1bf97373bee0cb8); simplified from 958,882 to 179,017 triangles; texture at most 2048 px; one reef mound | CC BY 4.0 (attribution: Brian Trepanier) |
+| `content/shared/creatures/coral-fan.glb` | Sketchfab "Fan Coral Med" by Valery.Li (https://sketchfab.com/3d-models/fan-coral-med-f438cf7717284f9ea70b8fbff89dc836); simplified from 105,208 to 39,952 triangles; its four colours (orange, violet, white, yellow) are placed as separate sea fans; the violet and white ones are lifted in exposure | CC BY 4.0 (attribution: Valery.Li) |
+| `content/shared/creatures/reef-fish-school.glb` | Sketchfab "Animated Swimming Tropical Fish School Loop" by LasquetiSpice (https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99); packed and optimised (8,932 triangles, four skins, its one swimming clip); three small schools of reef fish | CC BY 4.0 (attribution: LasquetiSpice) |
+
 ## 3. Shared flora and prop kit
 
 | File | Origin | Licence |

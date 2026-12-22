@@ -123,3 +123,22 @@ Chosen candidates (CC BY):
 - **Camel:** "Camel" by eb78 (`99af7daa5baf450ea7b809937937e6d5`; clips Idle_01, Idle_02, WalkCycle; 17,880 vertices).
 - **Elk:** "Realistic Animated Elk 3D Model" by WildMesh 3D (`787834f9caa2474d9f1814b807c072d7`; 53 clips; 4,003 vertices). Its author notes rigging flaws in this free version.
 
+### Wanted for Coral Shallows: downloads for the owner to make (2026-12-22)
+
+Coral Shallows was built on 2026-12-22 without a reef. A trial reef from the project's own low-poly kit was rejected by the owner, who asked for a list of real models for what was added that day, and only that: the existing worlds' models are not to be replaced. These were picked from Sketchfab's public search by licence, face count and thumbnail. The owner downloaded six of them the same day (the four CMBC reefs, the sea fans and the fish school) and they are in the world; the two scans were not taken and are still open. The owner also set a size limit afterwards: nothing in the millions of faces, up to about 500,000. Nothing here comes from a game or a film.
+
+| For | Model | Author | Licence | Faces | UID |
+|---|---|---|---|---|---|
+| reef mound | [Rainbow Haven Reef - coral](https://sketchfab.com/3d-models/5b55156920cf4a5dbb8af86a18279d22) | CMBC | CC BY | 632k | `5b55156920cf4a5dbb8af86a18279d22` |
+| reef slab | [Aurora Reef - coral](https://sketchfab.com/3d-models/0051900df4da493eb2d6c8646eaefff7) | CMBC | CC BY | 627k | `0051900df4da493eb2d6c8646eaefff7` |
+| reef mound | [Lazulight - coral](https://sketchfab.com/3d-models/109f3290b9304b8fa9802ccd73656b34) | CMBC | CC BY | 581k | `109f3290b9304b8fa9802ccd73656b34` |
+| reef mound | [Whispering Crown - coral](https://sketchfab.com/3d-models/5cc750a5fb2546c8a1bf97373bee0cb8) | CMBC | CC BY | 959k | `5cc750a5fb2546c8a1bf97373bee0cb8` |
+| coral head on sand (scan) | [Underwater Coral Reef Photogrametry 3D Scan](https://sketchfab.com/3d-models/ef94bf857d2a4af5b3691d19d57baaaa) | vividrealitysolutions | CC BY | 3.5M | `ef94bf857d2a4af5b3691d19d57baaaa` |
+| coral head (scan) | [Coral, Okinawa - #AgisoftNatureChallenge](https://sketchfab.com/3d-models/e170488423964924b6bf344c00332cf0) | YYouzhen | CC BY | 998k | `e170488423964924b6bf344c00332cf0` |
+| sea fans | [Fan Coral Med](https://sketchfab.com/3d-models/f438cf7717284f9ea70b8fbff89dc836) | Valery.Li | CC BY | 105k | `f438cf7717284f9ea70b8fbff89dc836` |
+| reef fish, swimming (1 clip; optional) | [Animated Swimming Tropical Fish School Loop](https://sketchfab.com/3d-models/62ccf83b35c744d7b5ffb7be80d4ea99) | LasquetiSpice | CC BY | 8.9k | `62ccf83b35c744d7b5ffb7be80d4ea99` |
+
+To bring one in: on its page choose Download 3D Model, format glTF, and save the archive into `assets/external/sketchfab/` under the name Sketchfab gives it; then `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` (or the same without `--zip` and with `SKETCHFAB_TOKEN` set). The heavy ones need `--max-triangles`.
+
+Mirror Flats and Golden Steppe need none: their creatures are models the project already had, and Golden Steppe's grass is the `grass` layer (a shader-drawn field, not a model).
+

@@ -232,31 +232,31 @@
             "spread": 1.45
           },
           "colors": {
-            "low": "#8fdccb",
-            "high": "#e6fbf0",
+            "low": "#e9e6d6",
+            "high": "#fbfaf0",
             "rock": "#4aa6a8",
             "sparkle": "#ffffff"
           },
           "ripples": {
-            "strength": 0.3,
-            "wavelength": 1.1,
+            "strength": 0.55,
+            "wavelength": 1.5,
             "direction": 20,
             "speed": 0,
-            "fadeDistance": 80
+            "fadeDistance": 120
           },
-          "sparkle": 0.35,
+          "sparkle": 0.2,
           "roughness": 0.9,
           "rockSlope": 0.42,
           "caustics": {
-            "strength": 0.7,
-            "scale": 0.26,
+            "strength": 0.42,
+            "scale": 0.3,
             "speed": 0.55,
             "color": "#f4fff8",
             "style": "waves"
           },
           "glow": {
             "color": "#7ff2ea",
-            "strength": 0.1
+            "strength": 0.06
           },
           "clearWave": {
             "glint": 1.2,
@@ -266,7 +266,231 @@
           "haze": {
             "color": "#2aaac6",
             "density": 0.005
-          }
+          },
+          "patches": {
+            "color": "#a9c0ae",
+            "amount": 0.36,
+            "scale": 34
+          },
+          "shadeColor": "#c6c8c3",
+          "shade": [
+            {
+              "at": [
+                -21,
+                -7
+              ],
+              "radius": 10.7,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                25,
+                -54
+              ],
+              "radius": 11.2,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -58,
+                -78
+              ],
+              "radius": 18.9,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                44,
+                -112
+              ],
+              "radius": 25.8,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                84,
+                -118
+              ],
+              "radius": 27.6,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                22,
+                -8
+              ],
+              "radius": 10.9,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -23,
+                -50
+              ],
+              "radius": 9.3,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                60,
+                -84
+              ],
+              "radius": 18.7,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -34,
+                -120
+              ],
+              "radius": 24.9,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -92,
+                -104
+              ],
+              "radius": 21.8,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -36,
+                -34
+              ],
+              "radius": 13.1,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                36,
+                -38
+              ],
+              "radius": 16.6,
+              "strength": 0.62
+            },
+            {
+              "at": [
+                -33,
+                -9
+              ],
+              "radius": 3.9,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                27,
+                -24
+              ],
+              "radius": 3.0,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -27,
+                -30
+              ],
+              "radius": 3.3,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                46,
+                -44
+              ],
+              "radius": 3.9,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                33,
+                -10
+              ],
+              "radius": 4.2,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -30,
+                -19
+              ],
+              "radius": 2.8,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                44,
+                -34
+              ],
+              "radius": 3.7,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -48,
+                -40
+              ],
+              "radius": 3.9,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                14.5,
+                -13
+              ],
+              "radius": 2.6,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -22,
+                -40
+              ],
+              "radius": 3.5,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                26,
+                -52
+              ],
+              "radius": 3.9,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -14,
+                -12
+              ],
+              "radius": 2.8,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                20,
+                -30
+              ],
+              "radius": 3.0,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                -44,
+                -28
+              ],
+              "radius": 3.5,
+              "strength": 0.35
+            },
+            {
+              "at": [
+                6,
+                -62
+              ],
+              "radius": 4.2,
+              "strength": 0.35
+            }
+          ]
         },
         "bind": [
           {
@@ -278,6 +502,486 @@
             "releaseMs": 1200
           }
         ]
+      },
+      {
+        "id": "reef-rainbow",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-rainbow-haven.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "ground": {
+            "color": "#9fb0a0",
+            "height": 1.1
+          },
+          "caustics": {
+            "strength": 0.42,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                -21,
+                -0.37,
+                -7
+              ],
+              "yaw": 20,
+              "scale": 6.2
+            },
+            {
+              "position": [
+                25,
+                -0.39,
+                -54
+              ],
+              "yaw": 250,
+              "scale": 6.5
+            },
+            {
+              "position": [
+                -58,
+                -0.66,
+                -78
+              ],
+              "yaw": 80,
+              "scale": 11
+            },
+            {
+              "position": [
+                44,
+                -0.9,
+                -112
+              ],
+              "yaw": 140,
+              "scale": 15
+            },
+            {
+              "position": [
+                84,
+                -0.96,
+                -118
+              ],
+              "yaw": 200,
+              "scale": 16
+            }
+          ]
+        }
+      },
+      {
+        "id": "reef-lazulight",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-lazulight.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "ground": {
+            "color": "#9fb0a0",
+            "height": 1.1
+          },
+          "caustics": {
+            "strength": 0.42,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                22,
+                -0.42,
+                -8
+              ],
+              "yaw": -30,
+              "scale": 7
+            },
+            {
+              "position": [
+                -23,
+                -0.36,
+                -50
+              ],
+              "yaw": 100,
+              "scale": 6
+            },
+            {
+              "position": [
+                60,
+                -0.72,
+                -84
+              ],
+              "yaw": 110,
+              "scale": 12
+            },
+            {
+              "position": [
+                -34,
+                -0.96,
+                -120
+              ],
+              "yaw": 250,
+              "scale": 16
+            },
+            {
+              "position": [
+                -92,
+                -0.84,
+                -104
+              ],
+              "yaw": 40,
+              "scale": 14
+            }
+          ]
+        }
+      },
+      {
+        "id": "reef-crown",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-whispering-crown.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "ground": {
+            "color": "#9fb0a0",
+            "height": 1.1
+          },
+          "caustics": {
+            "strength": 0.42,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                -36,
+                -0.48,
+                -34
+              ],
+              "yaw": 60,
+              "scale": 8
+            }
+          ]
+        }
+      },
+      {
+        "id": "reef-aurora",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-aurora.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "ground": {
+            "color": "#9fb0a0",
+            "height": 1.1
+          },
+          "caustics": {
+            "strength": 0.42,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                36,
+                -0.45,
+                -38
+              ],
+              "yaw": -15,
+              "scale": 7.5
+            }
+          ]
+        }
+      },
+      {
+        "id": "fans-orange",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-fan.glb",
+          "include": "Orange",
+          "render": "solid",
+          "exposure": 1.25,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "caustics": {
+            "strength": 0.3,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                -33,
+                -0.02,
+                -9
+              ],
+              "yaw": 10,
+              "scale": 110
+            },
+            {
+              "position": [
+                27,
+                -0.02,
+                -24
+              ],
+              "yaw": 200,
+              "scale": 85
+            },
+            {
+              "position": [
+                -27,
+                -0.02,
+                -30
+              ],
+              "yaw": 70,
+              "scale": 95
+            },
+            {
+              "position": [
+                46,
+                -0.02,
+                -44
+              ],
+              "yaw": 140,
+              "scale": 110
+            }
+          ]
+        }
+      },
+      {
+        "id": "fans-violet",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-fan.glb",
+          "include": "Violet",
+          "render": "solid",
+          "exposure": 2.3,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "caustics": {
+            "strength": 0.3,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                33,
+                -0.02,
+                -10
+              ],
+              "yaw": -40,
+              "scale": 120
+            },
+            {
+              "position": [
+                -30,
+                -0.02,
+                -19
+              ],
+              "yaw": 150,
+              "scale": 80
+            },
+            {
+              "position": [
+                44,
+                -0.02,
+                -34
+              ],
+              "yaw": 20,
+              "scale": 105
+            },
+            {
+              "position": [
+                -48,
+                -0.02,
+                -40
+              ],
+              "yaw": 260,
+              "scale": 110
+            }
+          ]
+        }
+      },
+      {
+        "id": "fans-white",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-fan.glb",
+          "include": "White",
+          "render": "solid",
+          "exposure": 2.6,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "caustics": {
+            "strength": 0.3,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                14.5,
+                -0.02,
+                -13
+              ],
+              "yaw": 90,
+              "scale": 75
+            },
+            {
+              "position": [
+                -22,
+                -0.02,
+                -40
+              ],
+              "yaw": 300,
+              "scale": 100
+            },
+            {
+              "position": [
+                26,
+                -0.02,
+                -52
+              ],
+              "yaw": 40,
+              "scale": 110
+            }
+          ]
+        }
+      },
+      {
+        "id": "fans-yellow",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coral-fan.glb",
+          "include": "Yellow",
+          "render": "solid",
+          "exposure": 1.25,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "caustics": {
+            "strength": 0.3,
+            "scale": 0.3,
+            "speed": 0.55,
+            "color": "#f4fff8"
+          },
+          "instances": [
+            {
+              "position": [
+                -14,
+                -0.02,
+                -12
+              ],
+              "yaw": 240,
+              "scale": 80
+            },
+            {
+              "position": [
+                20,
+                -0.02,
+                -30
+              ],
+              "yaw": 30,
+              "scale": 85
+            },
+            {
+              "position": [
+                -44,
+                -0.02,
+                -28
+              ],
+              "yaw": 120,
+              "scale": 100
+            },
+            {
+              "position": [
+                6,
+                -0.02,
+                -62
+              ],
+              "yaw": 200,
+              "scale": 120
+            }
+          ]
+        }
+      },
+      {
+        "id": "reef-fish",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/reef-fish-school.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#2aaac6",
+            "density": 0.005
+          },
+          "animation": {
+            "clip": "Animation",
+            "speed": 1,
+            "vary": 0.1
+          },
+          "instances": [
+            {
+              "position": [
+                -17,
+                -8.5,
+                -14
+              ],
+              "scale": 5,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                20,
+                -8,
+                -20
+              ],
+              "yaw": 150,
+              "scale": 4.5,
+              "snapToGround": false
+            },
+            {
+              "position": [
+                -46,
+                -6,
+                -62
+              ],
+              "yaw": 70,
+              "scale": 7,
+              "snapToGround": false
+            }
+          ]
+        }
       },
       {
         "id": "sun-shafts",

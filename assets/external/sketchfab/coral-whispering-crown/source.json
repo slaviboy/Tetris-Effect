@@ -1,0 +1,25 @@
+{
+  "uid": "5cc750a5fb2546c8a1bf97373bee0cb8",
+  "name": "Whispering Crown - coral",
+  "page": "https://sketchfab.com/3d-models/whispering-crown-coral-5cc750a5fb2546c8a1bf97373bee0cb8",
+  "author": {
+    "name": "Brian Trepanier",
+    "username": "CMBC",
+    "profile": "https://sketchfab.com/CMBC"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Whispering Crown - coral\" by Brian Trepanier (https://sketchfab.com/3d-models/whispering-crown-coral-5cc750a5fb2546c8a1bf97373bee0cb8), CC Attribution",
+  "downloaded": "2026-12-22",
+  "faces": 958882,
+  "vertices": 466733,
+  "animations": 0,
+  "files": [
+    {
+      "path": "coral-whispering-crown.gltf.zip",
+      "md5": "f4ffab4d8e3651b989a2451bf1f3b536",
+      "size": 26705514,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

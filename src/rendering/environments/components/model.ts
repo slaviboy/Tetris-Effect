@@ -1,11 +1,14 @@
 import { AnimationClip, AnimationMixer, Box3, Color, Group, LoopOnce, Mesh, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { cameraPosition, length, mix, normalWorld, output, positionView, positionWorld, smoothstep, uniform, vec4 } from 'three/tsl';
+import type { Node } from 'three/webgpu';
 import { z } from 'zod';
 import type { CallInfo, ComponentFactory } from '../../../sdk/types';
 import { sampleModel, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
-import { floatUniform, seeded, zColor, zVec3 } from './common';
+import { colorUniform, floatUniform, seeded, zColor, zHaze, zVec3 } from './common';
+import { waveCaustics } from './waveCaustics';
 import { RevealTracker, buildPath, feetSpeed, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, type PathPlan, type PathShape } from './modelMotion';
 
 const zStop = z.object({
@@ -75,6 +78,22 @@ const schema = z.object({
   exposure: z.number().min(0).default(1),
   /** Multiplies the materials' colour (sRGB hex), e.g. a cool moonlight cast. */
   tint: zColor.optional(),
+  /**
+   * The world's own distance haze on the solid model (since SDK 1.8), in place of the scene fog:
+   * give it the terrain's `haze` values and what stands on the ground fades with the ground.
+   */
+  haze: zHaze.optional(),
+  /**
+   * The solid model's foot fades into the ground it stands on (since SDK 1.8): over `height` world
+   * units up from the ground, into `color` (the ground's colour as it looks there, lit), so there
+   * is no hard line where a rock or a coral meets sand.
+   */
+  ground: z.object({ color: zColor, height: z.number().positive().default(1) }).optional(),
+  /**
+   * The light a rippling water surface throws on the solid model (since SDK 1.8): the terrain's
+   * `waves` caustics on its upward faces. Give it the terrain's `scale` and `speed`.
+   */
+  caustics: z.object({ strength: z.number().min(0).default(0.4), scale: z.number().positive().default(0.12), speed: z.number().default(0.35), color: zColor.default('#9ff6ff') }).optional(),
   castShadow: z.boolean().default(false),
   /**
    * Skeletal animation: a clip by name (default the first), with per-instance speed and phase
@@ -251,6 +270,31 @@ function cycleDissolve(t: number, period: number): number {
 }
 
 const smooth = (x: number): number => x * x * (3 - 2 * x);
+
+/**
+ * What a solid model takes from the world around it, written into its material's output (after
+ * its own lighting, before the host's night grade): the water's light on its upward faces, its
+ * foot fading into the ground at `groundY`, and the world's own haze in place of the scene fog.
+ * Works on the classic materials a loaded model keeps: the renderer copies `outputNode` across.
+ */
+function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics'>, time: Node<'float'>, groundY: number): void {
+  if (!p.haze && !p.ground && !p.caustics) return;
+  let rgb = output.rgb as unknown as Node<'vec3'>;
+  if (p.caustics) {
+    const lines = waveCaustics(positionWorld as unknown as Node<'vec3'>, time, p.caustics.scale, p.caustics.speed);
+    // Light from above: none on faces that look down, and it thins out with distance as on the ground.
+    const lit = normalWorld.y.clamp(0, 1).mul(smoothstep(260, 40, length(positionWorld.sub(cameraPosition))));
+    rgb = rgb.add(colorUniform(p.caustics.color).mul(lines.mul(lit).mul(p.caustics.strength)).max(0)) as unknown as Node<'vec3'>;
+  }
+  if (p.ground) rgb = mix(uniform(new Color(p.ground.color)), rgb, smoothstep(groundY, groundY + p.ground.height, positionWorld.y)) as unknown as Node<'vec3'>;
+  const m = material as Material & { outputNode?: Node | null; fog?: boolean };
+  if (p.haze) {
+    const depth = positionView.z.negate().mul(p.haze.density);
+    rgb = mix(rgb, uniform(new Color(p.haze.color)), depth.mul(depth).negate().exp().oneMinus()) as unknown as Node<'vec3'>;
+    m.fog = false;
+  }
+  m.outputNode = vec4(rgb, output.a);
+}
 const mod = (x: number, m: number): number => ((x % m) + m) % m;
 const UP = new Vector3(0, 1, 0);
 const SIDE = new Vector3(1, 0, 0);
@@ -499,6 +543,7 @@ export const modelComponent: ComponentFactory<Params> = {
             c.multiplyScalar(p.exposure);
             if (p.tint) c.multiply(new Color(p.tint));
           }
+          dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, root.position.y - (inst.snapToGround ? y : 0));
           fading.push(out);
           instanceMaterials.push(out);
           return out;

@@ -14,6 +14,9 @@ export function linear(hex: string, scale = 1): Vector3 {
 export const colorUniform = (hex: string, scale = 1) => uniform(linear(hex, scale));
 export const floatUniform = (v: number) => uniform(v);
 
+/** A world's own distance haze: the colour things fade into, and how quickly (as the terrain's `haze`). */
+export const zHaze = z.object({ color: zColor, density: z.number().positive().max(0.1) });
+
 /** Deterministic pseudo-random sequence for procedural placement (stable layouts per stage). */
 export function seeded(seed: number): () => number {
   let s = seed >>> 0 || 1;

@@ -351,6 +351,48 @@ describe('model component call-ins and reactive targets (SDK 1.5)', () => {
   });
 });
 
+describe('what a solid model takes from its world', () => {
+  const materialsOf = (root: Object3D): (MeshStandardMaterial & { outputNode?: unknown })[] => {
+    const found: (MeshStandardMaterial & { outputNode?: unknown })[] = [];
+    root.traverse((o) => {
+      const m = (o as SkinnedMesh).material;
+      if (m) found.push(m as MeshStandardMaterial & { outputNode?: unknown });
+    });
+    return found;
+  };
+
+  it('leaves the materials a model came with alone unless asked', async () => {
+    const { roots } = await build({ src: 'x.glb', instances: [{ position: [0, 0, 0] }] });
+    for (const m of materialsOf(roots[0]!)) {
+      expect(m.outputNode).toBeUndefined();
+      expect(m.fog).toBe(true);
+    }
+  });
+
+  it('writes the haze, the light of the water and the blend into the ground into the output, per instance', async () => {
+    const { roots } = await build({
+      src: 'x.glb',
+      haze: { color: '#2aaac6', density: 0.005 },
+      ground: { color: '#9fb0a0', height: 1 },
+      caustics: { strength: 0.4, scale: 0.3, speed: 0.5 },
+      instances: [{ position: [0, 0, 0] }, { position: [9, -0.5, 0] }],
+    });
+    const a = materialsOf(roots[0]!);
+    const b = materialsOf(roots[1]!);
+    expect(a.length).toBeGreaterThan(0);
+    for (const m of [...a, ...b]) {
+      // The world's own haze replaces the scene fog; the rest rides in the same output node, which
+      // the renderer copies from a classic material into the node material it builds.
+      expect(m.outputNode).toBeTruthy();
+      expect(Object.keys(m)).toContain('outputNode');
+      expect(m.fog).toBe(false);
+    }
+    // Each instance has its own material: its foot blends at its own ground level.
+    expect(a[0]).not.toBe(b[0]);
+    expect(a[0]!.outputNode).not.toBe(b[0]!.outputNode);
+  });
+});
+
 describe('near-field pass waypoints', () => {
   it('stay on one side, outside the widened board, and run in or out', () => {
     const rect = { x0: -0.2, y0: -0.9, x1: 0.18, y1: 0.9 };
