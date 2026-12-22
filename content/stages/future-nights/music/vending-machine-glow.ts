@@ -1,0 +1,126 @@
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+
+/**
+ * "Vending Machine Glow": three in the morning under one buzzing light, C# major at 86 BPM with a
+ * heavy swing. Dusty electric-piano sevenths, a soft kick that lands a little late, a round bass
+ * walking between the chords and a sleepy whistle of a lead; the city only shows up as a distant
+ * shimmer. Original composition for Prismfall.
+ */
+export default composition({
+  id: 'future-nights-vending-machine-glow',
+  title: 'Vending Machine Glow',
+  bpm: 86,
+  beatsPerBar: 4,
+  key: 'C#',
+  scale: 'major',
+  swing: 0.34,
+  space: { decay: 2.6, wet: 0.3, damping: 0.65 },
+  stinger: 'keys',
+  instruments: {
+    keys: { kind: 'epiano', ratio: 2, index: 0.9, decay: 2.2, gain: 0.475, pan: -0.15, reverb: 0.35 },
+    glint: { kind: 'epiano', ratio: 7, index: 0.5, decay: 0.9, gain: 0.158, pan: 0.35, reverb: 0.6, delay: 0.4, layer: 0.4 },
+    pad: { kind: 'pad', wave: 'sawtooth', voices: 4, detune: 14, cutoff: 900, attack: 1.6, release: 3, gain: 0.254, reverb: 0.6 },
+    whistle: { kind: 'flute', index: 0.4, attack: 0.05, gain: 0.317, pan: 0.15, reverb: 0.5, delay: 0.3, glide: 0.08, layer: 0.3 },
+    bass: { kind: 'bass', wave: 'triangle', cutoff: 360, envAmount: 1.2, decay: 0.3, gain: 0.666, duck: 0.3 },
+    kick: { kind: 'kick', tone: 95, decay: 0.32, gain: 0.919 },
+    snare: { kind: 'snare', tone: 165, decay: 0.14, gain: 0.412, reverb: 0.3 },
+    hat: { kind: 'hat', tone: 7800, decay: 0.04, gain: 0.206, pan: 0.2 },
+    shaker: { kind: 'shaker', tone: 5400, decay: 0.08, gain: 0.158, pan: -0.25, layer: 0.35 },
+    rim: { kind: 'perc', gain: 0.19, pan: -0.3, layer: 0.45 },
+    buzz: { kind: 'crash', tone: 6800, decay: 1.4, gain: 0.095, reverb: 0.3 },
+  },
+  sections: [
+    {
+      name: 'one light on',
+      kind: 'intro',
+      bars: 4,
+      intensity: 0.2,
+      chords: ['I7', 'vi7', 'ii7', 'V7'],
+      parts: {
+        buzz: once({ dur: 16, vel: 0.5 }),
+        keys: stab('x.........x.....', { octave: 3, voicing: 'open', gate: 7, vel: 0.48 }),
+      },
+    },
+    {
+      name: 'empty street',
+      kind: 'verse',
+      bars: 16,
+      intensity: 0.4,
+      chords: ['I7', 'vi7', 'ii7', 'V7', 'iii7', 'vi7', 'ii7', 'V7'],
+      parts: {
+        keys: stab('x.....x...x.....', { octave: 3, voicing: 'open', gate: 3.5, vel: 0.5 }),
+        pad: hold({ octave: 3, voicing: 'open', vel: 0.34, every: 2 }),
+        bass: riff('x.....x...x..x..', [1, 5, 8, 7], { octave: 2, gate: 0.8 }),
+        kick: beat('x......x..x.....'),
+        snare: beat('....x.......x...'),
+        hat: beat('x.x.x.x.x.x.x.x.', { vel: 0.45 }),
+        whistle: melody("5:6 3:2 2:4 1:4 | 3:4 5:4 1':8 | 6:6 4:2 2:4 4:4 | 5:12 -:4 | 7:6 5:2 3:4 5:4 | 6:4 5:4 3:8 | 4:4 6:4 4:4 2:4 | 2:12 -:4", { octave: 5, vel: 0.44 }),
+      },
+    },
+    {
+      name: 'the hum',
+      kind: 'verse',
+      bars: 16,
+      intensity: 0.52,
+      chords: ['IV7', 'iii7', 'ii7', 'I7', 'IV7', 'iii7', 'ii7', 'V7'],
+      parts: {
+        keys: stab('x.....x...x..x..', { octave: 3, voicing: 'open', gate: 3, vel: 0.5 }),
+        glint: arp({ rate: 4, octave: 5, span: 1, order: 'updown', vel: 0.32, gate: 2 }),
+        pad: hold({ octave: 3, voicing: 'spread', vel: 0.36 }),
+        bass: riff('x.....x...x..x..', [1, 5, 8, 7], { octave: 2, gate: 0.8 }),
+        kick: beat('x......x..x..x..'),
+        snare: beat('....x.......x...'),
+        hat: beat('x.x.x.x.x.x.x.x.', { vel: 0.45 }),
+        shaker: beat('..x...x...x...x.', { vel: 0.45 }),
+        rim: beat('.......x......x.', { vel: 0.5 }),
+        whistle: melody("6:6 4:2 1:4 4:4 | 5:4 3:4 7:8 | 4:6 2:2 6:4 4:4 | 3:12 -:4 | 6:6 1':2 6:4 4:4 | 7:4 5:4 3:8 | 2:4 4:4 6:4 4:4 | 5:12 -:4", { octave: 5, vel: 0.46 }),
+      },
+    },
+    {
+      name: 'coin drop',
+      kind: 'break',
+      bars: 4,
+      intensity: 0.22,
+      chords: ['ii7', 'ii7', 'V7', 'V7'],
+      parts: {
+        keys: stab('x...............', { octave: 3, voicing: 'open', gate: 12, vel: 0.48 }),
+        glint: melody("6:4 4:4 2:8 | -:16 | 7:4 5:4 2:8 | 5:4 7:4 2':8", { octave: 5, vel: 0.36 }),
+      },
+    },
+    {
+      name: 'vending machine glow',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.74,
+      chords: ['I7', 'vi7', 'ii7', 'V7', 'iii7', 'vi7', 'ii7', 'V7'],
+      parts: {
+        keys: stab('x.....x...x..x..', { octave: 3, voicing: 'open', gate: 3, vel: 0.52 }),
+        glint: arp({ rate: 2, octave: 5, span: 1, order: 'pendulum', vel: 0.3, gate: 1.4 }),
+        pad: hold({ octave: 3, voicing: 'spread', vel: 0.38 }),
+        bass: riff('x.....x.x.x..x..', [1, 5, 8, 7, 5], { octave: 2, gate: 0.8 }),
+        kick: beat('x......x..x..x..'),
+        snare: beat('....x.......x...'),
+        hat: beat('x.x.x.x.x.x.x.x.', { vel: 0.45 }),
+        shaker: beat('..x...x...x...x.', { vel: 0.45 }),
+        rim: beat('.......x......x.', { vel: 0.5 }),
+        whistle: melody("5:6 3:2 2:4 1:4 | 3:4 5:4 1':8 | 6:6 4:2 2:4 4:4 | 5:12 -:4 | 7:6 5:2 3:4 5:4 | 1':4 6:4 3:8 | 4:4 6:4 1':4 6:4 | 5:12 -:4", { octave: 5, vel: 0.48 }),
+      },
+    },
+    {
+      name: 'first train',
+      kind: 'outro',
+      bars: 8,
+      intensity: 0.26,
+      chords: ['I7', 'vi7', 'ii7', 'V7', 'I7', 'vi7', 'I7', 'I7'],
+      parts: {
+        buzz: once({ step: 96, dur: 16, vel: 0.5 }),
+        keys: stab('x.........x.....', { octave: 3, voicing: 'open', gate: 6, vel: 0.46 }),
+        pad: hold({ octave: 3, voicing: 'open', vel: 0.34, every: 2 }),
+        bass: riff('x.........x.....', [1, 5], { octave: 2, gate: 0.85 }),
+        hat: beat('x.x.x.x.x.x.x.x.', { vel: 0.45, ramp: [1, 0.2] }),
+        kick: beat('x......x..x.....', { ramp: [0.9, 0.4] }),
+      },
+    },
+  ],
+  loopFrom: 1,
+});

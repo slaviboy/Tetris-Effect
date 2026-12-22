@@ -1729,7 +1729,8 @@
         "kind": "composition",
         "src": "music/moon-jellies.ts",
         "bpm": 120
-      }
+      },
+      {"id": "the-abyss-bioluminescence", "title": "Bioluminescence", "kind": "composition", "src": "music/bioluminescence.ts", "bpm": 96}
     ],
     "defaultTrack": "the-abyss-pressure-and-light"
   },

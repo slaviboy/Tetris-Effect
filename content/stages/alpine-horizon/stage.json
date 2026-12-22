@@ -616,7 +616,9 @@
         "kind": "composition",
         "src": "music/thermals.ts",
         "bpm": 146
-      }
+      },
+      {"id": "alpine-horizon-meltwater", "title": "Meltwater", "kind": "composition", "src": "music/meltwater.ts", "bpm": 104},
+      {"id": "alpine-horizon-high-pasture", "title": "High Pasture", "kind": "composition", "src": "music/high-pasture.ts", "bpm": 132}
     ],
     "defaultTrack": "alpine-horizon-treeline"
   },

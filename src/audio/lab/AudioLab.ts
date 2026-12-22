@@ -12,7 +12,7 @@ import { measureTrack, renderSpan, sectionTimeline, type TrackReport } from './t
  */
 
 /** Instruments with a sharp attack: every note start is an acoustic onset (pads, strings, choir, sub and risers swell in). */
-export const SHARP = new Set(['kick', 'snare', 'clap', 'hat', 'openhat', 'ride', 'shaker', 'tom', 'perc', 'crash', 'impact', 'pluck', 'bass', 'bell', 'epiano', 'mallet', 'lead']);
+export const SHARP = new Set(['kick', 'snare', 'clap', 'hat', 'openhat', 'ride', 'shaker', 'tom', 'perc', 'crash', 'impact', 'pluck', 'bass', 'bell', 'epiano', 'mallet', 'lead', 'guitar', 'organ', 'brass']);
 
 function section(name: string, kind: SectionSpec['kind'], bars: number, intensity: number, chords: string[], parts: SectionSpec['parts']): SectionSpec {
   return { name, kind, bars, intensity, chords, parts };

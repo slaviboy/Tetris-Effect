@@ -1401,7 +1401,9 @@
         "kind": "composition",
         "src": "music/the-long-count.ts",
         "bpm": 102
-      }
+      },
+      {"id": "lost-kingdom-jaguar-sun", "title": "Jaguar Sun", "kind": "composition", "src": "music/jaguar-sun.ts", "bpm": 118},
+      {"id": "lost-kingdom-cenote", "title": "Cenote", "kind": "composition", "src": "music/cenote.ts", "bpm": 78}
     ],
     "defaultTrack": "lost-kingdom-under-the-ceiba"
   },

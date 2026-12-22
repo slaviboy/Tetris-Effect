@@ -202,7 +202,8 @@
         "kind": "composition",
         "src": "music/eye-of-the-storm.ts",
         "bpm": 84
-      }
+      },
+      {"id": "dark-storm-lightning-rod", "title": "Lightning Rod", "kind": "composition", "src": "music/lightning-rod.ts", "bpm": 140}
     ],
     "defaultTrack": "dark-storm-black-squall"
   },

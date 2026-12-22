@@ -833,7 +833,8 @@
         "kind": "composition",
         "src": "music/magnetic-north.ts",
         "bpm": 100
-      }
+      },
+      {"id": "northern-lights-polar-night", "title": "Polar Night", "kind": "composition", "src": "music/polar-night.ts", "bpm": 60}
     ],
     "defaultTrack": "northern-lights-curtains"
   },

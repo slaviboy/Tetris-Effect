@@ -468,7 +468,9 @@
         "kind": "composition",
         "src": "music/seeds-on-the-wind.ts",
         "bpm": 102
-      }
+      },
+      {"id": "folded-sky-thousand-cranes", "title": "Thousand Cranes", "kind": "composition", "src": "music/thousand-cranes.ts", "bpm": 88},
+      {"id": "folded-sky-kite-festival", "title": "Kite Festival", "kind": "composition", "src": "music/kite-festival.ts", "bpm": 150}
     ],
     "defaultTrack": "folded-sky-paper-wind"
   },

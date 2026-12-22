@@ -707,7 +707,8 @@
         "kind": "composition",
         "src": "music/diamond-dust.ts",
         "bpm": 132
-      }
+      },
+      {"id": "frozen-kingdom-sleigh-tracks", "title": "Sleigh Tracks", "kind": "composition", "src": "music/sleigh-tracks.ts", "bpm": 118}
     ],
     "defaultTrack": "frozen-kingdom-glass-meridian"
   },

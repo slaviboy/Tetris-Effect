@@ -14,6 +14,10 @@ export type InstrumentKind =
   | 'bell'
   | 'epiano'
   | 'mallet'
+  | 'organ'
+  | 'guitar'
+  | 'flute'
+  | 'brass'
   | 'kick'
   | 'snare'
   | 'clap'
@@ -298,6 +302,97 @@ export function stab(pattern: string, opts: { octave?: number; voicing?: 'close'
         for (const note of voiceChord(ctx.key, ctx.scale, chord, opts.octave ?? 4, opts.voicing ?? 'close')) {
           out.push({ inst: ctx.inst, step, note, dur: opts.gate ?? 1.5, vel: (opts.vel ?? 0.55) * h.vel / 0.8 });
         }
+      }
+    }
+    return out;
+  };
+}
+
+/**
+ * A riff that follows the chords: each hit of `pattern` plays the next of `degrees`, counted from
+ * the bar's chord root (1 = the root, 3 = its third, 5 = its fifth, 8 = the octave, 0 = the scale
+ * step below the root). The degrees cycle, so a five-note figure over a four-hit bar keeps turning.
+ */
+export function riff(pattern: string, degrees: readonly number[], opts: { octave?: number; gate?: number; vel?: number; ramp?: readonly [number, number] } = {}): PartGenerator {
+  const hits = parsePattern(pattern);
+  const len = pattern.replace(/[\s|]/g, '').length;
+  return (ctx) => {
+    const out: NoteEvent[] = [];
+    if (degrees.length === 0 || len === 0) return out;
+    const stepsPerBar = ctx.beatsPerBar * STEPS_PER_BEAT;
+    const total = ctx.bars * stepsPerBar;
+    let n = 0;
+    for (let start = 0; start < total; start += len) {
+      hits.forEach((h, i) => {
+        const step = start + h.step;
+        if (step >= total) return;
+        const chord = ctx.chords[Math.floor(step / stepsPerBar)] as Chord;
+        const degree = degrees[n++ % degrees.length] as number;
+        const next = hits[i + 1]?.step ?? len;
+        out.push({ inst: ctx.inst, step, note: degreeToMidi(ctx.key, ctx.scale, chord.degree + degree - 1, opts.octave ?? 3), dur: Math.max(0.5, (next - h.step) * (opts.gate ?? 0.85)), vel: Math.min(1, ((opts.vel ?? 0.7) * h.vel) / 0.8) * rampAt(opts.ramp, step, total) });
+      });
+    }
+    return out;
+  };
+}
+
+/**
+ * A Euclidean rhythm: `hits` spread as evenly as they will go over `steps` sixteenths (3 over 8 is
+ * the tresillo, 5 over 8 the cinquillo, 5 over 16 a bossa clave), turned by `rotate` steps. The
+ * first hit of each cycle is accented.
+ */
+export function euclid(hits: number, steps: number, opts: { rotate?: number; vel?: number; accent?: number; ramp?: readonly [number, number] } = {}): PartGenerator {
+  const n = Math.max(1, Math.round(steps));
+  const k = Math.max(0, Math.min(n, Math.round(hits)));
+  const on: number[] = [];
+  for (let i = 0; i < n; i++) if (Math.floor(((i + 1) * k) / n) !== Math.floor((i * k) / n)) on.push((((i + (opts.rotate ?? 0)) % n) + n) % n);
+  on.sort((a, b) => a - b);
+  return (ctx) => {
+    const out: NoteEvent[] = [];
+    const total = ctx.bars * ctx.beatsPerBar * STEPS_PER_BEAT;
+    for (let start = 0; start < total; start += n) {
+      on.forEach((s, i) => {
+        const step = start + s;
+        if (step >= total) return;
+        out.push({ inst: ctx.inst, step, note: 60, dur: 1, vel: Math.min(1, ((opts.vel ?? 0.8) + (i === 0 ? (opts.accent ?? 0.15) : 0)) * (0.94 + ctx.rand() * 0.12)) * rampAt(opts.ramp, step, total) });
+      });
+    }
+    return out;
+  };
+}
+
+/**
+ * Strummed chords: `d` (or `x`) is a down-stroke rolling from the lowest string to the highest,
+ * `u` an up-stroke rolling back, capitals are accented, `.` rests. `spread` is how long the roll
+ * takes, in sixteenths.
+ */
+export function strum(pattern: string, opts: { octave?: number; voicing?: 'close' | 'open' | 'spread'; gate?: number; vel?: number; spread?: number } = {}): PartGenerator {
+  const clean = pattern.replace(/[\s|]/g, '');
+  const strokes: { step: number; up: boolean; vel: number }[] = [];
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i] as string;
+    if (c === 'd' || c === 'x') strokes.push({ step: i, up: false, vel: 0.8 });
+    else if (c === 'D' || c === 'X') strokes.push({ step: i, up: false, vel: 1 });
+    else if (c === 'u') strokes.push({ step: i, up: true, vel: 0.62 });
+    else if (c === 'U') strokes.push({ step: i, up: true, vel: 0.85 });
+  }
+  return (ctx) => {
+    const out: NoteEvent[] = [];
+    const stepsPerBar = ctx.beatsPerBar * STEPS_PER_BEAT;
+    const total = ctx.bars * stepsPerBar;
+    const spread = opts.spread ?? 0.3;
+    for (let start = 0; start < total; start += clean.length || stepsPerBar) {
+      for (const st of strokes) {
+        const step = start + st.step;
+        if (step >= total) continue;
+        const chord = ctx.chords[Math.floor(step / stepsPerBar)] as Chord;
+        const notes = voiceChord(ctx.key, ctx.scale, chord, opts.octave ?? 3, opts.voicing ?? 'open').sort((a, b) => a - b);
+        const order = st.up ? [...notes].reverse() : notes;
+        order.forEach((note, i) => {
+          // An up-stroke catches mostly the top strings; the first string struck is the loudest.
+          const share = notes.length > 1 ? i / (notes.length - 1) : 0;
+          out.push({ inst: ctx.inst, step: step + share * spread, note, dur: opts.gate ?? 2, vel: Math.min(1, ((opts.vel ?? 0.6) * st.vel) / 0.8) * (1 - share * (st.up ? 0.45 : 0.2)) });
+        });
       }
     }
     return out;

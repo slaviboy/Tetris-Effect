@@ -29,6 +29,14 @@ export function playNote(ctx: BaseAudioContext, out: AudioNode, spec: Instrument
       return fmVoice(ctx, out, midi, t, level, spec.ratio ?? 1, spec.index ?? 1.4, spec.decay ?? 1.6, spec.attack ?? 0.003, dur);
     case 'mallet':
       return fmVoice(ctx, out, midi, t, level, spec.ratio ?? 4, spec.index ?? 1.6, spec.decay ?? 0.55, 0.001);
+    case 'organ':
+      return organVoice(ctx, out, spec, midi, t, dur, level);
+    case 'guitar':
+      return guitarVoice(ctx, out, spec, midi, t, dur, level);
+    case 'flute':
+      return fluteVoice(ctx, out, spec, midi, t, dur, level);
+    case 'brass':
+      return brassVoice(ctx, out, spec, midi, t, dur, level);
     case 'kick':
       return kick(ctx, out, spec, t, level);
     case 'snare':
@@ -271,6 +279,182 @@ function fmVoice(ctx: BaseAudioContext, out: AudioNode, midi: number, t: number,
   carrier.stop(end);
   mod.stop(end);
   cleanup(carrier, [carrier, mod, modGain, g]);
+  return end;
+}
+
+/**
+ * Drawbar organ: sine partials (the fundamental, octave, twelfth, two octaves and a fifth above)
+ * with a quick key click and a slow tremolo. `cutoff` darkens it; `voices` is how many drawbars
+ * are pulled (2 = flute stops, 5 = full).
+ */
+function organVoice(ctx: BaseAudioContext, out: AudioNode, s: InstrumentSpec, midi: number, t: number, dur: number, level: number): number {
+  const f = midiToFrequency(midi);
+  const attack = s.attack ?? 0.008;
+  const release = s.release ?? 0.09;
+  const end = t + attack + dur + release + 0.05;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = s.cutoff ?? 5200;
+  filter.Q.value = 0.5;
+  const g = envGain(ctx, t, level * 0.2, attack, dur, release);
+  const trem = ctx.createGain();
+  trem.gain.value = 1;
+  const lfo = ctx.createOscillator();
+  lfo.frequency.value = 5.6 + (midi % 5) * 0.12;
+  const depth = ctx.createGain();
+  depth.gain.value = 0.09;
+  lfo.connect(depth).connect(trem.gain);
+  filter.connect(trem).connect(g).connect(out);
+  const nodes: AudioNode[] = [filter, trem, g, lfo, depth];
+  const bars: [number, number][] = [[1, 1], [2, 0.62], [3, 0.42], [4, 0.26], [6, 0.14]];
+  const nyquist = ctx.sampleRate * 0.45;
+  bars.slice(0, Math.max(1, Math.min(bars.length, s.voices ?? 5))).forEach(([ratio, amp], i) => {
+    if (f * ratio > nyquist) return;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = f * ratio;
+    const a = ctx.createGain();
+    a.gain.value = amp;
+    osc.connect(a).connect(filter);
+    osc.start(t);
+    osc.stop(end);
+    nodes.push(osc, a);
+    if (i === 0) cleanup(osc, nodes);
+  });
+  lfo.start(t);
+  lfo.stop(end);
+  // Key click.
+  noiseHit(ctx, out, t, level * 0.035, 'bandpass', 2400, 1.5, 0.006);
+  return end;
+}
+
+/**
+ * Plucked string (guitar, koto, harp): bright at the pick and darkening as it rings, the higher
+ * the note the sooner it dies. `decay` is the ring time of a middle note; `cutoff` its brightness.
+ */
+function guitarVoice(ctx: BaseAudioContext, out: AudioNode, s: InstrumentSpec, midi: number, t: number, dur: number, level: number): number {
+  const f = midiToFrequency(midi);
+  const ring = (s.decay ?? 1.3) * Math.min(1.6, Math.max(0.45, 330 / f));
+  const held = Math.min(ring, Math.max(0.05, dur));
+  const end = t + held + ring * 0.6 + 0.1;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = s.resonance ?? 0.9;
+  const bright = Math.min(16000, Math.max(f * 2, (s.cutoff ?? 3200) * (0.6 + level * 0.9)));
+  filter.frequency.setValueAtTime(bright, t);
+  filter.frequency.setTargetAtTime(Math.min(bright, f * 1.6 + 180), t + 0.004, ring / 5);
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(level * 0.42, t + 0.003);
+  g.gain.setTargetAtTime(level * 0.16, t + 0.003, 0.05);
+  g.gain.setTargetAtTime(0, t + 0.06, ring / 3.2);
+  // Letting go of the string damps it.
+  g.gain.setTargetAtTime(0, t + held, 0.06);
+  filter.connect(g).connect(out);
+  const nodes: AudioNode[] = [filter, g];
+  const parts: [OscillatorType, number, number, number][] = [['sawtooth', 1, 0.5, 0], ['triangle', 1, 0.7, 3], ['sine', 2, 0.16, -2]];
+  parts.forEach(([type, ratio, amp, cents], i) => {
+    const osc = ctx.createOscillator();
+    osc.type = s.wave && i === 0 ? s.wave : type;
+    osc.frequency.value = f * ratio;
+    osc.detune.value = cents + (s.detune ?? 0) * (i - 1);
+    const a = ctx.createGain();
+    a.gain.value = amp;
+    osc.connect(a).connect(filter);
+    osc.start(t);
+    osc.stop(end);
+    nodes.push(osc, a);
+    if (i === 0) cleanup(osc, nodes);
+  });
+  noiseHit(ctx, out, t, level * 0.05, 'bandpass', Math.min(6000, f * 5), 1.2, 0.008);
+  return end;
+}
+
+/** Flute: a pure tone with a little second harmonic, breath noise on top and a vibrato that settles in. */
+function fluteVoice(ctx: BaseAudioContext, out: AudioNode, s: InstrumentSpec, midi: number, t: number, dur: number, level: number): number {
+  const f = midiToFrequency(midi);
+  const from = glideFrom(ctx, s, midi, t);
+  const attack = s.attack ?? 0.07;
+  const release = s.release ?? 0.16;
+  const end = t + attack + dur + release + 0.1;
+  const g = envGain(ctx, t, level * 0.3, attack, dur, release);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = s.cutoff ?? Math.min(9000, f * 5);
+  filter.connect(g).connect(out);
+  const vib = ctx.createOscillator();
+  vib.frequency.value = 4.8;
+  const vg = ctx.createGain();
+  vg.gain.setValueAtTime(0, t);
+  vg.gain.linearRampToValueAtTime(11, t + 0.45);
+  vib.connect(vg);
+  const nodes: AudioNode[] = [g, filter, vib, vg];
+  const parts: [OscillatorType, number, number][] = [['sine', 1, 1], ['triangle', 2, 0.14], ['sine', 3, 0.05]];
+  parts.forEach(([type, ratio, amp], i) => {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    if (from !== null) {
+      osc.frequency.setValueAtTime(from * ratio, t);
+      osc.frequency.exponentialRampToValueAtTime(f * ratio, t + (s.glide ?? 0));
+    } else osc.frequency.value = f * ratio;
+    vg.connect(osc.detune);
+    const a = ctx.createGain();
+    a.gain.value = amp;
+    osc.connect(a).connect(filter);
+    osc.start(t);
+    osc.stop(end);
+    nodes.push(osc, a);
+    if (i === 0) cleanup(osc, nodes);
+  });
+  vib.start(t);
+  vib.stop(end);
+  // Breath: band-limited noise around the note, strongest at the attack.
+  const breath = noiseSource(ctx);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.value = Math.min(7000, f * 2.2);
+  bp.Q.value = 1.4;
+  const bg = ctx.createGain();
+  const amount = level * (s.index ?? 1) * 0.05;
+  bg.gain.setValueAtTime(0, t);
+  bg.gain.linearRampToValueAtTime(amount * 2.2, t + attack * 0.6);
+  bg.gain.setTargetAtTime(amount, t + attack, 0.12);
+  bg.gain.setTargetAtTime(0, t + attack + dur, Math.max(0.01, release / 4));
+  breath.connect(bp).connect(bg).connect(out);
+  breath.start(t, Math.random());
+  breath.stop(end);
+  cleanup(breath, [breath, bp, bg]);
+  return end;
+}
+
+/** Brass: detuned saws behind a filter that opens with the attack (the "blat"), brighter the harder it is blown. */
+function brassVoice(ctx: BaseAudioContext, out: AudioNode, s: InstrumentSpec, midi: number, t: number, dur: number, level: number): number {
+  const f = midiToFrequency(midi);
+  const attack = s.attack ?? 0.035;
+  const release = s.release ?? 0.14;
+  const end = t + attack + dur + release + 0.1;
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = s.resonance ?? 1.1;
+  const open = Math.min(14000, Math.max(f * 2, (s.cutoff ?? 2400) * (0.7 + level * 1.3)));
+  filter.frequency.setValueAtTime(Math.min(open, f * 1.4), t);
+  filter.frequency.linearRampToValueAtTime(open, t + attack * 1.6);
+  filter.frequency.setTargetAtTime(Math.max(f * 1.8, open * 0.55), t + attack * 1.6, 0.18);
+  const g = envGain(ctx, t, (level * 0.24) / Math.sqrt(s.voices ?? 2), attack, dur, release, s.sustain ?? 0.8);
+  filter.connect(g).connect(out);
+  const voices = s.voices ?? 2;
+  const nodes: AudioNode[] = [filter, g];
+  for (let i = 0; i < voices; i++) {
+    const osc = ctx.createOscillator();
+    osc.type = s.wave ?? 'sawtooth';
+    osc.frequency.value = f;
+    osc.detune.value = voices > 1 ? (i / (voices - 1) - 0.5) * 2 * (s.detune ?? 9) : 0;
+    osc.connect(filter);
+    osc.start(t);
+    osc.stop(end);
+    nodes.push(osc);
+    if (i === 0) cleanup(osc, nodes);
+  }
   return end;
 }
 

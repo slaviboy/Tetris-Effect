@@ -564,7 +564,8 @@
         "kind": "composition",
         "src": "music/neon-boulevard.ts",
         "bpm": 104
-      }
+      },
+      {"id": "future-nights-vending-machine-glow", "title": "Vending Machine Glow", "kind": "composition", "src": "music/vending-machine-glow.ts", "bpm": 86}
     ],
     "defaultTrack": "future-nights-afterglow"
   },

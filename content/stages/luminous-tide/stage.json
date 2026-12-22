@@ -381,7 +381,9 @@
         "kind": "composition",
         "src": "music/phosphor-bay.ts",
         "bpm": 124
-      }
+      },
+      {"id": "luminous-tide-night-swim", "title": "Night Swim", "kind": "composition", "src": "music/night-swim.ts", "bpm": 100},
+      {"id": "luminous-tide-sea-glass", "title": "Sea Glass", "kind": "composition", "src": "music/sea-glass.ts", "bpm": 68}
     ],
     "defaultTrack": "luminous-tide-moonwater"
   },

@@ -946,7 +946,8 @@
         "kind": "composition",
         "src": "music/lanterns-in-the-fog.ts",
         "bpm": 72
-      }
+      },
+      {"id": "the-veil-will-o-the-wisp", "title": "Will-o'-the-Wisp", "kind": "composition", "src": "music/will-o-the-wisp.ts", "bpm": 92}
     ],
     "defaultTrack": "the-veil-beyond-the-mist"
   },

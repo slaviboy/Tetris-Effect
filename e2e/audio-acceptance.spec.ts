@@ -106,6 +106,8 @@ test.describe('music analysis acceptance corpus', () => {
   });
 
   test('every SFX in every preset and every shipped track keeps headroom without NaN or DC', async ({ page }) => {
+    // Two 12 s renders per track: about 3 s a track, and the soundtrack has 84 of them.
+    test.setTimeout(600_000);
     await openMenu(page);
     const result = await page.evaluate(async () => {
       const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();

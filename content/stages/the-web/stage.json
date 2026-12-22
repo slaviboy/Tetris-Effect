@@ -1511,7 +1511,8 @@
         "kind": "composition",
         "src": "music/eyes-in-the-dark.ts",
         "bpm": 68
-      }
+      },
+      {"id": "the-web-spinneret", "title": "Spinneret", "kind": "composition", "src": "music/spinneret.ts", "bpm": 108}
     ],
     "defaultTrack": "the-web-silk-and-shadow"
   },

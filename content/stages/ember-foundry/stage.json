@@ -466,7 +466,9 @@
         "kind": "composition",
         "src": "music/steam-hammer.ts",
         "bpm": 112
-      }
+      },
+      {"id": "ember-foundry-rivet-line", "title": "Rivet Line", "kind": "composition", "src": "music/rivet-line.ts", "bpm": 138},
+      {"id": "ember-foundry-quench", "title": "Quench", "kind": "composition", "src": "music/quench.ts", "bpm": 92}
     ],
     "defaultTrack": "ember-foundry-anvil-pulse"
   },

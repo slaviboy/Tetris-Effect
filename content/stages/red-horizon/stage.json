@@ -1486,7 +1486,8 @@
         "kind": "composition",
         "src": "music/ash-protocol.ts",
         "bpm": 124
-      }
+      },
+      {"id": "red-horizon-assembly-line", "title": "Assembly Line", "kind": "composition", "src": "music/assembly-line.ts", "bpm": 132}
     ],
     "defaultTrack": "red-horizon-iron-meridian"
   },

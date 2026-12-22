@@ -539,5 +539,35 @@ Everything in `content/stages/dark-storm/` is original work for Prismfall: the l
 | `content/stages/dark-storm/previews/backdrop.jpg` | wide render of the game (2560×1080, JPEG quality 80, the picture behind world select), captured the same way | Original work for Prismfall |
 | `content/stages/dark-storm/music/black-squall.ts` | "Black Squall", authored composition (recorded in `assets.json`) | Original work for Prismfall |
 | `content/stages/dark-storm/music/eye-of-the-storm.ts` | "Eye of the Storm", authored composition (recorded in `assets.json`) | Original work for Prismfall |
+| `content/stages/alpine-horizon/music/meltwater.ts` | "Meltwater", authored composition | Original work for Prismfall |
+| `content/stages/alpine-horizon/music/high-pasture.ts` | "High Pasture", authored composition | Original work for Prismfall |
+| `content/stages/ancient-garden/music/rain-on-the-engawa.ts` | "Rain on the Engawa", authored composition | Original work for Prismfall |
+| `content/stages/ashen-vigil/music/half-life.ts` | "Half-Life", authored composition | Original work for Prismfall |
+| `content/stages/celestial-drift/music/perihelion.ts` | "Perihelion", authored composition | Original work for Prismfall |
+| `content/stages/dark-storm/music/lightning-rod.ts` | "Lightning Rod", authored composition | Original work for Prismfall |
+| `content/stages/dead-acre/music/scarecrow-waltz.ts` | "Scarecrow Waltz", authored composition | Original work for Prismfall |
+| `content/stages/ember-core/music/magma-chamber.ts` | "Magma Chamber", authored composition | Original work for Prismfall |
+| `content/stages/ember-foundry/music/rivet-line.ts` | "Rivet Line", authored composition | Original work for Prismfall |
+| `content/stages/ember-foundry/music/quench.ts` | "Quench", authored composition | Original work for Prismfall |
+| `content/stages/enchanted-wilderness/music/moss-and-moonlight.ts` | "Moss and Moonlight", authored composition | Original work for Prismfall |
+| `content/stages/enchanted-wilderness/music/foxfire.ts` | "Foxfire", authored composition | Original work for Prismfall |
+| `content/stages/folded-sky/music/thousand-cranes.ts` | "Thousand Cranes", authored composition | Original work for Prismfall |
+| `content/stages/folded-sky/music/kite-festival.ts` | "Kite Festival", authored composition | Original work for Prismfall |
+| `content/stages/frozen-kingdom/music/sleigh-tracks.ts` | "Sleigh Tracks", authored composition | Original work for Prismfall |
+| `content/stages/future-nights/music/vending-machine-glow.ts` | "Vending Machine Glow", authored composition | Original work for Prismfall |
+| `content/stages/last-frontier/music/tumbleweed-two-step.ts` | "Tumbleweed Two-Step", authored composition | Original work for Prismfall |
+| `content/stages/last-frontier/music/campfire-embers.ts` | "Campfire Embers", authored composition | Original work for Prismfall |
+| `content/stages/lost-kingdom/music/jaguar-sun.ts` | "Jaguar Sun", authored composition | Original work for Prismfall |
+| `content/stages/lost-kingdom/music/cenote.ts` | "Cenote", authored composition | Original work for Prismfall |
+| `content/stages/luminous-tide/music/night-swim.ts` | "Night Swim", authored composition | Original work for Prismfall |
+| `content/stages/luminous-tide/music/sea-glass.ts` | "Sea Glass", authored composition | Original work for Prismfall |
+| `content/stages/northern-lights/music/polar-night.ts` | "Polar Night", authored composition | Original work for Prismfall |
+| `content/stages/red-horizon/music/assembly-line.ts` | "Assembly Line", authored composition | Original work for Prismfall |
+| `content/stages/the-abyss/music/bioluminescence.ts` | "Bioluminescence", authored composition | Original work for Prismfall |
+| `content/stages/the-veil/music/will-o-the-wisp.ts` | "Will-o'-the-Wisp", authored composition | Original work for Prismfall |
+| `content/stages/the-web/music/spinneret.ts` | "Spinneret", authored composition | Original work for Prismfall |
+| `content/stages/tradewind-cove/music/hammock-hour.ts` | "Hammock Hour", authored composition | Original work for Prismfall |
+| `content/stages/tradewind-cove/music/flying-fish.ts` | "Flying Fish", authored composition | Original work for Prismfall |
+| `content/stages/wardens-spire/music/beacon-fire.ts` | "Beacon Fire", authored composition | Original work for Prismfall |
 | `content/stages/dark-storm/stage.json`, `stage.ts`, `shared.ts`, `director.ts`, `director.test.ts`, `bolt.ts`, `terrain.ts`, `terrain.test.ts`, `sky.ts`, `land.ts`, `props.ts`, `grass.ts`, `lightning.ts`, `rain.ts`, `effects.ts`, `assets.json` | Dark Storm manifest and SDK module: the storm director, procedural lightning channels, terrain, ray-marched cloud deck, wet ground and loch, props, grass, GPU rain, line clear and transition | Original work for Prismfall |
 | `src/audio/weather/stormSynth.ts`, `stormJobs.ts`, `stormRender.worker.ts`, `StormAudio.ts` | The weather sound engine: synthesised thunder, lightning cracks, rain droplet loops and noise beds | Original work for Prismfall |

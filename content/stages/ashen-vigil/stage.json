@@ -358,7 +358,8 @@
         "kind": "composition",
         "src": "music/ninth-sun.ts",
         "bpm": 96
-      }
+      },
+      {"id": "ashen-vigil-half-life", "title": "Half-Life", "kind": "composition", "src": "music/half-life.ts", "bpm": 110}
     ],
     "defaultTrack": "ashen-vigil-witness"
   },

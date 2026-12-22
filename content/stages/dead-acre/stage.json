@@ -593,7 +593,8 @@
         "kind": "composition",
         "src": "music/last-lamp.ts",
         "bpm": 96
-      }
+      },
+      {"id": "dead-acre-scarecrow-waltz", "title": "Scarecrow Waltz", "kind": "composition", "src": "music/scarecrow-waltz.ts", "bpm": 108}
     ],
     "defaultTrack": "dead-acre-fog-line"
   },

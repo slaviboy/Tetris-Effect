@@ -105,7 +105,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.7.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.8.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -116,6 +116,7 @@ The SDK exports:
 | 1.4 | creature world sounds: `ctx.sounds.emit()` accepts `skitter`, `crawl`, `silk` and `webHum` (see "World sounds" in section 9), and the `WorldSoundName` type |
 | 1.5 | liveliness (section 6.1): the world clear wave (`clearFront()`, manifest `clearWave`, the built-in components' `clearWave` parameters), the long-lived signals `game.heat`, `game.clearWave`, `game.backToBack` and `game.stackHeight`, section states (`sectionStates`, binding `when`, `onSection`), event call-ins (`events`, `onCall`, `ctx.view`), piece-motion events (`move`, `rotate`, `spawn`, `hold`, columns) and `AudioFeatures.sectionKind` |
 | 1.7 | Living worlds (§6.5): the Environment Music Director's drives as bindable features (`music.body`, `music.motion`, `music.detail`, `music.intensity`, `music.tension`, …) and shader uniforms (`environmentUniforms.music.*`, `environmentUniforms.level.*`), `EnvFrame.music` and `EnvFrame.levels`, `EnvironmentComponent.onMusicCue`, the call-in triggers `music:<cue>` and `ambient` (with `every`), the call-in fields `group`, `weight`, `vary` and `when`, the `pulse` and `wave` actions, Background intensity classes, `living.json` per world, and side-on `model` passes (`pass.path: "lateral"`) |
+| 1.8 | Music: the generators `riff`, `euclid` and `strum`, and the instrument kinds `organ`, `guitar`, `flute` and `brass`. Play-along: a composition's `stinger` instrument also voices the notes the music plays in answer to the player's moves (nothing to author) |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -585,8 +586,8 @@ export default composition({
 | `swing` | 0 to 0.5; delays every off-beat sixteenth. |
 | `shuffle` | Optional eighth-note swing in steps: delays every off-beat eighth. 0.67 is a triplet shuffle; add `swing` 0.33 so the other sixteenths follow the triplet grid. |
 | `space` | Reverb `{ decay, wet, damping }` (default 3.2, 0.32, 0.5). |
-| `stinger` | Instrument for gameplay flourishes (clears, level-ups), quantised to the next sixteenth. Without it the first `bell`, `pluck`, `mallet` or `epiano` instrument is used. |
-| `instruments` | Named instruments. `kind` is one of `pad`, `strings`, `choir`, `pluck`, `lead`, `bass`, `sub`, `bell`, `epiano`, `mallet`, `kick`, `snare`, `clap`, `hat`, `openhat`, `ride`, `shaker`, `tom`, `perc`, `crash`, `riser`, `impact`. Common options are `gain`, `pan`, `reverb` and `delay` sends, `layer` and `duck`. Synth options (`wave`, `cutoff`, `resonance`, `attack`, `decay`, `sustain`, `release`, `detune`, `voices`, `ratio`, `index`, `envAmount`, `drive`, `tone`) are interpreted per kind. `glide` (seconds, lead instruments) slides each note of a phrase from the previous pitch; notes that start together or more than 2 s apart don't glide. |
+| `stinger` | Instrument for gameplay flourishes (clears, level-ups) and for the play-along notes (moves, turns, drops), on the track's grid. Without it the first `bell`, `pluck`, `mallet`, `epiano` or `guitar` instrument is used. |
+| `instruments` | Named instruments. `kind` is one of `pad`, `strings`, `choir`, `pluck`, `lead`, `bass`, `sub`, `bell`, `epiano`, `mallet`, `organ`, `guitar`, `flute`, `brass` (the last four since SDK 1.8), `kick`, `snare`, `clap`, `hat`, `openhat`, `ride`, `shaker`, `tom`, `perc`, `crash`, `riser`, `impact`. Common options are `gain`, `pan`, `reverb` and `delay` sends, `layer` and `duck`. Synth options (`wave`, `cutoff`, `resonance`, `attack`, `decay`, `sustain`, `release`, `detune`, `voices`, `ratio`, `index`, `envAmount`, `drive`, `tone`) are interpreted per kind. `glide` (seconds, lead instruments) slides each note of a phrase from the previous pitch; notes that start together or more than 2 s apart don't glide. |
 | `layer` | Intensity threshold 0..1. Once per bar, an instrument opens when `min(1, sectionIntensity × 0.65 + gameIntensity × 0.5)` reaches its threshold. A small hysteresis stops it flickering. 0 means always on. |
 | `duck` | Sidechain amount: the instrument dips on every kick. |
 | `sections` | `name`, `kind` (`intro`, `verse`, `build`, `drop`, `break`, `bridge`, `outro`), `bars`, `intensity` (the composed baseline), `chords` (Roman numerals, one per bar, cycled), `parts` (instrument name to a generator or an array of generators). |
@@ -602,6 +603,9 @@ Chords are diatonic Roman numerals with optional suffixes `7`, `9`, `sus2`, `sus
 | `beat(pattern, { vel, prob, fillLastBar, ramp })` | Drum pattern repeated over the section; `prob` thins unaccented hits deterministically. |
 | `melody(phrase, { octave, vel, gate, bars, ramp })` | Scale degrees with durations in sixteenths: `"1:4 3:2 5:2 -:4 6':4"`. `'` raises an octave, `,` lowers one, `-` is a rest, `\|` is ignored. The phrase repeats to fill the section. |
 | `stab(pattern, { octave, voicing, gate, vel })` | Chord stabs on a rhythm. |
+| `riff(pattern, degrees, { octave, gate, vel, ramp })` | A figure that follows the chords (SDK 1.8): each hit plays the next of `degrees`, counted from the bar's chord root (1 the root, 5 its fifth, 8 the octave, 0 the step below). The degrees cycle. |
+| `euclid(hits, steps, { rotate, vel, accent, ramp })` | A Euclidean rhythm (SDK 1.8): `hits` spread as evenly as they go over `steps` sixteenths (3 over 8 is the tresillo), turned by `rotate`; the first hit of each cycle is accented. |
+| `strum(pattern, { octave, voicing, gate, vel, spread })` | Strummed chords (SDK 1.8): `d` a down-stroke rolling up the strings, `u` an up-stroke rolling back, capitals accented; `spread` is the roll in sixteenths. |
 | `once({ step, dur, vel, note })` | One event at the section start (risers, impacts, crashes). |
 
 `ramp: [from, to]` scales the velocity of `arp`, `beat` and `melody` linearly across the section, for crescendos in builds and fades in outros. Patterns use one character per sixteenth: `x` hit, `X` accent, `o` ghost, `.` rest. Spaces and `|` are ignored. Expansion is deterministic: each part has a random generator seeded from the track id, section name and instrument.

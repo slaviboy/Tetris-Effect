@@ -275,7 +275,7 @@ export class CompositionPlayer implements TrackPlayer {
   }
 
   stinger(at: number, strength: number): void {
-    const name = this.composition.stinger ?? Object.keys(this.composition.instruments).find((k) => ['bell', 'pluck', 'mallet', 'epiano'].includes(this.composition.instruments[k]?.kind ?? ''));
+    const name = this.composition.stinger ?? Object.keys(this.composition.instruments).find((k) => ['bell', 'pluck', 'mallet', 'epiano', 'guitar'].includes(this.composition.instruments[k]?.kind ?? ''));
     if (!name) return;
     const spec = this.composition.instruments[name];
     const ch = this.channels.get(name);
@@ -295,7 +295,7 @@ export class CompositionPlayer implements TrackPlayer {
 
   /** The voice play-along notes use: the composition's stinger instrument (its signature timbre). */
   private touchVoice(): { spec: InstrumentSpec; ch: Channel } | null {
-    const name = this.composition.stinger ?? Object.keys(this.composition.instruments).find((k) => ['bell', 'pluck', 'mallet', 'epiano'].includes(this.composition.instruments[k]?.kind ?? ''));
+    const name = this.composition.stinger ?? Object.keys(this.composition.instruments).find((k) => ['bell', 'pluck', 'mallet', 'epiano', 'guitar'].includes(this.composition.instruments[k]?.kind ?? ''));
     if (!name) return null;
     const spec = this.composition.instruments[name];
     const ch = this.channels.get(name);

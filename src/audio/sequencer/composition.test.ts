@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { arp, bassline, beat, composition, expandComposition, hold, melody, STEPS_PER_BEAT, type Composition } from './composition';
+import { arp, bassline, beat, composition, euclid, expandComposition, hold, melody, riff, STEPS_PER_BEAT, strum, type Composition, type PartContext } from './composition';
 import { degreeToMidi, keyRoot, noteToMidi, parseChord, voiceChord } from './theory';
 
 const COMPOSITIONS = import.meta.glob('/content/**/music/*.ts', { eager: true, import: 'default' }) as Record<string, Composition>;
@@ -105,4 +105,44 @@ describe('shipped compositions', () => {
       expect(minutes).toBeGreaterThan(1.2);
     });
   }
+});
+
+describe('riffs, Euclidean rhythms and strums (SDK 1.8)', () => {
+  const ctx = (over: Partial<PartContext> = {}): PartContext => ({ inst: 'x', bars: 2, beatsPerBar: 4, key: 'C', scale: 'major', chords: [parseChord('I'), parseChord('IV')], rand: () => 0.5, ...over });
+
+  it('riffs count their degrees from each bar\'s chord root and keep turning', () => {
+    const notes = riff('x...x...x...x...', [1, 3, 5], { octave: 3 })(ctx());
+    // Bar 1 over C: C3 E3 G3 C3; bar 2 over F: the figure carries on (third, fifth, root, third of F).
+    expect(notes.map((n) => n.note)).toEqual([48, 52, 55, 48, 57, 60, 53, 57]);
+    expect(notes.map((n) => n.step)).toEqual([0, 4, 8, 12, 16, 20, 24, 28]);
+    // Degree 8 is the octave, 0 the scale step below the root.
+    expect(riff('x.......', [8, 0], { octave: 3 })(ctx({ bars: 1 })).map((n) => n.note)).toEqual([60, 47]);
+  });
+
+  it('Euclidean rhythms spread their hits evenly and accent the first', () => {
+    const steps = (hits: number, n: number, rotate = 0): number[] => euclid(hits, n, { rotate })(ctx({ bars: 1 })).filter((e) => e.step < n).map((e) => e.step);
+    // Three over eight is the tresillo, five over eight the cinquillo.
+    expect(steps(3, 8)).toEqual([2, 5, 7]);
+    expect(steps(3, 8, 1)).toEqual([0, 3, 6]);
+    expect(steps(5, 8, 1)).toHaveLength(5);
+    expect(steps(4, 16, 3)).toEqual([2, 6, 10, 14]);
+    const hits = euclid(3, 8, { rotate: 1, vel: 0.6, accent: 0.3 })(ctx({ bars: 1 }));
+    expect(hits[0]!.vel).toBeGreaterThan(hits[1]!.vel);
+    // It fills the section and never runs past it.
+    expect(Math.max(...hits.map((e) => e.step))).toBeLessThan(16);
+    expect(hits).toHaveLength(6);
+  });
+
+  it('strums roll the chord upward on a down-stroke and back on an up-stroke', () => {
+    const notes = strum('d...u...', { octave: 3, voicing: 'close', spread: 0.3 })(ctx({ bars: 1 }));
+    const down = notes.filter((n) => n.step < 1);
+    const up = notes.filter((n) => n.step >= 4 && n.step < 5);
+    expect(down.map((n) => n.note)).toEqual([48, 52, 55]);
+    expect(up.map((n) => n.note)).toEqual([55, 52, 48]);
+    // The strings sound one after another within the roll, and the first struck is the loudest.
+    expect(down[1]!.step).toBeGreaterThan(down[0]!.step);
+    expect(down[2]!.step - down[0]!.step).toBeCloseTo(0.3);
+    expect(down[0]!.vel).toBeGreaterThan(down[2]!.vel);
+    expect(up[0]!.vel).toBeLessThan(down[0]!.vel);
+  });
 });

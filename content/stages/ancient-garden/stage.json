@@ -418,7 +418,8 @@
         "kind": "composition",
         "src": "music/maple-shade.ts",
         "bpm": 70
-      }
+      },
+      {"id": "ancient-garden-rain-on-the-engawa", "title": "Rain on the Engawa", "kind": "composition", "src": "music/rain-on-the-engawa.ts", "bpm": 76}
     ],
     "defaultTrack": "ancient-garden-lanterns"
   },

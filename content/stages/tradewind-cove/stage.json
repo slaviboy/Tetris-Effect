@@ -1180,7 +1180,9 @@
         "kind": "composition",
         "src": "music/spindrift.ts",
         "bpm": 112
-      }
+      },
+      {"id": "tradewind-cove-hammock-hour", "title": "Hammock Hour", "kind": "composition", "src": "music/hammock-hour.ts", "bpm": 84},
+      {"id": "tradewind-cove-flying-fish", "title": "Flying Fish", "kind": "composition", "src": "music/flying-fish.ts", "bpm": 128}
     ],
     "defaultTrack": "tradewind-cove-trade-winds"
   },

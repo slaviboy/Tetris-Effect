@@ -591,7 +591,8 @@
         "kind": "composition",
         "src": "music/caldera-rite.ts",
         "bpm": 144
-      }
+      },
+      {"id": "ember-core-magma-chamber", "title": "Magma Chamber", "kind": "composition", "src": "music/magma-chamber.ts", "bpm": 100}
     ],
     "defaultTrack": "ember-core-heart-of-the-mountain"
   },
