@@ -18,6 +18,8 @@ test.describe('gamepad', () => {
     await expect(page.locator('.control-hints svg[aria-label="Cross"]')).toBeVisible();
     await expect(page.getByTestId('menu-play')).toBeFocused();
     await padPress(page, 13);
+    await expect(page.getByTestId('menu-creator')).toBeFocused();
+    await padPress(page, 13);
     await expect(page.getByTestId('menu-music')).toBeFocused();
     await padPress(page, 13);
     await padPress(page, 13);
@@ -33,7 +35,7 @@ test.describe('gamepad', () => {
     await expect(page.getByTestId('main-menu')).toBeVisible();
     // Into a game: Play → Marathon → Start.
     await expect(page.getByTestId('menu-settings')).toBeFocused();
-    for (let i = 0; i < 3; i++) await padPress(page, 12);
+    for (let i = 0; i < 4; i++) await padPress(page, 12);
     await expect(page.getByTestId('menu-play')).toBeFocused();
     await padPress(page, 0);
     await expect(page.getByTestId('mode-select')).toBeVisible();
