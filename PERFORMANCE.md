@@ -87,6 +87,24 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 - 2560×1440 was not part of this quick matrix; it sits between the two measured resolutions. Run `npm run perf` without `--quick` for low/medium presets and 1440p.
 - VR performance in a headset has not been measured (no headset was available); see VR_TESTING.md.
 
+## The three new worlds — 2026-12-22
+
+Measured with `node scripts/perf.ts --quick --stages golden-steppe,coral-shallows,mirror-flats --settle 8000` (5 s a cell, the AI playing Zen, uncapped), while the machine was otherwise in light use. Raw data: `perf-results/perf-2026-12-22T16-16-29-073Z.json` (not committed).
+
+Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in ms**.
+
+| World | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| golden-steppe | WebGPU | 167 (7.3) · 4.8 | 153 (7.2) · 5.2 | 82 (14.5) · 9.9 | 68 (16.6) · 12.6 |
+| golden-steppe | WebGL 2 | 70 (18.5) | 75 (16.6) | 54 (25.8) | 61 (19.7) |
+| mirror-flats | WebGPU | 443 (2.6) · 1.4 | 308 (4.0) · 2.4 | 169 (7.8) · 3.8 | 105 (13.3) · 7.3 |
+| mirror-flats | WebGL 2 | 164 (9.5) | 130 (12.4) | 126 (10.9) | 104 (15.6) |
+| coral-shallows | WebGPU | not kept | 333 (5.4) · 1.8 | not kept | 159 (7.0) · 5.3 |
+| coral-shallows | WebGL 2 | not kept | 163 (8.0) | not kept | 101 (16.9) |
+
+- **Coral Shallows' High cells are not kept.** It was measured straight after Golden Steppe, and its first cell at each resolution still counted the outgoing world (118 draw calls against 66 once it was alone), eight seconds of settling notwithstanding. It was measured before its reef was added.
+- **Golden Steppe is now the heaviest world**, and the `grass` layer is why: 200,000 blades at High (280,000 at Ultra), twelve vertices each, drawn unsorted. Its GPU time doubles from 2560×1080 to 4K, so about half the cost is fill. On WebGL 2 it falls below 60 fps at 4K High on this machine. Not yet done: planting the blades front to back, and moving the per-blade colour work from the fragment to the vertex stage.
+
 ## Dark Storm
 
 Measured 2026-11-04 with `node scripts/perf.ts --port 4195 --dist dist-storm --stages dark-storm --presets high,ultra --resolutions 2560x1080,2560x1440,3840x2160 --seconds 8` (a private test build; `--port`, `--dist` and `--resolutions` were added to the script for parallel work), the AI playing Zen, uncapped frame rate, the storm running on its own (strikes, rain and flashes as they come). Raw data: `perf-results/perf-2026-11-04T00-36-01-973Z.json` (not committed). Each cell is **fps (p95 frame time in ms)**, WebGPU cells add **· GPU time in ms**.
