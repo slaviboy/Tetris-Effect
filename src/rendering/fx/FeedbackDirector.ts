@@ -8,8 +8,9 @@ import type { ClearInfo, EffectContext, StageGameEvent, StagePalette } from '../
 import type { PiecePalette } from '../../config/palette';
 import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
-import { cellToWorld } from '../board/BoardView';
+import { BOARD_H, BOARD_W, cellToWorld } from '../board/BoardView';
 import { frameUniforms } from '../shaders/uniforms';
+import { ClearBeams } from './ClearBeams';
 
 const GHOST_CAP = 160;
 
@@ -34,6 +35,8 @@ export interface FeedbackSettings {
  */
 export class FeedbackDirector {
   readonly ghosts: InstancedMesh;
+  /** Beams, flares and pillars of light for line clears. */
+  readonly beams = new ClearBeams();
   private readonly ghostData = new Float32Array(GHOST_CAP * GHOST_STRIDE);
   private readonly ghostBuffer: InstancedInterleavedBuffer;
   private ghostCursor = 0;
@@ -139,10 +142,101 @@ export class FeedbackDirector {
   }
 
   /** Expanding ring of light around the board centre (perfect clear, level up, stage change). */
-  private shockwave(color: [number, number, number], size: number, now: number, life = 0.9): void {
+  private shockwave(color: [number, number, number], size: number, now: number, life = 0.9, y = 0, delay = 0): void {
     if (this.settings.screenEffects <= 0.01) return;
     const k = this.settings.screenEffects;
-    this.bursts.emit({ x: 0, y: 0, z: 1.5, vx: 0, vy: 0, vz: 0, r: color[0] * 1.6 * k, g: color[1] * 1.6 * k, b: color[2] * 1.6 * k, size, life, drag: 1, shape: 'ring' }, now);
+    this.bursts.emit({ x: 0, y, z: 1.5, vx: 0, vy: 0, vz: 0, r: color[0] * 1.6 * k, g: color[1] * 1.6 * k, b: color[2] * 1.6 * k, size, life, delay, drag: 1, shape: 'ring' }, now);
+  }
+
+  /**
+   * The light show of a clear, growing with its size. Every clear: a beam shoots out along each
+   * cleared row past the walls of the well, with a flare where it leaves, and a ripple of light
+   * runs through the blocks left standing. Two lines add a ring, three add fountains of sparks from
+   * the row ends, a QUAD or a perfect clear raises two pillars of light beside the well, a second
+   * wider ring and a rain of stars. Spins wind a spiral of sparks, combos send sparks climbing the
+   * rails (higher with each step) and a back-to-back crowns the well with a gold flare. Reduced
+   * motion keeps the light and drops the flying sparks.
+   */
+  private spectacle(info: ClearInfo, now: number): void {
+    const k = Math.min(1.5, this.settings.intensity);
+    if (k <= 0.01 || info.rows.length === 0) return;
+    const calm = this.settings.reducedMotion;
+    const lines = Math.max(1, info.lines);
+    const big = lines >= 4 || info.perfectClear;
+    const hi = this.hex(this.palette.highlight);
+    const acc = this.hex(this.palette.accent);
+    const gain = (0.5 + Math.min(1.6, info.intensity) * 0.45) * Math.min(1.2, k);
+    const rows = [...info.rows].sort((a, b) => a - b);
+    const midRow = rows.reduce((sum, r) => sum + r, 0) / rows.length;
+    const midY = cellToWorld(0, midRow).y;
+    const edge = BOARD_W / 2;
+    const emit = (p: Parameters<BurstSystem['emit']>[0]): void => this.bursts.emit(p, now);
+
+    rows.forEach((row, i) => {
+      // The row's own colour (the average of its blocks), lifted towards the world's highlight.
+      const tint: [number, number, number] = [0, 0, 0];
+      let n = 0;
+      for (const c of info.cells) {
+        if (c.y !== row) continue;
+        tint[0] += c.color[0];
+        tint[1] += c.color[1];
+        tint[2] += c.color[2];
+        n++;
+      }
+      const m = (j: 0 | 1 | 2): number => ((n > 0 ? tint[j] / n : acc[j]) * 0.6 + hi[j] * 0.4) * (0.85 + gain);
+      const y = cellToWorld(0, row).y;
+      const delay = i * 0.032;
+      this.beams.emit({ x: 0, y, z: 0.62, r: m(0), g: m(1), b: m(2), width: BOARD_W + 5 + lines * 3.4, height: 1.2 + lines * 0.2, duration: 0.36 + lines * 0.07, kind: 'row', delay }, now);
+      for (const side of [-1, 1]) {
+        this.beams.emit({ x: side * (edge + 0.2), y, z: 0.7, r: hi[0] * (0.7 + gain * 0.6), g: hi[1] * (0.7 + gain * 0.6), b: hi[2] * (0.7 + gain * 0.6), width: 2.4 + lines * 0.8, height: 2.4 + lines * 0.8, duration: 0.3 + lines * 0.05, kind: 'flare', delay: delay + 0.06 }, now);
+      }
+      if (lines >= 3 && !calm) {
+        // Fountains from both ends of the row, arcing out over the walls.
+        const count = this.bursts.budget((5 + lines * 2) * k);
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < count; j++) {
+            const sp = 5 + Math.random() * 9;
+            emit({ x: side * (edge + 0.1), y: y + (Math.random() - 0.5) * 0.6, z: 0.5, vx: side * sp, vy: 2 + Math.random() * 7, vz: (Math.random() - 0.3) * 3, r: m(0) * 1.6, g: m(1) * 1.6, b: m(2) * 1.6, size: 0.12 + Math.random() * 0.16, life: 0.5 + Math.random() * 0.6, delay: delay + 0.05 + Math.random() * 0.06, gravity: -15, drag: 1.1, shape: 'spark', swirl: 0.2 });
+          }
+        }
+      }
+    });
+
+    if (lines >= 2) this.shockwave([acc[0] * gain * 0.7, acc[1] * gain * 0.7, acc[2] * gain * 0.7], 6 + lines * 3.4, now, 0.5 + lines * 0.06, midY, 0.02);
+    if (big) {
+      const p: [number, number, number] = [(acc[0] + hi[0]) * 0.5 * (1 + gain), (acc[1] + hi[1]) * 0.5 * (1 + gain), (acc[2] + hi[2]) * 0.5 * (1 + gain)];
+      for (const side of [-1, 1]) this.beams.emit({ x: side * (edge + 0.5), y: 2.5, z: 0.4, r: p[0], g: p[1], b: p[2], width: 1.5, height: BOARD_H + 7, duration: 0.95, kind: 'pillar', delay: 0.05 }, now);
+      this.shockwave([hi[0] * gain * 0.6, hi[1] * gain * 0.6, hi[2] * gain * 0.6], 24, now, 0.9, midY, 0.14);
+      if (!calm) {
+        // A rain of stars thrown up from the cleared rows, falling back across the well.
+        const count = this.bursts.budget(70 * k);
+        for (let j = 0; j < count; j++) {
+          const x = (Math.random() - 0.5) * BOARD_W;
+          const c = Math.random() < 0.5 ? hi : acc;
+          emit({ x, y: midY + (Math.random() - 0.5) * lines, z: 0.6, vx: x * 0.7 + (Math.random() - 0.5) * 4, vy: 7 + Math.random() * 10, vz: (Math.random() - 0.4) * 4, r: c[0] * 2.2, g: c[1] * 2.2, b: c[2] * 2.2, size: 0.14 + Math.random() * 0.2, life: 1 + Math.random() * 0.9, delay: 0.04 + Math.random() * 0.14, gravity: -11, drag: 0.7, shape: 'star', swirl: 0.5 });
+        }
+      }
+    }
+    if (info.spin && !calm) {
+      // A spiral winding out of the middle of the cleared rows.
+      const count = this.bursts.budget(30 * k);
+      for (let j = 0; j < count; j++) {
+        const a = (j / Math.max(1, count)) * Math.PI * 4;
+        const sp = 3 + (j / Math.max(1, count)) * 6;
+        emit({ x: Math.cos(a) * 0.4, y: midY + Math.sin(a) * 0.4, z: 0.7, vx: Math.cos(a + 1.1) * sp, vy: Math.sin(a + 1.1) * sp, vz: 0.5, r: hi[0] * 2.2, g: hi[1] * 2.2, b: hi[2] * 2.2, size: 0.16, life: 0.6 + (j / Math.max(1, count)) * 0.4, delay: j * 0.006, drag: 1.6, shape: 'spark', swirl: 1.6 });
+      }
+    }
+    if (info.combo >= 2 && !calm) {
+      // Sparks climbing both rails: the higher the combo, the higher they reach.
+      const reach = Math.min(1, info.combo / 9) * BOARD_H;
+      const count = this.bursts.budget(Math.min(36, 6 + info.combo * 3) * k);
+      for (let j = 0; j < count; j++) {
+        const side = j % 2 === 0 ? -1 : 1;
+        emit({ x: side * (edge + 0.15), y: -BOARD_H / 2 + Math.random() * reach, z: 0.5, vx: side * (0.2 + Math.random() * 0.8), vy: 3 + Math.random() * 5, vz: 0, r: acc[0] * 2, g: acc[1] * 2, b: acc[2] * 2, size: 0.1 + Math.random() * 0.1, life: 0.5 + Math.random() * 0.5, delay: Math.random() * 0.25, drag: 1.4, shape: 'spark', swirl: 0.3 });
+      }
+    }
+    if (info.backToBack) this.beams.emit({ x: 0, y: BOARD_H / 2 + 1.1, z: 0.6, r: 2.4 * gain, g: 1.7 * gain, b: 0.6 * gain, width: 9, height: 3.2, duration: 0.6, kind: 'flare', delay: 0.08 }, now);
+    frameUniforms.clearRipple.value.set(midY, now, Math.min(1, 0.4 + lines * 0.15 + (info.perfectClear ? 0.3 : 0)) * Math.min(1, k), 0);
   }
 
   private hex(hex: string, scale = 1): [number, number, number] {
@@ -218,6 +312,7 @@ export class FeedbackDirector {
           } catch (err) {
             console.warn('[fx] line-clear effect failed', err);
           }
+          this.spectacle(info, nowSec);
           frameUniforms.clearPulse.value = Math.min(1.6, frameUniforms.clearPulse.value + intensity * 0.8 * frameUniforms.flashLimit.value);
           this.camera.addTrauma(0.12 + intensity * 0.3);
           if (e.lines >= 4 || e.perfectClear || e.spin !== 'none') this.camera.addPush(0.5 + intensity * 0.4);
@@ -293,5 +388,6 @@ export class FeedbackDirector {
 
   dispose(): void {
     (this.ghosts.material as MeshBasicNodeMaterial).dispose();
+    this.beams.dispose();
   }
 }

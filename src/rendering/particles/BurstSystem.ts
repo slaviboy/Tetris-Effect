@@ -109,7 +109,8 @@ export class BurstSystem {
     const petal = smoothstep(1, 0.75, length(vec2(p.x.mul(1.7), p.y)));
     const bubble = smoothstep(1, 0.85, r).mul(smoothstep(0.55, 0.85, r)).add(smoothstep(0.35, 0, length(p.sub(vec2(-0.35, 0.35)))).mul(0.6));
     const square = step(abs(p.x), 0.8).mul(step(abs(p.y), 0.8));
-    const ring = smoothstep(0.15, 0, abs(r.sub(0.75)));
+    // A crisp, thin shockwave line (a thick band read as a halo over the board).
+    const ring = smoothstep(0.045, 0, abs(r.sub(0.82))).add(smoothstep(0.16, 0, abs(r.sub(0.82))).mul(0.18));
     const star = smoothstep(1, 0, r).pow(4).add(smoothstep(0.08, 0, abs(p.x)).mul(smoothstep(1, 0, abs(p.y))).add(smoothstep(0.08, 0, abs(p.y)).mul(smoothstep(1, 0, abs(p.x)))).mul(0.7));
     const pick = (id: number, v: typeof soft) => step(abs(shape.sub(id)), 0.5).mul(v);
     const mask = pick(0, soft).add(pick(1, spark)).add(pick(2, shard)).add(pick(3, petal)).add(pick(4, bubble)).add(pick(5, square)).add(pick(6, ring)).add(pick(7, star));

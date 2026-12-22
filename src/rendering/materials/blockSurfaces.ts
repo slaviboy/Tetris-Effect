@@ -30,7 +30,7 @@ import type { Node } from 'three/webgpu';
  * Procedural block surfaces for stage block themes. Every surface keeps the piece colour as its
  * identity (tint, glow or crack colour), so the seven pieces stay distinguishable in any theme.
  */
-export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk'] as const;
+export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk', 'azure', 'hologram', 'gemcut', 'plasma', 'enamel', 'circuit', 'honeycomb', 'pixel', 'carbon', 'stained', 'opal', 'mosaic', 'ink', 'chrome'] as const;
 export type BlockSurface = (typeof BLOCK_SURFACES)[number];
 
 type F = Node<'float'>;
@@ -491,6 +491,248 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const emissive = inner.add(sheen).add(lineColor.mul(line.mul(0.3)));
       const rough = mix(mix(float(0.26).add(smoke.mul(0.06)), float(0.16), edge), float(0.22), silk);
       return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(rough) };
+    }
+    case 'azure': {
+      // Lit glass (the library's flagship): clear, deep glass in the piece colour with light held
+      // in it. Every face carries a bright line just inside its edge and a second, fainter square
+      // further in, as if a smaller cube sat inside; the face is lighter towards the top and deep
+      // at the bottom, and a soft sheen crosses it slowly. The glow sits on the lines, so the body
+      // stays a solid, saturated colour.
+      const uv = faceUV(p);
+      const d = borderDistance(p);
+      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const outer = fineLine(abs(d.sub(0.05)), 0.012, px);
+      const inner = fineLine(abs(d.sub(0.17)), 0.006, px);
+      const well = smoothstep(0.17, 0.3, d);
+      const lift = uv.y.mul(0.9).add(0.5).clamp(0, 1);
+      const sheen = smoothstep(0.75, 1.0, sin(uv.x.add(uv.y).mul(3.2).sub(time.mul(0.35)).add(seed.x.mul(0.9))).mul(0.5).add(0.5));
+      const body = base.mul(mix(float(0.5), float(0.86), lift)).mul(mix(float(1), float(0.78), well));
+      const albedo = body.add(base.mul(outer.mul(0.25)));
+      const pale = mix(base, vec3(0.86, 0.95, 1), 0.5);
+      const emissive = pale
+        .mul(outer.mul(float(0.85).add(music.mul(0.35))))
+        .add(pale.mul(inner.mul(0.32)))
+        .add(base.mul(ndv.pow(2.4).mul(well).mul(float(0.1).add(music.mul(0.05)))))
+        .add(pale.mul(sheen.mul(ndv.pow(2)).mul(0.05)));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.05), float(0.14), well)) };
+    }
+    case 'hologram': {
+      // A projected block: dark glass carrying fine scan lines that drift upward, a lit frame, a
+      // band of interference rolling through now and then and a faint shimmer with the music.
+      const d = borderDistance(p);
+      const scan = sin(p.y.mul(150).sub(time.mul(5))).mul(0.5).add(0.5);
+      const roll = smoothstep(0.92, 1.0, sin(p.y.mul(2.4).sub(time.mul(0.9)).add(seed.y.mul(1.7))).mul(0.5).add(0.5));
+      const frame = smoothstep(0.03, 0.012, abs(d.sub(0.045)));
+      const fill = smoothstep(0.02, 0.2, d).mul(ndv.pow(1.5));
+      const cool = mix(base, vec3(0.6, 0.95, 1), 0.25);
+      const albedo = base.mul(0.2).add(0.004);
+      const emissive = cool
+        .mul(fill.mul(float(0.11).add(scan.mul(0.12))).add(roll.mul(fill).mul(0.2)))
+        .add(cool.mul(frame.mul(float(0.9).add(music.mul(0.4)))));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(float(0.2)) };
+    }
+    case 'gemcut': {
+      // A cut gem: each face is a table surrounded by eight crown facets, every facet catching the
+      // light at its own angle, with hairline bright facet edges and the odd glint that travels.
+      const uv = faceUV(p);
+      const r = length(uv);
+      const ang = atan(uv.y, uv.x);
+      const sector = floor(ang.div(Math.PI / 4).add(8.5));
+      const table = smoothstep(0.2, 0.185, max(abs(uv.x), abs(uv.y)).mul(0.92).add(min(abs(uv.x), abs(uv.y)).mul(0.38)));
+      const facet = fract(sin(sector.mul(12.9898).add(seed.x.mul(3.1)).add(seed.y.mul(7.7))).mul(43758.5453));
+      const girdle = fract(sin(sector.mul(5.31).add(floor(r.mul(4.2)).mul(9.17)).add(seed.z)).mul(24634.63));
+      const facetEdge = smoothstep(0.03, 0.0, abs(fract(ang.div(Math.PI / 4).add(0.5)).sub(0.5)).mul(r).mul(Math.PI / 4)).mul(table.oneMinus());
+      const tableEdge = smoothstep(0.014, 0.0, abs(max(abs(uv.x), abs(uv.y)).mul(0.92).add(min(abs(uv.x), abs(uv.y)).mul(0.38)).sub(0.193)));
+      const shade = mix(mix(float(0.42), float(1.05), facet).mul(mix(float(0.85), float(1.1), girdle)), float(0.78), table);
+      const albedo = base.mul(shade);
+      const glint = smoothstep(0.985, 1.0, sin(facet.mul(40).add(time.mul(1.3)).add(ndv.mul(9))).mul(0.5).add(0.5)).mul(table.oneMinus());
+      const emissive = base
+        .mul(ndv.pow(2.5).mul(table).mul(0.14))
+        .add(mix(base, vec3(1, 1, 1), 0.6).mul(facetEdge.max(tableEdge).mul(0.16).add(glint.mul(0.5))));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.04), float(0.1), facet)) };
+    }
+    case 'plasma': {
+      // Dark glass holding slow, twisting filaments of energy in the piece colour; the music stirs them.
+      const warp = vec3(mx_noise_float(q.mul(1.6).add(vec3(0, time.mul(0.12), 0))), mx_noise_float(q.mul(1.6).add(vec3(7.1, 0, time.mul(0.1)))), mx_noise_float(q.mul(1.6).add(vec3(time.mul(0.09), 3.3, 0))));
+      const field = mx_noise_float(q.mul(2.6).add(warp.mul(1.4)));
+      const filament = smoothstep(0.16, 0.0, abs(field)).add(smoothstep(0.09, 0.0, abs(field.sub(0.32))).mul(0.6));
+      const depth = smoothstep(0.0, 0.25, borderDistance(p));
+      const hot = mix(base, vec3(1, 1, 1), 0.12);
+      const albedo = base.mul(0.24).add(0.006);
+      const emissive = hot.mul(filament.mul(depth).mul(float(0.5).add(music.mul(0.35)))).add(base.mul(ndv.pow(2).mul(0.06)));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(float(0.08)) };
+    }
+    case 'enamel': {
+      // An enamel badge: glossy fired enamel in the piece colour inside a raised, polished gold
+      // rim, with a second fine gold wire set in from it and a small four-point star in one corner.
+      const uv = faceUV(p);
+      const d = borderDistance(p);
+      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const rim = smoothstep(0.075, 0.06, d);
+      const wire = fineLine(abs(d.sub(0.13)), 0.008, px);
+      const sp = uv.sub(vec2(0.24, 0.24));
+      const star = smoothstep(0.012, 0.0, abs(sp.x).mul(abs(sp.y)).mul(60).add(length(sp).mul(0.35)).sub(0.03));
+      const speck = mx_noise_float(q.mul(26)).mul(0.5).add(0.5);
+      const gold = mix(vec3(0.95, 0.72, 0.32), base, 0.12);
+      const fill = base.mul(float(0.82).add(speck.mul(0.08)));
+      const metal = clamp(max(max(rim, wire), star), 0, 1);
+      const albedo = mix(fill, gold, metal);
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(base.mul(ndv.pow(3).mul(0.04))), roughness: cast<F>(mix(float(0.1), float(0.24), metal)) };
+    }
+    case 'circuit': {
+      // A circuit board: dark laminate with right-angled copper traces and solder pads in the piece
+      // colour; pulses of light run along the traces, quicker with the music.
+      const uv = faceUV(p);
+      const d = borderDistance(p);
+      const g = uv.mul(7);
+      const cellId = floor(g);
+      const f = fract(g).sub(0.5);
+      const h = fract(sin(dot(vec3(cellId.x, cellId.y, seed.x.add(seed.y.mul(3)).add(seed.z.mul(7))), vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+      // Each cell carries a straight run, a corner or nothing.
+      const horiz = smoothstep(0.09, 0.05, abs(f.y));
+      const vert = smoothstep(0.09, 0.05, abs(f.x));
+      const run = mix(horiz, vert, step(0.5, h));
+      const corner = max(horiz.mul(step(f.x, 0.05)), vert.mul(step(f.y, 0.05)));
+      const trace = mix(run, corner, step(0.72, h)).mul(step(0.18, h));
+      const pad = smoothstep(0.22, 0.16, length(f)).mul(step(0.86, h));
+      const hole = smoothstep(0.09, 0.06, length(f)).mul(step(0.86, h));
+      const inside = smoothstep(0.03, 0.07, d);
+      const pulse = smoothstep(0.8, 1.0, sin(cellId.x.add(cellId.y).mul(0.9).sub(time.mul(float(2.2).add(music.mul(2)))).add(h.mul(6.283))).mul(0.5).add(0.5));
+      const copper = clamp(max(trace, pad), 0, 1).mul(inside);
+      const board = base.mul(0.26).add(vec3(0.006, 0.012, 0.01));
+      const albedo = mix(board, base.mul(0.95).add(0.08), copper).mul(float(1).sub(hole.mul(0.8)));
+      const emissive = base.mul(copper.mul(float(0.12).add(pulse.mul(0.6)))).add(base.mul(smoothstep(0.03, 0.012, abs(d.sub(0.04))).mul(0.3)));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.5), float(0.22), copper)) };
+    }
+    case 'honeycomb': {
+      // Honeycomb glass: hexagonal cells, each a slightly different depth of colour, with lit walls.
+      const uv = faceUV(p).mul(8.5);
+      const r3 = 1.7320508;
+      const a1 = vec2(fract(uv.x.div(r3)).sub(0.5).mul(r3), fract(uv.y).sub(0.5));
+      const a2 = vec2(fract(uv.x.div(r3).add(0.5)).sub(0.5).mul(r3), fract(uv.y.add(0.5)).sub(0.5));
+      const useA = step(dot(a1, a1), dot(a2, a2));
+      const hx = mix(a2, a1, useA);
+      const id = mix(vec2(floor(uv.x.div(r3).add(0.5)).add(0.5), floor(uv.y.add(0.5)).add(0.5)), vec2(floor(uv.x.div(r3)), floor(uv.y)), useA);
+      const wallDist = float(0.5).sub(max(abs(hx.y), abs(hx.x).mul(0.8660254).add(abs(hx.y).mul(0.5))));
+      const wall = smoothstep(0.07, 0.02, wallDist);
+      const tone = fract(sin(dot(vec3(id.x, id.y, seed.x.add(seed.y.mul(5)).add(seed.z.mul(11))), vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+      const inside = smoothstep(0.02, 0.07, borderDistance(p));
+      const albedo = base.mul(mix(float(0.36), float(0.8), tone)).mul(float(1).sub(wall.mul(0.35)));
+      const emissive = mix(base, vec3(1, 0.92, 0.7), 0.25).mul(wall.mul(inside).mul(float(0.3).add(music.mul(0.15)))).add(base.mul(ndv.pow(2.5).mul(tone).mul(0.08)));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.08), float(0.3), wall)) };
+    }
+    case 'pixel': {
+      // Pixel art: each face is a six-by-six tile drawn in flat steps, lit from the top left and
+      // shaded to the bottom right, with one bright corner pixel. No glow: flat, crisp colour.
+      const uv = faceUV(p);
+      const n = 6;
+      const g = floor(uv.add(0.47).div(0.94).mul(n).clamp(0, n - 0.001));
+      const fx = g.x;
+      const fy = g.y;
+      const light = step(fx, 0.5).add(step(n - 1.5, fy)).clamp(0, 1);
+      const dark = step(n - 1.5, fx).add(step(fy, 0.5)).clamp(0, 1).mul(light.oneMinus());
+      const shine = step(abs(fx.sub(1)), 0.5).mul(step(abs(fy.sub(n - 2)), 0.5));
+      const dither = mod(fx.add(fy), 2).mul(step(fx.add(float(n - 1).sub(fy)), n - 0.5).oneMinus()).mul(0.1);
+      const gridX = smoothstep(0.06, 0.0, abs(fract(uv.add(0.47).div(0.94).mul(n).x.add(0.5)).sub(0.5)));
+      const gridY = smoothstep(0.06, 0.0, abs(fract(uv.add(0.47).div(0.94).mul(n).y.add(0.5)).sub(0.5)));
+      const tone = float(0.8).add(light.mul(0.35)).sub(dark.mul(0.42)).sub(dither).add(shine.mul(0.5));
+      const albedo = mix(base.mul(tone), vec3(1, 1, 1), shine.mul(0.35)).mul(float(1).sub(max(gridX, gridY).mul(0.12)));
+      return { albedo: cast<V3>(albedo), emissive: zero, roughness: cast<F>(float(0.7)) };
+    }
+    case 'carbon': {
+      // Carbon fibre: a two-by-two twill weave under a coloured clear coat, each tow catching the
+      // light along its own direction, with a fine pinstripe in the piece colour inside the edge.
+      const uv = faceUV(p);
+      const d = borderDistance(p);
+      const g = uv.mul(15);
+      const cx = floor(g.x);
+      const cy = floor(g.y);
+      const over = step(mod(cx.add(cy), 4), 1.5);
+      const f = fract(g);
+      const warp = sin(f.x.mul(Math.PI)).mul(0.5).add(0.5);
+      const weft = sin(f.y.mul(Math.PI)).mul(0.5).add(0.5);
+      const tow = mix(weft, warp, over);
+      const strand = sin(mix(g.x, g.y, over).mul(34)).mul(0.5).add(0.5);
+      const weave = float(0.25).add(tow.mul(0.6)).add(strand.mul(0.08));
+      const stripe = smoothstep(0.016, 0.006, abs(d.sub(0.06)));
+      const albedo = mix(vec3(0.02, 0.022, 0.026).add(base.mul(0.5)).mul(weave), base, stripe.mul(0.9));
+      const emissive = base.mul(stripe.mul(float(0.22).add(music.mul(0.12))));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.12), float(0.3), tow)) };
+    }
+    case 'stained': {
+      // Stained glass: panes of slightly different tints leaded together, lit from behind, with
+      // the small bubbles and ripples of hand-made glass.
+      const cells = mx_worley_noise_vec2(q.mul(4.2));
+      const lead = smoothstep(0.07, 0.03, cells.y.sub(cells.x));
+      const pane = mx_cell_noise_float(floor(q.mul(4.2).add(mx_noise_float(q.mul(4.2)).mul(0.3))));
+      const ripple = mx_noise_float(q.mul(18)).mul(0.5).add(0.5);
+      const frame = smoothstep(0.035, 0.015, borderDistance(p));
+      const tint = mix(base, vec3(dot(base, vec3(0.4, 0.2, 0.4)), dot(base, vec3(0.3, 0.5, 0.2)), dot(base, vec3(0.2, 0.3, 0.6))), pane.mul(0.3));
+      const glass = tint.mul(mix(float(0.5), float(0.95), pane)).mul(float(0.9).add(ripple.mul(0.14)));
+      const dark = max(lead, frame);
+      const albedo = mix(glass, vec3(0.03, 0.03, 0.035), dark.mul(0.92));
+      const emissive = tint.mul(ndv.pow(1.8).mul(mix(float(0.1), float(0.2), pane)).mul(dark.oneMinus()).mul(float(1).add(music.mul(0.3))));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.1), float(0.5), dark)) };
+    }
+    case 'opal': {
+      // Opal: a milky stone in the piece colour with patches of fire that change hue as the view
+      // turns, brighter in some patches than others.
+      const patch = mx_worley_noise_vec2(q.mul(3.4));
+      const id = mx_cell_noise_float(floor(q.mul(3.4)));
+      const fire = smoothstep(0.55, 0.15, patch.x).mul(smoothstep(0.35, 0.8, id));
+      const tau = Math.PI * 2;
+      const hue = ndv.mul(1.6).add(id.mul(3)).add(mx_noise_float(q.mul(2)).mul(0.4));
+      const rainbow = vec3(cos(hue.mul(tau)), cos(hue.mul(tau).sub(2.094)), cos(hue.mul(tau).sub(4.189))).mul(0.5).add(0.5);
+      const milk = mix(base, vec3(0.88, 0.9, 0.94), 0.1).mul(float(0.7).add(mx_fractal_noise_float(q.mul(2.2), 3, 2, 0.5).mul(0.14)));
+      const lit = mix(base, rainbow.mul(dot(base, LUMA).add(0.35)), 0.32);
+      const albedo = mix(milk, lit, fire.mul(0.55));
+      const emissive = lit.mul(fire.mul(ndv.pow(1.5)).mul(0.14)).add(base.mul(ndv.pow(2.5).mul(0.05)));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.16), float(0.06), fire)) };
+    }
+    case 'mosaic': {
+      // Mosaic: small glazed tiles set in pale grout, no two quite the same shade, some set a little askew.
+      const uv = faceUV(p);
+      const n = 5;
+      const g = uv.add(0.47).div(0.94).mul(n);
+      const cellId = floor(g);
+      const h = fract(sin(dot(vec3(cellId.x, cellId.y, seed.x.mul(3).add(seed.y.mul(5)).add(seed.z.mul(7))), vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
+      const f = fract(g).sub(0.5).add(vec2(h.sub(0.5), fract(h.mul(7.3)).sub(0.5)).mul(0.05));
+      const tile = smoothstep(0.46, 0.4, max(abs(f.x), abs(f.y)));
+      const dome = float(1).sub(length(f).mul(0.5));
+      const glaze = mx_noise_float(q.mul(22)).mul(0.5).add(0.5);
+      const shade = mix(float(0.62), float(1.08), h).mul(dome).mul(float(0.94).add(glaze.mul(0.1)));
+      const grout = vec3(0.5, 0.48, 0.44).mul(0.42).add(base.mul(0.05));
+      const albedo = mix(grout, base.mul(shade), tile);
+      return { albedo: cast<V3>(albedo), emissive: zero, roughness: cast<F>(mix(float(0.85), float(0.14).add(glaze.mul(0.08)), tile)) };
+    }
+    case 'ink': {
+      // Ink on paper: warm handmade paper with one loaded brush stroke of the piece colour swept
+      // across each face, dry and streaked where the brush ran out, and a small vermilion seal.
+      const uv = faceUV(p);
+      const fibres = mx_noise_float(q.mul(vec3(34, 9, 34))).mul(0.5).add(0.5);
+      const bend = mx_noise_float(vec3(uv.x.mul(2.2), seed.x.mul(3.3), seed.y.mul(1.7))).mul(0.12);
+      const across = uv.y.sub(uv.x.mul(0.22)).sub(bend);
+      const width = float(0.33).sub(uv.x.mul(0.12));
+      const bristle = mx_noise_float(vec3(uv.x.mul(3), across.mul(70), seed.z.mul(2.1))).mul(0.5).add(0.5);
+      const run = smoothstep(-0.44, -0.3, uv.x).mul(smoothstep(0.46, 0.2, uv.x.add(bristle.mul(0.18))));
+      const stroke = smoothstep(width, width.sub(0.05), abs(across)).mul(run).mul(mix(float(1), bristle, smoothstep(-0.1, 0.4, uv.x).mul(0.85)));
+      const sealD = max(abs(uv.x.sub(0.3)), abs(uv.y.add(0.3)));
+      const seal = smoothstep(0.075, 0.062, sealD).mul(smoothstep(0.03, 0.042, sealD).mul(0.6).add(0.4));
+      const paper = mix(vec3(0.86, 0.82, 0.72), base, 0.3).mul(float(0.82).add(fibres.mul(0.1))).mul(mix(float(1), float(0.86), edge));
+      const inked = mix(paper, base.mul(0.7), clamp(stroke, 0, 1).mul(0.95));
+      const albedo = mix(inked, vec3(0.72, 0.13, 0.08), seal.mul(0.85));
+      return { albedo: cast<V3>(albedo), emissive: zero, roughness: cast<F>(float(0.9)) };
+    }
+    case 'chrome': {
+      // Liquid chrome: a mirror tinted by the piece colour whose reflections bend into slow bands
+      // across the faces, as if the metal were still moving.
+      const flow = mx_noise_float(q.mul(1.4).add(vec3(0, time.mul(0.05), 0)));
+      const bands = sin(p.y.mul(9).add(flow.mul(5)).add(ndv.mul(6)).add(seed.x.mul(1.3))).mul(0.5).add(0.5);
+      const sharp = smoothstep(0.35, 0.65, bands);
+      const tint = mix(vec3(dot(base, LUMA)), base, 0.85);
+      const albedo = mix(tint.mul(0.5), tint.mul(1.1).add(0.14), sharp);
+      const emissive = tint.mul(sharp.mul(0.1).add(0.05));
+      return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.14), float(0.04), sharp)) };
     }
     default:
       return { albedo: base, emissive: zero, roughness: null };

@@ -156,6 +156,17 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const flash = exp(max(t.sub(a1.w), 0).mul(-10)).mul(step(0, t.sub(a1.w))).mul(frameUniforms.flashLimit);
   const spawnPulse = exp(max(t.sub(spawnTime), 0).mul(-14)).mul(0.9);
 
+  // Clear ripple: a front of light leaves the cleared rows and runs through the blocks still
+  // standing in the well (not the pods beside it), fading as it goes.
+  const rip = frameUniforms.clearRipple;
+  const ripAge = max(t.sub(rip.y), 0);
+  const ripDist = abs(cellCentre.y.sub(rip.x)).add(abs(cellCentre.x).mul(0.35));
+  const ripple = exp(ripDist.sub(ripAge.mul(30)).div(1.7).pow(2).negate())
+    .mul(exp(ripAge.mul(-3.2)))
+    .mul(rip.z)
+    .mul(step(abs(cellCentre.x), 5.2))
+    .mul(frameUniforms.flashLimit);
+
   // View-dependent terms.
   const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
   const rim = ndv.oneMinus().pow(3).mul(u.rim);
@@ -193,7 +204,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   // A preset edge colour only tints the piece colour (at most 40 %); pure white edges washed blocks out.
   const edgeTint = mix(mix(base, u.edgeColor, 0.4), base, u.edgeUsePiece);
   const glow = base
-    .mul(u.emissive.add(core).add(rim).add(music).add(flash.mul(1.4)).add(spawnPulse))
+    .mul(u.emissive.add(core).add(rim).add(music).add(flash.mul(1.4)).add(spawnPulse).add(ripple.mul(0.6)))
     .add(edgeTint.mul(edge.mul(u.edgeGlow).mul(float(1).add(music))))
     .add(surf.emissive)
     .mul(ao)

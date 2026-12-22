@@ -27,6 +27,11 @@ export const frameUniforms = {
   sectionIntensity: uniform(0.5),
   /** Gameplay-driven pulses (0..1+). */
   clearPulse: uniform(0),
+  /**
+   * The ripple a clear sends through the stack: (board-space y of the cleared rows, start time,
+   * strength 0..1, unused). Blocks light up briefly as the front passes them.
+   */
+  clearRipple: uniform(new Vector4(0, -1000, 0, 0)),
   /** Current combo, 0 (none) .. 1 (eight or more). */
   comboLevel: uniform(0),
   danger: uniform(0),

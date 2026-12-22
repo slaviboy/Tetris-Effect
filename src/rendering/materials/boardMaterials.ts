@@ -1,5 +1,6 @@
 import { Color, DoubleSide, MeshBasicNodeMaterial, MeshStandardNodeMaterial, Vector3, type InstancedBufferAttribute, type Node } from 'three/webgpu';
 import {
+  abs,
   clamp,
   dot,
   exp,
@@ -16,6 +17,7 @@ import {
   positionGeometry,
   positionViewDirection,
   smoothstep,
+  step,
   uniform,
   uv,
   vec2,
@@ -104,7 +106,13 @@ export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: Pla
   const floorGlow = exp(vy.mul(-9)).mul(0.35);
   const danger = frameUniforms.danger.mul(smoothstep(0.55, 1, vy)).mul(0.5);
   const accent = u.accent;
-  const base = u.tint.add(accent.mul(gridLine.mul(0.035))).add(accent.mul(floorGlow.mul(0.06))).add(vec3(0.9, 0.15, 0.25).mul(danger));
+  // The grid lifts with every clear and, faintly, with the beat; the floor glow breathes with it.
+  const beat = frameUniforms.beatPulse.mul(frameUniforms.reactivity);
+  const lift = frameUniforms.clearPulse.mul(frameUniforms.flashLimit);
+  const base = u.tint
+    .add(accent.mul(gridLine.mul(float(0.035).add(lift.mul(0.05)).add(beat.mul(0.012)))))
+    .add(accent.mul(floorGlow.mul(float(0.06).add(beat.mul(0.05)).add(lift.mul(0.08)))))
+    .add(vec3(0.9, 0.15, 0.25).mul(danger));
   const material = new MeshBasicNodeMaterial();
   material.colorNode = vec4(base, u.opacity);
   material.transparent = true;
@@ -123,9 +131,19 @@ export function createFrameMaterial(): { material: MeshStandardNodeMaterial; acc
   material.metalness = 0.85;
   material.envMapIntensity = 0.25;
   const ndv = clamp(dot(normalView, positionViewDirection), 0, 1);
-  const pulse = float(0.55);
+  // The rails flash with a clear and tick with the beat; while music plays, a soft light also
+  // climbs the two side rails once per beat (the bottom rail is the only part wider than they are).
+  const beat = frameUniforms.beatPulse.mul(frameUniforms.reactivity);
+  const pulse = float(0.55).add(frameUniforms.clearPulse.mul(frameUniforms.flashLimit).mul(0.7)).add(beat.mul(0.12));
   const danger = mix(accent, vec3(1, 0.25, 0.35), frameUniforms.danger.mul(0.85));
-  material.emissiveNode = danger.mul(ndv.pow(6).mul(0.32).add(0.035)).mul(pulse).mul(glow);
+  const sideRail = step(abs(positionGeometry.x), 0.11);
+  const climb = positionGeometry.y.sub(frameUniforms.beatPhase.mul(22).sub(11)).div(1.5);
+  const runner = exp(climb.mul(climb).negate())
+    .mul(sideRail)
+    .mul(smoothstep(0.02, 0.15, frameUniforms.energy))
+    .mul(frameUniforms.reactivity)
+    .mul(0.28);
+  material.emissiveNode = danger.mul(ndv.pow(6).mul(0.32).add(0.035).mul(pulse).add(runner)).mul(glow);
   return { material, accent, glow };
 }
 

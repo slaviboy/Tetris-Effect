@@ -138,7 +138,7 @@ export class RenderSystem implements GameView {
     this.post = new PostPipeline(renderer, this.scene, this.cameraRig.camera);
     this.feedback = new FeedbackDirector(this.boardBursts, this.cameraRig, createRoundedBlock());
     this.fxRoot.add(this.bursts.object);
-    this.boardRoot.add(this.boardBursts.object, this.feedback.ghosts);
+    this.boardRoot.add(this.boardBursts.object, this.feedback.ghosts, this.feedback.beams.mesh);
     this.environments = new EnvironmentHost(this);
     this.feedback.onStageEvent = (e) => {
       if (e.kind === 'clear') this.worldSignals.onClear(e, frameUniforms.time.value);
@@ -229,13 +229,15 @@ export class RenderSystem implements GameView {
 
   /**
    * Classic glass blocks, a chosen design (a player level's, else the Block design setting), or
-   * the world's own theme. Chosen designs keep the world's colours; high contrast always wins.
+   * the world's own theme. Chosen designs keep the world's colours unless they bring their own;
+   * high contrast always wins.
    */
   private applyBlockStyle(): void {
     const s = this.settings;
     const classic = s?.graphics.blockStyle === 'classic';
     const design = classic ? null : getBlockDesign(this.blockOverride ?? s?.graphics.blockDesign ?? '');
-    const palette = s?.accessibility.highContrast ? paletteFor(true) : classic || !this.stageBlocks.palette ? DEFAULT_PALETTE : this.stageBlocks.palette;
+    // A design that brings its own colours (Azure's family of blues) uses them; otherwise the world's.
+    const palette = s?.accessibility.highContrast ? paletteFor(true) : (design?.palette ?? (classic || !this.stageBlocks.palette ? DEFAULT_PALETTE : this.stageBlocks.palette));
     this.board.setPalette(palette);
     this.feedback.piecePalette = palette;
     this.board.setPreset(classic ? resolveBlockPreset('prism') : design ? resolveBlockPreset(design.material) : this.stageBlocks.preset);

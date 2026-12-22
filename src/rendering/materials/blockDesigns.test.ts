@@ -23,4 +23,23 @@ describe('block designs', () => {
     expect(getBlockDesign('marble')?.geometry).toBe('orb');
     expect(getBlockDesign('nope')).toBeNull();
   });
+
+  it('keeps the seven pieces apart in designs that bring their own colours', () => {
+    const own = BLOCK_DESIGNS.filter((d) => d.palette);
+    expect(own.map((d) => d.id)).toContain('azure');
+    const rgb = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number];
+    for (const d of own) {
+      const colours = Object.values(d.palette!);
+      expect(colours).toHaveLength(7);
+      for (const c of colours) expect(c, d.id).toMatch(/^#[0-9a-f]{6}$/);
+      // No two pieces closer than a clear step in colour (a single family still needs seven shades).
+      for (let i = 0; i < 7; i++) {
+        for (let j = i + 1; j < 7; j++) {
+          const a = rgb(colours[i]!);
+          const b = rgb(colours[j]!);
+          expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), `${d.id}: ${colours[i]} and ${colours[j]}`).toBeGreaterThan(48);
+        }
+      }
+    }
+  });
 });

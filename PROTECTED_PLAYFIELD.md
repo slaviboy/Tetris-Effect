@@ -22,6 +22,7 @@ Rules that follow from this:
 - **No scene lights in worlds.** Worlds never add lights that reach the blocks. They light their own materials, as Dark Storm does.
 - **Atmosphere control leaves scene fog alone.** The Background intensity atmosphere setting scales a world's own fog, cloud and haze layers, never the scene fog.
 - **Not protected:** `RenderSystem.ts`, which wires the environment. Its board lines are left as they are.
+- **Deliberate changes** to the board are the owner's to ask for. They go in their own commit with a rewritten snapshot and a row in the results table below.
 
 ## 2. How it is checked
 
@@ -55,3 +56,4 @@ Each verification run is recorded here. See also BACKGROUND_VISUAL_QUALITY_REPOR
 |---|---|---|---|
 | 2026-11-04 | `bg-baseline` | passes (written) | baseline captured; a second capture of the same build matches it exactly in 22 worlds and within 1 level in Luminous Tide (the noise floor) |
 | 2026-11-04 | `01c45b0` (living worlds: music director, event director, Background intensity, 23 profiles, sky exposure, phase-continuous rates) | passes | identical in 22 worlds, Luminous Tide within noise (max 1 level, same hash as the noise-floor run): **playfield unchanged** |
+| 2026-12-22 | deliberate board change, at the owner's request (more spectacular clears, more block designs) | **rewritten** (`--update`): `blockMaterial.ts` (clear ripple), `boardMaterials.ts` (frame and grid answer clears and the beat), `FeedbackDirector.ts` (beams, flares, pillars, rings), `BurstSystem.ts` (thin ring), `uniforms.ts` (`clearRipple`), `blockSurfaces.ts`, `blockPresets.ts`, `blockDesigns.ts` (16 new designs) | not rerun. At rest the board is the same by construction (every addition is zero without a clear, a beat or music); the existing surfaces and presets are untouched |
