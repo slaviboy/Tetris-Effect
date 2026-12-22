@@ -142,3 +142,30 @@ To bring one in: on its page choose Download 3D Model, format glTF, and save the
 
 Mirror Flats and Golden Steppe need none: their creatures are models the project already had, and Golden Steppe's grass is the `grass` layer (a shader-drawn field, not a model).
 
+### Wanted for three new worlds (2026-12-22)
+
+The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences, not yet downloaded or opened. No world has been started; the owner may prefer other themes.
+
+| World | For | Model | Author | Licence | Faces | UID |
+|---|---|---|---|---|---|---|
+| Savanna at sundown | big animal, walking | [African Elephant Bull - Rigged & Animated](https://sketchfab.com/3d-models/436483857ce84c77bd0f6c76fb3d4d2d) | animalanimator | CC BY | 86k | `436483857ce84c77bd0f6c76fb3d4d2d` |
+| Savanna at sundown | big animal, walking | [Reticulated Giraffe - Rigged & Animated](https://sketchfab.com/3d-models/b8a7cf34d2614b8c93e76d5300f9aaaa) | animalanimator | CC BY | 59k | `b8a7cf34d2614b8c93e76d5300f9aaaa` |
+| Savanna at sundown | herd | [Zebra - Rigged](https://sketchfab.com/3d-models/5d6ff2749afc438b9989f91ecb242574) | NoaSeller | CC BY | 12k | `5d6ff2749afc438b9989f91ecb242574` |
+| Savanna at sundown | one, on a rise | [Black-Maned Male Lion - Rigged & Animated](https://sketchfab.com/3d-models/2c724cd1629641389f58eaffce7e8a37) | animalanimator | CC BY | 323k | `2c724cd1629641389f58eaffce7e8a37` |
+| Savanna at sundown | walking loop | [Animated Rhinoceros Walking Animal Loop](https://sketchfab.com/3d-models/32abc12d4fe44bd0b116b294194d9615) | LasquetiSpice | CC BY | 32k | `32abc12d4fe44bd0b116b294194d9615` |
+| Savanna at sundown | trees | [Acacia tree](https://sketchfab.com/3d-models/bb14c2bb679b4d0bb1c578a27e2ddabf) | evolveduk | CC BY | 8k | `bb14c2bb679b4d0bb1c578a27e2ddabf` |
+| Savanna at sundown | landmark tree | [Realistic HD African continental baobab (1/20)](https://sketchfab.com/3d-models/d42e970e89ce43f9b06cfef4d466eb7f) | PlantCatalog | CC BY | 40k | `d42e970e89ce43f9b06cfef4d466eb7f` |
+| Valley of dinosaurs | passing predator | [Tyrannosaurus rex – Animated](https://sketchfab.com/3d-models/3f39bdd3b5ee4e9494700c6addf51c23) | animalanimator | CC BY | 38k | `3f39bdd3b5ee4e9494700c6addf51c23` |
+| Valley of dinosaurs | flyers | [Male Pteranodon - Natural Locomotion Rig](https://sketchfab.com/3d-models/cfc9ae11a807447dbcaece3753ded59f) | animalanimator | CC BY | 70k | `cfc9ae11a807447dbcaece3753ded59f` |
+| Valley of dinosaurs | giants in the distance | [Animated Argentinosaurus (Free)](https://sketchfab.com/3d-models/e5f130a58bb04eb18520bc25f9f01576) | AneesAnimates | CC BY | 80k | `e5f130a58bb04eb18520bc25f9f01576` |
+| Valley of dinosaurs | herd | [Triceratop](https://sketchfab.com/3d-models/4425e68c2d8648e79159dc00ddeddf77) | kenchoo | CC BY | 17k | `4425e68c2d8648e79159dc00ddeddf77` |
+| Valley of dinosaurs | armoured grazer | [Animated Sauropelta (Free)](https://sketchfab.com/3d-models/c6373f12f3954facb8d5fe48055c9161) | AneesAnimates | CC BY | 83k | `c6373f12f3954facb8d5fe48055c9161` |
+| Valley of dinosaurs | plants | [Tropical Plants Pack M02P](https://sketchfab.com/3d-models/2f093afb792742438f0f7ba7eaab90f0) | mozzarellaARC | CC BY | 47k | `2f093afb792742438f0f7ba7eaab90f0` |
+| Valley of dinosaurs | ferns (scan) | [fern grass 02](https://sketchfab.com/3d-models/93d1f6a261e24b8394d0ea41cf985ef9) | POLYSCAN3D | CC BY | 2k | `93d1f6a261e24b8394d0ea41cf985ef9` |
+| Antarctic ice | colony, walking | [Walking Adelie Penguin](https://sketchfab.com/3d-models/09178de5f7634a7d904716bd14ac1be0) | heydotory | CC BY | 16k | `09178de5f7634a7d904716bd14ac1be0` |
+| Antarctic ice | colony, walking | [Walking Emperor Penguin Chick](https://sketchfab.com/3d-models/8985393a97944658bbf5dbc50856194a) | heydotory | CC BY | 15k | `8985393a97944658bbf5dbc50856194a` |
+| Antarctic ice | on the floes | [Aniamted Seal](https://sketchfab.com/3d-models/28d9c15e455b4bbca3843ca1a3629b76) | igor-lir | CC BY | 12k | `28d9c15e455b4bbca3843ca1a3629b76` |
+| Antarctic ice | icebergs | [Ice Glacier](https://sketchfab.com/3d-models/933b3c2ee51c48bb958d06655d1ff8bd) | gwenchana3 | CC BY | 5k | `933b3c2ee51c48bb958d06655d1ff8bd` |
+| Antarctic ice | ice towers (scan) | [Ice Castles NY — Ice Formations](https://sketchfab.com/3d-models/293eff95dafc409f8d203374e0ff45be) | kalois | CC BY | 335k | `293eff95dafc409f8d203374e0ff45be` |
+| Antarctic ice | glacier front (scan) | [Svalbard Ausfonna Glacier Wall](https://sketchfab.com/3d-models/5e85cea18e0d453d878ce089da4b0a92) | Sircher | CC BY | 286k | `5e85cea18e0d453d878ce089da4b0a92` |
+
