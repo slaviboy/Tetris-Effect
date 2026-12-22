@@ -288,6 +288,19 @@ export class FeedbackDirector {
             const p = cellToWorld(c.x, c.y);
             this.puff(p.x, p.y - 0.5, 0.5, 6, color.map((v) => v * 1.2) as [number, number, number], nowSec, { speed: 3, size: 0.25, up: 0.3 });
           }
+          // A streak of light down each column the piece fell through, in its own colour: the
+          // longer the drop, the longer and brighter the streak.
+          if (e.rows >= 3 && this.settings.intensity > 0.01) {
+            const k = Math.min(1.2, this.settings.intensity) * Math.min(1, 0.35 + e.rows / 16);
+            const tops = new Map<number, number>();
+            for (const c of e.cells) tops.set(c.x, Math.max(tops.get(c.x) ?? -99, c.y));
+            for (const [x, y] of tops) {
+              const p = cellToWorld(x, y);
+              const height = Math.min(e.rows, BOARD_H / 2 - p.y);
+              if (height <= 0.5) continue;
+              this.beams.emit({ x: p.x, y: p.y + 0.5 + height / 2, z: 0.3, r: color[0] * 1.5 * k, g: color[1] * 1.5 * k, b: color[2] * 1.5 * k, width: 0.7, height, duration: 0.24, kind: 'pillar' }, nowSec);
+            }
+          }
           this.camera.addTrauma(Math.min(0.35, 0.08 + e.rows * 0.012));
           this.onStageEvent?.({ kind: 'hardDrop', rows: e.rows, column: columnOf(e.cells) });
           break;
@@ -320,9 +333,16 @@ export class FeedbackDirector {
           this.onStageEvent?.({ kind: 'clear', lines: e.lines, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack });
           break;
         }
-        case 'levelUp':
+        case 'levelUp': {
+          // A level up lights both rails from floor to top and sends one wide ring out from the well.
+          if (this.settings.intensity > 0.01) {
+            const acc = this.hex(this.palette.accent, Math.min(1.2, this.settings.intensity) * 1.3);
+            for (const side of [-1, 1]) this.beams.emit({ x: side * (BOARD_W / 2 + 0.5), y: 1.5, z: 0.4, r: acc[0], g: acc[1], b: acc[2], width: 1.3, height: BOARD_H + 5, duration: 0.8, kind: 'pillar' }, nowSec);
+            this.shockwave(this.hex(this.palette.highlight, 0.6), 22, nowSec, 0.9);
+          }
           this.onStageEvent?.({ kind: 'levelUp', level: e.level });
           break;
+        }
         case 'boardReset':
           if (engine) this.dissolveStack(engine, nowSec);
           break;
