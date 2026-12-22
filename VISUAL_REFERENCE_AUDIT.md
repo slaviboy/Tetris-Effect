@@ -152,7 +152,7 @@ Built as original work to those observations, none of it copied:
 | White rows, hold, dust, then the fall | `FeedbackDirector` (cleared blocks as light, `clearDust`), `clearHold` and `clearSettle` in `BoardView` time it inside each mode's clear delay |
 | No beams, rings or flares | Removed (they were added on 2026-12-22 and looked wrong) |
 | One soft drop column | `DropBeams`, since the third pass a faint trail in the piece's own colour that thins out a third of the way up (the white column read as a flash on every drop) |
-| Light-holding blocks in one colour | The `litGlass` block preset (`litglass` surface) and a one-colour palette in 25 worlds; Moving Sands keeps its own blocks |
+| Light-holding blocks in one colour | The `litGlass` block preset (`litglass` surface) and a one-colour palette in 26 worlds; Moving Sands keeps its own blocks |
 | Lit when it lands, then draining | Per-block lock time in the block material (`lit`) |
 | The landing swells and spills into the blocks around | `frameUniforms.landing0..2` (the last three landings, `emitLanding`) and `landingSpill` in the block material: a swell over 0.1 s that reaches about 2.6 cells and drains in a second; harder landings are stronger (`landingStrength`) |
 | The light is in the block; rest is a rim around a dark body | The `litglass` surface: dark glass with a lit rim at rest, a lit body and a pale bright rim when full, white from the rim inwards past full. Nothing is drawn around a block, and lit blocks send no extra light to bloom |

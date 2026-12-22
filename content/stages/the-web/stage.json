@@ -1513,7 +1513,8 @@
         "bpm": 68
       },
       {"id": "the-web-spinneret", "title": "Spinneret", "kind": "composition", "src": "music/spinneret.ts", "bpm": 108},
-      {"id": "the-web-widows-tango", "title": "Widow's Tango", "kind": "composition", "src": "music/widows-tango.ts", "bpm": 120}
+      {"id": "the-web-widows-tango", "title": "Widow's Tango", "kind": "composition", "src": "music/widows-tango.ts", "bpm": 120},
+      {"id": "the-web-tarantella-for-the-bitten", "title": "Tarantella for the Bitten", "kind": "composition", "src": "music/tarantella-for-the-bitten.ts", "bpm": 144}
     ],
     "defaultTrack": "the-web-silk-and-shadow"
   },

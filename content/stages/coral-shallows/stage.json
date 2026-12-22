@@ -1459,6 +1459,13 @@
         "kind": "composition",
         "src": "music/turtle-current.ts",
         "bpm": 80
+      },
+      {
+        "id": "coral-shallows-reef-rush-hour",
+        "title": "Reef Rush Hour",
+        "kind": "composition",
+        "src": "music/reef-rush-hour.ts",
+        "bpm": 126
       }
     ]
   },

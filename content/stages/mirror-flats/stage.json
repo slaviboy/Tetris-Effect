@@ -646,6 +646,13 @@
         "kind": "composition",
         "src": "music/flamingo-walk.ts",
         "bpm": 108
+      },
+      {
+        "id": "mirror-flats-stars-underfoot",
+        "title": "Stars Underfoot",
+        "kind": "composition",
+        "src": "music/stars-underfoot.ts",
+        "bpm": 106
       }
     ]
   },

@@ -451,7 +451,8 @@
         "bpm": 110
       },
       {"id": "enchanted-wilderness-moss-and-moonlight", "title": "Moss and Moonlight", "kind": "composition", "src": "music/moss-and-moonlight.ts", "bpm": 72},
-      {"id": "enchanted-wilderness-foxfire", "title": "Foxfire", "kind": "composition", "src": "music/foxfire.ts", "bpm": 124}
+      {"id": "enchanted-wilderness-foxfire", "title": "Foxfire", "kind": "composition", "src": "music/foxfire.ts", "bpm": 124},
+      {"id": "enchanted-wilderness-toadstool-ring", "title": "Toadstool Ring", "kind": "composition", "src": "music/toadstool-ring.ts", "bpm": 192}
     ],
     "defaultTrack": "enchanted-wilderness-fireflies"
   },

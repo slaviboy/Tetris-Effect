@@ -79,6 +79,8 @@ Spider and ruin models imported from the owner's Sketchfab downloads with `scrip
 | `content/stages/mirror-flats/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/golden-steppe/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/golden-steppe/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/blackwater/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/blackwater/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/the-web/stage.json`, `stage.ts`, `shared.ts`, `ruins.ts`, `webs.ts`, `spiders.ts`, `eyes.ts`, `director.ts`, `director.test.ts`, `mist.ts`, `effects.ts`, `assets.json`, `music/silk-and-shadow.ts`, `music/eyes-in-the-dark.ts` | The Web: manifest, SDK module, procedural webs, spider behaviours and calibration, eyes, the setpiece director, mist and moon shafts, effects, and two original compositions | Original work for Prismfall |
 
 ### Sketchfab robot used by Red Horizon
@@ -606,5 +608,19 @@ Everything in `content/stages/dark-storm/` is original work for Prismfall: the l
 | `content/stages/mirror-flats/music/flamingo-walk.ts` | "Flamingo Walk", authored composition | Original work for Prismfall |
 | `content/stages/golden-steppe/music/main.ts` | "Open Country", authored composition | Original work for Prismfall |
 | `content/stages/golden-steppe/music/tall-grass.ts` | "Tall Grass", authored composition | Original work for Prismfall |
+| `content/stages/blackwater/music/main.ts` | "What Rises at Night", authored composition | Original work for Prismfall |
+| `content/stages/blackwater/music/ten-thousand-lanterns.ts` | "Ten Thousand Lanterns", authored composition | Original work for Prismfall |
+| `content/stages/blackwater/music/the-lure.ts` | "The Lure", authored composition | Original work for Prismfall |
+| `content/stages/blackwater/music/wings-full-of-stars.ts` | "Wings Full of Stars", authored composition | Original work for Prismfall |
+| `content/stages/coral-shallows/music/reef-rush-hour.ts` | "Reef Rush Hour", authored composition | Original work for Prismfall |
+| `content/stages/golden-steppe/music/night-herd.ts` | "Night Herd", authored composition | Original work for Prismfall |
+| `content/stages/mirror-flats/music/stars-underfoot.ts` | "Stars Underfoot", authored composition | Original work for Prismfall |
+| `content/stages/the-web/music/tarantella-for-the-bitten.ts` | "Tarantella for the Bitten", authored composition | Original work for Prismfall |
+| `content/stages/frozen-kingdom/music/frostwork.ts` | "Frostwork", authored composition | Original work for Prismfall |
+| `content/stages/northern-lights/music/substorm.ts` | "Substorm", authored composition | Original work for Prismfall |
+| `content/stages/enchanted-wilderness/music/toadstool-ring.ts` | "Toadstool Ring", authored composition | Original work for Prismfall |
+| `content/stages/tradewind-cove/music/windlass.ts` | "Windlass", authored composition | Original work for Prismfall |
+| `content/stages/wardens-spire/music/estampie-for-the-night-watch.ts` | "Estampie for the Night Watch", authored composition | Original work for Prismfall |
+| `content/stages/red-horizon/music/lullaby-for-a-welding-arm.ts` | "Lullaby for a Welding Arm", authored composition | Original work for Prismfall |
 | `content/stages/dark-storm/stage.json`, `stage.ts`, `shared.ts`, `director.ts`, `director.test.ts`, `bolt.ts`, `terrain.ts`, `terrain.test.ts`, `sky.ts`, `land.ts`, `props.ts`, `grass.ts`, `lightning.ts`, `rain.ts`, `effects.ts`, `assets.json` | Dark Storm manifest and SDK module: the storm director, procedural lightning channels, terrain, ray-marched cloud deck, wet ground and loch, props, grass, GPU rain, line clear and transition | Original work for Prismfall |
 | `src/audio/weather/stormSynth.ts`, `stormJobs.ts`, `stormRender.worker.ts`, `StormAudio.ts` | The weather sound engine: synthesised thunder, lightning cracks, rain droplet loops and noise beds | Original work for Prismfall |

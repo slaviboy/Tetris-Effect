@@ -1488,7 +1488,8 @@
         "bpm": 124
       },
       {"id": "red-horizon-assembly-line", "title": "Assembly Line", "kind": "composition", "src": "music/assembly-line.ts", "bpm": 132},
-      {"id": "red-horizon-red-optics", "title": "Red Optics", "kind": "composition", "src": "music/red-optics.ts", "bpm": 176}
+      {"id": "red-horizon-red-optics", "title": "Red Optics", "kind": "composition", "src": "music/red-optics.ts", "bpm": 176},
+      {"id": "red-horizon-lullaby-for-a-welding-arm", "title": "Lullaby for a Welding Arm", "kind": "composition", "src": "music/lullaby-for-a-welding-arm.ts", "bpm": 126}
     ],
     "defaultTrack": "red-horizon-iron-meridian"
   },

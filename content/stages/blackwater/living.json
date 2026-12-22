@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "description": "Black water: the bass breathes in the hammerheads and the far streams, the mids turn the lantern ring and lift the mantas, the treble lights the sparks, and at the peak of the music the ring closes around the well.",
+  "music": [
+    {
+      "layer": "hammerheads",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.22,
+      "role": "large"
+    },
+    {
+      "layer": "moon-shafts",
+      "target": "intensity",
+      "drive": "swell",
+      "amount": 0.4,
+      "role": "large"
+    },
+    {
+      "layer": "lantern-ring",
+      "target": "brightness",
+      "drive": "motion",
+      "amount": 0.28,
+      "role": "mid"
+    },
+    {
+      "layer": "lantern-stream",
+      "target": "brightness",
+      "drive": "motion",
+      "amount": 0.25,
+      "role": "mid"
+    },
+    {
+      "layer": "lantern-stream-far",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.22,
+      "role": "mid"
+    },
+    {
+      "layer": "mantas",
+      "target": "brightness",
+      "drive": "motion",
+      "amount": 0.2,
+      "role": "mid"
+    },
+    {
+      "layer": "comb-jellies",
+      "target": "glow",
+      "drive": "motion",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "sparks",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.45,
+      "role": "fine"
+    },
+    {
+      "layer": "marine-snow",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.25,
+      "role": "fine"
+    },
+    {
+      "layer": "marine-snow",
+      "target": "turbulence",
+      "drive": "flux",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "anglerfish",
+      "target": "brightness",
+      "drive": "accent",
+      "amount": 0.3,
+      "role": "beat",
+      "note": "the lure answers accents"
+    },
+    {
+      "layer": "sparks",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "sparks",
+      "target": "density",
+      "drive": "calm",
+      "amount": -0.35,
+      "role": "section",
+      "note": "fewer in calm passages"
+    },
+    {
+      "layer": "marine-snow",
+      "target": "density",
+      "drive": "calm",
+      "amount": -0.3,
+      "role": "section",
+      "note": "fewer in calm passages"
+    },
+    {
+      "layer": "sky",
+      "target": "exposure",
+      "drive": "intensity",
+      "amount": 0.12,
+      "role": "section"
+    }
+  ],
+  "events": [
+    {
+      "layer": "lantern-ring",
+      "on": "music:peak",
+      "action": "reveal",
+      "quantize": "bar",
+      "cooldown": 90,
+      "params": {
+        "hold": 16
+      }
+    },
+    {
+      "layer": "moon-shafts",
+      "on": "music:section",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "target": "intensity",
+        "amount": 0.5,
+        "attack": 3,
+        "hold": 4,
+        "release": 8
+      }
+    },
+    {
+      "layer": "manta-pass",
+      "on": "ambient",
+      "every": [
+        70,
+        130
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 24,
+      "params": {},
+      "weight": 1,
+      "vary": 0.25,
+      "group": "deep"
+    }
+  ]
+}

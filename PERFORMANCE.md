@@ -110,6 +110,22 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 - **The reef costs Coral Shallows about a third of its frame rate.** Measured alone later the same day (`--stages coral-shallows`, raw data `perf-results/perf-2026-12-22T16-34-52-521Z.json`): twelve coral mounds and fifteen sea fans from the downloaded models, about 1.4 million triangles in all (two of the mound models would not simplify below 312,000 and 179,000 triangles), three schools of fish, and the water's light and haze on each.
 - **Golden Steppe was the heaviest world as first built**, and the `grass` layer was why: 200,000 blades at High (280,000 at Ultra), twelve vertices each, drawn unsorted and shaded pixel by pixel (three noise lookups and the clear front in every fragment), about half the cost being fill. It fell below 60 fps at 4K High on WebGL 2. The grass was then changed to be lit once per vertex, to take each blade's dryness from the planting and to be planted nearest first, so far blades fail the depth test before they are shaded: measured alone the same day (`--stages golden-steppe`, raw data `perf-results/perf-2026-12-22T16-50-48-910Z.json`), 1.4 to 1.9 times the frame rate, with the same picture.
 
+## Blackwater — 2026-12-22
+
+Measured with `node scripts/perf.ts --quick --stages blackwater --settle 8000` and again with `--settle 14000 --progress 1` (the option was added for this: it holds the world as far into a run as given, so everything that arrives with the run is there). 5 s a cell, the AI playing Zen, uncapped. **The machine was not idle**: other programs' test runs were using it at the same time, so read these as a lower bound; the GPU times are the steadier figures. Raw data: `perf-results/perf-2026-12-22T21-28-45-623Z.json` and `perf-2026-12-22T21-32-01-662Z.json` (not committed).
+
+Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in ms**.
+
+| State of the run | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| the start (night; the hammerheads and most of the lantern ring not yet arrived) | WebGPU | 385 (3.2) · 0.6 | 396 (3.2) · 0.8 | 165 (9.2) · 2.2 | 220 (6.3) · 2.1 |
+| the start | WebGL 2 | 258 (5.2) | 239 (6.7) | 121 (11.3) | 123 (10.2) |
+| everything arrived (`--progress 1`) | WebGPU | 280 (5.0) · 0.8 | 297 (4.4) · 1.0 | 225 (5.9) · 2.5 | 260 (5.4) · 2.4 |
+| everything arrived | WebGL 2 | 159 (11.1) | 128 (11.2) | 122 (10.4) | 101 (15.7) |
+
+- **It is a light world for the GPU**: 0.6 to 2.5 ms, because nearly everything in it is additive points on black (132,580 of them in its manifest, the manta that passes on a QUAD included, before the quality preset scales the counts) and there is no terrain, water or shadow. The frame time is the CPU's (88 to 96 draw calls with everything arrived, each animated model posing its skeleton), which is also why the cells are noisy under load: a High cell came out slower than its Ultra neighbour more than once.
+- The lowest cell is 101 fps (WebGL 2, 4K Ultra, everything arrived).
+
 ## Dark Storm
 
 Measured 2026-11-04 with `node scripts/perf.ts --port 4195 --dist dist-storm --stages dark-storm --presets high,ultra --resolutions 2560x1080,2560x1440,3840x2160 --seconds 8` (a private test build; `--port`, `--dist` and `--resolutions` were added to the script for parallel work), the AI playing Zen, uncapped frame rate, the storm running on its own (strikes, rain and flashes as they come). Raw data: `perf-results/perf-2026-11-04T00-36-01-973Z.json` (not committed). Each cell is **fps (p95 frame time in ms)**, WebGPU cells add **· GPU time in ms**.

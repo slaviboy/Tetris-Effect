@@ -1643,6 +1643,13 @@
         "kind": "composition",
         "src": "music/tall-grass.ts",
         "bpm": 88
+      },
+      {
+        "id": "golden-steppe-night-herd",
+        "title": "Night Herd",
+        "kind": "composition",
+        "src": "music/night-herd.ts",
+        "bpm": 98
       }
     ]
   },

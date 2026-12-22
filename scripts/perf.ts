@@ -3,10 +3,11 @@
  * quality presets, backends and stages, recording frame time, GPU time and renderer counters.
  *
  * Usage: npm run perf -- [--quick] [--stages a,b] [--presets high,ultra] [--backends webgpu,webgl2] [--seconds 8] [--settle 2500]
- *   [--resolutions 2560x1440,3840x2160] [--port 4174 --dist dist-test]
+ *   [--resolutions 2560x1440,3840x2160] [--port 4174 --dist dist-test] [--progress 1]
  * Requires a test build (npm run build:test); started automatically if dist-test is missing.
  * --port and --dist measure a private test build instead (as in stage-shots.ts); --resolutions picks
- * rows of the full matrix by name.
+ * rows of the full matrix by name. --progress measures worlds as they are that far into a run (0..1):
+ * everything that arrives with the run is there and the daylight is up, the heaviest a world gets.
  */
 import { chromium, type Page } from '@playwright/test';
 import { spawn, execSync, type ChildProcess } from 'node:child_process';
@@ -23,6 +24,8 @@ const quick = args.includes('--quick');
 const seconds = Number(opt('seconds', quick ? '5' : '8'));
 /** Milliseconds between starting the game and measuring (heavy worlds finish building in this time). */
 const settleMs = Number(opt('settle', '2500'));
+/** Run progress to hold the world at (0..1), or NaN for the game's own (a fresh run: 0). */
+const progress = Number(opt('progress', 'NaN'));
 const presets = opt('presets', quick ? 'high,ultra' : 'low,medium,high,ultra').split(',');
 const backends = opt('backends', 'webgpu,webgl2').split(',');
 const stages = opt('stages', '').split(',').filter(Boolean);
@@ -82,7 +85,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
 
 /** Shape of the dev/test debug hooks used here (window.__PRISMFALL__). */
 interface Hooks {
-  shell: { aiStep(): boolean; startGame(o: { modeId: string; variantId: string; stageId: string }): void; quitToMenu(): void };
+  shell: { aiStep(): boolean; startGame(o: { modeId: string; variantId: string; stageId: string }): void; quitToMenu(): void; previewProgress: number | null };
   perfStore: { getState(): Record<string, unknown> };
   updateSection(section: string, patch: unknown): void;
   getSettings(): { setup: { stageId: string } };
@@ -138,10 +141,11 @@ try {
             },
             { p: preset, st: stage },
           );
-          await page.evaluate(() => {
+          await page.evaluate((held) => {
             const h = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+            h.shell.previewProgress = held;
             h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: h.getSettings().setup.stageId });
-          });
+          }, Number.isNaN(progress) ? null : progress);
           await page.waitForTimeout(settleMs);
           const m = await measure(page);
           const row: Result = { stage, backend, preset, resolution: res.name, ...m };

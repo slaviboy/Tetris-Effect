@@ -142,6 +142,25 @@ To bring one in: on its page choose Download 3D Model, format glTF, and save the
 
 Mirror Flats and Golden Steppe need none: their creatures are models the project already had, and Golden Steppe's grass is the `grass` layer (a shader-drawn field, not a model).
 
+### Blackwater: built from models already here (2026-12-22)
+
+The world Blackwater (open ocean at midnight, every animal drawn in points of its own light) needed no downloads. Its creatures are four models the owner had already downloaded, two of them unused until now, all rendered as glowing particles (`render: "particles"`, `style: "glow"`):
+
+| In the world | Model | File |
+|---|---|---|
+| The hammerhead school turning overhead | "Waltz of the sharks" by Eques_inferno (CC BY) | `content/shared/creatures/hammerheads.glb` (its light-beam planes left out with `particles.exclude`) |
+| The anglerfish beside the well | "Anglerfish" by Abby_Holzworth1 (CC BY) | `content/shared/creatures/anglerfish.glb` |
+| The two mantas, and the one that passes close on a QUAD | "Manta_new" by yaniu03 (CC BY) | `content/shared/creatures/manta.glb` |
+| The bait balls | "Animated Swimming Tropical Fish School Loop" by LasquetiSpice (CC BY) | `content/shared/creatures/reef-fish-school.glb` |
+
+Three more would add to it and are optional (picked from thumbnails and listed licences, not downloaded or opened):
+
+| For | Model | Author | Licence | Faces | UID |
+|---|---|---|---|---|---|
+| a real deep-sea shark, passing | [Animated Frilled Shark](https://sketchfab.com/3d-models/2b7eba3fc9aa4cdc8f62d5c2c20c6419) | AneesAnimates | CC BY | 94k | `2b7eba3fc9aa4cdc8f62d5c2c20c6419` |
+| jellyfish in place of the built-in ones | [Animated fried egg jellyfish - NHM Wien](https://sketchfab.com/3d-models/9f47a81921ef4b25af115b91c2b7d539) | mwintersberger | CC BY | 27k | `9f47a81921ef4b25af115b91c2b7d539` |
+| a squid in the far dark | [Giant Squid Creature](https://sketchfab.com/3d-models/b8b1738f406749aa8ffd53f7ac84132c) | ethanchew | CC BY | 42k | `b8b1738f406749aa8ffd53f7ac84132c` |
+
 ### Wanted for three new worlds (2026-12-22)
 
 The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences, not yet downloaded or opened. No world has been started; the owner may prefer other themes.

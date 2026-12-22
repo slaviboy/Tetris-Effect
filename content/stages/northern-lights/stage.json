@@ -706,7 +706,8 @@
         "src": "music/magnetic-north.ts",
         "bpm": 100
       },
-      {"id": "northern-lights-polar-night", "title": "Polar Night", "kind": "composition", "src": "music/polar-night.ts", "bpm": 60}
+      {"id": "northern-lights-polar-night", "title": "Polar Night", "kind": "composition", "src": "music/polar-night.ts", "bpm": 60},
+      {"id": "northern-lights-substorm", "title": "Substorm", "kind": "composition", "src": "music/substorm.ts", "bpm": 156}
     ],
     "defaultTrack": "northern-lights-curtains"
   },

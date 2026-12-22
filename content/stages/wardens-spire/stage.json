@@ -290,7 +290,8 @@
         "bpm": 96
       },
       {"id": "wardens-spire-beacon-fire", "title": "Beacon Fire", "kind": "composition", "src": "music/beacon-fire.ts", "bpm": 126},
-      {"id": "wardens-spire-the-caged-fire", "title": "The Caged Fire", "kind": "composition", "src": "music/the-caged-fire.ts", "bpm": 84}
+      {"id": "wardens-spire-the-caged-fire", "title": "The Caged Fire", "kind": "composition", "src": "music/the-caged-fire.ts", "bpm": 84},
+      {"id": "wardens-spire-estampie-for-the-night-watch", "title": "Estampie for the Night Watch", "kind": "composition", "src": "music/estampie-for-the-night-watch.ts", "bpm": 116}
     ],
     "defaultTrack": "wardens-spire-sleepless-watch"
   },

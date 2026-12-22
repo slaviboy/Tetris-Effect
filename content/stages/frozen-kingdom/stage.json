@@ -708,7 +708,8 @@
         "src": "music/diamond-dust.ts",
         "bpm": 132
       },
-      {"id": "frozen-kingdom-sleigh-tracks", "title": "Sleigh Tracks", "kind": "composition", "src": "music/sleigh-tracks.ts", "bpm": 118}
+      {"id": "frozen-kingdom-sleigh-tracks", "title": "Sleigh Tracks", "kind": "composition", "src": "music/sleigh-tracks.ts", "bpm": 118},
+      {"id": "frozen-kingdom-frostwork", "title": "Frostwork", "kind": "composition", "src": "music/frostwork.ts", "bpm": 100}
     ],
     "defaultTrack": "frozen-kingdom-glass-meridian"
   },
