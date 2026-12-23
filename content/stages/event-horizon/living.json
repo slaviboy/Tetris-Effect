@@ -1,0 +1,242 @@
+{
+  "schemaVersion": 1,
+  "description": "A black hole that breathes with the music: the bass fills the disc and lifts it, the mids stir its gas, the treble runs as glints round the photon ring, a build draws the inner edge closer, and in the break the hole dims, everything turns more slowly and the stars come out. Written for \"Slower Near the Edge\" (intensity 0.86 and 0.95 in its two drops, 0.16 in the break between them).",
+  "music": [
+    {
+      "layer": "disc",
+      "target": "brightness",
+      "drive": "swell",
+      "amount": 0.16,
+      "role": "large"
+    },
+    {
+      "layer": "disc",
+      "target": "thickness",
+      "drive": "swell",
+      "amount": 0.55,
+      "role": "large"
+    },
+    {
+      "layer": "disc",
+      "target": "arms",
+      "drive": "body",
+      "amount": 0.35,
+      "role": "large",
+      "note": "the bass runs along the two spiral arms"
+    },
+    {
+      "layer": "disc",
+      "target": "turbulence",
+      "drive": "motion",
+      "amount": 0.7,
+      "role": "mid"
+    },
+    {
+      "layer": "disc",
+      "target": "glints",
+      "drive": "detail",
+      "amount": 0.9,
+      "role": "fine",
+      "note": "light that runs round the shadow"
+    },
+    {
+      "layer": "disc",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.18,
+      "role": "section"
+    },
+    {
+      "layer": "disc",
+      "target": "thickness",
+      "drive": "intensity",
+      "amount": 0.35,
+      "role": "section"
+    },
+    {
+      "layer": "disc",
+      "target": "edge",
+      "drive": "tension",
+      "amount": -0.08,
+      "role": "section",
+      "note": "a build draws the inner edge closer to the hole"
+    },
+    {
+      "layer": "disc",
+      "target": "heat",
+      "drive": "release",
+      "amount": 0.05,
+      "role": "section",
+      "note": "after the drop the gas stays a little hotter"
+    },
+    {
+      "layer": "disc",
+      "target": "brightness",
+      "drive": "calm",
+      "amount": -0.16,
+      "role": "section",
+      "note": "the hole dims in the quiet passages"
+    },
+    {
+      "layer": "sky",
+      "target": "stars",
+      "drive": "calm",
+      "amount": 0.35,
+      "role": "section",
+      "note": "and the stars come out"
+    },
+    {
+      "layer": "sky",
+      "target": "glint",
+      "drive": "shimmer",
+      "amount": 0.8,
+      "role": "fine"
+    },
+    {
+      "layer": "rocks",
+      "target": "brightness",
+      "drive": "swell",
+      "amount": 0.16,
+      "role": "large",
+      "note": "they have no light but the disc's"
+    },
+    {
+      "layer": "dust",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.25,
+      "role": "mid"
+    },
+    {
+      "layer": "dust",
+      "target": "drift",
+      "drive": "motion",
+      "amount": 0.6,
+      "role": "mid"
+    },
+    {
+      "layer": "dust",
+      "target": "sparkle",
+      "drive": "detail",
+      "amount": 0.6,
+      "role": "fine"
+    }
+  ],
+  "events": [
+    {
+      "layer": "disc",
+      "on": "ambient",
+      "every": [
+        16,
+        34
+      ],
+      "action": "burst",
+      "quantize": "beat",
+      "cooldown": 8,
+      "params": {
+        "count": 1
+      },
+      "group": "infall",
+      "weight": 3
+    },
+    {
+      "layer": "disc",
+      "on": "ambient",
+      "every": [
+        16,
+        34
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 24,
+      "params": {},
+      "group": "infall",
+      "weight": 1,
+      "vary": 0.25
+    },
+    {
+      "layer": "comet",
+      "on": "ambient",
+      "every": [
+        55,
+        110
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {}
+    },
+    {
+      "layer": "disc",
+      "on": "music:phrase",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 18,
+      "chance": 0.6,
+      "params": {
+        "target": "glints",
+        "amount": 1.2,
+        "attack": 1.5,
+        "hold": 1.5,
+        "release": 5
+      }
+    },
+    {
+      "layer": "disc",
+      "on": "music:drop",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {
+        "target": "arms",
+        "amount": 0.7,
+        "attack": 2,
+        "hold": 6,
+        "release": 10
+      }
+    },
+    {
+      "layer": "disc",
+      "on": "music:drop",
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {}
+    },
+    {
+      "layer": "sky",
+      "on": "music:drop",
+      "action": "wave",
+      "quantize": "bar",
+      "cooldown": 45,
+      "params": {
+        "strength": 0.45
+      }
+    },
+    {
+      "layer": "sky",
+      "on": "music:break",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 60,
+      "params": {
+        "target": "glint",
+        "amount": 1.5,
+        "attack": 4,
+        "hold": 12,
+        "release": 10
+      }
+    }
+  ],
+  "classes": {
+    "disc.arms": "light",
+    "disc.glints": "light",
+    "disc.heat": "none",
+    "disc.edge": "none",
+    "star.heat": "none",
+    "comet.heat": "none",
+    "sky.density": "none",
+    "dust.brightness": "particles",
+    "dust.density": "particles"
+  }
+}
