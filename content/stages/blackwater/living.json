@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Black water: the bass breathes in the hammerheads and the far streams, the mids turn the lantern ring and lift the mantas, the treble lights the sparks, and at the peak of the music the ring closes around the well.",
+  "description": "Black water: the bass breathes in the hammerheads and the bait ball, the mids drive the shoals of lanternfish and lift the mantas, accents send a flash down the shoals, the treble lights the sparks, and at the peak of the music every lantern gathers into the ring around the well.",
   "music": [
     {
       "layer": "hammerheads",
@@ -17,24 +17,10 @@
       "role": "large"
     },
     {
-      "layer": "lantern-ring",
+      "layer": "lanterns",
       "target": "brightness",
       "drive": "motion",
-      "amount": 0.28,
-      "role": "mid"
-    },
-    {
-      "layer": "lantern-stream",
-      "target": "brightness",
-      "drive": "motion",
-      "amount": 0.25,
-      "role": "mid"
-    },
-    {
-      "layer": "lantern-stream-far",
-      "target": "brightness",
-      "drive": "body",
-      "amount": 0.22,
+      "amount": 0.24,
       "role": "mid"
     },
     {
@@ -109,11 +95,55 @@
       "drive": "intensity",
       "amount": 0.12,
       "role": "section"
+    },
+    {
+      "layer": "lanterns",
+      "target": "wave",
+      "drive": "accent",
+      "amount": 0.8,
+      "role": "beat",
+      "note": "a flash runs down the shoals"
+    },
+    {
+      "layer": "bait-ball",
+      "target": "wave",
+      "drive": "motion",
+      "amount": 0.6,
+      "role": "mid",
+      "note": "the ball turns and its flanks flash"
+    },
+    {
+      "layer": "bait-ball",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.2,
+      "role": "mid"
+    },
+    {
+      "layer": "mantas",
+      "target": "pulse",
+      "drive": "swell",
+      "amount": 0.6,
+      "role": "mid"
+    },
+    {
+      "layer": "hammerheads",
+      "target": "pulse",
+      "drive": "intensity",
+      "amount": 0.7,
+      "role": "section"
+    },
+    {
+      "layer": "hunter",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.18,
+      "role": "mid"
     }
   ],
   "events": [
     {
-      "layer": "lantern-ring",
+      "layer": "lanterns",
       "on": "music:peak",
       "action": "reveal",
       "quantize": "bar",
