@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "id": "valley-of-giants",
+  "name": "Valley of Giants",
+  "description": "The comet’s last morning. A river plain at the end of the Cretaceous, giants you feel before you see them, and in the sky a comet that is larger every time you look.",
+  "order": 38,
+  "module": "stage.ts",
+  "tags": ["prehistoric", "river", "comet", "dawn", "creatures", "calm"],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "palette": { "accent": "#c4dc58", "secondary": "#8f86d8", "highlight": "#f2f6da", "fog": "#0c1626", "plate": "#05080a" },
+  "fog": { "color": "#0c1626", "density": 0.0009 },
+  "backdrop": { "top": "#070d20", "bottom": "#0a1614", "glow": "#2a4a5a" },
+  "lighting": {
+    "key": { "color": "#dfe6ff", "intensity": 1.3, "azimuth": 30, "elevation": 38 },
+    "rim": { "color": "#c4d8a0", "intensity": 0.5 },
+    "ambient": { "sky": "#1a2438", "ground": "#0a0e0a", "intensity": 0.5 },
+    "accents": [{ "color": "#c4dc58", "intensity": 7, "x": -9, "y": -6, "z": 6 }, { "color": "#f0d890", "intensity": 6, "x": 9, "y": 8, "z": 6 }],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1,
+    "contrast": 1.06,
+    "tint": [1, 1, 1],
+    "vignette": 0.3,
+    "bloomThreshold": 0.34,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.3,
+    "exposure": 1
+  },
+  "camera": { "pitch": 2, "yaw": 0, "sway": 0.4, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": { "I": "#c4dc58", "O": "#d2e060", "T": "#c2d64e", "S": "#ccdc5a", "Z": "#bed24a", "J": "#c6d850", "L": "#cede5c" }
+  },
+  "requires": { "sdk": "^1.10.0" },
+  "clearWave": { "far": 1000, "travel": 3.8 },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      { "section": ["drop"], "layer": "mist", "target": "stir", "scale": 1.3, "anticipate": 0.5 },
+      { "section": ["drop"], "layer": "ferns", "target": "wind", "scale": 1.3, "anticipate": 0.5 },
+      { "section": ["drop"], "layer": "pollen", "target": "brightness", "scale": 1.4, "anticipate": 0.5 },
+      { "section": ["break"], "layer": "mist", "target": "stir", "scale": 0.7 },
+      { "section": ["break"], "layer": "pollen", "target": "speed", "scale": 0.6 },
+      { "section": ["break"], "layer": "mist", "target": "glow", "scale": 1.2 }
+    ]
+  },
+  "events": [
+    { "layer": "herds", "on": "combo>=4", "quantize": "bar", "cooldown": 45, "action": "pass" },
+    { "layer": "comet", "on": "b2b", "quantize": "bar", "cooldown": 30, "action": "burst" }
+  ],
+  "environment": {
+    "layers": [
+      { "id": "land", "type": "giantsLand", "params": {  } },
+      { "id": "sky", "type": "giantsSky", "params": {  } },
+      { "id": "plume", "type": "giantsPlume", "params": {  } },
+      { "id": "comet", "type": "giantsComet", "params": { "azimuth": 26.5, "elevation": 10.5, "tilt": 66 } },
+      { "id": "fragments", "type": "giantsFragments", "params": { "comet": { "azimuth": 26.5, "elevation": 10.5, "tilt": 66 } } },
+      {
+        "id": "herds",
+        "type": "giantsHerds",
+        "params": {
+          "unseen": ["titans", "horned", "duckbills", "armoured"],
+          "herds": [
+            {
+              "id": "titans",
+              "position": [104, 0, -138],
+              "via": [[90, 0, -206], [128, 0, -254], [181, 0, -214]],
+              "to": [164, 0, -152],
+              "closed": true,
+              "smooth": true,
+              "speed": 2.7,
+              "stops": [{ "at": 0.42, "for": 14 }],
+              "animals": [
+                { "phase": 0.02, "stops": [{ "at": 0.42, "for": 14 }] },
+                { "phase": 0.15, "shift": [3, -2], "stops": [{ "at": 0.5659, "for": 14 }] },
+                { "phase": 0.232, "shift": [2, -4], "size": 0.62, "stops": [{ "at": 0.6579, "for": 14 }] }
+              ],
+              "gait": { "stride": 6, "gauge": 3.4, "behind": 0.7, "laps": 2, "duty": 0.72 },
+              "body": { "length": 11, "radius": 4.6, "height": 13 },
+              "weight": 1.25,
+              "sound": 0.55,
+              "dew": { "reach": 5.6, "size": 0.36 },
+              "breath": { "every": 7.5, "height": 17, "ahead": 17, "reach": 11, "size": 0.52, "light": 1.15, "standing": 0.8 },
+              "stroll": 0.1,
+              "seed": 5
+            },
+            {
+              "id": "horned",
+              "position": [-41, 0, -46],
+              "via": [[-50, 0, -84], [-84, 0, -104], [-112, 0, -66]],
+              "to": [-76, 0, -26],
+              "closed": true,
+              "smooth": true,
+              "speed": 3.6,
+              "stops": [{ "at": 0.34, "for": 11 }],
+              "animals": [
+                { "phase": 0.02, "stops": [{ "at": 0.34, "for": 11 }] },
+                { "phase": 0.103, "shift": [2, 1.5], "stops": [{ "at": 0.4389, "for": 11 }] },
+                { "phase": 0.192, "shift": [-1.5, -1], "stops": [{ "at": 0.545, "for": 11 }] },
+                { "phase": 0.262, "shift": [-0.5, 0], "size": 0.68, "stops": [{ "at": 0.6284, "for": 11 }] },
+                { "phase": 0.345, "shift": [-2, 1], "stops": [{ "at": 0.7273, "for": 11 }] }
+              ],
+              "gait": { "stride": 6.4, "gauge": 2.4, "behind": 0.7, "laps": 1, "duty": 0.68 },
+              "body": { "length": 7, "radius": 3, "height": 7 },
+              "weight": 0.85,
+              "sound": 0.4,
+              "dew": { "reach": 3.8, "size": 0.23 },
+              "breath": { "every": 4.6, "height": 5.5, "ahead": 9.5, "reach": 6, "size": 0.27 },
+              "from": [0.02, 0.12],
+              "stroll": 0.14,
+              "seed": 13
+            },
+            {
+              "id": "duckbills",
+              "position": [178, 0, -98],
+              "via": [[120, 0, -92], [84, 0, -78], [60, 0, -55], [60, 0, -40], [84, 0, -35]],
+              "to": [138, 0, -48],
+              "closed": false,
+              "smooth": true,
+              "speed": 6,
+              "fade": 0.1,
+              "stops": [{ "at": 0.42, "for": 13 }],
+              "animals": [
+                { "phase": 0, "stops": [{ "at": 0.42, "for": 13 }] },
+                { "phase": 0.08, "shift": [2, 2], "stops": [{ "at": 0.53, "for": 13 }] },
+                { "phase": 0.16, "shift": [-1.5, 3], "stops": [{ "at": 0.64, "for": 13 }] },
+                { "phase": 0.25, "shift": [0, 1], "stops": [{ "at": 0.7638, "for": 13 }] }
+              ],
+              "gait": { "stride": 7.6, "gauge": 1.5, "behind": 0.8, "laps": 1, "duty": 0.62 },
+              "body": { "length": 7, "radius": 2.2, "height": 7.5 },
+              "weight": 0.6,
+              "sound": 0.3,
+              "dew": { "reach": 3.2, "size": 0.22 },
+              "breath": { "every": 3.9, "height": 8, "ahead": 8.5, "reach": 5, "size": 0.29 },
+              "from": [0.3, 0.4],
+              "stroll": 0.14,
+              "seed": 21
+            },
+            {
+              "id": "armoured",
+              "position": [-25, 0, -10],
+              "via": [[-33, 0, -24], [-46, 0, -20], [-44, 0, -3]],
+              "to": [-32, 0, 0],
+              "closed": true,
+              "smooth": true,
+              "speed": 1.7,
+              "animals": [
+                { "phase": 0.05, "stops": [{ "at": 0.2, "for": 9 }, { "at": 0.63, "for": 14 }] },
+                { "phase": 0.6, "shift": [1.5, -2], "size": 0.8, "stops": [{ "at": 0.2, "for": 14 }, { "at": 0.75, "for": 9 }] }
+              ],
+              "gait": { "stride": 3.4, "gauge": 2, "behind": 0.4, "laps": 1, "duty": 0.72 },
+              "body": { "length": 5, "radius": 2.4, "height": 3.6 },
+              "weight": 0.55,
+              "sound": 0.28,
+              "dew": { "reach": 2.2, "size": 0.11 },
+              "breath": { "every": 4.9, "height": 3, "ahead": 5.8, "reach": 2.8, "size": 0.13, "standing": 0.6 },
+              "from": [0.12, 0.25],
+              "stroll": 0.2,
+              "seed": 34
+            }
+          ],
+          "passing": [
+            {
+              "id": "passing-left",
+              "position": [-92, 0, -96],
+              "via": [[-58, 0, -58], [-33, 0, -22], [-24, 0, 2]],
+              "to": [-34, 0, 34],
+              "closed": false,
+              "smooth": true,
+              "speed": 5.2,
+              "fade": 0.08,
+              "gait": { "legs": 2, "stride": 9.2, "gauge": 1.5, "duty": 0.6 },
+              "body": { "length": 8, "radius": 3.2, "height": 11 },
+              "weight": 1.1,
+              "sound": 0.6,
+              "dew": { "reach": 3.6, "size": 0.12 },
+              "breath": { "every": 3.4, "height": 10.5, "ahead": 8, "reach": 6, "size": 0.17, "light": 0.9 }
+            },
+            {
+              "id": "passing-right",
+              "position": [96, 0, -92],
+              "via": [[70, 0, -66], [51, 0, -40], [40, 0, -4]],
+              "to": [44, 0, 36],
+              "closed": false,
+              "smooth": true,
+              "speed": 4.6,
+              "fade": 0.08,
+              "gait": { "stride": 7.4, "gauge": 3, "behind": 0.6, "laps": 1, "duty": 0.7 },
+              "body": { "length": 9, "radius": 3.8, "height": 9 },
+              "weight": 1.1,
+              "sound": 0.6,
+              "dew": { "reach": 3.8, "size": 0.13 },
+              "breath": { "every": 3.8, "height": 7, "ahead": 9.5, "reach": 6, "size": 0.18, "light": 0.9 }
+            }
+          ]
+        }
+      },
+      { "id": "ferns", "type": "giantsFerns", "params": {  } },
+      { "id": "mist", "type": "giantsMist", "params": {  } },
+      { "id": "spores", "type": "giantsSpores", "params": {  } },
+      {
+        "id": "fireflies",
+        "type": "fireflies",
+        "params": {
+          "count": 400,
+          "area": { "azimuth": [20, 46], "elevation": [-19, -3.5], "distance": [16, 150], "eye": [0, 1.1, 31], "clearance": 20 },
+          "lantern": 0.11,
+          "color": "#c8f06a",
+          "core": "#fdffd8",
+          "brightness": 1.5,
+          "synchrony": 0.4,
+          "burstPeriod": 8,
+          "activity": 0.95,
+          "perched": 0.35,
+          "wander": 2.2,
+          "speed": 0.7,
+          "bloom": 0.2,
+          "seed": 19
+        },
+        "bind": [
+          {
+            "feature": "game.daylight",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "brightness",
+            "amount": -1,
+            "min": 0
+          },
+          {
+            "feature": "game.daylight",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "activity",
+            "amount": -1,
+            "min": 0,
+            "max": 1
+          }
+        ]
+      },
+      {
+        "id": "pollen",
+        "type": "particles",
+        "params": {
+          "count": 1500,
+          "center": [0, -5.5, -72],
+          "size": [210, 15, 112],
+          "color": "#dcf2c4",
+          "colorB": "#fff0cc",
+          "minSize": 0.05,
+          "maxSize": 0.15,
+          "velocity": [-0.7, 0.08, 0.25],
+          "turbulence": 0.25,
+          "flow": { "strength": 2.4, "scale": 17, "speed": 0.3 },
+          "twinkle": 0.35,
+          "brightness": 0.4,
+          "shape": "soft",
+          "additive": true,
+          "bloom": 0.04,
+          "clearWave": { "brightness": 1.6, "stir": 1.4 },
+          "play": { "glow": 0.5, "swell": 0.2 },
+          "seed": 31
+        }
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": [
+      { "layer": "comet", "target": "glow", "feature": "game.heat", "amount": 0.3, "category": "lighting", "attackMs": 1500, "releaseMs": 6000 },
+      {
+        "layer": "spores",
+        "target": "brightness",
+        "feature": "game.heat",
+        "amount": 0.5,
+        "category": "particles",
+        "attackMs": 1500,
+        "releaseMs": 6000
+      },
+      { "layer": "mist", "target": "glow", "feature": "game.clearWave", "amount": 0.35, "category": "lighting", "attackMs": 400, "releaseMs": 3000 },
+      { "layer": "ferns", "target": "wind", "feature": "game.danger", "amount": 0.7, "attackMs": 1500, "releaseMs": 4000 },
+      { "layer": "mist", "target": "stir", "feature": "game.danger", "amount": 0.6, "attackMs": 1500, "releaseMs": 4000 }
+    ]
+  },
+  "effects": { "lineClear": { "effect": "bloomSeeds", "params": {  } }, "landing": { "shape": "soft" }, "transition": { "effect": "mist", "params": {  } } },
+  "music": {
+    "bpm": 74,
+    "beatsPerBar": 4,
+    "tracks": [{ "id": "valley-of-giants-main", "title": "Ferns and Thunder", "kind": "composition", "src": "music/main.ts" }],
+    "defaultTrack": "valley-of-giants-main"
+  },
+  "ambience": { "preset": "wilderness", "level": 1 },
+  "sfx": { "preset": "organic", "material": "wood" },
+  "unlock": { "type": "always" },
+  "thumbnail": "previews/thumb.jpg"
+}

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "description": "Valley of Giants: the bass breathes in the comet’s head and the glow of the mist, the mids drive the wind in the ferns and the kinks of the ion tail, the treble makes stars, dew and spores sparkle, accents brighten the giants’ footfalls, and at a drop the comet’s blue tail breaks off and a new one grows.",
+  "music": [
+    { "layer": "comet", "target": "glow", "drive": "body", "amount": 0.2, "role": "large" },
+    { "layer": "comet", "target": "dust", "drive": "swell", "amount": 0.22, "role": "large" },
+    { "layer": "mist", "target": "glow", "drive": "body", "amount": 0.24, "role": "large" },
+    { "layer": "land", "target": "veil", "drive": "swell", "amount": 0.2, "role": "large" },
+    { "layer": "ferns", "target": "wind", "drive": "motion", "amount": 0.5, "role": "mid" },
+    { "layer": "comet", "target": "kink", "drive": "motion", "amount": 0.7, "role": "mid" },
+    { "layer": "mist", "target": "stir", "drive": "flux", "amount": 0.4, "role": "mid" },
+    { "layer": "pollen", "target": "speed", "drive": "motion", "amount": 0.4, "role": "mid" },
+    { "layer": "comet", "target": "ion", "drive": "detail", "amount": 0.35, "role": "fine" },
+    { "layer": "sky", "target": "twinkle", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "spores", "target": "dew", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "spores", "target": "brightness", "drive": "detail", "amount": 0.4, "role": "fine" },
+    { "layer": "pollen", "target": "brightness", "drive": "detail", "amount": 0.35, "role": "fine" },
+    { "layer": "spores", "target": "glints", "drive": "detail", "amount": 0.5, "role": "fine" },
+    { "layer": "herds", "target": "dew", "drive": "accent", "amount": 0.35, "role": "beat", "note": "footfalls on an accent throw brighter dew" },
+    { "layer": "plume", "target": "wind", "drive": "intensity", "amount": 0.35, "role": "section" },
+    { "layer": "ferns", "target": "wind", "drive": "tension", "amount": 0.35, "role": "section", "note": "the wind gets up through a build" },
+    { "layer": "fireflies", "target": "activity", "drive": "calm", "amount": 0.4, "role": "section", "note": "more of them in the quiet passages" },
+    { "layer": "sky", "target": "milkyWay", "drive": "calm", "amount": 0.35, "role": "section", "note": "the sky opens when the music rests" }
+  ],
+  "events": [
+    { "layer": "herds", "on": "ambient", "every": [50, 100], "action": "pass", "quantize": "bar", "cooldown": 45, "group": "plain", "weight": 2 },
+    {
+      "layer": "fragments",
+      "on": "ambient",
+      "every": [28, 70],
+      "action": "burst",
+      "quantize": "beat",
+      "cooldown": 14,
+      "group": "heavens",
+      "weight": 2
+    },
+    { "layer": "comet", "on": "ambient", "every": [70, 140], "action": "burst", "quantize": "bar", "cooldown": 40, "group": "heavens", "weight": 1 },
+    { "layer": "comet", "on": "music:drop", "action": "burst", "quantize": "bar", "cooldown": 40 },
+    { "layer": "mist", "on": "music:drop", "action": "wave", "quantize": "bar", "cooldown": 45, "params": { "strength": 0.45 } },
+    {
+      "layer": "comet",
+      "on": "music:peak",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": { "target": "glow", "amount": 0.45, "attack": 2, "hold": 5, "release": 8 }
+    },
+    {
+      "layer": "mist",
+      "on": "music:section",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": { "target": "glow", "amount": 0.35, "attack": 2.5, "hold": 3, "release": 7 }
+    }
+  ],
+  "classes": { "fireflies.brightness": "none", "fireflies.activity": "none", "herds.dew": "particles", "land.rings": "none", "comet.kink": "motion" }
+}
