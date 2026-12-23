@@ -2,7 +2,7 @@ import { exp, float, fract, mix, smoothstep, step, uniform, vec3 } from 'three/t
 import { clearFront, clearFrontMotion, currents, dotCloud, environmentUniforms, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { PERIOD, VIEW, shares } from './country';
 import { follow, lerp, mod } from './maths';
-import { as, calm, heightNode, lineOf, mapReader, node, paint, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type V3 } from './shared';
+import { as, calm, heightNode, inSight, lineOf, mapReader, node, paint, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type V3 } from './shared';
 
 const schema = z.object({
   /** Flakes in the air at High detail when it snows as hard as it can. */
@@ -136,6 +136,7 @@ export const snowLayer: ComponentFactory<Params> = {
     cloud.reactive.brightness.value = p.brightness;
     cloud.reactive.size.value = p.size;
 
+    const sight = inSight(line, cloud.object);
     let way = 0;
     let now = 0;
     return {
@@ -143,6 +144,7 @@ export const snowLayer: ComponentFactory<Params> = {
       reactive: { ...cloud.reactive },
       update(frame) {
         tick(line, frame);
+        sight.look();
         // The wind of the country the train is in, taken up and let go over several seconds; less of it under reduced motion.
         const k = Math.floor(mod(line.journey.story, 6));
         const t = mod(line.journey.story, 6) - k;
@@ -153,7 +155,10 @@ export const snowLayer: ComponentFactory<Params> = {
         wind.value = now;
         rush.value += (Math.min(1, line.journey.speed / Math.max(1, line.journey.timetable.fast)) - rush.value) * follow(frame.dt, 2);
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        sight.setPresence(v);
+      },
       dispose() {
         cloud.dispose();
         releaseLine(ctx, line);

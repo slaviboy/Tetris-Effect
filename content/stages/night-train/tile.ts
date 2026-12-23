@@ -200,7 +200,7 @@ export async function buildLandTile(seed: number, n = 512, rest: () => Promise<v
     if (j % 48 === 47) await rest();
   }
   // Snow lies rounded on a crest. (And a knife's edge would show as saw teeth in the ground's far, wide mesh.)
-  soften(data, n, 1, Math.max(1, Math.round((3 * n) / 512)));
+  soften(data, n, 1, Math.max(1, Math.round(n / 512)));
   stretchChannel(data, 0, -1, 1);
   stretchChannel(data, 1, 0, 1);
   stretchChannel(data, 2, 0, 1);

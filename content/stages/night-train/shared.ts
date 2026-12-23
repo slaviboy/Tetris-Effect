@@ -1,4 +1,4 @@
-import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, Vector3, Vector4, type Node } from 'three/webgpu';
+import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, max, min, mix, smoothstep, sqrt, texture, uniform, vec2, vec3 } from 'three/tsl';
 import { DAYLIGHT, environmentUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type ViewInfo } from '@prismfall/sdk';
 import { Country, FRONTS, ICE, NO_FRONT, PERIOD, REGION_COUNT, SEA, VIEW, groundAt, groundHeight, regionAt, shares, wrapShare } from './country';
@@ -103,6 +103,10 @@ export interface Line {
   tunnel: TunnelRun | null;
   traffic: Traffic | null;
   settlements: Settlements | null;
+  /** The lighthouse, set by its layer: where it is seen (sideways per unit of distance), how far away it is and at what distance it is drawn, its lamp over the sea, and how far its coast is open (0..1). */
+  beacon: { bearing: number; readonly away: number; readonly drawn: number; readonly lamp: number; there: number } | null;
+  /** The tunnel's wall covers the whole picture: nothing behind it need be drawn. */
+  hidden: boolean;
   /** Counts the times the country was changed in the dark. */
   changes: number;
   /** Fronts in view, for the CPU's own look at the land. */
@@ -171,6 +175,8 @@ async function build(ctx: EnvironmentContext): Promise<Line> {
     tunnel: null,
     traffic: null,
     settlements: null,
+    beacon: null,
+    hidden: false,
     changes: 0,
     frontsInView: [],
     here: 0,
@@ -227,6 +233,25 @@ export function tick(line: Line, frame: EnvFrame): void {
   const clear = line.cleared < weather.clearFor ? 1 - clamp01((line.cleared / weather.clearFor - 0.55) / 0.45) : 0;
   u.clearing.value += (clear - u.clearing.value) * follow(dt, 1.5);
   u.snowfall.value += (line.snows * (1 - 0.9 * u.clearing.value) - u.snowfall.value) * follow(dt, 3);
+}
+
+/**
+ * Draws a layer only while it can be seen: not between worlds, and not in the seconds in which
+ * the tunnel's wall hides all of the country. `look` is asked once a frame.
+ */
+export function inSight(line: Line, object: Object3D, more: () => boolean = () => true): { look(): void; setPresence(v: number): void } {
+  let presence = 1;
+  const look = (): void => {
+    object.visible = presence > 1e-3 && !line.hidden && more();
+  };
+  look();
+  return {
+    look,
+    setPresence(v) {
+      presence = v;
+      look();
+    },
+  };
 }
 
 const eye = new Vector3();
@@ -325,9 +350,10 @@ export function seen(line: Line, home: F, inverse: F): F {
  * A light above ice or open water is seen a second time, where the line from the eye to its mirror
  * image meets the surface. `smear` spreads the point towards the eye and away from it, as a rough
  * surface does; `sea` is 1 where the water is the sea's rather than the lake's. `wet` is 0 where
- * there is no water at that place.
+ * there is no water at that place; `near` is the size a dot has there so that the reflection
+ * looks as large as its light.
  */
-export function mirrored(line: Line, own: V3, smear: F, sea: F): { at: V3; wet: F } {
+export function mirrored(line: Line, own: V3, smear: F, sea: F): { at: V3; wet: F; near: F } {
   const level = mix(float(ICE), float(SEA), smoothstep(0.4, 0.6, sea));
   const under = max(cameraPosition.y.sub(level), 1);
   const over = max(own.y.sub(level), 0.02);
@@ -339,7 +365,7 @@ export function mirrored(line: Line, own: V3, smear: F, sea: F): { at: V3; wet: 
   const w = shares(real(region)).map((r) => node(r));
   const bed = heightNode(line, as<F>(x.add(line.u.along)), a, region);
   const wet = w[2]!.mul(smoothstep(ICE + 0.35, ICE + 0.15, bed)).add(w[5]!.mul(smoothstep(18, 28, a)));
-  return { at: as<V3>(vec3(x, level.add(0.05), z)), wet: as<F>(wet) };
+  return { at: as<V3>(vec3(x, level.add(0.05), z)), wet: as<F>(wet), near: as<F>(toward) };
 }
 
 /**

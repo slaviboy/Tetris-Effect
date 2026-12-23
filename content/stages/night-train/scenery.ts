@@ -1,10 +1,10 @@
 import { AnimationMixer, Vector4, type AnimationClip, type Object3D } from 'three/webgpu';
 import { cameraPosition, cos, dot, exp, float, floor, int, mix, normalize, pow, sin, smoothstep, sqrt, step, uniformArray, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, frameUniforms, sampleModelDots, scaledCount, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { EDGE, FAR_TRACK, MARGIN, PERIOD, REGION_COUNT, VIEW, farTrack, shares } from './country';
+import { EDGE, FAR_TRACK, MARGIN, PERIOD, REGION_COUNT, SEA, VIEW, farTrack, shares } from './country';
 import { hash2 } from './maths';
 import { VILLAGE } from './settlements';
-import { as, calm, heightNode, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, calm, heightNode, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
 const schema = z.object({
   /** The model: a GLB, nose along +z, standing on its own ground. */
@@ -14,10 +14,11 @@ const schema = z.object({
   /**
    * Where it stands. `land`: again and again beside the line, on the ground, carried by with it.
    * `express`: at the head of every train that passes on the far track. `church`: in the villages
-   * that have one, where its windows already shine.
+   * that have one, where its windows already shine. `lighthouse`: under the lamp of the coast
+   * (after that layer in the manifest; `lift` is counted from the lamp).
    */
-  at: z.enum(['land', 'express', 'church']).default('land'),
-  /** Its height in units, from the smallest to the largest (a unit is about a third of a metre). */
+  at: z.enum(['land', 'express', 'church', 'lighthouse']).default('land'),
+  /** Its height in units, from the smallest to the largest (trains, houses and lamps here are about a unit to the metre). */
   height: z.tuple([z.number().positive(), z.number().positive()]),
   /** `land`: distances from the board plane between which they stand, and the wanted distance from one to the next along the line. */
   away: z.tuple([z.number().min(4), z.number().max(620)]).default([24, 40]),
@@ -31,8 +32,8 @@ const schema = z.object({
   shift: z.number().default(0),
   /** Dots of one of them at High detail, and their size in units. */
   dots: z.number().int().min(20).max(30_000).default(1400),
-  dotSize: z.number().positive().default(0.16),
-  brightness: z.number().min(0).default(0.7),
+  dotSize: z.number().positive().default(0.24),
+  brightness: z.number().min(0).default(3.2),
   /** 0 = snow under the hour's light, 1 = the model's own colours; and a cast over both. */
   own: z.number().min(0).max(1).default(0.45),
   tint: zColor.default('#ffffff'),
@@ -45,8 +46,8 @@ const schema = z.object({
 });
 type Params = z.infer<typeof schema>;
 
-/** Places a train's engine or a village's church can take at once. */
-const GUESTS = { express: 2, church: 4 } as const;
+/** Places a train's engine, a village's church or the lighthouse can take at once. */
+const GUESTS = { express: 2, church: 4, lighthouse: 1 } as const;
 
 /** Standing places along the line: how many are drawn, and how far apart. Together they are always longer than the picture is wide there. */
 export function standing(p: Pick<Params, 'away' | 'spacing' | 'height'>): { count: number; gap: number; cells: number } {
@@ -97,7 +98,7 @@ export const sceneryLayer: ComponentFactory<Params> = {
     const gltf = await ctx.assets.loadGLTF(p.src);
     const model = unitDots(gltf.scene, gltf.animations, each, p);
     const onLand = p.at === 'land';
-    const places = onLand ? standing(p) : { count: GUESTS[p.at as 'express' | 'church'], gap: 1, cells: 1 };
+    const places = onLand ? standing(p) : { count: GUESTS[p.at as keyof typeof GUESTS], gap: 1, cells: 1 };
     const n = places.count * model.count;
     const positions = new Float32Array(n * 3);
     const colors = new Float32Array(n * 3);
@@ -122,6 +123,8 @@ export const sceneryLayer: ComponentFactory<Params> = {
     const time = as<F>(frameUniforms.time);
     const tint = paint(p.tint);
     const { gap, count, cells } = places;
+    // Far out it is brought nearer and made smaller by the same share as its light, which looks the same.
+    const { away: miles, drawn } = line.beacon ?? { away: 4000, drawn: 1250 };
     let found = { normal: vec3(0, 1, 0) as unknown as V3, there: float(0) as unknown as F };
     const cloud = dotCloud({
       positions,
@@ -164,7 +167,7 @@ export const sceneryLayer: ComponentFactory<Params> = {
           there = as<F>(G.z);
           own = as<F>(G.w);
           const region = regionNode(line, x, as<F>(a.add(VIEW)));
-          foot = heightNode(line, as<F>(x.add(u.along)), a, region);
+          foot = p.at === 'lighthouse' ? as<F>(a.add(SEA)) : heightNode(line, as<F>(x.add(u.along)), a, region);
           if (p.at === 'express') {
             // On the far track, wherever that runs (it lies further off in the gorge).
             const track = farTrack(real(region));
@@ -181,6 +184,10 @@ export const sceneryLayer: ComponentFactory<Params> = {
         const s = sin(turn);
         const around = (v: V3): V3 => as<V3>(vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))));
         found = { normal: around(as<V3>(dt.extraB.xyz)), there };
+        if (p.at === 'lighthouse') {
+          const base = vec3(x.mul(miles), foot.add(p.lift).sub(cameraPosition.y), -miles);
+          return as<V3>(cameraPosition.add(base.add(around(as<V3>(body))).mul(drawn / miles)));
+        }
         return as<V3>(vec3(x.add(p.shift), foot.add(p.lift), a.negate()).add(around(as<V3>(body))));
       },
       light: (dt, at) => {
@@ -199,12 +206,14 @@ export const sceneryLayer: ComponentFactory<Params> = {
       scale: (dt) => as<F>(found.there.mul(sqrt(dt.seed).mul(0.5).add(0.7))),
     });
     cloud.reactive.brightness.value = p.brightness;
+    const sight = inSight(line, cloud.object);
 
     return {
       object: cloud.object,
       reactive: { ...cloud.reactive },
       update(frame) {
         tick(line, frame);
+        sight.look();
         if (p.at === 'express') {
           const trains = line.traffic?.trains;
           for (let i = 0; i < guests.length; i++) {
@@ -212,6 +221,9 @@ export const sceneryLayer: ComponentFactory<Params> = {
             if (t?.active) guests[i]!.set(t.head, FAR_TRACK.away[0], 1, (t.number * 0.37) % 1);
             else guests[i]!.set(-1e5, FAR_TRACK.away[0], 0, 0);
           }
+        } else if (p.at === 'lighthouse') {
+          const b = line.beacon;
+          guests[0]!.set(b?.bearing ?? 0, b?.lamp ?? 0, b && b.there > 0.5 ? 1 : 0, 0);
         } else if (p.at === 'church') {
           let k = 0;
           for (const o of line.settlements?.slots ?? []) {
@@ -223,7 +235,10 @@ export const sceneryLayer: ComponentFactory<Params> = {
           while (k < guests.length) guests[k++]!.set(-1e5, 100, 0, 0);
         }
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        sight.setPresence(v);
+      },
       dispose() {
         cloud.dispose();
         ctx.assets.release(p.src);

@@ -3,7 +3,7 @@ import { abs, cameraPosition, dot, exp, float, floor, fract, int, max, mix, norm
 import { clearFront, dotCloud, environmentUniforms, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { PERIOD, VIEW, shares } from './country';
 import { clamp01, follow, hash2 } from './maths';
-import { as, calm, heightNode, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, calm, heightNode, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
 const schema = z.object({
   /** Dots of frost along each telegraph wire, and the wires' heights over the board's middle. */
@@ -297,6 +297,7 @@ export const tracksideLayer: ComponentFactory<Params> = {
       stretch: () => found.stretch,
     });
 
+    const sight = inSight(line, cloud.object);
     const glows = new LampGlow();
     let next = 0;
     let lastHard = -9;
@@ -311,6 +312,7 @@ export const tracksideLayer: ComponentFactory<Params> = {
       reactive: { ...cloud.reactive },
       update(frame) {
         tick(line, frame);
+        sight.look();
         glows.step(frame.dt, p.wakeFor);
         glow.value.set(glows.level[0]!, glows.level[1]!, glows.level[2]!, glows.level[3]!);
         for (const b of puffs) {
@@ -334,7 +336,10 @@ export const tracksideLayer: ComponentFactory<Params> = {
           for (let i = 0; i < LAMPS; i++) glows.wake(i, (0.35 + 0.12 * e.lines) * events);
         }
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        sight.setPresence(v);
+      },
       dispose() {
         cloud.dispose();
         releaseLine(ctx, line);

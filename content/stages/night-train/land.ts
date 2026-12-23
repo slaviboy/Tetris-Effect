@@ -3,11 +3,11 @@ import { abs, cameraPosition, cos, dot, exp, float, floor, fract, length, log2, 
 import { clearFront, clearFrontMotion, dotCloud, environmentUniforms, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { EDGE, GORGE, ICE, LAND_FAR, LEDGE, MARGIN, PERIOD, PIXEL, RIVER, VIEW, mixOf, regionAtNumber, rowsAt, shares, swellAt, toContour, toCrack, toRow, wallAway } from './country';
 import { hash2, lerp, type Real } from './maths';
-import { as, asMeant, asShown, calm, groundNode, heightNode, lineOf, mapReader, node, paint, placeAt, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type Line, type V3 } from './shared';
+import { as, asMeant, asShown, calm, groundNode, heightNode, inSight, lineOf, mapReader, node, paint, placeAt, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type Line, type V3 } from './shared';
 
 const schema = z.object({
   /** Dots of the land at High detail. */
-  dots: z.number().int().min(100).max(200_000).default(94_000),
+  dots: z.number().int().min(100).max(200_000).default(90_800),
   /** The distance from the eye at which they lie thickest: nearer by they are few and large, beyond it the land is seen more and more edge on. */
   thickest: z.number().min(40).max(400).default(110),
   /**
@@ -304,16 +304,20 @@ export const landLayer: ComponentFactory<Params> = {
         const onWall = as<F>(node(there[4]!).mul(step(GORGE.rock[1] + 24, home)).mul(able));
         const onFaces = as<F>(node(there[3]!).mul(step(430, home)).mul(able));
         const climbs = as<F>(onWall.add(onFaces));
-        // Here and there a stream hangs from the rim as it froze: threads of ice, side by side, a little wider at the foot.
+        // Here and there a stream hangs from the rock as it froze: threads of ice, side by side, a little wider at the foot.
+        // Every one has its own height, width and number of threads; many begin below the rim, where a spring comes out.
         const plot = floor(place0.div(FALLS));
         const number = as<F>(plot.sub(floor(plot.mul(FALLS / PERIOD)).mul(PERIOD / FALLS)));
         const lot = node(hash2(real(number), real(float(71))));
-        const fall = as<F>(onWall.mul(step(own(r2, 29.3), p.falls)).mul(step(node(hash2(real(number), real(float(5)))), 0.72)));
+        const fall = as<F>(onWall.mul(step(own(r2, 29.3), p.falls)).mul(step(node(hash2(real(number), real(float(5)))), 0.55)));
+        const tall = node(hash2(real(number), real(float(23))));
+        const breadth = node(hash2(real(number), real(float(41))));
         // Evenly over the wall's height; a fall ends at the ledge.
         const dealt = own(r1, 83.3);
-        const up = as<F>(mix(dealt, dealt.mul(1 - LEDGE).add(LEDGE), fall));
-        const thread = floor(own(r1, 47.1).mul(8)).div(7).sub(0.5);
-        const hangs = plot.add(lot.mul(0.6).add(0.2)).mul(FALLS).add(thread.mul(lot.mul(6).add(4)).mul(dealt.mul(-0.7).add(1.4))).add(sin(dealt.mul(8).add(thread.mul(19))).mul(0.45));
+        const up = as<F>(mix(dealt, dealt.mul(tall.mul(0.5).add(0.5)).mul(1 - LEDGE).add(LEDGE), fall));
+        const threads = floor(breadth.mul(6)).add(3);
+        const thread = floor(own(r1, 47.1).mul(threads)).div(threads.sub(1)).sub(0.5);
+        const hangs = plot.add(lot.mul(0.6).add(0.2)).mul(FALLS).add(thread.mul(breadth.mul(breadth).mul(12).add(2)).mul(dealt.mul(-0.7).add(1.4))).add(sin(dealt.mul(8).add(thread.mul(19)).add(lot.mul(40))).mul(0.45));
         const s0 = as<F>(mix(place0, hangs, fall));
         const a0 = as<F>(mix(home, mix(node(wallAway(real(s0), real(up))), dealt.mul(225).add(178), onFaces), climbs));
         const d0 = as<F>(a0.add(VIEW));
@@ -431,6 +435,8 @@ export const landLayer: ComponentFactory<Params> = {
     cloud.reactive.brightness.value = p.brightness;
     group.add(cloud.object);
 
+    const sight = inSight(line, group);
+
     // What stands on this ground asks for its height by where it is in view.
     ctx.ground.provide((x, z0) => {
       const a = Math.min(LAND_FAR, -z0);
@@ -440,11 +446,15 @@ export const landLayer: ComponentFactory<Params> = {
     return {
       object: group,
       reactive: { ...cloud.reactive, glitter, crystals },
-      update: (frame) => tick(line, frame),
+      update(frame) {
+        tick(line, frame);
+        sight.look();
+      },
       setPresence(v) {
         presence.value = v;
         ground.mesh.visible = v > 0.004;
         cloud.setPresence(v);
+        sight.setPresence(v);
       },
       dispose() {
         ctx.ground.provide(null);

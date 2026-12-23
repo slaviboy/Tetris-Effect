@@ -3,7 +3,7 @@ import { abs, cameraPosition, dot, exp, float, max, mix, mrt, normalize, pow, po
 import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { skyDirection } from './hours';
 import { clamp01, smooth } from './maths';
-import { as, asShown, lineOf, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, asShown, inSight, lineOf, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
 const schema = z.object({
   /** Times the light of the whole sky. */
@@ -190,7 +190,8 @@ export const skyLayer: ComponentFactory<Params> = {
     const risen = smoothstep(-0.12, 0.1, u.sunlight);
     const over = smoothstep(-0.004, 0.012, dir.y);
     const face = smoothstep(0.99985, 0.99992, toSun).mul(risen).mul(over);
-    const glare = pow(toSun, 700).mul(0.75).add(pow(toSun, 60).mul(0.2)).mul(risen);
+    // Its light ends at the horizon too: below it the sea has a path of its own.
+    const glare = pow(toSun, 700).mul(0.5).add(pow(toSun, 60).mul(0.2)).mul(risen).mul(smoothstep(-0.013, 0, dir.y));
     const sunColor = as<V3>(mix(vec3(1, 0.42, 0.12), vec3(1, 0.72, 0.34), smoothstep(0, 1, u.sunlight)));
     const sun = as<V3>(sunColor.mul(face.mul(5).add(glare)).mul(p.sunBrightness));
     // Two shades of noise finer than the eye sees keep the gradients from banding.
@@ -250,14 +251,19 @@ export const skyLayer: ComponentFactory<Params> = {
       scale: (d) => as<F>(float(1).sub(smoothstep(0.75, 1, u.hour).mul(step(d.extra.x, 1.5)))),
     });
     group.add(stars.object);
+    const sight = inSight(line, group);
 
     return {
       object: group,
       reactive: { exposure, cloud, stars: stars.reactive.brightness },
-      update: (frame) => tick(line, frame),
+      update(frame) {
+        tick(line, frame);
+        sight.look();
+      },
       setPresence(v) {
         presence.value = v;
         stars.setPresence(v);
+        sight.setPresence(v);
       },
       dispose() {
         dome.geometry.dispose();

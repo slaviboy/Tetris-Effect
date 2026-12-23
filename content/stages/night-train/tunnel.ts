@@ -19,7 +19,7 @@ const schema = z.object({
   /** The short passage in which a new run begins its journey: seconds of closing, dark and opening. */
   quick: z.tuple([z.number().positive(), z.number().positive(), z.number().positive()]).default([1.1, 0.9, 1.6]),
   /** How soft the mouth's edge is, as a share of half the picture's height. */
-  soft: z.number().positive().default(0.16),
+  soft: z.number().positive().default(0.06),
   /** Distance of the wall from the eye: nearer is faster. */
   wall: z.number().min(34).max(120).default(46),
   /** Wanted distance between two lamps, and the most lamps that may pass in a second at any speed. */
@@ -29,14 +29,14 @@ const schema = z.object({
   lampY: z.number().default(8.4),
   lampLight: z.number().min(0).default(1.1),
   /** How far a lamp's light reaches along the wall, in units. */
-  reach: z.number().positive().default(7.5),
-  /** The wall itself: its colour in the dark, and the light of our own windows on it. */
+  reach: z.number().positive().default(5.5),
+  /** The wall itself: its colour in the dark, and the light of our own windows on its stones. */
   stone: zColor.default('#0b0a10'),
-  windowLight: z.number().min(0).default(0.17),
+  windowLight: z.number().min(0).default(0.42),
   windowGap: z.number().positive().default(9.2),
   /** Dots of the masonry for each lamp's stretch of wall, their light. */
-  dots: z.number().int().min(0).max(6000).default(1450),
-  brightness: z.number().min(0).default(1.3),
+  dots: z.number().int().min(0).max(6000).default(2050),
+  brightness: z.number().min(0).default(2.1),
   /** What is left of the light straight behind the board. */
   calm: z.number().min(0).max(1).default(0.16),
 });
@@ -63,6 +63,8 @@ const MOUTH = 4;
 /** The plane the wall is drawn on, just behind the board: the masonry is seen at its own distance but lies in front of all the land. */
 const SCREEN_Z = -0.7;
 const COURSE = 1.05;
+/** Rings of the lining from one lamp to the next: they stand in the dark between two lamps and give it its speed. */
+const RINGS = 3;
 
 /**
  * The set piece: the train runs into a tunnel. Its mouth sweeps across the picture from the side
@@ -114,7 +116,7 @@ export const tunnelLayer: ComponentFactory<Params> = {
     const wx = as<F>(px.mul(p.wall));
     const wy = as<F>(py.mul(p.wall));
     // Lamps stand at whole steps of the wall, or halfway between them when their number is even.
-    const glow = lampColor.mul(lampsAt(as<F>(wx.add(u.along).sub(count % 2 === 0 ? gap / 2 : 0)), wy).mul(0.04).mul(lampLevel).mul(p.lampLight).add(panes(wx, wy).mul(p.windowLight * 0.08)));
+    const glow = lampColor.mul(lampsAt(as<F>(wx.add(u.along).sub(count % 2 === 0 ? gap / 2 : 0)), wy).mul(0.04).mul(lampLevel).mul(p.lampLight));
     const material = new MeshBasicNodeMaterial();
     material.colorNode = vec4(asMeant(asShown(line, as<V3>(stone.add(glow).mul(quietAt(px, 0.45))))), 1);
     material.opacityNode = wallAt(px, py).mul(presence);
@@ -152,15 +154,21 @@ export const tunnelLayer: ComponentFactory<Params> = {
         // Courses of stone: most dots lie in the joints between them, the rest in the upright joints and loose on the faces.
         const low = -20;
         let y = low + rnd() * 40;
-        // More of them where the lamp shines.
-        if (rnd() < 0.55) y = p.lampY + (rnd() + rnd() + rnd() - 1.5) * p.reach * 1.5;
         let x = (rnd() - 0.5) * gap;
-        if (rnd() < 0.4) x = (rnd() + rnd() + rnd() - 1.5) * p.reach * 1.3;
+        if (rnd() < 0.18) {
+          // One edge of a ring is a sharp line, the other wears away into the stone.
+          x = (Math.floor(rnd() * RINGS) / RINGS - 0.5) * gap + Math.pow(rnd(), 3) * 1.1;
+          put(STONE, x, y, l, 0.13 + 0.13 * rnd());
+          continue;
+        }
+        // More of them where the lamp shines.
+        if (rnd() < 0.4) y = p.lampY + (rnd() + rnd() + rnd() - 1.5) * p.reach * 1.8;
+        if (rnd() < 0.4) x = (rnd() + rnd() + rnd() - 1.5) * p.reach * 1.6;
         x = Math.max(-gap / 2, Math.min(gap / 2, x));
         const course = Math.round(y / COURSE);
         const kind = rnd();
-        if (kind < 0.62) y = course * COURSE + (rnd() - 0.5) * 0.16;
-        else if (kind < 0.86) x = (Math.round(x / 2.1 - (course % 2) * 0.5) + (course % 2) * 0.5) * 2.1 + (rnd() - 0.5) * 0.16;
+        if (kind < 0.7) y = course * COURSE + (rnd() - 0.5) * 0.16;
+        else if (kind < 0.88) x = (Math.round(x / 2.1 - (course % 2) * 0.5) + (course % 2) * 0.5) * 2.1 + (rnd() - 0.5) * 0.16;
         put(STONE, x, y, l, 0.11 + 0.15 * Math.pow(rnd(), 2));
       }
       put(LAMP, 0, p.lampY, l, 0.62);
@@ -260,6 +268,8 @@ export const tunnelLayer: ComponentFactory<Params> = {
         exit.value = run.exit;
         const limit = frameUniforms.flashLimit.value;
         lampLevel.value = (0.4 + 0.6 * limit) * (0.6 + 0.4 * Math.min(1, frameUniforms.worldEvents.value + 0.2));
+        // The other layers have been asked already in this frame: they come back well before the far mouth reaches the picture.
+        line.hidden = run.dark && shown > 0.999;
         visible();
       },
       onGameEvent(e) {
@@ -280,6 +290,7 @@ export const tunnelLayer: ComponentFactory<Params> = {
       },
       dispose() {
         line.tunnel = null;
+        line.hidden = false;
         veil.geometry.dispose();
         material.dispose();
         cloud.dispose();

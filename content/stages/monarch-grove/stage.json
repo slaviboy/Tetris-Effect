@@ -33,7 +33,7 @@
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
-    "overrides": { "hueDrift": 8 },
+    "overrides": { "hueDrift": 5 },
     "palette": {"I": "#ff8a1e", "O": "#ff9630", "T": "#ff7e12", "S": "#ff8f26", "Z": "#fb7408", "J": "#ff8418", "L": "#ff9b38"}
   },
   "requires": {"sdk": "^1.10.0"},

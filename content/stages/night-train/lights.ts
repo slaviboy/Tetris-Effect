@@ -4,7 +4,7 @@ import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, fram
 import { VIEW, shares, swellAt } from './country';
 import { clamp01, follow, hash2, lerp, mod, num, type Num } from './maths';
 import { BOATS, DEEPEST, FARM, MOST_HOUSES, RINK, Settlements, VILLAGE, mostInView, type Settlement } from './settlements';
-import { as, calm, heightNode, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, calm, heightNode, inSight, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
 const schema = z.object({
   /** Times the light of everything people have lit. */
@@ -292,9 +292,9 @@ export const lightsLayer: ComponentFactory<Params> = {
 
         // On ice and water the same light again, upside down.
         const smear = as<F>(dt.extraB.x.sub(0.5).mul(dt.extraB.y.add(0.35)).mul(mix(float(0.3), float(0.62), w[5]!)));
-        const { at: below, wet } = mirrored(line, own, smear, w[5]!);
+        const { at: below, wet, near } = mirrored(line, own, smear, w[5]!);
         // The rougher the water, the wider the path of light lies on it.
-        const sideways = dt.extraB.z.sub(0.5).mul(mix(float(0.5), float(2.6), w[5]!)).mul(cameraPosition.z.sub(below.z).div(70));
+        const sideways = dt.extraB.z.sub(0.5).mul(mix(float(0.5), float(1.3), w[5]!)).mul(cameraPosition.z.sub(below.z).div(70));
         const at = as<V3>(mix(own, below.add(vec3(sideways, 0, 0)), mirror));
 
         // How bright: lit or dark, awake or asleep.
@@ -336,7 +336,7 @@ export const lightsLayer: ComponentFactory<Params> = {
           shine,
           color,
           // Far away a window is less than a pixel: drawn larger there, a street of them runs together into a string of light.
-          size: as<F>(float(1).add(rise.mul(2.2).mul(isSmoke)).mul(mix(float(1), float(1.25), boats.mul(isWindow))).mul(smoothstep(90, 300, a).mul(isWindow.add(isLamp).add(isChurch)).mul(p.farther).add(1))),
+          size: as<F>(float(1).add(rise.mul(2.2).mul(isSmoke)).mul(mix(float(1), float(1.25), boats.mul(isWindow))).mul(smoothstep(90, 300, a).mul(isWindow.add(isLamp).add(isChurch)).mul(p.farther).add(1)).mul(mix(float(1), near, mirror))),
           tall: as<F>(isWindow.mul(homes).mul(float(1).sub(mirror)).mul(0.14).add(isChurch.mul(float(1).sub(belfry)).mul(0.5)).add(mirror.mul(0.5))),
           // Light on level snow is seen as a flat ellipse.
           wide: as<F>(isPool.mul(mix(float(4.6), float(7), underLamp))),
@@ -358,6 +358,7 @@ export const lightsLayer: ComponentFactory<Params> = {
     // The pools of places are fixed; fewer particles only thins what is small (see `density`).
     cloud.reactive.density.value = clamp01(scaledCount(1000, 'high', ctx.quality.particles) / 1000 + 0.25);
 
+    const sight = inSight(line, cloud.object);
     let seenVersion = -1;
     let seenChange = line.changes;
     let wake = 0;
@@ -391,6 +392,7 @@ export const lightsLayer: ComponentFactory<Params> = {
       reactive: { ...cloud.reactive },
       update(frame) {
         tick(line, frame);
+        sight.look();
         refresh();
         wake = Math.max(0, wake - (frame.dt / p.wakeFor) * (p.wake * 4));
         const goal = Math.max(0, lateness(line.journey.story, p.late) - wake);
@@ -399,7 +401,10 @@ export const lightsLayer: ComponentFactory<Params> = {
       onGameEvent(e) {
         if (e.kind === 'clear') wake = Math.min(0.7, wake + p.wake * e.lines * Math.min(1, frameUniforms.worldEvents.value + 0.3));
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        sight.setPresence(v);
+      },
       dispose() {
         line.settlements = null;
         cloud.dispose();

@@ -23,7 +23,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Echo Hollow | [echo-hollow](echo-hollow.md) | complete and valid without its models (83 tests). Next: look at the states not seen with the newest code, WebGL 2 first (the bats read a float texture in the vertex stage); then tests of the bats and the components, `slots.json`, `assets.json` |
 | Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
 | Painted Springs | [painted-springs](painted-springs.md) | complete and valid (184 tests), stands without models. Next: look at clears and QUAD by night, which nobody has seen; block hue |
-| Night Train | [night-train](night-train.md) | complete and valid, but **no tests of its own yet** (the 40 that pass are the track's and the general ones) and **no `slots.json`**. Next: two tiny fixes (block hue, QUAD at the start of a run), the tests, then tunnel wall, lighthouse beam, reflections |
+| Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |
 | Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
 | Monarch Grove | [monarch-grove](monarch-grove.md) | complete and valid (148 tests). **By day the weakest of the ten to the eye:** the floor reads as water and the clusters as autumn leaves. Next: the floor, then the strips of its motion, WebGL 2 and the settings, never looked at |
 
@@ -44,7 +44,7 @@ The ten tracks are finished as code and not yet measured or heard: [music.md](mu
 1. **Each world**, one after the other: the next steps in its file, then `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
 2. **Shared work**:
    - Done: **strokes in true perspective** (`src/rendering/shaders/stroke.ts`, used by `stretch` in `dotCloud`), looked at in Blackwater, Sundog Coast, Event Horizon, Monsoon Terraces and Monarch Grove. Strokes that point into the picture are longer now, so Sundog Coast's blowing snow is a little brighter than it was tuned; the workaround in Monarch Grove's handoff is no longer needed.
-   - Done: **the blocks' hue**, `"overrides": { "hueDrift": 8 }` in all ten (10 in Echo Hollow).
+   - Done: **the blocks' hue**, by what the drift does on screen: it turns colours in linear light, and the same 8 degrees move gold by 7 but red by 20. Night Train 3, Ink and Water 2, Event Horizon 4, Monarch Grove 5, Monsoon Terraces 6, Echo Hollow 10, the other four 8.
    - **The first half minute of a real game.** After the menus `game.daylight` takes about 14 s to fall to 0, and a world that reads it can begin the night in the wrong state. The viewer builds a world already dark and never shows this: watch every world that reads the daylight in the real game.
    - **Ultra** multiplies the counts by 1.4 (detail) and by 1.5 (particle density): 2.1 times High, about 330,000 dots a world. The worlds' own Ultra tests use a density of 1. Measure before deciding whether that needs a limit.
    - Done: **the night's numbers** come from `DAYLIGHT` in the SDK; the worlds keep their own ways of undoing the night.

@@ -295,7 +295,7 @@ export interface Rows {
  * Rows closer together on the screen than this (as a share of the distance to it) are drawn as
  * every second row, every fourth and so on. Close by, where the dots are few, they need more room.
  */
-const ROW_SHOWN = 0.0058;
+export const ROW_SHOWN = 0.0058;
 const ROW_NEAR = 0.016;
 /** Height of the eye over the plain, for how the ground foreshortens. */
 const EYE = 13.3;

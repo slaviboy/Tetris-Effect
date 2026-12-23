@@ -34,6 +34,8 @@ export class TunnelRun {
   private times: [number, number, number] = [2, 4, 2];
   private rested = Infinity;
   private crossed = false;
+  /** The present passage is the short one in which a new run begins. */
+  private brief = false;
 
   constructor(readonly options: TunnelOptions) {}
 
@@ -68,6 +70,7 @@ export class TunnelRun {
     this.times = quick ? [...o.quick] : [o.close, inside === undefined ? o.inside : Math.min(o.longest, Math.max(1, inside)), o.open];
     this.at = 0;
     this.crossed = false;
+    this.brief = quick;
     return 'entered';
   }
 
@@ -88,7 +91,8 @@ export class TunnelRun {
     }
     if (this.at >= close + inside + open) {
       this.at = -1;
-      this.rested = 0;
+      // The beginning of a run is no tunnel yet: its first QUAD shall have one, however soon it comes.
+      this.rested = this.brief ? Infinity : 0;
     }
     return hidden;
   }

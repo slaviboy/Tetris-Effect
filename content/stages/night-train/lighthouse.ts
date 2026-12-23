@@ -3,7 +3,7 @@ import { cameraPosition, cos, exp, float, fract, mix, pow, sin, smoothstep, step
 import { Noise2, clearFront, dotCloud, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { REGION_COUNT, SEA, regionAt, shares } from './country';
 import { follow, mod, num, smooth, type Num } from './maths';
-import { as, calm, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3 } from './shared';
+import { as, calm, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3 } from './shared';
 
 const schema = z.object({
   /** Where it stands when the sea opens, and where it comes to rest as the line follows the bay: degrees to the left of straight ahead. */
@@ -12,11 +12,11 @@ const schema = z.object({
   /** How far away it is, in units: its drift across the picture follows from that. */
   away: z.number().min(800).max(20_000).default(4000),
   /** Its lamp over the sea, and how far its beam can be followed through the haze. */
-  lampY: z.number().positive().default(205),
+  lampY: z.number().positive().default(105),
   reach: z.number().positive().default(860),
   /** Seconds for a whole turn, and half the angle of the beam in degrees. */
   turn: z.number().min(6).default(13),
-  width: z.number().positive().max(20).default(4.2),
+  width: z.number().positive().max(20).default(7),
   /** What shines backwards out of the lantern, as a share of the beam. */
   back: z.number().min(0).max(1).default(0.32),
   /** Dots of haze in the beam at High detail, and of the headland under it. */
@@ -37,7 +37,7 @@ type Params = z.infer<typeof schema>;
 /** The distance it is drawn at: everything is brought nearer and made smaller by the same share, which looks the same. */
 const DRAWN = 1250;
 /** The haze a turning beam passes through comes round in this many equal slices of a turn. */
-export const SLICES = 20;
+export const SLICES = 15;
 
 const rad = (degrees: number): number => (degrees * Math.PI) / 180;
 
@@ -178,7 +178,7 @@ export const lighthouseLayer: ComponentFactory<Params> = {
         const profile = exp(across.div(wide).mul(across.div(wide)).mul(-1.1));
         const along = exp(r.div(-p.reach * 0.46)).mul(smoothstep(p.reach, p.reach * 0.6, r)).mul(smoothstep(0, 16, r).mul(0.6).add(0.4));
         const share = mix(float(1), float(p.back), dt.extra.y);
-        const beamLight = profile.mul(look).mul(along).mul(share).mul(dt.extra.z.mul(0.7).add(0.5)).mul(0.62);
+        const beamLight = profile.mul(look).mul(along).mul(share).mul(dt.extra.z.mul(0.7).add(0.5)).mul(1.8);
         const lantern = here.mul(p.lantern[1]).mul(frameUniforms.flashLimit).add(p.lantern[0]);
         const twinkle = pow(sin(time.mul(dt.extra.w.mul(1.5).add(0.8)).add(dt.home.z.mul(60))).mul(0.5).add(0.5), 3);
         const w = shares(real(regionNode(line, gx, d))).map((v) => node(v));
@@ -195,7 +195,7 @@ export const lighthouseLayer: ComponentFactory<Params> = {
       },
       light: (_dt, where) => {
         // The morning takes over from it.
-        const day = mix(float(1), float(0.42), smoothstep(0.62, 1, u.hour));
+        const day = mix(float(1), float(0.75), smoothstep(0.62, 1, u.hour));
         return as<V3>(found.color.mul(there).mul(day).mul(clearFront(where).mul(0.4).add(1)).mul(calm(where, 0, 0.25, 0.37)).mul(u.gain));
       },
       scale: () => as<F>(found.size.mul(step(1e-4, there))),
@@ -243,15 +243,13 @@ export const lighthouseLayer: ComponentFactory<Params> = {
     });
     group.add(shore.object);
 
-    let presence = 1;
+    const sight = inSight(line, group, () => there.value > 0.002);
+    const beacon = { bearing: bearing.value, away: p.away, drawn: DRAWN, lamp: p.lampY, there: 0 };
+    line.beacon = beacon;
     let way = 0;
     let turn = 0;
     let share = 0;
     let looked = Infinity;
-    const show = (): void => {
-      group.visible = presence > 1e-3 && there.value > 0.002;
-    };
-    show();
     return {
       object: group,
       reactive: { ...light.reactive },
@@ -268,15 +266,17 @@ export const lighthouseLayer: ComponentFactory<Params> = {
         bearing.value = bearingAt(way, p);
         turn = mod(turn + ((Math.PI * 2) / p.turn) * (q.reducedMotion ? 0.35 : 1) * frame.dt, Math.PI * 2);
         turned.value = turn;
-        show();
+        beacon.bearing = bearing.value;
+        beacon.there = there.value;
+        sight.look();
       },
       setPresence(v) {
-        presence = v;
         light.setPresence(v);
         shore.setPresence(v);
-        show();
+        sight.setPresence(v);
       },
       dispose() {
+        if (line.beacon === beacon) line.beacon = null;
         light.dispose();
         shore.dispose();
         releaseLine(ctx, line);

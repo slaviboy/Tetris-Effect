@@ -3,13 +3,15 @@ import { abs, exp, float, fract, int, max, mix, pow, sin, smoothstep, step, unif
 import { clearFront, dotCloud, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { FAR_TRACK, VIEW, farTrack, shares } from './country';
 import { hash2, smooth } from './maths';
-import { as, calm, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, calm, inSight, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 import { Traffic, coachesFor } from './traffic';
 
 const schema = z.object({
   /** Coaches for a clear of one, two, three and four lines, and the most a train can have. */
   coaches: z.array(z.number().int().min(0)).length(4).default([3, 5, 8, 12]),
   longest: z.number().int().min(1).max(14).default(14),
+  /** Room for the engine in front of the first coach, in units. */
+  engine: z.number().positive().default(16),
   /** Speed of the other train over the ground, units a second (ours comes on top). */
   speed: z.number().positive().default(23),
   /** Its lit windows, and the small lamps on the tables of its dining car. */
@@ -28,10 +30,9 @@ const schema = z.object({
 });
 type Params = z.infer<typeof schema>;
 
-/** Length of a coach with its gap, of the coach alone, and of the engine. */
+/** Length of a coach with its gap, and of the coach alone. */
 export const COACH = 25;
 export const COACH_BODY = 23.2;
-export const ENGINE = 16;
 export const WINDOWS = 9;
 
 const PANE = 0;
@@ -61,7 +62,7 @@ export const expressLayer: ComponentFactory<Params> = {
   async create(ctx, p) {
     const line = await lineOf(ctx);
     const { u } = line;
-    const traffic = new Traffic({ coach: COACH, engine: ENGINE, speed: p.speed * (ctx.quality.reducedMotion ? 0.3 : 1), coaches: p.coaches, longest: p.longest });
+    const traffic = new Traffic({ coach: COACH, engine: p.engine, speed: p.speed * (ctx.quality.reducedMotion ? 0.3 : 1), coaches: p.coaches, longest: p.longest });
     line.traffic = traffic;
     const thin = Math.min(1, Math.max(0.4, ctx.quality.particles)) * (ctx.quality.detail === 'low' ? 0.6 : 1);
     const beamDots = Math.round(ENGINE_DOTS.beam * thin);
@@ -159,7 +160,7 @@ export const expressLayer: ComponentFactory<Params> = {
         const thrown = float(1).sub(exp(seconds.mul(-2.4)));
         const x = as<F>(
           R.x
-            .add(coach.mul(COACH).add(ENGINE).add(dt.home.x).mul(inCoach))
+            .add(coach.mul(COACH).add(p.engine).add(dt.home.x).mul(inCoach))
             .add(dt.home.x.mul(lamp))
             .sub(ahead.mul(beam))
             .add(seconds.mul(over).sub(thrown.mul(dt.extraB.y).mul(7)).mul(plume)),
@@ -183,7 +184,7 @@ export const expressLayer: ComponentFactory<Params> = {
         const body = as<V3>(vec3(x, y, away.sub(side).negate()));
         const w = shares(real(region)).map((r) => node(r));
         const smear = as<F>(dt.extraB.x.sub(0.5).mul(dt.extraB.y.add(0.3)).mul(mix(float(0.16), float(0.4), w[5]!)));
-        const { at: below, wet } = mirrored(line, body, smear, w[5]!);
+        const { at: below, wet, near: closer } = mirrored(line, body, smear, w[5]!);
         const at = as<V3>(mix(body, below, mirror));
 
         // Which windows are lit: every coach is a seating car, a sleeper with its blinds down, or the dining car.
@@ -214,7 +215,7 @@ export const expressLayer: ComponentFactory<Params> = {
               .add(mix(u.color.snow, glass, exp(seconds.mul(-1.1)).mul(0.55)).mul(plume.mul(cloudLife).mul(p.plume)))
               .mul(R.w),
           ),
-          size: as<F>(float(1).add(age.mul(plume).mul(2.2))),
+          size: as<F>(float(1).add(age.mul(plume).mul(2.2)).mul(mix(float(1), closer, mirror))),
           stretch: as<V3>(vec3(own.add(over).mul(1 / 72).mul(pane.add(door.mul(0.5)).add(roof.mul(2)).add(wake)).add(pool.mul(6)), mirror.mul(1.3), 0)),
         };
         return at;
@@ -225,12 +226,7 @@ export const expressLayer: ComponentFactory<Params> = {
     });
     cloud.reactive.brightness.value = p.brightness;
     cloud.reactive.size.value = p.size;
-    let presence = 1;
-
-    const show = (): void => {
-      cloud.object.visible = presence > 1e-3 && traffic.busy;
-    };
-    show();
+    const sight = inSight(line, cloud.object, () => traffic.busy);
     return {
       object: cloud.object,
       reactive: { ...cloud.reactive },
@@ -246,7 +242,7 @@ export const expressLayer: ComponentFactory<Params> = {
         });
         const events = frameUniforms.worldEvents.value;
         passing.value = events > 0 ? 0.55 + 0.45 * events : 0;
-        show();
+        sight.look();
       },
       onGameEvent(e) {
         if (e.kind !== 'clear' || frameUniforms.worldEvents.value <= 0) return;
@@ -261,9 +257,8 @@ export const expressLayer: ComponentFactory<Params> = {
         if (call.action === 'show' || call.action === 'burst' || call.action === 'pass') traffic.send(coaches);
       },
       setPresence(v) {
-        presence = v;
         cloud.setPresence(v);
-        show();
+        sight.setPresence(v);
       },
       dispose() {
         line.traffic = null;
