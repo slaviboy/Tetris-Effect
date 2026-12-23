@@ -1,0 +1,137 @@
+{
+  "files": [
+    {
+      "path": "stage.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "manifest: the seven layers of the basin, the elk, reactivity and events"
+    },
+    {
+      "path": "living.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "what of the world hears which part of the music"
+    },
+    {
+      "path": "slots.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the models still to come: bison, heron, lodgepole pines, dead trunks"
+    },
+    {
+      "path": "stage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "SDK module: registers the seven layers of the world"
+    },
+    {
+      "path": "basin.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the land as plain functions: camera and calm middle, pools, travertine steps, plateau, vents"
+    },
+    {
+      "path": "thermal.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the pools by temperature: rings of colour, heat colours, runnels, how the true colours come in"
+    },
+    {
+      "path": "hours.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "colours of night, dawn and day, and how a lit colour survives the engine's night"
+    },
+    {
+      "path": "eruption.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored; textbook ballistics with linear air drag",
+      "purpose": "geysers as pure functions of time: surges, flight with drag and wind, their hours"
+    },
+    {
+      "path": "bow.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored; published physics: the ray turned least in a round drop, refractive index of water by colour",
+      "purpose": "the rainbow by its angles from the point opposite the sun"
+    },
+    {
+      "path": "nodes.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the same functions for the shaders (TSL)"
+    },
+    {
+      "path": "shared.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "what the layers share: the basin, the hour, wind, eruptions and ripples; the noise tile, generated at start"
+    },
+    {
+      "path": "ground.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "sinter, travertine and plateau: the surface and the heat in it"
+    },
+    {
+      "path": "sky.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "night sky with a star band, violet dawn, blue morning, clouds"
+    },
+    {
+      "path": "pools.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the water of the pools with its rings, cells and ripples, and the dots in it"
+    },
+    {
+      "path": "cascade.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "dots that run over the lips of the travertine steps"
+    },
+    {
+      "path": "heat.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "motes that rise from the hot water and cool as they go"
+    },
+    {
+      "path": "steam.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "banks of steam over the pools and round the geysers"
+    },
+    {
+      "path": "geysers.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the four geysers in dots, with the rainbow in their spray"
+    },
+    {
+      "path": "music/main.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "Sulphur and Sky composition"
+    }
+  ]
+}

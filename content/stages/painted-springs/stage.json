@@ -1,0 +1,356 @@
+{
+  "schemaVersion": 1,
+  "id": "painted-springs",
+  "name": "Painted Springs",
+  "description": "A geyser basin seen by its heat. White-gold motes climb from the boiling water and cool through orange and magenta to violet; then the morning brings the true colours in, ring by ring, and the great spring opens like an eye.",
+  "order": 37,
+  "tags": ["hot springs", "geysers", "dots", "night", "morning", "water"],
+  "thumbnail": "previews/thumb.jpg",
+  "intensity": 0.6,
+  "recommendedQuality": "high",
+  "requires": { "sdk": "^1.10.0", "components": [] },
+  "module": "stage.ts",
+  "palette": { "accent": "#ffe23e", "secondary": "#17b2c6", "highlight": "#fff9d8", "fog": "#0a0f20", "plate": "#070709" },
+  "fog": { "color": "#0a0f20", "density": 0.0011 },
+  "backdrop": { "top": "#0a1026", "bottom": "#12101c", "glow": "#8a4a3a" },
+  "lighting": {
+    "key": { "color": "#fff0cf", "intensity": 1.25, "azimuth": 26, "elevation": 40 },
+    "rim": { "color": "#ffd76a", "intensity": 0.6 },
+    "ambient": { "sky": "#2a3350", "ground": "#0b0a0c", "intensity": 0.5 },
+    "accents": [
+      { "color": "#ffd84a", "intensity": 6, "x": -9, "y": -6, "z": 6 },
+      { "color": "#ffa04e", "intensity": 5, "x": 9, "y": 8, "z": 6 }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "exposure": 1,
+    "saturation": 1.08,
+    "contrast": 1.08,
+    "tint": [1, 1, 1],
+    "vignette": 0.3,
+    "bloomThreshold": 0.4,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.3
+  },
+  "camera": { "pitch": 5, "yaw": 0, "sway": 0.3, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {},
+    "palette": {
+      "I": "#ffe746",
+      "O": "#ffe95a",
+      "T": "#ffdd30",
+      "S": "#fce23c",
+      "Z": "#ffd82a",
+      "J": "#ffe036",
+      "L": "#ffe550"
+    }
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "ground",
+        "type": "springsGround",
+        "params": {
+          "basin": { "seed": 7 }
+        }
+      },
+      {
+        "id": "sky",
+        "type": "springsSky",
+        "params": {}
+      },
+      {
+        "id": "pools",
+        "type": "springsPools",
+        "params": { "count": 42000 }
+      },
+      {
+        "id": "cascade",
+        "type": "springsCascade",
+        "params": { "count": 14000 }
+      },
+      {
+        "id": "steam",
+        "type": "springsSteam",
+        "params": {}
+      },
+      {
+        "id": "heat",
+        "type": "springsHeat",
+        "params": { "count": 58000 }
+      },
+      {
+        "id": "geysers",
+        "type": "springsGeysers",
+        "params": { "count": 38000 }
+      },
+      {
+        "id": "elk",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/elk.glb",
+          "render": "particles",
+          "animation": { "clip": "WalkSlow", "inPlace": true },
+          "haze": { "color": "#8ea6bd", "density": 0.003 },
+          "ground": { "color": "#a9bac8", "height": 2.4 },
+          "instances": [
+            {
+              "position": [-158, 0, -152],
+              "scale": 2.7,
+              "walk": {
+                "to": [-56, 0, -135.3],
+                "via": [[-136, 0, -147], [-113, 0, -151], [-94, 0, -149], [-78, 0, -141], [-64, 0, -137]],
+                "smooth": true,
+                "speed": 3.05,
+                "phase": 0.3,
+                "fade": 0.09,
+                "ease": 1.8,
+                "stroll": 0.22,
+                "stops": [
+                  { "at": 0.62, "for": 11, "clip": "Stand_Eating_01" }
+                ]
+              }
+            },
+            {
+              "position": [-161, 0, -148.4],
+              "scale": 2.4,
+              "walk": {
+                "to": [-57.8, 0, -132.2],
+                "via": [[-139, 0, -142.8], [-115.8, 0, -148], [-96.7, 0, -145.5], [-80.5, 0, -136.7], [-66.4, 0, -133.9]],
+                "smooth": true,
+                "speed": 2.8,
+                "phase": 0.24,
+                "fade": 0.09,
+                "ease": 1.8,
+                "stroll": 0.22,
+                "stops": [
+                  { "at": 0.44, "for": 14, "clip": "Stand_Eating_01" }
+                ]
+              }
+            },
+            {
+              "position": [-160, 0, -158],
+              "scale": 2.6,
+              "walk": {
+                "to": [-57.2, 0, -141.2],
+                "via": [[-138, 0, -152.8], [-114.9, 0, -158.2], [-95.8, 0, -154.2], [-79.7, 0, -146.5], [-65.6, 0, -144.2]],
+                "smooth": true,
+                "speed": 2.95,
+                "phase": 0.68,
+                "fade": 0.09,
+                "ease": 1.8,
+                "stroll": 0.22,
+                "stops": [
+                  { "at": 0.3, "for": 16, "clip": "Stand_Eating_01" }
+                ]
+              }
+            }
+          ],
+          "particles": {
+            "count": 4200,
+            "even": true,
+            "size": 0.2,
+            "brightness": 1,
+            "style": "glowEdges",
+            "blend": "normal",
+            "crisp": 0.75,
+            "jitter": 0,
+            "tint": "#5a4634",
+            "colorMix": 0.35,
+            "saturation": 1,
+            "shading": 0.8,
+            "light": [0.86, 0.45, 0.42],
+            "spread": 5,
+            "wind": [-1.5, 0.8, 0],
+            "bloom": 0.05,
+            "seed": 6,
+            "clearWave": 0.7,
+            "occlude": { "fill": 0.88, "color": "#2a2018" },
+            "glow": {
+              "color": "#ffd9a0",
+              "textureMix": 0.2,
+              "core": 0.1,
+              "edge": 1.1,
+              "twinkle": 0.4,
+              "sparkle": 0.04,
+              "drift": 0.03,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.08,
+              "shedLife": 3,
+              "shedSpread": 1.4,
+              "breathe": 0.2,
+              "shimmer": 0.3,
+              "overlay": 0.35,
+              "size": 0.9,
+              "brightness": 0.5
+            }
+          }
+        },
+        "bind": [
+          {
+            "feature": "game.daylight",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 5000,
+            "releaseMs": 5000,
+            "target": "glow",
+            "amount": -0.95,
+            "min": 0
+          },
+          {
+            "feature": "game.night",
+            "mode": "add",
+            "curve": "linear",
+            "attackMs": 2500,
+            "releaseMs": 2500,
+            "target": "visible",
+            "amount": -3.2,
+            "min": 0,
+            "max": 1
+          }
+        ]
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": [
+      {
+        "layer": "pools",
+        "target": "flow",
+        "feature": "game.heat",
+        "amount": 0.8,
+        "attackMs": 900,
+        "releaseMs": 6000
+      },
+      {
+        "layer": "pools",
+        "target": "boil",
+        "feature": "game.danger",
+        "amount": 1.4,
+        "attackMs": 1200,
+        "releaseMs": 3000
+      },
+      {
+        "layer": "pools",
+        "target": "glow",
+        "feature": "game.clearWave",
+        "amount": 0.4,
+        "attackMs": 300,
+        "releaseMs": 2800
+      },
+      {
+        "layer": "cascade",
+        "target": "flow",
+        "feature": "game.heat",
+        "amount": 0.6,
+        "attackMs": 900,
+        "releaseMs": 6000
+      },
+      {
+        "layer": "heat",
+        "target": "warmth",
+        "feature": "game.heat",
+        "mode": "add",
+        "amount": 0.9,
+        "attackMs": 1200,
+        "releaseMs": 6000
+      },
+      {
+        "layer": "heat",
+        "target": "swirl",
+        "feature": "game.danger",
+        "amount": 0.5,
+        "attackMs": 1200,
+        "releaseMs": 3000
+      },
+      {
+        "layer": "steam",
+        "target": "density",
+        "feature": "game.clearWave",
+        "amount": 0.45,
+        "attackMs": 250,
+        "releaseMs": 3000
+      },
+      {
+        "layer": "steam",
+        "target": "density",
+        "feature": "game.danger",
+        "amount": 0.35,
+        "attackMs": 1500,
+        "releaseMs": 3000
+      }
+    ]
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      { "section": ["drop"], "layer": "heat", "target": "brightness", "scale": 1.25, "anticipate": 0.5 },
+      { "section": ["drop"], "layer": "pools", "target": "flow", "scale": 1.5, "anticipate": 0.5 },
+      { "section": ["break"], "layer": "heat", "target": "rise", "scale": 0.7 },
+      { "section": ["break"], "layer": "steam", "target": "density", "scale": 1.3 }
+    ]
+  },
+  "events": [
+    {
+      "layer": "geysers",
+      "on": "progress>=0.2",
+      "quantize": "bar",
+      "cooldown": 60,
+      "action": "burst",
+      "params": { "geyser": "fan", "strength": 1, "seconds": 8.5, "warn": 3 }
+    },
+    {
+      "layer": "geysers",
+      "on": "progress>=0.6",
+      "quantize": "bar",
+      "cooldown": 60,
+      "action": "burst",
+      "params": { "geyser": "summit", "strength": 1, "seconds": 8.5, "warn": 3.5 }
+    },
+    {
+      "layer": "geysers",
+      "on": "combo>=3",
+      "quantize": "beat",
+      "cooldown": 9,
+      "action": "burst",
+      "params": { "geyser": "spouter", "strength": 1, "seconds": 5 }
+    },
+    {
+      "layer": "geysers",
+      "on": "b2b",
+      "quantize": "beat",
+      "cooldown": 14,
+      "action": "burst",
+      "params": { "geyser": "fan", "strength": 0.9, "seconds": 6 }
+    }
+  ],
+  "clearWave": { "near": 6, "far": 700, "travel": 3.4, "strength": 1 },
+  "effects": {
+    "lineClear": {
+      "effect": "bubbleAscent",
+      "params": {}
+    },
+    "landing": { "shape": "bubble" },
+    "transition": {
+      "effect": "mist",
+      "params": { "colors": ["#f4efe2", "#ffcf7a", "#9fd6e0"] }
+    }
+  },
+  "music": {
+    "bpm": 102,
+    "beatsPerBar": 4,
+    "tracks": [
+      { "id": "painted-springs-main", "title": "Sulphur and Sky", "kind": "composition", "src": "music/main.ts" }
+    ],
+    "defaultTrack": "painted-springs-main"
+  },
+  "ambience": { "preset": "volcanic", "level": 0.8 },
+  "sfx": { "preset": "organic", "material": "water" },
+  "unlock": { "type": "always" }
+}
