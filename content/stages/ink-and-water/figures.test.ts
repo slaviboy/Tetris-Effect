@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+import { BLANK, drawingOrder } from './body';
+import { inkFigures } from './figures';
+import { coverAt, crestAt, landAt, pileFolds, zFold } from './folds';
+import { DEG, seenAt, WATER } from './sheet';
+import slots from './slots.json';
+import stage from './stage.json';
+import { alongWay, evenWay, headway, layFigure, type Point, type Runner } from './way';
+
+interface Layer {
+  id: string;
+  type: string;
+  params: Record<string, unknown>;
+}
+interface Slot {
+  what: string;
+  lookFor: string;
+  search: string[];
+  layer: Layer;
+  events: { layer: string; on: string; action: string }[];
+}
+const layers = (stage as unknown as { environment: { layers: Layer[] } }).environment.layers;
+const places = slots as unknown as Slot[];
+const figures = places.map((s) => ({ id: s.layer.id, p: inkFigures.schema.parse(s.layer.params) }));
+const folds = pileFolds(zFold.array().parse(layers.find((l) => l.id === 'mountains')!.params.folds), 5);
+const length = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const ways = figures.flatMap(({ id, p }) => (p.way ? p.way.lines.map((line) => ({ id, way: p.way!, line: evenWay(line, 16 / p.way!.lines.length) })) : []));
+
+describe('a way through the picture', () => {
+  it('is cut into even steps and is one smooth curve', () => {
+    for (const { id, line } of ways) {
+      const { points, spacing } = line;
+      for (let i = 1; i < points.length; i++) expect(length(points[i]!, points[i - 1]!) / spacing, id).toBeGreaterThan(0.8);
+      let last = alongWay(points, 0);
+      for (let t = 0.02; t < points.length - 1; t += 0.02) {
+        const here = alongWay(points, t);
+        // Even speed, and no kink: a body bends along it.
+        expect(length(here.at, last.at) / (0.02 * spacing)).toBeGreaterThan(0.75);
+        expect(length(here.at, last.at) / (0.02 * spacing)).toBeLessThan(1.25);
+        const cos = (here.to[0] * last.to[0] + here.to[1] * last.to[1] + here.to[2] * last.to[2]) / (Math.hypot(...here.to) * Math.hypot(...last.to));
+        expect(cos).toBeGreaterThan(0.995);
+        last = here;
+      }
+    }
+  });
+
+  it('goes straight on beyond its ends, where the head or the tail still is', () => {
+    const { points } = evenWay([[0, 0, 0], [4, 0, 0], [8, 1, 0]], 8);
+    expect(alongWay(points, -2).at[0]).toBeLessThan(-1.5);
+    expect(alongWay(points, 9).at[0]).toBeGreaterThan(9);
+  });
+
+  it('is travelled forwards only, and the body is unseen before, after and at both ends', () => {
+    const r: Runner = { start: 10, next: 0, pace: 1.1, aside: 0, above: 0, beat: 4 };
+    let head = 0;
+    let shown = 0;
+    for (let t = 9; t < 60; t += 1 / 30) {
+      const h = headway(r, t, 40, 16, 1.4, 0.1);
+      expect(Math.abs(h.shown - shown)).toBeLessThan(0.03);
+      shown = h.shown;
+      if (shown === 0) continue;
+      expect(h.head).toBeGreaterThanOrEqual(head);
+      head = h.head;
+    }
+    expect(shown).toBe(0);
+    // Its tail has left as well.
+    expect(head).toBeGreaterThan(16);
+  });
+});
+
+describe('a model made ready to be painted', () => {
+  // Four dots: nose, tail, back, belly of a fish that looks along +x.
+  const dots = { count: 4, positions: new Float32Array([2, 5, 0, -2, 5, 0, 0, 5.5, 0, 0, 4.5, 0]), normals: new Float32Array([1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0]), colors: new Float32Array([1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1]) };
+
+  it('looks along -z after its turn, is one long and centred on its spine', () => {
+    const laid = layFigure(dots, [0, 90, 0], false);
+    expect([...laid.place.slice(0, 3)].map((v) => Math.round(v * 1e4) / 1e4 + 0)).toEqual([0, 0, -0.5]);
+    expect(laid.along[0]).toBeCloseTo(0, 5);
+    expect(laid.along[1]).toBeCloseTo(1, 5);
+    expect(laid.normal[2]).toBeCloseTo(-1, 5);
+    expect([...laid.white]).toEqual([1, 0, 0, 1]);
+  });
+
+  it('has its blank dots drawn first, taken from all over it, and every dot once', () => {
+    const { order, blank } = drawingOrder(1000, 0.9);
+    expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: 1000 }, (_, i) => i));
+    expect(blank / 1000).toBeCloseTo(BLANK.share, 2);
+    for (let part = 0; part < 5; part++) expect(order.slice(0, blank).filter((i) => Math.floor(i / 200) === part).length).toBeGreaterThan(blank / 7);
+    expect(drawingOrder(1000, 0).blank).toBe(0);
+  });
+
+  it('or stands with its foot on the ground, one high', () => {
+    const laid = layFigure(dots, [0, 0, 0], true);
+    expect(laid.place[7]).toBeCloseTo(1, 5);
+    expect(laid.place[10]).toBeCloseTo(0, 5);
+  });
+});
+
+describe('the places kept for models', () => {
+  it('are complete: what, what to look for, three searches, a layer of this world, its call-ins', () => {
+    expect(places.length).toBeGreaterThanOrEqual(3);
+    expect(places.length).toBeLessThanOrEqual(7);
+    const ids = new Set(layers.map((l) => l.id));
+    for (const s of places) {
+      expect(s.what.length).toBeGreaterThan(80);
+      expect(s.lookFor).toMatch(/CC0/);
+      expect(s.search).toHaveLength(3);
+      expect(s.layer.type).toBe('inkFigures');
+      expect(s.layer.params.src).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
+      expect(ids.has(s.layer.id)).toBe(false);
+      ids.add(s.layer.id);
+      // Nothing is misspelt: every number given is one the component knows.
+      const known = inkFigures.schema.parse(s.layer.params) as unknown as Record<string, unknown>;
+      for (const key of Object.keys(s.layer.params)) expect(known, s.layer.id).toHaveProperty(key);
+      for (const e of s.events) expect(e).toMatchObject({ layer: s.layer.id, action: 'pass' });
+    }
+  });
+
+  it('stand on the lake or on a crest that can be seen, beside the board and inside a wide picture', () => {
+    for (const { id, p } of figures) {
+      if (!p.way) expect(p.stand.length, id).toBeGreaterThan(0);
+      for (const { position, size } of p.stand) {
+        const seen = seenAt(...position);
+        expect(Math.abs(seen.az), id).toBeGreaterThan(24);
+        expect(Math.abs(seen.az), id).toBeLessThan(42);
+        const land = landAt(folds, position[0], position[2]);
+        if (p.mirror > 0) {
+          expect(land.y, id).toBe(WATER);
+          expect(position[1], id).toBe(0);
+          continue;
+        }
+        expect(land.fold, id).not.toBeNull();
+        expect(Math.abs(position[1]), id).toBeLessThanOrEqual(0.5);
+        const foot = seenAt(position[0], land.y + position[1], position[2]);
+        const top = seenAt(position[0], land.y + position[1] + size, position[2]);
+        expect(foot.el, `${id}: hidden behind what stands nearer`).toBeGreaterThan(Math.max(...folds.filter((f) => f.group === 0 && f.spec.distance < seen.distance * 0.96).map((f) => crestAt(f, seen.az))) - 1);
+        expect(coverAt(land.fold!, seen.az), id).toBeLessThan(top.el);
+        expect(Math.tan(top.el * DEG) / Math.cos(top.az * DEG), `${id}: its top`).toBeLessThan(0.335);
+      }
+    }
+  });
+
+  it('go their ways round the calm middle, never across the board, and never in a circle', () => {
+    for (const { id, way, line } of ways) {
+      let turn = 0;
+      let heading: number | null = null;
+      let most = 0;
+      for (let t = 0; t <= line.points.length - 1; t += 0.05) {
+        const { at, to } = alongWay(line.points, t);
+        const seen = seenAt(...at);
+        const glass = Math.tan(seen.el * DEG) / Math.cos(seen.az * DEG);
+        const beside = Math.atan((way.aside + way.size * way.wave[0]) / seen.distance) / DEG;
+        if (glass < 0.36) expect(Math.abs(seen.az) - beside, `${id} at ${t.toFixed(1)}`).toBeGreaterThan(21);
+        const now = Math.atan2(to[0], to[2]);
+        if (heading !== null) turn += Math.atan2(Math.sin(now - heading), Math.cos(now - heading));
+        heading = now;
+        most = Math.max(most, Math.abs(turn));
+      }
+      if (id === 'koi') expect(most / DEG).toBeLessThan(170);
+    }
+    const koi = ways.filter((w) => w.id === 'koi');
+    expect(koi).toHaveLength(2);
+    for (const { line } of koi) for (const q of line.points) expect(q[1]).toBeLessThan(WATER - 0.5);
+  });
+
+  it('fit into what the world may cost, together with everything it draws already', () => {
+    const count = (id: string, key = 'count'): number => layers.find((l) => l.id === id)!.params[key] as number;
+    const own = count('mountains') + count('mountains', 'reflected') + 620 + 5200 + count('lake') + count('blooms') * count('blooms', 'blooms') + count('cranes') * 16;
+    const coming = figures.reduce((sum, { p }) => sum + p.count * (p.way ? p.way.figures : p.stand.length * (p.mirror > 0 ? 1.5 : 1)), 0);
+    expect(own).toBeLessThanOrEqual(142_000);
+    expect(own + coming).toBeLessThanOrEqual(160_000);
+  });
+});
