@@ -46,6 +46,13 @@ export interface GameSignals {
   readonly stackHeight: number;
   /** The active piece across the board, -1 (left wall) .. 1 (right wall), smoothed (since SDK 1.5). */
   readonly pieceX: number;
+  /**
+   * The light the run has earned (since SDK 1.9): 0 at night, where every run begins, .. 1 by day,
+   * the world as authored (1 in the menus). The host sets it; it is the eased value the night grade
+   * follows, without the moment's lift of the player's kick. Bind it as `game.daylight`, or as
+   * `game.night` (1 - daylight) for what belongs to the dark: stars, fireflies, a sun not yet up.
+   */
+  readonly daylight?: number;
 }
 
 /**

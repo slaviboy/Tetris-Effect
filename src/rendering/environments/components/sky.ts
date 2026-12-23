@@ -8,6 +8,7 @@ import {
   cameraPosition,
   cameraViewMatrix,
   clamp,
+  cos,
   dot,
   exp,
   float,
@@ -51,9 +52,24 @@ const schema = z.object({
   nebulaScale: z.number().default(2.2),
   nebulaDrift: z.number().default(0.004),
   disc: z
-    .object({ direction: zVec3, color: zColor, size: z.number(), halo: z.number(), intensity: z.number().default(1) })
+    .object({
+      direction: zVec3,
+      color: zColor,
+      size: z.number(),
+      halo: z.number(),
+      intensity: z.number().default(1),
+      /**
+       * A sun or moon that comes up (since SDK 1.9): degrees it stands below `direction` while the
+       * bindable `rise` is 0; at 1 (the default) it is at `direction`. Bind `rise` to
+       * `game.night` with `amount` -1 for a sun that rises as a run earns its daylight.
+       */
+      sunrise: z.number().min(0).max(60).default(0),
+    })
     .optional(),
-  /** A faint galactic band: dusty glow along a great circle (normal = the band's pole). */
+  /**
+   * A faint galactic band: dusty glow along a great circle (normal = the band's pole). Its
+   * strength is bindable as `milkyWay` (since SDK 1.9; 1 = as authored).
+   */
   milkyWay: z
     .object({ strength: z.number().min(0).default(0.5), pole: zVec3.default([0.55, 0.35, 0.75]), width: z.number().default(0.16), color: zColor.default('#8a9ab8') })
     .optional(),
@@ -138,6 +154,8 @@ export const skyComponent: ComponentFactory<SkyParams> = {
       nebulaA: colorUniform(p.nebulaA),
       nebulaB: colorUniform(p.nebulaB),
       discIntensity: floatUniform(p.disc?.intensity ?? 0),
+      rise: floatUniform(1),
+      milkyWay: floatUniform(1),
       presence: floatUniform(1),
       dusk: floatUniform(0),
       /**
@@ -214,7 +232,7 @@ export const skyComponent: ComponentFactory<SkyParams> = {
       const band = exp(d.mul(d).div(mw.width * mw.width).negate());
       const dust = mx_fractal_noise_float(dir.mul(5.5), 5, 2.1, 0.55).mul(0.5).add(0.5);
       const lanes = smoothstep(0.38, 0.62, mx_fractal_noise_float(dir.mul(9).add(vec3(3.1, 0, 1.7)), 4, 2, 0.5).mul(0.5).add(0.5));
-      const glowMw = band.mul(dust.mul(0.7).add(0.3)).mul(lanes.mul(0.75).add(0.25)).mul(mw.strength).mul(0.16).mul(smoothstep(0, 0.12, y));
+      const glowMw = band.mul(dust.mul(0.7).add(0.3)).mul(lanes.mul(0.75).add(0.25)).mul(mw.strength).mul(0.16).mul(smoothstep(0, 0.12, y)).mul(u.milkyWay);
       color = color.add(colorUniform(mw.color).mul(glowMw));
     }
 
@@ -260,7 +278,10 @@ export const skyComponent: ComponentFactory<SkyParams> = {
     if (p.disc) {
       // size and halo are angular radii in degrees.
       const dDir = new Vector3(...p.disc.direction).normalize();
-      const sd = uniform(dDir);
+      // A disc that rises keeps its bearing and climbs to `direction` as `rise` goes to 1.
+      const bearing = Math.atan2(dDir.x, -dDir.z);
+      const elevation = float(Math.asin(dDir.y)).sub(u.rise.oneMinus().mul((p.disc.sunrise * Math.PI) / 180));
+      const sd = p.disc.sunrise > 0 ? vec3(cos(elevation).mul(Math.sin(bearing)), sin(elevation), cos(elevation).mul(-Math.cos(bearing))) : uniform(dDir);
       const cosA = max(dot(dir, sd), 0);
       const r = (p.disc.size * Math.PI) / 180;
       const disc = smoothstep(Math.cos(r * 1.06), Math.cos(r), cosA);
@@ -282,7 +303,7 @@ export const skyComponent: ComponentFactory<SkyParams> = {
     mesh.frustumCulled = false;
     return {
       object: mesh,
-      reactive: { glow: u.glow, stars: u.stars, nebula: u.nebula, disc: u.discIntensity, dusk: u.dusk, exposure: u.exposure },
+      reactive: { glow: u.glow, stars: u.stars, nebula: u.nebula, disc: u.discIntensity, dusk: u.dusk, exposure: u.exposure, rise: u.rise, milkyWay: u.milkyWay },
       setPresence(v) {
         u.presence.value = v;
       },

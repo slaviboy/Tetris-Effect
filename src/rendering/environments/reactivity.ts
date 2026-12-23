@@ -126,6 +126,9 @@ function shape(curve: Binding['curve'], x: number): number {
 
 export function readFeature(name: Binding['feature'], audio: Readonly<AudioFeatures>, game: GameSignals, music?: Readonly<MusicDrive>): number {
   if (name.startsWith('game.')) {
+    // The run's light: day when the host has not said (the menus, a component's own test).
+    if (name === 'game.daylight') return Math.min(1, Math.max(0, game.daylight ?? 1));
+    if (name === 'game.night') return 1 - Math.min(1, Math.max(0, game.daylight ?? 1));
     const key = name.slice(5) as keyof GameSignals;
     const v = game[key] ?? 0;
     if (key === 'combo') return Math.min(1, Math.max(0, v) / 10);

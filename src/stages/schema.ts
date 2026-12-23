@@ -15,6 +15,8 @@ export const BINDABLE_FEATURES = [
   'game.danger', 'game.clearPulse', 'game.combo', 'game.level', 'game.progress',
   // Since SDK 1.5: long-lived signals (see src/rendering/environments/worldSignals.ts).
   'game.heat', 'game.clearWave', 'game.backToBack', 'game.stackHeight',
+  // Since SDK 1.9: the light the run has earned (rendering/environments/daylight.ts) and its opposite.
+  'game.daylight', 'game.night',
   // Since SDK 1.7: the Environment Music Director's drives (src/rendering/environments/living/musicDirector.ts).
   ...MUSIC_DRIVES.map((d) => `music.${d}` as const),
 ] as const;

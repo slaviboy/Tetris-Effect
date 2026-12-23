@@ -69,6 +69,8 @@ export class EnvironmentHost {
   runSeconds = 0;
   /** The light the run has earned so far (0 night .. 1 day), eased; see daylight.ts. */
   private daylight = 1;
+  /** The game signals with the run's daylight added, reused every frame. */
+  private readonly signals = {} as { -readonly [K in keyof GameSignals]: GameSignals[K] };
   private daylightCheck = 0;
 
   constructor(private readonly render: RenderSystem) {
@@ -283,6 +285,10 @@ export class EnvironmentHost {
     // Every run begins at night; the light comes up with its progress, and play lifts it for a moment.
     this.daylight = easeDaylight(this.daylight, daylightTarget(game.progress, this.playing, this.runLines, this.runSeconds), dt);
     environmentUniforms.daylight.value = daylightShown(this.daylight, kick);
+    // Layers can bind the same light (`game.daylight`, `game.night`): the eased value, without the kick.
+    Object.assign(this.signals, game);
+    this.signals.daylight = this.daylight;
+    const signals: GameSignals = this.signals;
     // Layers may add objects after they were built (late loads, spawned props): grade those too.
     if (time - this.daylightCheck > 2) {
       this.daylightCheck = time;
@@ -304,7 +310,7 @@ export class EnvironmentHost {
           continue;
         }
       }
-      const frame = { time, dt, audio, game, presence: a.env.presence, music: drive, levels: this.levels };
+      const frame = { time, dt, audio, game: signals, presence: a.env.presence, music: drive, levels: this.levels };
       for (const c of cues) a.env.onMusicCue(c);
       a.env.update(frame, this.reactivity);
       for (const b of beats) a.env.onBeat({ beat: b.beat, bar: b.bar, beatInBar: b.beatInBar, downbeat: b.downbeat, time: b.time });

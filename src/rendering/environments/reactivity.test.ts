@@ -160,6 +160,35 @@ describe('section gating and section states', () => {
     expect(readFeature('game.backToBack', audio, { ...game, backToBack: 5 })).toBe(1);
     expect(readFeature('game.stackHeight', audio, { ...game, stackHeight: 0.3 })).toBeCloseTo(0.3);
   });
+
+  it("reads the run's daylight and its night (SDK 1.9): day where the host has not said", () => {
+    const audio = createAudioFeatures();
+    expect(readFeature('game.daylight', audio, game)).toBe(1);
+    expect(readFeature('game.night', audio, game)).toBe(0);
+    expect(readFeature('game.daylight', audio, { ...game, daylight: 0.25 })).toBeCloseTo(0.25);
+    expect(readFeature('game.night', audio, { ...game, daylight: 0.25 })).toBeCloseTo(0.75);
+    expect(readFeature('game.night', audio, { ...game, daylight: 0 })).toBe(1);
+    expect(readFeature('game.night', audio, { ...game, daylight: 1.4 })).toBe(0);
+  });
+
+  it('a night thing is gone by day and a sun is gone by night, whatever the frame rate', () => {
+    // What a world writes: stars from nothing (`add`), a sun taken away (`mul` with amount -1).
+    const stars = { value: 0 };
+    const sun = { value: 1.5 };
+    const layer = new ReactivityLayer();
+    layer.add(bindingSchema.parse({ target: 'stars', feature: 'game.night', mode: 'add', amount: 1, curve: 'linear', attackMs: 0, releaseMs: 0 }), stars);
+    layer.add(bindingSchema.parse({ target: 'disc', feature: 'game.night', mode: 'mul', amount: -1, curve: 'linear', attackMs: 0, releaseMs: 0 }), sun);
+    const audio = createAudioFeatures();
+    layer.update(1 / 60, audio, { ...game, daylight: 0 }, settings);
+    expect(stars.value).toBeCloseTo(1);
+    expect(sun.value).toBeCloseTo(0);
+    layer.update(1 / 60, audio, { ...game, daylight: 1 }, settings);
+    expect(stars.value).toBeCloseTo(0);
+    expect(sun.value).toBeCloseTo(1.5);
+    layer.update(1 / 60, audio, { ...game, daylight: 0.5 }, settings);
+    expect(stars.value).toBeCloseTo(0.5);
+    expect(sun.value).toBeCloseTo(0.75);
+  });
 });
 
 describe('reactivity with the music drives and Background intensity (SDK 1.7)', () => {
