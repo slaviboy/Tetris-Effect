@@ -1,0 +1,2225 @@
+{
+  "schemaVersion": 1,
+  "id": "savanna-dawn",
+  "name": "Savanna Dawn",
+  "description": "The plain before sunrise. Elephants file past the acacias, giraffes browse, zebra graze in the long grass, and a lion keeps his rise as the sun comes up behind the thorn trees.",
+  "order": 14,
+  "tags": [
+    "savanna",
+    "grassland",
+    "dawn",
+    "creatures",
+    "bright"
+  ],
+  "intensity": 0.55,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#ff8a3c",
+    "secondary": "#ffd27a",
+    "highlight": "#fff2d8",
+    "fog": "#f0dcc0",
+    "plate": "#120c07"
+  },
+  "fog": {
+    "color": "#f0dcc0",
+    "density": 0.0007
+  },
+  "backdrop": {
+    "top": "#b5bcdf",
+    "bottom": "#e8d8c0",
+    "glow": "#ffecc8"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffdcb0",
+      "intensity": 1.8,
+      "azimuth": 28,
+      "elevation": 14
+    },
+    "rim": {
+      "color": "#ffb070",
+      "intensity": 1.0
+    },
+    "ambient": {
+      "sky": "#9c9ccc",
+      "ground": "#6c5438",
+      "intensity": 0.6
+    },
+    "accents": [
+      {
+        "color": "#ff8a3c",
+        "intensity": 7,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffd27a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.08,
+    "contrast": 1.06,
+    "tint": [
+      1.03,
+      1.0,
+      0.96
+    ],
+    "vignette": 0.28,
+    "bloomThreshold": 0.52,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.45,
+    "exposure": 1.0
+  },
+  "camera": {
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.5,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#ff7d26",
+      "O": "#ff8a2e",
+      "T": "#fd721c",
+      "S": "#ff8429",
+      "Z": "#fb6a17",
+      "J": "#fe7822",
+      "L": "#ff9034"
+    }
+  },
+  "requires": {
+    "sdk": "^1.9.0"
+  },
+  "clearWave": {
+    "far": 900,
+    "travel": 3.2
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "dust",
+        "target": "brightness",
+        "scale": 1.5,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "dust",
+        "target": "speed",
+        "scale": 1.6,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "dust",
+        "target": "speed",
+        "scale": 0.6
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "grass",
+        "target": "wind",
+        "scale": 1.5,
+        "anticipate": 0.5
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "grass",
+        "target": "wind",
+        "scale": 0.6
+      }
+    ]
+  },
+  "events": [
+    {
+      "layer": "lion",
+      "on": "clear>=4",
+      "quantize": "beat",
+      "cooldown": 9,
+      "action": "clip",
+      "params": {
+        "clip": "Roar",
+        "fade": 0.5
+      }
+    },
+    {
+      "layer": "lion",
+      "on": "perfect",
+      "quantize": "beat",
+      "cooldown": 9,
+      "action": "clip",
+      "params": {
+        "clip": "Roar",
+        "fade": 0.5
+      }
+    },
+    {
+      "layer": "zebras",
+      "on": "clear>=2",
+      "quantize": "beat",
+      "cooldown": 14,
+      "action": "clip",
+      "params": {
+        "clip": "Idle02",
+        "fade": 0.5,
+        "stagger": 0.2
+      }
+    },
+    {
+      "layer": "zebras-bolting",
+      "on": "clear>=4",
+      "quantize": "beat",
+      "cooldown": 16,
+      "action": "pass",
+      "params": {
+        "instance": 0,
+        "side": "left",
+        "duration": 6.6,
+        "distance": [
+          14,
+          108
+        ]
+      }
+    },
+    {
+      "layer": "zebras-bolting",
+      "on": "clear>=4",
+      "quantize": "beat",
+      "cooldown": 16,
+      "action": "pass",
+      "params": {
+        "instance": 1,
+        "side": "right",
+        "duration": 7.0,
+        "distance": [
+          16,
+          116
+        ]
+      }
+    },
+    {
+      "layer": "zebras-bolting",
+      "on": "clear>=4",
+      "quantize": "beat",
+      "cooldown": 16,
+      "action": "pass",
+      "params": {
+        "instance": 2,
+        "side": "left",
+        "duration": 7.3999999999999995,
+        "distance": [
+          18,
+          124
+        ]
+      }
+    },
+    {
+      "layer": "zebras-bolting",
+      "on": "clear>=4",
+      "quantize": "beat",
+      "cooldown": 16,
+      "action": "pass",
+      "params": {
+        "instance": 3,
+        "side": "right",
+        "duration": 7.8,
+        "distance": [
+          20,
+          132
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#a9b6e6",
+          "mid": "#ead3dc",
+          "midHeight": 0.3,
+          "horizon": "#ffe9c0",
+          "bottom": "#e8d8c0",
+          "horizonGlow": 0.22,
+          "horizonWidth": 0.1,
+          "stars": 0,
+          "disc": {
+            "direction": [
+              0.52,
+              0.085,
+              -1
+            ],
+            "color": "#ffdc9c",
+            "size": 2.5,
+            "halo": 13,
+            "intensity": 2.3,
+            "sunrise": 9
+          },
+          "clearWave": {
+            "glow": 0.4,
+            "color": "#ffe0b0",
+            "stars": 0.6
+          },
+          "dusk": {
+            "top": "#3a4470",
+            "mid": "#5c6a98",
+            "horizon": "#a8b4d8",
+            "exposure": 1
+          }
+        },
+        "bind": [
+          {
+            "feature": "game.night",
+            "mode": "add",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "dusk",
+            "amount": 1.0
+          },
+          {
+            "feature": "game.night",
+            "mode": "add",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "stars",
+            "amount": 7.0
+          },
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "disc",
+            "amount": -1,
+            "min": 0
+          },
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "rise",
+            "amount": -1,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "cloud",
+        "type": "clouds",
+        "params": {
+          "count": 13,
+          "center": [
+            0,
+            124,
+            -700
+          ],
+          "spread": [
+            1700,
+            50,
+            320
+          ],
+          "size": [
+            220,
+            480
+          ],
+          "color": "#ecd2e0",
+          "colorB": "#ffe0cc",
+          "opacity": 0.62,
+          "drift": [
+            1.2,
+            0,
+            0
+          ],
+          "additive": false,
+          "seed": 23,
+          "clearWave": {
+            "glow": 0.4
+          }
+        },
+        "bind": [
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "opacity",
+            "amount": -1,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "plain",
+        "type": "terrain",
+        "params": {
+          "height": {
+            "base": -12.5,
+            "seed": 41,
+            "floor": 0,
+            "layers": [
+              {
+                "type": "dunes",
+                "amplitude": 7.5,
+                "wavelength": 150,
+                "direction": 90,
+                "crest": 0.5,
+                "warp": 0.22,
+                "variation": 0.55,
+                "offset": [
+                  0,
+                  203
+                ],
+                "band": {
+                  "near": 52,
+                  "ramp": 60,
+                  "far": 5000
+                }
+              },
+              {
+                "type": "fbm",
+                "amplitude": 1.7,
+                "scale": 52,
+                "octaves": 4
+              },
+              {
+                "type": "cone",
+                "amplitude": 6.5,
+                "center": [
+                  39,
+                  -56
+                ],
+                "radius": 78,
+                "crater": 0,
+                "roughness": 0.3
+              },
+              {
+                "type": "cone",
+                "amplitude": 8,
+                "center": [
+                  33,
+                  -52
+                ],
+                "radius": 36,
+                "crater": 0.3,
+                "roughness": 0.3
+              },
+              {
+                "type": "ridged",
+                "amplitude": 50,
+                "scale": 280,
+                "octaves": 4,
+                "sharpness": 1.2,
+                "band": {
+                  "near": 640,
+                  "ramp": 260,
+                  "far": 5000
+                }
+              }
+            ],
+            "clearing": {
+              "center": [
+                0,
+                -2
+              ],
+              "radius": 24,
+              "falloff": 26,
+              "depth": 0
+            }
+          },
+          "mesh": {
+            "near": 10,
+            "far": 1150,
+            "rows": 230,
+            "cols": 240,
+            "spread": 1.45
+          },
+          "colors": {
+            "low": "#ae9c77",
+            "high": "#d4c29a",
+            "rock": "#b5aa9a",
+            "sparkle": "#ffe6b0"
+          },
+          "ripples": {
+            "strength": 0,
+            "wavelength": 1.4,
+            "direction": 35,
+            "speed": 0,
+            "fadeDistance": 110
+          },
+          "sparkle": 0,
+          "roughness": 0.96,
+          "rockSlope": 0.36,
+          "patches": {
+            "color": "#a9a984",
+            "amount": 0.34,
+            "scale": 70
+          },
+          "shade": [
+            {
+              "at": [
+                -48,
+                -46
+              ],
+              "radius": 15.6,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                60,
+                -61
+              ],
+              "radius": 13.0,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                -54,
+                -95
+              ],
+              "radius": 15.6,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                -134,
+                -144
+              ],
+              "radius": 17.7,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                -158,
+                -116
+              ],
+              "radius": 17.7,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                -96,
+                -136
+              ],
+              "radius": 15.1,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                72,
+                -138
+              ],
+              "radius": 18.2,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                152,
+                -126
+              ],
+              "radius": 16.6,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                112,
+                -196
+              ],
+              "radius": 20.3,
+              "strength": 0.42
+            },
+            {
+              "at": [
+                -84,
+                -238
+              ],
+              "radius": 30,
+              "strength": 0.4
+            }
+          ],
+          "shadeColor": "#82735e",
+          "clearWave": {
+            "glint": 0.5,
+            "sheen": 0.6,
+            "color": "#ffe2b0"
+          },
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "grass",
+        "type": "grass",
+        "params": {
+          "count": 200000,
+          "viewer": [
+            0,
+            29
+          ],
+          "fan": 50,
+          "near": 31,
+          "far": 400,
+          "height": [
+            0.9,
+            2.3
+          ],
+          "width": 0.045,
+          "tuft": 12,
+          "tuftRadius": 0.5,
+          "plumes": 0.28,
+          "colors": {
+            "root": "#907c5e",
+            "blade": "#c2c28e",
+            "dry": "#ebdcb4",
+            "tip": "#fdf6df",
+            "plume": "#fffaf0"
+          },
+          "dryness": 0.72,
+          "sun": {
+            "direction": [
+              0.52,
+              0.085,
+              -1
+            ],
+            "color": "#fff0d0",
+            "strength": 0.7,
+            "through": 0.7
+          },
+          "ambient": "#b4b4c8",
+          "wind": {
+            "direction": 200,
+            "strength": 0.3,
+            "speed": 7,
+            "gust": 60,
+            "flutter": 0.05
+          },
+          "sheen": 0.6,
+          "shade": {
+            "strength": 0.4,
+            "size": 200,
+            "speed": 4
+          },
+          "clearWave": {
+            "push": 0.7,
+            "sheen": 0.5,
+            "color": "#fff0d0"
+          },
+          "play": 0.9,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "seed": 9
+        }
+      },
+      {
+        "id": "acacias",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/acacia.glb",
+          "render": "solid",
+          "exposure": 0.85,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -48,
+                -0.09,
+                -46
+              ],
+              "yaw": 20,
+              "scale": 3.0
+            },
+            {
+              "position": [
+                60,
+                -0.075,
+                -61
+              ],
+              "yaw": 140,
+              "scale": 2.5
+            },
+            {
+              "position": [
+                -54,
+                -0.09,
+                -95
+              ],
+              "yaw": 250,
+              "scale": 3.0
+            },
+            {
+              "position": [
+                -134,
+                -0.102,
+                -144
+              ],
+              "yaw": 80,
+              "scale": 3.4
+            },
+            {
+              "position": [
+                -158,
+                -0.102,
+                -116
+              ],
+              "yaw": 310,
+              "scale": 3.4
+            },
+            {
+              "position": [
+                -96,
+                -0.087,
+                -136
+              ],
+              "yaw": 30,
+              "scale": 2.9
+            },
+            {
+              "position": [
+                72,
+                -0.105,
+                -138
+              ],
+              "yaw": 200,
+              "scale": 3.5
+            },
+            {
+              "position": [
+                152,
+                -0.096,
+                -126
+              ],
+              "yaw": 60,
+              "scale": 3.2
+            },
+            {
+              "position": [
+                112,
+                -0.11699999999999999,
+                -196
+              ],
+              "yaw": 110,
+              "scale": 3.9
+            },
+            {
+              "position": [
+                -196,
+                -0.12,
+                -236
+              ],
+              "yaw": 10,
+              "scale": 4.0
+            },
+            {
+              "position": [
+                -28,
+                -0.102,
+                -252
+              ],
+              "yaw": 170,
+              "scale": 3.4
+            },
+            {
+              "position": [
+                44,
+                -0.108,
+                -306
+              ],
+              "yaw": 290,
+              "scale": 3.6
+            },
+            {
+              "position": [
+                196,
+                -0.12,
+                -262
+              ],
+              "yaw": 220,
+              "scale": 4.0
+            },
+            {
+              "position": [
+                -116,
+                -0.11399999999999999,
+                -334
+              ],
+              "yaw": 130,
+              "scale": 3.8
+            },
+            {
+              "position": [
+                -262,
+                -0.129,
+                -404
+              ],
+              "yaw": 300,
+              "scale": 4.3
+            },
+            {
+              "position": [
+                124,
+                -0.12,
+                -426
+              ],
+              "yaw": 240,
+              "scale": 4.0
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 2.0
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "baobabs",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/baobab.glb",
+          "render": "solid",
+          "exposure": 0.9,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -84,
+                -0.18,
+                -238
+              ],
+              "yaw": 40,
+              "scale": 9.0
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 3.0
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "elephants",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/elephant.glb",
+          "render": "solid",
+          "exposure": 0.95,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -98,
+                0.0,
+                -68
+              ],
+              "scale": 4.9,
+              "walk": {
+                "to": [
+                  -102,
+                  0,
+                  -98
+                ],
+                "via": [
+                  [
+                    -56,
+                    0,
+                    -63
+                  ],
+                  [
+                    -18,
+                    0,
+                    -57
+                  ],
+                  [
+                    10,
+                    0,
+                    -68
+                  ],
+                  [
+                    40,
+                    0,
+                    -78
+                  ],
+                  [
+                    74,
+                    0,
+                    -77
+                  ],
+                  [
+                    102,
+                    0,
+                    -86
+                  ],
+                  [
+                    106,
+                    0,
+                    -108
+                  ],
+                  [
+                    66,
+                    0,
+                    -124
+                  ],
+                  [
+                    16,
+                    0,
+                    -130
+                  ],
+                  [
+                    -30,
+                    0,
+                    -130
+                  ],
+                  [
+                    -74,
+                    0,
+                    -120
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.52
+              }
+            },
+            {
+              "position": [
+                -98,
+                0.0,
+                -68
+              ],
+              "scale": 3.4,
+              "walk": {
+                "to": [
+                  -102,
+                  0,
+                  -98
+                ],
+                "via": [
+                  [
+                    -56,
+                    0,
+                    -63
+                  ],
+                  [
+                    -18,
+                    0,
+                    -57
+                  ],
+                  [
+                    10,
+                    0,
+                    -68
+                  ],
+                  [
+                    40,
+                    0,
+                    -78
+                  ],
+                  [
+                    74,
+                    0,
+                    -77
+                  ],
+                  [
+                    102,
+                    0,
+                    -86
+                  ],
+                  [
+                    106,
+                    0,
+                    -108
+                  ],
+                  [
+                    66,
+                    0,
+                    -124
+                  ],
+                  [
+                    16,
+                    0,
+                    -130
+                  ],
+                  [
+                    -30,
+                    0,
+                    -130
+                  ],
+                  [
+                    -74,
+                    0,
+                    -120
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.4887
+              }
+            },
+            {
+              "position": [
+                -98,
+                0.0,
+                -68
+              ],
+              "scale": 4.6,
+              "walk": {
+                "to": [
+                  -102,
+                  0,
+                  -98
+                ],
+                "via": [
+                  [
+                    -56,
+                    0,
+                    -63
+                  ],
+                  [
+                    -18,
+                    0,
+                    -57
+                  ],
+                  [
+                    10,
+                    0,
+                    -68
+                  ],
+                  [
+                    40,
+                    0,
+                    -78
+                  ],
+                  [
+                    74,
+                    0,
+                    -77
+                  ],
+                  [
+                    102,
+                    0,
+                    -86
+                  ],
+                  [
+                    106,
+                    0,
+                    -108
+                  ],
+                  [
+                    66,
+                    0,
+                    -124
+                  ],
+                  [
+                    16,
+                    0,
+                    -130
+                  ],
+                  [
+                    -30,
+                    0,
+                    -130
+                  ],
+                  [
+                    -74,
+                    0,
+                    -120
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.4552
+              }
+            },
+            {
+              "position": [
+                -98,
+                0.0,
+                -68
+              ],
+              "scale": 4.2,
+              "walk": {
+                "to": [
+                  -102,
+                  0,
+                  -98
+                ],
+                "via": [
+                  [
+                    -56,
+                    0,
+                    -63
+                  ],
+                  [
+                    -18,
+                    0,
+                    -57
+                  ],
+                  [
+                    10,
+                    0,
+                    -68
+                  ],
+                  [
+                    40,
+                    0,
+                    -78
+                  ],
+                  [
+                    74,
+                    0,
+                    -77
+                  ],
+                  [
+                    102,
+                    0,
+                    -86
+                  ],
+                  [
+                    106,
+                    0,
+                    -108
+                  ],
+                  [
+                    66,
+                    0,
+                    -124
+                  ],
+                  [
+                    16,
+                    0,
+                    -130
+                  ],
+                  [
+                    -30,
+                    0,
+                    -130
+                  ],
+                  [
+                    -74,
+                    0,
+                    -120
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.4176
+              }
+            },
+            {
+              "position": [
+                -98,
+                0.0,
+                -68
+              ],
+              "scale": 5.8,
+              "walk": {
+                "to": [
+                  -102,
+                  0,
+                  -98
+                ],
+                "via": [
+                  [
+                    -56,
+                    0,
+                    -63
+                  ],
+                  [
+                    -18,
+                    0,
+                    -57
+                  ],
+                  [
+                    10,
+                    0,
+                    -68
+                  ],
+                  [
+                    40,
+                    0,
+                    -78
+                  ],
+                  [
+                    74,
+                    0,
+                    -77
+                  ],
+                  [
+                    102,
+                    0,
+                    -86
+                  ],
+                  [
+                    106,
+                    0,
+                    -108
+                  ],
+                  [
+                    66,
+                    0,
+                    -124
+                  ],
+                  [
+                    16,
+                    0,
+                    -130
+                  ],
+                  [
+                    -30,
+                    0,
+                    -130
+                  ],
+                  [
+                    -74,
+                    0,
+                    -120
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.3738
+              }
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.4
+          },
+          "animation": {
+            "clip": "02_Walk",
+            "speed": 1,
+            "vary": 0.04,
+            "inPlace": true,
+            "stride": "feet"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "giraffe-browsing",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/giraffe.glb",
+          "render": "solid",
+          "exposure": 0.72,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -35,
+                0.0,
+                -42
+              ],
+              "yaw": 285,
+              "scale": 6.3
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.8
+          },
+          "animation": {
+            "clip": "04_Eat_Browsing",
+            "speed": 1,
+            "vary": 0.03
+          },
+          "tint": "#f2e8dc"
+        },
+        "bind": []
+      },
+      {
+        "id": "giraffes",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/giraffe.glb",
+          "render": "solid",
+          "exposure": 0.72,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -78,
+                0.0,
+                -86
+              ],
+              "scale": 6.3,
+              "walk": {
+                "to": [
+                  -85,
+                  0,
+                  -97
+                ],
+                "via": [
+                  [
+                    -52,
+                    0,
+                    -79
+                  ],
+                  [
+                    -30,
+                    0,
+                    -87
+                  ],
+                  [
+                    -27,
+                    0,
+                    -102
+                  ],
+                  [
+                    -44,
+                    0,
+                    -111
+                  ],
+                  [
+                    -70,
+                    0,
+                    -107
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.0,
+                "stops": [
+                  {
+                    "at": 0.189,
+                    "for": 15,
+                    "clip": "04_Eat_Browsing"
+                  },
+                  {
+                    "at": 0.597,
+                    "for": 11,
+                    "clip": "01_Idle_Ruminating"
+                  }
+                ],
+                "ease": 2.0
+              }
+            },
+            {
+              "position": [
+                -78,
+                0.0,
+                -86
+              ],
+              "scale": 5.6,
+              "walk": {
+                "to": [
+                  -85,
+                  0,
+                  -97
+                ],
+                "via": [
+                  [
+                    -52,
+                    0,
+                    -79
+                  ],
+                  [
+                    -30,
+                    0,
+                    -87
+                  ],
+                  [
+                    -27,
+                    0,
+                    -102
+                  ],
+                  [
+                    -44,
+                    0,
+                    -111
+                  ],
+                  [
+                    -70,
+                    0,
+                    -107
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.6,
+                "phase": 0.5,
+                "stops": [
+                  {
+                    "at": 0.189,
+                    "for": 15,
+                    "clip": "04_Eat_Browsing"
+                  },
+                  {
+                    "at": 0.597,
+                    "for": 11,
+                    "clip": "01_Idle_Ruminating"
+                  }
+                ],
+                "ease": 2.0
+              }
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.8
+          },
+          "animation": {
+            "clip": "02_Walk",
+            "speed": 1,
+            "vary": 0.04,
+            "inPlace": true,
+            "stride": "feet"
+          },
+          "tint": "#f2e8dc"
+        },
+        "bind": []
+      },
+      {
+        "id": "zebras",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/zebra.glb",
+          "render": "solid",
+          "exposure": 0.95,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -30,
+                0.0,
+                -15
+              ],
+              "yaw": 205,
+              "scale": 2.3
+            },
+            {
+              "position": [
+                -21,
+                0.0,
+                -20
+              ],
+              "yaw": 150,
+              "scale": 2.2
+            },
+            {
+              "position": [
+                -39,
+                0.0,
+                -22
+              ],
+              "yaw": 250,
+              "scale": 2.4
+            },
+            {
+              "position": [
+                -27,
+                0.0,
+                -26
+              ],
+              "yaw": 95,
+              "scale": 2.2
+            },
+            {
+              "position": [
+                -15,
+                0.0,
+                -25
+              ],
+              "yaw": 300,
+              "scale": 2.3
+            },
+            {
+              "position": [
+                -44,
+                0.0,
+                -15
+              ],
+              "yaw": 170,
+              "scale": 2.15
+            },
+            {
+              "position": [
+                16,
+                0.0,
+                -12
+              ],
+              "yaw": 160,
+              "scale": 2.3
+            },
+            {
+              "position": [
+                25,
+                0.0,
+                -15
+              ],
+              "yaw": 240,
+              "scale": 2.2
+            },
+            {
+              "position": [
+                35,
+                0.0,
+                -11
+              ],
+              "yaw": 100,
+              "scale": 2.35
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.2
+          },
+          "animation": {
+            "clip": "Eating",
+            "speed": 1,
+            "vary": 0.1
+          },
+          "tint": "#fff0dc"
+        },
+        "bind": []
+      },
+      {
+        "id": "zebras-watching",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/zebra.glb",
+          "render": "solid",
+          "exposure": 0.95,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -35,
+                0.0,
+                -29
+              ],
+              "yaw": 130,
+              "scale": 2.35
+            },
+            {
+              "position": [
+                -11,
+                0.0,
+                -18
+              ],
+              "yaw": 215,
+              "scale": 2.3
+            },
+            {
+              "position": [
+                43,
+                0.0,
+                -15
+              ],
+              "yaw": 300,
+              "scale": 2.3
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.2
+          },
+          "animation": {
+            "clip": "Idlle",
+            "speed": 1,
+            "vary": 0.1
+          },
+          "tint": "#fff0dc"
+        },
+        "bind": []
+      },
+      {
+        "id": "zebras-bolting",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/zebra.glb",
+          "render": "solid",
+          "exposure": 0.95,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                -200,
+                0,
+                -300
+              ],
+              "scale": 2.2,
+              "pass": true
+            },
+            {
+              "position": [
+                -206,
+                0,
+                -300
+              ],
+              "scale": 2.25,
+              "pass": true
+            },
+            {
+              "position": [
+                -212,
+                0,
+                -300
+              ],
+              "scale": 2.3000000000000003,
+              "pass": true
+            },
+            {
+              "position": [
+                -218,
+                0,
+                -300
+              ],
+              "scale": 2.35,
+              "pass": true
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.2
+          },
+          "animation": {
+            "clip": "Gallop",
+            "speed": 1,
+            "vary": 0.05,
+            "inPlace": true,
+            "stride": "feet"
+          },
+          "tint": "#fff0dc",
+          "pass": {
+            "duration": 7,
+            "distance": [
+              15,
+              115
+            ],
+            "height": -0.3,
+            "margin": 0.14,
+            "side": "alternate",
+            "direction": "in",
+            "ground": true
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "rhino",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/rhino.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                16,
+                0.0,
+                -29
+              ],
+              "scale": 4.7,
+              "walk": {
+                "to": [
+                  34,
+                  0,
+                  -34
+                ],
+                "via": [
+                  [
+                    32,
+                    0,
+                    -23
+                  ],
+                  [
+                    56,
+                    0,
+                    -21
+                  ],
+                  [
+                    82,
+                    0,
+                    -22
+                  ],
+                  [
+                    100,
+                    0,
+                    -27
+                  ],
+                  [
+                    98,
+                    0,
+                    -34
+                  ],
+                  [
+                    78,
+                    0,
+                    -34
+                  ],
+                  [
+                    54,
+                    0,
+                    -32
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 3.1,
+                "phase": 0.12
+              }
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 1.4
+          },
+          "animation": {
+            "clip": "Animation",
+            "speed": 1,
+            "vary": 0.03,
+            "inPlace": true,
+            "stride": "feet"
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "lion",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/lion.glb",
+          "render": "solid",
+          "exposure": 1.0,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "instances": [
+            {
+              "position": [
+                33,
+                -0.1,
+                -52
+              ],
+              "yaw": 250,
+              "scale": 3.3
+            }
+          ],
+          "ground": {
+            "color": "#b5a682",
+            "height": 0.8
+          },
+          "animation": {
+            "clip": "Idle_Breathe",
+            "speed": 1,
+            "vary": 0.02
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "eagles",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/bald-eagle.glb",
+          "render": "solid",
+          "exposure": 0.9,
+          "haze": {
+            "color": "#f8e8d4",
+            "density": 0.002
+          },
+          "animation": {
+            "clip": "motion4",
+            "speed": 1,
+            "vary": 0.08
+          },
+          "instances": [
+            {
+              "position": [
+                -56.0,
+                34.0,
+                -170.0
+              ],
+              "scale": 0.075,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -61.7,
+                  31.1,
+                  -184.1
+                ],
+                "via": [
+                  [
+                    -61.7,
+                    36.9,
+                    -155.9
+                  ],
+                  [
+                    -76.7,
+                    35.8,
+                    -147.2
+                  ],
+                  [
+                    -95.3,
+                    32.2,
+                    -147.2
+                  ],
+                  [
+                    -110.3,
+                    31.1,
+                    -155.9
+                  ],
+                  [
+                    -116.0,
+                    34.0,
+                    -170.0
+                  ],
+                  [
+                    -110.3,
+                    36.9,
+                    -184.1
+                  ],
+                  [
+                    -95.3,
+                    35.8,
+                    -192.8
+                  ],
+                  [
+                    -76.7,
+                    32.2,
+                    -192.8
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 7.0,
+                "phase": 0.0,
+                "bank": 24
+              }
+            },
+            {
+              "position": [
+                -34.0,
+                46.0,
+                -190.0
+              ],
+              "scale": 0.075,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -41.3,
+                  48.9,
+                  -172.1
+                ],
+                "via": [
+                  [
+                    -41.3,
+                    43.1,
+                    -207.9
+                  ],
+                  [
+                    -60.3,
+                    44.2,
+                    -218.9
+                  ],
+                  [
+                    -83.7,
+                    47.8,
+                    -218.9
+                  ],
+                  [
+                    -102.7,
+                    48.9,
+                    -207.9
+                  ],
+                  [
+                    -110.0,
+                    46.0,
+                    -190.0
+                  ],
+                  [
+                    -102.7,
+                    43.1,
+                    -172.1
+                  ],
+                  [
+                    -83.7,
+                    44.2,
+                    -161.1
+                  ],
+                  [
+                    -60.3,
+                    47.8,
+                    -161.1
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 7.4,
+                "phase": 0.45,
+                "bank": 24
+              }
+            },
+            {
+              "position": [
+                184.0,
+                40.0,
+                -260.0
+              ],
+              "scale": 0.08,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  177.5,
+                  37.1,
+                  -276.0
+                ],
+                "via": [
+                  [
+                    177.5,
+                    42.9,
+                    -244.0
+                  ],
+                  [
+                    160.5,
+                    41.8,
+                    -234.1
+                  ],
+                  [
+                    139.5,
+                    38.2,
+                    -234.1
+                  ],
+                  [
+                    122.5,
+                    37.1,
+                    -244.0
+                  ],
+                  [
+                    116.0,
+                    40.0,
+                    -260.0
+                  ],
+                  [
+                    122.5,
+                    42.9,
+                    -276.0
+                  ],
+                  [
+                    139.5,
+                    41.8,
+                    -285.9
+                  ],
+                  [
+                    160.5,
+                    38.2,
+                    -285.9
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 7.0,
+                "phase": 0.2,
+                "bank": 24
+              }
+            }
+          ]
+        },
+        "bind": [
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 3000,
+            "releaseMs": 3000,
+            "target": "visible",
+            "amount": -1,
+            "min": 0
+          }
+        ],
+        "minDetail": "medium"
+      },
+      {
+        "id": "dust",
+        "type": "particles",
+        "params": {
+          "count": 1300,
+          "center": [
+            0,
+            -5,
+            -40
+          ],
+          "size": [
+            200,
+            18,
+            110
+          ],
+          "color": "#fff0d4",
+          "colorB": "#ffd8a8",
+          "minSize": 0.05,
+          "maxSize": 0.16,
+          "velocity": [
+            -1.0,
+            0.12,
+            0.2
+          ],
+          "turbulence": 0.8,
+          "twinkle": 0.3,
+          "brightness": 0.5,
+          "shape": "soft",
+          "additive": true,
+          "seed": 37,
+          "bloom": 0.05,
+          "clearWave": {
+            "brightness": 2.0,
+            "stir": 2.0
+          }
+        },
+        "bind": [
+          {
+            "target": "speed",
+            "feature": "overallEnergy",
+            "amount": 0.4,
+            "category": "particles",
+            "attackMs": 300,
+            "releaseMs": 1500
+          }
+        ]
+      },
+      {
+        "id": "fireflies",
+        "type": "fireflies",
+        "params": {
+          "count": 320,
+          "area": {
+            "azimuth": [
+              19,
+              50
+            ],
+            "elevation": [
+              -19,
+              -2.5
+            ],
+            "distance": [
+              11,
+              150
+            ],
+            "eye": [
+              0,
+              1,
+              30.5
+            ],
+            "clearance": 19
+          },
+          "lantern": 0.12,
+          "color": "#e4ee5a",
+          "core": "#fffbd0",
+          "brightness": 1.6,
+          "synchrony": 0.5,
+          "burstPeriod": 8,
+          "activity": 0.9,
+          "perched": 0.3,
+          "wander": 2.0,
+          "speed": 0.8,
+          "bloom": 0.25,
+          "seed": 5
+        },
+        "bind": [
+          {
+            "feature": "game.daylight",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "brightness",
+            "amount": -1,
+            "min": 0
+          },
+          {
+            "feature": "game.daylight",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "activity",
+            "amount": -1,
+            "min": 0,
+            "max": 1
+          }
+        ]
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [
+      {
+        "name": "treble-sparkle",
+        "layers": [
+          "dust"
+        ]
+      },
+      {
+        "name": "flux-turbulence",
+        "layers": [
+          "dust"
+        ]
+      },
+      {
+        "name": "clear-gust",
+        "layers": [
+          "dust"
+        ]
+      },
+      {
+        "name": "clear-glow",
+        "layers": [
+          "sky",
+          "dust",
+          "plain"
+        ],
+        "amount": 0.7
+      },
+      {
+        "name": "combo-heat",
+        "layers": [
+          "dust",
+          "elephants",
+          "giraffes",
+          "rhino",
+          "fireflies"
+        ],
+        "amount": 0.8
+      },
+      {
+        "name": "danger-tension",
+        "layers": [
+          "dust",
+          "cloud",
+          "elephants",
+          "giraffes",
+          "rhino"
+        ]
+      }
+    ],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "crumbleDust",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "sand",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 104,
+    "beatsPerBar": 4,
+    "defaultTrack": "savanna-dawn-the-plain-wakes",
+    "tracks": [
+      {
+        "id": "savanna-dawn-the-plain-wakes",
+        "title": "The Plain Wakes",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "savanna-dawn-morning-at-the-waterhole",
+        "title": "Morning at the Waterhole",
+        "kind": "composition",
+        "src": "music/morning-at-the-waterhole.ts",
+        "bpm": 120
+      },
+      {
+        "id": "savanna-dawn-dust-and-stripes",
+        "title": "Dust and Stripes",
+        "kind": "composition",
+        "src": "music/dust-and-stripes.ts",
+        "bpm": 138
+      },
+      {
+        "id": "savanna-dawn-baobab-by-starlight",
+        "title": "Baobab by Starlight",
+        "kind": "composition",
+        "src": "music/baobab-by-starlight.ts",
+        "bpm": 132
+      }
+    ]
+  },
+  "ambience": {
+    "preset": "wilderness",
+    "level": 0.75
+  },
+  "sfx": {
+    "preset": "organic",
+    "material": "wood"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

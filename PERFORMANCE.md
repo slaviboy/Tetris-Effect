@@ -126,6 +126,25 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 - **It is a light world for the GPU**: 0.6 to 2.5 ms, because nearly everything in it is additive points on black (132,580 of them in its manifest, the manta that passes on a QUAD included, before the quality preset scales the counts) and there is no terrain, water or shadow. The frame time is the CPU's (88 to 96 draw calls with everything arrived, each animated model posing its skeleton), which is also why the cells are noisy under load: a High cell came out slower than its Ultra neighbour more than once.
 - The lowest cell is 101 fps (WebGL 2, 4K Ultra, everything arrived).
 
+## Savanna Dawn — 2026-12-23
+
+Measured with `node scripts/perf.ts --quick --stages savanna-dawn --settle 14000 --progress 1` (the daylight up: cloud, eagles and the sun are there; 5 s a cell, the AI playing Zen, uncapped). **The machine was not idle**: other programs' agents and test runs were using it, so read these as a lower bound; the GPU times are the steadier figures. Raw data: `perf-results/perf-2026-12-23T02-13-34-423Z.json`, and `perf-2026-12-23T02-15-23-145Z.json` for the repeated WebGL 2 row (not committed).
+
+Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in ms**.
+
+| Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|
+| WebGPU | 162 (9.6) · 2.8 | 207 (7.0) · 3.1 | 103 (12.4) · 7.0 | 113 (10.6) · 6.8 |
+| WebGL 2 | 123 (9.4) | 117 (9.8) | 46 (29.4) | 67 (21.4) |
+| WebGL 2, the 4K cells again, each preset twice (6 s a cell) | | | 50 (28.1), 67 (16.7) | 58 (22.9), 58 (18.6) |
+
+- **At the owner's display it is above the refresh rate on WebGPU** (162 and 207 fps at 2560×1080) and at about 120 fps on WebGL 2.
+- **WebGL 2 at 4K is the weak cell: 46 to 67 fps over six measurements**, around 60 and not reliably above it on a machine that was busy. It is the slowest 4K figure of the worlds added since 2026-12-22; it has not been measured on an idle machine.
+- **The world is 133 to 141 draw calls**, most of them its solid models: 16 acacias and a baobab (39 draws), and 25 animals that each pose a skeleton every frame (five elephants, three giraffes, twelve zebras, a lion of nine meshes, a rhinoceros, three eagles; four more zebras wait out of sight for a QUAD), about 900,000 triangles before the grass.
+- **Where the GPU time goes** (4K High on WebGPU, measured by leaving one thing out at a time against the dev server, single 4 s cells): the grass about 2.2 ms, all the models about 1.2 ms, the cloud 0.5 ms, the terrain's shade pools and patches 0.6 ms.
+- **The sky's noise was the largest single cost and was taken out.** As first built the sky carried a drifting cloud noise (its `nebula`, seven octaves) and a Milky Way for the night (nine octaves, computed in daylight too): 1.7 ms and 1.8 ms at 4K, of a 10.5 ms frame (54 fps at 4K Ultra on WebGPU, 48 at 4K High on WebGL 2 in the first matrix, `perf-2026-12-23T01-49-17-572Z.json`). Without them the frame is 7.0 ms; the night sky keeps its stars and the day sky its cloud layer.
+- Not measured: the start of a run on its own (night: fireflies instead of cloud and eagles), the Low and Medium presets, 2560×1440.
+
 ## Dark Storm
 
 Measured 2026-11-04 with `node scripts/perf.ts --port 4195 --dist dist-storm --stages dark-storm --presets high,ultra --resolutions 2560x1080,2560x1440,3840x2160 --seconds 8` (a private test build; `--port`, `--dist` and `--resolutions` were added to the script for parallel work), the AI playing Zen, uncapped frame rate, the storm running on its own (strikes, rain and flashes as they come). Raw data: `perf-results/perf-2026-11-04T00-36-01-973Z.json` (not committed). Each cell is **fps (p95 frame time in ms)**, WebGPU cells add **· GPU time in ms**.

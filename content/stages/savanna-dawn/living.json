@@ -1,0 +1,168 @@
+{
+  "schemaVersion": 1,
+  "description": "Savanna: the bass warms the horizon and the rising sun, the mids drive the wind that combs the long grass and carries the dust, the treble turns the blades to catch the light, a build gets the wind up before the plain wakes, and the quiet passages belong to the fireflies. Tuned against the drives of \"The Plain Wakes\" (calm 0.71 in its opening and 0.63 in its break, tension 0.78 in its build, intensity 0.72 in its two drops).",
+  "music": [
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "body",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "sky",
+      "target": "disc",
+      "drive": "swell",
+      "amount": 0.18,
+      "role": "large"
+    },
+    {
+      "layer": "grass",
+      "target": "wind",
+      "drive": "motion",
+      "amount": 0.35,
+      "role": "mid"
+    },
+    {
+      "layer": "grass",
+      "target": "sheen",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine"
+    },
+    {
+      "layer": "dust",
+      "target": "speed",
+      "drive": "motion",
+      "amount": 0.5,
+      "role": "mid"
+    },
+    {
+      "layer": "dust",
+      "target": "turbulence",
+      "drive": "flux",
+      "amount": 0.4,
+      "role": "mid"
+    },
+    {
+      "layer": "dust",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.4,
+      "role": "fine"
+    },
+    {
+      "layer": "dust",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "cloud",
+      "target": "opacity",
+      "drive": "intensity",
+      "amount": 0.12,
+      "role": "section"
+    },
+    {
+      "layer": "grass",
+      "target": "wind",
+      "drive": "tension",
+      "amount": 0.3,
+      "role": "section",
+      "note": "the wind gets up through a build"
+    },
+    {
+      "layer": "fireflies",
+      "target": "activity",
+      "drive": "calm",
+      "amount": 0.45,
+      "role": "fine",
+      "note": "more of them in the quiet passages"
+    }
+  ],
+  "events": [
+    {
+      "layer": "sky",
+      "on": "music:drop",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "target": "glow",
+        "amount": 0.5,
+        "attack": 2,
+        "hold": 5,
+        "release": 8
+      }
+    },
+    {
+      "layer": "sky",
+      "on": "music:drop",
+      "action": "wave",
+      "quantize": "bar",
+      "cooldown": 45,
+      "params": {
+        "strength": 0.5
+      }
+    },
+    {
+      "layer": "lion",
+      "on": "ambient",
+      "every": [
+        80,
+        150
+      ],
+      "action": "clip",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {
+        "clip": "Roar",
+        "fade": 0.5
+      },
+      "group": "plain",
+      "weight": 1
+    },
+    {
+      "layer": "zebras",
+      "on": "ambient",
+      "every": [
+        80,
+        150
+      ],
+      "action": "clip",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "clip": "Idle02",
+        "fade": 0.5,
+        "stagger": 0.3
+      },
+      "group": "plain",
+      "weight": 2
+    },
+    {
+      "layer": "zebras-bolting",
+      "on": "ambient",
+      "every": [
+        80,
+        150
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {},
+      "group": "plain",
+      "weight": 1,
+      "vary": 0.2
+    }
+  ],
+  "classes": {
+    "sky.disc": "none",
+    "sky.stars": "none",
+    "cloud.opacity": "none",
+    "fireflies.brightness": "none",
+    "fireflies.activity": "none"
+  }
+}

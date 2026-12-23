@@ -1,0 +1,25 @@
+{
+  "uid": "32abc12d4fe44bd0b116b294194d9615",
+  "name": "Animated Rhinoceros Walking Animal Loop",
+  "page": "https://sketchfab.com/3d-models/animated-rhinoceros-walking-animal-loop-32abc12d4fe44bd0b116b294194d9615",
+  "author": {
+    "name": "LasquetiSpice",
+    "username": "LasquetiSpice",
+    "profile": "https://sketchfab.com/LasquetiSpice"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Animated Rhinoceros Walking Animal Loop\" by LasquetiSpice (https://sketchfab.com/3d-models/animated-rhinoceros-walking-animal-loop-32abc12d4fe44bd0b116b294194d9615), CC Attribution",
+  "downloaded": "2026-12-23",
+  "faces": 32418,
+  "vertices": 16218,
+  "animations": 1,
+  "files": [
+    {
+      "path": "rhino.gltf.zip",
+      "md5": "537d68da40cc109f4b7ab438a99b4a32",
+      "size": 17360761,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

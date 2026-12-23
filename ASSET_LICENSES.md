@@ -81,6 +81,8 @@ Spider and ruin models imported from the owner's Sketchfab downloads with `scrip
 | `content/stages/golden-steppe/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/blackwater/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/blackwater/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/savanna-dawn/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/savanna-dawn/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/the-web/stage.json`, `stage.ts`, `shared.ts`, `ruins.ts`, `webs.ts`, `spiders.ts`, `eyes.ts`, `director.ts`, `director.test.ts`, `mist.ts`, `effects.ts`, `assets.json`, `music/silk-and-shadow.ts`, `music/eyes-in-the-dark.ts` | The Web: manifest, SDK module, procedural webs, spider behaviours and calibration, eyes, the setpiece director, mist and moon shafts, effects, and two original compositions | Original work for Prismfall |
 
 ### Sketchfab robot used by Red Horizon
@@ -120,7 +122,7 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts --zip` (pac
 | `content/shared/creatures/wolf.glb` | Sketchfab "Alpha wolf" by PrinceAli (https://sketchfab.com/3d-models/alpha-wolf-eabfb1220f3d4c4c88f3216bcf3d3bd0); converted to particles in Frozen Kingdom | CC BY 4.0 (attribution: PrinceAli) |
 | `content/shared/creatures/zombie-walker.glb` | Sketchfab "Zombie Walk Test" by OSCAR CREATIVO (https://sketchfab.com/3d-models/zombie-walk-test-165fd9342c364216bfdd8c2f1102223c); specular-glossiness material converted to metal-roughness; shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: OSCAR CREATIVO) |
 | `content/shared/creatures/zombie-woman.glb` | Sketchfab ".fuse female zombie 1" by Leonardo Carvalho (https://sketchfab.com/3d-models/fuse-female-zombie-1-98415df5d3124381a46ccef5c2e02b71); shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: Leonardo Carvalho) |
-| `content/shared/creatures/bald-eagle.glb` | Sketchfab "animated EAGLE" by Asim3d (https://sketchfab.com/3d-models/animated-eagle-8fb150270adb45aa9653e857f3fa351b); converted to particles in Alpine Horizon | CC BY 4.0 (attribution: Asim3d) |
+| `content/shared/creatures/bald-eagle.glb` | Sketchfab "animated EAGLE" by Asim3d (https://sketchfab.com/3d-models/animated-eagle-8fb150270adb45aa9653e857f3fa351b); converted to particles in Alpine Horizon; flown as a solid model in Golden Steppe and Savanna Dawn | CC BY 4.0 (attribution: Asim3d) |
 | `content/shared/creatures/red-deer.glb` | Sketchfab "Animated Deer" by igor-lir (https://sketchfab.com/3d-models/animated-deer-4cff1e63f4e941198b3d56300b3393b9); its 148 morph targets (vertex animation) drive the particles; converted to particles in Enchanted Wilderness | CC BY 4.0 (attribution: igor-lir) |
 | `content/shared/creatures/dolphin.glb` | Sketchfab "Dolphin" by Alex_Pfe (https://sketchfab.com/3d-models/dolphin-c24dc835a6aa4d3c827450513525cdb8); simplified from 188,492 to 43,615 triangles; its animated splash cubes are not drawn; converted to particles in Tradewind Cove, and in Luminous Tide as the glowing dolphins that leap past on QUADs and long combos | CC BY 4.0 (attribution: Alex_Pfe) |
 
@@ -176,6 +178,20 @@ Imported on 2026-12-22 from the owner's downloads with `scripts/fetch-sketchfab.
 | `content/shared/creatures/coral-whispering-crown.glb` | Sketchfab "Whispering Crown - coral" by Brian Trepanier (https://sketchfab.com/3d-models/whispering-crown-coral-5cc750a5fb2546c8a1bf97373bee0cb8); simplified from 958,882 to 179,017 triangles; texture at most 2048 px; one reef mound | CC BY 4.0 (attribution: Brian Trepanier) |
 | `content/shared/creatures/coral-fan.glb` | Sketchfab "Fan Coral Med" by Valery.Li (https://sketchfab.com/3d-models/fan-coral-med-f438cf7717284f9ea70b8fbff89dc836); simplified from 105,208 to 39,952 triangles; its four colours (orange, violet, white, yellow) are placed as separate sea fans; the violet and white ones are lifted in exposure | CC BY 4.0 (attribution: Valery.Li) |
 | `content/shared/creatures/reef-fish-school.glb` | Sketchfab "Animated Swimming Tropical Fish School Loop" by LasquetiSpice (https://sketchfab.com/3d-models/animated-swimming-tropical-fish-school-loop-62ccf83b35c744d7b5ffb7be80d4ea99); packed and optimised (8,932 triangles, four skins, its one swimming clip); three small schools of reef fish | CC BY 4.0 (attribution: LasquetiSpice) |
+
+### Sketchfab models used by Savanna Dawn
+
+Imported on 2026-12-23 from the owner's downloads, the same way (`scripts/fetch-sketchfab.ts <uid> <name> --zip <zip>`; `source.json` beside each archive in `assets/external/sketchfab/<name>/`). Each download carries Sketchfab's `license.txt`, which names the licence as CC-BY-4.0. They are drawn as solid models with their own textures and clips, with the plain's haze and a soft foot in the grass added by the `model` layer.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/shared/creatures/elephant.glb` | Sketchfab "African Elephant Bull - Rigged & Animated" by Animal Animator (https://sketchfab.com/3d-models/african-elephant-bull-rigged-animated-436483857ce84c77bd0f6c76fb3d4d2d); simplified from 85,704 to 59,996 triangles; five clips (idle, walk, run, eating, attack); a family of five at different sizes walking one round of the plain | CC BY 4.0 (attribution: Animal Animator) |
+| `content/shared/creatures/giraffe.glb` | Sketchfab "Reticulated Giraffe - Rigged & Animated" by Animal Animator (https://sketchfab.com/3d-models/reticulated-giraffe-rigged-animated-b8a7cf34d2614b8c93e76d5300f9aaaa); packed and optimised (58,915 triangles); five clips (ruminating, walk, gallop, browsing, kick); one browsing at the near acacia, two wandering from tree to tree | CC BY 4.0 (attribution: Animal Animator) |
+| `content/shared/creatures/zebra.glb` | Sketchfab "Zebra - Rigged" by Noa Seller (https://sketchfab.com/3d-models/zebra-rigged-5d6ff2749afc438b9989f91ecb242574); packed and optimised (12,306 triangles); 17 clips; a grazing herd, a few keeping watch, and four that gallop past on a QUAD | CC BY 4.0 (attribution: Noa Seller) |
+| `content/shared/creatures/lion.glb` | Sketchfab "Black-Maned Male Lion - Rigged & Animated" by Animal Animator (https://sketchfab.com/3d-models/black-maned-male-lion-rigged-animated-2c724cd1629641389f58eaffce7e8a37); simplified from 323,332 to 60,003 triangles; five clips (pounce, breathing, roar, gallop, walk); one lion on a rise, who roars on a QUAD | CC BY 4.0 (attribution: Animal Animator) |
+| `content/shared/creatures/rhino.glb` | Sketchfab "Animated Rhinoceros Walking Animal Loop" by LasquetiSpice (https://sketchfab.com/3d-models/animated-rhinoceros-walking-animal-loop-32abc12d4fe44bd0b116b294194d9615); packed and optimised (32,418 triangles, its one walking clip); one rhinoceros walking a round right of the well | CC BY 4.0 (attribution: LasquetiSpice) |
+| `content/shared/creatures/acacia.glb` | Sketchfab "Acacia tree" by evolveduk (https://sketchfab.com/3d-models/acacia-tree-bb14c2bb679b4d0bb1c578a27e2ddabf); packed and optimised (8,123 triangles); the thorn trees of the plain, at different sizes and turns | CC BY 4.0 (attribution: evolveduk) |
+| `content/shared/creatures/baobab.glb` | Sketchfab "Realistic HD African continental baobab (1/20)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-african-continental-baobab-120-d42e970e89ce43f9b06cfef4d466eb7f); packed and optimised (40,163 triangles); the landmark tree left of the well and one far out | CC BY 4.0 (attribution: PlantCatalog) |
 
 ## 3. Shared flora and prop kit
 
@@ -622,5 +638,9 @@ Everything in `content/stages/dark-storm/` is original work for Prismfall: the l
 | `content/stages/tradewind-cove/music/windlass.ts` | "Windlass", authored composition | Original work for Prismfall |
 | `content/stages/wardens-spire/music/estampie-for-the-night-watch.ts` | "Estampie for the Night Watch", authored composition | Original work for Prismfall |
 | `content/stages/red-horizon/music/lullaby-for-a-welding-arm.ts` | "Lullaby for a Welding Arm", authored composition | Original work for Prismfall |
+| `content/stages/savanna-dawn/music/main.ts` | "The Plain Wakes", authored composition | Original work for Prismfall |
+| `content/stages/savanna-dawn/music/morning-at-the-waterhole.ts` | "Morning at the Waterhole", authored composition | Original work for Prismfall |
+| `content/stages/savanna-dawn/music/dust-and-stripes.ts` | "Dust and Stripes", authored composition | Original work for Prismfall |
+| `content/stages/savanna-dawn/music/baobab-by-starlight.ts` | "Baobab by Starlight", authored composition | Original work for Prismfall |
 | `content/stages/dark-storm/stage.json`, `stage.ts`, `shared.ts`, `director.ts`, `director.test.ts`, `bolt.ts`, `terrain.ts`, `terrain.test.ts`, `sky.ts`, `land.ts`, `props.ts`, `grass.ts`, `lightning.ts`, `rain.ts`, `effects.ts`, `assets.json` | Dark Storm manifest and SDK module: the storm director, procedural lightning channels, terrain, ray-marched cloud deck, wet ground and loch, props, grass, GPU rain, line clear and transition | Original work for Prismfall |
 | `src/audio/weather/stormSynth.ts`, `stormJobs.ts`, `stormRender.worker.ts`, `StormAudio.ts` | The weather sound engine: synthesised thunder, lightning cracks, rain droplet loops and noise beds | Original work for Prismfall |

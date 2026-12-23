@@ -1,0 +1,25 @@
+{
+  "uid": "5d6ff2749afc438b9989f91ecb242574",
+  "name": "Zebra - Rigged",
+  "page": "https://sketchfab.com/3d-models/zebra-rigged-5d6ff2749afc438b9989f91ecb242574",
+  "author": {
+    "name": "Noa Seller",
+    "username": "NoaSeller",
+    "profile": "https://sketchfab.com/NoaSeller"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Zebra - Rigged\" by Noa Seller (https://sketchfab.com/3d-models/zebra-rigged-5d6ff2749afc438b9989f91ecb242574), CC Attribution",
+  "downloaded": "2026-12-23",
+  "faces": 12306,
+  "vertices": 6187,
+  "animations": 17,
+  "files": [
+    {
+      "path": "zebra.gltf.zip",
+      "md5": "a42530721448aaf17c7421c2d85da2de",
+      "size": 2702466,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

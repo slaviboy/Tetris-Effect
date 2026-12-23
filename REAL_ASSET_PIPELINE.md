@@ -163,7 +163,7 @@ Three more would add to it and are optional (picked from thumbnails and listed l
 
 ### Wanted for three new worlds (2026-12-22)
 
-The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences, not yet downloaded or opened. No world has been started; the owner may prefer other themes.
+The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences. The owner downloaded the seven savanna models on 2026-12-23 and the world was built from them (Savanna Dawn, below); the dinosaur and Antarctic rows are still open, not downloaded or opened, and the owner may prefer other themes.
 
 | World | For | Model | Author | Licence | Faces | UID |
 |---|---|---|---|---|---|---|
@@ -188,3 +188,27 @@ The owner then asked for the models new worlds would need. Three worlds were pro
 | Antarctic ice | ice towers (scan) | [Ice Castles NY — Ice Formations](https://sketchfab.com/3d-models/293eff95dafc409f8d203374e0ff45be) | kalois | CC BY | 335k | `293eff95dafc409f8d203374e0ff45be` |
 | Antarctic ice | glacier front (scan) | [Svalbard Ausfonna Glacier Wall](https://sketchfab.com/3d-models/5e85cea18e0d453d878ce089da4b0a92) | Sircher | CC BY | 286k | `5e85cea18e0d453d878ce089da4b0a92` |
 
+### Savanna Dawn: built from the owner's seven downloads (2026-12-23)
+
+All seven savanna models in the table above were downloaded by the owner as glTF archives and imported with `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>`; every archive's `license.txt` names CC-BY-4.0. Nothing else was added to the world but one model the project already had (the eagle).
+
+| In the world | Model | File | Triangles | Clips used |
+|---|---|---|---|---|
+| A family of five, walking one round of the plain in file | "African Elephant Bull - Rigged & Animated" by Animal Animator | `content/shared/creatures/elephant.glb` | 85,704 → 59,996 | `02_Walk` |
+| One browsing at the near acacia, two wandering round another tree | "Reticulated Giraffe - Rigged & Animated" by Animal Animator | `content/shared/creatures/giraffe.glb` | 58,915 | `04_Eat_Browsing`, `02_Walk`, `01_Idle_Ruminating` |
+| A herd grazing on both sides of the well, three keeping watch, four that gallop past on a QUAD | "Zebra - Rigged" by Noa Seller | `content/shared/creatures/zebra.glb` | 12,306 | `Eating`, `Idlle`, `Idle02`, `Gallop` |
+| One lion on a rise, who roars on a QUAD | "Black-Maned Male Lion - Rigged & Animated" by Animal Animator | `content/shared/creatures/lion.glb` | 323,332 → 60,003 | `Idle_Breathe`, `Roar` |
+| One rhinoceros walking a round right of the well | "Animated Rhinoceros Walking Animal Loop" by LasquetiSpice | `content/shared/creatures/rhino.glb` | 32,418 | `Animation` |
+| Sixteen thorn trees, near and far | "Acacia tree" by evolveduk | `content/shared/creatures/acacia.glb` | 8,123 | none |
+| The landmark tree left of the well | "Realistic HD African continental baobab (1/20)" by PlantCatalog | `content/shared/creatures/baobab.glb` | 40,163 | none |
+| Three eagles turning on the first warm air | "animated EAGLE" by Asim3d (already in the project; Golden Steppe flies it too) | `content/shared/creatures/bald-eagle.glb` | 3,858 | `motion4` |
+
+What was learnt placing them:
+
+- **The models' own sizes mean nothing**: at scale 1 the elephant is 1.9 units high and the zebra 2.2. Each was measured in the engine (`Box3` of its first pose) and scaled to its real height at three world units to the metre: elephant 3.4 to 5.8 (calf to bull), giraffe 5.6 and 6.3, zebra 2.15 to 2.4, rhinoceros 4.7, lion 3.3, acacia 2.5 to 4.3, baobab 9.
+- **None of the walk clips carries root motion**, so every walker takes its stride from its feet (`animation.stride: "feet"`); `inspect-world.ts --strides` gives clip rates of 0.88 to 1.23 for the grown animals and 1.52 for the calf, which has to keep up.
+- **The zebra's `Gallop` is a short on-the-spot cycle**: a pass of 150 units in six seconds had its legs racing, so the bolting zebras cover 108 to 132 units in 6.6 to 7.8 seconds.
+- **The eye is 4.5 m above the plain** (`terrain` base -12.5), lower than in Golden Steppe: what is taller than that (a giraffe's head, a tree's crown) or stands on the first swell (the elephants' far lane) shows against the sky, and the rest against the haze.
+- The leaf cards of the acacia and the lion's mane are alpha-tested textures drawn with the `model` layer's dithered fade: at a distance the acacia's crown thins into dots. It was left so: the tree's feathery crown reads as it should from the game's camera.
+
+The owner also downloaded four sea models that day, which were not part of this world and have not been imported: "Jellyfish_001" by n-, "Sculptjanuary 2019, day 1: Giant Squid" by mvick13497 and "Female Great White Shark - Rigged, 9 Animations" by Animal Animator (all CC-BY-4.0 by their `license.txt`), and "Blue jellyfish" by assetfactory, which is under Sketchfab's Standard licence, not a Creative Commons one, so `fetch-sketchfab.ts` will refuse it.

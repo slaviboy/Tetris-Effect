@@ -1,0 +1,25 @@
+{
+  "uid": "d42e970e89ce43f9b06cfef4d466eb7f",
+  "name": "Realistic HD African continental baobab (1/20)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-african-continental-baobab-120-d42e970e89ce43f9b06cfef4d466eb7f",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD African continental baobab (1/20)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-african-continental-baobab-120-d42e970e89ce43f9b06cfef4d466eb7f), CC Attribution",
+  "downloaded": "2026-12-23",
+  "faces": 40163,
+  "vertices": 36779,
+  "animations": 0,
+  "files": [
+    {
+      "path": "baobab.gltf.zip",
+      "md5": "49b7a04e0c833a370c2dea0fe545c6a3",
+      "size": 6026394,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

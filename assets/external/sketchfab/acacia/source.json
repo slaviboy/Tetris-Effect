@@ -1,0 +1,25 @@
+{
+  "uid": "bb14c2bb679b4d0bb1c578a27e2ddabf",
+  "name": "Acacia tree",
+  "page": "https://sketchfab.com/3d-models/acacia-tree-bb14c2bb679b4d0bb1c578a27e2ddabf",
+  "author": {
+    "name": "evolveduk",
+    "username": "evolveduk",
+    "profile": "https://sketchfab.com/evolveduk"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Acacia tree\" by evolveduk (https://sketchfab.com/3d-models/acacia-tree-bb14c2bb679b4d0bb1c578a27e2ddabf), CC Attribution",
+  "downloaded": "2026-12-23",
+  "faces": 8123,
+  "vertices": 4952,
+  "animations": 0,
+  "files": [
+    {
+      "path": "acacia.gltf.zip",
+      "md5": "c374b2fa45dd9765669723d2f1d00d7d",
+      "size": 7698494,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
