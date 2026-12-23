@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "description": "Echo Hollow: the slow swell of the music keeps the memory of the rock alight, its mids stir the mist and the threads of the glow-worms, its treble is the wet stone and the water; a build thickens the mist, the drop is answered from the deep of the cave, and the quiet passages belong to the roof.",
+  "classes": {
+    "cave.memory": "atmosphere",
+    "cave.glow": "light",
+    "cave.shimmer": "particles",
+    "lake": "particles",
+    "lake.ripple": "motion",
+    "mist": "atmosphere",
+    "glowworms": "light",
+    "glowworms.sway": "motion",
+    "bats": "creatures"
+  },
+  "music": [
+    { "layer": "cave", "target": "memory", "drive": "swell", "amount": 0.3, "role": "large", "note": "what the cave remembers breathes with the phrases" },
+    { "layer": "cave", "target": "memory", "drive": "intensity", "amount": 0.22, "role": "section" },
+    { "layer": "cave", "target": "glow", "drive": "body", "amount": 0.16, "role": "large" },
+    { "layer": "cave", "target": "glow", "drive": "release", "amount": 0.25, "role": "section", "note": "after a drop begins the echoes last a little longer" },
+    { "layer": "cave", "target": "shimmer", "drive": "shimmer", "amount": 0.7, "role": "fine" },
+    { "layer": "cave", "target": "shimmer", "drive": "accent", "amount": 0.35, "role": "beat", "note": "only the glints of wet stone" },
+    { "layer": "glowworms", "target": "glow", "drive": "calm", "amount": 0.3, "role": "section", "note": "the quiet passages are the roof's" },
+    { "layer": "glowworms", "target": "glow", "drive": "swell", "amount": 0.2, "role": "large" },
+    { "layer": "glowworms", "target": "twinkle", "drive": "detail", "amount": 0.5, "role": "fine" },
+    { "layer": "glowworms", "target": "wave", "drive": "body", "amount": 0.45, "role": "large" },
+    { "layer": "glowworms", "target": "sway", "drive": "motion", "amount": 0.5, "role": "mid" },
+    { "layer": "lake", "target": "glint", "drive": "detail", "amount": 0.45, "role": "fine" },
+    { "layer": "lake", "target": "ripple", "drive": "motion", "amount": 0.6, "role": "mid" },
+    { "layer": "lake", "target": "ring", "drive": "downbeat", "amount": 0.3, "role": "beat", "note": "rings already on the water catch the first beat of a bar" },
+    { "layer": "mist", "target": "thickness", "drive": "tension", "amount": 0.4, "role": "section" },
+    { "layer": "mist", "target": "pace", "drive": "motion", "amount": 0.5, "role": "mid" },
+    { "layer": "mist", "target": "glow", "drive": "swell", "amount": 0.35, "role": "large" },
+    { "layer": "bats", "target": "glow", "drive": "energy", "amount": 0.25, "role": "mid" }
+  ],
+  "events": [
+    { "layer": "bats", "on": "ambient", "every": [9, 20], "action": "pass", "params": { "count": 1 }, "vary": 0.3 },
+    { "layer": "cave", "on": "music:phrase", "quantize": "none", "cooldown": 26, "chance": 0.7, "action": "burst", "group": "deep", "params": { "from": [-68, 6, -134], "strength": 0.42, "reach": 190, "linger": 3.4 }, "vary": 0.2 },
+    { "layer": "cave", "on": "music:phrase", "quantize": "none", "cooldown": 26, "chance": 0.7, "action": "burst", "group": "deep", "params": { "from": [74, 2, -150], "strength": 0.42, "reach": 190, "linger": 3.4 }, "vary": 0.2 },
+    { "layer": "cave", "on": "music:drop", "quantize": "none", "cooldown": 20, "action": "burst", "params": { "from": [0, -4, -190], "strength": 0.8, "reach": 330, "linger": 5 } },
+    { "layer": "bats", "on": "music:drop", "quantize": "beat", "cooldown": 20, "action": "pass", "params": { "count": 4 } },
+    { "layer": "lake", "on": "music:break", "quantize": "beat", "cooldown": 16, "action": "burst", "params": { "count": 3 } },
+    { "layer": "lake", "on": "ambient", "every": [17, 34], "action": "burst", "params": { "count": 2 }, "vary": 0.3 },
+    { "layer": "glowworms", "on": "music:calm", "quantize": "bar", "cooldown": 30, "action": "pulse", "params": { "target": "glow", "amount": 0.45, "attack": 3, "hold": 4, "release": 6 } }
+  ]
+}
