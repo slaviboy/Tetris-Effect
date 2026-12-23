@@ -1,0 +1,315 @@
+[
+  {
+    "what": "A column of Adelie penguins on the right-hand ice, the caravan of this world: eleven in single file on one long round between the board and the right lead, out along the water and back over the snow. All of them halt three times a round, at the same moment, look about, and go on; two others wait inside the round, take a few steps and stand again. They glitter by moonlight and stand in their own black and white by day, small against the ring of light.",
+    "lookFor": "Picked, not opened yet: Walking Adelie Penguin by heydotory, CC BY, 16k faces, https://sketchfab.com/3d-models/09178de5f7634a7d904716bd14ac1be0. Rigged with a walk that has the real waddle; a second clip for standing or looking about is welcome (give it to the stops as `clip`; without one they stand still, and `flex` can turn the head bone). Realistic, clean black and white, texture of 1024 or more. Under 100,000 faces: there are thirteen. The scale is for a model one metre tall; its walk should run at a rate near 1 (`inspect-world.ts --strides`), or change `speed` for all of them alike.",
+    "search": ["adelie penguin walking animated", "penguin rigged walk cycle realistic", "antarctic penguin animated"],
+    "layer": {
+      "id": "adelies",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/adelie-penguin.glb",
+        "render": "particles",
+        "animation": { "inPlace": true, "stride": "feet", "vary": 0 },
+        "haze": { "color": "#8d84a6", "density": 0.0024 },
+        "ground": { "color": "#8fa3cf", "height": 0.4 },
+        "instances": [
+          { "position": [25, 0, -17], "scale": 2.4, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.427, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.34, "for": 9 }, { "at": 0.65, "for": 14 }, { "at": 0.93, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.3, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.4102, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.3125, "for": 9 }, { "at": 0.6225, "for": 14 }, { "at": 0.9025, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.45, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3978, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.2922, "for": 9 }, { "at": 0.6022, "for": 14 }, { "at": 0.8822, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.35, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3811, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.2647, "for": 9 }, { "at": 0.5747, "for": 14 }, { "at": 0.8547, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.4, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3675, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.2423, "for": 9 }, { "at": 0.5523, "for": 14 }, { "at": 0.8323, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.3, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3507, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.2148, "for": 9 }, { "at": 0.5248, "for": 14 }, { "at": 0.8048, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.45, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3383, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.1944, "for": 9 }, { "at": 0.5044, "for": 14 }, { "at": 0.7844, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.35, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.3216, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.167, "for": 9 }, { "at": 0.477, "for": 14 }, { "at": 0.757, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.4, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.308, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.1446, "for": 9 }, { "at": 0.4546, "for": 14 }, { "at": 0.7346, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.3, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.2912, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.1171, "for": 9 }, { "at": 0.4271, "for": 14 }, { "at": 0.7071, "for": 6 }] } },
+          { "position": [25, 0, -17], "scale": 2.45, "walk": { "to": [24.4, 0, -28], "via": [[31.5, 0, -17], [36.2, 0, -24], [37, 0, -35], [36.2, 0, -47], [36.4, 0, -57], [34, 0, -60.5], [31.8, 0, -53], [28.4, 0, -41]], "closed": true, "smooth": true, "speed": 1.9, "phase": 0.2788, "ease": 1.4, "stroll": 0.1, "stops": [{ "at": 0.0967, "for": 9 }, { "at": 0.4067, "for": 14 }, { "at": 0.6867, "for": 6 }] } },
+          { "position": [29.4, 0, -26], "scale": 2.35, "walk": { "to": [29.2, 0, -32], "via": [[32.6, 0, -28], [32.2, 0, -33.5]], "closed": true, "smooth": true, "speed": 1.6, "phase": 0.0437, "ease": 1.2, "stroll": 0.15, "stops": [{ "at": 0.5, "for": 24 }, { "at": 0.93, "for": 17 }] } },
+          { "position": [29.4, 0, -26], "scale": 2.45, "walk": { "to": [29.2, 0, -32], "via": [[32.6, 0, -28], [32.2, 0, -33.5]], "closed": true, "smooth": true, "speed": 1.6, "phase": 0.9537, "ease": 1.2, "stroll": 0.15, "stops": [{ "at": 0.0881, "for": 24 }, { "at": 0.5181, "for": 17 }] } }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 1900,
+          "even": true,
+          "size": 0.085,
+          "brightness": 1,
+          "tint": "#ffe9dc",
+          "colorMix": 0.05,
+          "shading": 0.6,
+          "light": [0, 0.35, -0.94],
+          "crisp": 0.8,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [0.6, 0.5, 1],
+          "clearWave": 0.8,
+          "seed": 5,
+          "occlude": { "fill": 0.9, "color": "#0a101c" },
+          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.3, "edge": 1.3, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.01, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
+    },
+    "events": [
+      { "layer": "adelies", "on": "clear>=2", "action": "pulse", "quantize": "none", "cooldown": 8, "params": { "target": "glow", "amount": 0.6, "attack": 1.2, "hold": 2, "release": 5 } }
+    ]
+  },
+  {
+    "what": "Weddell seals hauled out at the edges of the leads, lying on their bellies or half on their sides, seen against the black water: two on the near bank of the left lead, close to the player, two on its far bank and two at the right one. They sleep, breathe, now and then lift a head, and gleam where the light lies along a wet back.",
+    "lookFor": "Picked, not opened yet: Aniamted Seal by igor-lir, CC BY, 12k faces, https://sketchfab.com/3d-models/28d9c15e455b4bbca3843ca1a3629b76. A true seal (no ears, short front flippers), lying, with a quiet idle clip: breathing, a head that lifts. If its clip crawls, give each a short closed walk along the bank instead of a place. Spotted grey fur reads best in dots. Under 100,000 faces. The scale is for a model one metre high as it lies: it should come out about eight units long.",
+    "search": ["seal animal animated realistic", "weddell seal 3d", "harbor seal lying idle animation"],
+    "layer": {
+      "id": "seals",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/seal.glb",
+        "render": "particles",
+        "animation": { "speed": 0.8, "vary": 0.25 },
+        "haze": { "color": "#8d84a6", "density": 0.0024 },
+        "ground": { "color": "#8fa3cf", "height": 0.35 },
+        "instances": [
+          { "position": [-17.6, 0, -13], "yaw": 236, "scale": 2.1 },
+          { "position": [-22.8, 0, -29], "yaw": 285, "scale": 1.95 },
+          { "position": [-42.5, 0, -40], "yaw": 58, "scale": 2.2 },
+          { "position": [-47.2, 0, -57], "yaw": 104, "scale": 2 },
+          { "position": [39.4, 0, -72], "yaw": 122, "scale": 2.15 },
+          { "position": [51.5, 0, -52], "yaw": 251, "scale": 2.05 }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 5200,
+          "even": true,
+          "size": 0.1,
+          "brightness": 1,
+          "tint": "#ffe9dc",
+          "colorMix": 0.05,
+          "shading": 0.7,
+          "light": [0, 0.35, -0.94],
+          "crisp": 0.8,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [0.6, 0.5, 1],
+          "clearWave": 0.8,
+          "seed": 11,
+          "occlude": { "fill": 0.9, "color": "#0a101c" },
+          "glow": { "color": "#a9c8ff", "textureMix": 0.4, "core": 0.25, "edge": 1.35, "twinkle": 0.3, "sparkle": 0.05, "drift": 0.01, "flow": 0.08, "shed": 0, "breathe": 0.3, "shimmer": 0.35, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
+    },
+    "events": [
+      { "layer": "seals", "on": "clear>=3", "action": "pulse", "quantize": "none", "cooldown": 8, "params": { "target": "glow", "amount": 0.6, "attack": 1.2, "hold": 2, "release": 5 } }
+    ]
+  },
+  {
+    "what": "Emperor penguin chicks on the ice beyond the left lead, six grey balls of down that go for a walk one behind the other, stop for a long while, and go on. They arrive in the second half of the run, when the day comes: the first living thing in the middle distance.",
+    "lookFor": "Picked, not opened yet: Walking Emperor Penguin Chick by heydotory, CC BY, 15k faces, https://sketchfab.com/3d-models/8985393a97944658bbf5dbc50856194a. Grey down, white face, black crown, a stumbling walk. Under 100,000 faces. The scale is for a model one metre tall.",
+    "search": ["emperor penguin chick animated", "baby penguin walking rigged", "emperor penguin walk cycle"],
+    "layer": {
+      "id": "chicks",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/emperor-penguin-chick.glb",
+        "render": "particles",
+        "animation": { "inPlace": true, "stride": "feet", "vary": 0 },
+        "haze": { "color": "#8d84a6", "density": 0.0024 },
+        "ground": { "color": "#8fa3cf", "height": 0.4 },
+        "reveal": { "from": 0.4, "to": 0.52 },
+        "instances": [
+          { "position": [-52.5, 0, -61], "scale": 3, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.3568, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.27, "for": 12 }, { "at": 0.58, "for": 20 }, { "at": 0.9, "for": 8 }] } },
+          { "position": [-52.5, 0, -61], "scale": 2.7, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.3351, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.2309, "for": 12 }, { "at": 0.5409, "for": 20 }, { "at": 0.8609, "for": 8 }] } },
+          { "position": [-52.5, 0, -61], "scale": 2.9, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.3188, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.2016, "for": 12 }, { "at": 0.5116, "for": 20 }, { "at": 0.8316, "for": 8 }] } },
+          { "position": [-52.5, 0, -61], "scale": 2.6, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.2977, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.1637, "for": 12 }, { "at": 0.4737, "for": 20 }, { "at": 0.7937, "for": 8 }] } },
+          { "position": [-52.5, 0, -61], "scale": 3, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.276, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.1246, "for": 12 }, { "at": 0.4346, "for": 20 }, { "at": 0.7546, "for": 8 }] } },
+          { "position": [-52.5, 0, -61], "scale": 2.7, "walk": { "to": [-52, 0, -73], "via": [[-60, 0, -58.5], [-71, 0, -64], [-75, 0, -75], [-68, 0, -85.5], [-57, 0, -84]], "closed": true, "smooth": true, "speed": 1.5, "phase": 0.2597, "ease": 1.2, "stroll": 0.12, "stops": [{ "at": 0.0952, "for": 12 }, { "at": 0.4052, "for": 20 }, { "at": 0.7252, "for": 8 }] } }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 1500,
+          "even": true,
+          "size": 0.17,
+          "brightness": 1,
+          "tint": "#ffe9dc",
+          "colorMix": 0.05,
+          "shading": 0.6,
+          "light": [0, 0.35, -0.94],
+          "crisp": 0.75,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [-0.6, 0.5, 1],
+          "clearWave": 0.8,
+          "seed": 17,
+          "occlude": { "fill": 0.88, "color": "#161b26" },
+          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.35, "edge": 1.2, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.02, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
+    },
+    "events": []
+  },
+  {
+    "what": "The front of an ice shelf far left and far right, behind the wide lead: a pale wall forty units high that closes the picture under the outer ring and leaves the middle open for the light. It stands in the frost smoke; by day its top turns rose while its face stays blue, and its edges glint.",
+    "lookFor": "Picked, not opened yet: Svalbard Ausfonna Glacier Wall (scan) by Sircher, CC BY, 286k faces, https://sketchfab.com/3d-models/5e85cea18e0d453d878ce089da4b0a92. A long vertical front of clean ice with crevasses, no moraine, no water baked in, open at the back is fine. Under 300,000 faces; used twice. The scale is for a model one metre tall; `yaw` 0 is the scan's own front, turn it to the player.",
+    "search": ["glacier wall photogrammetry", "glacier front scan ice cliff", "antarctic ice shelf"],
+    "layer": {
+      "id": "glacier",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/glacier-wall.glb",
+        "render": "surface",
+        "exposure": 0.75,
+        "tint": "#cfe0ff",
+        "haze": { "color": "#8d84a6", "density": 0.0022 },
+        "ground": { "color": "#8d84a6", "height": 6 },
+        "instances": [
+          { "position": [-262, -1, -322], "yaw": 38, "scale": 42 },
+          { "position": [284, -1, -336], "yaw": -39, "scale": 38 }
+        ],
+        "particles": {
+          "style": "glow",
+          "blend": "additive",
+          "count": 7000,
+          "size": 0.5,
+          "brightness": 0.5,
+          "jitter": 0,
+          "bloom": 0.1,
+          "clearWave": 1.2,
+          "seed": 23,
+          "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.5, "edge": 0.9, "twinkle": 0.8, "sparkle": 0.3, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
+        }
+      },
+      "bind": []
+    },
+    "events": []
+  },
+  {
+    "what": "Icebergs frozen into the pack in the middle distance: a tall one left, one right at the water's edge, whose foot the lead mirrors, and two further off. Dark blue against the horizon by night, with a lit crest; the sundogs stand above them.",
+    "lookFor": "Picked, not opened yet: Ice Glacier by gwenchana3, CC BY, 5k faces, https://sketchfab.com/3d-models/933b3c2ee51c48bb958d06655d1ff8bd. A weathered berg with one clear peak and a sloping back, blue ice in its cracks, better a scan or a dense sculpt than flat facets; the part under water may be there, it lies below the ice (then lower `position` y). Up to 200,000 faces; four of them, turned differently. The scale is for a model one metre tall.",
+    "search": ["iceberg realistic 3d", "iceberg photogrammetry", "antarctic iceberg blue ice"],
+    "layer": {
+      "id": "icebergs",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/iceberg.glb",
+        "render": "surface",
+        "exposure": 0.7,
+        "tint": "#cfe0ff",
+        "haze": { "color": "#8d84a6", "density": 0.0022 },
+        "ground": { "color": "#8fa3cf", "height": 2.5 },
+        "instances": [
+          { "position": [-112, -0.6, -158], "yaw": 20, "scale": 19 },
+          { "position": [118, -0.6, -196], "yaw": 205, "scale": 23 },
+          { "position": [-176, -0.6, -196], "yaw": 118, "scale": 25 },
+          { "position": [138, -0.6, -168], "yaw": 300, "scale": 12 }
+        ],
+        "particles": {
+          "style": "glow",
+          "blend": "additive",
+          "count": 3500,
+          "even": true,
+          "size": 0.3,
+          "brightness": 0.6,
+          "jitter": 0,
+          "bloom": 0.1,
+          "clearWave": 1.2,
+          "seed": 29,
+          "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.4, "edge": 1, "twinkle": 0.8, "sparkle": 0.3, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
+        }
+      },
+      "bind": []
+    },
+    "events": []
+  },
+  {
+    "what": "Snow petrels, the white birds of the pack ice, gliding in wide circles over both leads: their round takes them through the height of the sundogs, where they are lit through for a moment. They come after the first quarter of the run; one of them now and then sweeps in past the player beside the board.",
+    "lookFor": "Not picked yet. A small all-white petrel or fulmar with narrow wings, black eye and bill, rigged with a glide and a wing beat in one loop. A white gull with grey wings will not do: the bird must be white. Under 60,000 faces. The scale is for a model one metre from wing tip to wing tip.",
+    "search": ["snow petrel", "fulmar bird flying animated", "white seabird gliding rigged"],
+    "layer": {
+      "id": "petrels",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/snow-petrel.glb",
+        "render": "particles",
+        "animation": { "speed": 1, "vary": 0.15 },
+        "haze": { "color": "#8d84a6", "density": 0.0024 },
+        "reveal": { "from": 0.24, "to": 0.32 },
+        "pass": { "duration": 6.5, "distance": [16, 130], "height": 0.3, "margin": 0.22, "direction": "in", "side": "alternate" },
+        "instances": [
+          { "position": [-40, 3.3, -60], "scale": 3, "snapToGround": false, "walk": { "to": [-45.3, -2.3, -70.2], "via": [[-45.3, 4.3, -49.8], [-58, -1.3, -45.6], [-70.7, -2.3, -49.8], [-76, 3.3, -60], [-70.7, 4.3, -70.2], [-58, -1.3, -74.4]], "closed": true, "smooth": true, "speed": 7.5, "phase": 0, "bank": 28, "stroll": 0.2 } },
+          { "position": [-39, 6.9, -74], "scale": 3, "snapToGround": false, "walk": { "to": [-45.2, 7.8, -62.1], "via": [[-45.2, 2.2, -85.9], [-60, 3.1, -90.8], [-74.9, 7.8, -85.9], [-81, 6.9, -74], [-74.9, 2.2, -62.1], [-60, 3.1, -57.2]], "closed": true, "smooth": true, "speed": 8.2, "phase": 0.4, "bank": 28, "stroll": 0.2 } },
+          { "position": [77, 5.3, -72], "scale": 3, "snapToGround": false, "walk": { "to": [72, -0.3, -81.6], "via": [[72, 6.3, -62.4], [60, 0.7, -58.4], [48, -0.3, -62.4], [43, 5.3, -72], [48, 6.3, -81.6], [60, 0.7, -85.6]], "closed": true, "smooth": true, "speed": 7.8, "phase": 0.2, "bank": 28, "stroll": 0.2 } },
+          { "position": [60, 40, 60], "scale": 3, "snapToGround": false, "pass": true }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 900,
+          "even": true,
+          "size": 0.13,
+          "brightness": 1.1,
+          "tint": "#fff4ec",
+          "colorMix": 0.1,
+          "shading": 0.45,
+          "light": [0, 0.35, -0.94],
+          "crisp": 0.75,
+          "texels": 256,
+          "jitter": 0,
+          "bloom": 0.1,
+          "clearWave": 0.8,
+          "seed": 31,
+          "occlude": { "fill": 0.85, "color": "#5b6f9c" },
+          "glow": { "color": "#cfe2ff", "textureMix": 0.4, "core": 0.5, "edge": 1.1, "twinkle": 0.3, "sparkle": 0.08, "drift": 0.02, "flow": 0.1, "shed": 0.05, "shedLife": 1.5, "shedSpread": 0.6, "breathe": 0.2, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.1, "trail": { "share": 0.3, "seconds": 0.9, "spread": 0.35, "speed": [4, 11], "brightness": 0.5 } }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.8, "min": 0 }]
+    },
+    "events": [
+      { "layer": "petrels", "on": "ambient", "every": [70, 140], "action": "pass", "quantize": "none", "cooldown": 40, "vary": 0.2 }
+    ]
+  },
+  {
+    "what": "Towers of clear blue ice in the two pressure ridges at the edges of the picture, where the floes were pushed up and the wind has cut them: seen from the player they catch the light on one side only. They give the middle distance something tall.",
+    "lookFor": "Picked, not opened yet: Ice Castles NY - Ice Formations (scan) by kalois, CC BY, 335k faces, https://sketchfab.com/3d-models/293eff95dafc409f8d203374e0ff45be. Take one group of icicle towers out of the scan and cut the rest away (no people, no lamps, no floor). At most 150,000 faces each. The scale is for a model one metre tall.",
+    "search": ["ice formation photogrammetry", "ice castle scan icicles", "ice pinnacle serac scan"],
+    "layer": {
+      "id": "ice-towers",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/ice-tower.glb",
+        "render": "surface",
+        "exposure": 0.7,
+        "tint": "#cfe6ff",
+        "haze": { "color": "#8d84a6", "density": 0.0024 },
+        "ground": { "color": "#8fa3cf", "height": 1.5 },
+        "instances": [
+          { "position": [-92, -0.4, -94], "yaw": 40, "scale": 10 },
+          { "position": [-84.5, -0.4, -96.5], "yaw": 190, "scale": 6.5 },
+          { "position": [84, -0.4, -69.5], "yaw": 310, "scale": 8.5 }
+        ],
+        "particles": {
+          "style": "glow",
+          "blend": "additive",
+          "count": 3000,
+          "even": true,
+          "size": 0.2,
+          "brightness": 0.6,
+          "jitter": 0,
+          "bloom": 0.1,
+          "clearWave": 1.2,
+          "seed": 37,
+          "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.4, "edge": 1, "twinkle": 0.8, "sparkle": 0.35, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
+        }
+      },
+      "bind": []
+    },
+    "events": []
+  }
+]

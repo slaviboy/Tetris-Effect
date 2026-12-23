@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "id": "sundog-coast",
+  "name": "Sundog Coast",
+  "description": "Antarctica at forty below, dead calm, the air full of ice crystals. Every one of them flashes when it turns the right way, and together they draw rings, arcs and false suns around a moon that becomes the sun.",
+  "order": 16,
+  "module": "stage.ts",
+  "tags": ["ice", "snow", "night", "sky", "dots"],
+  "intensity": 0.55,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#4fb4ff",
+    "secondary": "#ffb38a",
+    "highlight": "#e6f4ff",
+    "fog": "#070d1a",
+    "plate": "#03070f"
+  },
+  "fog": { "color": "#070d1a", "density": 0.0012 },
+  "backdrop": { "top": "#0a1226", "bottom": "#050a14", "glow": "#2c4875" },
+  "lighting": {
+    "key": { "color": "#cfe2ff", "intensity": 1.2, "azimuth": 15, "elevation": 40 },
+    "rim": { "color": "#8fc8ff", "intensity": 0.55 },
+    "ambient": { "sky": "#1a2a48", "ground": "#060a12", "intensity": 0.5 },
+    "accents": [
+      { "color": "#4fb4ff", "intensity": 6, "x": -9, "y": -6, "z": 6 },
+      { "color": "#a9c4ff", "intensity": 5, "x": 9, "y": 8, "z": 6 }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.06,
+    "tint": [1, 1, 1.01],
+    "vignette": 0.3,
+    "bloomThreshold": 0.3,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.28,
+    "exposure": 1
+  },
+  "camera": { "pitch": 2, "yaw": 0, "sway": 0.35, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#4bb8ff",
+      "O": "#5abfff",
+      "T": "#3fabff",
+      "S": "#46b4ff",
+      "Z": "#339fff",
+      "J": "#42adff",
+      "L": "#56bbff"
+    }
+  },
+  "requires": { "sdk": "^1.10.0" },
+  "clearWave": { "far": 900, "travel": 3.4 },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      { "section": ["drop"], "layer": "display", "target": "brightness", "scale": 1.2, "anticipate": 0.6 },
+      { "section": ["drop"], "layer": "spindrift", "target": "speed", "scale": 1.35, "anticipate": 0.5 },
+      { "section": ["break", "intro"], "layer": "spindrift", "target": "density", "scale": 0.7 },
+      { "section": ["break"], "layer": "sky", "target": "display", "scale": 0.85 }
+    ]
+  },
+  "environment": {
+    "layers": [
+      { "id": "sky", "type": "sundogSky", "params": {} },
+      { "id": "ice", "type": "sundogIce", "params": {} },
+      { "id": "display", "type": "sundogDisplay", "params": {} },
+      { "id": "dust", "type": "sundogDust", "params": {} },
+      { "id": "sea-smoke", "type": "sundogSmoke", "params": {} },
+      { "id": "spindrift", "type": "sundogSpindrift", "params": {} },
+      { "id": "powder", "type": "sundogPuffs", "params": {} },
+      { "id": "whale", "type": "sundogWhale", "params": {} }
+    ]
+  },
+  "reactivity": {
+    "bindings": [
+      { "layer": "display", "target": "brightness", "feature": "game.heat", "amount": 0.35, "curve": "linear", "category": "lighting", "attackMs": 1500, "releaseMs": 6000 },
+      { "layer": "display", "target": "pace", "feature": "game.heat", "amount": 0.4, "curve": "linear", "attackMs": 2000, "releaseMs": 6000 },
+      { "layer": "spindrift", "target": "speed", "feature": "game.heat", "amount": 0.35, "curve": "linear", "attackMs": 2000, "releaseMs": 6000 },
+      { "layer": "spindrift", "target": "brightness", "feature": "game.danger", "amount": 0.35, "category": "particles", "attackMs": 1500, "releaseMs": 3000 },
+      { "layer": "sky", "target": "glow", "feature": "game.danger", "amount": -0.2, "category": "lighting", "attackMs": 1500, "releaseMs": 3000 },
+      { "layer": "sky", "target": "aurora", "feature": "game.clearWave", "amount": 0.7, "category": "lighting", "attackMs": 500, "releaseMs": 3500 },
+      { "layer": "sea-smoke", "target": "brightness", "feature": "game.clearWave", "amount": 0.35, "category": "particles", "attackMs": 400, "releaseMs": 3200 }
+    ]
+  },
+  "effects": {
+    "lineClear": { "effect": "frostWave", "params": { "color": "mix", "brightness": 2 } },
+    "landing": { "shape": "star" },
+    "transition": { "effect": "frost", "params": {} }
+  },
+  "music": {
+    "bpm": 142,
+    "beatsPerBar": 3,
+    "tracks": [{ "id": "sundog-coast-main", "title": "Three Suns", "kind": "composition", "src": "music/main.ts" }],
+    "defaultTrack": "sundog-coast-main"
+  },
+  "ambience": { "preset": "ice", "level": 1 },
+  "sfx": { "preset": "ice", "material": "ice" },
+  "unlock": { "type": "always" },
+  "thumbnail": "previews/thumb.jpg"
+}
