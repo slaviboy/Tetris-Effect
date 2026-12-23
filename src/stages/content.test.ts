@@ -14,8 +14,11 @@ registerBuiltinComponents();
 registerBuiltinEffects();
 resetStageCache();
 
+/** `WORLD=<id>[,<id>]` limits the per-world checks to those worlds (quick checks while writing one). */
+const only = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.WORLD?.split(',');
+
 describe('shipped content', () => {
-  const stages = discoverStages();
+  const stages = discoverStages().filter((s) => !only || only.includes(s.id));
 
   it('discovers at least one stage', () => {
     expect(stages.length).toBeGreaterThan(0);

@@ -1,0 +1,42 @@
+/**
+ * What `scripts/view-world.ts` asks of the page it opens (`worldViewer.ts`). Types only, apart from
+ * the page itself, so that the script is checked without the browser's code.
+ */
+
+export interface ViewerState {
+  /** Progress of the run, 0..1; null shows the world as the menus do (full light, no game). */
+  readonly progress: number | null;
+  /** The board, its blocks and its effects are drawn. */
+  readonly board: boolean;
+  /** Rows of blocks already standing. */
+  readonly stack: number;
+  readonly section?: string;
+}
+
+/** A review camera: parked beside one object of a layer, moving with it, or at a fixed place. */
+export interface CloseUp {
+  readonly layer?: string;
+  /** Which object of the layer (its children in order). */
+  readonly child?: number;
+  /** From the object: to its right, up, and ahead of it (its heading is the way it travels). */
+  readonly offset?: readonly [number, number, number];
+  readonly look?: readonly [number, number, number];
+  /** Measure from the middle of its body (as it is when the camera arrives) instead of its feet. */
+  readonly centre?: boolean;
+  readonly position?: readonly [number, number, number];
+  readonly target?: readonly [number, number, number];
+  readonly fov: number;
+}
+
+export interface Viewer {
+  camera(close: CloseUp | null): void;
+  /** Where one object of a layer stands and how large its body is now (its skinned vertices), world units. */
+  where(layer: string, child: number): { at: number[]; min: number[]; max: number[] } | null;
+  open(id: string, options: { webgl2: boolean; detail?: 'low' | 'medium' | 'high' | 'ultra'; reducedMotion?: boolean }): Promise<{ backend: string; warnings: string[]; layers: number; buildMs: number }>;
+  set(state: ViewerState): void;
+  /** Lets `seconds` pass at `hz` frames a second. */
+  advance(seconds: number, hz?: number): Promise<void>;
+  /** Drops a piece: `clear` lines (1 to 4) with an I piece into a prepared well, or 0 for a plain landing. */
+  drop(clear: number): void;
+  stats(): { drawCalls: number; triangles: number; geometries: number; textures: number; frameMs: number };
+}

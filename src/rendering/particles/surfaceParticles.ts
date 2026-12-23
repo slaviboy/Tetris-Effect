@@ -84,6 +84,16 @@ export interface SurfaceParticleOptions {
   readonly glow?: GlowOptions;
   /** Shimmer as the world clear wave passes the body (x the particles' light; 0 or unset = none). Since SDK 1.5. */
   readonly clearWave?: number;
+  /**
+   * How far the points stand off their surface towards the viewer, in radii (since SDK 1.10; 0 or
+   * unset = on it): a body that hides what is behind it would otherwise cut its own points in half.
+   */
+  readonly standOff?: number;
+  /**
+   * Edge of a plain painted dot (since SDK 1.10): 0 or unset = a soft puff, clearest in its middle;
+   * 1 = a crisp disc, the touch of a brush. For `blend: 'normal'`; glowing points stay as they are.
+   */
+  readonly crisp?: number;
 }
 
 /**
@@ -121,6 +131,20 @@ export interface GlowOptions {
   readonly breathe: number;
   /** How much the treble adds to the sparkle (0..1); see uniforms.sparkle. */
   readonly shimmer: number;
+  /** Bands of light that run from the head to the tail (since SDK 1.10; needs the samples' `along`). */
+  readonly pulse?: PulseOptions;
+}
+
+/** Bands of light running along a body; where they are is `uniforms.pulse`. */
+export interface PulseOptions {
+  /** Light a band adds, relative to the body's. */
+  readonly strength: number;
+  /** Bands on the body at once. */
+  readonly count: number;
+  /** Share of the body's length a band covers. */
+  readonly width: number;
+  /** Linear RGB the light turns towards inside a band. */
+  readonly color: readonly [number, number, number];
 }
 
 /** Defaults of the glowing style (cyan, soft body, bright edges, gentle drift and shedding). */
@@ -155,6 +179,9 @@ export interface SurfaceParticles {
     readonly breath: { value: number };
     /** Treble envelope (0..1) that adds sparkle. */
     readonly sparkle: { value: number };
+    /** Bands that have started so far (its fraction places them on the body), and their strength (x). */
+    readonly pulse: { value: number };
+    readonly pulseLevel: { value: number };
   };
   /** Follows the source meshes' morph target influences (call once per frame after animating). */
   update(): void;
@@ -187,7 +214,8 @@ function quadGeometry(part: Part): BufferGeometry {
   const normal = new Float32Array(n * 12);
   const color = new Float32Array(n * 12);
   const seed = new Float32Array(n * 4);
-  const index1 = new Float32Array(n * 4);
+  // Its number within its set (morph lookups) and its place along the body (pulses).
+  const index1 = new Float32Array(n * 8);
   const corner = new Float32Array(n * 8);
   const index = new Uint32Array(n * 6);
   const skinIndex = skinned ? new Uint16Array(n * 16) : null;
@@ -214,7 +242,8 @@ function quadGeometry(part: Part): BufferGeometry {
         nrm.toArray(normal, v * 3);
         for (let c = 0; c < 3; c++) color[v * 3 + c] = set.color[j * 3 + c] as number;
         seed[v] = set.seed[j] as number;
-        index1[v] = j;
+        index1[v * 2] = j;
+        index1[v * 2 + 1] = set.along?.[j] ?? 0;
         corner[v * 2] = CORNERS[k * 2] as number;
         corner[v * 2 + 1] = CORNERS[k * 2 + 1] as number;
         if (skinIndex && skinWeight && set.skinIndex && set.skinWeight) {
@@ -235,7 +264,7 @@ function quadGeometry(part: Part): BufferGeometry {
   g.setAttribute('normal', new BufferAttribute(normal, 3));
   g.setAttribute('pcolor', new BufferAttribute(color, 3));
   g.setAttribute('pseed', new BufferAttribute(seed, 1));
-  g.setAttribute('pindex', new BufferAttribute(index1, 1));
+  g.setAttribute('pindex', new BufferAttribute(index1, 2));
   g.setAttribute('corner', new BufferAttribute(corner, 2));
   if (skinIndex && skinWeight) {
     g.setAttribute('skinIndex', new Uint16BufferAttribute(skinIndex, 4));
@@ -388,6 +417,8 @@ export function createSurfaceParticles(sets: readonly SurfaceSampleSet[], opts: 
     velocity: uniform(new Vector3()),
     breath: uniform(0),
     sparkle: uniform(0),
+    pulse: uniform(0),
+    pulseLevel: uniform(1),
   };
   const seed = attribute<'float'>('pseed', 'float');
   const normal = normalLocal;
@@ -409,8 +440,11 @@ export function createSurfaceParticles(sets: readonly SurfaceSampleSet[], opts: 
   const right = toLocal(cameraWorldMatrix.mul(vec4(1, 0, 0, 0)).xyz);
   const up = toLocal(cameraWorldMatrix.mul(vec4(0, 1, 0, 0)).xyz);
   const radius = u.size.mul(0.5).mul(seed.mul(0.6).add(0.7)).mul(float(1).sub(d.mul(0.4)));
-  const offset = right.mul(corner.x).add(up.mul(corner.y)).mul(radius);
-  const shape = smoothstep(1, 0, length(corner)).pow(1.5);
+  const standOff = opts.standOff ? toLocal(cameraWorldMatrix.mul(vec4(0, 0, 1, 0)).xyz).mul(radius.mul(opts.standOff)) : null;
+  const flat = right.mul(corner.x).add(up.mul(corner.y)).mul(radius);
+  const offset = standOff ? flat.add(standOff) : flat;
+  const puff = smoothstep(1, 0, length(corner)).pow(1.5);
+  const shape = opts.crisp && opts.blend === 'normal' ? mix(puff, smoothstep(1, 0.66, length(corner)), opts.crisp) : puff;
   const shading = opts.shading ?? 0;
   const lightDir = vec3(...(opts.light ?? [0.3, 1, 0.55])).normalize();
   const worldNormal = varying(modelWorldMatrix.mul(vec4(normalLocal, 0)).xyz.normalize(), 'vSurfaceNormal');
@@ -481,7 +515,8 @@ export function createSurfaceParticles(sets: readonly SurfaceSampleSet[], opts: 
     const motion = toLocal(mix(orbit.add(stream), wake, shedOn));
     const quadRadius = radius.mul(mix(float(1), float(1).sub(age.mul(0.55)), shedOn));
     const quad = right.mul(corner.x).add(up.mul(corner.y)).mul(quadRadius);
-    material.positionNode = surface.add(scatter).add(motion).add(quad);
+    const placed = surface.add(scatter).add(motion).add(quad);
+    material.positionNode = standOff ? placed.add(standOff) : placed;
     // Light per point (vertex stage): edges brighter than the body, twinkle, rare bright sparkles,
     // shed points fading out (and in, so a wrapped life never pops).
     const worldPos = modelWorldMatrix.mul(vec4(surface, 1)).xyz;
@@ -494,10 +529,20 @@ export function createSurfaceParticles(sets: readonly SurfaceSampleSet[], opts: 
     const shedFade = mix(float(1), float(1).sub(age).pow(1.5).mul(smoothstep(0, 0.06, age)), shedOn);
     const streamFade = sin(flowPhase.mul(Math.PI)).mul(0.35).add(0.65);
     const wave = waveK > 0 ? clearFront(worldPos).mul(waveK).mul(tw.add(0.4)) : float(0);
-    const level = varying(edge.mul(tw).mul(streamFade).add(spark).add(shedOn.mul(0.25)).add(wave).mul(shedFade), 'vGlowLevel');
+    // Bands of light on their way from the head to the tail: a sharp front, a soft end.
+    let band: Node<'float'> | null = null;
+    if (g.pulse) {
+      const { count, width } = g.pulse;
+      const phase = fract(attribute<'vec2'>('pindex', 'vec2').y.mul(count).sub(u.pulse));
+      const reach = Math.min(0.5, width * count);
+      band = smoothstep(1 - reach, 1, phase).pow(1.6).add(smoothstep(reach * 0.22, 0, phase)).min(1).mul(u.pulseLevel) as unknown as Node<'float'>;
+    }
+    const body = edge.mul(tw).mul(streamFade).add(spark).add(shedOn.mul(0.25)).add(wave);
+    const level = varying((band && g.pulse ? body.add(band.mul(g.pulse.strength)) : body).mul(shedFade), 'vGlowLevel');
     // Colour: the glow colour, optionally mixed with the sampled surface colours (lifted to glow).
     const own = sampled.mul(2.4).min(vec3(1.5));
-    const base = mix(vec3(...g.color), own, g.textureMix);
+    const still = mix(vec3(...g.color), own, g.textureMix);
+    const base = band && g.pulse ? mix(still, vec3(...g.pulse.color), varying(band.mul(0.75).min(0.75), 'vPulse')) : still;
     const breathe = float(1).add(u.breath.mul(frameUniforms.reactivity).sub(0.35).mul(g.breathe));
     // A soft point with a bright core.
     const r = length(corner);
@@ -536,7 +581,7 @@ export function createSurfaceParticles(sets: readonly SurfaceSampleSet[], opts: 
       const weight = new Vector4();
       const uIndex = uniform(index);
       const uWeight = uniform(weight);
-      const particle = attribute<'float'>('pindex', 'float');
+      const particle = attribute<'vec2'>('pindex', 'vec2').x;
       const load = (target: Node<'float'>) => {
         const texel = target.mul(set.count).add(particle);
         const row = floor(texel.div(MORPH_TEXTURE_WIDTH));

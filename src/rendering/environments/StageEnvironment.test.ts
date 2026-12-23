@@ -135,3 +135,33 @@ describe('stage environment: sections, section states and call-ins', () => {
     env.dispose();
   });
 });
+
+describe('layers that follow one another (SDK 1.10)', () => {
+  it('gives a component the object of any other layer, once it is there', async () => {
+    const seen: Record<string, unknown> = {};
+    const found = new Map<string, () => unknown>();
+    const seeker: ComponentFactory<{ name: string; wants: string }> = {
+      type: 'testSeeker',
+      version: 1,
+      description: 'looks for another layer',
+      schema: z.object({ name: z.string(), wants: z.string() }),
+      create(ctx, p) {
+        const object = new Group();
+        object.name = p.name;
+        seen[p.name] = ctx.layer?.(p.wants) ?? null;
+        found.set(p.name, () => ctx.layer?.(p.wants) ?? null);
+        return { object, reactive: {}, dispose: () => undefined };
+      },
+    };
+    registries.components.register(seeker as unknown as ComponentFactory);
+    const layer = (id: string, wants: string) => ({ id, type: 'testSeeker', params: { name: id, wants } });
+    const own = stageManifestSchema.parse({ ...manifest, events: [], sectionStates: undefined, environment: { layers: [layer('shoal', 'hunter'), layer('hunter', 'shoal'), layer('lost', 'nobody')] } });
+    const env = await StageEnvironment.build(own, context());
+    // While the first is being built the second is not there yet; afterwards each finds the other.
+    expect(seen.shoal).toBeNull();
+    expect((seen.hunter as Group).name).toBe('shoal');
+    expect((found.get('shoal')!() as Group).name).toBe('hunter');
+    expect(found.get('lost')!()).toBeNull();
+    env.dispose();
+  });
+});

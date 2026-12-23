@@ -1,4 +1,4 @@
-import { Group } from 'three/webgpu';
+import { Group, type Object3D } from 'three/webgpu';
 import { registries } from '../../sdk/registry';
 import type { BeatInfo, CallInfo, EnvFrame, EnvironmentComponent, EnvironmentContext, StageGameEvent } from '../../sdk/types';
 import type { Binding, LayerSpec, StageManifest } from '../../stages/schema';
@@ -64,6 +64,7 @@ export class StageEnvironment {
   static async build(manifest: StageManifest, ctx: EnvironmentContext, onProgress?: (fraction: number) => void, living?: LivingProfile | null): Promise<StageEnvironment> {
     const env = new StageEnvironment(manifest, ctx, living === undefined ? livingProfile(manifest.id) : living);
     const layers = manifest.environment.layers.filter((l) => DETAIL_RANK[l.minDetail] <= DETAIL_RANK[ctx.quality.detail]);
+    const own: EnvironmentContext = { ...ctx, layer: (id) => env.built.find((b) => b.spec.id === id)?.component.object ?? null };
     let done = 0;
     for (const spec of layers) {
       const factory = registries.components.get(spec.type);
@@ -77,7 +78,7 @@ export class StageEnvironment {
         continue;
       }
       try {
-        const component = await factory.create(ctx, params.data);
+        const component = await factory.create(own, params.data);
         env.built.push({ spec, component });
         env.group.add(component.object);
       } catch (err) {
@@ -263,6 +264,11 @@ export class StageEnvironment {
   /** Layer ids and types with their reactive targets and classes (developer dashboard). */
   describeTargets(): { layer: string; type: string; target: string; cls: TargetClass }[] {
     return this.built.flatMap((b) => Object.keys(b.component.reactive ?? {}).map((target) => ({ layer: b.spec.id ?? '', type: b.spec.type, target, cls: this.classOf(b, target) })));
+  }
+
+  /** The built layers: what they drew and their reactive targets (review tools and tests). */
+  layers(): { id: string; type: string; object: Object3D | null; reactive: Readonly<Record<string, { value: number }>> }[] {
+    return this.built.map((b) => ({ id: b.spec.id ?? b.spec.type, type: b.spec.type, object: b.component.object ?? null, reactive: b.component.reactive ?? {} }));
   }
 
   dispose(): void {

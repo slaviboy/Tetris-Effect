@@ -213,3 +213,44 @@ describe('glowing surface particles', () => {
     glowing.dispose();
   });
 });
+
+describe('dots on a body (SDK 1.10)', () => {
+  const build = (extra: object): MeshBasicNodeMaterial => {
+    const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    const sets = sampleModel(mesh, 60, seeded(14), null).map((s) => ({ ...s, along: new Float32Array(s.count).map((_, i) => i / s.count) }));
+    return createSurfaceParticles(sets, { ...OPTIONS, ...extra }, uniform(0)).objects[0]!.material as MeshBasicNodeMaterial;
+  };
+  /** Every node of a graph, in the order it is first met. */
+  const nodes = (root: unknown): number => {
+    let n = 0;
+    (root as { traverse(f: () => void): void }).traverse(() => n++);
+    return n;
+  };
+
+  it('leave the shader as it was unless they are asked for', () => {
+    const plain = build({ blend: 'normal' });
+    expect(nodes(build({ blend: 'normal', crisp: 0 }).colorNode)).toBe(nodes(plain.colorNode));
+    expect(nodes(build({ blend: 'normal', standOff: 0 }).positionNode)).toBe(nodes(plain.positionNode));
+    // A crisp edge is for painted dots only.
+    expect(nodes(build({ crisp: 1 }).colorNode)).toBe(nodes(build({}).colorNode));
+  });
+
+  it('get a crisp edge, and stand off the surface', () => {
+    const plain = build({ blend: 'normal' });
+    expect(nodes(build({ blend: 'normal', crisp: 0.8 }).colorNode)).toBeGreaterThan(nodes(plain.colorNode));
+    expect(nodes(build({ blend: 'normal', standOff: 1.1 }).positionNode)).toBeGreaterThan(nodes(plain.positionNode));
+  });
+
+  it('carry their place along the body with their number, and bands of light only when asked', () => {
+    const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    const sets = sampleModel(mesh, 40, seeded(15), null).map((s) => ({ ...s, along: new Float32Array(s.count).map((_, i) => i / 100) }));
+    const particles = createSurfaceParticles(sets, { ...OPTIONS, glow: { ...DEFAULT_GLOW, pulse: { strength: 1, count: 2, width: 0.1, color: [1, 1, 1] } } }, uniform(0));
+    const at = particles.objects[0]!.geometry.getAttribute('pindex');
+    for (const i of [0, 7, 39]) {
+      expect(at.getX(i * 4 + 2)).toBe(i);
+      expect(at.getY(i * 4 + 2)).toBeCloseTo(i / 100, 6);
+    }
+    const glow = nodes((particles.objects[0]!.material as MeshBasicNodeMaterial).colorNode);
+    expect(glow).toBeGreaterThan(nodes(build({ glow: DEFAULT_GLOW }).colorNode));
+  });
+});

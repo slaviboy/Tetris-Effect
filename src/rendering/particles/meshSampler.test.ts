@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { Bone, BoxGeometry, BufferAttribute, BufferGeometry, Group, Matrix4, Mesh, MeshBasicMaterial, Skeleton, SkinnedMesh, Texture, Uint16BufferAttribute, Float32BufferAttribute } from 'three/webgpu';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { Bone, BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Skeleton, SkinnedMesh, Texture, Uint16BufferAttribute, Float32BufferAttribute } from 'three/webgpu';
 import type { TexelReader } from './meshSampler';
 import { seeded } from '../environments/components/common';
-import { sampleModel } from './meshSampler';
+import { canvasTexelReader, sampleModel, texelReader } from './meshSampler';
 
 /** Two triangles in the z = 0 plane: the second has three times the area of the first. */
 function unevenPlane(): BufferGeometry {
@@ -154,5 +154,60 @@ describe('mesh surface sampling', () => {
     expect(sets).toHaveLength(1);
     expect(sets[0]!.mesh).toBe(body);
     expect(sets[0]!.count).toBe(300);
+  });
+});
+
+describe('reading the colours of a texture', () => {
+  afterEach(() => void vi.unstubAllGlobals());
+
+  /** A canvas that holds stripes one pixel wide: white in even columns, black in odd ones. */
+  const canvases: { width: number; height: number }[] = [];
+  const stub = (): void => {
+    canvases.length = 0;
+    vi.stubGlobal(
+      'OffscreenCanvas',
+      class {
+        constructor(
+          readonly width: number,
+          readonly height: number,
+        ) {
+          canvases.push({ width, height });
+        }
+        getContext() {
+          return {
+            drawImage: () => undefined,
+            getImageData: (_x: number, _y: number, w: number, h: number) => ({ data: Uint8ClampedArray.from({ length: w * h * 4 }, (_, i) => (i % 4 === 3 || Math.floor(i / 4) % w % 2 === 0 ? 255 : 0)) }),
+          };
+        }
+      },
+    );
+  };
+  const texture = (width: number, height: number): Texture => new Texture({ width, height } as unknown as HTMLImageElement);
+
+  it('reads at 256 pixels unless a pattern asks for more, and never enlarges', () => {
+    stub();
+    canvasTexelReader(texture(1024, 512));
+    texelReader(1024)(texture(1024, 512));
+    texelReader(1024)(texture(300, 200));
+    expect(canvases).toEqual([
+      { width: 256, height: 128 },
+      { width: 1024, height: 512 },
+      { width: 300, height: 200 },
+    ]);
+  });
+
+  it('returns the texel under a point, and null where there are no pixels to read', () => {
+    stub();
+    const read = texelReader(64)(texture(64, 64))!;
+    const c = new Color();
+    expect(read(0.5 / 64, 0.5, c)).toBe(1);
+    expect(c.r).toBeCloseTo(1, 6);
+    read(1.5 / 64, 0.5, c);
+    expect(c.r).toBeCloseTo(0, 6);
+    // It repeats outside 0..1.
+    read(3 + 0.5 / 64, -1.5, c);
+    expect(c.r).toBeCloseTo(1, 6);
+    vi.unstubAllGlobals();
+    expect(texelReader(64)(texture(64, 64))).toBeNull();
   });
 });

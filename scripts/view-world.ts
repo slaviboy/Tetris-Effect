@@ -1,0 +1,195 @@
+/**
+ * A quick look at one world: the real renderer and board in one light page, without the menus, the
+ * audio, a build or a dev server (about ten seconds; `inspect-world.ts` is the thorough tool).
+ *
+ *   node scripts/view-world.ts <world> [shots...] [--out <dir>] [--size 1280x540] [--webgl2]
+ *                              [--detail low|medium|high|ultra] [--reduced] [--settle 8]
+ *
+ * Shots (default: night day): `menu` the world alone in full light; `night` a run's first seconds
+ * with a stack; `dawn` a third of the way; `day` near its end; `lock`, `clear`, `quad` a strip of
+ * twelve frames of the world answering a landing, a double and a QUAD; `drift` a strip of twelve
+ * frames half a second apart (how things move); `drop` the world in the music's drop; `close` a
+ * strip of twelve frames from a camera that travels beside one creature (judge a gait there):
+ *   close --layer zebras [--child 0] [--offset 8,2,0] [--look 0,1.5,0] [--fov 35] [--step 0.12]
+ *   (right, up and ahead of the creature, in world units; from the middle of its body instead of
+ *   its feet with --centre), or --at x,y,z --target x,y,z;
+ *   --progress 0..1 sets the time of day (default 0.95), --board draws the board as well.
+ * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
+ * with `--size 1920x810 --frames 6 --columns 2`.
+ *
+ * It bundles src/devtools/worldViewer.ts with that one world's files, serves the repository's
+ * content folder on a free port of this machine only, and closes everything when it is done.
+ * Every error and warning the page prints is listed: a world is not finished while there are any.
+ */
+import { createServer } from 'node:http';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { chromium } from 'playwright';
+import { rolldown, type Plugin } from 'rolldown';
+import type { Viewer, ViewerState } from '../src/devtools/viewerApi.ts';
+
+const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/\/$/, '');
+const argv = process.argv.slice(2);
+const flag = (name: string): string | undefined => {
+  const i = argv.indexOf(`--${name}`);
+  if (i < 0) return undefined;
+  const v = argv[i + 1];
+  return v === undefined || v.startsWith('--') ? '' : v;
+};
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns']);
+const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
+  const v = flag(name)?.split(',').map(Number);
+  return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
+};
+const words = argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1] ?? ''));
+const world = words[0];
+if (!world || !existsSync(`${ROOT}/content/stages/${world}/stage.json`)) {
+  console.error(world ? `no world "${world}"` : 'usage: node scripts/view-world.ts <world> [menu night dawn day lock clear quad drift drop]');
+  process.exit(2);
+}
+const shots = words.length > 1 ? words.slice(1) : ['night', 'day'];
+const out = flag('out') ?? `${ROOT}/test-results/views`;
+const [width, height] = (flag('size') ?? '1280x540').split('x').map(Number) as [number, number];
+const settle = Number(flag('settle') ?? 8);
+mkdirSync(out, { recursive: true });
+
+const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+const paths = (dir: string, re: RegExp): string[] => (existsSync(`${ROOT}${dir}`) ? walk(`${ROOT}${dir}`).map((f) => f.slice(ROOT.length)).filter((f) => re.test(f)) : []);
+const ASSETS = /\.(glb|gltf|png|jpe?g|webp|avif|ogg|mp3|wav|flac|m4a|opus)$/;
+
+/** Stands in for Vite's `import.meta.glob`, with this one world's files. */
+const oneWorld: Plugin = {
+  name: 'one-world',
+  resolveId: (id) => (id === '@prismfall/sdk' ? `${ROOT}/src/sdk/index.ts` : null),
+  transform(code, id) {
+    if (!/[\\/]src[\\/](stages[\\/]registry|rendering[\\/]board[\\/]blockLibrary)\.ts$/.test(id)) return null;
+    const imports: string[] = [];
+    const json = (files: string[]): string => `{ ${files.map((f) => {
+      imports.push(`import __j${imports.length} from ${JSON.stringify(ROOT + f)};`);
+      return `${JSON.stringify(f)}: __j${imports.length - 1}`;
+    }).join(', ')} }`;
+    const dir = `/content/stages/${world}`;
+    const table = (pattern: string): string => {
+      if (pattern.includes("'/content/stages/*/stage.json'")) return json([`${dir}/stage.json`]);
+      if (pattern.includes('living.json')) return json(existsSync(`${ROOT}${dir}/living.json`) ? [`${dir}/living.json`] : []);
+      if (pattern.includes('/content/shared/reactivity/')) return json(paths('/content/shared/reactivity', /\.json$/));
+      if (pattern.includes('.rig.json')) return json([...paths('/content/shared', /\.rig\.json$/), ...paths(dir, /\.rig\.json$/)]);
+      if (pattern.includes('/content/**/stage.ts')) return existsSync(`${ROOT}${dir}/stage.ts`) ? `{ ${JSON.stringify(`${dir}/stage.ts`)}: () => import(${JSON.stringify(`${ROOT}${dir}/stage.ts`)}) }` : '{}';
+      if (pattern.includes('/music/*.ts')) return `{ ${paths(`${dir}/music`, /\.ts$/).map((f) => `${JSON.stringify(f)}: () => Promise.resolve({ default: null })`).join(', ')} }`;
+      if (pattern.includes('{glb,gltf')) return JSON.stringify(Object.fromEntries(paths('/content', ASSETS).map((f) => [f, f])));
+      if (pattern.includes('/content/shared/blocks/')) return JSON.stringify(Object.fromEntries(paths('/content/shared/blocks', /\.glb$/).map((f) => [f, f])));
+      return '{}';
+    };
+    const next = code.replace(/import\.meta\.glob\(((?:[^()]|\([^()]*\))*)\)/g, (_all, args: string) => `(${table(args)})`);
+    return { code: `${imports.join('\n')}\n${next}`, map: null };
+  },
+};
+
+const bundle = await rolldown({ input: `${ROOT}/src/devtools/worldViewer.ts`, platform: 'browser', plugins: [oneWorld], logLevel: 'silent', transform: { define: { __PRISMFALL_HOOKS__: 'true', 'import.meta.env.DEV': 'true', 'import.meta.env.PROD': 'false', 'import.meta.env.MODE': '"view"' } } });
+const built = await bundle.generate({ format: 'esm', codeSplitting: false });
+await bundle.close();
+const script = built.output[0].code;
+const TYPES: Record<string, string> = { '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' };
+const server = createServer((req, res) => {
+  const path = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/');
+  if (path === '/favicon.ico') return void res.writeHead(204).end();
+  if (path === '/main.js') return void res.setHeader('content-type', 'text/javascript').end(script);
+  if (path === '/') return void res.setHeader('content-type', 'text/html').end('<!doctype html><style>html,body{margin:0;background:#000}canvas{display:block;width:100vw;height:100vh}</style><canvas></canvas><script type="module" src="/main.js"></script>');
+  // Only the content folder, never a path that climbs out of it.
+  const file = join(ROOT, path);
+  if (path.startsWith('/content/') && !path.includes('..') && existsSync(file) && statSync(file).isFile()) return void res.setHeader('content-type', TYPES[extname(file)] ?? 'application/octet-stream').end(readFileSync(file));
+  res.statusCode = 404;
+  res.end();
+});
+await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+const { port } = server.address() as { port: number };
+
+const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const problems = new Map<string, number>();
+/** Chrome's own remark on Windows; it says nothing about the world. */
+const IGNORED = /powerPreference option is currently ignored/;
+const note = (text: string): void => void (IGNORED.test(text) || problems.set(text.slice(0, 1800), (problems.get(text.slice(0, 1800)) ?? 0) + 1));
+type Win = { viewer: Viewer };
+let failed = false;
+try {
+  const page = await browser.newPage({ viewport: { width, height } });
+  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && note(`${m.type()}: ${m.text()}`));
+  page.on('pageerror', (e) => note(`page error: ${e.message}\n${(e.stack ?? '').split('\n').slice(0, 4).join('\n')}`));
+  page.on('requestfailed', (r) => note(`request failed: ${r.url()}`));
+  await page.goto(`http://127.0.0.1:${port}/`);
+  await page.waitForFunction(() => !!(window as unknown as Win).viewer, null, { timeout: 20_000 });
+  const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined }] as const);
+  console.log(`${world}: ${opened.layers} layers on ${opened.backend}, built in ${opened.buildMs} ms${opened.warnings.length ? `\n  ${opened.warnings.join('\n  ')}` : ''}`);
+  const set = (s: ViewerState): Promise<void> => page.evaluate((v) => (window as unknown as Win).viewer.set(v), s);
+  const advance = (seconds: number, hz = 30): Promise<void> => page.evaluate(([s, h]) => (window as unknown as Win).viewer.advance(s, h), [seconds, hz] as const);
+  const save = async (name: string): Promise<void> => {
+    const file = `${out}/${world}-${name}.png`;
+    await page.screenshot({ path: file });
+    console.log(`  ${file}`);
+  };
+  /** Twelve frames in one picture (or `--frames`), left to right, top to bottom, each half size. */
+  const count = Number(flag('frames') || 12);
+  const columns = Number(flag('columns') || 3);
+  const strip = async (name: string, step: number, hz: number): Promise<void> => {
+    const frames: string[] = [];
+    for (let i = 0; i < count; i++) {
+      await advance(step, hz);
+      frames.push((await page.screenshot({ type: 'jpeg', quality: 88 })).toString('base64'));
+    }
+    const sheet = await browser.newPage({ viewport: { width: Math.round(width / 2) * columns, height: Math.round(height / 2) * Math.ceil(count / columns) } });
+    await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${columns},1fr);background:#000}img{width:100%;display:block}</style>${frames.map((f) => `<img src="data:image/jpeg;base64,${f}">`).join('')}`);
+    await sheet.waitForTimeout(150);
+    const file = `${out}/${world}-${name}.jpg`;
+    writeFileSync(file, await sheet.screenshot({ type: 'jpeg', quality: 86 }));
+    await sheet.close();
+    console.log(`  ${file}`);
+  };
+  const plain: Record<string, ViewerState> = {
+    menu: { progress: null, board: false, stack: 0 },
+    night: { progress: 0, board: true, stack: 7, section: 'verse' },
+    dawn: { progress: 0.33, board: true, stack: 7, section: 'verse' },
+    day: { progress: 0.95, board: true, stack: 7, section: 'verse' },
+    drop: { progress: 0.6, board: true, stack: 7, section: 'drop' },
+  };
+  for (const shot of shots) {
+    if (plain[shot]) {
+      await set(plain[shot]);
+      await advance(settle, 20);
+      await save(shot);
+    } else if (shot === 'drift') {
+      await set({ progress: 0.5, board: true, stack: 6, section: 'verse' });
+      await advance(settle, 20);
+      await strip('drift', Number(flag('step') || 0.5), 20);
+    } else if (shot === 'close') {
+      const progress = Number(flag('progress') || 0.95);
+      await set({ progress, board: flag('board') !== undefined, stack: flag('board') !== undefined ? 7 : 0, section: 'verse' });
+      const layer = flag('layer') || undefined;
+      const fov = Number(flag('fov') || 35);
+      await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), layer ? { layer, child: Number(flag('child') || 0), offset: triple('offset', [8, 2, 0]), look: triple('look', [0, argv.includes('--centre') ? 0 : 1.5, 0]), centre: argv.includes('--centre'), fov } : { position: triple('at', [0, 1.5, 31]), target: triple('target', [0, 0, 0]), fov });
+      await advance(settle, 30);
+      await strip(`close-${layer ?? 'at'}${flag('child') ? `-${flag('child')}` : ''}`, Number(flag('step') || 0.12), 60);
+      if (layer) {
+        const w = await page.evaluate((c) => (window as unknown as Win).viewer.where(c.layer, c.child), { layer, child: Number(flag('child') || 0) });
+        if (w) console.log(`  ${layer}[${Number(flag('child') || 0)}] stands at ${w.at.join(', ')}; its body reaches from ${w.min.join(', ')} to ${w.max.join(', ')}`);
+      }
+      await page.evaluate(() => (window as unknown as Win).viewer.camera(null));
+    } else if (shot === 'lock' || shot === 'clear' || shot === 'quad') {
+      await set({ progress: Number(flag('progress') || 0.45), board: true, stack: 9, section: 'verse' });
+      await advance(settle, 20);
+      await page.evaluate((n) => (window as unknown as Win).viewer.drop(n), shot === 'lock' ? 0 : shot === 'clear' ? 2 : 4);
+      await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
+    } else console.log(`  unknown shot "${shot}"`);
+  }
+  console.log(`  ${JSON.stringify(await page.evaluate(() => (window as unknown as Win).viewer.stats()))}`);
+} catch (err) {
+  failed = true;
+  console.error(`FAILED: ${err instanceof Error ? err.message.split('\n').slice(0, 6).join('\n') : String(err)}`);
+} finally {
+  await browser.close();
+  server.close();
+}
+if (problems.size > 0) {
+  console.log(`\n${problems.size} different errors or warnings:`);
+  for (const [text, n] of [...problems].slice(0, 14)) console.log(`- ${n > 1 ? `(${n} times) ` : ''}${text}`);
+} else if (!failed) console.log('no errors, no warnings');
+process.exitCode = failed || [...problems.keys()].some((k) => k.startsWith('error') || k.startsWith('page error')) ? 1 : 0;

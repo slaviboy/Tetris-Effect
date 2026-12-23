@@ -1,15 +1,17 @@
-import { AnimationClip, AnimationMixer, Box3, Color, Group, LoopOnce, Mesh, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D } from 'three/webgpu';
+import { AnimationClip, AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicNodeMaterial, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { cameraPosition, length, mix, normalWorld, output, positionView, positionWorld, smoothstep, uniform, vec4 } from 'three/tsl';
+import { cameraPosition, length, mix, mrt, normalWorld, output, positionView, positionWorld, smoothstep, uniform, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { z } from 'zod';
 import type { CallInfo, ComponentFactory } from '../../../sdk/types';
-import { sampleModel, type SurfaceSampleSet } from '../../particles/meshSampler';
+import { alongBody } from '../../particles/bodyAxis';
+import { PosedPoints, candidatePoints, createBodyTrail, pickEmitters, swingOf, type BodyPoint, type TrailBody } from '../../particles/bodyTrail';
+import { sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
 import { colorUniform, floatUniform, seeded, zColor, zHaze, zVec3 } from './common';
 import { waveCaustics } from './waveCaustics';
-import { RevealTracker, buildPath, feetSpeed, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, type PathPlan, type PathShape } from './modelMotion';
+import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, strollTime, type PathPlan, type PathShape } from './modelMotion';
 
 const zStop = z.object({
   /** Share of the path (0..1) where the walker halts. */
@@ -67,6 +69,12 @@ const schema = z.object({
             tilt: z.boolean().default(true),
             /** Roll into turns, degrees at the tightest turn (flyers, swimmers). */
             bank: z.number().min(0).max(80).default(0),
+            /**
+             * How much its pace wanders along the way (since SDK 1.10), as a share of `speed`: it
+             * hurries a little and dawdles a little, each walker on its own time, so that a herd
+             * does not march in step. Its feet follow, whatever the pace.
+             */
+            stroll: z.number().min(0).max(0.6).default(0),
           })
           .optional(),
       }),
@@ -110,6 +118,12 @@ const schema = z.object({
       speed: z.number().default(1),
       vary: z.number().min(0).max(0.5).default(0.12),
       inPlace: z.boolean().default(false),
+      /**
+       * Bones (a pattern of their names) that keep the place and turn of the clip's first frame
+       * (since SDK 1.10): a swimmer whose clip loops the loop goes on beating its wings and holds
+       * its course.
+       */
+      hold: z.string().optional(),
       stride: z.union([z.number().positive(), z.literal('feet')]).optional(),
     })
     .optional(),
@@ -153,6 +167,11 @@ const schema = z.object({
     .object({
       /** Particles per instance. */
       count: z.number().int().min(0).max(60000).default(4000),
+      /**
+       * Dots as close together on a small body as on a large one (since SDK 1.10): `count` is then the
+       * largest instance's, and a calf beside its mother gets its share of it.
+       */
+      even: z.boolean().default(false),
       /** Regex on mesh or material names that get no particles (hair cards, shadow planes, props). */
       exclude: z.string().optional(),
       size: z.number().positive().default(0.25),
@@ -169,6 +188,10 @@ const schema = z.object({
       shading: z.number().min(0).max(1).default(0),
       /** World direction towards that light. */
       light: zVec3.optional(),
+      /** Painted dots (`blend: "normal"`): 0 = soft puffs, 1 = crisp touches of a brush, which a bright world needs. Since SDK 1.10. */
+      crisp: z.number().min(0).max(1).default(0),
+      /** Pixels at which the model's texture is read for the dots' colours: raise it for a fine pattern (stripes, spots). Since SDK 1.10. */
+      texels: z.number().int().min(16).max(2048).default(256),
       /** Saturation of the model's own colours (1 as sampled, 0 grey), e.g. to mute painted-in mouth colours. */
       saturation: z.number().min(0).max(1).default(1),
       /**
@@ -207,8 +230,56 @@ const schema = z.object({
           size: z.number().positive().default(1),
           /** Brightness of the glowing points relative to `brightness` (glow), or absolute for the glowEdges overlay. */
           brightness: z.number().min(0).default(1),
+          /**
+           * Light left hanging where the body has just been (since SDK 1.10): the points that swing
+           * the most (wing tips, tail, hooves) shed dots that stay where they were shed, drift and
+           * fade, so that wings draw ribbons and a tail draws its wave (see bodyTrail).
+           */
+          trail: z
+            .object({
+              /** Dots of the trails, as a share of `count` (in addition to it). */
+              share: z.number().min(0).max(2).default(0.35),
+              /** Seconds a dot hangs. */
+              seconds: z.number().min(0.1).max(8).default(0.8),
+              /** How far it has strayed and drifted by then, and how far it has risen (negative sinks). */
+              spread: z.number().min(0).default(0.3),
+              rise: z.number().default(0),
+              /** How many points of the body draw a thread each. */
+              threads: z.number().int().min(4).max(600).default(140),
+              /** Speeds of such a point (world units per second) between which it begins to leave light. */
+              speed: z.tuple([z.number().min(0), z.number().positive()]).default([0.4, 2.5]),
+              /** Default: the glow colour. */
+              color: zColor.optional(),
+              /** Relative to the glowing points. */
+              size: z.number().positive().default(0.8),
+              brightness: z.number().min(0).default(0.9),
+            })
+            .optional(),
+          /** Bands of light that run through the body from the head to the tail (since SDK 1.10). */
+          pulse: z
+            .object({
+              /** Light a band adds, relative to the body's. */
+              strength: z.number().min(0).default(0.8),
+              /** Bands on the body at once. */
+              count: z.number().positive().default(1),
+              /** Bands that start each second. */
+              speed: z.number().min(0).default(0.35),
+              /** Bands that start with every cycle of the creature's own clip instead (a beat of its wings or tail). */
+              stroke: z.number().int().min(0).default(0),
+              /** Share of the body's length a band covers. */
+              width: z.number().min(0.01).max(0.5).default(0.12),
+              color: zColor.default('#ffffff'),
+            })
+            .optional(),
         })
         .prefault({}),
+      /**
+       * The body hides its own far side and whatever is behind it (since SDK 1.10; with `render:
+       * "particles"`), so that a dotted animal reads as solid against a bright landscape. `fill` lays
+       * its silhouette under the dots in `color`, that much of it (0 none, 1 opaque). Painted dots then
+       * take the layer's `haze` and `ground` as well.
+       */
+      occlude: z.union([z.boolean(), z.object({ fill: z.number().min(0).max(1).default(0), color: zColor.default('#000000') })]).default(false),
       /** Shimmer as the world clear wave passes the creatures (x their light; 0 = off). Since SDK 1.5. */
       clearWave: z.number().min(0).default(0),
       seed: z.number().default(1),
@@ -274,10 +345,11 @@ const smooth = (x: number): number => x * x * (3 - 2 * x);
 /**
  * What a solid model takes from the world around it, written into its material's output (after
  * its own lighting, before the host's night grade): the water's light on its upward faces, its
- * foot fading into the ground at `groundY`, and the world's own haze in place of the scene fog.
+ * foot fading into the ground at `groundY` (a uniform for a creature that moves over uneven
+ * ground), and the world's own haze in place of the scene fog.
  * Works on the classic materials a loaded model keeps: the renderer copies `outputNode` across.
  */
-function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics'>, time: Node<'float'>, groundY: number): void {
+function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics'>, time: Node<'float'>, groundY: number | ReturnType<typeof floatUniform>): void {
   if (!p.haze && !p.ground && !p.caustics) return;
   let rgb = output.rgb as unknown as Node<'vec3'>;
   if (p.caustics) {
@@ -286,7 +358,10 @@ function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics
     const lit = normalWorld.y.clamp(0, 1).mul(smoothstep(260, 40, length(positionWorld.sub(cameraPosition))));
     rgb = rgb.add(colorUniform(p.caustics.color).mul(lines.mul(lit).mul(p.caustics.strength)).max(0)) as unknown as Node<'vec3'>;
   }
-  if (p.ground) rgb = mix(uniform(new Color(p.ground.color)), rgb, smoothstep(groundY, groundY + p.ground.height, positionWorld.y)) as unknown as Node<'vec3'>;
+  if (p.ground) {
+    const above = typeof groundY === 'number' ? smoothstep(groundY, groundY + p.ground.height, positionWorld.y) : smoothstep(0, p.ground.height, positionWorld.y.sub(groundY));
+    rgb = mix(uniform(new Color(p.ground.color)), rgb, above) as unknown as Node<'vec3'>;
+  }
   const m = material as Material & { outputNode?: Node | null; fog?: boolean };
   if (p.haze) {
     const depth = positionView.z.negate().mul(p.haze.density);
@@ -337,6 +412,7 @@ export const modelComponent: ComponentFactory<Params> = {
       fade: number;
       heading: number;
       lift: number;
+      footing: ReturnType<typeof floatUniform> | null;
       snap: boolean;
       tilt: boolean;
       bank: number;
@@ -356,6 +432,12 @@ export const modelComponent: ComponentFactory<Params> = {
       stopActions: Map<string, AnimationAction>;
       /** 0 = whole, 1 = dispersed (at the path ends). */
       apart: number;
+      /** How its pace wanders, and where in that it is (radians). */
+      stroll: number;
+      mood: number;
+      /** Seconds it has been held up by call-ins with `halt`, and how much it is held now (0..1). */
+      held: number;
+      halt: number;
     }
     interface Flexed {
       bone: Bone;
@@ -381,6 +463,8 @@ export const modelComponent: ComponentFactory<Params> = {
       heading: number;
       snap: boolean;
       lift: number;
+      /** The height of the ground under it, for what fades its feet into it (null when it stands still). */
+      footing: ReturnType<typeof floatUniform> | null;
       /** Shown share 0..1 (it fades towards its target at `fadeRate` per second). */
       fade: number;
       fadeRate: number;
@@ -388,7 +472,9 @@ export const modelComponent: ComponentFactory<Params> = {
       override: number | null;
       overrideUntil: number;
       passer: boolean;
-      oneShot: { action: AnimationAction; start: number; duration: number; fade: number } | null;
+      /** Copies of the clips it plays by itself, for calls that ask for one of them (by name). */
+      copies: Map<string, AnimationClip>;
+      oneShot: { action: AnimationAction; start: number; duration: number; fade: number; halt: boolean } | null;
       run: { path: PathShape; start: number; duration: number; ground: boolean; arc: number; leaps: number } | null;
     }
     const insts: Inst[] = [];
@@ -398,7 +484,12 @@ export const modelComponent: ComponentFactory<Params> = {
     const particleSets: SurfaceParticles[] = [];
     /** Brightness of a set relative to the layer's (bindable) particle brightness. */
     const brightnessOf = new Map<SurfaceParticles, number>();
+    /** The light alone (the points laid over a painted body, and the trails), apart from the body's own dots. */
+    const glowLevel = floatUniform(1);
+    const overlays = new Set<SurfaceParticles>();
     const rand = seeded(p.particles.seed * 6151);
+    // Its own stream for what came later (trails, pulses, strolls): everything older keeps its numbers.
+    const chance = seeded(p.particles.seed * 6151 + 104_729);
     const named = (name: string | undefined): AnimationClip | undefined => (name ? gltf.animations.find((a) => a.name === name) : undefined);
     const baseClip: AnimationClip | undefined = p.animation ? (named(p.animation.clip) ?? gltf.animations[0]) : undefined;
     // Nodes `include` keeps: clip tracks aimed at dropped ones are pruned (no unbound tracks).
@@ -415,7 +506,8 @@ export const modelComponent: ComponentFactory<Params> = {
       let entry = prepared.get(clip);
       if (!entry) {
         const names = kept;
-        const bound = names ? new AnimationClip(clip.name, clip.duration, clip.tracks.filter((t) => names.has(PropertyBinding.parseTrackName(t.name).nodeName)), clip.blendMode) : clip;
+        const own = names ? new AnimationClip(clip.name, clip.duration, clip.tracks.filter((t) => names.has(PropertyBinding.parseTrackName(t.name).nodeName)), clip.blendMode) : clip;
+        const bound = p.animation?.hold ? holdBones(own, new RegExp(p.animation.hold)) : own;
         entry = p.animation?.inPlace ? inPlaceClip(bound, gltf.scene) : { clip: bound, speed: 0, forward: null };
         prepared.set(clip, entry);
       }
@@ -486,8 +578,33 @@ export const modelComponent: ComponentFactory<Params> = {
       breathe: g.breathe,
       shimmer: g.shimmer,
     };
+    if (g.pulse) {
+      const c = new Color(g.pulse.color).convertSRGBToLinear();
+      (glowOptions as { pulse?: GlowOptions['pulse'] }).pulse = { strength: g.pulse.strength, count: g.pulse.count, width: g.pulse.width, color: [c.r, c.g, c.b] };
+    }
+    const glows = p.render !== 'solid' && p.particles.style !== 'surface';
+    const trailSpec = glows ? g.trail : undefined;
+    /** The points that leave a trail (the same ones on every instance), and the instances that do. */
+    let emitters: BodyPoint[] = [];
+    let bodySize = 0;
+    const trailed: { inst: number; body: TrailBody }[] = [];
+    const occlude = p.render !== 'particles' || p.particles.occlude === false ? null : p.particles.occlude === true ? { fill: 0, color: '#000000' } : p.particles.occlude;
+    /** The bodies under the dots, by instance. */
+    const bodies: { meshes: Mesh[]; material: MeshBasicNodeMaterial; opacity: { value: number } }[] = [];
     // Every instance reuses the first one's samples (same points, its own meshes and skeleton).
     let template: { sets: SurfaceSampleSet[]; meshes: Mesh[] } | null = null;
+    /** The first `share` of the samples, cut once and reused: instances that draw as many dots share their quads. */
+    const cuts = new WeakMap<Float32Array, Map<number, SurfaceSampleSet[]>>();
+    const firstOf = (sets: SurfaceSampleSet[], share: number): SurfaceSampleSet[] => {
+      const key = sets[0]?.position;
+      if (share >= 1 || !key) return sets;
+      const known = cuts.get(key) ?? new Map<number, SurfaceSampleSet[]>();
+      cuts.set(key, known);
+      const cut = known.get(share) ?? subsetSets(sets, share);
+      known.set(share, cut);
+      return cut.map((set, i) => ({ ...set, mesh: sets[i]!.mesh }));
+    };
+    const largest = Math.max(...p.instances.map((i) => i.scale));
     const skip = p.particles.exclude ? new RegExp(p.particles.exclude, 'i') : null;
     const sampled = (m: Mesh): boolean => !skip || !(skip.test(m.name) || (Array.isArray(m.material) ? m.material : [m.material]).some((x) => skip.test(x.name)));
     const meshesOf = (root: Object3D): Mesh[] => {
@@ -525,6 +642,9 @@ export const modelComponent: ComponentFactory<Params> = {
       root.add(scene);
       const [x, y, zPos] = inst.position;
       root.position.set(x, inst.snapToGround ? ctx.ground.height(x, zPos) + y : y, zPos);
+      // The ground its feet fade into: under a walker it changes with every step.
+      const groundLevel = root.position.y - (inst.snapToGround ? y : 0);
+      const footing = p.ground && (inst.walk || inst.pass) ? floatUniform(groundLevel) : null;
       root.rotation.y = (inst.yaw * Math.PI) / 180;
       root.scale.setScalar(inst.scale);
       if (inst.spin !== 0) {
@@ -543,7 +663,7 @@ export const modelComponent: ComponentFactory<Params> = {
             c.multiplyScalar(p.exposure);
             if (p.tint) c.multiply(new Color(p.tint));
           }
-          dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, root.position.y - (inst.snapToGround ? y : 0));
+          dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
           fading.push(out);
           instanceMaterials.push(out);
           return out;
@@ -594,8 +714,40 @@ export const modelComponent: ComponentFactory<Params> = {
           const from = template;
           sets = from.sets.map((set) => ({ ...set, mesh: meshes[from.meshes.indexOf(set.mesh)]! }));
         } else {
-          sets = sampleModel(scene, perInstance, rand, undefined, sampled);
+          sets = sampleModel(scene, perInstance, rand, texelReader(p.particles.texels), sampled);
+          if (glows && g.pulse) {
+            // The way the model faces: where its heading turns it to, or where its clip carries it.
+            const h = headingOf(inst);
+            const ahead = inst.walk || inst.pass ? new Vector3(-Math.sin(h), 0, Math.cos(h)) : clipForward;
+            const along = alongBody(scene, sets, ahead);
+            sets = sets.map((set, i) => ({ ...set, along: along[i]! }));
+          }
           template = { sets, meshes };
+          if (trailSpec && trailSpec.share > 0) {
+            // Which points of the body swing the most, over a cycle of its clip or of its bone swings.
+            const candidates = candidatePoints(sets, 1600);
+            const probe = walkClip && walkClip.clip.duration > 0 ? new AnimationMixer(scene) : null;
+            if (probe && walkClip) probe.clipAction(walkClip.clip).play();
+            const own = flexed.filter((f) => scene.getObjectById(f.bone.id) === f.bone);
+            const longest = Math.max(0.1, ...own.map((f) => f.period));
+            const swing = swingOf(new PosedPoints(sets, candidates), (cycle) => {
+              for (const f of own) f.bone.quaternion.copy(f.rest);
+              if (probe && walkClip) probe.setTime(cycle * walkClip.clip.duration);
+              for (const f of own) f.bone.quaternion.multiply(new Quaternion().setFromAxisAngle(f.axis, f.offset + f.amp * Math.sin(Math.PI * 2 * ((cycle * longest) / f.period + f.phase))));
+              scene.updateMatrixWorld(true);
+            });
+            probe?.stopAllAction();
+            probe?.uncacheRoot(scene);
+            for (const f of own) f.bone.quaternion.copy(f.rest);
+            scene.updateMatrixWorld(true);
+            const dots = perInstance * trailSpec.share * (ctx.quality.reducedMotion ? 0.4 : 1);
+            const threads = Math.min(trailSpec.threads, Math.ceil(dots / 3), Math.floor(4096 / p.instances.length));
+            emitters = pickEmitters(swing, threads, chance).map((i) => candidates[i]!);
+          }
+        }
+        if (emitters.length > 0) {
+          trailed.push({ inst: insts.length, body: { sets, level: 0 } });
+          bodySize = Math.max(bodySize, size.x * inst.scale, size.y * inst.scale, size.z * inst.scale);
         }
         // Sizes and distances are world units: the particle shader measures them in world space
         // whatever the instance and node scales.
@@ -613,15 +765,23 @@ export const modelComponent: ComponentFactory<Params> = {
           light: p.particles.light,
           saturation: p.particles.saturation,
           clearWave: p.particles.clearWave,
+          ...(occlude ? { standOff: 1.1 } : {}),
+          ...(p.particles.crisp > 0 ? { crisp: p.particles.crisp } : {}),
         };
         const glowing = { ...options, size: p.particles.size * p.particles.glow.size, glow: glowOptions };
-        instanceParticles = createSurfaceParticles(sets, p.particles.style === 'glow' ? glowing : options, ctx.uniforms.time);
+        // The trail keeps the full samples: its threads start from points anywhere among them.
+        const part = p.particles.even ? Math.max(1, Math.round((inst.scale / largest) ** 2 * 16)) / 16 : 1;
+        instanceParticles = createSurfaceParticles(firstOf(sets, part), p.particles.style === 'glow' ? glowing : options, ctx.uniforms.time);
         particleSets.push(instanceParticles);
+        // Dots on a body stand in the same air, and in the same grass, as the body under them.
+        if (occlude && p.particles.style !== 'glow' && p.particles.blend === 'normal')
+          for (const m of new Set(instanceParticles.objects.map((o) => o.material as Material))) dress(m, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
         if (p.particles.style === 'glow') brightnessOf.set(instanceParticles, p.particles.glow.brightness);
         if (p.particles.style === 'glowEdges' && p.particles.glow.overlay > 0) {
-          instanceOverlay = createSurfaceParticles(subsetSets(sets, p.particles.glow.overlay), glowing, ctx.uniforms.time);
+          instanceOverlay = createSurfaceParticles(firstOf(sets, part * p.particles.glow.overlay), glowing, ctx.uniforms.time);
           particleSets.push(instanceOverlay);
           brightnessOf.set(instanceOverlay, p.particles.glow.brightness / Math.max(1e-3, p.particles.brightness));
+          overlays.add(instanceOverlay);
           // Transparent objects draw back to front by their geometry's centre. The overlay's own centre
           // sits a little off its dots', so from some sides it drew first and the dots covered it. With
           // the dots' centre the depths tie and creation order keeps it on top from every side.
@@ -648,6 +808,7 @@ export const modelComponent: ComponentFactory<Params> = {
           fade: wk.closed ? 0 : wk.fade,
           heading,
           lift: y,
+          footing,
           snap: inst.snapToGround,
           tilt: wk.tilt,
           bank: (wk.bank * Math.PI) / 180,
@@ -662,10 +823,29 @@ export const modelComponent: ComponentFactory<Params> = {
           clipOffset: rand() * (walkClip?.clip.duration ?? 1),
           stopActions,
           apart: 0,
+          stroll: wk.stroll,
+          mood: chance() * Math.PI * 2,
+          held: 0,
+          halt: 0,
         });
         if (walkAction && stride > 0) walkAction.timeScale = 0;
       }
-      if (p.render === 'particles') scene.traverse((o) => o instanceof Mesh && !o.name.endsWith(':particles') && (o.material = hiddenMaterial(o.material)));
+      if (p.render === 'particles') {
+        const covered = occlude ? new Set(meshesOf(scene).filter((o) => !o.name.endsWith(':particles'))) : null;
+        scene.traverse((o) => o instanceof Mesh && !o.name.endsWith(':particles') && !covered?.has(o) && (o.material = hiddenMaterial(o.material)));
+        if (covered && occlude) {
+          for (const m of instanceMaterials) m.visible = false;
+          const opacity = uniform(occlude.fill);
+          const material = bodyMaterial(occlude.color, opacity);
+          dress(material, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
+          for (const o of covered) {
+            o.material = material;
+            // After everything solid, before any dots: they are then hidden by whatever body is nearer.
+            o.renderOrder = 1;
+          }
+          bodies[insts.length] = { meshes: [...covered], material, opacity };
+        }
+      }
       const walker = inst.walk && !inst.pass ? (walkers[walkers.length - 1] ?? null) : null;
       insts.push({
         root,
@@ -679,15 +859,46 @@ export const modelComponent: ComponentFactory<Params> = {
         heading: headingOf(inst),
         snap: inst.snapToGround,
         lift: y,
+        footing,
         fade: inst.pass ? 0 : 1,
         fadeRate: 1,
         override: null,
         overrideUntil: 0,
         passer: inst.pass,
+        copies: new Map(),
         oneShot: null,
         run: null,
       });
     }
+
+    // Trails of all instances in one cloud (see bodyTrail).
+    const trailColor = new Color(trailSpec?.color ?? g.color).convertSRGBToLinear();
+    const trail =
+      trailSpec && trailed.length > 0
+        ? createBodyTrail(
+            trailed.map((t) => t.body),
+            emitters,
+            {
+              count: Math.round(perInstance * trailSpec.share * (ctx.quality.reducedMotion ? 0.4 : 1)),
+              seconds: trailSpec.seconds * (ctx.quality.reducedMotion ? 0.5 : 1),
+              spread: trailSpec.spread,
+              rise: trailSpec.rise,
+              speeds: [trailSpec.speed[0], Math.max(trailSpec.speed[0] + 0.01, trailSpec.speed[1])],
+              size: p.particles.size * g.size * trailSpec.size,
+              color: [trailColor.r, trailColor.g, trailColor.b],
+              bloom: p.particles.bloom,
+              twinkle: g.twinkle,
+              bodySize,
+              seed: p.particles.seed,
+            },
+            ctx.uniforms.time as unknown as Node<'float'>,
+          )
+        : null;
+    if (trail) group.add(trail.object);
+    /** Pulses: how many bands have started on each instance (they start apart). */
+    const pulseStart = insts.map(() => chance());
+    const pulseLevel = floatUniform(1);
+    let pulseClock = 0;
 
     let burst = 0;
     /** A `burst` call on a model that does not dissolve: the particles flare and fade back. */
@@ -724,11 +935,29 @@ export const modelComponent: ComponentFactory<Params> = {
           s.uniforms.presence.value = shown;
           // Not yet arrived (or hidden): skip drawing (and skinning) them at all.
           if (p.reveal || it.passer || f < 1) for (const o of s.objects) o.visible = shown > 1e-3;
-          s.uniforms.brightness.value = particleBrightness.value * (brightnessOf.get(s) ?? 1) * lift;
+          s.uniforms.brightness.value = particleBrightness.value * (brightnessOf.get(s) ?? 1) * lift * (overlays.has(s) ? glowLevel.value : 1);
         }
         const own = it.walker || away > 0 ? 1 - smooth(Math.min(1, d * 1.4)) : solid;
         for (const m of it.materials) m.opacity = own * presenceValue;
         it.root.visible = f > 1e-3;
+      }
+      // The bodies under the dots go before their dots scatter: a hole in the air would hide them.
+      if (occlude)
+        insts.forEach((it, i) => {
+          const b = bodies[i];
+          if (!b) return;
+          const d = Math.max(dissolve, it.walker?.apart ?? 0, 1 - it.fade);
+          const there = (1 - smooth(Math.min(1, d * 3.5))) * arrived;
+          b.opacity.value = occlude.fill * there;
+          // Not `visible`: the dots hang under the mesh and would vanish with it.
+          for (const o of b.meshes) o.layers.mask = there > 0.5 ? 1 : 0;
+        });
+      if (trail && trailSpec) {
+        for (const t of trailed) {
+          const it = insts[t.inst]!;
+          t.body.level = arrived * smooth(Math.min(1, it.fade * 1.6)) * (1 - Math.min(1, Math.max(dissolve, it.walker?.apart ?? 0, 1 - it.fade) * 1.5));
+        }
+        trail.brightness.value = particleBrightness.value * (p.particles.style === 'glow' ? g.brightness : g.brightness / Math.max(1e-3, p.particles.brightness)) * trailSpec.brightness * lift * (p.particles.style === 'glowEdges' ? glowLevel.value : 1);
       }
     };
     const point = new Vector3();
@@ -737,12 +966,17 @@ export const modelComponent: ComponentFactory<Params> = {
     const qPitch = new Quaternion();
     const qRoll = new Quaternion();
     const qHead = new Quaternion();
-    const walk = (time: number): void => {
+    const walk = (time: number, dt: number): void => {
       for (const w of walkers) {
-        const st = pathState(time, w.plan);
+        // Held up by a call-in (it slows to a stand and starts again), and on its own wandering pace.
+        w.held += dt * w.halt;
+        const own = strollTime(time - w.held, w.stroll, w.mood);
+        const go = (1 - w.halt) * own.pace;
+        const st = pathState(own.time, w.plan);
         w.path.sample(st.distance, point, tangent);
         const ground = w.snap ? ctx.ground.height(point.x, point.z) + w.lift : point.y;
         w.root.position.set(point.x, ground, point.z);
+        if (w.footing) w.footing.value = w.snap ? ground - w.lift : ground;
         const yaw = Math.atan2(tangent.x, tangent.z);
         let pitch = 0;
         if (w.tilt) {
@@ -759,7 +993,7 @@ export const modelComponent: ComponentFactory<Params> = {
         qHead.setFromAxisAngle(UP, w.heading);
         w.root.quaternion.copy(qYaw).multiply(qPitch).multiply(qRoll).multiply(qHead);
         w.apart = w.fade > 0 ? 1 - smooth(Math.min(1, st.t / w.fade, (1 - st.t) / w.fade)) : 0;
-        w.velocity.copy(tangent).multiplyScalar(w.plan.speed * st.pace);
+        w.velocity.copy(tangent).multiplyScalar(w.plan.speed * st.pace * go);
         if (w.particles) w.particles.uniforms.velocity.value.copy(w.velocity);
         if (w.overlay) w.overlay.uniforms.velocity.value.copy(w.velocity);
         // Clips: the walk follows the distance covered (or slows with the pace); a stop's own clip
@@ -775,7 +1009,7 @@ export const modelComponent: ComponentFactory<Params> = {
         if (w.walkAction) {
           w.walkAction.setEffectiveWeight(1 - weight);
           if (stride > 0) w.walkAction.time = mod(st.distance / (stride * w.scale) + w.clipOffset, w.walkAction.getClip().duration);
-          else w.walkAction.timeScale = w.walkRate * st.pace;
+          else w.walkAction.timeScale = w.walkRate * st.pace * go;
         }
       }
     };
@@ -795,7 +1029,7 @@ export const modelComponent: ComponentFactory<Params> = {
     };
     const regular = insts.filter((i) => !i.passer);
     /** Plays a clip once on an instance, crossfaded in and out over the base clip. */
-    const playClip = (it: Inst, name: string, speed: number, fade: number, delay: number): boolean => {
+    const playClip = (it: Inst, name: string, speed: number, fade: number, delay: number, halt: boolean): boolean => {
       const clip = named(name);
       if (!clip) return false;
       if (!it.mixer) {
@@ -803,7 +1037,12 @@ export const modelComponent: ComponentFactory<Params> = {
         mixers.push(it.mixer);
       }
       it.oneShot?.action.stop();
-      const action = it.mixer.clipAction(prepare(clip).clip);
+      // A clip that it already plays (its walk or idle, or at a stop) gets an action of its own: the
+      // two would fight over one, and the end of the call would stop the loop with it.
+      const playing = it.base?.getClip().name === clip.name || it.walker?.stopActions.has(clip.name);
+      const once = playing ? (it.copies.get(clip.name) ?? prepare(clip).clip.clone()) : prepare(clip).clip;
+      if (playing) it.copies.set(clip.name, once);
+      const action = it.mixer.clipAction(once);
       action.reset();
       action.setLoop(LoopOnce, 1);
       action.clampWhenFinished = false;
@@ -811,12 +1050,19 @@ export const modelComponent: ComponentFactory<Params> = {
       action.setEffectiveWeight(0);
       action.play();
       action.paused = delay > 0;
-      it.oneShot = { action, start: clock + delay, duration: clip.duration / Math.max(0.05, speed), fade };
+      it.oneShot = { action, start: clock + delay, duration: clip.duration / Math.max(0.05, speed), fade, halt };
       return true;
     };
-    const tickClips = (time: number): void => {
+    const tickClips = (time: number, dt: number): void => {
       for (const it of insts) {
         const o = it.oneShot;
+        // A walker called to a clip with `halt` slows to a stand for it, and goes on as it ends.
+        if (it.walker && (o?.halt || it.walker.halt > 0)) {
+          const w = it.walker;
+          const stand = o?.halt && time >= o.start && time < o.start + o.duration - o.fade ? 1 : 0;
+          w.halt += (stand - w.halt) * (1 - Math.exp(-dt / 0.32));
+          if (stand === 0 && w.halt < 2e-3) w.halt = 0;
+        }
         if (!o) continue;
         const t = time - o.start;
         if (t >= o.duration) {
@@ -831,6 +1077,8 @@ export const modelComponent: ComponentFactory<Params> = {
         o.action.setEffectiveWeight(w);
         // The walk weight was just set by walk(); idle clips sit at 1.
         if (it.base) it.base.setEffectiveWeight((it.walker ? it.base.getEffectiveWeight() : 1) * (1 - w));
+        // Called while it stands at a stop of its own: that clip gives way too.
+        if (it.walker) for (const a of it.walker.stopActions.values()) if (a !== o.action) a.setEffectiveWeight(a.getEffectiveWeight() * (1 - w));
       }
     };
     let passSide = 1;
@@ -878,7 +1126,9 @@ export const modelComponent: ComponentFactory<Params> = {
         // Leaps: ballistic-looking arcs that touch down between them; the nose follows the arc.
         const leap = (u: number): number => r.arc * Math.pow(Math.abs(Math.sin(Math.PI * r.leaps * u)), 0.85);
         const rise = r.arc > 0 ? (leap(Math.min(1, t + 0.002)) - leap(Math.max(0, t - 0.002))) / (0.004 * r.path.length) : 0;
-        it.root.position.set(point.x, (r.ground ? ctx.ground.height(point.x, point.z) + it.lift : point.y) + leap(t), point.z);
+        const under = r.ground ? ctx.ground.height(point.x, point.z) : point.y;
+        it.root.position.set(point.x, under + (r.ground ? it.lift : 0) + leap(t), point.z);
+        if (it.footing) it.footing.value = under;
         const yaw = Math.atan2(tangent.x, tangent.z);
         const pitch = r.ground ? 0 : Math.atan2(tangent.y + rise, Math.hypot(tangent.x, tangent.z));
         qYaw.setFromAxisAngle(UP, yaw);
@@ -912,7 +1162,7 @@ export const modelComponent: ComponentFactory<Params> = {
           if (typeof q.clip !== 'string') return;
           const targets = pick(q.instances, regular.filter((i) => i.fade > 0.5));
           const stagger = num(q.stagger, 0.15);
-          targets.forEach((it, i) => playClip(it, q.clip as string, num(q.speed, 1), Math.max(0.05, num(q.fade, 0.35)), i * stagger + rand() * stagger * 0.5));
+          targets.forEach((it, i) => playClip(it, q.clip as string, num(q.speed, 1), Math.max(0.05, num(q.fade, 0.35)), i * stagger + rand() * stagger * 0.5, q.halt === true));
           return;
         }
         case 'pass':
@@ -941,7 +1191,7 @@ export const modelComponent: ComponentFactory<Params> = {
       }
     };
 
-    walk(0);
+    walk(0, 0);
     for (const m of mixers) m.update(0);
     flexAt(0);
     apply(0);
@@ -961,7 +1211,14 @@ export const modelComponent: ComponentFactory<Params> = {
     };
     return {
       object: group,
-      reactive: { brightness: particleBrightness, pace, visible: visibleShare },
+      reactive: {
+        brightness: particleBrightness,
+        pace,
+        visible: visibleShare,
+        // Since SDK 1.10: the light of a painted body (`glowEdges`) and of its bands, on their own.
+        ...(overlays.size > 0 ? { glow: glowLevel } : {}),
+        ...(glows && g.pulse ? { pulse: pulseLevel } : {}),
+      },
       onCall,
       update(frame) {
         // Walks, clips and bone swings run on their own clock at the bindable pace.
@@ -972,10 +1229,10 @@ export const modelComponent: ComponentFactory<Params> = {
         const dtp = frame.dt * rate;
         // Flexed bones start from rest each frame; any clip then poses them, and the swing goes on top.
         for (const f of flexed) f.bone.quaternion.copy(f.rest);
-        walk(clock);
+        walk(clock, dtp);
         runPasses(clock);
         fadeTowards(clock, frame.dt);
-        tickClips(clock);
+        tickClips(clock, dtp);
         for (const m of mixers) m.update(dtp);
         flexAt(clock);
         shimmer *= Math.exp(-frame.dt / 1.2);
@@ -987,12 +1244,25 @@ export const modelComponent: ComponentFactory<Params> = {
           s.uniforms.breath.value = breath;
           s.uniforms.sparkle.value = sparkle;
         }
+        if (glows && g.pulse) {
+          pulseClock += dtp * g.pulse.speed;
+          insts.forEach((it, i) => {
+            // With the stroke: as many bands as cycles of its clip have begun (whole numbers, so the loop's seam does not show).
+            const clip = g.pulse!.stroke > 0 ? it.base : null;
+            const begun = clip ? (g.pulse!.stroke * clip.time) / Math.max(1e-3, clip.getClip().duration) : pulseClock + pulseStart[i]!;
+            for (const s of it.sets) {
+              s.uniforms.pulse.value = begun % 1;
+              s.uniforms.pulseLevel.value = pulseLevel.value;
+            }
+          });
+        }
         revealLevel = reveal.update(frame.time, frame.game?.progress ?? 0, frame.dt);
         for (const s of spinners) s.obj.rotateOnAxis(s.axis, s.speed * frame.dt);
         burst = Math.max(0, burst - frame.dt / 6);
         let dissolve = 0;
         if (p.render === 'dissolve') dissolve = Math.max(cycleDissolve(frame.time, p.dissolve.period), burst > 0 ? Math.min(1, burst * 3) : 0);
         apply(dissolve);
+        trail?.update(frame.time);
       },
       onGameEvent(e) {
         // Built-in call-ins: `reveal.hold` and `dissolve.onBigClears` are shorthands for
@@ -1004,9 +1274,12 @@ export const modelComponent: ComponentFactory<Params> = {
       setPresence(v) {
         presenceValue = v;
         presence.value = v;
+        trail?.setPresence(v);
         apply(0);
       },
       dispose() {
+        trail?.dispose();
+        for (const b of bodies) b?.material.dispose();
         for (const s of particleSets) s.dispose();
         for (const m of fading) m.dispose();
         for (const mixer of mixers) mixer.stopAllAction();
@@ -1017,6 +1290,27 @@ export const modelComponent: ComponentFactory<Params> = {
     };
   },
 };
+
+/**
+ * What a dotted animal is made of between its dots: nothing to see but its silhouette (`opacity`
+ * of `color`), and everything behind it hidden. Drawn after the landscape and before all dots.
+ */
+function bodyMaterial(color: string, opacity: { value: number }): MeshBasicNodeMaterial {
+  const material = new MeshBasicNodeMaterial();
+  const alpha = opacity as unknown as Node<'float'>;
+  material.colorNode = uniform(new Color(color)) as unknown as Node<'vec3'>;
+  material.opacityNode = alpha;
+  // It covers the glow of what is behind it as well.
+  material.mrtNode = mrt({ emissive: vec4(0, 0, 0, alpha) });
+  material.transparent = true;
+  material.depthWrite = true;
+  // A mirrored mesh (negative scale) flips its winding.
+  material.side = DoubleSide;
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = 1;
+  material.polygonOffsetUnits = 2;
+  return material;
+}
 
 /** Particles-only mode keeps the meshes (their skeletons drive the particles) but draws nothing. */
 function hiddenMaterial(m: Material | Material[]): Material | Material[] {
@@ -1029,22 +1323,21 @@ function hiddenMaterial(m: Material | Material[]): Material | Material[] {
 
 /** The first `share` of every sample set (samples are random, so any prefix is an even subset). */
 function subsetSets(sets: readonly SurfaceSampleSet[], share: number): SurfaceSampleSet[] {
-  return sets
-    .map((set) => {
-      const n = Math.max(1, Math.round(set.count * share));
-      const morph = set.morph ? { targets: set.morph.targets, deltas: new Float32Array(set.morph.targets * n * 3) } : null;
-      if (morph && set.morph) for (let t = 0; t < morph.targets; t++) morph.deltas.set(set.morph.deltas.subarray(t * set.count * 3, (t * set.count + n) * 3), t * n * 3);
-      return {
-        mesh: set.mesh,
-        count: n,
-        position: set.position.slice(0, n * 3),
-        normal: set.normal.slice(0, n * 3),
-        color: set.color.slice(0, n * 3),
-        seed: set.seed.slice(0, n),
-        skinIndex: set.skinIndex ? set.skinIndex.slice(0, n * 4) : null,
-        skinWeight: set.skinWeight ? set.skinWeight.slice(0, n * 4) : null,
-        morph,
-      };
-    })
-    .filter((set) => set.count > 0);
+  return sets.map((set) => {
+    const n = Math.min(set.count, Math.max(1, Math.round(set.count * share)));
+    const morph = set.morph ? { targets: set.morph.targets, deltas: new Float32Array(set.morph.targets * n * 3) } : null;
+    if (morph && set.morph) for (let t = 0; t < morph.targets; t++) morph.deltas.set(set.morph.deltas.subarray(t * set.count * 3, (t * set.count + n) * 3), t * n * 3);
+    return {
+      mesh: set.mesh,
+      count: n,
+      position: set.position.slice(0, n * 3),
+      normal: set.normal.slice(0, n * 3),
+      color: set.color.slice(0, n * 3),
+      seed: set.seed.slice(0, n),
+      ...(set.along ? { along: set.along.slice(0, n) } : {}),
+      skinIndex: set.skinIndex ? set.skinIndex.slice(0, n * 4) : null,
+      skinWeight: set.skinWeight ? set.skinWeight.slice(0, n * 4) : null,
+      morph,
+    };
+  });
 }

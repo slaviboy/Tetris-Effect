@@ -187,6 +187,13 @@ export interface EnvironmentContext {
    * desktop view.
    */
   readonly view?: ViewInfo;
+  /**
+   * The object of another layer of the same world, by its id, or null while it is not built (layers
+   * are built in the manifest's order: look it up when it is needed, not in `create`). For what
+   * answers another layer: a shoal that opens around the hunter a `model` layer sends through it.
+   * Read it only. Since SDK 1.10.
+   */
+  readonly layer?: (id: string) => Object3D | null;
 }
 
 /**

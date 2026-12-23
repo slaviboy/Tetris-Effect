@@ -1,6 +1,8 @@
-import { AdditiveBlending, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial } from 'three/webgpu';
+import { AdditiveBlending, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, type Node } from 'three/webgpu';
 import {
   abs,
+  atan,
+  cameraViewMatrix,
   cos,
   float,
   instancedBufferAttribute,
@@ -21,6 +23,7 @@ import type { ComponentFactory } from '../../../sdk/types';
 import { additiveFog, frameUniforms } from '../../shaders/uniforms';
 import { environmentUniforms } from '../../shaders/environmentUniforms';
 import { clearFront, clearFrontMotion } from '../../shaders/clearFront';
+import { currents } from '../../shaders/currents';
 import { colorUniform, floatUniform, scaledCount, seeded, zColor, zVec3 } from './common';
 
 const SHAPES = { soft: 0, star: 1, spark: 2, snow: 3, bubble: 4, streak: 5, petal: 6 } as const;
@@ -60,6 +63,21 @@ const schema = z.object({
    * Light is only added to additive particles. 0 turns either off.
    */
   play: z.object({ glow: z.number().min(0).default(1), swell: z.number().min(0).default(0.4) }).prefault({}),
+  /**
+   * Shared currents (since SDK 1.10; strength 0 = off): the particles are carried by eddies `scale`
+   * world units across, up to `strength` units to every side, so that neighbours drift together as
+   * snow does in water, instead of each trembling on its own (`turbulence`, which may stay as a
+   * fine grain on top). `speed` is how quickly the eddies change (0.3 calm water, 1 stirred);
+   * `streak` draws a particle out along its way, by so many seconds of it.
+   */
+  flow: z
+    .object({
+      strength: z.number().min(0).default(0),
+      scale: z.number().positive().default(14),
+      speed: z.number().min(0).default(0.3),
+      streak: z.number().min(0).max(2).default(0),
+    })
+    .prefault({}),
 });
 
 export type ParticleFieldParams = z.infer<typeof schema>;
@@ -108,6 +126,20 @@ export const particlesComponent: ComponentFactory<ParticleFieldParams> = {
     const ph = s.w.mul(6.283).add(time.mul(0.35));
     const wobble = vec3(sin(ph.add(s.x.mul(20))), cos(ph.mul(0.8).add(s.y.mul(17))), sin(ph.mul(0.6).add(s.z.mul(13)))).mul(u.turbulence);
     let pos = wrapped.add(wobble);
+    const { flow } = p;
+    /** Where a particle is heading now, world units per second (for its streak). */
+    let heading: Node<'vec3'> | null = null;
+    if (flow.strength > 0) {
+      const eddyTime = time.mul(flow.speed * 3.3);
+      const carried = currents(wrapped.div(flow.scale) as unknown as Node<'vec3'>, eddyTime as unknown as Node<'float'>).mul(flow.strength);
+      pos = pos.add(carried);
+      if (flow.streak > 0 && p.shape !== 'streak') {
+        const ahead = 0.3;
+        const own = vec3(...p.velocity).mul(u.speed);
+        const later = currents(wrapped.add(own.mul(ahead)).div(flow.scale) as unknown as Node<'vec3'>, eddyTime.add(ahead * flow.speed * 3.3) as unknown as Node<'float'>).mul(flow.strength);
+        heading = own.add(later.sub(carried).div(ahead)) as unknown as Node<'vec3'>;
+      }
+    }
     const cw = p.clearWave;
     if (cw.stir > 0) {
       // A gust front: pushed away from the board and lifted a little as it passes, then a whirl
@@ -153,7 +185,11 @@ export const particlesComponent: ComponentFactory<ParticleFieldParams> = {
     const material = new SpriteNodeMaterial();
     material.positionNode = pos;
     material.scaleNode = p.shape === 'streak' ? vec2(size.mul(0.35), size.mul(3)) : size;
-    if (p.angle !== 0 || p.spin !== 0) material.rotationNode = float((p.angle * Math.PI) / 180).add(time.mul(p.spin).mul(s.x.sub(0.5).mul(2)));
+    if (heading) {
+      const along = cameraViewMatrix.mul(vec4(heading.mul(flow.streak), 0)).xy;
+      material.rotationNode = atan(along.y, along.x.add(1e-6));
+      material.scaleNode = vec2(size.add(length(along).mul(visible).mul(edge)), size);
+    } else if (p.angle !== 0 || p.spin !== 0) material.rotationNode = float((p.angle * Math.PI) / 180).add(time.mul(p.spin).mul(s.x.sub(0.5).mul(2)));
     material.colorNode = p.additive ? vec4(additiveFog(light), 1) : vec4(light, shapeMask.mul(u.presence));
     material.transparent = true;
     material.depthWrite = false;

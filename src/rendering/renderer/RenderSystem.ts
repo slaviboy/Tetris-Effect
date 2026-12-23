@@ -23,6 +23,7 @@ import type { GameSignals, QualityInfo } from '../../sdk/types';
 import { loadBlockGeometry } from '../board/blockLibrary';
 import { createRoundedBlock, proceduralBlock } from '../board/blockGeometry';
 import { perfStore } from './perfStore';
+import { unveil } from './unveil';
 
 const perfStoreSnapshot = () => perfStore.getState();
 
@@ -511,24 +512,12 @@ export class RenderSystem implements GameView {
     this.post.render();
   }
 
-  /** Compiles every material under `root` without blocking frames, whatever its visibility or culling. */
+  /** Compiles every material under `root` without blocking frames, whatever hides or culls it. */
   async precompile(root: Object3D): Promise<void> {
-    const shown: Object3D[] = [];
-    const culled: Object3D[] = [];
-    root.traverse((o) => {
-      if (!o.visible) {
-        o.visible = true;
-        shown.push(o);
-      }
-      if (o.frustumCulled) {
-        o.frustumCulled = false;
-        culled.push(o);
-      }
-    });
+    const restore = unveil(root);
     // The objects are gathered synchronously inside the call, so the flags can go back at once.
     const done = this.post.precompile(root);
-    for (const o of shown) o.visible = false;
-    for (const o of culled) o.frustumCulled = true;
+    restore();
     await done;
   }
 

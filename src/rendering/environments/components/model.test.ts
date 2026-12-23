@@ -40,9 +40,9 @@ const Q_HOWL = new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), 1.2);
 /**
  * A rigged box creature: hips carrying a head bone, skinned (all vertices on the hips), with a
  * Walk clip that moves the hips forward 1.5 units/s (root motion) and swings the head, and a Howl
- * clip that tips the head to a fixed pose.
+ * clip that tips the head to a fixed pose. With `neck` its front half hangs on the head.
  */
-function creature(): GLTF {
+function creature(neck = false): GLTF {
   const scene = new Group();
   const hips = new Bone();
   hips.name = 'Hips';
@@ -55,6 +55,7 @@ function creature(): GLTF {
   const n = g.getAttribute('position').count;
   g.setAttribute('skinIndex', new Uint16BufferAttribute(new Uint16Array(n * 4), 4));
   g.setAttribute('skinWeight', new Float32BufferAttribute(new Float32Array(n * 4).map((_, i) => (i % 4 === 0 ? 1 : 0)), 4));
+  if (neck) for (let i = 0; i < n; i++) if (g.getAttribute('position').getZ(i) > 0) g.getAttribute('skinIndex').setX(i, 1);
   g.translate(0, 1, 0);
   const body = new SkinnedMesh(g, new MeshStandardMaterial());
   body.name = 'Body';
@@ -94,8 +95,8 @@ const bone = (root: Object3D, name: string): Bone => {
   return found!;
 };
 
-async function build(params: unknown) {
-  const component = await modelComponent.create(context(creature()), modelComponent.schema.parse(params));
+async function build(params: unknown, gltf = creature(), ctx: Partial<EnvironmentContext> = {}) {
+  const component = await modelComponent.create({ ...context(gltf), ...ctx }, modelComponent.schema.parse(params));
   const roots = component.object.children;
   return { component, roots };
 }
@@ -405,5 +406,226 @@ describe('near-field pass waypoints', () => {
     }
     const out = passWaypoints(rect, 1, 'out', 0, 18, 140, 0.15);
     expect(out[0]!.distance).toBe(18);
+  });
+});
+
+describe('dotted creatures (SDK 1.10)', () => {
+  const call = (action: CallInfo['action'], params: Record<string, unknown> = {}): CallInfo => ({ action, params, trigger: 'test', strength: 1, time: 0 });
+  const make = vi.mocked(createSurfaceParticles);
+  type Made = ReturnType<typeof createSurfaceParticles>;
+  const made = (i: number): Made => make.mock.results[i]!.value as Made;
+  const dotsIn = (i: number): number => make.mock.calls[i]![0].reduce((n, set) => n + set.count, 0);
+  const walk = { to: [40, 0, 0], speed: 2 };
+
+  it('gives a calf its share of the dots, as close together as on its mother', async () => {
+    make.mockClear();
+    const instances = [{ position: [0, 0, 0], scale: 4 }, { position: [9, 0, 0], scale: 2 }, { position: [18, 0, 0], scale: 2 }];
+    const particles = { count: 1600, style: 'glowEdges', glow: { overlay: 0.5 } };
+    await build({ src: 'x.glb', render: 'particles', instances, particles });
+    expect([0, 1, 2, 3, 4, 5].map(dotsIn)).toEqual([1600, 800, 1600, 800, 1600, 800]);
+    make.mockClear();
+    await build({ src: 'x.glb', render: 'particles', instances, particles: { ...particles, even: true } });
+    // Half as long is a quarter of the skin.
+    expect([0, 1, 2, 3, 4, 5].map(dotsIn)).toEqual([1600, 800, 400, 200, 400, 200]);
+    // The two calves draw the same quads, each on its own body.
+    expect(made(4).objects[0]!.geometry).toBe(made(2).objects[0]!.geometry);
+    expect(made(5).objects[0]!.geometry).toBe(made(3).objects[0]!.geometry);
+    expect(made(4).objects[0]!.parent).not.toBe(made(2).objects[0]!.parent);
+    expect(made(0).objects[0]!.geometry).not.toBe(made(2).objects[0]!.geometry);
+  });
+
+  it('puts a body under the dots that hides what is behind it, until the creature disperses', async () => {
+    make.mockClear();
+    const { component, roots } = await build({ src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 200, crisp: 0.8, occlude: { fill: 0.7, color: '#201008' } } });
+    expect(make.mock.calls[0]![1]).toMatchObject({ standOff: 1.1, crisp: 0.8 });
+    let body: Mesh | null = null;
+    roots[0]!.traverse((o) => {
+      if (o instanceof Mesh && !o.name.endsWith(':particles')) body = o;
+    });
+    const mesh = body as unknown as Mesh;
+    const material = mesh.material as MeshStandardMaterial;
+    expect(material.visible).toBe(true);
+    expect(material.depthWrite).toBe(true);
+    // Solid things first, then the bodies, then all dots.
+    expect(mesh.renderOrder).toBeGreaterThan(0);
+    expect(mesh.renderOrder).toBeLessThan(made(0).objects[0]!.renderOrder);
+    component.update!(frame(0));
+    expect(mesh.layers.mask).toBe(1);
+    component.onCall!(call('hide', { seconds: 0.2 }));
+    for (let t = 0; t < 1; t += 0.05) component.update!(frame(t, 0.05));
+    expect(mesh.layers.mask).toBe(0);
+    // Its dots hang under it: it must not take them out of the scene with it.
+    expect(mesh.visible).toBe(true);
+    component.onCall!({ ...call('show', { seconds: 0.2 }), time: 1 });
+    for (let t = 1; t < 4; t += 0.05) component.update!(frame(t, 0.05));
+    expect(mesh.layers.mask).toBe(1);
+  });
+
+  it('draws nothing under the dots unless asked, and takes no haze then', async () => {
+    make.mockClear();
+    const { roots } = await build({ src: 'x.glb', render: 'particles', haze: { color: '#8899aa', density: 0.01 }, instances: [{ position: [0, 0, 0] }], particles: { count: 50, blend: 'normal' } });
+    expect(make.mock.calls[0]![1].standOff).toBeUndefined();
+    expect((made(0).objects[0]!.material as { outputNode?: unknown }).outputNode ?? null).toBeNull();
+    roots[0]!.traverse((o) => {
+      if (o instanceof Mesh && !o.name.endsWith(':particles')) expect((o.material as MeshStandardMaterial).visible).toBe(false);
+    });
+    make.mockClear();
+    await build({ src: 'x.glb', render: 'particles', haze: { color: '#8899aa', density: 0.01 }, instances: [{ position: [0, 0, 0] }], particles: { count: 50, blend: 'normal', occlude: true } });
+    expect((made(0).objects[0]!.material as { outputNode?: unknown }).outputNode).toBeTruthy();
+  });
+
+  it('leaves a trail from what swings, one cloud for the whole herd, and takes it along when it goes', async () => {
+    const params = { src: 'x.glb', render: 'particles', animation: { clip: 'Walk', inPlace: true }, instances: [{ position: [0, 0, 0], walk }, { position: [0, 0, 6], walk: { ...walk, to: [40, 0, 6] } }], particles: { count: 300, style: 'glow', glow: {} as object } };
+    const { component: plain } = await build(params, creature(true));
+    expect(plain.object.children).toHaveLength(2);
+    params.particles.glow = { trail: { share: 0.4, seconds: 1, threads: 20, speed: [0.1, 1] } };
+    const { component } = await build(params, creature(true));
+    expect(component.object.children).toHaveLength(3);
+    const trail = component.object.children[2] as Mesh;
+    for (let t = 0; t < 2; t += 1 / 30) component.update!(frame(t, 1 / 30));
+    expect(trail.visible).toBe(true);
+    let gone = false;
+    trail.geometry.addEventListener('dispose', () => (gone = true));
+    component.dispose();
+    expect(gone).toBe(true);
+  });
+
+  it('runs bands of light along the body: by the clock, or one with each beat of its clip', async () => {
+    const base = { src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 60, style: 'glow', glow: { pulse: { speed: 0.5 } as object } } };
+    make.mockClear();
+    const { component } = await build(base);
+    const along = make.mock.calls[0]![0][0]!.along!;
+    expect(Math.min(...along)).toBe(0);
+    expect(Math.max(...along)).toBe(1);
+    component.update!(frame(0, 0));
+    const start = made(0).uniforms.pulse.value;
+    for (let t = 0.1; t < 1.05; t += 0.1) component.update!(frame(t, 0.1));
+    expect((((made(0).uniforms.pulse.value - start) % 1) + 1) % 1).toBeCloseTo(0.5, 4);
+    // Bindable on its own.
+    component.reactive!.pulse!.value = 0.25;
+    component.update!(frame(1.1, 0.1));
+    expect(made(0).uniforms.pulseLevel.value).toBe(0.25);
+    make.mockClear();
+    base.particles.glow.pulse = { stroke: 2 };
+    const { component: beat } = await build({ ...base, animation: { clip: 'Walk', inPlace: true, vary: 0 } });
+    // The clip lasts a second: two bands a second, in step with it.
+    beat.update!(frame(0, 0));
+    const from = made(0).uniforms.pulse.value;
+    for (let t = 1; t <= 15; t++) beat.update!(frame(t / 60, 1 / 60));
+    expect((((made(0).uniforms.pulse.value - from) % 1) + 1) % 1).toBeCloseTo(0.5, 3);
+  });
+
+  it('dims the light on a painted body without dimming the body', async () => {
+    make.mockClear();
+    const { component } = await build({ src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 60, style: 'glowEdges', brightness: 0.8, glow: { overlay: 0.5, brightness: 1.2 } } });
+    component.update!(frame(0));
+    expect(made(0).uniforms.brightness.value).toBeCloseTo(0.8, 6);
+    expect(made(1).uniforms.brightness.value).toBeCloseTo(1.2, 6);
+    component.reactive!.glow!.value = 0.1;
+    component.update!(frame(0.1));
+    expect(made(0).uniforms.brightness.value).toBeCloseTo(0.8, 6);
+    expect(made(1).uniforms.brightness.value).toBeCloseTo(0.12, 6);
+    // Only where there is such a light.
+    const { component: plain } = await build({ src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 60 } });
+    expect(plain.reactive!.glow).toBeUndefined();
+  });
+
+  it('halts a walker for a call and lets it go on where it stood', async () => {
+    const { component, roots } = await build({ src: 'x.glb', animation: { clip: 'Walk', inPlace: true }, instances: [{ position: [0, 0, 0], walk: { to: [200, 0, 0], speed: 2, fade: 0.001 } }] });
+    const x = (): number => roots[0]!.position.x;
+    let t = 0;
+    const run = (seconds: number): number => {
+      const from = x();
+      for (const end = t + seconds; t < end; t += 1 / 60) component.update!(frame(t));
+      return x() - from;
+    };
+    expect(run(1)).toBeCloseTo(2, 1);
+    // The Howl lasts two seconds.
+    component.onCall!({ ...call('clip', { clip: 'Howl', halt: true, stagger: 0, fade: 0.3 }), time: t });
+    const slowing = run(1);
+    expect(slowing).toBeLessThan(1);
+    expect(run(0.6)).toBeLessThan(0.15);
+    const head = bone(roots[0]!, 'Head');
+    expect(head.quaternion.angleTo(Q_HOWL)).toBeLessThan(0.05);
+    // No leap to make up for the time it stood.
+    const next = run(1);
+    expect(next).toBeGreaterThan(0.3);
+    expect(next).toBeLessThan(2.05);
+    run(1.5);
+    expect(run(1)).toBeCloseTo(2, 1);
+    // Without `halt` it keeps walking through the clip.
+    component.onCall!({ ...call('clip', { clip: 'Howl', stagger: 0 }), time: t });
+    expect(run(1)).toBeCloseTo(2, 1);
+  });
+
+  it('goes on looping a clip after a call for that same clip', async () => {
+    for (const inst of [{ position: [0, 0, 0] }, { position: [0, 0, 0], walk: { to: [200, 0, 0], speed: 2, fade: 0.001 } }]) {
+      const { component, roots } = await build({ src: 'x.glb', animation: { clip: 'Walk', inPlace: true, vary: 0 }, instances: [inst] });
+      const head = bone(roots[0]!, 'Head');
+      const nods = (from: number, to: number): number => {
+        let most = 0;
+        for (let t = from; t < to; t += 1 / 60) {
+          component.update!(frame(t));
+          most = Math.max(most, Math.abs(head.quaternion.x));
+        }
+        return most;
+      };
+      const before = nods(0, 1.5);
+      expect(before).toBeGreaterThan(0.2);
+      component.onCall!({ ...call('clip', { clip: 'Walk', stagger: 0, fade: 0.1 }), time: 1.5 });
+      nods(1.5, 3);
+      expect(nods(3, 4.5)).toBeCloseTo(before, 2);
+    }
+  });
+
+  it('gives a stop clip way to one it is called to while it stands there', async () => {
+    const { component, roots } = await build({
+      src: 'x.glb',
+      animation: { clip: 'Walk', inPlace: true },
+      instances: [{ position: [0, 0, 0], walk: { to: [10, 0, 0], speed: 2, fade: 0.001, stops: [{ at: 0.1, for: 30, clip: 'Howl' }] } }],
+    });
+    const head = bone(roots[0]!, 'Head');
+    let t = 0;
+    for (; t < 4; t += 1 / 60) component.update!(frame(t));
+    expect(head.quaternion.angleTo(Q_HOWL)).toBeLessThan(0.02);
+    // Called to the clip of the walk: it takes over from the stop's and hands back to it.
+    component.onCall!({ ...call('clip', { clip: 'Walk', stagger: 0, fade: 0.1 }), time: t });
+    for (const end = t + 0.5; t < end; t += 1 / 60) component.update!(frame(t));
+    expect(head.quaternion.angleTo(Q_HOWL)).toBeGreaterThan(0.6);
+    for (const end = t + 1.5; t < end; t += 1 / 60) component.update!(frame(t));
+    expect(head.quaternion.angleTo(Q_HOWL)).toBeLessThan(0.02);
+  });
+
+  it('strolls: companions set out together, each at a pace of its own, and stay within sight', async () => {
+    const start = { position: [0, 0, 0], walk: { to: [400, 0, 0], speed: 2, fade: 0.001, phase: 0.1 } };
+    const { component, roots } = await build({ src: 'x.glb', animation: { clip: 'Walk', inPlace: true }, instances: [0, 1, 2].map(() => ({ ...start, walk: { ...start.walk, stroll: 0.4 } })) });
+    const { component: march, roots: files } = await build({ src: 'x.glb', animation: { clip: 'Walk', inPlace: true }, instances: [start, start] });
+    let apart = 0;
+    for (let t = 0; t < 60; t += 1 / 10) {
+      component.update!(frame(t, 1 / 10));
+      march.update!(frame(t, 1 / 10));
+      const xs = roots.map((r) => r.position.x);
+      apart = Math.max(apart, Math.max(...xs) - Math.min(...xs));
+      expect(files[0]!.position.x).toBe(files[1]!.position.x);
+      for (const x of xs) expect(Math.abs(x - files[0]!.position.x)).toBeLessThan(4);
+    }
+    expect(apart).toBeGreaterThan(0.8);
+  });
+
+  it('fades the feet of a walker into the ground it is on, not the ground it started from', async () => {
+    const hill = { height: (x: number) => x * 0.1, provide: () => undefined, surface: () => 0, setWaterLevel: () => undefined } as unknown as EnvironmentContext['ground'];
+    const { component, roots } = await build({ src: 'x.glb', ground: { color: '#776655', height: 1 }, instances: [{ position: [0, 0.2, 0], walk: { to: [100, 0.2, 0], speed: 10, fade: 0.001 } }] }, creature(), { ground: hill });
+    const values = (): number[] => {
+      const found: number[] = [];
+      roots[0]!.traverse((o) => {
+        const node = o instanceof Mesh ? (o.material as { outputNode?: { traverse(f: (n: { isUniformNode?: boolean; value?: unknown }) => void): void } }).outputNode : null;
+        node?.traverse((n) => typeof n.value === 'number' && n.isUniformNode && found.push(n.value));
+      });
+      return found;
+    };
+    for (let t = 0; t <= 5; t += 0.05) component.update!(frame(t, 0.05));
+    const x = roots[0]!.position.x;
+    expect(x).toBeGreaterThan(40);
+    expect(values().some((v) => Math.abs(v - x * 0.1) < 1e-6)).toBe(true);
   });
 });

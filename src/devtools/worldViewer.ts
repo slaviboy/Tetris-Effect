@@ -1,0 +1,212 @@
+/**
+ * One world on its own: the real renderer, board and environment without menus, audio or a dev
+ * server. `scripts/view-world.ts` bundles this file with a single world's files, opens it in
+ * Chrome and drives it through `window.viewer`. It is never part of the game's own build.
+ *
+ * Time only passes when the script asks for it (`advance`), so what it shows is repeatable.
+ */
+import { Box3, Mesh, SkinnedMesh, Vector3, type Object3D } from 'three/webgpu';
+import { MetronomeFeatureSource } from '../audio/analysis/features';
+import { Engine } from '../game/core/engine';
+import type { GameEvent } from '../game/core/types';
+import { makeRules } from '../game/rules/rules';
+import { registerBuiltinComponents } from '../rendering/environments/builtins';
+import { registerBuiltinEffects } from '../rendering/fx/lineClearEffects';
+import { registerBuiltinTransitions } from '../rendering/fx/transitions';
+import { perfStore } from '../rendering/renderer/perfStore';
+import { RenderSystem } from '../rendering/renderer/RenderSystem';
+import { daylightTarget } from '../rendering/environments/daylight';
+import { defaultSettings } from '../settings/schema';
+import { getStage } from '../stages/registry';
+import { StageManager } from '../stages/StageManager';
+import type { CloseUp, Viewer, ViewerState } from './viewerApi';
+
+let close: CloseUp | null = null;
+/** Heading of the object the camera follows, from its own travel (smoothed). */
+const follow = { x: Number.NaN, z: 0, fx: 0, fz: 1, centre: null as Vector3 | null };
+
+/** The box around a body's meshes as they are posed now (their dots and trails do not count). */
+function bodyBox(object: Object3D): Box3 {
+  const box = new Box3();
+  const v = new Vector3();
+  object.updateWorldMatrix(true, false);
+  // Not `updateWorldMatrix(…, true)`: only this one refreshes a skinned mesh's own bind matrix.
+  object.updateMatrixWorld(true);
+  object.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    if (o instanceof SkinnedMesh) o.skeleton.update();
+    const n = o.geometry.getAttribute('position')?.count ?? 0;
+    for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 1500))) box.expandByPoint(o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld));
+  });
+  return box;
+}
+
+/** After the game's own camera has moved, the review camera takes its place. */
+function parkCamera(): void {
+  const { camera } = render.cameraRig;
+  const from = new Vector3();
+  const to = new Vector3();
+  if (!close) return;
+  if (close.layer) {
+    const object = render.environments.current?.layers().find((l) => l.id === close?.layer)?.object;
+    if (!object) return;
+    const one = object.children.length > 0 ? (object.children[Math.min(close.child ?? 0, object.children.length - 1)] as Object3D) : object;
+    one.updateWorldMatrix(true, false);
+    const q = one.getWorldPosition(new Vector3());
+    if (Number.isNaN(follow.x)) {
+      Object.assign(follow, { x: q.x, z: q.z });
+      // Measured on its skinned vertices; kept from there, so that the camera does not bob with it.
+      follow.centre = close.centre ? one.worldToLocal(bodyBox(one).getCenter(new Vector3())) : null;
+    }
+    const dx = q.x - follow.x;
+    const dz = q.z - follow.z;
+    const d = Math.hypot(dx, dz);
+    if (d > 1e-4 && d < 5) {
+      follow.fx += (dx / d - follow.fx) * 0.2;
+      follow.fz += (dz / d - follow.fz) * 0.2;
+      const l = Math.hypot(follow.fx, follow.fz) || 1;
+      follow.fx /= l;
+      follow.fz /= l;
+    }
+    follow.x = q.x;
+    follow.z = q.z;
+    if (follow.centre) one.localToWorld(q.copy(follow.centre));
+    const place = (o: readonly [number, number, number], out: Vector3): Vector3 => out.set(q.x - follow.fz * o[0] + follow.fx * o[2], q.y + o[1], q.z + follow.fx * o[0] + follow.fz * o[2]);
+    place(close.offset ?? [8, 2, 0], from);
+    place(close.look ?? [0, 1.5, 0], to);
+  } else {
+    from.set(...(close.position ?? [0, 1.5, 31]));
+    to.set(...(close.target ?? [0, 0, 0]));
+  }
+  camera.position.copy(from);
+  camera.fov = close.fov;
+  camera.near = 0.1;
+  camera.far = 6000;
+  camera.lookAt(to);
+  camera.updateProjectionMatrix();
+}
+
+registerBuiltinComponents();
+registerBuiltinEffects();
+registerBuiltinTransitions();
+
+let render: RenderSystem;
+let engine: Engine;
+let clock = 60_000;
+let state: ViewerState = { progress: null, board: true, stack: 0 };
+let queued: GameEvent[] = [];
+let lastFrameMs = 0;
+const music = new MetronomeFeatureSource(100);
+
+/** A ragged pile `rows` high with a column left open on the right, the same for every world. */
+function pile(rows: number, full: number): void {
+  const { board } = engine;
+  board.clear();
+  let seed = 4242;
+  const rnd = (): number => (seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296;
+  for (let y = 0; y < rows; y++) {
+    let x = 0;
+    while (x < board.width) {
+      const run = 2 + Math.floor(rnd() * 3);
+      const colour = 1 + Math.floor(rnd() * 7);
+      for (let i = 0; i < run && x < board.width; i++, x++) {
+        const gap = y < full ? x === board.width - 1 : x === board.width - 1 || rnd() < 0.18 + (y / Math.max(1, rows)) * 0.3;
+        if (!gap) board.set(x, y, colour);
+      }
+    }
+  }
+}
+
+function frame(dt: number): void {
+  clock += dt * 1000;
+  if (state.progress !== null && !engine.isOver) engine.advanceTo(engine.tick + Math.round(dt * 1000));
+  const events = [...queued, ...engine.drainEvents()];
+  queued = [];
+  const beats = music.update(clock, dt);
+  if (state.section) {
+    music.features.section = state.section;
+    music.features.sectionKind = state.section;
+  }
+  const playing = state.progress !== null;
+  render.render({ now: clock, dt, engine: playing ? engine : null, events: playing ? events : [], paused: false, audio: music.features, beats, progress: state.progress ?? 0, musicActive: true });
+}
+
+const viewer: Viewer = {
+  async open(id, o) {
+    const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+    render = await RenderSystem.create(canvas, o.webgl2 ? 'webgl2' : 'webgpu');
+    const s = defaultSettings();
+    if (o.detail) s.graphics.environmentDetail = o.detail;
+    if (o.reducedMotion) s.accessibility.reducedMotion = 'on';
+    s.graphics.dynamicResolution = false;
+    render.applySettings(s);
+    render.resize();
+    const rig = render.cameraRig;
+    const own = rig.update.bind(rig);
+    rig.update = (dt, time, beat) => {
+      own(dt, time, beat);
+      parkCamera();
+    };
+    engine = new Engine({ rules: makeRules({ gravity: { kind: 'fixed', gravity: 0 }, lockResetMode: 'infinite' }), seed: 7 });
+    const warnings: string[] = [];
+    const info = getStage(id);
+    if (!info?.manifest) throw new Error(`world "${id}": ${info?.errors.join('; ') ?? 'not found'}`);
+    warnings.push(...info.errors);
+    const stages = new StageManager(render);
+    music.setBpm(info.manifest.music.bpm, clock);
+    music.beatsPerBar = info.manifest.music.beatsPerBar;
+    if (!(await stages.show(id, { transition: 0 }))) throw new Error(stages.lastError ?? `world "${id}" did not load`);
+    const env = render.environments.current;
+    warnings.push(...(env?.warnings ?? []));
+    return { backend: render.kind, warnings, layers: env?.componentCount ?? 0, buildMs: Math.round(perfStore.getState().stageLoadMs ?? 0) };
+  },
+  where(layer, child) {
+    const object = render.environments.current?.layers().find((l) => l.id === layer)?.object?.children[child];
+    if (!object) return null;
+    const box = bodyBox(object);
+    const round = (v: Vector3): number[] => v.toArray().map((x) => Math.round(x * 100) / 100);
+    return { at: round(object.getWorldPosition(new Vector3())), min: round(box.min), max: round(box.max) };
+  },
+  camera(next) {
+    close = next;
+    follow.x = Number.NaN;
+  },
+  set(next) {
+    state = next;
+    render.boardRoot.visible = next.board;
+    render.fxRoot.visible = true;
+    pile(next.stack, 0);
+    const snap = engine.snapshot();
+    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: { type: 'T', rotation: 0, x: 3, y: 14 }, hold: 'J' });
+    // The light follows the run over seconds; a still picture starts where it would have settled.
+    (render.environments as unknown as { daylight: number }).daylight = daylightTarget(next.progress ?? 1, next.progress !== null);
+  },
+  async advance(seconds, hz = 30) {
+    const steps = Math.max(1, Math.round(seconds * hz));
+    const nextFrame = (): Promise<unknown> => new Promise((r) => requestAnimationFrame(r));
+    for (let i = 0; i < steps; i++) {
+      // three.js draws the scene once per browser frame: the steps in between only move the world,
+      // and the last one always gets a frame of its own, so that the picture is of this moment.
+      if (i === steps - 1) await nextFrame();
+      const t = performance.now();
+      frame(1 / hz);
+      lastFrameMs = performance.now() - t;
+      if (i % 4 === 3 || i === steps - 1) await nextFrame();
+    }
+  },
+  drop(clear) {
+    if (clear > 0) pile(Math.max(8, state.stack), clear);
+    const snap = engine.snapshot();
+    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: clear > 0 ? { type: 'I', rotation: 1, x: engine.board.width - 3, y: 15 } : { type: 'T', rotation: 0, x: 3, y: 15 } });
+    frame(1 / 60);
+    engine.press('hardDrop');
+    engine.release('hardDrop');
+    queued.push(...engine.drainEvents());
+  },
+  stats() {
+    const { render: drawn, memory } = render.renderer.info;
+    return { drawCalls: drawn.drawCalls, triangles: drawn.triangles, geometries: memory.geometries, textures: memory.textures, frameMs: Math.round(lastFrameMs * 10) / 10 };
+  },
+};
+
+(window as unknown as { viewer: Viewer }).viewer = viewer;

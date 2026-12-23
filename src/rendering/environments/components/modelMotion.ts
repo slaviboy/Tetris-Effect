@@ -27,6 +27,18 @@ function countDescendants(o: Object3D): number {
   return n - 1;
 }
 
+/** The clip with the bones `held` matches kept as they are in its first frame. */
+export function holdBones(clip: AnimationClip, held: RegExp): AnimationClip {
+  const tracks = clip.tracks.map((track) => {
+    if (!held.test(PropertyBinding.parseTrackName(track.name).nodeName)) return track;
+    const still = track.clone();
+    still.times = track.times.slice(0, 1);
+    still.values = track.values.slice(0, track.getValueSize());
+    return still;
+  });
+  return new AnimationClip(clip.name, clip.duration, tracks, clip.blendMode);
+}
+
 /**
  * Removes a clip's root motion: the horizontal part of the position track of the animated bone
  * that carries the most of the skeleton (hips, pelvis), so the creature walks on the spot and
@@ -379,6 +391,22 @@ export function pathState(time: number, plan: PathPlan): PathState {
     tau -= st.for;
   }
   return { t: 0, distance: 0, pace: 1, stop: -1, stopTime: 0 };
+}
+
+/**
+ * The time a walker keeps who does not hold an even pace: it runs a little ahead of and a little
+ * behind the clock in slow, uneven waves (two periods of about 7 and 17 seconds), never backwards.
+ * `amount` is the largest change of pace (0..0.6), `mood` its own place in the waves. `pace` is how
+ * fast its time runs now (1 = with the clock).
+ */
+export function strollTime(time: number, amount: number, mood: number): { time: number; pace: number } {
+  if (amount <= 0) return { time, pace: 1 };
+  const a = (Math.PI * 2) / 17.3;
+  const b = (Math.PI * 2) / 7.1;
+  return {
+    time: time + amount * ((0.62 / a) * Math.sin(a * time + mood) + (0.38 / b) * Math.sin(b * time + mood * 2.7)),
+    pace: 1 + amount * (0.62 * Math.cos(a * time + mood) + 0.38 * Math.cos(b * time + mood * 2.7)),
+  };
 }
 
 /** Weight of a stop's own clip: 0 while cruising, rising as the walker slows, 1 while it stands. */

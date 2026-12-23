@@ -44,6 +44,12 @@ export { frameUniforms, noBloom, additiveFog } from '../rendering/shaders/unifor
 export { environmentUniforms } from '../rendering/shaders/environmentUniforms';
 export { MUSIC_DRIVES, MUSIC_CUES, type MusicDriveName, type MusicCueKind } from '../stages/music';
 export { clearFront, clearFrontMotion, clearFrontRaw } from '../rendering/shaders/clearFront';
+// Since SDK 1.10: the worlds' dots (see "Dots" in CONTENT_GUIDE.md).
+export { dotCloud, type DotCloud, type DotCloudOptions, type DotNodes } from '../rendering/particles/dotCloud';
+export { sampleModelDots, type ModelDots } from '../rendering/particles/modelDots';
+export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
+export { pixelSize } from '../rendering/shaders/pixels';
+export { Noise2 } from '../rendering/environments/terrain/heightfield';
 export { colorUniform, floatUniform, linear, seeded, scaledCount, zColor, zVec3 } from '../rendering/environments/components/common';
 export { runRecipe, makeRecipeEffect, BASE_RECIPE, type ClearRecipe } from '../rendering/fx/lineClearEffects';
 export { resolveBlockPreset, BLOCK_PRESETS, type BlockMaterialPreset } from '../rendering/materials/blockPresets';

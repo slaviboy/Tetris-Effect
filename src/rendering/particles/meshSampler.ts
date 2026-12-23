@@ -18,6 +18,8 @@ export interface SurfaceSampleSet {
    * is target t's displacement of point i (relative, whatever the mesh's own convention).
    */
   readonly morph: { readonly targets: number; readonly deltas: Float32Array } | null;
+  /** Share of the body's length at each point, 0 at its head to 1 at its tail (see bodyAxis; for pulses that run along it). */
+  readonly along?: Float32Array;
 }
 
 /**
@@ -27,14 +29,16 @@ export interface SurfaceSampleSet {
 export type TexelReader = (texture: Texture) => ((u: number, v: number, out: Color) => number) | null;
 
 /**
- * Canvas-based texel reader for browser images. Returns null where pixels can't be read (no DOM,
- * compressed or tainted textures); callers fall back to the material colour.
+ * Canvas-based texel reader for browser images, which are read at `resolution` pixels at most: as
+ * fine as the pattern the points have to show (a zebra's stripes are gone at 256). Returns null where
+ * pixels can't be read (no DOM, compressed or tainted textures); callers fall back to the material
+ * colour.
  */
-export const canvasTexelReader: TexelReader = (texture) => {
+export const texelReader = (resolution: number): TexelReader => (texture) => {
   const image = texture.image as (CanvasImageSource & { width: number; height: number }) | undefined;
   if (!image || typeof OffscreenCanvas === 'undefined' || !image.width || !image.height) return null;
   try {
-    const scale = Math.min(1, 256 / Math.max(image.width, image.height));
+    const scale = Math.min(1, resolution / Math.max(image.width, image.height));
     const w = Math.max(1, Math.round(image.width * scale));
     const h = Math.max(1, Math.round(image.height * scale));
     const ctx = new OffscreenCanvas(w, h).getContext('2d');
@@ -54,6 +58,8 @@ export const canvasTexelReader: TexelReader = (texture) => {
     return null;
   }
 };
+
+export const canvasTexelReader: TexelReader = texelReader(256);
 
 function baseOf(material: Material | Material[]): { color: Color; map: Texture | null; cutout: boolean } {
   const m = (Array.isArray(material) ? material[0] : material) as Material & { color?: Color; map?: Texture | null };

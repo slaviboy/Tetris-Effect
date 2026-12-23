@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AnimationClip, AnimationMixer, Bone, Group, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three/webgpu';
-import { RevealTracker, buildPath, feetSpeed, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, type PathPlan } from './modelMotion';
+import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, strollTime, type PathPlan } from './modelMotion';
 
 /** A root (scaled 0.01 and turned Z-up like many exports) with hips and two legs. */
 function rig(): { root: Group; hips: Bone } {
@@ -283,5 +283,58 @@ describe('root motion direction', () => {
     expect(result.speed).toBeCloseTo(2, 5);
     expect(result.forward?.x).toBeCloseTo(1, 5);
     expect(result.forward?.z).toBeCloseTo(0, 5);
+  });
+});
+
+describe('a clip with some bones held (SDK 1.10)', () => {
+  it('keeps those bones as they are in its first frame and leaves the rest and the clip alone', () => {
+    const { root } = rig();
+    const turn = (angle: number): number[] => [0, Math.sin(angle / 2), 0, Math.cos(angle / 2)];
+    const clip = new AnimationClip('Roll', 2, [new QuaternionKeyframeTrack('Hips.quaternion', [0, 1, 2], [...turn(0.3), ...turn(2), ...turn(6)]), new QuaternionKeyframeTrack('LegL.quaternion', [0, 1, 2], [...turn(0), ...turn(1), ...turn(0)])]);
+    const held = holdBones(clip, /^hips$/i);
+    expect(held.name).toBe('Roll');
+    expect(held.duration).toBe(2);
+    expect(held.tracks[1]).toBe(clip.tracks[1]);
+    expect(clip.tracks[0]!.times).toHaveLength(3);
+    const mixer = new AnimationMixer(root);
+    mixer.clipAction(held).play();
+    for (const t of [0, 0.7, 1.4]) {
+      mixer.setTime(t);
+      expect(2 * Math.asin(root.getObjectByName('Hips')!.quaternion.y)).toBeCloseTo(0.3, 5);
+    }
+    mixer.setTime(1);
+    expect(2 * Math.asin(root.getObjectByName('LegL')!.quaternion.y)).toBeCloseTo(1, 5);
+  });
+});
+
+describe('strolling (SDK 1.10)', () => {
+  it('is the clock itself without it', () => {
+    expect(strollTime(12.34, 0, 2)).toEqual({ time: 12.34, pace: 1 });
+  });
+
+  it('wanders around the clock, never backwards, at the pace it says', () => {
+    for (const amount of [0.12, 0.35, 0.6])
+      for (const mood of [0, 1.9, 4.4]) {
+        let last = strollTime(0, amount, mood).time;
+        let most = 0;
+        for (let t = 0.05; t < 240; t += 0.05) {
+          const s = strollTime(t, amount, mood);
+          expect(s.time).toBeGreaterThan(last);
+          // The pace is the slope of its time.
+          expect((s.time - last) / 0.05).toBeCloseTo((s.pace + strollTime(t - 0.05, amount, mood).pace) / 2, 2);
+          expect(Math.abs(s.pace - 1)).toBeLessThanOrEqual(amount + 1e-9);
+          most = Math.max(most, Math.abs(s.time - t));
+          last = s.time;
+        }
+        // Ahead and behind by a second or two at most: a companion is never left.
+        expect(most).toBeGreaterThan(amount);
+        expect(most).toBeLessThan(amount * 3);
+      }
+  });
+
+  it('gives two walkers in different moods paces of their own', () => {
+    let apart = 0;
+    for (let t = 0; t < 60; t += 0.5) apart = Math.max(apart, Math.abs(strollTime(t, 0.3, 0.4).pace - strollTime(t, 0.3, 3.1).pace));
+    expect(apart).toBeGreaterThan(0.3);
   });
 });
