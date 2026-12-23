@@ -131,6 +131,8 @@ export interface Company {
   readonly figure: readonly number[];
   /** Units a second (sky space) at which each beast walks when it takes its few steps. */
   readonly walk: readonly Vec3[];
+  /** What a constellation keeps of its light while its beast is out running. */
+  readonly vacant: number;
 }
 
 /** By how much the light has to fall for it to be a new run and not the glow of a clear dying away. */
@@ -278,6 +280,8 @@ export class Atlas {
         s.z += (f.forward[2] * this.reach + walk[2] * t) * near;
       }
       s.w = 1 - (1 - this.options.giveWay) * Math.max(0, others - own);
+      // Its beast is out: the lines it left are dim until the gold comes home into them.
+      if (act.run > 0 && company.figure[act.beast] === f.index) s.w *= 1 - (1 - company.vacant) * smooth(0, 0.14, act.run) * (1 - smooth(0.15, 0.75, act.scatter));
     }
   }
 }

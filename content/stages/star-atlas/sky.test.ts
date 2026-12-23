@@ -10,7 +10,7 @@ import { Galaxy, colorIndexAt, fromGalactic, galactic, galaxyFrame, magnitudeAt,
 import { eclipticAxis, gridDots, gridLines, gridSchema } from './grid';
 import { leafSchema } from './leaf';
 import stage from './stage.json';
-import { turnedBy } from './shared';
+import { asSeen, frontDistance, fullness, linearOf, turnedBy } from './shared';
 
 /** What fills the sky and the land: counts, places and the space left free for the board. */
 const layers = (stage as unknown as { environment: { layers: { id: string; params: unknown }[] } }).environment.layers;
@@ -59,6 +59,14 @@ describe('the random stars', () => {
     }
     expect(blue / 2000).toBeGreaterThan(0.1);
     expect(red / 2000).toBeLessThan(0.08);
+  });
+
+  it('stand above the edge of the world, every one of them', () => {
+    for (let i = 0; i < stars.sizes.length; i++) {
+      const { elevation, azimuth } = seen(place(stars.positions, i));
+      expect(elevation).toBeGreaterThan(field.height[0] - 2);
+      expect(Math.abs(azimuth)).toBeLessThan(field.width + 6);
+    }
   });
 
   it('are the same in every world built', () => {
@@ -169,6 +177,29 @@ describe('the engraved land', () => {
     expect(lit).toBeGreaterThan(shade * 1.5);
   });
 
+  it('is drawn evenly close on the sheet: a slope turned to the viewer gets more lines, flat ground no thicker ones', () => {
+    const steep = (x: number, z: number): number => -13 + 5 * Math.sin(x * 0.03) * Math.cos(z * 0.05);
+    const e = hatching(p, 30_000, steep);
+    /** Angles at which lines cross a strip of the picture one degree wide, from its foot up. */
+    const gaps: number[] = [];
+    for (let strip = -40; strip <= 40; strip += 8) {
+      if (Math.abs(strip) < 20) continue;
+      const at: number[] = [];
+      for (let i = 0; i < e.sizes.length; i++) {
+        const [x, y, z] = place(e.positions, i);
+        const s = seen([x, y + 1.59, z - 30.33]);
+        if (Math.abs(s.azimuth - strip) < 0.4 && (e.extra[i * 4] as number) > 0.45) at.push(s.elevation);
+      }
+      at.sort((a, b) => a - b);
+      for (let i = 1; i < at.length; i++) if ((at[i] as number) - (at[i - 1] as number) > 0.06) gaps.push((at[i] as number) - (at[i - 1] as number));
+    }
+    gaps.sort((a, b) => a - b);
+    expect(gaps.length).toBeGreaterThan(80);
+    // On flat ground two lines lie between 0.3 and 0.72 degrees apart: hardly anywhere is there three times as much.
+    expect(gaps[Math.floor(gaps.length * 0.5)]).toBeLessThan(p.spacing[1] * 1.15);
+    expect(gaps[Math.floor(gaps.length * 0.9)]).toBeLessThan(p.spacing[1] * 3);
+  });
+
   it('is fainter in front of the board', () => {
     const e = hatching(p, 6000, hills);
     for (let i = 0; i < e.sizes.length; i++) {
@@ -206,5 +237,49 @@ describe('the turning of the sky', () => {
       last = now;
     }
     expect(seen(direction(0, 10)).elevation).toBeCloseTo(10, 6);
+  });
+});
+
+describe('the light the layers share', () => {
+  /** What the picture does to a colour on its way to the screen: the stage's contrast, then the foot of the neutral tone curve. */
+  const shown = (c: Vec3, contrast: number): Vec3 => {
+    const [r, g, b] = c.map((v) => (v - 0.18) * contrast + 0.18) as [number, number, number];
+    const least = Math.min(r, g, b);
+    const off = least < 0.08 ? least - 6.25 * least * least : 0.04;
+    return [r - off, g - off, b - off];
+  };
+
+  it('gives a colour so that it comes out of the tone curve as it was meant', () => {
+    const { contrast } = (stage as unknown as { grade: { contrast: number } }).grade;
+    for (const hex of ['#0a1728', '#123a5c', '#5c3218', '#b98a4a', '#23506e', '#8a7a5c']) {
+      const wanted = linearOf(hex);
+      shown(asSeen(hex, contrast), contrast).forEach((v, i) => expect(v, `${hex} ${i}`).toBeCloseTo(wanted[i] as number, 5));
+    }
+  });
+
+  it("runs a clear's front over the sky as it runs over the land: outward from the board, at an even pace as one sees it", () => {
+    let last = 0;
+    for (let degrees = 0; degrees <= 45; degrees += 2.5) {
+      const d = frontDistance(degrees);
+      expect(d).toBeGreaterThan(last);
+      if (last > 0) expect(d / last).toBeCloseTo(Math.exp(2.5 / 12.5), 6);
+      last = d;
+    }
+    // Beside the board it is as near as the ground there; at the edge of the picture not as far as the hills are.
+    expect(frontDistance(12)).toBeLessThan(15);
+    expect(frontDistance(42)).toBeLessThan(150);
+  });
+
+  it('draws fewer dots wider and more dots finer, within reason', () => {
+    expect(fullness(11_000, 11_000)).toBe(1);
+    expect(fullness(11_000, 5_500)).toBeCloseTo(1.34, 2);
+    expect(fullness(11_000, 3_850)).toBe(1.5);
+    expect(fullness(11_000, 22_000)).toBe(0.8);
+    for (const share of [0.5, 0.6, 0.8, 1]) {
+      const covered = share * fullness(1000, 1000 * share) ** 2;
+      expect(covered).toBeGreaterThan(0.85);
+      expect(covered).toBeLessThanOrEqual(1.0001);
+    }
+    expect(fullness(100, 0)).toBe(1.5);
   });
 });

@@ -123,7 +123,7 @@ export const starAtlasVault: ComponentFactory<z.infer<typeof vaultSchema>> = {
 
     const material = new MeshBasicNodeMaterial();
     const presence = uniform(1);
-    material.colorNode = vec4(air.add(grain).max(0).mul(againstNight(sky.day)), 1);
+    material.colorNode = vec4(air.add(grain).max(0).mul(againstNight()), 1);
     material.opacityNode = presence;
     material.transparent = true;
     material.blending = AdditiveBlending;

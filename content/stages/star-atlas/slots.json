@@ -1,0 +1,250 @@
+[
+  {
+    "what": "An old brass telescope on its wooden stand, lower left before the hills, pointing up at the Lion. It stands still and quiet in points of gold light: its long tube and its rims catch the light of a clear, and a beast that passes the board passes in front of it. The scale is for a model one unit tall and gives 8 units.",
+    "lookFor": "A refractor of the eighteenth or nineteenth century: a long tapering brass tube on a wooden tripod or pillar stand, with a clear silhouette. The tube should point upward by some 30 degrees or be a mesh of its own. Realistic, whole from all sides, under 500,000 faces and better under 150,000, no animation needed; CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
+    "search": [
+      "antique brass telescope",
+      "refractor telescope wooden tripod",
+      "old telescope stand realistic"
+    ],
+    "layer": {
+      "id": "telescope",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/brass-telescope.glb",
+        "render": "particles",
+        "exposure": 1,
+        "castShadow": false,
+        "instances": [
+          {
+            "position": [
+              -27,
+              0,
+              -25
+            ],
+            "yaw": 25,
+            "scale": 8
+          }
+        ],
+        "particles": {
+          "count": 4000,
+          "size": 0.15,
+          "style": "glow",
+          "brightness": 2.4,
+          "colorMix": 1,
+          "jitter": 0.01,
+          "bloom": 0.25,
+          "occlude": {
+            "fill": 0.9,
+            "color": "#2b1809"
+          },
+          "clearWave": 0.7,
+          "seed": 5,
+          "glow": {
+            "color": "#f0b848",
+            "textureMix": 0,
+            "core": 0.6,
+            "edge": 1.2,
+            "twinkle": 0.35,
+            "sparkle": 0.05,
+            "drift": 0,
+            "flow": 0.05,
+            "flowRate": 0.04,
+            "shed": 0,
+            "breathe": 0.25,
+            "shimmer": 0.5
+          }
+        }
+      },
+      "bind": []
+    },
+    "change": {},
+    "events": []
+  },
+  {
+    "what": "An armillary sphere, lower right: open rings of brass within rings, the sky as a machine. Its circles answer the engraved grid that the finished atlas draws over the stars. The scale is for a model one unit tall and gives 8 units.",
+    "lookFor": "An armillary sphere with open metal rings of real thickness, a small globe in the middle and a turned stand. The rings must be geometry, not a picture on a plane. Realistic, whole from all sides, under 500,000 faces and better under 150,000, no animation needed; CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
+    "search": [
+      "armillary sphere",
+      "brass armillary antique",
+      "astronomical ring sphere old"
+    ],
+    "layer": {
+      "id": "armillary",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/armillary-sphere.glb",
+        "render": "particles",
+        "exposure": 1,
+        "castShadow": false,
+        "instances": [
+          {
+            "position": [
+              26,
+              0,
+              -24
+            ],
+            "yaw": 20,
+            "scale": 8
+          }
+        ],
+        "particles": {
+          "count": 3600,
+          "size": 0.15,
+          "style": "glow",
+          "brightness": 2.4,
+          "colorMix": 1,
+          "jitter": 0.01,
+          "bloom": 0.25,
+          "occlude": {
+            "fill": 0.9,
+            "color": "#2b1809"
+          },
+          "clearWave": 0.7,
+          "seed": 6,
+          "glow": {
+            "color": "#f0b848",
+            "textureMix": 0,
+            "core": 0.6,
+            "edge": 1.2,
+            "twinkle": 0.35,
+            "sparkle": 0.05,
+            "drift": 0,
+            "flow": 0.05,
+            "flowRate": 0.04,
+            "shed": 0,
+            "breathe": 0.25,
+            "shimmer": 0.5
+          }
+        }
+      },
+      "bind": []
+    },
+    "change": {},
+    "events": []
+  },
+  {
+    "what": "A celestial globe in its wooden cradle (or an orrery with its planets on brass arms), further left and further back, half behind a rise of the ground. The scale is for a model one unit tall and gives 10 units.",
+    "lookFor": "A large library globe with engraved constellations in a four-legged cradle, or an orrery with visible arms and gears. Old, worn, no modern stand. Realistic, whole from all sides, under 500,000 faces and better under 150,000, no animation needed; CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
+    "search": [
+      "celestial globe antique",
+      "old library globe wooden stand",
+      "orrery brass planetarium"
+    ],
+    "layer": {
+      "id": "globe",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/celestial-globe.glb",
+        "render": "particles",
+        "exposure": 1,
+        "castShadow": false,
+        "instances": [
+          {
+            "position": [
+              -46,
+              0,
+              -29
+            ],
+            "yaw": 40,
+            "scale": 10
+          }
+        ],
+        "particles": {
+          "count": 3200,
+          "size": 0.17,
+          "style": "glow",
+          "brightness": 2.4,
+          "colorMix": 1,
+          "jitter": 0.01,
+          "bloom": 0.25,
+          "occlude": {
+            "fill": 0.9,
+            "color": "#2b1809"
+          },
+          "clearWave": 0.7,
+          "seed": 7,
+          "glow": {
+            "color": "#f0b848",
+            "textureMix": 0,
+            "core": 0.6,
+            "edge": 1.2,
+            "twinkle": 0.35,
+            "sparkle": 0.05,
+            "drift": 0,
+            "flow": 0.05,
+            "flowRate": 0.04,
+            "shed": 0,
+            "breathe": 0.25,
+            "shimmer": 0.5
+          }
+        }
+      },
+      "bind": []
+    },
+    "change": {},
+    "events": []
+  },
+  {
+    "what": "An old observatory on the horizon to the right: a stone house under a slit dome, dim by night, gold by day. It is the only building in the world, and small. The scale is for a model one unit tall and gives 21 units.",
+    "lookFor": "A stone observatory with one round dome that has an open slit, on a plain base; no modern steel buildings, no trees or ground plate that cannot be left out. Realistic, whole from all sides, under 500,000 faces and better under 150,000, no animation needed; CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
+    "search": [
+      "old observatory building",
+      "astronomical observatory dome stone",
+      "observatory historic"
+    ],
+    "layer": {
+      "id": "observatory",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/old-observatory.glb",
+        "render": "particles",
+        "exposure": 1,
+        "castShadow": false,
+        "instances": [
+          {
+            "position": [
+              132,
+              0,
+              -122
+            ],
+            "yaw": -30,
+            "scale": 21
+          }
+        ],
+        "particles": {
+          "count": 3600,
+          "size": 0.42,
+          "style": "glow",
+          "brightness": 2.4,
+          "colorMix": 1,
+          "jitter": 0.01,
+          "bloom": 0.25,
+          "occlude": {
+            "fill": 0.9,
+            "color": "#2b1809"
+          },
+          "clearWave": 0.7,
+          "seed": 8,
+          "glow": {
+            "color": "#f0b848",
+            "textureMix": 0,
+            "core": 0.6,
+            "edge": 1.2,
+            "twinkle": 0.35,
+            "sparkle": 0.05,
+            "drift": 0,
+            "flow": 0.05,
+            "flowRate": 0.04,
+            "shed": 0,
+            "breathe": 0.25,
+            "shimmer": 0.5
+          }
+        }
+      },
+      "bind": []
+    },
+    "change": {},
+    "events": []
+  }
+]

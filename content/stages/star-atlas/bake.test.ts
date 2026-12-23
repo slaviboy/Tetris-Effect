@@ -82,6 +82,27 @@ describe('an animal as dots', () => {
     expect(steps[4] as number).toBeLessThanOrEqual(Math.max(...steps.slice(0, 4)) + 1e-6);
   });
 
+  it('knows when the feet strike, those in front and those behind; a body held still strikes nothing', () => {
+    // A trunk that keeps its height, and two pairs of legs that stand in turn: in front around a quarter of the loop, behind around seven tenths.
+    const root = new Group();
+    const trunk = new Mesh(new BoxGeometry(1, 0.8, 4), new MeshBasicMaterial());
+    trunk.position.y = 2;
+    root.add(trunk);
+    const times = Array.from({ length: 25 }, (_, i) => i / 24);
+    const tracks = ([['fore', 1.6, 0.25], ['hind', -1.6, 0.7]] as const).map(([name, z, when]) => {
+      const leg = new Mesh(new BoxGeometry(0.3, 1.2, 0.3), new MeshBasicMaterial());
+      leg.name = name;
+      leg.position.set(0, 1, z);
+      root.add(leg);
+      return new NumberKeyframeTrack(`${name}.position[y]`, times, times.map((t) => 0.6 + 0.7 * Math.max(0, -Math.cos((t - when) * Math.PI * 2) + 0.4)));
+    });
+    const gallop = bakeBody(root, [new AnimationClip('Gallop', 1, tracks)], { dots: 900, seed: 3, yaw: 90, clips: [{ clip: 'Gallop', frames: 12 }] }).clips[0];
+    expect(gallop?.strikes[0]).toBeCloseTo(0.25, 1);
+    expect(gallop?.strikes[1]).toBeCloseTo(0.7, 1);
+    const whale = bakeBody(new Group().add(new Mesh(new BoxGeometry(1, 1, 5), new MeshBasicMaterial())), [], { dots: 400, seed: 3, yaw: 90, clips: [] });
+    expect(whale.clips[0]?.strikes).toEqual([-1, -1]);
+  });
+
   it('leaves the model as it found it', () => {
     const { root, clips } = animal();
     const hips = root.children[0];

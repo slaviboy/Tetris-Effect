@@ -1,10 +1,10 @@
 import type { Group } from 'three/webgpu';
 import { exp, int, max, mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
 import { Atlas, stretchesOf, type Figure } from './atlas';
 import { addScaled3, cross3, length3, normalize3, starColor, starLight, type Vec3 } from './celestial';
 import { inkTime, pressure, type PenScript } from './pen';
-import { cast, gilt, goldSchema, hash, inWorld, light, skyOf, tonesOf, type F, type V3, type V4 } from './shared';
+import { cast, fullness, gilt, gleam, goldSchema, hash, light, onGold, overhead, skyOf, tonesOf, type F, type V3, type V4 } from './shared';
 
 const zDegrees = z.tuple([z.number(), z.number()]);
 
@@ -231,7 +231,8 @@ export const starAtlasFigures: ComponentFactory<Params> = {
     const lengths = atlas.scripts.map((s) => s.stretches.reduce((n, x) => n + x.length, 0));
     const all = Math.max(1e-6, (lengths[0] ?? 0) + (lengths[1] ?? 0));
     const strokes = new Dots();
-    for (const side of [0, 1] as const) lineDots(atlas.figures, side, atlas.scripts[side], p.line, (wanted * (lengths[side] ?? 0)) / all, random, strokes);
+    const line = { ...p.line, size: p.line.size * fullness(p.line.count, wanted) };
+    for (const side of [0, 1] as const) lineDots(atlas.figures, side, atlas.scripts[side], line, (wanted * (lengths[side] ?? 0)) / all, random, strokes);
     const chalk = light(p.line.chalk, p.line.chalkLight);
     const lines = dotCloud({
       name: 'starAtlasLines:particles',
@@ -261,16 +262,16 @@ export const starAtlasFigures: ComponentFactory<Params> = {
         const tooth = smoothstep(0.25, 0.75, dot.extraB.z).mul(0.85).add(0.15);
         const wave = sin(at.x.mul(0.05).add(at.y.mul(0.08)).sub(time.mul(0.5)).add(dot.seed.mul(1.5))).mul(0.17).add(1);
         const leaf = smoothstep(0.93, 1, sin(time.mul(hash(dot.seed, 2).mul(0.8).add(0.35)).add(dot.seed.mul(517)))).mul(smoothstep(0.55, 0.6, dot.extraB.w)).mul(u.shimmer.mul(1.4).add(0.9));
-        const front = clearFront(inWorld(at)).mul(u.front);
+        const front = gleam(overhead(at)).mul(u.front);
         const body = press.mul(0.75).add(0.3).mul(mix(0.42, 1, dot.extraB.x));
-        const level = body.mul(p.line.light).mul(wave).mul(leaf.mul(2.2).add(1)).add(wet.mul(u.wet).mul(body)).add(point.mul(1.6)).add(edge.mul(0.8)).add(front.mul(body).mul(1.1)).add(sky.ringing(at).mul(u.ring).mul(body).mul(0.9));
+        const level = body.mul(p.line.light).mul(wave).mul(leaf.mul(2.2).add(1)).add(wet.mul(u.wet).mul(body)).add(point.mul(1.6)).add(edge.mul(0.8)).add(front.mul(body).mul(1.1).mul(onGold(sky.gild, 2))).add(sky.ringing(at).mul(u.ring).mul(body).mul(0.9));
         const metal = max(gold, max(wet, front.mul(0.8).min(1)));
         return cast<V3>(mix(chalk.mul(body).mul(tooth).mul(wave), gilt(cast<F>(level), tones), metal).mul(there).mul(k.stands).mul(shift(cast<F>(dot.extra.x)).w).mul(u.lines));
       },
-      scale: (dot) => {
+      scale: (dot, at) => {
         const k = ink(cast<F>(dot.extra.z));
         const fresh = exp(k.drawn.sub(dot.extra.y).max(0).div(-0.5));
-        return cast<F>(smoothstep(0, 0.04, k.drawn.sub(dot.extra.y)).mul(fresh.mul(0.6).add(1)));
+        return cast<F>(smoothstep(0, 0.04, k.drawn.sub(dot.extra.y)).mul(fresh.mul(0.6).add(gleam(overhead(at)).mul(u.front).mul(0.45)).add(1)));
       },
     });
 
@@ -294,12 +295,12 @@ export const starAtlasFigures: ComponentFactory<Params> = {
         const gold = smoothstep(0, 1.6, k.gilded.sub(dot.extra.y)).mul(k.stands);
         const reached = exp(k.drawn.sub(dot.extra.y).sub(0.25).div(0.5).pow(2).negate()).mul(k.stands);
         const ring = sky.ringing(at).mul(u.ring);
-        const front = clearFront(inWorld(at)).mul(u.front);
+        const front = gleam(overhead(at)).mul(u.front);
         const own = dot.extraB.z;
         // The star itself: true to its colour at night, a disc of gold with a pale heart by day.
         const night = dot.color.mul(own.mul(p.star.light).mul(beat));
         const day = gilt(cast<F>(own.mul(0.5).add(0.75).mul(beat)), tones);
-        const body = mix(night, day, gold.mul(0.85)).add(gilt(cast<F>(ring.add(front.mul(0.9)).add(reached.mul(0.9))), tones));
+        const body = mix(night, day, gold.mul(0.85)).add(gilt(cast<F>(ring.add(front.mul(0.9).mul(onGold(sky.gild, 1.5))).add(reached.mul(0.9))), tones));
         // Its rays: cut after the star is gilded, from the inside outward.
         const grown = smoothstep(0, 0.35, gold.mul(1.35).sub(dot.extraB.x.min(1)));
         const level = dot.extraB.w.mul(p.star.rayLight).mul(beat).add(front.mul(0.7)).add(ring.mul(1.1)).add(u.shimmer.mul(0.3));
@@ -308,7 +309,7 @@ export const starAtlasFigures: ComponentFactory<Params> = {
         const isGlow = smoothstep(0.5, 0.6, kind).mul(isRay.oneMinus());
         return cast<V3>(mix(body.mul(mix(1, 0.075, isGlow)), rays, isRay).mul(s.w).mul(u.stars));
       },
-      scale: (dot, at) => cast<F>(sky.ringing(at).mul(u.ring).mul(smoothstep(1.6, 1.5, dot.extra.w)).mul(0.4).add(1)),
+      scale: (dot, at) => cast<F>(sky.ringing(at).mul(u.ring).mul(0.4).add(gleam(overhead(at)).mul(u.front).mul(0.28)).mul(smoothstep(1.6, 1.5, dot.extra.w)).add(1)),
     });
 
     const group: Group = sky.mount(lines.object, stars.object);

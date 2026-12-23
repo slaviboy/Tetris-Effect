@@ -71,6 +71,9 @@ export interface Act {
   leaving: number;
   left: number;
   strayed: number;
+  /** How fast each of the two is on its way, the whole way a second (below 0: homeward). */
+  speed: number;
+  leftSpeed: number;
   /** 0..1: standing clip to walking clip. */
   stride: number;
   /** It was called by a QUAD: it sets out as soon as it stands. */
@@ -90,7 +93,17 @@ export interface DirectorInput {
   readonly busy: number;
 }
 
-const newAct = (side: 0 | 1): Act => ({ side, beast: -1, phase: 'away', time: 0, length: 0, gather: 0, scatter: 0, front: -1, near: 0, walked: 0, leaving: -1, left: 0, strayed: 0, stride: 0, called: false, queued: false, run: 0, runs: 0 });
+const newAct = (side: 0 | 1): Act => ({ side, beast: -1, phase: 'away', time: 0, length: 0, gather: 0, scatter: 0, front: -1, near: 0, walked: 0, leaving: -1, left: 0, strayed: 0, speed: 0, leftSpeed: 0, stride: 0, called: false, queued: false, run: 0, runs: 0 });
+
+/** Seconds in which a constellation takes up a new speed: one that is called back halfway home slows down first and then turns. */
+const SWING = 0.2;
+
+/** A constellation a moment further on its way, and its speed then. `pace`: the speed it tends to. */
+function moved(at: number, speed: number, pace: number, dt: number): [at: number, speed: number] {
+  const now = speed + (pace - speed) * (1 - Math.exp(-dt / SWING));
+  const to = Math.min(1, Math.max(0, at + now * dt));
+  return [to, to === 0 || to === 1 ? 0 : now];
+}
 
 export class Director {
   readonly plans: readonly BeastPlan[];
@@ -185,10 +198,12 @@ export class Director {
       if (a.front >= 0 && a.near > 0) {
         a.leaving = a.front;
         a.left = a.near;
+        a.leftSpeed = a.speed;
         a.strayed = a.walked;
       }
       a.front = beast;
       a.near = 0;
+      a.speed = 0;
       a.walked = 0;
     }
     a.beast = beast;
@@ -268,12 +283,12 @@ export class Director {
       a.time += dt;
       const done = a.time >= a.length;
       if (a.leaving >= 0) {
-        a.left = Math.max(0, a.left - dt / t.sink);
+        [a.left, a.leftSpeed] = moved(a.left, a.leftSpeed, -1 / t.sink, dt);
         if (a.left === 0) a.leaving = -1;
       }
       switch (a.phase) {
         case 'away': {
-          a.near = Math.max(0, a.near - dt / t.sink);
+          [a.near, a.speed] = moved(a.near, a.speed, -1 / t.sink, dt);
           if (a.near === 0) {
             a.front = -1;
             a.walked = 0;
@@ -287,7 +302,8 @@ export class Director {
           break;
         }
         case 'gather': {
-          a.near = Math.min(1, a.near + dt / Math.min(t.rise, a.length));
+          // It stands there when the animal does, whatever it lost in setting out.
+          [a.near, a.speed] = moved(a.near, a.speed, 1 / Math.max(SWING, Math.min(t.rise, a.length) - 1.5 * SWING), dt);
           // By its own pace and not by the clock, so that one that is called halfway only hurries.
           a.gather = Math.min(1, a.gather + dt / a.length);
           if (a.gather < 1) break;
@@ -296,7 +312,7 @@ export class Director {
           break;
         }
         case 'stand': {
-          a.near = Math.min(1, a.near + dt / t.rise);
+          [a.near, a.speed] = moved(a.near, a.speed, 1 / t.rise, dt);
           if (done) this.enter(a, 'walk', t.walk);
           break;
         }
@@ -317,7 +333,7 @@ export class Director {
           a.scatter = Math.min(1, a.time / a.length);
           a.walked += dt * a.stride * (1 - a.scatter);
           // The constellation starts back as soon as most of the dust has come home.
-          if (a.scatter > 0.55) a.near = Math.max(0, a.near - dt / t.sink);
+          [a.near, a.speed] = moved(a.near, a.speed, a.scatter > 0.55 ? -1 / t.sink : 0, dt);
           if (!done) break;
           a.beast = -1;
           a.gather = 0;

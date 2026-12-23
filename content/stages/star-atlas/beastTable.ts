@@ -49,7 +49,7 @@ export const FACE_STEPS = FACES;
 /** Where an animal's rows begin, and its clips as rows. */
 export interface TableEntry {
   readonly base: number;
-  readonly clips: readonly { readonly name: string; readonly first: number; readonly frames: number; readonly seconds: number; readonly pace: number }[];
+  readonly clips: readonly { readonly name: string; readonly first: number; readonly frames: number; readonly seconds: number; readonly pace: number; readonly strikes: readonly [number, number] }[];
 }
 
 export class BeastTable {
@@ -82,7 +82,7 @@ export class BeastTable {
       }
       this.rows.push(row);
     }
-    return { base, clips: body.clips.map((c) => ({ name: c.name, first: base + 2 + c.first, frames: c.frames, seconds: c.seconds, pace: c.pace / length })) };
+    return { base, clips: body.clips.map((c) => ({ name: c.name, first: base + 2 + c.first, frames: c.frames, seconds: c.seconds, pace: c.pace / length, strikes: c.strikes })) };
   }
 
   /** The whole table as a texture; the rows run on from one line of texels to the next. */

@@ -124,6 +124,12 @@ const schema = z.object({
    * out, the ground takes the scene fog as before.
    */
   haze: z.object({ color: zColor, density: z.number().positive().max(0.1) }).optional(),
+  /**
+   * Whether the blocks throw their shadow on the ground (since SDK 1.10). Switch it off where the
+   * board hangs before a wide landscape: a few dark shapes on the ground beside its foot are then
+   * all that is seen of it.
+   */
+  blockShadow: z.boolean().default(true),
 });
 
 type Params = z.infer<typeof schema>;
@@ -345,7 +351,7 @@ export const terrainComponent: ComponentFactory<Params> = {
       material.positionNode = positionLocal.add(vec3(0, wobble, 0));
     }
     const mesh = new Mesh(geometry, material);
-    mesh.receiveShadow = true;
+    mesh.receiveShadow = p.blockShadow;
     mesh.frustumCulled = false;
     mesh.renderOrder = -8;
     ctx.ground.provide(height);

@@ -17,7 +17,7 @@ function made(reducedMotion = false): { atlas: Atlas; sky: Sky; play: (seconds: 
   sky.atlas = atlas;
   // Leo and Ursa Major on the left, Pegasus on the right.
   const figure = ['leo', 'ursa-major', 'pegasus'].map((id) => atlas.figures.findIndex((f) => f.plan.id === id));
-  atlas.company = { director: new Director(figure.map((f) => ({ side: atlas.figures[f]?.side ?? 0, runs: true })), TIMING, seeded(9)), figure, walk: figure.map(() => [0.4, 0, 0.1] as const) };
+  atlas.company = { director: new Director(figure.map((f) => ({ side: atlas.figures[f]?.side ?? 0, runs: true })), TIMING, seeded(9)), figure, walk: figure.map(() => [0.4, 0, 0.1] as const), vacant: 0.3 };
   let time = 100;
   return {
     atlas,
@@ -154,6 +154,60 @@ describe('the constellation of a living beast', () => {
     play(30, 0, 0);
     expect(atlas.company?.director.acts.every((a) => a.beast < 0)).toBe(true);
     expect(atlas.company?.director.quad(atlas.stage)).toBeNull();
+  });
+});
+
+describe('a QUAD', () => {
+  it('sends a beast out of its constellation, whose lines stay behind, dim, until the gold comes home', () => {
+    const { atlas, play } = made();
+    const leo = atlas.figures.findIndex((f) => f.plan.id === 'leo');
+    play(9, 0, 0);
+    expect(atlas.shifts[leo]?.w).toBe(1);
+    expect(atlas.company?.director.quad(atlas.stage)).toBe(0);
+    let least = 1;
+    let ran = 0;
+    for (let i = 0; i < 1500 && (i < 60 || atlas.company?.director.acts[0].phase !== 'away'); i++) {
+      play(1 / 60, 0, 0, 1 / 60);
+      if (atlas.company?.director.acts[0].phase === 'run') ran++;
+      least = Math.min(least, atlas.shifts[leo]?.w ?? 1);
+    }
+    expect(ran / 60).toBeGreaterThan(TIMING.run - 0.1);
+    expect(least).toBeCloseTo(0.3, 2);
+    expect(atlas.shifts[leo]?.w).toBeCloseTo(1, 3);
+  });
+
+  it('never makes a constellation jump, however many of them come, and whatever it interrupts', () => {
+    const { atlas, play } = made();
+    play(2, 0.3, 0.5);
+    const random = seeded(4);
+    const before = atlas.shifts.map((s) => [s.x, s.y, s.z, s.w] as const);
+    const speeds: (readonly [number, number, number] | null)[] = atlas.shifts.map(() => null);
+    let calls = 0;
+    let fastest = 0;
+    let hardest = 0;
+    for (let i = 0; i < 60 * 150; i++) {
+      if (random() < 1 / 220) {
+        atlas.company?.director.quad(atlas.stage);
+        calls++;
+      }
+      if (random() < 1 / 1500) atlas.company?.director.dismissAll();
+      play(1 / 60, 0.3, 0.5, 1 / 60);
+      atlas.shifts.forEach((s, k) => {
+        const [x, y, z, w] = before[k] as readonly [number, number, number, number];
+        const now = [s.x - x, s.y - y, s.z - z] as const;
+        const was = speeds[k] ?? now;
+        fastest = Math.max(fastest, Math.hypot(...now));
+        hardest = Math.max(hardest, Math.hypot(now[0] - was[0], now[1] - was[1], now[2] - was[2]));
+        expect(Math.abs(s.w - w), `${atlas.figures[k]?.plan.id} in frame ${i}`).toBeLessThan(0.05);
+        before[k] = [s.x, s.y, s.z, s.w];
+        speeds[k] = now;
+      });
+    }
+    expect(calls).toBeGreaterThan(20);
+    // The whole way forward is some 150 units: in 1.4 seconds for one that is called, and with a soft start.
+    expect(fastest).toBeGreaterThan(1);
+    expect(fastest).toBeLessThan(3.6);
+    expect(hardest).toBeLessThan(0.4);
   });
 });
 

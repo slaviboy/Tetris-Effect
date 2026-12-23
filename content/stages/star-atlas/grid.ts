@@ -1,8 +1,8 @@
 import { mix, sin, smoothstep } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
 import type { Atlas } from './atlas';
 import { addScaled3, cross3, direction, dot3, equatorial, normalize3, offAxis, seen, smooth, type Vec3 } from './celestial';
-import { cast, ease, gilt, goldSchema, inWorld, skyOf, tonesOf, type F, type V3 } from './shared';
+import { cast, ease, fullness, gilt, gleam, goldSchema, overhead, skyOf, tonesOf, type F, type V3 } from './shared';
 
 export const gridSchema = z.object({
   /** Dots in all (High); the lines are as long as they are, so this sets how close the dots stand. */
@@ -23,7 +23,7 @@ export const gridSchema = z.object({
   until: z.number().default(0.82),
   seconds: z.number().positive().default(16),
   size: z.number().positive().default(0.78),
-  light: z.number().min(0).default(0.8),
+  light: z.number().min(0).default(1.3),
   gold: goldSchema,
   seed: z.number().int().default(23),
 });
@@ -151,7 +151,7 @@ export const starAtlasGrid: ComponentFactory<Params> = {
     // First ruled coarsely, to see how many dots the visible part takes; then at the spacing the count allows.
     const wanted = Math.max(1, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles));
     const rough = gridDots(p, gridLines(p, pole, axis, 0.5)).count;
-    const laid = gridDots(p, gridLines(p, pole, axis, Math.min(3, Math.max(0.05, (0.5 * rough) / wanted))));
+    const laid = gridDots({ ...p, size: p.size * fullness(p.count, wanted) }, gridLines(p, pole, axis, Math.min(3, Math.max(0.05, (0.5 * rough) / wanted))));
     const tones = tonesOf(p.gold);
     const u = { drawn: floatUniform(0), glow: floatUniform(1), front: floatUniform(1), head: floatUniform(0) };
     const time = frameUniforms.time;
@@ -171,8 +171,8 @@ export const starAtlasGrid: ComponentFactory<Params> = {
         // The burin's point: a bright bead that runs along each line as it is cut.
         const point = smoothstep(0.03, 0, u.drawn.sub(order).abs()).mul(u.head);
         const wave = sin(dot.extra.z.mul(2.2).sub(time.mul(0.35))).mul(0.24).add(sin(at.x.mul(0.013).add(at.y.mul(0.02)).sub(time.mul(0.21))).mul(0.2)).add(1);
-        const front = clearFront(inWorld(at)).mul(u.front);
-        const level = dot.extra.y.mul(p.light).mul(wave).mul(u.glow).add(front.mul(dot.extra.y).mul(0.8)).add(point.mul(1.2)).add(sky.ringing(at).mul(dot.extra.y).mul(0.5));
+        const front = gleam(overhead(at)).mul(u.front);
+        const level = dot.extra.y.mul(p.light).mul(wave).mul(u.glow).add(front.mul(dot.extra.y).mul(1.5)).add(point.mul(1.2)).add(sky.ringing(at).mul(dot.extra.y).mul(0.5));
         return cast<V3>(gilt(cast<F>(level), tones).mul(there.max(point.mul(0.8))));
       },
       scale: (dot) => cast<F>(mix(0, 1, smoothstep(-0.03, 0.01, u.drawn.sub(dot.extra.x)))),
@@ -180,6 +180,7 @@ export const starAtlasGrid: ComponentFactory<Params> = {
     const group = sky.mount(cloud.object);
     group.name = 'starAtlasGrid';
     let first = true;
+    let presence = 1;
     return {
       object: group,
       reactive: { glow: u.glow, front: u.front },
@@ -193,8 +194,13 @@ export const starAtlasGrid: ComponentFactory<Params> = {
         first = false;
         u.drawn.value = next;
         u.head.value = ease(u.head.value, next > now + 1e-5 && next < 1 ? 1 : 0, f.dt, 0.5);
+        // In the first half of a run there is nothing of it to draw (but once at the start, so that its shader is ready).
+        cloud.object.visible = presence > 1e-3 && (next > 0 || goal > 0 || sky.clock < 3);
       },
-      setPresence: (v) => cloud.setPresence(v),
+      setPresence(v) {
+        presence = v;
+        cloud.setPresence(v);
+      },
       dispose() {
         sky.unmount(group);
         cloud.dispose();

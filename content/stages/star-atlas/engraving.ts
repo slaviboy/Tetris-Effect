@@ -1,7 +1,7 @@
 import { mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { Noise2, clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { Noise2, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { EYE, direction, dot3, normalize3, offAxis, smooth, type Vec3 } from './celestial';
-import { cast, gilt, goldSchema, hash, light, skyOf, tonesOf, type F, type V3 } from './shared';
+import { cast, fullness, gildedAt, gilt, gleam, goldSchema, hash, light, onGold, skyOf, tonesOf, type F, type V3 } from './shared';
 
 const RAD = Math.PI / 180;
 const zPair = z.tuple([z.number(), z.number()]);
@@ -25,8 +25,10 @@ export const engravingSchema = z.object({
   outline: z.number().min(0).default(1.15),
   /** Ink of the night (moonlit chalk) and how bright; brightness of the gold by day. */
   chalk: zColor.default('#8fa9d6'),
-  night: z.number().min(0).default(2.6),
-  day: z.number().min(0).default(1.05),
+  night: z.number().min(0).default(3.2),
+  day: z.number().min(0).default(1.5),
+  /** The gold a beast's light brings out of the lines below it. */
+  lamp: z.number().min(0).default(2.4),
   /** In front of the board: this share is left, full again this many degrees off the middle. */
   calm: z.object({ share: z.number().min(0).max(1).default(0.3), degrees: zPair.default([14, 26]) }).prefault({}),
   gold: goldSchema,
@@ -208,7 +210,8 @@ export const starAtlasEngraving: ComponentFactory<Params> = {
   schema: engravingSchema,
   create(ctx, p) {
     const sky = skyOf(ctx);
-    const laid = hatching(p, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles), (x, zz) => ctx.ground.height(x, zz));
+    const count = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles);
+    const laid = hatching({ ...p, size: p.size * fullness(p.count, count) }, count, (x, zz) => ctx.ground.height(x, zz));
     const tones = tonesOf(p.gold);
     const chalk = light(p.chalk, p.night);
     const u = { glow: floatUniform(1), wind: floatUniform(1), front: floatUniform(1), shimmer: floatUniform(0) };
@@ -235,12 +238,21 @@ export const starAtlasEngraving: ComponentFactory<Params> = {
         const fine = sin(dot.extra.z.mul(7.3).add(dot.extra.w.mul(0.09)).sub(time.mul(0.83)));
         const wind = broad.mul(0.5).add(0.5).pow(2).mul(0.85).add(fine.mul(0.14)).mul(u.wind).add(0.42);
         const flash = smoothstep(0.95, 1, sin(time.mul(hash(dot.seed, 1).mul(0.9).add(0.4)).add(dot.seed.mul(431)))).mul(u.shimmer.mul(1.6).add(0.8));
-        const front = clearFront(at).mul(u.front);
+        const front = gleam(at).mul(u.front);
+        // The day comes over the land from the horizon.
+        const nearer = smoothstep(Math.log(p.range[1]), Math.log(p.range[0]), dot.extra.w.log());
+        const gild = gildedAt(sky.gild, cast<F>(nearer.mul(0.5).add(hash(dot.seed, 8).mul(0.25))));
         const night = chalk.mul(press).mul(wind.mul(0.8).add(0.3)).mul(flash.mul(1.2).add(1));
         const day = gilt(cast<F>(press.mul(p.day).mul(wind.add(0.15)).mul(flash.mul(2.4).add(1))), tones);
-        const lit = gilt(cast<F>(front.mul(press.mul(0.9).add(0.15))), tones);
-        return cast<V3>(mix(night, day, sky.gild).mul(u.glow).add(lit).mul(dot.extra.y));
+        const lit = gilt(cast<F>(front.mul(press.mul(1.1).add(0.12)).mul(onGold(gild, 1.7))), tones);
+        // Under a beast the lines are gold at any hour, the wind still in them.
+        const near = sky.lamplight(at);
+        const lamp = gilt(cast<F>(near.mul(p.lamp).mul(press.mul(1.1).add(0.12)).mul(wind.mul(0.35).add(0.75)).mul(flash.mul(1.5).add(1))), tones);
+        // Gold on chalk blue would be white: where the gold comes, the chalk goes.
+        const taken = near.mul(1.7).add(front.mul(1.1)).min(1).mul(0.88).oneMinus();
+        return cast<V3>(mix(night, day, gild).mul(u.glow).mul(mix(taken, 1, gild.mul(0.6))).add(lit).add(lamp).mul(dot.extra.y));
       },
+      scale: (_, at) => cast<F>(gleam(at).mul(u.front).mul(0.45).add(1)),
     });
     return {
       object: cloud.object,

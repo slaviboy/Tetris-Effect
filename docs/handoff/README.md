@@ -18,7 +18,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 |---|---|---|
 | Valley of Giants | [valley-of-giants](valley-of-giants.md) | complete and valid (123 tests). Next: most of the giants' steps, and the answer to a landing, are not heard; the day, WebGL 2, 16:9, reduced motion and low detail still to be looked at; insects do not answer a clear |
 | Sundog Coast | [sundog-coast](sundog-coast.md) | complete and valid (141 tests). Next: a small clear is hardly seen; the whale's flukes are a flat black shape by day; several states never looked at; parameters still to be written into the manifest |
-| Star Atlas | [star-atlas](star-atlas.md) | complete and valid (118 tests). Next: the QUAD does not look close; the finished grid, the lock and clear strips and WebGL 2 never looked at; no `slots.json`, no `assets.json` |
+| Star Atlas | [star-atlas](star-atlas.md) | **finished** (154 tests, both backends, all settings, slots written). Test phase only |
 | Event Horizon | [event-horizon](event-horizon.md) | complete and valid (95 tests). Next: the rocks look pasted on; WebGL 2, 16:9, reduced motion and low detail never looked at; some tests missing |
 | Echo Hollow | [echo-hollow](echo-hollow.md) | **finished** (140 tests, both backends, all settings, slots written). Test phase only |
 | Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
@@ -44,7 +44,7 @@ The ten tracks are finished as code and not yet measured or heard: [music.md](mu
 1. **Each world**, one after the other: the next steps in its file, then `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
 2. **Shared work**:
    - Done: **strokes in true perspective** (`src/rendering/shaders/stroke.ts`, used by `stretch` in `dotCloud`), looked at in Blackwater, Sundog Coast, Event Horizon, Monsoon Terraces and Monarch Grove. Strokes that point into the picture are longer now, so Sundog Coast's blowing snow is a little brighter than it was tuned; the workaround in Monarch Grove's handoff is no longer needed.
-   - Done: **the blocks' hue**, by what the drift does on screen: it turns colours in linear light, and the same 8 degrees move gold by 7 but red by 20. Night Train 3, Ink and Water 2, Event Horizon 4, Monarch Grove 5, Monsoon Terraces 6, Echo Hollow 10, the other four 8.
+   - Done: **the blocks' hue**, by what the drift does on screen: it turns colours in linear light, and the same 8 degrees move gold by 7 but red by 20. Night Train 3, Ink and Water 2, Event Horizon 4, Monarch Grove 5, Monsoon Terraces 6, Star Atlas 4, Echo Hollow 10, the other three 8.
    - **The first half minute of a real game.** After the menus `game.daylight` takes about 14 s to fall to 0, and a world that reads it can begin the night in the wrong state. The viewer builds a world already dark and never shows this: watch every world that reads the daylight in the real game.
    - **Ultra** multiplies the counts by 1.4 (detail) and by 1.5 (particle density): 2.1 times High, about 330,000 dots a world. The worlds' own Ultra tests use a density of 1. Measure before deciding whether that needs a limit.
    - Done: **the night's numbers** come from `DAYLIGHT` in the SDK; the worlds keep their own ways of undoing the night.

@@ -15,7 +15,7 @@ import { starAtlasVault } from './vault';
  * galaxy.ts      the Milky Way as a density, the counts and colours of the random stars
  * pen.ts         the gilt pen as time and distance: pressure, hesitation, what the run has earned
  * atlas.ts       the constellations in their places, the two pens, who stands in front
- * director.ts    the choreography of the beasts; way.ts the way one takes past the board
+ * director.ts    the choreography of the beasts; pass.ts how one of them passes the board at a QUAD
  * bake.ts, fit.ts, beastTable.ts   an animal model as dots, set into its stars, packed for the shader
  *
  * The layers: vault (the sky itself), field (stars and Milky Way), grid, figures (lines and stars),

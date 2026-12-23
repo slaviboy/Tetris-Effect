@@ -86,7 +86,9 @@
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
-    "overrides": { "hueDrift": 8 },
+    "overrides": {
+      "hueDrift": 4
+    },
     "palette": {
       "I": "#f6d38a",
       "O": "#f7d998",
@@ -116,6 +118,7 @@
         "id": "land",
         "type": "terrain",
         "params": {
+          "blockShadow": false,
           "height": {
             "base": -13.4,
             "seed": 137,
@@ -181,10 +184,10 @@
             "spread": 1.45
           },
           "colors": {
-            "low": "#9f9892",
-            "high": "#b3a79a",
-            "rock": "#98918b",
-            "snow": "#b3a79a",
+            "low": "#2b4a63",
+            "high": "#77675a",
+            "rock": "#2c3f50",
+            "snow": "#77675a",
             "snowLine": 60,
             "sparkle": "#ffe0a8"
           },
@@ -199,12 +202,12 @@
           "roughness": 0.95,
           "rockSlope": 0.7,
           "clearWave": {
-            "glint": 0.2,
-            "sheen": 0.35,
-            "color": "#e6aa4c"
+            "glint": 0.12,
+            "sheen": 0.14,
+            "color": "#d8c46a"
           },
           "haze": {
-            "color": "#6a5d4d",
+            "color": "#5b5047",
             "density": 0.0042
           }
         },
@@ -429,7 +432,8 @@
               },
               "run": {
                 "clip": "Run_Gallop",
-                "frames": 10
+                "frames": 10,
+                "beats": 1
               }
             },
             {
@@ -494,8 +498,10 @@
               "run": {
                 "clip": "Run_Gallop",
                 "frames": 14,
-                "cycles": 4
-              }
+                "cycles": 4,
+                "beats": 1
+              },
+              "grow": 0.86
             },
             {
               "figure": "ursa-major",
@@ -554,7 +560,8 @@
               },
               "run": {
                 "clip": "Run",
-                "frames": 10
+                "frames": 10,
+                "beats": 1
               }
             },
             {
@@ -653,8 +660,71 @@
                 "clip": "motion4",
                 "frames": 12,
                 "cycles": 13,
-                "rate": 0.62
-              }
+                "beats": 1
+              },
+              "kick": 0,
+              "bank": 80,
+              "size": 1.5,
+              "light": 1.45,
+              "moments": [
+                {
+                  "at": 0,
+                  "pitch": 50
+                },
+                {
+                  "at": 0.05,
+                  "up": -0.6,
+                  "size": 1.03,
+                  "pitch": 46
+                },
+                {
+                  "at": 0.16,
+                  "up": 1.6,
+                  "size": 1.25,
+                  "turn": 4,
+                  "pitch": 60
+                },
+                {
+                  "at": 0.3,
+                  "up": -1,
+                  "size": 1.5,
+                  "turn": 8,
+                  "pitch": 48
+                },
+                {
+                  "at": 0.5,
+                  "up": 1,
+                  "size": 1.6,
+                  "turn": 10,
+                  "pitch": 58
+                },
+                {
+                  "at": 0.72,
+                  "up": -1,
+                  "size": 1.62,
+                  "turn": 8,
+                  "pitch": 46
+                },
+                {
+                  "at": 0.9,
+                  "up": 3,
+                  "size": 1.55,
+                  "turn": 4,
+                  "pitch": 64
+                },
+                {
+                  "at": 1,
+                  "up": 5.4,
+                  "size": 1.45,
+                  "pitch": 70
+                },
+                {
+                  "at": 1.3,
+                  "up": 8,
+                  "size": 1.3,
+                  "pitch": 72
+                }
+              ]
             },
             {
               "figure": "cetus",
@@ -701,8 +771,10 @@
               "run": {
                 "clip": "Take 001",
                 "frames": 20,
-                "rate": 1.6
-              }
+                "beats": 6
+              },
+              "kick": 0,
+              "grow": 0.78
             },
             {
               "figure": "delphinus",
@@ -745,8 +817,10 @@
               "run": {
                 "clip": "Scene",
                 "frames": 14,
-                "rate": 0.9
-              }
+                "beats": 2
+              },
+              "kick": 0,
+              "grow": 1.7
             }
           ]
         },

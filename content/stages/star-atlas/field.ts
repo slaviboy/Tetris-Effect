@@ -1,9 +1,9 @@
 import type { Group } from 'three/webgpu';
 import { fract, mix, sin, smoothstep, step, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
 import { addScaled3, direction, normalize3, offAxis, smooth, starColor, type Vec3 } from './celestial';
 import { Galaxy, colorIndexAt, fromGalactic, galaxyFrame, magnitudeAt } from './galaxy';
-import { cast, gilt, goldSchema, hash, inWorld, light, skyOf, tonesOf, type F, type V3 } from './shared';
+import { cast, fullness, gildedAt, gilt, gleam, goldSchema, hash, light, onGold, overhead, skyOf, tonesOf, type F, type V3 } from './shared';
 import { galaxySchema } from './vault';
 
 const zDegrees = z.tuple([z.number(), z.number()]);
@@ -176,16 +176,17 @@ export const starAtlasField: ComponentFactory<Params> = {
         const alive = beat.mul(u.twinkle).mul(low).add(1);
         // Now and then one leaf of gold among them catches the light.
         const turn = smoothstep(0.965, 1, sin(time.mul(hash(dot.seed, 3).mul(0.5).add(0.22)).add(dot.seed.mul(311)))).mul(sky.gild.mul(0.9).add(u.shimmer));
-        const front = clearFront(inWorld(at)).mul(u.front);
+        const front = gleam(overhead(at)).mul(u.front);
         const ring = sky.ringing(at).mul(u.ring);
         const gold = gilt(cast<F>(own.mul(p.stars.day).mul(alive).mul(turn.mul(2).add(1))), tones);
-        const lit = mix(dot.color.mul(alive), gold, sky.gild);
-        return cast<V3>(lit.add(gilt(cast<F>(front.mul(0.85).add(ring)), tones).mul(own.mul(0.8).add(0.22).min(1.2))));
+        const lit = mix(dot.color.mul(alive), gold, gildedAt(sky.gild, cast<F>(hash(dot.seed, 8).mul(0.75))));
+        return cast<V3>(lit.add(gilt(cast<F>(front.mul(0.85).mul(onGold(sky.gild, 1.6)).add(ring)), tones).mul(own.mul(0.8).add(0.22).min(1.2))));
       },
-      scale: (_, at) => cast<F>(clearFront(inWorld(at)).mul(u.front).mul(0.35).add(sky.ringing(at).mul(u.ring).mul(0.5)).add(1)),
+      scale: (_, at) => cast<F>(gleam(overhead(at)).mul(u.front).mul(0.5).add(sky.ringing(at).mul(u.ring).mul(0.5)).add(1)),
     });
 
-    const laid = galaxyDust(p, count(p.dust.count));
+    const grains = count(p.dust.count);
+    const laid = galaxyDust({ ...p, dust: { ...p.dust, size: p.dust.size * fullness(p.dust.count, grains) } }, grains);
     const cool = light(p.dust.cool);
     const warm = light(p.dust.warm);
     const dust = dotCloud({
@@ -200,7 +201,7 @@ export const starAtlasField: ComponentFactory<Params> = {
       renderOrder: -12,
       position: (dot) => {
         const flow = currents(cast<V3>(dot.home.div(p.dust.eddy)), cast<F>(time.mul(0.16)));
-        const front = clearFrontMotion(inWorld(dot.home)).mul(u.stir).mul(9);
+        const front = clearFrontMotion(overhead(dot.home)).mul(u.stir).mul(12);
         // The front lifts the dust outward from the board as it passes, and lets it fall back.
         return cast<V3>(dot.home.add(flow.mul(p.dust.drift)).add(dot.home.mul(vec3(1, 1, 0)).normalize().mul(front)));
       },
@@ -211,9 +212,9 @@ export const starAtlasField: ComponentFactory<Params> = {
         const glint = step(0.93, dot.seed).mul(smoothstep(0.93, 1, sin(time.mul(hash(dot.seed, 5).mul(0.7).add(0.3)).add(dot.seed.mul(733))))).mul(u.shimmer.mul(2).add(0.9));
         const night = mix(cool, warm, dot.extra.x).mul(grain).mul(glint.mul(1.6).add(1)).mul(pass);
         const day = gilt(cast<F>(grain.mul(p.dust.day).mul(glint.mul(3).add(1)).mul(pass)), tones);
-        const front = clearFront(inWorld(at)).mul(u.front).mul(0.55).add(sky.ringing(at).mul(u.ring).mul(0.8));
+        const front = gleam(overhead(at)).mul(u.front).mul(0.75).add(sky.ringing(at).mul(u.ring).mul(0.8));
         const kept = mix(1, step(fract(dot.seed.mul(29.3)), p.dust.dayShare), sky.gild);
-        return cast<V3>(mix(night, day, sky.gild).mul(kept).add(gilt(cast<F>(front.mul(fract(dot.seed.mul(17)).mul(0.6).add(0.4))), tones).mul(0.5)));
+        return cast<V3>(mix(night, day, gildedAt(sky.gild, cast<F>(hash(dot.seed, 8).mul(0.75)))).mul(kept).add(gilt(cast<F>(front.mul(fract(dot.seed.mul(17)).mul(0.6).add(0.4)).mul(onGold(sky.gild, 1.5))), tones).mul(onGold(sky.gild, 1.8)).mul(0.5)));
       },
     });
 

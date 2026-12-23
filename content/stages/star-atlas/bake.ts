@@ -3,8 +3,8 @@ import { AnimationMixer, Matrix4, type AnimationClip, type BufferAttribute, type
 /**
  * A living body as dots: the surface of an animal model, sampled once and followed through its clips.
  *
- * The beasts of the atlas gather out of their own drawn lines, bend along the way they run and fall
- * back into their stars, one dot at a time. So their dots are not tied to the model's own skeleton
+ * The beasts of the atlas gather out of their own drawn lines, lean into every leap and fall back
+ * into their stars, one dot at a time. So their dots are not tied to the model's own skeleton
  * at run time; instead every dot's path through each clip is worked out here while the world loads
  * (a "vertex animation texture": one row of texels a frame) and the model is let go at once. What is
  * left in memory is a table of positions, and the pictures on the model never reach the graphics card.
@@ -32,18 +32,6 @@ export interface Thinning {
   readonly share: number;
 }
 
-/** Slow wing beats for a bird whose file holds only one pose (a real model, moved about its shoulders). */
-export interface WingFlex {
-  /** Half the body's width as a share of its length: what lies further out is wing. */
-  readonly shoulder: number;
-  /** Degrees the wings swing up and down, and how much later the tips follow (radians). */
-  readonly swing: number;
-  readonly lag: number;
-  /** Seconds of one beat, and moments kept of it. */
-  readonly seconds: number;
-  readonly frames: number;
-}
-
 export interface BodySpec {
   readonly dots: number;
   readonly seed: number;
@@ -53,7 +41,6 @@ export interface BodySpec {
   readonly exclude?: string | undefined;
   readonly clips: readonly ClipSpec[];
   readonly thin?: readonly Thinning[] | undefined;
-  readonly flex?: WingFlex | undefined;
   /** The side of the body that is looked at (forward, up, right): skin that faces away gets only `share` of its dots. */
   readonly seen?: { readonly from: readonly [number, number, number]; readonly share: number } | undefined;
 }
@@ -65,6 +52,8 @@ export interface BodyClip {
   readonly seconds: number;
   /** File units a second the animal moves at in this clip, by its travel or by its standing feet (0: neither tells). */
   readonly pace: number;
+  /** When in the loop (0..1) the forefeet stand, and the hind feet; -1 where nothing strikes the ground in turn (a whale, a bird). */
+  readonly strikes: readonly [number, number];
   /** Index of its first frame among all the frames of the body. */
   readonly first: number;
 }
@@ -166,7 +155,7 @@ export function bakeBody(root: Object3D, animations: readonly AnimationClip[], s
     const cycles = Math.max(1, Math.round(c.cycles ?? 1));
     if (clip) clips.push({ name: clip.name, frames: Math.max(1, c.frames), seconds: Math.max(0.05, clip.duration / cycles), cycles, clip });
   }
-  if (clips.length === 0) clips.push({ name: 'rest', frames: spec.flex?.frames ?? 1, seconds: spec.flex?.seconds ?? 1, cycles: 1, clip: null });
+  if (clips.length === 0) clips.push({ name: 'rest', frames: 1, seconds: 1, cycles: 1, clip: null });
   const frames = clips.reduce((n, c) => n + c.frames, 0);
   const dots = Math.max(1, Math.floor(spec.dots));
   const positions = new Float32Array(frames * dots * 3);
@@ -213,7 +202,8 @@ export function bakeBody(root: Object3D, animations: readonly AnimationClip[], s
     if (c.cycles > 1) close(positions, beyond, at, dots, c.frames, travel);
     settle(positions, at, dots, c.frames, { x: origin.x + (mean.x - origin.mean), y: origin.y, z: mean.z }, travel);
     const pace = travel !== 0 ? Math.abs(travel) / c.seconds : c.clip ? feetPace(positions, at, dots, c.frames, c.seconds, origin.height) : 0;
-    result.push({ name: c.name, frames: c.frames, seconds: c.seconds, pace, first });
+    const strikes = [1, -1].map((end) => footfall(positions, at, dots, c.frames, origin.length, origin.height, end as 1 | -1)) as [number, number];
+    result.push({ name: c.name, frames: c.frames, seconds: c.seconds, pace, strikes, first });
   });
   for (const { o, p, q, s } of saved) {
     o.position.copy(p);
@@ -222,7 +212,6 @@ export function bakeBody(root: Object3D, animations: readonly AnimationClip[], s
   }
   root.updateMatrixWorld(true);
 
-  if (!clips[0]?.clip && spec.flex) flap(positions, normals, dots, frames, spec.flex, origin.length);
   return { dots, frames, clips: result, positions, normals, ...bounds(positions, dots) };
 }
 
@@ -422,33 +411,33 @@ function feetPace(positions: Float32Array, at: number, dots: number, frames: num
   return n > 8 ? Math.max(0, sum / n) : 0;
 }
 
-/** Turns the outer wings about the shoulders, the tips a little later than the arms. */
-function flap(positions: Float32Array, normals: Float32Array, dots: number, frames: number, f: WingFlex, length: number): void {
-  const shoulder = f.shoulder * length;
-  for (let k = 1; k < frames; k++) {
-    positions.copyWithin(k * dots * 3, 0, dots * 3);
-    normals.copyWithin(k * dots * 3, 0, dots * 3);
-  }
+/**
+ * When the feet before the middle of the body (`end` 1) or behind it (-1) stand on the ground: the
+ * middle of that time as a share of the loop, or -1 where they stand all through it, or never.
+ */
+function footfall(positions: Float32Array, at: number, dots: number, frames: number, length: number, height: number, end: 1 | -1): number {
+  // One or two moments are no gait.
+  if (frames < 3) return -1;
+  const mine = (o: number): boolean => (positions[o] as number) * end > length * 0.07;
+  let lowest = Infinity;
+  for (let i = 0; i < frames * dots; i++) if (mine(at + i * 3)) lowest = Math.min(lowest, positions[at + i * 3 + 1] as number);
+  const low = lowest + height * STANDING;
+  let x = 0;
+  let y = 0;
+  let all = 0;
   for (let k = 0; k < frames; k++) {
-    const phase = (k / frames) * Math.PI * 2;
+    const a = (k / frames) * Math.PI * 2;
     for (let i = 0; i < dots; i++) {
-      const o = (k * dots + i) * 3;
-      const z = positions[o + 2] as number;
-      const out = Math.abs(z) - shoulder;
-      if (out <= 0) continue;
-      const side = Math.sign(z);
-      // The arm starts to turn a little outside the shoulder, so that the skin does not break there.
-      const a = (((f.swing * Math.PI) / 180) * Math.sin(phase - (f.lag * out) / (length * 0.5)) * out) / (out + shoulder * 0.5);
-      const c = Math.cos(a);
-      const s = Math.sin(a);
-      positions[o + 1] = (positions[o + 1] as number) + out * s;
-      positions[o + 2] = side * (shoulder + out * c);
-      const ny = normals[o + 1] as number;
-      const nz = (normals[o + 2] as number) * side;
-      normals[o + 1] = ny * c + nz * s;
-      normals[o + 2] = (nz * c - ny * s) * side;
+      const o = at + (k * dots + i) * 3;
+      if (!mine(o) || (positions[o + 1] as number) > low) continue;
+      x += Math.cos(a);
+      y += Math.sin(a);
+      all++;
     }
   }
+  // Evenly spread over the loop the moments cancel out.
+  if (all === 0 || Math.hypot(x, y) < all * 0.3) return -1;
+  return (Math.atan2(y, x) / (Math.PI * 2) + 1) % 1;
 }
 
 function bounds(positions: Float32Array, dots: number): { min: [number, number, number]; max: [number, number, number] } {

@@ -1,6 +1,6 @@
 import { Color, Group, Quaternion, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
-import { dot, exp, float, fract, length, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
+import { acos, clamp, dot, exp, float, fract, length, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
+import { DAYLIGHT, clearFront, environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
 import { EYE, VIEW_AXIS, direction, type Vec3 } from './celestial';
 import type { Atlas } from './atlas';
 
@@ -30,8 +30,12 @@ export const linearOf = (hex: string): Vec3 => {
   return [c.r, c.g, c.b];
 };
 
-/** Undoes what the host takes of added light at night (it dims every layer of a world until the run has earned its day), for what has to look by night exactly as it is given. */
-export const againstNight = (day: F): F => cast<F>(float(1).div(mix(DAYLIGHT.lightShare, 1, day)));
+/**
+ * Undoes what the host takes of added light at night (it dims every layer of a world until the run has
+ * earned its day), for what has to look by night exactly as it is given. It follows the host's own
+ * number, which also rises for a moment with every clear; the hour the sky is painted by is `Sky.day`.
+ */
+export const againstNight = (): F => cast<F>(float(1).div(mix(DAYLIGHT.lightShare, 1, environmentUniforms.daylight)));
 
 /**
  * The light that shows on the screen as this colour. The picture's tone curve takes the least of the
@@ -57,11 +61,39 @@ export function aside(p: V3, inner: number, outer: number): F {
   return cast<F>(smoothstep(Math.cos((inner * Math.PI) / 180), Math.cos((outer * Math.PI) / 180), c));
 }
 
-/** A place in sky space as the world place the clear front is measured at (the turning of the sky left aside). */
-export const inWorld = (p: V3): V3 => cast<V3>(p.add(vec3(...EYE)));
+/** How far from the board (units) the front of a clear is when it passes something so many degrees off the middle of the picture: e-fold per `SPREAD` degrees. */
+const NEAR = 9;
+const SPREAD = 12.5;
+export const frontDistance = (degrees: number): number => NEAR * Math.exp(degrees / SPREAD - 0.6);
+
+/**
+ * A place in sky space as the place in the world at which the front of a clear is measured. By their
+ * true distance the stars would all be reached at once, and long after the board has gone quiet. The
+ * front runs over the sky as it does over the land instead: outward from the board, at an even pace as
+ * the viewer sees it, so that the smallest clear sends its light a good way into the stars.
+ */
+export function overhead(p: V3): V3 {
+  const off = acos(clamp(dot(normalize(p), vec3(...VIEW_AXIS)), -1, 1)).mul(180 / Math.PI);
+  return cast<V3>(frameUniforms.waveOrigin.add(vec3(exp(off.div(SPREAD).sub(0.6)).mul(NEAR), 0, 0)));
+}
+
+/** The gold light a clear's front carries: plain to see for a single line, and no harder for a QUAD than the eye likes. */
+export const gleam = (at: V3): F => cast<F>(exp(clearFront(at).mul(-2.6)).oneMinus());
+
+/**
+ * How far a single dot is gilded when the whole is so far (`gild`): each turns in its own time, from
+ * `late` (0..0.75, its place in the order) on. Chalk half turned to gold is white; so a dot is one or
+ * the other, and between night and day there are simply more and more of gold.
+ */
+export const gildedAt = (gild: F, late: F): F => cast<F>(smoothstep(late, late.add(0.25), gild));
+
+/** What a clear's light is multiplied by where it falls on gold instead of on chalk: gold on gold shows less. */
+export const onGold = (gild: F, more: number): F => cast<F>(mix(1, more, gild));
 
 /** Stars that can ring at once. */
 export const RINGS = 6;
+/** How far a beast's light reaches over the land, degrees as the viewer sees it. */
+const LAMP = 21;
 
 /**
  * The golds a layer paints with, from the shadow of the metal to a leaf that catches the light (see
@@ -116,7 +148,11 @@ export class Sky {
   readonly u = {
     /** 0..1: how much of the sky is gilded (the run's light and its progress, eased). */
     gild: uniform(1),
+    /** The hour: 0 by night, 1 when the run has earned its day. */
+    day: uniform(1),
   };
+  /** A beast's light on the land below it, one on either side: the direction it falls in (from the eye), and how strong it is. */
+  readonly lamps = [uniform(new Vector4(0, 0, -1, 0)), uniform(new Vector4(0, 0, -1, 0))] as const;
   /** The turning of the sky undone, as three rows: what is painted on the dome itself turns with the rest. */
   readonly rows = [uniform(new Vector3(1, 0, 0)), uniform(new Vector3(0, 1, 0)), uniform(new Vector3(0, 0, 1))] as const;
   /** Set by the constellations layer. */
@@ -165,6 +201,7 @@ export class Sky {
     this.rows[0].value.set(1, 0, 0).applyQuaternion(this.turn);
     this.rows[1].value.set(0, 1, 0).applyQuaternion(this.turn);
     this.rows[2].value.set(0, 0, 1).applyQuaternion(this.turn);
+    this.u.day.value = frame.game.daylight ?? 1;
     this.atlas?.step(frame, this);
   }
 
@@ -197,6 +234,16 @@ export class Sky {
     return cast<F>(sum.min(2));
   }
 
+  /** The gold light the beasts throw on the ground at `at` (world): a pool under each, that fades out evenly. */
+  lamplight(at: V3): F {
+    const d = normalize(at.sub(vec3(...EYE)));
+    const pool = (lamp: V4): F => {
+      const t = smoothstep(Math.cos((LAMP * Math.PI) / 180), 1, dot(d, lamp.xyz));
+      return cast<F>(t.mul(t).mul(lamp.w));
+    };
+    return cast<F>(pool(cast<V4>(this.lamps[0])).add(pool(cast<V4>(this.lamps[1]))));
+  }
+
   /** A direction of the world as the turning sky sees it. */
   unturned(d: V3): V3 {
     return cast<V3>(vec3(dot(d, this.rows[0]), dot(d, this.rows[1]), dot(d, this.rows[2])));
@@ -208,7 +255,7 @@ export class Sky {
   }
 
   get day(): F {
-    return cast<F>(environmentUniforms.daylight);
+    return cast<F>(this.u.day);
   }
 }
 
@@ -221,6 +268,13 @@ export function skyOf(ctx: EnvironmentContext): Sky {
   }
   return sky;
 }
+
+/**
+ * How much wider the dots of a layer are drawn when the detail setting leaves fewer of them (or finer
+ * when there are more): a body, a line or a cloud keeps its substance. `wanted`: the count of the
+ * manifest, `given`: how many are made.
+ */
+export const fullness = (wanted: number, given: number): number => Math.max(0.8, Math.min(1.5, (wanted / Math.max(1, given)) ** 0.42));
 
 /** Eases `current` towards `target` with a time constant of `seconds`. */
 export const ease = (current: number, target: number, dt: number, seconds: number): number => current + (target - current) * (1 - Math.exp(-Math.max(0, dt) / Math.max(1e-3, seconds)));

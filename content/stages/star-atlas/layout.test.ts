@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { placeFigures, type Figure } from './atlas';
-import { beastsSchema, waypoints } from './beasts';
+import { beastsSchema } from './beasts';
 import { EYE, VIEW_AXIS, addScaled3, cross3, dot3, offAxis, type Vec3 } from './celestial';
 import { atlasSchema } from './figures';
 import { fitBody, onBody, type Fit } from './fit';
+import { Course, Passage, newStance } from './pass';
 import stage from './stage.json';
-import { Way, newPlace } from './way';
 
 /** The composition of the manifest: what stands where, before the viewer of a wide and of an ordinary screen. */
 interface Layer {
@@ -124,30 +124,46 @@ describe('the beasts', () => {
     }
   });
 
-  it('pass the board on their own side, clear of it from the first step to the last', () => {
-    for (const { b, figure, fit } of cast.filter((c) => c.b.runs)) {
-      const way = new Way();
+  it('pass the board on their own side, clear of it from the first step to the last, large and whole in a wide picture', () => {
+    const runners = cast.filter((c) => c.b.runs);
+    for (const { b, figure, fit } of runners) {
       const side = figure.side === 0 ? -1 : 1;
-      way.lay(inFront(figure, fit.origin), fit.forward, fit.up, fit.scale, waypoints(b.way ?? beasts.way, fit.scale), side, beasts.bank);
-      const at = newPlace();
-      const wide = b.view === 'below' || b.view === 'above' ? 0.7 : 0.16;
-      let nearest = Infinity;
-      for (let q = 0; q <= way.total; q += 0.1) {
-        for (const x of [-0.5, 0, 0.5]) {
-          way.at(q + x, at);
-          const right = cross3([at.fx, at.fy, at.fz], [at.ux, at.uy, at.uz]);
-          for (const y of [0, 0.5]) {
-            for (const z of [-wide, wide]) {
-              const p: Vec3 = [at.x + (at.ux * y + right[0] * z) * at.length, at.y + (at.uy * y + right[1] * z) * at.length, at.z + (at.uz * y + right[2] * z) * at.length];
-              expect(p[0] * side, b.figure).toBeGreaterThan(0);
-              // Beyond the viewer there is no picture to keep clear.
-              if (p[2] < -5) expect(offAxis(p), `${b.figure} at ${q.toFixed(1)} of ${way.total.toFixed(1)}`).toBeGreaterThan(CALM - 3);
-              nearest = Math.min(nearest, Math.hypot(...p));
+      const bird = b.view === 'below' || b.view === 'above';
+      const [tall, wide] = bird ? [0.2, 0.72] : [0.6, 0.14];
+      const passage = new Passage();
+      passage.lay({ origin: inFront(figure, fit.origin), forward: fit.forward, up: fit.up, length: fit.scale, side, middle: tall / 2, wide, grow: b.grow, bank: b.bank }, new Course(b.moments ?? beasts.pass.moments), beasts.pass);
+      const at = newStance();
+      let largest = 0;
+      for (let t = 0; t <= 1; t += 0.01) {
+        passage.at(t, at);
+        const right = cross3([at.fx, at.fy, at.fz], [at.ux, at.uy, at.uz]);
+        const on = (x: number, y: number, z: number): Vec3 => {
+          const part = (k: 0 | 1 | 2): number => ([at.x, at.y, at.z][k] as number) + (([at.fx, at.fy, at.fz][k] as number) * x + ([at.ux, at.uy, at.uz][k] as number) * y + right[k] * z) * at.length;
+          return [part(0), part(1), part(2)];
+        };
+        for (const x of [-0.5, -0.3, 0, 0.25, 0.5]) {
+          for (const y of [0, tall]) {
+            // A bird is widest at its shoulders, and slender at its beak and its tail.
+            const half = bird && Math.abs(x) > 0.27 ? wide * 0.25 : wide;
+            for (const z of [-half, half]) {
+              const p = on(x, y, z);
+              expect(p[0] * side, `${b.figure} at ${t.toFixed(2)}`).toBeGreaterThan(0);
+              // The piece previews beside the board end at thirteen degrees.
+              expect(offAxis(p), `${b.figure} at ${t.toFixed(2)}`).toBeGreaterThan(CALM - 4);
+              // The last leap may brush the upper edge.
+              expect(Math.abs(onScreen(p, WIDE).y), `${b.figure} at ${t.toFixed(2)}`).toBeLessThan(t < 0.9 ? 0.95 : 1.12);
+              // From its nose to its haunches it is always there; its tail may trail out of the picture.
+              expect(Math.abs(onScreen(p, WIDE).x), `${b.figure} at ${t.toFixed(2)}`).toBeLessThan(x < -0.3 ? 1.2 : 1.05);
             }
           }
         }
+        // On an ordinary screen its head is in the picture all the way.
+        expect(Math.abs(onScreen(on(0.42, tall / 2, 0), ORDINARY).x), `${b.figure} at ${t.toFixed(2)}`).toBeLessThan(0.9);
+        largest = Math.max(largest, (Math.max(1, wide * 2) * at.length) / Math.hypot(at.x, at.y, at.z));
       }
-      expect(nearest, b.figure).toBeLessThan(45);
+      // Larger than anything else in the sky: it (or a bird's span) fills the free side of the picture.
+      expect((largest * 180) / Math.PI, b.figure).toBeGreaterThan(22);
     }
+    expect(runners.length).toBe(6);
   });
 });
