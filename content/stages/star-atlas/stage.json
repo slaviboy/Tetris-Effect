@@ -1,0 +1,811 @@
+{
+  "schemaVersion": 1,
+  "id": "star-atlas",
+  "name": "Star Atlas",
+  "description": "A celestial atlas of the seventeenth century comes alive. Under the true night sky a gilt pen draws the constellations star by star; then the beasts themselves rise out of their lines in gold dust, breathe, walk and go back to their stars.",
+  "order": 31,
+  "tags": [
+    "stars",
+    "night",
+    "creatures",
+    "gold"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "palette": {
+    "accent": "#e6aa4c",
+    "secondary": "#4f86c6",
+    "highlight": "#ffe6b4",
+    "fog": "#0b1826",
+    "plate": "#04080e"
+  },
+  "fog": {
+    "color": "#0b1826",
+    "density": 0.0008
+  },
+  "backdrop": {
+    "top": "#0a1728",
+    "bottom": "#050a12",
+    "glow": "#23506e"
+  },
+  "lighting": {
+    "key": {
+      "color": "#f2e6cf",
+      "intensity": 1.25,
+      "azimuth": -38,
+      "elevation": 40
+    },
+    "rim": {
+      "color": "#9fb8ff",
+      "intensity": 0.5
+    },
+    "ambient": {
+      "sky": "#1b2c44",
+      "ground": "#100c08",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#ffd08a",
+        "intensity": 7,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#8fb4ff",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.04,
+    "contrast": 1.1,
+    "tint": [
+      1.02,
+      1,
+      0.98
+    ],
+    "vignette": 0.34,
+    "bloomThreshold": 0.32,
+    "bloomRadius": 0.5,
+    "toneMapping": "neutral",
+    "envIntensity": 0.28,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": -3,
+    "yaw": 0,
+    "sway": 0.4,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#f6d38a",
+      "O": "#f7d998",
+      "T": "#f3ca7a",
+      "S": "#f5d084",
+      "Z": "#f1c56f",
+      "J": "#f4cd80",
+      "L": "#f8dc9e"
+    }
+  },
+  "requires": {
+    "sdk": "^1.10.0"
+  },
+  "clearWave": {
+    "far": 900,
+    "travel": 3.6
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "vault",
+        "type": "starAtlasVault",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "land",
+        "type": "terrain",
+        "params": {
+          "height": {
+            "base": -13.4,
+            "seed": 137,
+            "floor": -1.4,
+            "layers": [
+              {
+                "type": "fbm",
+                "amplitude": 11,
+                "scale": 46,
+                "octaves": 4,
+                "band": {
+                  "near": -30,
+                  "ramp": 46,
+                  "far": 118
+                }
+              },
+              {
+                "type": "fbm",
+                "amplitude": 3,
+                "scale": 90,
+                "octaves": 3
+              },
+              {
+                "type": "fbm",
+                "amplitude": 24,
+                "scale": 118,
+                "octaves": 4,
+                "offset": [
+                  37,
+                  60
+                ],
+                "band": {
+                  "near": 170,
+                  "ramp": 110,
+                  "far": 470
+                }
+              },
+              {
+                "type": "dunes",
+                "amplitude": 1.8,
+                "wavelength": 38,
+                "direction": 64,
+                "crest": 0.62,
+                "warp": 0.6,
+                "variation": 0.7
+              }
+            ],
+            "clearing": {
+              "center": [
+                0,
+                -14
+              ],
+              "radius": 22,
+              "falloff": 40,
+              "depth": -0.6
+            }
+          },
+          "mesh": {
+            "near": 12,
+            "far": 460,
+            "rows": 190,
+            "cols": 200,
+            "spread": 1.45
+          },
+          "colors": {
+            "low": "#9f9892",
+            "high": "#b3a79a",
+            "rock": "#98918b",
+            "snow": "#b3a79a",
+            "snowLine": 60,
+            "sparkle": "#ffe0a8"
+          },
+          "ripples": {
+            "strength": 0.05,
+            "wavelength": 2.4,
+            "direction": 64,
+            "speed": 0,
+            "fadeDistance": 60
+          },
+          "sparkle": 0,
+          "roughness": 0.95,
+          "rockSlope": 0.7,
+          "clearWave": {
+            "glint": 0.2,
+            "sheen": 0.35,
+            "color": "#e6aa4c"
+          },
+          "haze": {
+            "color": "#6a5d4d",
+            "density": 0.0042
+          }
+        },
+        "bind": []
+      },
+      {
+        "id": "engraving",
+        "type": "starAtlasEngraving",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "field",
+        "type": "starAtlasField",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "figures",
+        "type": "starAtlasFigures",
+        "params": {
+          "figures": [
+            {
+              "id": "leo",
+              "azimuth": -26.5,
+              "elevation": 7.5,
+              "roll": 4,
+              "scale": 0.29,
+              "near": 0.46,
+              "front": [
+                31.5,
+                6.5
+              ],
+              "at": 0
+            },
+            {
+              "id": "ursa-major",
+              "azimuth": -28.5,
+              "elevation": 17,
+              "roll": 6,
+              "scale": 0.21,
+              "near": 0.4,
+              "front": [
+                31.5,
+                6.5
+              ],
+              "at": 0.2
+            },
+            {
+              "id": "canis-major",
+              "azimuth": -38.2,
+              "elevation": 4.9,
+              "roll": -38,
+              "scale": 0.34,
+              "near": 0.72,
+              "front": [
+                31,
+                6.5
+              ],
+              "at": 0.4
+            },
+            {
+              "id": "corvus",
+              "azimuth": -29.5,
+              "elevation": 3.3,
+              "roll": -10,
+              "scale": 0.5,
+              "near": 0.5,
+              "at": 0.6
+            },
+            {
+              "id": "orion",
+              "azimuth": -37,
+              "elevation": 12.6,
+              "roll": 0,
+              "scale": 0.34,
+              "near": 0.34,
+              "at": 0.8
+            },
+            {
+              "id": "pegasus",
+              "azimuth": 27.5,
+              "elevation": 10,
+              "roll": 180,
+              "scale": 0.2,
+              "near": 0.3,
+              "front": [
+                31.5,
+                6.5
+              ],
+              "at": 0.1
+            },
+            {
+              "id": "aquila",
+              "azimuth": 25.5,
+              "elevation": 17.6,
+              "roll": 0,
+              "scale": 0.33,
+              "near": 0.62,
+              "front": [
+                31,
+                7
+              ],
+              "at": 0.25
+            },
+            {
+              "id": "delphinus",
+              "azimuth": 37,
+              "elevation": 8,
+              "roll": 0,
+              "scale": 0.8,
+              "near": 1.75,
+              "front": [
+                31.5,
+                6.5
+              ],
+              "at": 0.4
+            },
+            {
+              "id": "cetus",
+              "azimuth": 31,
+              "elevation": 3.9,
+              "roll": -12,
+              "scale": 0.172,
+              "near": 0.37,
+              "front": [
+                31.5,
+                6.5
+              ],
+              "at": 0.6
+            },
+            {
+              "id": "camelopardalis",
+              "azimuth": 35,
+              "elevation": 16,
+              "roll": 0,
+              "scale": 0.26,
+              "near": 0.26,
+              "at": 0.8
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "grid",
+        "type": "starAtlasGrid",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "beasts",
+        "type": "starAtlasBeasts",
+        "params": {
+          "beasts": [
+            {
+              "figure": "leo",
+              "src": "/content/shared/creatures/lion.glb",
+              "yaw": 90,
+              "view": "right",
+              "thin": [
+                {
+                  "part": "mane|fur",
+                  "share": 0.17
+                }
+              ],
+              "stars": [
+                [
+                  "Alterf",
+                  0.47,
+                  0.4
+                ],
+                [
+                  "Rasalas",
+                  0.32,
+                  0.53
+                ],
+                [
+                  "Algieba",
+                  0.16,
+                  0.45
+                ],
+                [
+                  "Regulus",
+                  0.26,
+                  0.2
+                ],
+                [
+                  "Zosma",
+                  -0.27,
+                  0.42
+                ],
+                [
+                  "Chertan",
+                  -0.24,
+                  0.27
+                ],
+                [
+                  "Denebola",
+                  -0.5,
+                  0.2
+                ],
+                [
+                  "Sigma Leonis",
+                  -0.25,
+                  0.03
+                ],
+                [
+                  "Subra",
+                  0.38,
+                  0.03
+                ]
+              ],
+              "stand": {
+                "clip": "Idle_Breathe",
+                "frames": 12
+              },
+              "walk": {
+                "clip": "Walk",
+                "frames": 12,
+                "rate": 0.75
+              },
+              "run": {
+                "clip": "Run_Gallop",
+                "frames": 10
+              }
+            },
+            {
+              "figure": "pegasus",
+              "src": "/content/shared/creatures/akhal-teke.glb",
+              "yaw": 90,
+              "view": "left",
+              "thin": [
+                {
+                  "part": "Hair",
+                  "share": 0.5
+                }
+              ],
+              "stars": [
+                [
+                  "Enif",
+                  0.5,
+                  0.42
+                ],
+                [
+                  "Biham",
+                  0.42,
+                  0.53
+                ],
+                [
+                  "Markab",
+                  0.12,
+                  0.43
+                ],
+                [
+                  "Scheat",
+                  0.22,
+                  0.25
+                ],
+                [
+                  "Algenib",
+                  -0.17,
+                  0.42
+                ],
+                [
+                  "Alpheratz",
+                  -0.12,
+                  0.27
+                ],
+                [
+                  "Pi Pegasi",
+                  0.42,
+                  0.1
+                ]
+              ],
+              "stand": {
+                "clip": "Chewing",
+                "frames": 12,
+                "rate": 0.8
+              },
+              "walk": {
+                "clip": "Trot",
+                "frames": 14,
+                "cycles": 4,
+                "rate": 0.55
+              },
+              "run": {
+                "clip": "Run_Gallop",
+                "frames": 14,
+                "cycles": 4
+              }
+            },
+            {
+              "figure": "ursa-major",
+              "src": "/content/shared/creatures/bear.glb",
+              "yaw": 90,
+              "view": "right",
+              "stars": [
+                [
+                  "Muscida",
+                  0.49,
+                  0.37
+                ],
+                [
+                  "23 UMa",
+                  0.33,
+                  0.56
+                ],
+                [
+                  "Dubhe",
+                  0.08,
+                  0.62
+                ],
+                [
+                  "Merak",
+                  0.02,
+                  0.4
+                ],
+                [
+                  "Megrez",
+                  -0.4,
+                  0.5
+                ],
+                [
+                  "Phecda",
+                  -0.36,
+                  0.3
+                ],
+                [
+                  "Talitha",
+                  0.35,
+                  0.05
+                ],
+                [
+                  "Alula Borealis",
+                  -0.3,
+                  0.02
+                ]
+              ],
+              "stand": {
+                "clip": "Stand_Breathing_01",
+                "frames": 10
+              },
+              "walk": {
+                "clip": "WalkSlow",
+                "frames": 14
+              },
+              "run": {
+                "clip": "Run",
+                "frames": 10
+              }
+            },
+            {
+              "figure": "canis-major",
+              "src": "/content/shared/creatures/wolf.glb",
+              "yaw": 90,
+              "view": "right",
+              "stars": [
+                [
+                  "Theta CMa",
+                  0.44,
+                  0.74
+                ],
+                [
+                  "Muliphein",
+                  0.3,
+                  0.62
+                ],
+                [
+                  "Sirius",
+                  0.38,
+                  0.44
+                ],
+                [
+                  "Mirzam",
+                  0.42,
+                  0.04
+                ],
+                [
+                  "Wezen",
+                  -0.12,
+                  0.34
+                ],
+                [
+                  "Aludra",
+                  -0.48,
+                  0.2
+                ],
+                [
+                  "Furud",
+                  0,
+                  0.02
+                ]
+              ],
+              "stand": {
+                "clip": "Howl",
+                "frames": 14,
+                "rate": 0.7
+              },
+              "walk": {
+                "clip": "Intimidation Walk",
+                "frames": 12,
+                "rate": 0.8
+              },
+              "runs": false
+            },
+            {
+              "figure": "aquila",
+              "src": "/content/shared/creatures/bald-eagle.glb",
+              "yaw": 90,
+              "view": "below",
+              "stars": [
+                [
+                  "Altair",
+                  0.35,
+                  0
+                ],
+                [
+                  "Okab",
+                  0.2,
+                  -0.75
+                ],
+                [
+                  "Tseen Foo",
+                  0.2,
+                  0.75
+                ],
+                [
+                  "Al Thalimain",
+                  -0.5,
+                  0
+                ],
+                [
+                  "Delta Aquilae",
+                  -0.1,
+                  0
+                ]
+              ],
+              "stand": {
+                "clip": "motion4",
+                "frames": 12,
+                "cycles": 13,
+                "rate": 0.36
+              },
+              "run": {
+                "clip": "motion4",
+                "frames": 12,
+                "cycles": 13,
+                "rate": 0.62
+              }
+            },
+            {
+              "figure": "cetus",
+              "src": "/content/shared/creatures/humpback-whale.glb",
+              "yaw": 180,
+              "view": "left",
+              "stars": [
+                [
+                  "Menkar",
+                  0.48,
+                  0.12
+                ],
+                [
+                  "Mu Ceti",
+                  0.4,
+                  0.2
+                ],
+                [
+                  "Mira",
+                  0.08,
+                  0.1
+                ],
+                [
+                  "Baten Kaitos",
+                  -0.12,
+                  0.08
+                ],
+                [
+                  "Eta Ceti",
+                  -0.3,
+                  0.16
+                ],
+                [
+                  "Iota Ceti",
+                  -0.5,
+                  0.2
+                ]
+              ],
+              "stand": {
+                "clip": "Take 001",
+                "frames": 20,
+                "rate": 0.8
+              },
+              "run": {
+                "clip": "Take 001",
+                "frames": 20,
+                "rate": 1.6
+              }
+            },
+            {
+              "figure": "delphinus",
+              "src": "/content/shared/creatures/dolphin.glb",
+              "yaw": 90,
+              "view": "left",
+              "include": "^Object_(48|56)$",
+              "stars": [
+                [
+                  "Gamma Delphini",
+                  0.42,
+                  0.12
+                ],
+                [
+                  "Sualocin",
+                  0.15,
+                  0.25
+                ],
+                [
+                  "Delta Delphini",
+                  0.2,
+                  0.09
+                ],
+                [
+                  "Rotanev",
+                  -0.08,
+                  0.18
+                ],
+                [
+                  "Aldulfin",
+                  -0.5,
+                  0.02
+                ]
+              ],
+              "stand": {
+                "clip": "Scene",
+                "frames": 14,
+                "rate": 0.55
+              },
+              "run": {
+                "clip": "Scene",
+                "frames": 14,
+                "rate": 0.9
+              }
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "leaf",
+        "type": "starAtlasLeaf",
+        "params": {},
+        "bind": []
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "starAtlasLeafing",
+      "params": {}
+    },
+    "landing": {
+      "shape": "star"
+    },
+    "transition": {
+      "effect": "stars",
+      "params": {
+        "colors": [
+          "#ffe6b4",
+          "#e6aa4c",
+          "#8fb4ff"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 62,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "star-atlas-main",
+        "title": "Compass and Gold Leaf",
+        "kind": "composition",
+        "src": "music/main.ts"
+      }
+    ],
+    "defaultTrack": "star-atlas-main"
+  },
+  "ambience": {
+    "preset": "cosmos",
+    "level": 0.6
+  },
+  "sfx": {
+    "preset": "crystal",
+    "material": "paper"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "module": "stage.ts",
+  "thumbnail": "previews/thumb.jpg"
+}
