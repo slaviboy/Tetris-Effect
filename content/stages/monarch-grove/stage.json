@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "id": "monarch-grove",
+  "name": "Monarch Grove",
+  "description": "A cold fir forest three thousand metres up, where millions of monarch butterflies sleep through the winter. When the sun reaches a tree, the tree takes to the air.",
+  "order": 46,
+  "tags": ["forest", "butterflies", "creatures", "mountains", "day", "calm"],
+  "module": "stage.ts",
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "palette": {"accent": "#ff8a1e", "secondary": "#5fa8a6", "highlight": "#ffe3bd", "fog": "#04090d", "plate": "#010406"},
+  "fog": {"color": "#04090d", "density": 0.0014},
+  "backdrop": {"top": "#0b1a24", "bottom": "#04090a", "glow": "#1f4a4c"},
+  "lighting": {
+    "key": {"color": "#bfe8dc", "intensity": 1.2, "azimuth": 15, "elevation": 40},
+    "rim": {"color": "#ffd9a8", "intensity": 0.6},
+    "ambient": {"sky": "#16302c", "ground": "#04080a", "intensity": 0.5},
+    "accents": [{"color": "#ff9a3c", "intensity": 6, "x": -9, "y": -6, "z": 6}, {"color": "#5fa8a6", "intensity": 5, "x": 9, "y": 8, "z": 6}],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.12,
+    "tint": [0.98, 1.02, 1],
+    "vignette": 0.38,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {"pitch": 2, "yaw": 0, "sway": 0.35, "targetY": 0},
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {"I": "#ff8a1e", "O": "#ff9630", "T": "#ff7e12", "S": "#ff8f26", "Z": "#fb7408", "J": "#ff8418", "L": "#ff9b38"}
+  },
+  "requires": {"sdk": "^1.10.0"},
+  "clearWave": {"near": 9, "far": 500, "travel": 2.8},
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {"section": ["drop"], "layer": "monarchs", "target": "flight", "scale": 1.35, "anticipate": 0.8},
+      {"section": ["drop"], "layer": "monarchs", "target": "bask", "scale": 1.15, "anticipate": 0.6},
+      {"section": ["break", "bridge"], "layer": "monarchs", "target": "breath", "scale": 1.2},
+      {"section": ["break", "bridge"], "layer": "monarchs", "target": "flight", "scale": 0.65},
+      {"section": ["bridge"], "layer": "monarchs", "target": "glow", "scale": 1.4}
+    ]
+  },
+  "events": [
+    {"layer": "monarchs", "on": "combo>=3", "quantize": "bar", "cooldown": 14, "action": "burst", "params": {"lines": 1}},
+    {"layer": "monarchs", "on": "levelUp", "quantize": "bar", "cooldown": 20, "action": "burst", "params": {"lines": 2}}
+  ],
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#868f97",
+          "mid": "#8f9da3",
+          "midHeight": 0.22,
+          "horizon": "#9bafb3",
+          "bottom": "#8c918c",
+          "horizonGlow": 0.1,
+          "horizonWidth": 0.12,
+          "stars": 0,
+          "starSize": 1,
+          "nebula": 0,
+          "clearWave": {"glow": 0.3, "color": "#ffd9a8", "stars": 0.4},
+          "dusk": {"top": "#4a5a78", "mid": "#50627e", "horizon": "#5c7088", "exposure": 1}
+        },
+        "bind": [
+          {"feature": "game.night", "mode": "add", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "dusk", "amount": 1},
+          {"feature": "game.night", "mode": "add", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "stars", "amount": 2.4}
+        ]
+      },
+      {
+        "id": "ridges",
+        "type": "ridges",
+        "params": {
+          "span": [-70, 70],
+          "hazeColor": "#97a9ae",
+          "rimColor": "#b8ccc8",
+          "clearWave": {"sheen": 0.4},
+          "layers": [
+            {
+              "distance": 900,
+              "height": 120,
+              "base": -20,
+              "scale": 0.55,
+              "roughness": 0.6,
+              "seed": 5,
+              "rock": "#8f9a9c",
+              "snow": "#a8b4b4",
+              "snowAmount": 0,
+              "haze": 0.8,
+              "rim": 0.03
+            },
+            {
+              "distance": 620,
+              "height": 74,
+              "base": -20,
+              "scale": 0.8,
+              "roughness": 0.65,
+              "seed": 12,
+              "rock": "#868f90",
+              "snow": "#a0acac",
+              "snowAmount": 0,
+              "haze": 0.55,
+              "rim": 0.03
+            },
+            {
+              "distance": 430,
+              "height": 36,
+              "base": -20,
+              "scale": 1.2,
+              "roughness": 0.7,
+              "seed": 21,
+              "rock": "#7f8685",
+              "snow": "#98a4a4",
+              "snowAmount": 0,
+              "haze": 0.3,
+              "rim": 0.02
+            }
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "floor",
+        "type": "terrain",
+        "params": {
+          "height": {
+            "base": -12.5,
+            "seed": 46,
+            "floor": 0,
+            "layers": [
+              {"type": "fbm", "amplitude": 1.1, "scale": 30, "octaves": 4},
+              {"type": "fbm", "amplitude": 9, "scale": 170, "octaves": 3, "band": {"near": 170, "ramp": 120, "far": 5000}}
+            ],
+            "clearing": {"center": [0, 6], "radius": 30, "falloff": 30, "depth": 0}
+          },
+          "mesh": {"near": 10, "far": 430, "rows": 200, "cols": 220, "spread": 1.45},
+          "colors": {"low": "#968d86", "high": "#a29a90", "rock": "#969490"},
+          "patches": {"color": "#93978b", "amount": 0.7, "scale": 9},
+          "ripples": {"strength": 0.12, "wavelength": 1.1, "direction": 20, "speed": 0, "fadeDistance": 60},
+          "sparkle": 0,
+          "roughness": 0.96,
+          "rockSlope": 0.6,
+          "shade": [
+            {"at": [-22.3, -9.2], "radius": 7, "strength": 0.75},
+            {"at": [28.2, -15], "radius": 7, "strength": 0.75},
+            {"at": [-51.6, -32.7], "radius": 9, "strength": 0.75},
+            {"at": [33.7, -52.4], "radius": 9, "strength": 0.75},
+            {"at": [-38.3, -74.2], "radius": 9, "strength": 0.75},
+            {"at": [66, -52], "radius": 9, "strength": 0.75},
+            {"at": [-17.5, -14], "radius": 7.4, "strength": 0.7},
+            {"at": [22, -19], "radius": 7.4, "strength": 0.7},
+            {"at": [-27, -34], "radius": 8.1, "strength": 0.7},
+            {"at": [27, -40], "radius": 8.8, "strength": 0.7},
+            {"at": [-34, -58], "radius": 10.8, "strength": 0.7},
+            {"at": [45, -36], "radius": 9.5, "strength": 0.7}
+          ],
+          "shadeColor": "#0a1012",
+          "clearWave": {"glint": 0.2, "sheen": 0.5, "color": "#ffd9a8"},
+          "haze": {"color": "#4f656c", "density": 0.006}
+        },
+        "bind": [{"feature": "game.night", "mode": "add", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "light", "amount": 3}]
+      },
+      {
+        "id": "litter",
+        "type": "groveLitter",
+        "params": {"haze": {"color": "#4f656c", "density": 0.006}},
+        "bind": []
+      },
+      {
+        "id": "mist",
+        "type": "groveMist",
+        "params": {
+          "banks": [
+            {"center": [-44, -9, -30], "spread": [56, 4, 60], "count": 9, "width": [30, 58], "height": [9, 15]},
+            {"center": [48, -9, -34], "spread": [56, 4, 60], "count": 9, "width": [30, 58], "height": [9, 15]},
+            {"center": [-78, -5, -105], "spread": [90, 8, 70], "count": 7, "width": [60, 110], "height": [18, 32]},
+            {"center": [80, -5, -110], "spread": [90, 8, 70], "count": 7, "width": [60, 110], "height": [18, 32]}
+          ]
+        },
+        "bind": []
+      },
+      {
+        "id": "rays-left",
+        "type": "godRays",
+        "params": {
+          "count": 30,
+          "sun": [-0.11, 0.848, -0.518],
+          "center": [-42, 46, -40],
+          "size": [44, 60],
+          "length": [48, 74],
+          "width": [2.5, 11],
+          "color": "#fff0d4",
+          "intensity": 0.26,
+          "shimmer": 0.3,
+          "sway": 0.4,
+          "near": 16,
+          "fog": 0.5,
+          "play": 0.4,
+          "seed": 3
+        },
+        "bind": [
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "intensity",
+            "amount": -1,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "rays-right",
+        "type": "godRays",
+        "params": {
+          "count": 30,
+          "sun": [-0.11, 0.848, -0.518],
+          "center": [46, 46, -46],
+          "size": [44, 60],
+          "length": [48, 74],
+          "width": [2.5, 11],
+          "color": "#fff0d4",
+          "intensity": 0.26,
+          "shimmer": 0.3,
+          "sway": 0.4,
+          "near": 16,
+          "fog": 0.5,
+          "play": 0.4,
+          "seed": 4
+        },
+        "bind": [
+          {
+            "feature": "game.night",
+            "mode": "mul",
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "target": "intensity",
+            "amount": -1,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "monarchs",
+        "type": "monarchSwarm",
+        "params": {"haze": {"color": "#4f656c", "density": 0.006}},
+        "bind": []
+      },
+      {
+        "id": "motes",
+        "type": "particles",
+        "params": {
+          "count": 900,
+          "center": [0, -2, -26],
+          "size": [120, 26, 84],
+          "color": "#ffe0b8",
+          "colorB": "#c8e0dc",
+          "minSize": 0.04,
+          "maxSize": 0.12,
+          "velocity": [0.1, 0.05, 0],
+          "turbulence": 0.5,
+          "twinkle": 0.3,
+          "brightness": 0.5,
+          "shape": "soft",
+          "additive": true,
+          "seed": 37,
+          "bloom": 0.05,
+          "clearWave": {"brightness": 1.2, "stir": 1.5},
+          "flow": {"strength": 0.8, "scale": 16, "speed": 0.3, "streak": 0}
+        },
+        "bind": []
+      }
+    ]
+  },
+  "reactivity": {"profiles": [{"name": "clear-glow", "layers": ["sky", "floor"], "amount": 0.5}], "bindings": []},
+  "effects": {
+    "lineClear": {"effect": "petalShatter", "params": {"colors": ["#ff8a1e", "#ffb35a", "#2a1508", "#fff0dc"]}},
+    "landing": {"shape": "soft"},
+    "transition": {"effect": "leaves", "params": {"colors": ["#ff8a1e", "#e0600a", "#ffb35a", "#241208"]}}
+  },
+  "music": {
+    "bpm": 184,
+    "beatsPerBar": 6,
+    "defaultTrack": "monarch-grove-main",
+    "tracks": [{"id": "monarch-grove-main", "title": "The Trees Are Breathing", "kind": "composition", "src": "music/main.ts"}]
+  },
+  "ambience": {"preset": "forest", "level": 0.7},
+  "sfx": {"preset": "organic", "material": "wood"},
+  "unlock": {"type": "always"},
+  "thumbnail": "previews/thumb.jpg"
+}
