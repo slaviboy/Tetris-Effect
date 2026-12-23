@@ -18,7 +18,7 @@
  * The lake needs nothing of its own: a line of sight that meets the water goes on through the
  * mirrored cave (`Cave.look`), so the reflections have the same even density as the rock.
  */
-import { EYE, FAR, randoms, type Cave, type Hit } from './field';
+import { atOnce, EYE, FAR, randoms, type Cave, type Hit } from './field';
 
 export interface ScanOptions {
   /** Points wanted, everything together. */
@@ -349,11 +349,7 @@ export function* survey(cave: Cave, o: ScanOptions): Generator<void, Scan> {
 
 /** The whole survey at once (tests). */
 export function surveyNow(cave: Cave, o: ScanOptions): Scan {
-  const run = survey(cave, o);
-  for (;;) {
-    const step = run.next();
-    if (step.done) return step.value;
-  }
+  return atOnce(survey(cave, o));
 }
 
 /** The angle a point stands off the line of sight's axis, as a tangent to the side. */

@@ -3,7 +3,7 @@ import { cos, dot, float, mix, sin, step, vec3 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { settle } from './colony';
 import { acrossOf } from './scan';
-import { cast, echoLight, hollow, lit, other, pixelsAt, release, unmirror, water, type F, type V3 } from './shared';
+import { cast, echoLight, hollow, inSlices, lit, other, pixelsAt, release, unmirror, water, type F, type V3 } from './shared';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -23,9 +23,9 @@ const schema = z.object({
   /** How much of its size a light keeps, for all of them at once. */
   size: z.number().min(0.2).max(4).default(1),
   /** Slow waves of light that wander through the colonies: how deep, how long (world units), how many seconds each takes. */
-  wave: z.number().min(0).max(1).default(0.28),
+  wave: z.number().min(0).max(1).default(0.42),
   waveLength: z.number().min(2).max(400).default(46),
-  waveSeconds: z.number().min(1).max(200).default(15),
+  waveSeconds: z.number().min(1).max(200).default(10),
   /** What an echo, and the world's clear front, add as they pass: disturbed larvae burn brighter. */
   roused: z.number().min(0).max(5).default(0.75),
   front: z.number().min(0).max(5).default(0.9),
@@ -55,7 +55,7 @@ export const echoGlowworms: ComponentFactory<Params> = {
   schema,
   async create(ctx: EnvironmentContext, p) {
     const h = await hollow(ctx);
-    const all = settle(h.cave, h.colonies, { count: scaledCount(p.count, ctx.quality.detail, ctx.quality.particles), seed: p.seed, side: p.picture.side, up: p.picture.up, down: p.picture.down, threads: p.threads, thread: p.thread, bead: p.bead });
+    const all = await inSlices(settle(h.cave, h.colonies, { count: scaledCount(p.count, ctx.quality.detail, ctx.quality.particles), seed: p.seed, side: p.picture.side, up: p.picture.up, down: p.picture.down, threads: p.threads, thread: p.thread, bead: p.bead }));
     const n = all.count;
     const sizes = new Float32Array(n);
     const extra = new Float32Array(n * 4);

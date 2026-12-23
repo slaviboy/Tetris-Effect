@@ -20,7 +20,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Sundog Coast | [sundog-coast](sundog-coast.md) | complete and valid (141 tests). Next: a small clear is hardly seen; the whale's flukes are a flat black shape by day; several states never looked at; parameters still to be written into the manifest |
 | Star Atlas | [star-atlas](star-atlas.md) | complete and valid (118 tests). Next: the QUAD does not look close; the finished grid, the lock and clear strips and WebGL 2 never looked at; no `slots.json`, no `assets.json` |
 | Event Horizon | [event-horizon](event-horizon.md) | complete and valid (95 tests). Next: the rocks look pasted on; WebGL 2, 16:9, reduced motion and low detail never looked at; some tests missing |
-| Echo Hollow | [echo-hollow](echo-hollow.md) | complete and valid without its models (83 tests). Next: look at the states not seen with the newest code, WebGL 2 first (the bats read a float texture in the vertex stage); then tests of the bats and the components, `slots.json`, `assets.json` |
+| Echo Hollow | [echo-hollow](echo-hollow.md) | **finished** (140 tests, both backends, all settings, slots written). Test phase only |
 | Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
 | Painted Springs | [painted-springs](painted-springs.md) | complete and valid (184 tests), stands without models. Next: look at clears and QUAD by night, which nobody has seen; block hue |
 | Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |

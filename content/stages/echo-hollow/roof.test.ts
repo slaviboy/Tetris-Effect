@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '@prismfall/sdk';
 import { colonies, easeGrowth, growthFor, litAt, settle } from './colony';
-import { DRIP_SLOTS, DripClock, dripSites, dropHeight, fallTime, type DripShape } from './drips';
-import { Cave, EYE, type Hit } from './field';
+import { DRIP_ROOM, DRIP_SLOTS, DripClock, dripSeen, dripSites, dropHeight, fallTime, type DripShape } from './drips';
+import { atOnce, Cave, EYE, type Hit } from './field';
 import { waterPoints } from './lake';
 import { acrossOf } from './scan';
 import { besideBoard } from './worms';
@@ -13,7 +13,7 @@ const params = (id: string): Record<string, unknown> => stage.environment.layers
 const cave = Cave.now({ seed: 11, lake: -12.5 });
 const founded = colonies(cave, 34, 11);
 const wanted = params('glowworms').count as number;
-const worms = settle(cave, founded, { count: wanted, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 });
+const worms = atOnce(settle(cave, founded, { count: wanted, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 }));
 const every = Array.from({ length: worms.count }, (_, i) => i);
 const at = (i: number): readonly [number, number, number] => [worms.place[i * 3]!, worms.place[i * 3 + 1]!, worms.place[i * 3 + 2]!];
 const lamps = every.filter((i) => worms.hang[i] === 0 && worms.mirror[i] === 0);
@@ -103,8 +103,8 @@ describe('the glow-worms', () => {
   });
 
   it('are the same for the same seed', () => {
-    const again = settle(cave, colonies(cave, 34, 11), { count: 300, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 });
-    const first = settle(cave, founded, { count: 300, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 });
+    const again = atOnce(settle(cave, colonies(cave, 34, 11), { count: 300, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 }));
+    const first = atOnce(settle(cave, founded, { count: 300, seed: 5, side: 0.97, up: 0.39, down: 0.43, threads: 0.42, thread: 4.2, bead: 0.3 }));
     expect(Array.from(again.place)).toEqual(Array.from(first.place));
   });
 });
@@ -120,10 +120,21 @@ describe('the drips', () => {
       expect(Math.abs(acrossOf(s.x, s.z))).toBeGreaterThan(0.31);
       expect(cave.floor(s.x, s.z)).toBeLessThan(cave.lake - 0.5);
       expect(s.tip).toBeGreaterThan(cave.lake + 8);
-      expect(cave.air(s.x, cave.lake + 0.5, s.z)).toBeGreaterThan(3);
+      expect(cave.air(s.x, cave.lake + 0.5, s.z)).toBeGreaterThan(2.4);
     }
     expect(sites.filter((s) => s.x < 0).length).toBeGreaterThanOrEqual(3);
     expect(sites.filter((s) => s.x > 0).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('fall where the player sees them, and each apart from the others', () => {
+    for (const s of sites) {
+      const { fall, rings } = dripSeen(cave, s.x, s.z, s.tip);
+      expect(fall).toBeGreaterThanOrEqual(0.75);
+      expect(rings).toBeGreaterThanOrEqual(0.6);
+      for (const o of sites) if (o !== s) expect(Math.hypot(o.x - s.x, o.z - s.z)).toBeGreaterThanOrEqual(DRIP_ROOM);
+    }
+    // Some of them near enough that the rings are more than a dash on the water.
+    expect(sites.filter((s) => EYE.z - s.z < 95).length).toBeGreaterThanOrEqual(3);
   });
 
   it('fall as water does', () => {
@@ -176,7 +187,7 @@ describe('the drips', () => {
 });
 
 describe('the water', () => {
-  const water = waterPoints(cave, 1500, { side: 0.97, down: [0.055, 0.435], calm: [0.2, 0.36], calmLight: 0.2, seed: 23 });
+  const water = atOnce(waterPoints(cave, 1500, { side: 0.97, down: [0.055, 0.435], calm: [0.2, 0.36], calmLight: 0.2, seed: 23 }));
 
   it('shows its glints where the lake is open and can be seen', () => {
     expect(water.far.length).toBe(1500);

@@ -90,8 +90,8 @@ export function settled(all: readonly Colony[], x: number, y: number, z: number)
   return Math.min(1, sum);
 }
 
-/** Places every light, its drops and its image in the water. */
-export function settle(cave: Cave, all: readonly Colony[], o: WormOptions): Worms {
+/** Places every light, its drops and its image in the water. In slices, for `inSlices`. */
+export function* settle(cave: Cave, all: readonly Colony[], o: WormOptions): Generator<void, Worms> {
   const rand = randoms(o.seed * 3571 + 17);
   const place: number[] = [];
   const pixels: number[] = [];
@@ -115,6 +115,7 @@ export function settle(cave: Cave, all: readonly Colony[], o: WormOptions): Worm
   };
   let lamps = 0;
   for (let i = 0; i < o.count * 14 && lamps < o.count; i++) {
+    if (i % 600 === 599) yield;
     const across = -o.side + 2 * o.side * rand();
     // Fewer behind the board.
     if (rand() > 0.4 + 0.6 * smooth(0.18, 0.34, Math.abs(across))) continue;

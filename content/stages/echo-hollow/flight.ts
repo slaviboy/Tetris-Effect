@@ -2,11 +2,12 @@
  * How the bats fly: the lanes of the great stream and the hunting flights of single ones. Pure
  * TypeScript; the shader (bats.ts) follows the same lanes from the same points.
  *
- * The stream leaves the left gallery and parts at its mouth. One half goes by on the left of the
- * board, low over the lake, or higher up between the two posts and across the face of the great
- * column; the other crosses far behind the board, under the roof, and does the same on the right.
- * A few take the long way round behind the columns. Near the player no lane comes within twenty
- * degrees of the board.
+ * The stream leaves one of the two side galleries, which take turns, and parts at its mouth. From
+ * the left one, one half goes by on the left of the board, low over the lake, or higher up between
+ * the two posts and across the face of the great column; the other crosses far behind the board,
+ * under the roof, and does the same on the right. From the right one it is the other way about, by
+ * ways of its own: the cave is no mirror of itself. A few take the long way round behind the
+ * columns. Near the player no lane comes within twenty degrees of the board.
  */
 import { EYE } from './field';
 
@@ -18,36 +19,60 @@ export interface P3 {
 
 type Point = readonly [number, number, number];
 
-/** From deep in the gallery to its mouth: the same for every lane. */
-const OUT: readonly Point[] = [[-122, 0, -264], [-101, 1, -214], [-83, 3, -170], [-68, 4.5, -134]];
+/** The galleries the stream can leave, by number. */
+export const LEFT = 0;
+export const RIGHT = 1;
+
+/** From deep in each gallery to its mouth: the same for all its lanes. */
+const OUT: readonly (readonly Point[])[] = [
+  [[-122, 0, -264], [-101, 1, -214], [-83, 3, -170], [-68, 4.5, -134]],
+  [[118, -1, -262], [97, -1, -211], [79, 0, -166], [64, 2, -129]],
+];
 
 /**
  * The lanes after that, all through open air: under the hems of the draperies, and round every
  * column. The gallery runs along the line of sight, so they part at once: a stream that came
  * straight on would stay one spot of the picture, however far it flew.
  */
-const WAYS: readonly { readonly share: number; readonly via: readonly Point[] }[] = [
+const SHARES = [0.24, 0.22, 0.24, 0.2, 0.04, 0.06] as const;
+const WAYS_LEFT: readonly (readonly Point[])[] = [
   // Left, round the right post and down over the lake, between the great column and the board.
-  { share: 0.24, via: [[-50, 5, -120], [-31, 1.5, -101], [-25, -2.5, -77], [-29, -4, -50], [-24, -3.5, -24], [-22.5, -1, 4], [-32, 8, 46]] },
+  [[-50, 5, -120], [-31, 1.5, -101], [-25, -2.5, -77], [-29, -3.8, -52], [-23.4, -3.2, -26], [-22, -1, 4], [-32, 8, 46]],
   // Left, between the posts, higher, and across the face of the great column.
-  { share: 0.22, via: [[-55, 9, -104], [-42, 10, -76], [-29, 8, -48], [-24.5, 6, -24], [-28, 5.5, -4], [-37, 8, 18], [-48, 11, 48]] },
+  [[-55, 9, -104], [-42, 10, -76], [-29, 8, -48], [-24.5, 6, -24], [-28, 5.5, -4], [-37, 8, 18], [-48, 11, 48]],
   // Behind the right post and across under the roof, then down over the lake between the board and the twins.
-  { share: 0.24, via: [[-47, 8.5, -121], [-20, 13, -112], [13, 14, -102], [37, 9, -80], [33, 1.5, -50], [24.5, 0, -22], [23.5, 4, 4], [29, 9, 28], [37, 12, 54]] },
+  [[-47, 8.5, -121], [-20, 13, -112], [13, 14, -102], [37, 9, -80], [33, 1.5, -50], [24.5, 0, -22], [23.5, 4, 4], [29, 9, 28], [37, 12, 54]],
   // The same way, and across the face of the twins.
-  { share: 0.2, via: [[-44, 10.5, -121], [-16, 16, -114], [18, 16, -106], [39, 13, -84], [36, 8.5, -58], [30, 6.5, -30], [31, 7, -8], [38, 9, 14], [50, 12, 46]] },
+  [[-44, 10.5, -121], [-16, 16, -114], [18, 16, -106], [39, 13, -84], [36, 8.5, -58], [30, 6.5, -30], [31, 7, -8], [38, 9, 14], [50, 12, 46]],
   // The long ways round: behind the great column, and outside the twins.
-  { share: 0.04, via: [[-77, 7, -108], [-70, 6, -80], [-57, 6, -50], [-46, 4, -18], [-42, 6, 14], [-41, 9, 50]] },
-  { share: 0.06, via: [[-43, 11, -121], [-14, 16.5, -114], [21, 16.5, -107], [52, 11, -84], [65, 7, -60], [57, 5, -35], [48, 4, -12], [44, 6, 14], [46, 9, 48]] },
+  [[-77, 7, -108], [-70, 6, -80], [-57, 6, -50], [-46, 4, -18], [-42, 6, 14], [-41, 9, 50]],
+  [[-43, 11, -121], [-14, 16.5, -114], [21, 16.5, -107], [52, 11, -84], [65, 7, -60], [57, 5, -35], [48, 4, -12], [44, 6, 14], [46, 9, 48]],
 ];
 
-export const LANES = WAYS.length;
+/** The same from the right gallery, lane for lane: near the player first, then across the back of the cave, then the long ways round. */
+const WAYS_RIGHT: readonly (readonly Point[])[] = [
+  // Right, between the posts and down over the lake, between the board and the twins.
+  [[53, 5, -106], [41, 4, -82], [33, 0.5, -54], [25, -1.5, -25], [23.5, 1, 4], [29, 8, 28], [37, 12, 54]],
+  // Right, higher, and across the face of the twins.
+  [[54, 10, -106], [43, 10, -84], [36, 8.5, -58], [30, 6.5, -30], [31, 7, -8], [38, 9, 14], [50, 12, 46]],
+  // Behind the left post of the two and across under the roof, then down over the lake on the left.
+  [[46, 8.5, -121], [19, 13, -112], [-13, 14, -103], [-30, 7, -78], [-29, 0, -53], [-23.2, -3, -26], [-22, -1, 4], [-32, 8, 46]],
+  // The same way, and across the face of the great column.
+  [[44, 11.5, -121], [16, 16, -114], [-15, 15, -103], [-30, 11, -76], [-28.5, 8, -52], [-23.5, 6, -27], [-26.5, 5.5, -4], [-36, 8, 18], [-48, 11, 48]],
+  // The long ways round: outside the twins, and behind the great column.
+  [[72, 7, -106], [69, 8, -84], [64, 7, -60], [57, 5, -35], [48, 4, -12], [44, 6, 14], [46, 9, 48]],
+  [[43, 11, -121], [15, 16, -116], [-18, 15, -113], [-40, 12, -109], [-54, 9, -96], [-60, 7, -76], [-57, 6, -50], [-46, 4, -18], [-42, 6, 14], [-41, 9, 50]],
+];
+
+/** Lanes each gallery has. */
+export const LANES = SHARES.length;
 
 /** The lane bat number `b` flies in: shared out so that any few bats that follow each other are spread over all of them. */
 export function laneOf(b: number): number {
   const s = (b * 0.61803398875 + 0.1) % 1;
   let sum = 0;
   for (let lane = 0; lane < LANES; lane++) {
-    sum += WAYS[lane]!.share;
+    sum += SHARES[lane]!;
     if (s < sum) return lane;
   }
   return 0;
@@ -93,8 +118,11 @@ function even(points: readonly Point[], count: number): { points: P3[]; length: 
   return { points: out, length };
 }
 
-/** The mouth of the gallery, where the light must arrive before the stream comes out. */
-export const MOUTH: P3 = { x: -68, y: 4.5, z: -134 };
+/** The mouth of each gallery, where the light must arrive before the stream comes out. */
+export const MOUTHS: readonly P3[] = OUT.map((way) => {
+  const [x, y, z] = way[way.length - 1]!;
+  return { x, y, z };
+});
 
 export interface Lane {
   /** `LANE_POINTS` of them. */
@@ -105,8 +133,13 @@ export interface Lane {
   readonly mouth: number;
 }
 
-export const STREAM: readonly Lane[] = WAYS.map((way) => {
-  const all = even([...OUT, ...way.via], LANE_POINTS);
+/** The lanes, gallery after gallery: lane `n` of the right one is number `LANES + n`. */
+export const STREAM: readonly Lane[] = [WAYS_LEFT, WAYS_RIGHT].flatMap((ways, gallery) => ways.map((via) => laneThrough(gallery, via)));
+
+/** The lane from the depth of a gallery through these points. */
+export function laneThrough(gallery: number, via: readonly Point[]): Lane {
+  const all = even([...OUT[gallery]!, ...via], LANE_POINTS);
+  const mouthAt = MOUTHS[gallery]!;
   // The curve is drawn between the second point and the last but one.
   const length = (all.length * (LANE_POINTS - 3)) / (LANE_POINTS - 1);
   const at: P3 = { x: 0, y: 0, z: 0 };
@@ -114,20 +147,20 @@ export const STREAM: readonly Lane[] = WAYS.map((way) => {
   let nearest = Number.POSITIVE_INFINITY;
   for (let i = 0; i <= 200; i++) {
     laneAt(all.points, i / 200, at);
-    const away = Math.hypot(at.x - MOUTH.x, at.y - MOUTH.y, at.z - MOUTH.z);
+    const away = Math.hypot(at.x - mouthAt.x, at.y - mouthAt.y, at.z - mouthAt.z);
     if (away < nearest) {
       nearest = away;
       mouth = (length * i) / 200;
     }
   }
   return { points: all.points, length, mouth };
-});
+}
 
-/** Where a bat of lane `lane` is after a share `u` (0..1) of its flight, before its own place in the stream. */
+/** Where a bat of lane `lane` (of `STREAM`) is after a share `u` (0..1) of its flight, before its own place in the stream. */
 export const streamAt = (lane: number, u: number, out: P3): P3 => laneAt(STREAM[lane]!.points, u, out);
 
 /** A share `u` of the way between the second and the last but one of a lane's points. */
-function laneAt(p: readonly P3[], u: number, out: P3): P3 {
+export function laneAt(p: readonly P3[], u: number, out: P3): P3 {
   const s = Math.max(0, Math.min(1, u)) * (LANE_POINTS - 3);
   const i = Math.min(LANE_POINTS - 4, Math.floor(s));
   const t = s - i;
@@ -146,6 +179,8 @@ export class StreamClock {
   /** Seconds since the running wave was called; negative while it waits; idle when it is over. */
   age = Number.POSITIVE_INFINITY;
   strength = 0;
+  /** Waves called up to now, the running one included: which gallery a wave leaves goes by its number. */
+  waves = 0;
   private next = 0;
 
   /** `lasts`: seconds from the first bat to the last. */
@@ -158,6 +193,7 @@ export class StreamClock {
     }
     this.age = -Math.max(0, delay);
     this.strength = strength;
+    this.waves++;
   }
 
   get flying(): boolean {
@@ -171,6 +207,7 @@ export class StreamClock {
     this.age = 0;
     this.strength = this.next;
     this.next = 0;
+    this.waves++;
   }
 }
 

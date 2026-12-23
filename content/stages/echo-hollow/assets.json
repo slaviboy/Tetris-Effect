@@ -1,0 +1,123 @@
+{
+  "files": [
+    {
+      "path": "stage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "SDK module: registers the six layers of Echo Hollow"
+    },
+    {
+      "path": "field.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the cave as a distance field: halls, galleries, columns, banks, dripstone"
+    },
+    {
+      "path": "scan.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the survey: where the points of the rock lie, in rows, outlines, ridges and shores"
+    },
+    {
+      "path": "sight.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the map of what hides what, made from the survey"
+    },
+    {
+      "path": "echo.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the pulses of sound that light the rock"
+    },
+    {
+      "path": "seep.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the water that runs down the rock in beads of light"
+    },
+    {
+      "path": "shared.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the state all layers share, and its shader side"
+    },
+    {
+      "path": "rock.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer echoCave: the rock, the echoes, the memory that grows into daylight"
+    },
+    {
+      "path": "drips.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "which stalactites drip, when, and how a drop falls"
+    },
+    {
+      "path": "lake.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer echoLake: the surface of the lake, drops and rings"
+    },
+    {
+      "path": "mist.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer echoMist: the mist over the lake"
+    },
+    {
+      "path": "colony.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the colonies of glow-worms and their growth through a run"
+    },
+    {
+      "path": "worms.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer echoGlowworms: their lights, threads and reflections"
+    },
+    {
+      "path": "flight.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the ways of the bats: the stream from either gallery, and single ones"
+    },
+    {
+      "path": "bats.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer echoBats: the bats, in points off the model bat.glb of the shared creatures"
+    },
+    {
+      "path": "figures.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component echoFigures for the models that come later (slots.json)"
+    },
+    {
+      "path": "music/main.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "What the Dark Says Back composition"
+    }
+  ]
+}

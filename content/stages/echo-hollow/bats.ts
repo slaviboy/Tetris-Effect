@@ -2,7 +2,7 @@ import { Color, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu'
 import { abs, clamp, cos, cross, float, floor, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
 import { currents, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
 import { EYE } from './field';
-import { huntAt, huntingWay, LANE_POINTS, laneOf, MOUTH, STREAM, StreamClock, type Hunt, type P3 } from './flight';
+import { huntAt, huntingWay, LANE_POINTS, laneOf, LANES, LEFT, MOUTHS, RIGHT, STREAM, StreamClock, type Hunt, type P3 } from './flight';
 import { cast, echoLight, hollow, other, release, returned, seenFrom, water, type F, type V3, type V4 } from './shared';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -11,8 +11,8 @@ const schema = z.object({
   /** The bat (its pose at rest, wings spread, is what the points are taken from). */
   src: z.string().default('/content/shared/creatures/bat.glb'),
   /** Bats in the great stream at High detail, and points in each. */
-  stream: z.number().int().min(0).max(1200).default(280),
-  streamDots: z.number().int().min(6).max(400).default(56),
+  stream: z.number().int().min(0).max(1200).default(240),
+  streamDots: z.number().int().min(6).max(400).default(72),
   /** Bats that can cross on their own at once, and points in each. */
   hunters: z.number().int().min(0).max(8).default(4),
   hunterDots: z.number().int().min(6).max(2000).default(260),
@@ -25,7 +25,7 @@ const schema = z.object({
   speed: z.number().min(4).max(120).default(52),
   hunterSpeed: z.number().min(4).max(120).default(33),
   /** Seconds between the first bat of the stream leaving the gallery and the last. */
-  pour: z.number().min(0.2).max(30).default(3.8),
+  pour: z.number().min(0.2).max(30).default(4.4),
   /** How far bats spread from the middle of their lane, in the gallery and near the player (world units). */
   spread: z.tuple([z.number(), z.number()]).default([10, 4]),
   /** Where a bat of the stream comes out of the dark, in world units flown from the mouth of the gallery (negative: before it). The gallery runs along the line of sight: lit in there, the whole flock would lie on one spot of the picture. */
@@ -222,7 +222,8 @@ export const echoBats: ComponentFactory<Params> = {
     const slowest = Math.max(...STREAM.map((l) => l.length)) / (p.speed * 0.9);
     const stream = new StreamClock(slowest + p.pour + 0.5);
     const u = { glow: floatUniform(1), age: uniform(-1), strength: uniform(0) };
-    const mirrored = uniform(1);
+    /** The gallery the running wave leaves. */
+    const gallery = floatUniform(LEFT);
     const time = cast<F>(ctx.uniforms.time);
     const near = new Color(p.near);
     const far = new Color(p.far);
@@ -239,7 +240,7 @@ export const echoBats: ComponentFactory<Params> = {
     const flying = (e: V4, eb: V4, late: F): Flying => {
       if (known) return known;
       const inStream = step(-0.5, e.x);
-      const lane = e.x.max(0);
+      const lane = e.x.max(0).add(gallery.mul(LANES));
       const length0 = element(lanes, cast<F>(lane.mul(LANE_POINTS))).w;
       const mouth = element(lanes, cast<F>(lane.mul(LANE_POINTS).add(1))).w;
       const since = u.age.sub(e.y.mul(p.pour));
@@ -267,8 +268,6 @@ export const echoBats: ComponentFactory<Params> = {
       const inLane = on.add(apart).add(dart);
       const past = share.mul(length0).sub(mouth);
       const flown = smoothstep(p.emerge[0], p.emerge[1], past).mul(step(share, 0.996)).mul(step(eb.w, u.strength));
-      // The next stream may come round the other way.
-      const flip = vec3(mirrored, 1, 1);
 
       const id = e.x.negate().sub(1).max(0);
       const hp = element(hunterPlace, cast<F>(id));
@@ -279,8 +278,8 @@ export const echoBats: ComponentFactory<Params> = {
         .add(element(hunterBefore, cast<F>(id)).xyz.mul(late.mul(late.oneMinus()).mul(4)))
         .add(element(hunterLong, cast<F>(id)).xyz.mul(late.mul(late.mul(2).sub(1))));
       known = {
-        body: cast<V3>(mix(was, inLane.mul(flip), inStream)),
-        way: cast<V3>(normalize(mix(hw.xyz, wayS.mul(flip), inStream))),
+        body: cast<V3>(mix(was, inLane, inStream)),
+        way: cast<V3>(normalize(mix(hw.xyz, wayS, inStream))),
         shown: cast<F>(mix(hp.w, flown, inStream)),
       };
       return known;
@@ -375,13 +374,23 @@ export const echoBats: ComponentFactory<Params> = {
       free.sinceCall = p.sonar.every * rand();
       return true;
     };
-    let turn = 0;
     /** Bats still to be let go, and seconds to the next: a call for several sends them one after another. */
     let waiting = 0;
     let gap = 0;
-    const call = Math.hypot(MOUTH.x, MOUTH.y + 6, MOUTH.z) / h.options.echo.speed;
-    /** Seconds the first bats need from the deep of the gallery to its mouth. */
-    const inside = Math.min(...STREAM.map((l) => l.mouth)) / (p.speed * 1.1);
+    /** Seconds the light of a clear needs to the mouth of each gallery, less those the first bats need from its depth: they come out as it arrives. */
+    const waits = MOUTHS.map((m, g) => Math.max(0, Math.hypot(m.x, m.y + 6, m.z) / h.options.echo.speed - Math.min(...STREAM.slice(g * LANES, (g + 1) * LANES).map((l) => l.mouth)) / (p.speed * 1.1)));
+    /** The gallery wave number `n` (from 1) leaves: they take turns, unless a call names one. */
+    let named: unknown = null;
+    const galleryOf = (n: number): number => (named === 'left' ? LEFT : named === 'right' ? RIGHT : n % 2 ? LEFT : RIGHT);
+    h.bats = {
+      stream,
+      get gallery() {
+        return gallery.value;
+      },
+      get alone() {
+        return flock.reduce((n, b) => n + (b.way ? 1 : 0), 0);
+      },
+    };
     return {
       object: cloud.object,
       reactive: { ...cloud.reactive, glow: u.glow },
@@ -389,6 +398,7 @@ export const echoBats: ComponentFactory<Params> = {
         h.tick(frame);
         const dt = Math.min(0.1, Math.max(0, frame.dt));
         stream.update(dt);
+        gallery.value = galleryOf(stream.waves);
         u.age.value = stream.flying ? stream.age : -1;
         u.strength.value = stream.flying ? stream.strength : 0;
         if (waiting > 0 && (gap -= dt) <= 0) {
@@ -431,14 +441,14 @@ export const echoBats: ComponentFactory<Params> = {
           const several = typeof info.params.count === 'number' ? Math.max(1, Math.min(hunters, Math.round(info.params.count))) : 1;
           waiting = Math.min(hunters, waiting + several);
         } else if (info.action === 'burst') {
-          // The stream leaves the gallery as the light of the clear reaches its mouth.
-          const waits = stream.flying || stream.age < 0 ? 0 : Math.max(0, call - inside);
-          if (!stream.flying && stream.age >= 0) mirrored.value = info.params.mirror === true && turn++ % 2 ? -1 : 1;
-          stream.call(waits, Math.min(1, Math.max(0.4, info.strength)) * (events < 1 ? 0.5 : 1));
+          // While a wave is out or on its way the next one only follows on, whatever it asks for.
+          if (!(stream.age < stream.lasts)) named = info.params.from ?? null;
+          stream.call(waits[galleryOf(stream.waves + 1)]!, Math.min(1, Math.max(0.4, info.strength)) * (events < 1 ? 0.5 : 1));
         }
       },
       setPresence: cloud.setPresence,
       dispose() {
+        h.bats = null;
         cloud.dispose();
         release(ctx, h);
       },

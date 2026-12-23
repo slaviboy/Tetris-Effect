@@ -1,10 +1,11 @@
 import { Color } from 'three/webgpu';
-import { clamp, float, length, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
+import { abs, clamp, exp, float, floor, fract, length, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { settled } from './colony';
 import { answering, clearPulse, landingFrom, type Answers } from './echo';
 import { EYE } from './field';
 import { acrossOf, survey, type Scan } from './scan';
+import { ACROSS, CHANCE, FRONT, LEVEL, OWN_WAY, SPELL, WANDER, type SeepShape } from './seep';
 import { sightOf } from './sight';
 import { cast, echoLight, hollow, HOLLOW_DEFAULTS, inSlices, lampLight, lit, other, pixelsAt, release, showSight, unmirror, water, zEcho, type EchoNodes, type F, type Hollow, type Stops, type V3 } from './shared';
 
@@ -51,6 +52,22 @@ const schema = z.object({
   reach: zPair.default([70, 520]),
   /** How much a point on open rock keeps of the light an outline gets. */
   plain: z.number().min(0).max(1).default(0.5),
+  /** How deep the slow waves are in which the light that stays breathes over the rock. */
+  breath: z.number().min(0).max(1).default(0.4),
+  /** Water that runs down the rock in beads of light (seep.ts); its light at night and by day, how much larger it draws a point, and between which distances it is lost from sight. */
+  seep: z
+    .object({
+      apart: z.number().min(0.5).max(40),
+      share: z.number().min(0).max(1),
+      half: z.number().min(0.01).max(0.2),
+      speed: z.number().min(0).max(60),
+      gap: z.number().min(0.5).max(100),
+      tail: z.number().min(0.1).max(50),
+      light: zPair,
+      swell: z.number().min(0).max(2),
+      seen: zPair,
+    })
+    .default({ apart: 2.1, share: 0.7, half: 0.13, speed: 8.5, gap: 14, tail: 5.5, light: [1.1, 3], swell: 0.5, seen: [95, 190] }),
   /** Cold light of the glow-worms on the rock around them. */
   wormColor: zHex.default('#2fd9c4'),
   /** The same on the near rock, which is rose: a blue, so that the two make violet and not grey. */
@@ -63,7 +80,9 @@ const schema = z.object({
   glint: z.number().min(0).max(6).default(1.5),
   /** What a crest does to a point as it passes: how far it shakes it off the near rock (units), and how much larger it draws it. Size carries the crest where more light would only bleach the colour. */
   push: z.number().min(0).max(2).default(0.2),
-  swell: z.number().min(0).max(2).default(0.3),
+  swell: z.number().min(0).max(2).default(0.5),
+  /** How far over full the light on the rock may rise. What goes far beyond is bleached by the picture's own tone mapping: a crest over near rock would be pale pink and not rose. */
+  hold: z.number().min(0.05).max(8).default(0.55),
   /** How far reflections are drawn out, as a share of their size. */
   smear: z.number().min(0).max(4).default(0.9),
   /** How a pulse of sound lights the rock. */
@@ -126,8 +145,31 @@ export function standingLight(nx: number, ny: number, nz: number, open: number):
 /** Diameter in pixels of a point at a distance, between its near size (40 units) and its far one (300). */
 export const dotPixels = (dot: readonly [number, number], far: number): number => dot[0] + (dot[1] - dot[0]) * smooth(0, 1, Math.log(Math.max(40, far) / 40) / Math.log(300 / 40));
 
-/** Packs the survey for the cloud: size, colour, and what the shader needs of each point. */
-export function dress(scan: Scan, h: Pick<Hollow, 'cave' | 'colonies'>, p: Params): { sizes: Float32Array; colors: Float32Array; extra: Float32Array; extraB: Float32Array } {
+/** How much larger each point is drawn where there are fewer of them than at High detail (and finer where there are more), so that the rock keeps its body. */
+export const fullness = (wanted: number, given: number): number => Math.max(0.8, Math.min(1.5, (wanted / Math.max(1, given)) ** 0.42));
+
+/** Light as it is up to full, and beyond that ever less of what is more, to `much` over it at the most. */
+export const heldLight = (light: number, much: number): number => Math.min(1, light) + much * (1 - Math.exp(-Math.max(0, light - 1) / much));
+const held = (light: F, much: number): F => cast<F>(light.min(1).add(exp(light.sub(1).max(0).div(-much)).oneMinus().mul(much)));
+
+/** The water on the rock (`seepAt` in seep.ts), 0..1, at a place on rock whose normal's y is `level`. */
+function seeping(real: V3, level: F, time: F, s: SeepShape): F {
+  let u: F = cast<F>(real.x.mul(ACROSS[0]).add(real.z.mul(ACROSS[1])).div(s.apart));
+  for (const [much, wave, byX, byZ] of WANDER) u = cast<F>(u.add(sin(real.y.mul(wave).add(real.x.mul(byX)).add(real.z.mul(byZ))).mul(much)));
+  const cell = floor(u);
+  const has = step(fract(cell.mul(CHANCE.has[0]).add(CHANCE.has[1])), s.share);
+  const own = fract(cell.mul(CHANCE.own[0]).add(CHANCE.own[1]));
+  let middle: F = cast<F>(float(0.5));
+  for (const [much, wave, apart] of OWN_WAY) middle = cast<F>(middle.add(sin(real.y.mul(wave).add(cell.mul(apart))).mul(much)));
+  const thread = smoothstep(s.half * 0.45, s.half, abs(u.sub(cell).sub(middle))).oneMinus().mul(own.mul(0.45).add(0.55));
+  const behind = fract(real.y.add(own.mul(0.6).add(0.7).mul(s.speed).mul(time)).div(s.gap).add(own.mul(7)));
+  const bead = smoothstep(0, FRONT, behind).mul(exp(behind.mul(-s.gap / s.tail)));
+  const spell = smoothstep(SPELL.from, SPELL.full, sin(time.mul(SPELL.rate).add(cell.mul(SPELL.turn))).mul(0.5).add(0.5));
+  return cast<F>(has.mul(thread).mul(bead).mul(spell).mul(smoothstep(LEVEL[0], LEVEL[1], abs(level)).oneMinus()));
+}
+
+/** Packs the survey for the cloud: size, colour, and what the shader needs of each point. `grow`: `fullness`. */
+export function dress(scan: Scan, h: Pick<Hollow, 'cave' | 'colonies'>, p: Params, grow = 1): { sizes: Float32Array; colors: Float32Array; extra: Float32Array; extraB: Float32Array } {
   const n = scan.count;
   const sizes = new Float32Array(n);
   const colors = new Float32Array(n * 3);
@@ -151,7 +193,7 @@ export function dress(scan: Scan, h: Pick<Hollow, 'cave' | 'colonies'>, p: Param
     const nz = scan.facing[i * 3 + 2]!;
     // Many small ones, a few large.
     const spread = 1 + p.vary * (rand() * 1.5 - 0.75) + (rand() < 0.03 ? p.vary * 1.8 : 0);
-    sizes[i] = pixelsAt(dotPixels(p.dot, far) * spread * (1 + p.edgeSize * edge), far);
+    sizes[i] = pixelsAt(dotPixels(p.dot, far) * spread * (1 + p.edgeSize * edge) * grow, far);
     const c = colorAt(stops, far);
     // Undersides see only the water: they are colder.
     const down = 0.28 * Math.max(0, -ny);
@@ -183,9 +225,10 @@ export const echoCave: ComponentFactory<Params> = {
     const h = await hollow(ctx, { seed: p.seed, lake: p.lake, echo: p.echo, colonies: p.colonies, colors: p.colors });
     ctx.ground.provide((x, zz) => h.cave.floor(x, zz));
     ctx.ground.setWaterLevel(p.lake);
+    const wanted = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles);
     const scan = await inSlices(
       survey(h.cave, {
-        count: scaledCount(p.count, ctx.quality.detail, ctx.quality.particles),
+        count: wanted,
         seed: p.seed,
         side: p.picture.side,
         down: p.picture.down,
@@ -199,13 +242,15 @@ export const echoCave: ComponentFactory<Params> = {
     );
     // Whatever flies through the cave passes behind this rock.
     showSight(h, sightOf(scan, p.picture));
-    const { sizes, colors, extra, extraB } = dress(scan, h, p);
+    const { sizes, colors, extra, extraB } = dress(scan, h, p, fullness(p.count, wanted));
 
     const time = cast<F>(ctx.uniforms.time);
     const u = {
       memory: floatUniform(1),
       glow: floatUniform(1),
       shimmer: floatUniform(1),
+      /** The water on the rock. */
+      seep: floatUniform(1),
       /** How brightly it may answer (`answering` in echo.ts). */
       answer: floatUniform(1),
       /** 1 where no board stands in the middle (the menus). */
@@ -214,6 +259,7 @@ export const echoCave: ComponentFactory<Params> = {
     const eye = vec3(EYE.x, EYE.y, EYE.z);
 
     let echoes: EchoNodes | null = null;
+    let wet: F | null = null;
     const cloud = dotCloud({
       positions: scan.place,
       sizes,
@@ -228,13 +274,15 @@ export const echoCave: ComponentFactory<Params> = {
         const real = unmirror(d.home, p.lake);
         const n = cast<V3>(d.extraB.xyz);
         echoes ??= echoLight(h, real, n);
+        const seen0 = float(1).sub(smoothstep(p.seep.seen[0], p.seep.seen[1], length(real.sub(eye))));
+        wet ??= cast<F>(seeping(real, cast<F>(n.y), cast<F>(time.mul(h.u.calmMotion)), p.seep).mul(seen0));
         const mirrored = step(1e-4, d.extra.x);
         // A crest shakes the points off the rock for a moment, along the way it faces.
         const seen = vec3(n.x, mix(n.y, n.y.negate(), mirrored), n.z);
         const shake = seen.mul(echoes.crest.min(1.4)).mul(p.push).mul(h.u.calmMotion).mul(length(d.home.sub(eye)).div(60).clamp(0.6, 2.5));
         return cast<V3>(d.home.add(shake).add(water(h, d.home, time).mul(mirrored)));
       },
-      scale: () => (echoes as EchoNodes).crest.min(1.5).mul(p.swell).add(1),
+      scale: () => cast<F>((echoes as EchoNodes).crest.min(1.5).mul(p.swell).add((wet as F).mul(p.seep.swell)).add(1)),
       stretch: (d) => cast<V3>(vec3(0, step(1e-4, d.extra.x).mul(d.size).mul(p.smear), 0)),
       light: (d) => {
         const { light } = echoes as EchoNodes;
@@ -250,12 +298,14 @@ export const echoCave: ComponentFactory<Params> = {
         const night = pow(edge, 1.6).mul(p.night).mul(mix(float(0.35), float(1), near));
         const lasting = mix(night, sharp.mul(d.extra.w).mul(p.day).mul(mix(float(0.3), float(1), near)), day);
         // Each point breathes a little, neighbours nearly together.
-        const breath = currents(cast<V3>(d.home.div(34)), cast<F>(time.mul(0.55))).x.mul(0.22).add(1);
+        const breath = currents(cast<V3>(d.home.div(34)), cast<F>(time.mul(0.55))).x.mul(p.breath).add(1);
         const standing = lasting.mul(breath).mul(u.memory);
+        // Beads of water on their way down, in the rock's own colour.
+        const running = (wet as F).mul(mix(float(p.seep.light[0]), float(p.seep.light[1]), day)).mul(d.extra.w.mul(0.6).add(0.4)).mul(u.seep);
         // What answers the sound, warm on edges that face the player.
         const answered = light.mul(sharp.mul(0.75).add(0.25)).mul(d.extra.w.mul(0.55).add(0.5)).mul(u.answer);
         const front = clearFront(unmirror(d.home, p.lake)).mul(p.front).mul(sharp);
-        const all = standing.add(answered.add(front).mul(u.glow));
+        const all = held(cast<F>(standing.add(running).add(answered.add(front).mul(u.glow))), p.hold);
         const toEye = clamp(facing.dot(eye.sub(d.home)).div(max(far, 1)), 0, 1);
         const warm = asVec(p.warm).mul(edge.mul(toEye).mul(p.warmth)).mul(float(1).sub(smoothstep(50, 125, far)));
         const color = d.color.add(warm);
@@ -288,7 +338,7 @@ export const echoCave: ComponentFactory<Params> = {
     };
     return {
       object: cloud.object,
-      reactive: { ...cloud.reactive, memory: u.memory, glow: u.glow, shimmer: u.shimmer },
+      reactive: { ...cloud.reactive, memory: u.memory, glow: u.glow, shimmer: u.shimmer, seep: u.seep },
       update(frame) {
         h.tick(frame);
         dropped = false;

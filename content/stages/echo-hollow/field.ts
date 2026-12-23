@@ -59,6 +59,14 @@ export function randoms(seed: number): () => number {
   };
 }
 
+/** Does all at once what is cut in slices for a loading page (tests). */
+export function atOnce<T>(run: Generator<void, T>): T {
+  for (;;) {
+    const step = run.next();
+    if (step.done) return step.value;
+  }
+}
+
 /** World x and z of a place seen `across` (a tangent) at `depth`. */
 export const seenAt = (across: number, depth: number): readonly [number, number] => [EYE.x + across * depth, EYE.z - depth];
 
@@ -318,11 +326,7 @@ export class Cave {
 
   /** The whole cave at once (tests). */
   static now(options: CaveOptions): Cave {
-    const run = Cave.dig(options);
-    for (;;) {
-      const step = run.next();
-      if (step.done) return step.value;
-    }
+    return atOnce(Cave.dig(options));
   }
 
   /** Notes which features can be within reach of each square of the plan. */

@@ -5,6 +5,7 @@
     "cave.memory": "atmosphere",
     "cave.glow": "light",
     "cave.shimmer": "particles",
+    "cave.seep": "motion",
     "lake": "particles",
     "lake.ripple": "motion",
     "mist": "atmosphere",
@@ -18,6 +19,7 @@
     { "layer": "cave", "target": "glow", "drive": "body", "amount": 0.16, "role": "large" },
     { "layer": "cave", "target": "glow", "drive": "release", "amount": 0.25, "role": "section", "note": "after a drop begins the echoes last a little longer" },
     { "layer": "cave", "target": "shimmer", "drive": "shimmer", "amount": 0.7, "role": "fine" },
+    { "layer": "cave", "target": "seep", "drive": "motion", "amount": 0.5, "role": "mid", "note": "the water on the walls catches more light while the music moves" },
     { "layer": "cave", "target": "shimmer", "drive": "accent", "amount": 0.35, "role": "beat", "note": "only the glints of wet stone" },
     { "layer": "glowworms", "target": "glow", "drive": "calm", "amount": 0.3, "role": "section", "note": "the quiet passages are the roof's" },
     { "layer": "glowworms", "target": "glow", "drive": "swell", "amount": 0.2, "role": "large" },
@@ -33,7 +35,10 @@
     { "layer": "bats", "target": "glow", "drive": "energy", "amount": 0.25, "role": "mid" }
   ],
   "events": [
-    { "layer": "bats", "on": "ambient", "every": [9, 20], "action": "pass", "params": { "count": 1 }, "vary": 0.3 },
+    { "layer": "bats", "on": "ambient", "every": [6, 13], "action": "pass", "params": { "count": 1 }, "vary": 0.3 },
+    { "layer": "cave", "on": "ambient", "every": [8, 15], "action": "burst", "group": "deep-by-itself", "params": { "from": [-68, 6, -134], "strength": 0.34, "reach": 150, "linger": 1.5 }, "vary": 0.2 },
+    { "layer": "cave", "on": "ambient", "every": [8, 15], "action": "burst", "group": "deep-by-itself", "params": { "from": [74, 2, -150], "strength": 0.34, "reach": 150, "linger": 1.5 }, "vary": 0.2 },
+    { "layer": "cave", "on": "ambient", "every": [8, 15], "action": "burst", "group": "deep-by-itself", "params": { "from": [0, -4, -190], "strength": 0.34, "reach": 170, "linger": 1.5 }, "vary": 0.2 },
     { "layer": "cave", "on": "music:phrase", "quantize": "none", "cooldown": 26, "chance": 0.7, "action": "burst", "group": "deep", "params": { "from": [-68, 6, -134], "strength": 0.42, "reach": 190, "linger": 3.4 }, "vary": 0.2 },
     { "layer": "cave", "on": "music:phrase", "quantize": "none", "cooldown": 26, "chance": 0.7, "action": "burst", "group": "deep", "params": { "from": [74, 2, -150], "strength": 0.42, "reach": 190, "linger": 3.4 }, "vary": 0.2 },
     { "layer": "cave", "on": "music:drop", "quantize": "none", "cooldown": 20, "action": "burst", "params": { "from": [0, -4, -190], "strength": 0.8, "reach": 330, "linger": 5 } },

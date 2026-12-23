@@ -6,7 +6,7 @@
  * leaves two or three rings that widen over the water. The landings of the player's pieces reach
  * the water too, as rings alone.
  */
-import { EYE, type Cave, type Hanging } from './field';
+import { EYE, type Cave, type Hanging, type Hit } from './field';
 
 /** A place that drips: over open water, seen from the board, never behind it. */
 export interface DripSite {
@@ -36,20 +36,42 @@ export const fallTime = (tip: number, lake: number, gravity: number): number => 
 /** Height of a falling drop, `t` seconds after it let go. */
 export const dropHeight = (tip: number, t: number, gravity: number): number => tip - 0.5 * gravity * t * t;
 
-/** Picks the stalactites that drip: long ones over open water, apart from each other, to both sides. */
+/** World units two places that drip keep apart. */
+export const DRIP_ROOM = 11;
+
+/** Share of a drop's way down, and of the rings it leaves, that no rock hides from the player. */
+export function dripSeen(cave: Cave, x: number, z: number, tip: number): { fall: number; rings: number } {
+  const hit: Hit = { x: 0, y: 0, z: 0 };
+  const depth = EYE.z - z;
+  const seen = (px: number, y: number): boolean => {
+    const first = cave.look((px - EYE.x) / depth, (y - EYE.y) / depth, hit);
+    return first < 0 || first > Math.hypot(px - EYE.x, y - EYE.y, depth) - 1.5;
+  };
+  const low = cave.lake + 0.3;
+  const share = (all: readonly boolean[]): number => all.filter(Boolean).length / all.length;
+  return { fall: share([0.15, 0.4, 0.65, 0.9].map((f) => seen(x, tip - 0.4 + (low - tip) * f))), rings: share([-4, -2, 0, 2, 4].map((d) => seen(x + d, low))) };
+}
+
+/**
+ * Picks the stalactites that drip: over open water, where the player sees the drop fall and its
+ * rings spread, apart from each other and to both sides. Long ones and near ones first.
+ */
 export function dripSites(cave: Cave, wanted: number, rand: () => number): DripSite[] {
   const over = (h: Hanging): boolean => {
     const across = Math.abs(h.x - EYE.x) / (EYE.z - h.z);
     const depth = EYE.z - h.z;
-    // Open water all round: the rings must not run into a bank.
-    return across > 0.31 && across < 0.86 && depth > 60 && depth < 165 && h.top - h.tip > 2.5 && cave.air(h.x, cave.lake + 0.5, h.z) > 4.5;
+    if (across <= 0.31 || across >= 0.86 || depth <= 45 || depth >= 165 || h.top - h.tip <= 2.5) return false;
+    // Water all round, or the rings would run into a bank at once.
+    if (cave.air(h.x, cave.lake + 0.5, h.z) < 2.5) return false;
+    const { fall, rings } = dripSeen(cave, h.x, h.z, h.tip);
+    return fall >= 0.75 && rings >= 0.6;
   };
-  const from = cave.stalactites.filter(over).map((h) => ({ h, rank: (h.top - h.tip) * (0.5 + rand()) }));
+  const from = cave.stalactites.filter(over).map((h) => ({ h, rank: (h.top - h.tip) * (0.5 + rand()) * (1 + 70 / (EYE.z - h.z)) }));
   from.sort((a, b) => b.rank - a.rank);
   const out: DripSite[] = [];
   for (const { h } of from) {
     if (out.length >= wanted) break;
-    if (out.some((s) => Math.hypot(s.x - h.x, s.z - h.z) < 14)) continue;
+    if (out.some((s) => Math.hypot(s.x - h.x, s.z - h.z) < DRIP_ROOM)) continue;
     // Both sides of the board get their share.
     const left = out.filter((s) => s.x < 0).length;
     if (h.x < 0 ? left > wanted / 2 : out.length - left > wanted / 2) continue;

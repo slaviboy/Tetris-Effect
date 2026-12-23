@@ -4,67 +4,21 @@
   "name": "Echo Hollow",
   "description": "A cavern no lamp has ever reached. Every sound you make runs out through the dark, and where it touches rock the cave shows itself for a while: columns, curtains of stone, a lake, and galleries that answer last.",
   "order": 41,
-  "tags": [
-    "cave",
-    "darkness",
-    "echo",
-    "lake",
-    "creatures",
-    "calm"
-  ],
+  "tags": ["cave", "darkness", "echo", "lake", "creatures", "calm"],
   "module": "stage.ts",
   "intensity": 0.5,
   "recommendedQuality": "high",
-  "requires": {
-    "sdk": "^1.10.0"
-  },
-  "palette": {
-    "accent": "#d872ff",
-    "secondary": "#5fe3d0",
-    "highlight": "#ffb3d9",
-    "fog": "#040208",
-    "plate": "#050209"
-  },
-  "fog": {
-    "color": "#040208",
-    "density": 0.0012
-  },
-  "backdrop": {
-    "top": "#0a0614",
-    "bottom": "#020104",
-    "glow": "#2a1746"
-  },
+  "requires": { "sdk": "^1.10.0" },
+  "palette": { "accent": "#d872ff", "secondary": "#5fe3d0", "highlight": "#ffb3d9", "fog": "#040208", "plate": "#050209" },
+  "fog": { "color": "#040208", "density": 0.0012 },
+  "backdrop": { "top": "#0a0614", "bottom": "#020104", "glow": "#2a1746" },
   "lighting": {
-    "key": {
-      "color": "#e8d2ff",
-      "intensity": 1,
-      "azimuth": -24,
-      "elevation": 48
-    },
-    "rim": {
-      "color": "#d98cff",
-      "intensity": 0.7
-    },
-    "ambient": {
-      "sky": "#241338",
-      "ground": "#05060c",
-      "intensity": 0.45
-    },
+    "key": { "color": "#e8d2ff", "intensity": 1, "azimuth": -24, "elevation": 48 },
+    "rim": { "color": "#d98cff", "intensity": 0.7 },
+    "ambient": { "sky": "#241338", "ground": "#05060c", "intensity": 0.45 },
     "accents": [
-      {
-        "color": "#ff7ac8",
-        "intensity": 7,
-        "x": -9,
-        "y": -6,
-        "z": 6
-      },
-      {
-        "color": "#7a6bff",
-        "intensity": 6,
-        "x": 9,
-        "y": 8,
-        "z": 6
-      }
+      { "color": "#ff7ac8", "intensity": 7, "x": -9, "y": -6, "z": 6 },
+      { "color": "#7a6bff", "intensity": 6, "x": 9, "y": 8, "z": 6 }
     ],
     "beatResponse": 0.2
   },
@@ -72,43 +26,21 @@
     "exposure": 1,
     "saturation": 1.06,
     "contrast": 1.02,
-    "tint": [
-      1,
-      0.98,
-      1.04
-    ],
+    "tint": [1, 0.98, 1.04],
     "vignette": 0.42,
     "bloomThreshold": 0.28,
     "bloomRadius": 0.6,
     "toneMapping": "neutral",
     "envIntensity": 0.3
   },
-  "camera": {
-    "pitch": 1,
-    "yaw": 0,
-    "sway": 0.8,
-    "targetY": 0
-  },
+  "camera": { "pitch": 1, "yaw": 0, "sway": 0.8, "targetY": 0 },
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
     "overrides": { "hueDrift": 10 },
-    "palette": {
-      "I": "#d872ff",
-      "O": "#dd80ff",
-      "T": "#d164fb",
-      "S": "#cf74ff",
-      "Z": "#ca58f6",
-      "J": "#d56bfd",
-      "L": "#e07aff"
-    }
+    "palette": { "I": "#d872ff", "O": "#dd80ff", "T": "#d164fb", "S": "#cf74ff", "Z": "#ca58f6", "J": "#d56bfd", "L": "#e07aff" }
   },
-  "clearWave": {
-    "near": 24,
-    "far": 330,
-    "travel": 8,
-    "strength": 1
-  },
+  "clearWave": { "near": 24, "far": 330, "travel": 8, "strength": 1 },
   "environment": {
     "layers": [
       {
@@ -116,76 +48,35 @@
         "type": "echoCave",
         "params": {
           "count": 104000,
-          "dot": [
-            5,
-            3.1
-          ],
-          "colors": [
-            [
-              38,
-              "#ff62a8"
-            ],
-            [
-              66,
-              "#e06cff"
-            ],
-            [
-              112,
-              "#8a55ff"
-            ],
-            [
-              190,
-              "#3f62ff"
-            ],
-            [
-              330,
-              "#2456e0"
-            ]
-          ],
+          "dot": [5, 3.1],
+          "colors": [[38, "#ff62a8"], [66, "#e06cff"], [112, "#8a55ff"], [190, "#3f62ff"], [330, "#2456e0"]],
           "night": 0.3,
           "day": 0.95,
           "plain": 0.5,
-          "calm": [
-            0.2,
-            0.37
-          ],
+          "breath": 0.4,
+          "swell": 0.5,
+          "calm": [0.2, 0.37],
           "calmLight": 0.34,
-          "echo": {
-            "speed": 36,
-            "shell": 0.26,
-            "cool": 1.15,
-            "crest": 1.5,
-            "ember": 1.1,
-            "after": 0.8
+          "echo": { "speed": 36, "shell": 0.26, "cool": 1.15, "crest": 1.15, "ember": 0.9, "after": 0.72 },
+          "seep": {
+            "apart": 2.1,
+            "share": 0.7,
+            "half": 0.13,
+            "speed": 8.5,
+            "gap": 14,
+            "tail": 5.5,
+            "light": [1.1, 3.0],
+            "swell": 0.5,
+            "seen": [95, 190]
           },
           "answers": {
-            "lock": {
-              "strength": 0.62,
-              "reach": 34,
-              "linger": 2.4
-            },
+            "lock": { "strength": 0.62, "reach": 34, "linger": 2.4 },
             "fall": 12,
             "clear": [
-              {
-                "strength": 0.85,
-                "reach": 110,
-                "linger": 3.2
-              },
-              {
-                "strength": 0.95,
-                "reach": 160,
-                "linger": 3.8
-              },
-              {
-                "strength": 1.05,
-                "reach": 230,
-                "linger": 4.4
-              },
-              {
-                "strength": 1.25,
-                "reach": 440,
-                "linger": 6.5
-              }
+              { "strength": 0.85, "reach": 110, "linger": 3.2 },
+              { "strength": 0.95, "reach": 160, "linger": 3.8 },
+              { "strength": 1.05, "reach": 230, "linger": 4.4 },
+              { "strength": 1.25, "reach": 440, "linger": 6.5 }
             ]
           }
         }
@@ -193,46 +84,29 @@
       {
         "id": "lake",
         "type": "echoLake",
-        "params": {
-          "glints": 6400,
-          "every": 4.2,
-          "sites": 11
-        }
+        "params": { "glints": 6400, "rest": [0.26, 0.5], "sites": 11, "every": 4.2 }
       },
       {
         "id": "mist",
         "type": "echoMist",
-        "params": {
-          "count": 6400,
-          "pace": 0.34,
-          "veil": {
-            "count": 1800,
-            "pixels": 38,
-            "long": 2.4,
-            "light": 0.032
-          }
-        }
+        "params": { "count": 6400, "pace": 0.6, "veil": { "count": 1800, "pixels": 38, "long": 2.4, "light": 0.032 } }
       },
       {
         "id": "glowworms",
         "type": "echoGlowworms",
-        "params": {
-          "count": 2700,
-          "threads": 0.42,
-          "glow": 1.7
-        }
+        "params": { "count": 2700, "threads": 0.42, "glow": 1.7, "wave": 0.42, "waveSeconds": 10 }
       },
       {
         "id": "bats",
         "type": "echoBats",
         "params": {
           "src": "/content/shared/creatures/bat.glb",
-          "stream": 280,
+          "stream": 240,
+          "streamDots": 72,
           "hunters": 4,
-          "speed": 52,
-          "pour": 4.4,
           "hunterSpan": 5.2,
-          "streamDots": 56
+          "speed": 52,
+          "pour": 4.4
         }
       }
     ]
@@ -240,90 +114,24 @@
   "sectionStates": {
     "fade": 5,
     "states": [
-      {
-        "section": [
-          "drop"
-        ],
-        "layer": "cave",
-        "target": "memory",
-        "scale": 1.22,
-        "anticipate": 0.5
-      },
-      {
-        "section": [
-          "drop"
-        ],
-        "layer": "glowworms",
-        "target": "glow",
-        "scale": 1.2,
-        "anticipate": 0.4
-      },
-      {
-        "section": [
-          "drop"
-        ],
-        "layer": "lake",
-        "target": "ripple",
-        "scale": 1.5,
-        "anticipate": 0.4
-      },
-      {
-        "section": [
-          "break"
-        ],
-        "layer": "cave",
-        "target": "memory",
-        "scale": 0.8
-      },
-      {
-        "section": [
-          "break"
-        ],
-        "layer": "glowworms",
-        "target": "glow",
-        "scale": 1.3
-      },
-      {
-        "section": [
-          "intro",
-          "outro"
-        ],
-        "layer": "cave",
-        "target": "shimmer",
-        "scale": 1.3
-      }
+      { "section": ["drop"], "layer": "cave", "target": "memory", "scale": 1.22, "anticipate": 0.5 },
+      { "section": ["drop"], "layer": "glowworms", "target": "glow", "scale": 1.2, "anticipate": 0.4 },
+      { "section": ["drop"], "layer": "lake", "target": "ripple", "scale": 1.5, "anticipate": 0.4 },
+      { "section": ["break"], "layer": "cave", "target": "memory", "scale": 0.8 },
+      { "section": ["break"], "layer": "glowworms", "target": "glow", "scale": 1.3 },
+      { "section": ["intro", "outro"], "layer": "cave", "target": "shimmer", "scale": 1.3 }
     ]
   },
   "events": [
-    {
-      "layer": "bats",
-      "on": "clear>=4",
-      "quantize": "none",
-      "cooldown": 3,
-      "action": "burst",
-      "params": {
-        "mirror": false
-      }
-    },
-    {
-      "layer": "bats",
-      "on": "perfect",
-      "quantize": "none",
-      "cooldown": 3,
-      "action": "burst",
-      "params": {
-        "mirror": false
-      }
-    },
+    { "layer": "bats", "on": "clear>=4", "quantize": "none", "cooldown": 3, "action": "burst" },
+    { "layer": "bats", "on": "perfect", "quantize": "none", "cooldown": 3, "action": "burst" },
     {
       "layer": "bats",
       "on": "combo>=4",
       "quantize": "bar",
       "cooldown": 14,
       "action": "pass",
-      "params": {
-        "count": 2
-      }
+      "params": { "count": 2 }
     },
     {
       "layer": "bats",
@@ -331,47 +139,22 @@
       "quantize": "bar",
       "cooldown": 24,
       "action": "pass",
-      "params": {
-        "count": 3
-      }
+      "params": { "count": 3 }
     }
   ],
   "effects": {
-    "lineClear": {
-      "effect": "fadeToLight",
-      "params": {}
-    },
-    "landing": {
-      "shape": "soft"
-    },
-    "transition": {
-      "effect": "stars",
-      "params": {}
-    }
+    "lineClear": { "effect": "fadeToLight", "params": {} },
+    "landing": { "shape": "soft" },
+    "transition": { "effect": "stars", "params": {} }
   },
   "music": {
     "bpm": 86,
     "beatsPerBar": 4,
     "defaultTrack": "echo-hollow-main",
-    "tracks": [
-      {
-        "id": "echo-hollow-main",
-        "title": "What the Dark Says Back",
-        "kind": "composition",
-        "src": "music/main.ts"
-      }
-    ]
+    "tracks": [{ "id": "echo-hollow-main", "title": "What the Dark Says Back", "kind": "composition", "src": "music/main.ts" }]
   },
-  "ambience": {
-    "preset": "web",
-    "level": 0.9
-  },
-  "sfx": {
-    "preset": "gossamer",
-    "material": "mineral"
-  },
-  "unlock": {
-    "type": "always"
-  },
+  "ambience": { "preset": "web", "level": 0.9 },
+  "sfx": { "preset": "gossamer", "material": "mineral" },
+  "unlock": { "type": "always" },
   "thumbnail": "previews/thumb.jpg"
 }

@@ -5,6 +5,7 @@ import { colonies, easeGrowth, growthFor, LIT_OVER, type Colony } from './colony
 import { DRIP_SLOTS, type Drip } from './drips';
 import { EchoRing, PULSE_SLOTS, PULSES, RETURN, type EchoShape } from './echo';
 import { Cave, EYE } from './field';
+import type { StreamClock } from './flight';
 import { SLACK, type Sight } from './sight';
 
 /**
@@ -35,9 +36,9 @@ export const zEcho = z.object({
   /** Seconds the ember behind the crest lasts. */
   cool: z.number().min(0.05).max(10).default(1.15),
   /** Light of the crest, the ember and the long afterglow. */
-  crest: z.number().min(0).max(8).default(1.5),
-  ember: z.number().min(0).max(6).default(1.1),
-  after: z.number().min(0).max(6).default(0.8),
+  crest: z.number().min(0).max(8).default(1.15),
+  ember: z.number().min(0).max(6).default(0.9),
+  after: z.number().min(0).max(6).default(0.72),
   /** Distance of the walls the great pulses come back from. */
   wall: z.number().min(40).max(600).default(300),
 });
@@ -76,6 +77,8 @@ export interface Hollow {
   readonly echo: EchoRing;
   /** What hides what, as a texture for the shaders; null until the cave has been surveyed (`showSight`). */
   sight: (Sight & { readonly map: DataTexture }) | null;
+  /** What is in the air, once the echoBats layer is built: the stream, the gallery it leaves, and how many cross on their own. */
+  bats: { readonly stream: StreamClock; readonly gallery: number; readonly alone: number } | null;
   readonly u: {
     /** Each pulse: xyz where it began, w seconds since; and x strength, y reach, z afterglow (s), w its return. */
     readonly pulseA: ReturnType<typeof uniformArray>;
@@ -161,6 +164,7 @@ async function open(ctx: EnvironmentContext, options: HollowOptions): Promise<Ho
     colonies: colonies(cave, options.colonies, options.seed),
     echo,
     sight: null,
+    bats: null,
     u,
     users: 0,
     tick(frame) {
@@ -297,10 +301,10 @@ export function returned(p: V3): F {
 
 /** The slow swell of a lake no wind reaches: direction (radians), length (units), seconds a wave, slope. */
 const SWELL = [
-  [1.35, 8.6, 5.3, 0.0052],
-  [1.9, 5.1, 3.7, 0.0045],
-  [0.7, 3.3, 2.9, 0.0036],
-  [2.5, 12.4, 7.1, 0.0044],
+  [1.35, 8.6, 4.4, 0.0068],
+  [1.9, 5.1, 3.1, 0.0056],
+  [0.7, 3.3, 2.4, 0.0042],
+  [2.5, 12.4, 5.9, 0.0062],
 ] as const;
 
 /** Slope of the water at `q` (world x, z): its swell, and the rings of every drop. */
@@ -327,7 +331,7 @@ export function slope(h: Hollow, q: V2, time: F): V2 {
 }
 
 /** The rings a drop leaves: how fast they widen, how long they last, how close and how steep they are. */
-export const RIPPLE = { speed: 5.6, life: 1.9, k: 2.6, steep: 0.05 } as const;
+export const RIPPLE = { speed: 5.6, life: 2.4, k: 2.6, steep: 0.05 } as const;
 
 /**
  * Where the water shows a mirrored point now. The line of sight meets the lake between the eye and

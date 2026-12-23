@@ -1,8 +1,8 @@
 import { Color } from 'three/webgpu';
 import { float, length, mix, smoothstep, step, vec3 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
-import { EYE, type Hit } from './field';
-import { cast, echoLight, hollow, pixelsAt, release, type F, type V3 } from './shared';
+import { EYE, type Cave, type Hit } from './field';
+import { cast, echoLight, hollow, inSlices, pixelsAt, release, type F, type V3 } from './shared';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -33,11 +33,49 @@ const schema = z.object({
   drift: z.number().min(0).max(30).default(5.5),
   curls: z.number().min(0).max(20).default(1.7),
   /** How fast the banks form and move. */
-  pace: z.number().min(0).max(5).default(0.34),
+  pace: z.number().min(0).max(5).default(0.6),
   calmLight: z.number().min(0).max(1).default(0.25),
   seed: z.number().int().default(31),
 });
 type Params = z.infer<typeof schema>;
+
+/** Where the mist's points hang: `wisps` of the veil first, then fine ones, `wanted` together. In slices, for `inSlices`. */
+export function* mistPoints(cave: Cave, wanted: number, wisps: number, p: Params): Generator<void, { place: number[]; sizes: number[]; extra: number[] }> {
+  const rand = seeded(p.seed * 97 + 1);
+  const place: number[] = [];
+  const sizes: number[] = [];
+  // Its share of light by where it lies, its sheet, and 1 for a wisp of the veil.
+  const extra: number[] = [];
+  const hit: Hit = { x: 0, y: 0, z: 0 };
+  for (let i = 0; i < wanted * 6 && sizes.length < wanted; i++) {
+    if (i % 600 === 599) yield;
+    const across = -p.side + 2 * p.side * rand();
+    const mid = Math.max(0, Math.min(1, (Math.abs(across) - 0.19) / 0.16));
+    const calm = mid * mid * (3 - 2 * mid);
+    if (rand() > 0.4 + 0.6 * calm) continue;
+    const down = rand() ** 1.2;
+    const depth = (EYE.y - cave.lake) / (p.down[0] + (p.down[1] - p.down[0]) * down);
+    const left = Math.min(1, (1 - down) / 0.9);
+    const thins = left * left * (3 - 2 * left) * Math.min(1, depth / 115);
+    const x = EYE.x + across * depth;
+    const zz = EYE.z - depth;
+    if (cave.air(x, cave.lake + 0.6, zz) < 0.8) continue;
+    // Three thin sheets, one over the other, the lowest the thickest.
+    const tall = p.height[0] + (p.height[1] - p.height[0]) * Math.min(1, depth / 220);
+    const sheet = rand() < 0.55 ? 0.12 : rand() < 0.6 ? 0.42 : 0.8;
+    const y = cave.lake + 0.25 + tall * (sheet + (rand() - 0.5) * 0.2);
+    // Not where rock stands between it and the player.
+    const rise = (y - EYE.y) / depth;
+    const away = Math.hypot(x - EYE.x, y - EYE.y, depth);
+    const first = cave.look(across, rise, hit);
+    if (first > 0 && first < away - 1) continue;
+    const wisp = sizes.length < wisps;
+    place.push(x, y, zz);
+    sizes.push(pixelsAt(wisp ? p.veil.pixels * (0.55 + 0.9 * rand()) : p.dot * (0.6 + 0.8 * rand() * rand() + 0.3 * rand()), away));
+    extra.push((p.calmLight + (1 - p.calmLight) * calm) * thins, sheet, wisp ? 1 : 0, 0);
+  }
+  return { place, sizes, extra };
+}
 
 /**
  * Mist on the lake: a faint veil and fine points in it, in thin sheets that gather into banks and
@@ -51,41 +89,8 @@ export const echoMist: ComponentFactory<Params> = {
   schema,
   async create(ctx: EnvironmentContext, p) {
     const h = await hollow(ctx);
-    const { cave } = h;
-    const rand = seeded(p.seed * 97 + 1);
     const wisps = scaledCount(p.veil.count, ctx.quality.detail, Math.min(1.5, ctx.quality.particles));
-    const wanted = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles) + wisps;
-    const place: number[] = [];
-    const sizes: number[] = [];
-    // Its share of light by where it lies, its sheet, and 1 for a wisp of the veil.
-    const extra: number[] = [];
-    const hit: Hit = { x: 0, y: 0, z: 0 };
-    for (let i = 0; i < wanted * 6 && sizes.length < wanted; i++) {
-      const across = -p.side + 2 * p.side * rand();
-      const mid = Math.max(0, Math.min(1, (Math.abs(across) - 0.19) / 0.16));
-      const calm = mid * mid * (3 - 2 * mid);
-      if (rand() > 0.4 + 0.6 * calm) continue;
-      const down = rand() ** 1.2;
-      const depth = (EYE.y - cave.lake) / (p.down[0] + (p.down[1] - p.down[0]) * down);
-      const left = Math.min(1, (1 - down) / 0.9);
-      const thins = left * left * (3 - 2 * left) * Math.min(1, depth / 115);
-      const x = EYE.x + across * depth;
-      const zz = EYE.z - depth;
-      if (cave.air(x, cave.lake + 0.6, zz) < 0.8) continue;
-      // Three thin sheets, one over the other, the lowest the thickest.
-      const tall = p.height[0] + (p.height[1] - p.height[0]) * Math.min(1, depth / 220);
-      const sheet = rand() < 0.55 ? 0.12 : rand() < 0.6 ? 0.42 : 0.8;
-      const y = cave.lake + 0.25 + tall * (sheet + (rand() - 0.5) * 0.2);
-      // Not where rock stands between it and the player.
-      const rise = (y - EYE.y) / depth;
-      const away = Math.hypot(x - EYE.x, y - EYE.y, depth);
-      const first = cave.look(across, rise, hit);
-      if (first > 0 && first < away - 1) continue;
-      const wisp = sizes.length < wisps;
-      place.push(x, y, zz);
-      sizes.push(pixelsAt(wisp ? p.veil.pixels * (0.55 + 0.9 * rand()) : p.dot * (0.6 + 0.8 * rand() * rand() + 0.3 * rand()), away));
-      extra.push((p.calmLight + (1 - p.calmLight) * calm) * thins, sheet, wisp ? 1 : 0, 0);
-    }
+    const { place, sizes, extra } = await inSlices(mistPoints(h.cave, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles) + wisps, wisps, p));
     /** The banks' own clock: `pace` can change without anything jumping. */
     const clock = floatUniform(0);
     const u = { glow: floatUniform(1), thickness: floatUniform(1), pace: { value: p.pace }, stir: floatUniform(1) };

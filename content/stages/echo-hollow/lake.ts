@@ -4,7 +4,7 @@ import { clearFront, dotCloud, floatUniform, scaledCount, seeded, z, type Compon
 import { DRIP_SLOTS, dripSites, DripClock, type DripShape } from './drips';
 import { landingFrom } from './echo';
 import { EYE, type Cave, type Hit } from './field';
-import { cast, echoLight, hollow, other, pixelsAt, release, RIPPLE, slope, type F, type Hollow, type V2, type V3, type V4 } from './shared';
+import { cast, echoLight, hollow, inSlices, other, pixelsAt, release, RIPPLE, seenFrom, slope, type F, type Hollow, type V2, type V3, type V4 } from './shared';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -20,7 +20,7 @@ const schema = z.object({
   color: zHex.default('#b18cff'),
   deepColor: zHex.default('#4a6cff'),
   /** Light of the water when nothing sounds (night, day), and what a crest adds as it crosses. */
-  rest: z.tuple([z.number(), z.number()]).default([0.2, 0.36]),
+  rest: z.tuple([z.number(), z.number()]).default([0.26, 0.5]),
   crest: z.number().min(0).max(5).default(0.85),
   front: z.number().min(0).max(5).default(0.5),
   /** Between these tangents from the middle the water comes up to its full light. */
@@ -33,9 +33,10 @@ const schema = z.object({
   swell: z.number().min(0).max(10).default(1.3),
   gravity: z.number().min(1).max(100).default(22),
   rings: z.number().min(0.5).max(20).default(5.2),
-  /** Points in one ring, and light of the rings, the drop and the splash. */
-  ringDots: z.number().int().min(8).max(400).default(110),
-  ringLight: z.number().min(0).max(6).default(1.15),
+  /** Points in one ring, their diameter in pixels of a 1080-line picture, and light of the rings, the drop and the splash. */
+  ringDots: z.number().int().min(8).max(400).default(150),
+  ringDot: z.number().min(0.5).max(12).default(2.7),
+  ringLight: z.number().min(0).max(6).default(2.4),
   dropLight: z.number().min(0).max(8).default(2.2),
   /** The echo a drop sends out: strength, how far it is heard, seconds of afterglow. */
   echo: z.object({ strength: z.number().min(0).max(4), reach: z.number().min(0).max(400), linger: z.number().min(0.05).max(20) }).default({ strength: 0.6, reach: 44, linger: 2.1 }),
@@ -58,14 +59,15 @@ export const LANDING = { x: 17, z: -32 } as const;
 /** What a point of the lake's cloud is. */
 const KIND = { glint: 0, ring: 1, drop: 2, splash: 3 } as const;
 
-/** Places on open water, evenly over the picture, where no bank or column stands before them. */
-export function waterPoints(cave: Cave, count: number, p: Pick<Params, 'side' | 'down' | 'calm' | 'calmLight' | 'seed'>): { place: number[]; far: number[]; calm: number[] } {
+/** Places on open water, evenly over the picture, where no bank or column stands before them. In slices, for `inSlices`. */
+export function* waterPoints(cave: Cave, count: number, p: Pick<Params, 'side' | 'down' | 'calm' | 'calmLight' | 'seed'>): Generator<void, { place: number[]; far: number[]; calm: number[] }> {
   const rand = seeded(p.seed * 131 + 7);
   const hit: Hit = { x: 0, y: 0, z: 0 };
   const place: number[] = [];
   const far: number[] = [];
   const calm: number[] = [];
   for (let i = 0; i < count * 5 && far.length < count; i++) {
+    if (i % 600 === 599) yield;
     const across = -p.side + 2 * p.side * rand();
     const mid = Math.abs(across);
     const t = Math.max(0, Math.min(1, (mid - p.calm[0]) / (p.calm[1] - p.calm[0])));
@@ -107,7 +109,7 @@ export const echoLake: ComponentFactory<Params> = {
     const shape: DripShape = { swell: p.swell, gravity: p.gravity, spread: RIPPLE.speed, rings: p.rings };
     const clock = new DripClock(dripSites(cave, p.sites, rand), shape, lake, p.every, rand);
 
-    const water = waterPoints(cave, scaledCount(p.glints, ctx.quality.detail, ctx.quality.particles), p);
+    const water = await inSlices(waterPoints(cave, scaledCount(p.glints, ctx.quality.detail, ctx.quality.particles), p));
     const ringDots = Math.max(24, scaledCount(p.ringDots, ctx.quality.detail, Math.min(1.5, Math.max(0.5, ctx.quality.particles))));
     const place = [...water.place];
     const sizes: number[] = water.far.map((far) => pixelsAt(p.dot * (0.65 + 0.7 * rand()), far));
@@ -178,7 +180,7 @@ export const echoLake: ComponentFactory<Params> = {
         const far = length(at.sub(vec3(EYE.x, EYE.y, EYE.z)));
         const px = far.div(1407);
         const live = step(1e-3, a.w);
-        const ring = step(d.extra.w, since).mul(step(since, p.rings)).mul(px.mul(1.9)).mul(live);
+        const ring = step(d.extra.w, since).mul(step(since, p.rings)).mul(px.mul(p.ringDot)).mul(live);
         const fall = sqrt(max(b.x.sub(lake), 0).mul(2 / g));
         const falling = step(since, 0).mul(step(0.5, b.y)).mul(live);
         // Swelling at the tip only the drop itself is there, growing.
@@ -186,8 +188,10 @@ export const echoLake: ComponentFactory<Params> = {
         const swell = smoothstep(-p.swell, 0, hung).mul(step(d.extra.z, 0.01));
         const drop = falling.mul(mix(swell, d.extra.z.mul(-0.6).add(1), step(0, hung))).mul(px.mul(3));
         const up = d.extra.w.mul(4.5).add(3.6);
-        const splash = step(0, since).mul(step(since, up.mul(2 / g))).mul(step(0.5, b.y)).mul(px.mul(1.7)).mul(live);
-        return cast<F>(is(kind, KIND.glint).add(is(kind, KIND.ring).mul(ring)).add(is(kind, KIND.drop).mul(drop)).add(is(kind, KIND.splash).mul(splash)));
+        const splash = step(0, since).mul(step(since, up.mul(2 / g))).mul(step(0.5, b.y)).mul(px.mul(2.4)).mul(live);
+        // A ring that has run behind a column or into a bank is not seen there.
+        const moving = is(kind, KIND.ring).mul(ring).add(is(kind, KIND.drop).mul(drop)).add(is(kind, KIND.splash).mul(splash)).mul(seenFrom(h, at));
+        return cast<F>(is(kind, KIND.glint).add(moving));
       },
       light: (d) => {
         const kind = cast<F>(d.extra.x);
@@ -209,7 +213,7 @@ export const echoLake: ComponentFactory<Params> = {
         const broken = sin(d.extra.z.mul(5).add(d.seed.mul(4)).add(since.mul(1.3))).mul(0.3).add(0.7);
         const ring = mix(pale, color, 0.3).mul(fade).mul(p.ringLight).mul(broken).mul(a.w).div(r.mul(0.07).add(1)).mul(u.ring);
         const drop = mix(pale, vec3(1, 1, 1), 0.4).mul(p.dropLight).mul(a.w.min(1));
-        return cast<V3>(glint.mul(is(kind, KIND.glint)).add(ring.mul(is(kind, KIND.ring))).add(drop.mul(is(kind, KIND.drop).add(is(kind, KIND.splash).mul(0.45)))));
+        return cast<V3>(glint.mul(is(kind, KIND.glint)).add(ring.mul(is(kind, KIND.ring))).add(drop.mul(is(kind, KIND.drop).add(is(kind, KIND.splash).mul(0.6)))));
       },
       stretch: (d) => {
         // A falling drop is a short line, longer the faster it falls.

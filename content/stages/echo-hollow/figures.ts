@@ -1,4 +1,4 @@
-import { Color, DoubleSide, Euler, Group, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, SkinnedMesh, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
+import { Color, DoubleSide, DynamicDrawUsage, Euler, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, SkinnedMesh, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { float, int, max, mix, normalize, sin, step, uniformArray, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zVec3, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
 import { litAt } from './colony';
@@ -279,47 +279,51 @@ export const echoFigures: ComponentFactory<Params> = {
     black.fog = false;
     // A mirrored body has its faces the other way round.
     black.side = DoubleSide;
-    const bodies: { group: Group; image: boolean; stand: (typeof stands)[number] }[] = [];
     gltf.scene.updateWorldMatrix(true, true);
     const home = new Matrix4().copy(gltf.scene.matrixWorld).invert();
     const parts: Mesh[] = [];
     gltf.scene.traverse((o: Object3D) => {
       if (o instanceof Mesh && !(o instanceof SkinnedMesh)) parts.push(o);
     });
-    for (const stand of stands) {
-      for (const image of p.mirror ? [false, true] : [false]) {
-        const group = new Group();
-        group.matrixAutoUpdate = false;
-        for (const part of parts) {
-          const m = new Mesh(part.geometry, black);
-          m.matrixAutoUpdate = false;
-          m.matrix.copy(stand.to).multiply(home).multiply(part.matrixWorld);
-          m.frustumCulled = false;
-          group.add(m);
-        }
-        bodies.push({ group, image, stand });
-        object.add(group);
-      }
-    }
+    // One drawing for each part of the model, whatever the number of places, their images included.
+    const stances = stands.flatMap((stand) => (p.mirror ? [false, true] : [false]).map((image) => ({ stand, image })));
+    const floats = stands.some((s) => s.place.on === 'water');
+    const bodies = parts.map((part) => {
+      const mesh = new InstancedMesh(part.geometry, black, stances.length);
+      mesh.name = 'echo-figures:body';
+      mesh.frustumCulled = false;
+      if (floats) mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+      object.add(mesh);
+      return { mesh, own: new Matrix4().copy(home).multiply(part.matrixWorld) };
+    });
     object.add(cloud.object);
 
     const under = new Matrix4().makeTranslation(0, 2 * lake, 0).multiply(new Matrix4().makeScale(1, -1, 1));
     const lie = new Matrix4();
     const lampNow = new Vector3();
     let presence = 1;
+    let stood = false;
+    const now4 = new Matrix4();
     const place = (now: number): void => {
-      const there = p.from <= 0 || litAt(h.u.growth.value, p.from) > 0.5;
-      for (const b of bodies) {
-        const [x, zz] = b.stand.place.at;
-        const y = b.stand.foot;
-        const { roll, pitch, lift } = rocking(now, x, zz, p.bob, b.stand.place.on === 'water' ? share.value : 0);
+      const there = (p.from <= 0 || litAt(h.u.growth.value, p.from) > 0.5) && presence > 0.4;
+      stances.forEach(({ stand, image }, i) => {
+        const afloat = stand.place.on === 'water';
+        // What stands on rock is put there once.
+        if (stood && !afloat) return;
+        const [x, zz] = stand.place.at;
+        const y = stand.foot;
+        const { roll, pitch, lift } = rocking(now, x, zz, p.bob, afloat ? share.value : 0);
         // The same small turn about its foot as the points make.
         lie.set(1, -roll, 0, roll * y, roll, 1, -pitch, -roll * x + pitch * zz + lift, 0, pitch, 1, -pitch * y, 0, 0, 0, 1);
-        b.group.matrix.copy(b.image ? under : lie);
-        if (b.image) b.group.matrix.multiply(lie);
-        b.group.matrixWorldNeedsUpdate = true;
-        b.group.visible = there && presence > 0.4;
+        if (image) lie.premultiply(under);
+        lie.multiply(stand.to);
+        for (const b of bodies) b.mesh.setMatrixAt(i, now4.multiplyMatrices(lie, b.own));
+      });
+      for (const b of bodies) {
+        if (!stood || floats) b.mesh.instanceMatrix.needsUpdate = true;
+        b.mesh.visible = there;
       }
+      stood = true;
       if (!p.lamp) return;
       const { roll, pitch, lift } = rocking(now, carrier.place.at[0], carrier.place.at[1], p.bob, carrier.place.on === 'water' ? share.value : 0);
       const [rx, ry, rz] = [flameAt.x - carrier.place.at[0], flameAt.y - carrier.foot, flameAt.z - carrier.place.at[1]];
@@ -347,8 +351,9 @@ export const echoFigures: ComponentFactory<Params> = {
       dispose() {
         if (p.lamp) h.u.lamp.value.w = 0;
         cloud.dispose();
-        black.dispose();
         // The bodies share the file's own geometry.
+        for (const b of bodies) b.mesh.dispose();
+        black.dispose();
         ctx.assets.release(p.src);
         release(ctx, h);
       },
