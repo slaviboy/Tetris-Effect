@@ -3,9 +3,9 @@ import { abs, atan, cameraPosition, clamp, dot, exp, float, floor, fract, int, l
 import { environmentUniforms, frameUniforms } from '@prismfall/sdk';
 import { GUST } from './director';
 import { FIELD } from './field';
-import { BRIGHT, CLOUD_LIGHT, DUSK, HALO, HOURS, light, NIGHT, SUN_HALO, toward, WATER_LEAD, type Hour, type Rgb, type SkyParams } from './light';
+import { BACK, CLOUD_LIGHT, DUSK, HALO, HOURS, light, NIGHT, SUN_HALO, toward, WATER_LEAD, type Hour, type Rgb, type SkyParams } from './light';
 import { EYE } from './terraces';
-import { as, LAMPS, type F, type V2, type V3, type V4, type Valley } from './valley';
+import { as, hourNow, LAMPS, type F, type V2, type V3, type V4, type Valley } from './valley';
 
 /**
  * The light of light.ts for the shaders: the same functions from the same constants, with the
@@ -24,14 +24,17 @@ export const tint = (hex: string, k = 1): V3 => rgb(light(hex), k);
 /** 1 at `full`, 0 at `none`, whichever is larger. */
 export const fall = (full: number, none: number, x: F): F => (full < none ? as<F>(float(1).sub(smoothstep(full, none, x))) : as<F>(smoothstep(none, full, x)));
 
-export const daylight = as<F>(environmentUniforms.daylight);
+/** The hour everything here is painted by. */
+export const daylight = as<F>(hourNow);
+/** The night the host lays over every material at this moment, a clear's lift included: only `written` reads it. */
+const graded = as<F>(environmentUniforms.daylight);
 export const clock = as<F>(frameUniforms.time);
 
 /** How far night has gone over into dawn and dawn into day (see `hours` in light.ts). */
 export type HourNodes = readonly [toDawn: F, toDay: F];
 export const hoursNode = (day: F): HourNodes => [as<F>(smoothstep(HOURS.dawn[0], HOURS.dawn[1], day)), as<F>(smoothstep(HOURS.day[0], HOURS.day[1], day))];
 /** The hours of the sky and of the land. */
-export const now: HourNodes = hoursNode(as<F>(environmentUniforms.daylight));
+export const now: HourNodes = hoursNode(daylight);
 
 /** One of the sky's colours at an hour. */
 export function hourColor(look: SkyParams, key: keyof SkyParams['night'], [toDawn, toDay]: HourNodes): V3 {
@@ -161,7 +164,7 @@ export function skyNode(v: Valley, look: SkyParams, dir: V3, hour: HourNodes, o:
   const lit = as<F>(mix(mix(byMoon, bySun, toDawn), bySun.mul(0.4).add(CLOUD_LIGHT.day), toDay).add(byMoon.mul(dusk.mul(toDawn))));
   // Thin edges let the light through, the middle of a cloud keeps it.
   const thin = as<F>(core.oneMinus());
-  const cloud = as<V3>(hourColor(look, 'cloud', hour).add(hourColor(look, 'lit', hour).mul(lit.mul(thin.mul(0.86).add(0.14)))).mul(mix(float(1), smoothstep(-0.5, 0.5, puff).mul(0.7).add(0.65).mul(look.clouds.storm.light), storm)));
+  const cloud = as<V3>(hourColor(look, 'cloud', hour).add(hourColor(look, 'lit', hour).mul(lit.mul(thin.mul(1 - CLOUD_LIGHT.thick).add(CLOUD_LIGHT.thick)))).mul(mix(float(1), smoothstep(-0.5, 0.5, puff).mul(0.7).add(0.65).mul(look.clouds.storm.light), storm)));
   const covered = as<F>(cover.mul(look.clouds.cover));
   const open = as<F>(covered.oneMinus());
   let color = as<V3>(mix(clear, cloud, covered));
@@ -212,16 +215,32 @@ export function mistLight(v: Valley, look: SkyParams, flat: V3): V3 {
 
 /** What to put down so that the host's night grade leaves `wanted` (see `written` in light.ts). The last step of every lit material here. */
 export function written(wanted: V3): V3 {
-  const t3 = vec3(...NIGHT.tint);
-  const bare = wanted.div(t3);
-  const t = max(dot(bare, vec3(0.2126, 0.7152, 0.0722)), 1e-5);
-  const guess = t.div(exp(t.div(-BRIGHT.guess)).mul(NIGHT.extra).add(NIGHT.floor));
-  const e = exp(guess.div(-NIGHT.scale)).mul(NIGHT.extra);
-  const need = max(t, guess.sub(guess.mul(e.add(NIGHT.floor)).sub(t).div(e.mul(guess.div(NIGHT.scale).oneMinus()).add(NIGHT.floor))));
-  const top = sqrt(max(max(bare.x, max(bare.y, bare.z)).sub(BRIGHT.from), 0)).mul(BRIGHT.gain).add(NIGHT.shine[0]);
-  const shining = smoothstep(NIGHT.shine[0], NIGHT.shine[1], top);
-  const keeps = mix(mix(t.div(need), float(1), shining), float(1), daylight);
-  return as<V3>(wanted.div(mix(mix(t3, vec3(1, 1, 1), shining), vec3(1, 1, 1), daylight).mul(keeps)));
+  const white = vec3(1, 1, 1);
+  const brightest = (c: V3): F => as<F>(max(c.x, max(c.y, c.z)));
+  const [from, full] = NIGHT.shine;
+  const least = mix(float(NIGHT.floor), 1, graded);
+  const rest = least.oneMinus();
+  const extra = graded.oneMinus().mul(NIGHT.extra);
+  const tinted = mix(vec3(...NIGHT.tint), white, graded);
+  const bare = as<V3>(wanted.div(tinted));
+  const left = max(dot(bare, vec3(0.2126, 0.7152, 0.0722)), 1e-5);
+  const guess = left.div(exp(left.negate().div(mix(float(BACK.dark), NIGHT.scale, sqrt(graded)))).mul(extra).add(least));
+  const e = exp(guess.div(-NIGHT.scale)).mul(extra);
+  const need = max(left, guess.sub(guess.mul(e.add(least)).sub(left).div(e.mul(guess.div(NIGHT.scale).oneMinus()).add(least))));
+  const bend = rest.mul(BACK.bend).add(1e-4);
+  const over = max(brightest(bare).sub(least.mul(from)), 0);
+  const first = sqrt(least.mul(least).add(bend.mul(over).mul(4))).sub(least).div(bend.mul(2)).add(from);
+  const shows = smoothstep(from, full, first);
+  const asked = brightest(as<V3>(wanted.div(mix(tinted, white, shows))));
+  const u = clamp(first.sub(from).div(full - from), 0, 1);
+  const top = first.sub(
+    first
+      .mul(rest.mul(shows).add(least))
+      .sub(asked)
+      .div(rest.mul(first.mul(u).mul(u.oneMinus()).mul(6 / (full - from)).add(shows)).add(least)),
+  );
+  const shining = smoothstep(from, full, top);
+  return as<V3>(wanted.div(mix(tinted, white, shining).mul(mix(left.div(need), 1, shining))));
 }
 
 /**

@@ -9,7 +9,8 @@ import type { Terraces } from './terraces';
 /**
  * What the layers of this world share within one built environment: the land, the sky's description,
  * the director and the numbers it hands to the shaders. The layers are written in the manifest in
- * the order sky, land, weather, and then whatever stands on them.
+ * the order sky, weather, land, and then whatever stands on them: the land's water and banks take
+ * the times of drops and spills from the director while they are built (stage.test.ts).
  */
 
 export type F = Node<'float'>;
@@ -21,6 +22,13 @@ export const as = <T>(n: unknown): T => n as T;
 
 const _u = () => uniform(0);
 export type Num = ReturnType<typeof _u>;
+
+/**
+ * The hour in the valley, 0 the night a run begins in .. 1 the day: the light the run has earned,
+ * without the lift every clear gives the night for a second. With it, a QUAD at night let a moment
+ * of violet dawn into half of the sky.
+ */
+export const hourNow = uniform(1);
 
 /** Lanterns that walk at once (also the length of the shaders' array). */
 export const LAMPS = 12;
@@ -121,6 +129,7 @@ export const daylightOf = (frame: EnvFrame): number => frame.game.daylight ?? en
 export function stepValley(v: Valley, frame: EnvFrame, mood: { rain: number; wind: number; open: number }): void {
   const d = v.director;
   const day = daylightOf(frame);
+  hourNow.value = day;
   d.update({ time: frame.time, dt: frame.dt, progress: frame.game.progress, daylight: day, heat: frame.game.heat, danger: frame.game.danger, intensity: frame.music.intensity, motion: frame.music.motion });
   v.u.rain.value = Math.min(1.5, Math.max(0, d.falling * mood.rain));
   v.u.wind.value = Math.max(0, d.wind * mood.wind);

@@ -100,7 +100,7 @@ export const monsoonGlints: ComponentFactory<GlintParams> = {
         const share = mix(float(1), float(p.day), toDay);
         const dew = passing
           .mul(turns.mul(1.35).add(0.4))
-          .mul(towards.mul(p.backlit).add(0.72))
+          .mul(towards.mul(p.backlit).add(1.05))
           .mul(share)
           .mul(gustNode(v, at).mul(0.9).add(1))
           .mul(p.dew.light);

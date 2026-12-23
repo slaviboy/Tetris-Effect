@@ -215,6 +215,7 @@ export const monsoonLanterns: ComponentFactory<LanternParams> = {
       },
     });
 
+    let presence = 1;
     return {
       object: cloud.object,
       reactive: { light: u.light, brightness: cloud.reactive.brightness },
@@ -229,8 +230,14 @@ export const monsoonLanterns: ComponentFactory<LanternParams> = {
           if (i < walkers.count) v.lampValues[i]?.set(walkers.lanterns[i * 4] as number, walkers.lanterns[i * 4 + 1] as number, walkers.lanterns[i * 4 + 2] as number, (walkers.lanterns[i * 4 + 3] as number) * night * frame.presence);
           else v.lampValues[i]?.set(0, -1000, 0, 0);
         }
+        // Nothing to draw while none is carried and none is set out.
+        const out = Math.max(d.feast.end, d.vigil.end) + feast.out + 0.2;
+        cloud.object.visible = home.length > 0 && presence > 1e-3 && (frame.time < out || v.lampValues.some((l) => l.w > 1e-3));
       },
-      setPresence: cloud.setPresence,
+      setPresence(value) {
+        presence = value;
+        cloud.setPresence(value);
+      },
       dispose() {
         for (const l of v.lampValues) l.set(0, -1000, 0, 0);
         cloud.dispose();

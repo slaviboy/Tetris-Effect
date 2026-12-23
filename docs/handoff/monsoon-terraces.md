@@ -2,7 +2,7 @@
 
 `content/stages/monsoon-terraces/`, order 26, blocks emerald (`#3ddc84`), track "Water Steps" (`music/main.ts`, 140 BPM, finished: leave `music/` and `music.test.ts` as they are). Stopped on 23 December 2026, when work went back to one agent.
 
-**State:** all of the direction except the models is built, and it runs without an error or a warning on WebGPU. Missing: the world's own tests (there is none), a look at several states and at WebGL 2, the thumbnail, and the models. `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code.
+**State (24 December 2026):** complete, with its own tests (141 in 12 files), looked at by night, at dawn and by day, at a clear and at a QUAD, on WebGPU and WebGL 2, with reduced motion, at low detail and at 16:9. Missing: the real game with its track, GPU time, the thumbnail, and the models. `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
 
 What is the same for all ten worlds is in [making-a-world.md](making-a-world.md). The direction for this one stands word for word at the end of this file.
 
@@ -10,11 +10,9 @@ What is the same for all ten worlds is in [making-a-world.md](making-a-world.md)
 
 | Check | Result |
 |---|---|
-| `node scripts/check-world.ts monsoon-terraces` (23 December, 23:50) | tests pass (37 in 3 files), types pass, lint passes |
-| Viewer on WebGPU (23:32 and 23:36) | no error, no warning; 43 draw calls and about 650,000 triangles with the board; built in 5.4 to 5.7 s; 1.7 to 2.2 ms of CPU a frame |
-| `slots.json` read with the engine's schemas (23:56) | all seven layers and their events are valid, no unknown field, no id taken twice |
-
-Nothing fails. But the 37 tests are only the composer's and the two general ones (`worlds.test.ts`, `content.test.ts`): they build the world and step it, and say nothing about how it behaves. After the checker ran, only `assets.json` was added, which no program reads.
+| `node scripts/check-world.ts monsoon-terraces` (24 December, 00:40) | tests, types and lint pass |
+| Viewer, WebGPU and WebGL 2 | no error, no warning; 42 or 43 draw calls with the board |
+| `slots.json` against this world's land (`slots.test.ts`) | all places fit |
 
 ## What the player sees
 
@@ -27,49 +25,20 @@ Nothing fails. But the 37 tests are only the composer's and the two general ones
 - **By itself:** a gust crosses the valley every 24 to 46 s; fireflies and mist swell now and then; water runs over the top banks when a musical phrase begins; in the outro a fifth of the lanterns are set out.
 - **Menus:** the valley in full daylight, as at 0.6 of a run: a quarter of the rain, four fields in five planted, the first steam.
 
-## Done, half done, not started
+## Changed on 24 December
 
-- **Done:** ten components, manifest, `living.json` (17 reactions, 8 events), `slots.json`, `assets.json`.
-- **Half done:** `fallow` (two fields left without rice for the buffalo and the pond under the house) is built but was never looked at. The comfort settings (reduced motion, low detail, `worldEvents`) are in the code but were never looked at. What the music calls in is written but was never seen, since the viewer has a stand-in for the music without section names.
-- **Not started:** the world's own tests, the thumbnail (`previews/thumb.jpg` is named in the manifest and missing, which gives a warning and a generated card), the document rows, the models.
+- `weather` stands before `land`; `feast.dusk` (6 s) is a parameter; the same water is never hit twice running.
+- **The hour is `hourNow`,** the light the run has earned without the lift a clear gives the night for a second. With the lift a QUAD at night let a moment of violet dawn into the sky. Only `written()` reads the host's own daylight, because it has to undo the host's grade.
+- **`written()` is right at every hour** (within 9 %): before, bright things were up to half too dark between night and day. The dawn's colours were deepened after that, or it would have turned pastel.
+- The valley has no level floor any more (`land.shape.valley.floor` [0, 0], `wander` 18), so it no longer looks like a basin in the menus; the places in `slots.json` were moved with it.
+- Broader and longer rays by day, warmer sun, fresher rice, more light in the drops where the moon does not reach.
+- Fireflies and lanterns are not drawn while none is lit: 12 draw calls by night, 11 by day.
 
 ## Next steps, in order
 
-1. **Put `weather` before `land` in `stage.json`** (order: sky, weather, land, rice …). Layers are built one after the other in the manifest's order (`StageEnvironment.build`). `land` reads the director's numbers while it is built: `water.ts` near line 107 (`v.director.p.drop`) and `earth.ts` through `spillNodes.ts` (`v.director.p.spill`). But `weather.ts` puts in the director with the manifest's numbers only afterwards, so `land` gets the defaults of `directorSchema`. Today both are equal and nothing shows. As soon as someone changes `weather.drop` or `weather.spill`, the rings and the wet film on the banks run by other times than the drop and the falling threads. `monsoonWeather` needs nothing of the land while it is built. Correct the order in the comment at the head of `valley.ts` too, and hold it with a test.
-2. **Write the tests** (next section). The head comments of `director.ts`, `placing.ts`, `terraces.ts`, `stair.ts` and `walkers.ts` already name files that do not exist.
-3. **Take the pictures that were never taken:**
-   ```sh
-   node scripts/check-world.ts monsoon-terraces look night day clear drift
-   node scripts/check-world.ts monsoon-terraces look quad --progress 0 --size 1920x810 --frames 6 --columns 2
-   node scripts/check-world.ts monsoon-terraces look night quad --webgl2
-   node scripts/check-world.ts monsoon-terraces look night day --reduced
-   node scripts/check-world.ts monsoon-terraces look night day --detail low
-   node scripts/check-world.ts monsoon-terraces look night day --size 1280x720
-   ```
-   In `day`, look at the two `fallow` places: about 25° right near the lower edge, and 31° left far up. They should be open water with an uneven edge, not round holes. In `drift`, look for shimmer on the steep flanks beside the board, where the steps are only fine lines. If they shimmer: more `sky.mist.density`, less `land.earth.lip.light`, or an earlier fade in `earth.ts` (`fall(0.12, 0.3, pixel)`).
-4. **Keep the blocks emerald:** `"blocks": { …, "overrides": { "hueDrift": 8 } }`. With the 34 of `litGlass` the stack wanders after clears to yellow-green on one side, close to the rice, and to teal on the other. Compare the `quad` strip before and after. Ink and Water has the same setting.
-5. **The rays by day** (`rays`, upper left) read as short separate stripes whose tips can be seen. Try a longer `length`, fewer and wider ones, `center` further up and left, less `intensity`. If that does not help, take the layer out, and with it its binding in `stage.json` and in `living.json` its reaction, its `clear>=4` event and its entry in `classes`.
-6. **A slower dusk at a QUAD by day.** The sun is gone by the second frame of the strip (0.75 s). In `MonsoonDirector.update` the 3 in `(feasting ? 3 : f.out) / 3` is written into the code: make it a parameter `feast.dusk` and try 6 (two thirds dark after 2 s instead of 1 s). Look at `quad --progress 0.95`.
-7. **The right hill at night** is an even dark blue with far less to see than the left. To try, one at a time: `sky.calm.outer` 31 → 27, `land.earth.ambient[0]` 1.35 → 1.8, `glints.dew.light` 1.15 → 1.5. The blocks must stay the brightest thing near the middle.
-8. **The valley in the menu** looks like a man-made basin: the steps run straight across with rounded corners (in play the board hides it). `land.shape.valley`: more `wander` (9), other `floor` and `flank`. **After any change to `shape`:** make the same change in `landShape.ts`, run the layout tool (see "Places for models"), and correct the ways in `slots.json` and `rice.fallow`.
-9. **Measure.** The stage takes 5.4 to 5.7 s to build in the viewer, but its own work on the CPU is only about 0.6 s in Node (cutting the stair 0.22 s, the rest below 0.08 s each). Most of the rest is probably the compiling of shaders; this was not looked into. GPU time was never measured. The water is the most expensive shader: 12 lamps, 6 drops, 5 trains of waves, 2 layers of rings and 3 octaves of cloud for every pixel. First things to save: `octaves: 3` in `water.ts` to 2, one of the two `RING_LAYERS`.
-10. **In the real game,** with the track: does the rain stop at "the rain stops", do the lanterns of the outro come and go, does water run over the top banks on a phrase; the sound of rain, gusts and drops.
-11. Thumbnail and documents with the shared work, then the models.
-
-## Tests to write
-
-Use the arguments the components use (search for the function's name).
-
-- **`stage.test.ts`:** `weather` stands before `land`; `land.shape` in the manifest equals `DEFAULT_LAND`; `lanterns.walkers.each` × 2 = `LAMPS`; every name in `sectionStates` that is not a kind is a section of the track.
-- **`terraces.test.ts`:** 45 levels, each 0.78 to 1.25 above the one below. At seeded places `step`, `ground` and `height` agree: water lies exactly on its level, a bank between its level and 0.26 above. Points of `banks()` lie on their own level (so lines cannot cross). Steps are broader where the hill is gentler. `inPicture` is -1 and 1 at the edges of the resting camera; `mirrorShare` gives equal angles; the land behind the board lies low; at least ten steps show water on each side between 21 and 34°.
-- **The mesh, same file:** `cutStair(land, MESH_DETAIL.low)`: every water vertex on a level; seen from above, water and earth add up to the area of the grid and every edge belongs to two triangles except at the border (no gaps); walls reach from the water below to the lip.
-- **`light.test.ts`:** `nightGrade(written(c, day), day)` comes back to `c` within a few percent (it is one step of Newton's method, not exact). Behind the board (less than 12° off) the sky (`skyAt` with cover 1, times `skyLeft`) and the water (`waterHours`, `calmAt`) stay under one limit from night to day: measure first, then set it a little above. The dawn is ahead in the lowest step and never behind in any. Moon and sun stand beyond 20° and inside 34°.
-- **`director.test.ts`:** rain thins, fields and steam grow, walkers go out. QUAD: dry in 1.5 s, lanterns lit in rising order and all within ten seconds, no jumps, a second one extends without lighting them anew, `worldEvents` 0 and 0.5. Spills run from top to bottom, further for more lines. One drop for a hard drop and its lock; left and right by column; the same column never hits the same place twice running. (Two different columns can, though the comment on `land` says never: either the comment or the choice of `i` should change.) A gust, an overflow and a vigil each wait until the one before has passed. The same course at 30 and 144 frames a second.
-- **`placing.test.ts`:** what shines stands at least `BRIGHT_CONE` (20.5°) off the axis, what is quiet at least `QUIET_CONE` (14°), and enough of both inside 34° for 16:9. Rice stands in water and leaves `fallow` bare. Lanterns stand on banks, sorted by `order` from low to high. Rain falls inside water. Mist climbs. The same seed gives the same places. All dots together at most 160,000 at High; see also what they come to at the Ultra preset, which asks for 2.1 times the counts (1.4 for its detail, 1.5 for its particle density).
-- **`walkers.test.ts`:** always on their path, no jumps, they rest, turn, and stand still at a QUAD; one long frame does no harm.
-- **`rings.test.ts`:** at most `RING.share` of the cells have a drop, none without rain, a ring has faded before it reaches the border of its cell and before its turn ends, the same time gives the same drops.
-- **Small ones:** `lifeOf` (mist), `riseAt` (lanterns), `thrown` (rain) and `flashAt` (fireflies) start and end at zero without jumps; `wayOf` (spill) has no jump where bank, fall and splash meet; `groundAt` is close to `Terraces.smooth`.
-- **`slots.test.ts`:** copy the pattern of `content/stages/painted-springs/slots.test.ts` or `sundog-coast/slots.test.ts`, which carry the engine's walk in short: ways stay in the water of one step, bodies outside 21.5°, nobody meets anybody.
+1. **Measure.** The stage takes 3 to 5 s to build in the viewer (11 s on WebGL 2), but its own work on the CPU is only about 0.6 s in Node; most of the rest is probably the compiling of shaders. GPU time was never measured. The water is the most expensive shader: 12 lamps, 6 drops, 5 trains of waves, 2 layers of rings and 3 octaves of cloud for every pixel. First things to save: `octaves: 3` in `water.ts` to 2, one of the two `RING_LAYERS`.
+2. **In the real game,** with the track: does the rain stop at "the rain stops", do the lanterns of the outro come and go, does water run over the top banks on a phrase; the sound of rain, gusts and drops; the first half minute after the menus.
+3. Thumbnail and documents with the shared work, then the models. **After any change to `land.shape`:** make the same change in `landShape.ts`, run the layout tool (see "Places for models"), and correct the ways in `slots.json` and `rice.fallow` (`slots.test.ts` says which no longer fit).
 
 ## Files
 
@@ -115,7 +84,7 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 - **One smooth hillside, read in steps.** Mesh, water, rice, banks, lanterns and spills ask the same function, so edges are contour lines that cannot cross and everything stands where it should.
 - **The hills are laid out from the eye, not from a map.** Water shows only from above. `climb` gives 1.7 to 1.9 times as much mirror as bank at every distance. Land nearer than about 57 units lies below the picture; only a headset sees it.
 - **One description of the sky** (the parameters of `sky`) lights dome, mirrors, mist and banks. Change a colour there and it changes everywhere.
-- **Colours are written as the screen should show them.** `written()` turns them round against the night grade of the host, which cannot be switched off. Its numbers are copied in `NIGHT` (`light.ts`); see "Shared work" in the [README](README.md).
+- **Colours are written as the screen should show them.** `written()` turns them round against the night grade of the host, which cannot be switched off. Its numbers come from the SDK's `DAYLIGHT`.
 - **The storm cloud and `calm` keep the middle dark,** because blocks and rice are both green. The cloud gives that dark a reason.
 - **A QUAD by day makes its own dusk,** or lanterns on silver water would not be seen.
 - **People are never drawn,** only what they carry, until there are models.
@@ -133,7 +102,7 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 
 - `FIELD` (`field.ts`): `fieldOrder` in `placing.ts` and `fieldNode` in `nodes.ts`.
 - `land.water.rings`, `RING` and `RING_LAYERS`: `rain.ts` draws the drops that make these rings.
-- `weather.drop`, `.spill`, `.feast`: read by water, earth, spill, rain and lanterns (step 1). `GUST` (`director.ts`): `gustNode`.
+- `weather.drop`, `.spill`, `.feast`: read by water, earth, spill, rain and lanterns, all built after `weather`. `GUST` (`director.ts`): `gustNode`.
 - Lengths of shader arrays: `LAMPS` 12 (`walkers.each` × 2), `DROPS` 6, `SPILLS` 3.
 - `land.shape` in the manifest = the defaults in `landShape.ts`. On it depend `rice.fallow` and every place in `slots.json`.
 - Moon (-27°, 12.4° high) and sun (31°, 8.2°): `rays.sun`, and `light` in the slots. `sky.mist.density` 0.0027: `haze` in the slots.
@@ -142,19 +111,19 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 
 ## Pictures looked at, and what is weak
 
-None was kept. All are older than `fallow`; `day` and `clear` are also older than the last changes to mist and field borders. `lock`, `clear` and `quad` run at 0.45 of the run unless `--progress` is given.
+`lock`, `clear` and `quad` run at 0.45 of the run unless `--progress` is given.
 
 | Shot | Good | Weak |
 |---|---|---|
-| `night` | moonlit mirrors on the left, rain, lanterns with reflections, fireflies, mist | the right hill (step 7); the rings in the dark water below the board are faint |
+| `night` | moonlit mirrors on the left, rain, lanterns with reflections, fireflies, mist | the right hill is quieter than the left; the rings in the dark water below the board are faint |
 | `dawn` | violet and pink in sky and water, lanterns still lit | that the lowest steps lead cannot be seen in one picture; never watched as the run goes on |
-| `day`, `drop` | silver and yellow-green, blocks stand out | the rays (step 5) |
-| `menu` | the whole valley, sharp mirrors | looks like a basin (step 8) |
+| `day`, `drop` | silver and yellow-green, blocks stand out | |
+| `menu` | the whole valley, sharp mirrors | |
 | `lock` | drop, crown and rings show, on the hill of the column the piece fell in | easy to overlook by day |
 | `clear` (two lines) | the front in rice and water, then bright threads on the banks from the fifth frame | the threads are faint by day; judge them at full size |
-| `quad` | lanterns climb the hills in 8 to 9 s, with reflections, some rise | dusk too quick (step 6); the stack changes colour (step 4); the end, when they go out and the rain returns, lies outside the strip and was never seen |
+| `quad` | lanterns climb the hills in 8 to 9 s, with reflections, some rise | the end, when they go out and the rain returns, lies outside the strip and was never seen |
 
-**Never checked:** WebGL 2, reduced motion, other detail levels, 16:9, `drift`, a QUAD at night and a second one, `worldEvents`, everything the real track sets off, sound, GPU time, VR, the protected-playfield and other end-to-end tests, the whole unit suite, memory when worlds change.
+**Never checked:** `drift`, a second QUAD while the lanterns burn, `worldEvents` in the picture, everything the real track sets off, sound, GPU time, VR, the protected-playfield and other end-to-end tests, memory when worlds change.
 
 ## Turning it
 

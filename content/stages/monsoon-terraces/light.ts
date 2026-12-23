@@ -44,14 +44,14 @@ export const skySchema = z.object({
    * middle, at the horizon; the clouds' undersides and their lit edges; the mist in the valley.
    */
   night: tone('#14233f', '#274168', '#466480', '#141f33', '#b9c9e0', '#243c55'),
-  dawn: tone('#3c5078', '#91708f', '#eba07c', '#4a4766', '#ffb59c', '#6c6985'),
-  day: tone('#659bb9', '#a1c3cf', '#dbe6e2', '#758e9b', '#f6f4ea', '#9ab6c4'),
+  dawn: tone('#3c5078', '#845a8c', '#e0794c', '#4a4766', '#ff9670', '#5f5a82'),
+  day: tone('#659bb9', '#95c2d4', '#e6e6d4', '#758e9b', '#f6f4ea', '#9ab6c4'),
   /** How high the middle and the overhead colour are reached (sine of the elevation: 0.17 is 10 degrees). */
   heights: z.tuple([z.number().positive(), z.number().positive()]).default([0.15, 0.46]),
   moon: body(-27, 12.4, 1.15, '#e4ecf8', 1.15, 1),
   /** Share of the moon's face that is lit. */
   phase: z.number().min(0.05).max(1).default(0.88),
-  sun: body(31, 8.2, 1.05, '#fff0cf', 3.4, 1),
+  sun: body(31, 8.2, 1.05, '#ffe2ac', 3.4, 1.4),
   /** The dawn's glow low over where the sun will come up: colour, strength, degrees to each side, and height (sine). */
   glow: z.object({ color: zColor.default('#ffb074'), strength: z.number().min(0).default(0.9), spread: z.number().positive().default(34), height: z.number().positive().default(0.16) }).prefault({}),
   clouds: z
@@ -82,7 +82,7 @@ export const skySchema = z.object({
    * ahead land, water and mist keep only this share of their light (by night, by day), and all of it
    * from `outer` degrees on. The sky keeps the same share where the cloud itself stands.
    */
-  calm: z.object({ inner: z.number().default(11), outer: z.number().default(31), night: z.number().min(0).max(1).default(0.62), day: z.number().min(0).max(1).default(0.42) }).prefault({}),
+  calm: z.object({ inner: z.number().default(11), outer: z.number().default(29), night: z.number().min(0).max(1).default(0.62), day: z.number().min(0).max(1).default(0.42) }).prefault({}),
   /** Mist: how quickly distance fades into it (the square of distance times density), how much more of it lies in the valley's bottom, and between what heights that begins and is full. */
   mist: z.object({ density: z.number().positive().default(0.0027), valley: z.number().min(0).default(1.1), from: z.number().default(-13), full: z.number().default(-36), moon: z.number().min(0).default(0.9) }).prefault({}),
   /** While the lanterns of a QUAD are out, a cloud takes this share of the daylight away, the blue last: a dusk of its own. */
@@ -166,7 +166,7 @@ export const SUN_HALO = [
 const lobes = (cos: number, halo: readonly (readonly [number, number])[]): number => halo.reduce((s, [n, k]) => s + Math.pow(Math.max(0, cos), n) * k, 0);
 
 /**
- * The sky's light in a direction at an hour, with no cloud (`cover` 0) or all cloud (1) there: the
+ * The sky's light in a direction at an hour, with no cloud (`cover` 0) or the thick of one (1) there: the
  * shaders' `sky()` with its noise taken out. Without the discs and the calm.
  */
 export function skyAt(look: SkyParams, azimuth: number, elevation: number, [toDawn, toDay]: Hours, cover: number): Rgb {
@@ -185,7 +185,7 @@ export function skyAt(look: SkyParams, azimuth: number, elevation: number, [toDa
   const cloud = mix3(mix3(light(look.night.cloud), light(look.dawn.cloud), toDawn), light(look.day.cloud), toDay);
   const edge = mix3(mix3(light(look.night.lit), light(look.dawn.lit), toDawn), light(look.day.lit), toDay);
   const k = mix(1, look.clouds.storm.light, stormAt(look, azimuth, elevation));
-  const c = add3(cloud, edge, lit);
+  const c = add3(cloud, edge, lit * CLOUD_LIGHT.thick);
   return mix3(clear, [c[0] * k, c[1] * k, c[2] * k], cover * look.clouds.cover);
 }
 
@@ -206,8 +206,8 @@ export function dawnGlow(look: SkyParams, azimuth: number, sine: number): number
   return look.glow.strength * Math.exp(-a * a) * Math.exp(-sine / look.glow.height);
 }
 
-/** How strongly a cloud's thin edge is lit: by the moon near it, by the low sun, by the whole day. Shared with the shaders. */
-export const CLOUD_LIGHT = { moon: [22, 0.75, 4, 0.1], sun: [10, 0.85, 2, 0.3], day: 0.62 } as const;
+/** How strongly a cloud's thin edge is lit: by the moon near it, by the low sun, by the whole day; and what of that comes through the thick of it. Shared with the shaders. */
+export const CLOUD_LIGHT = { moon: [22, 0.75, 4, 0.1], sun: [10, 0.85, 2, 0.3], day: 0.62, thick: 0.14 } as const;
 export function cloudLight(nearMoon: number, nearSun: number, toDawn: number, toDay: number): number {
   const [n1, k1, n2, k2] = CLOUD_LIGHT.moon;
   const [m1, l1, m2, l2] = CLOUD_LIGHT.sun;
@@ -259,23 +259,35 @@ export function nightGrade(c: Rgb, day: number): Rgb {
 }
 
 /**
- * Of dark light `t` (before the tint) that should be left at full night, how much must be written.
- * A first guess, and one step of Newton's method on the grade's own curve.
+ * How `written` finds its way back through the grade. Light below `lamp[0]` keeps a share of itself
+ * that shrinks as it grows: guessed on a curve of scale `dark` (at night; by day the curve is flat),
+ * then one step of Newton's method. Light above it begins to shine through: its brightest channel is
+ * the root of a parabola of this `bend`, and one step again. Shared with the shaders.
  */
-export function nightNeeds(t: number): number {
-  const guess = t / (NIGHT.floor + NIGHT.extra * Math.exp(-t / BRIGHT.guess));
-  const e = NIGHT.extra * Math.exp(-guess / NIGHT.scale);
-  return Math.max(t, guess - (guess * (NIGHT.floor + e) - t) / (NIGHT.floor + e * (1 - guess / NIGHT.scale)));
-}
-/** Where light begins to shine through the night (before the tint), how steeply it does, and the scale of the first guess. Shared with the shaders. */
-export const BRIGHT = { from: 0.286, gain: 0.775, guess: 0.0185 } as const;
+export const BACK = { dark: 0.0185, bend: 1.8 } as const;
 
-/** What to write so that the night grade at `day` leaves `wanted`. */
+/** What to write so that the night grade at `day` leaves `wanted`: right to some hundredths at every hour. */
 export function written(wanted: Rgb, day: number): Rgb {
-  const bare: Rgb = [wanted[0] / NIGHT.tint[0], wanted[1] / NIGHT.tint[1], wanted[2] / NIGHT.tint[2]];
-  const t = Math.max(1e-5, luminance(bare));
-  const top = NIGHT.shine[0] + BRIGHT.gain * Math.sqrt(Math.max(0, Math.max(...bare) - BRIGHT.from));
-  const shining = smooth(NIGHT.shine[0], NIGHT.shine[1], top);
-  const keeps = mix(mix(t / nightNeeds(t), 1, shining), 1, day);
-  return [0, 1, 2].map((i) => (wanted[i] as number) / (keeps * mix(mix(NIGHT.tint[i] as number, 1, shining), 1, day))) as unknown as Rgb;
+  const least = mix(NIGHT.floor, 1, day);
+  const extra = NIGHT.extra * (1 - day);
+  const tint = NIGHT.tint.map((v) => mix(v, 1, day)) as unknown as Rgb;
+  const bare: Rgb = [wanted[0] / tint[0], wanted[1] / tint[1], wanted[2] / tint[2]];
+  // As a surface: how much must be there for `left` to be left of it.
+  const left = Math.max(1e-5, luminance(bare));
+  const guess = left / (least + extra * Math.exp(-left / mix(BACK.dark, NIGHT.scale, Math.sqrt(day))));
+  const e = extra * Math.exp(-guess / NIGHT.scale);
+  const need = Math.max(left, guess - (guess * (least + e) - left) / (least + e * (1 - guess / NIGHT.scale)));
+  // As a light: how bright its brightest channel must be, and how far it shines through at that.
+  const [from, full] = NIGHT.shine;
+  const rest = 1 - least;
+  const bend = BACK.bend * rest + 1e-4;
+  let top = from + (Math.sqrt(least * least + 4 * bend * Math.max(0, Math.max(...bare) - from * least)) - least) / (2 * bend);
+  let shining = smooth(from, full, top);
+  // It loses the moon's tint as it does.
+  const asked = Math.max(...wanted.map((v, i) => v / mix(tint[i] as number, 1, shining)));
+  const u = clamp01((top - from) / (full - from));
+  top -= (top * (least + rest * shining) - asked) / (least + rest * (shining + (top * 6 * u * (1 - u)) / (full - from)));
+  shining = smooth(from, full, top);
+  const keeps = mix(left / need, 1, shining);
+  return wanted.map((v, i) => v / (keeps * mix(tint[i] as number, 1, shining))) as unknown as Rgb;
 }

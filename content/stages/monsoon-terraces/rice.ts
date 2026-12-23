@@ -26,7 +26,7 @@ export const riceSchema = z.object({
   /** Width of a blade (units); it grows a little with distance, where a blade stands for its neighbours. */
   width: z.number().positive().default(0.066),
   /** Colours of the young rice and of the grass, as they look by full daylight (each plant somewhere between the two). */
-  rice: z.tuple([zColor, zColor]).default(['#8fa84e', '#d3dc8e']),
+  rice: z.tuple([zColor, zColor]).default(['#86ab3e', '#d2e078']),
   weeds: z.tuple([zColor, zColor]).default(['#5d6e30', '#9d9c52']),
   /** Light: of the whole sky at night and by day; of the moon, the dawn and the sun through the blades; of a lantern carried by; of a clear's front. */
   ambient: pair(0.95, 0.9),

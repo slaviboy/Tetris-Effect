@@ -24,7 +24,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
 | Painted Springs | [painted-springs](painted-springs.md) | complete and valid (184 tests), stands without models. Next: look at clears and QUAD by night, which nobody has seen; block hue |
 | Night Train | [night-train](night-train.md) | complete and valid, but **no tests of its own yet** (the 40 that pass are the track's and the general ones) and **no `slots.json`**. Next: two tiny fixes (block hue, QUAD at the start of a run), the tests, then tunnel wall, lighthouse beam, reflections |
-| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | complete and valid, but **no tests of its own yet** (the 37 that pass are the track's and the general ones). Next: put `weather` before `land` in the manifest, write the tests, then the looks never taken (WebGL 2, reduced motion, low detail, 16:9) |
+| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
 | Monarch Grove | [monarch-grove](monarch-grove.md) | complete and valid (148 tests). **By day the weakest of the ten to the eye:** the floor reads as water and the clusters as autumn leaves. Next: the floor, then the strips of its motion, WebGL 2 and the settings, never looked at |
 
 The ten tracks are finished as code and not yet measured or heard: [music.md](music.md). What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).

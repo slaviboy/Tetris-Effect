@@ -62,7 +62,8 @@ export const directorSchema = z.object({
    */
   spill: z.object({ wait: z.number().min(0).default(0.35), from: z.number().default(0.74), to: four(0.44, 0.3, 0.16, 0), pace: z.number().positive().default(4.2), runs: z.number().positive().default(1.7), strength: four(0.55, 0.75, 0.9, 1) }).prefault({}),
   /**
-   * A QUAD or a perfect clear: the rain stops within `dry` seconds; from `first` to `last` seconds
+   * A QUAD or a perfect clear: the rain stops within `dry` seconds, and by day a dusk falls within
+   * `dusk` seconds, so that lanterns can be seen at all; from `first` to `last` seconds
    * after it the lanterns are lit from the lowest step to the highest; they stay `stay` seconds more,
    * go out one after another over `out` seconds, and the rain takes `wet` seconds to come back. A
    * second one while they burn keeps them `more` seconds longer (`most` in all) and sends more of
@@ -71,6 +72,7 @@ export const directorSchema = z.object({
   feast: z
     .object({
       dry: z.number().positive().default(1.1),
+      dusk: z.number().positive().default(6),
       first: z.number().min(0).default(0.4),
       last: z.number().positive().default(8.4),
       stay: z.number().min(0).default(3.4),
@@ -187,6 +189,8 @@ export class MonsoonDirector {
   private nextDrop = 0;
   private nextSpill = 0;
   private hits = 0;
+  /** Where the last drop fell. */
+  private hit: Place | null = null;
   /** The last landing's drop, and when it was. */
   private last: Drop | null = null;
   private landed = NEVER;
@@ -210,7 +214,7 @@ export class MonsoonDirector {
     const f = this.p.feast;
     // Three time constants are as good as all of it.
     this.dry = ease(this.dry, feasting ? 1 : 0, (feasting ? f.dry : f.wet) / 3);
-    this.hush = ease(this.hush, feasting ? this.feast.strength : 0, (feasting ? 3 : f.out) / 3);
+    this.hush = ease(this.hush, feasting ? this.feast.strength : 0, (feasting ? f.dusk : f.out) / 3);
     const lit = Math.min(1, Math.max(0, (s.time - this.feast.start - f.first) / (f.last - f.first)));
     this.glow = ease(this.glow, feasting ? lit * this.feast.strength : 0, feasting ? 0.6 : f.out / 2.5);
     const wet = along(this.p.rain.run, run) * (1 + s.intensity * this.p.rain.music);
@@ -246,9 +250,11 @@ export class MonsoonDirector {
     if (side.length === 0) return null;
     const outward = [...side].sort((a, b) => Math.abs(a.azimuth) - Math.abs(b.azimuth));
     const share = Math.min(1, Math.abs(c - 5) / 5);
-    const i = (Math.round(share * (outward.length - 1)) + (this.hits % 3)) % outward.length;
+    let i = (Math.round(share * (outward.length - 1)) + (this.hits % 3)) % outward.length;
+    if (outward[i] === this.hit) i = (i + 1) % outward.length;
     this.hits++;
     const at = outward[i] as Place;
+    this.hit = at;
     const d = this.drops[this.nextDrop] as Drop;
     this.nextDrop = (this.nextDrop + 1) % DROPS;
     d.x = at.x;

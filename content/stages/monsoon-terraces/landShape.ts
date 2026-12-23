@@ -22,11 +22,12 @@ export const landShape = z.object({
   upper: z.object({ from: pair(150, 170), rise: pair(10, 9), power: z.number().min(1).max(3).default(1.5) }).prefault({}),
   /**
    * The valley behind the board: its floor `depth` below the eye at `at` and `fall` deeper per unit
-   * beyond; half as wide as `floor` (units, plus a share of the distance), its flanks reaching out to
-   * `flank`; and how far its axis wanders.
+   * beyond; level across for `floor` to each side (units, plus a share of the distance), its flanks
+   * reaching out to `flank`; and how far its axis wanders. A level floor makes banks run straight
+   * across it with round corners, like the edge of a pool: without one they curve as contours do.
    */
   valley: z
-    .object({ depth: z.number().default(21.5), fall: z.number().default(0.07), floor: pair(5, 0.06), flank: pair(20, 0.2), wander: z.number().default(9) })
+    .object({ depth: z.number().default(21.5), fall: z.number().default(0.07), floor: pair(0, 0), flank: pair(20, 0.2), wander: z.number().default(18) })
     .prefault({}),
   /** Spurs and hollows, and the finer folds on them: how far they bend the hillside (share of its distance), degrees across, share of the distance along. */
   spurs: fold(0.1, 12.5, 0.4),

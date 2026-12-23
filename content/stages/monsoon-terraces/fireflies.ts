@@ -1,8 +1,9 @@
 import { float, fract, mix, mx_noise_float, sin, smoothstep, vec3 } from 'three/tsl';
 import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { clock, fall, now, once, tint } from './nodes';
+import { hours } from './light';
 import { overFields } from './placing';
-import { as, landOf, valley, type F, type V3 } from './valley';
+import { as, hourNow, landOf, valley, type F, type V3 } from './valley';
 
 const pair = (a: number, b: number) => z.tuple([z.number(), z.number()]).default([a, b]);
 
@@ -96,10 +97,18 @@ export const monsoonFireflies: ComponentFactory<FireflyParams> = {
         return tint(p.color).mul(ember.add(clearFront(at).mul(0.5))).mul(d.extra.z).mul(as<F>(u.light)).mul(now[0].oneMinus()).mul(p.light) as never;
       },
     });
+    let presence = 1;
     return {
       object: cloud.object,
       reactive: { light: u.light, dance: u.dance, density: cloud.reactive.density },
-      setPresence: cloud.setPresence,
+      update() {
+        // By day there are none to draw.
+        cloud.object.visible = all.length > 0 && presence > 1e-3 && hours(hourNow.value)[0] < 1;
+      },
+      setPresence(value) {
+        presence = value;
+        cloud.setPresence(value);
+      },
       dispose: cloud.dispose,
     };
   },
