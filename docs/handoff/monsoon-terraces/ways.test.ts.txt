@@ -1,0 +1,153 @@
+import { writeFileSync } from 'node:fs';
+import { CatmullRomCurve3, Vector3 } from 'three/webgpu';
+import { it } from 'vitest';
+import { EYE, Terraces, inPicture, onBank, seenAt } from './terraces';
+import { DEFAULT_LAND } from './landShape';
+
+// A tool, not a test: lays out the ways and places of slots.json on the steps of the land and says how
+// much room they have. Needed again only if the land (`shape` of the layer `land`, landShape.ts) or a
+// place in slots.json changes. How to use it:
+//   1. copy this file to content/stages/monsoon-terraces/ways.test.ts
+//   2. cd "D:/Projects/Web/TetrisEffect" && npx vitest run content/stages/monsoon-terraces/ways.test.ts
+//   3. read ways.txt and ways.json beside this file, and delete the copy (`node:fs` fails the typecheck)
+// ways.json: for each walker six points [x, offset from the ground, z] of a closed round. In
+// slots.json the first is `position`, the last is `walk.to`, the four between them are `walk.via`.
+// It reads DEFAULT_LAND, so a new `shape` has to be in landShape.ts as well as in stage.json.
+it('lays out ways', () => {
+  const land = new Terraces(DEFAULT_LAND);
+  const out: string[] = [];
+  const json: Record<string, unknown> = {};
+  const spot = { x: 0, y: 0, z: 0, ux: 0, uz: 0 };
+  const r1 = (v: number): number => Math.round(v * 10) / 10;
+  const r2 = (v: number): number => Math.round(v * 100) / 100;
+  /** Units to the nearest place that is not water of this level. */
+  const clear = (x: number, z: number, y: number): number => {
+    for (let d = 0.1; d < 6; d += 0.1) for (let a = 0; a < 24; a++) if (Math.abs(land.height(x + Math.cos((a / 24) * 6.2832) * d, z + Math.sin((a / 24) * 6.2832) * d) - y) > 1e-6) return d - 0.1;
+    return 6;
+  };
+  const middle = (level: number, side: number, near: [number, number]): { x: number; z: number; ux: number; uz: number; w: number }[] => {
+    let best: { x: number; z: number; ux: number; uz: number; w: number }[] = [];
+    let least = Infinity;
+    for (const line of land.banks()) {
+      if (line.level !== level || line.side !== side) continue;
+      const y = land.levels[level]!;
+      const all: { x: number; z: number; ux: number; uz: number; w: number }[] = [];
+      let miss = Infinity;
+      for (let t = 0; t < line.length; t += 0.5) {
+        onBank(land, line, t, 1, spot);
+        let d1 = 0;
+        for (let d = 0.15; d < 18; d += 0.15) {
+          if (Math.abs(land.height(spot.x + spot.ux * d, spot.z + spot.uz * d) - y) > 1e-6 && d > 0.4) break;
+          d1 = d;
+        }
+        const p = { x: spot.x + (spot.ux * d1) / 2, z: spot.z + (spot.uz * d1) / 2, ux: spot.ux, uz: spot.uz, w: d1 };
+        all.push(p);
+        miss = Math.min(miss, Math.hypot(p.x - near[0], p.z - near[1]));
+      }
+      if (miss < least) {
+        least = miss;
+        best = all;
+      }
+    }
+    return best;
+  };
+  /** A slim round about the middle of a step: `long` units along it, `off` to each side. */
+  const round = (name: string, level: number, side: number, at: [number, number], long: number, off: number, body: number, deep: number): void => {
+    const line = middle(level, side, at);
+    let c = 0;
+    line.forEach((p, i) => {
+      if (Math.hypot(p.x - at[0], p.z - at[1]) < Math.hypot(line[c]!.x - at[0], line[c]!.z - at[1])) c = i;
+    });
+    // Follow the middle by its own length both ways.
+    const walk = (dir: 1 | -1): { x: number; z: number; ux: number; uz: number }[] => {
+      const res = [line[c]!];
+      let gone = 0;
+      let i = c;
+      while (gone < long / 2 && line[i + dir]) {
+        const p = line[i]!;
+        const q = line[i + dir]!;
+        gone += Math.hypot(q.x - p.x, q.z - p.z);
+        i += dir;
+        res.push(q);
+      }
+      return res;
+    };
+    const both = [...walk(-1).reverse(), ...walk(1).slice(1)];
+    const n = Math.max(2, Math.round(long / 2.6));
+    const picks = Array.from({ length: n + 1 }, (_, i) => both[Math.round((i / n) * (both.length - 1))]!);
+    const soft = picks.map((p, i) => ({ x: (p.x * 2 + (picks[i - 1] ?? p).x + (picks[i + 1] ?? p).x) / 4, z: (p.z * 2 + (picks[i - 1] ?? p).z + (picks[i + 1] ?? p).z) / 4, ux: p.ux, uz: p.uz }));
+    const there = soft.map((p) => [r1(p.x + p.ux * off), deep, r1(p.z + p.uz * off)]);
+    const back = soft.map((p) => [r1(p.x - p.ux * off), deep, r1(p.z - p.uz * off)]).reverse();
+    const pts = [...there, ...back];
+    const curve = new CatmullRomCurve3(pts.map((p) => new Vector3(p[0], 0, p[2])), true, 'centripetal');
+    const y = land.levels[level]!;
+    let room = Infinity;
+    let ends = Infinity;
+    const az: number[] = [];
+    let pic = Infinity;
+    let sight = true;
+    for (let i = 0; i < 160; i++) {
+      const p = curve.getPointAt(i / 160);
+      const t = curve.getTangentAt(i / 160);
+      room = Math.min(room, clear(p.x, p.z, y));
+      for (const s of [-1, 1]) ends = Math.min(ends, clear(p.x + (t.x * body * s) / 2, p.z + (t.z * body * s) / 2, y));
+      az.push(seenAt(p.x, y, p.z).azimuth);
+      pic = Math.min(pic, inPicture(y, p.z));
+      sight &&= land.inSight(p.x, y + 0.3, p.z);
+    }
+    out.push(`${name}: level ${level} y ${y.toFixed(2)} length ${curve.getLength().toFixed(1)} room ${room.toFixed(1)} at the ends of the body ${ends.toFixed(1)} az ${Math.min(...az).toFixed(1)}..${Math.max(...az).toFixed(1)} pic ${pic.toFixed(2)} sight ${sight} away ${seenAt(at[0], y, at[1]).distance.toFixed(0)}`);
+    json[name] = pts;
+  };
+  round('buffalo', 13, 1, [31.85, -30.9], 3, 1, 4.4, -0.5);
+  round('calf', 13, 1, [28.9, -37.2], 1.6, 0.5, 2.6, -0.4);
+  round('buffalo2', 17, -1, [-44.4, -73.6], 6, 1.5, 4.4, -0.5);
+  for (const [i, az, r] of [[0, -25, 74], [1, -26.5, 72], [2, -28, 74], [3, -33, 78], [4, -24, 80], [5, -33, 84], [6, -23.5, 87], [7, 26, 82], [8, 25.3, 79], [9, -31, 88], [10, -29, 80]] as const) {
+    const x = EYE.x + Math.sin((az * Math.PI) / 180) * r;
+    const z = EYE.z - Math.cos((az * Math.PI) / 180) * r;
+    round(`egret${i}`, land.step(land.smooth(x, z)), Math.sign(az), [x, z], 2, 0.35, 1, 0);
+  }
+  round('planter0', 17, 1, [45.8, -54.6], 4.4, 0.7, 1.2, -0.35);
+  round('planter1', 17, 1, [42.2, -59.4], 4.4, 0.7, 1.2, -0.35);
+  round('planter2', 16, 1, [42.4, -48.2], 4.4, 0.7, 1.2, -0.35);
+  round('planter3', 16, 1, [38.9, -53], 3.6, 0.6, 1.2, -0.35);
+  /** Air between everything two of them ever touch, whenever each of them is there. */
+  const swept = (name: string, body: number, wide: number): { x: number; z: number; r: number }[] => {
+    const curve = new CatmullRomCurve3((json[name] as number[][]).map((p) => new Vector3(p[0], 0, p[2])), true, 'centripetal');
+    const all: { x: number; z: number; r: number }[] = [];
+    for (let i = 0; i < 120; i++) {
+      const p = curve.getPointAt(i / 120);
+      const t = curve.getTangentAt(i / 120);
+      for (let k = -3; k <= 3; k++) all.push({ x: p.x + (t.x * (body - wide) * k) / 6, z: p.z + (t.z * (body - wide) * k) / 6, r: wide / 2 });
+    }
+    return all;
+  };
+  const apart = (a: { x: number; z: number; r: number }[], b: { x: number; z: number; r: number }[]): number => {
+    let least = Infinity;
+    for (const p of a) for (const q of b) least = Math.min(least, Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r);
+    return least;
+  };
+  out.push(`buffalo and calf ${apart(swept('buffalo', 4.4, 1.3), swept('calf', 2.6, 0.8)).toFixed(2)}, planters ${apart(swept('planter0', 1.4, 1), swept('planter1', 1.4, 1)).toFixed(2)} ${apart(swept('planter2', 1.4, 1), swept('planter3', 1.4, 1)).toFixed(2)}`);
+  /** The nearest bank to a bearing and a distance. */
+  const bankAt = (name: string, az: number, r: number): void => {
+    const x = EYE.x + Math.sin((az * Math.PI) / 180) * r;
+    const z = EYE.z - Math.cos((az * Math.PI) / 180) * r;
+    let best = { d: Infinity, x: 0, y: 0, z: 0, level: 0 };
+    for (const line of land.banks()) for (let t = 0; t < line.length; t += 0.5) {
+      onBank(land, line, t, 0.4, spot);
+      const d = Math.hypot(spot.x - x, spot.z - z);
+      if (d < best.d) best = { d, x: spot.x, y: spot.y, z: spot.z, level: line.level };
+    }
+    const seen = seenAt(best.x, best.y, best.z);
+    json[name] = [r1(best.x), 0, r1(best.z)];
+    out.push(`${name}: ${r1(best.x)}, ${r1(best.z)} level ${best.level} y ${best.y.toFixed(2)} az ${seen.azimuth.toFixed(1)} r ${seen.distance.toFixed(0)} pic ${inPicture(best.y, best.z).toFixed(2)} height there ${land.height(best.x, best.z).toFixed(2)}`);
+  };
+  for (const [n, az, r] of [['palm0', -39, 61], ['palm1', -40.5, 66], ['palm2', -33.5, 76], ['palm3', 36.5, 63], ['palm4', 39.5, 70], ['palm5', 32.5, 84], ['palm6', -28, 128], ['palm7', -29, 133], ['palm8', 27.5, 138], ['bamboo0', -37.5, 104], ['bamboo1', -26, 146], ['bamboo2', -35, 158], ['bamboo3', 34, 112], ['bamboo4', 39, 126], ['bamboo5', 24.5, 156], ['bamboo6', 31, 166]] as const) bankAt(n, az, r);
+  for (const [x, z] of [[-73.8, -92.7], [-74.6, -89.8], [73.6, -77.3]] as const) {
+    const y = land.height(x, z);
+    out.push(`house ${x},${z}: y ${y.toFixed(2)} clear ${clear(x, z, y).toFixed(1)} az ${seenAt(x, y, z).azimuth.toFixed(1)} r ${seenAt(x, y, z).distance.toFixed(0)}`);
+  }
+  json.places = [];
+  writeFileSync('docs/handoff/monsoon-terraces/ways.txt', out.join('\n'));
+  writeFileSync('docs/handoff/monsoon-terraces/ways.json', JSON.stringify(json));
+  void r2;
+}, 60_000);
