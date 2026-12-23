@@ -1,0 +1,151 @@
+{
+  "files": [
+    {
+      "path": "stage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "SDK module: registers the ten layers of Night Train"
+    },
+    {
+      "path": "maths.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the arithmetic the country is written in once for shaders and CPU"
+    },
+    {
+      "path": "tile.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the repeating relief: hills, eroded ridges, cracks in the ice, drifts"
+    },
+    {
+      "path": "country.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the six regions as formulas of the distance travelled, their fronts, rows, swells and the far track"
+    },
+    {
+      "path": "journey.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the distance clock: speed, regions, hours, new runs"
+    },
+    {
+      "path": "hours.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the colours of the night and the morning, sun and moon"
+    },
+    {
+      "path": "shared.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the state all layers share, and its shader side"
+    },
+    {
+      "path": "journeyLayer.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainJourney: timetable, weather, hours"
+    },
+    {
+      "path": "sky.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainSky: dome, cloud, stars, Milky Way, dotted moon, sun"
+    },
+    {
+      "path": "land.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainLand: the ground and its rows of dots"
+    },
+    {
+      "path": "settlements.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where farms, villages, the rink and the boats are"
+    },
+    {
+      "path": "lights.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainLights: windows, lamps, smoke, reflections"
+    },
+    {
+      "path": "trackside.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainTrackside: wires, fence, signal lamps, stirred snow"
+    },
+    {
+      "path": "snow.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainSnow: falling snow and spindrift"
+    },
+    {
+      "path": "traffic.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "trains on the far track: when, how long, where"
+    },
+    {
+      "path": "express.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainExpress: a passing train as its light"
+    },
+    {
+      "path": "tunnelRun.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the passage through a tunnel as times and edges"
+    },
+    {
+      "path": "tunnel.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainTunnel: the set piece of a QUAD"
+    },
+    {
+      "path": "lighthouse.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainLighthouse: the turning light of the coast"
+    },
+    {
+      "path": "scenery.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "layer nightTrainScenery: models as dots that belong to the land (for the slots)"
+    },
+    {
+      "path": "music/main.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "composition \"Sleeper to the Coast\""
+    }
+  ]
+}

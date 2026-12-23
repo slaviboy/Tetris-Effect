@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "description": "The music drives the train: its intensity sets the speed over many seconds. The bass breathes through the snow of the land and the villages, the mids stir the wires, the treble sparkles in the snow crystals and the falling flakes, a build thickens the snow, quiet passages belong to the stars, and where the song goes into its tunnel the train does too.",
+  "music": [
+    {
+      "layer": "land",
+      "target": "brightness",
+      "drive": "swell",
+      "amount": 0.14,
+      "role": "large"
+    },
+    {
+      "layer": "land",
+      "target": "glitter",
+      "drive": "body",
+      "amount": 0.35,
+      "role": "large",
+      "note": "the moon's path on ice and the sun's on the sea"
+    },
+    {
+      "layer": "land",
+      "target": "crystals",
+      "drive": "detail",
+      "amount": 0.55,
+      "role": "fine"
+    },
+    {
+      "layer": "lights",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.14,
+      "role": "mid"
+    },
+    {
+      "layer": "lights",
+      "target": "brightness",
+      "drive": "release",
+      "amount": 0.2,
+      "role": "section",
+      "note": "the windows stay warm after a drop"
+    },
+    {
+      "layer": "trackside",
+      "target": "brightness",
+      "drive": "motion",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "snow",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.35,
+      "role": "fine"
+    },
+    {
+      "layer": "snow",
+      "target": "size",
+      "drive": "tension",
+      "amount": 0.25,
+      "role": "section",
+      "note": "the snow thickens through a build"
+    },
+    {
+      "layer": "sky",
+      "target": "stars",
+      "drive": "shimmer",
+      "amount": 0.35,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "stars",
+      "drive": "calm",
+      "amount": 0.3,
+      "role": "section",
+      "note": "quiet passages belong to the stars"
+    },
+    {
+      "layer": "sky",
+      "target": "cloud",
+      "drive": "tension",
+      "amount": 0.35,
+      "role": "section"
+    },
+    {
+      "layer": "express",
+      "target": "brightness",
+      "drive": "body",
+      "amount": 0.15,
+      "role": "mid"
+    },
+    {
+      "layer": "lighthouse",
+      "target": "brightness",
+      "drive": "swell",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "journey",
+      "target": "pace",
+      "drive": "intensity",
+      "amount": 0.12,
+      "role": "section",
+      "note": "on top of the train's own reading of the music"
+    }
+  ],
+  "events": [
+    {
+      "layer": "tunnel",
+      "on": "section:break",
+      "action": "show",
+      "quantize": "bar",
+      "cooldown": 120,
+      "params": {
+        "inside": 9.6
+      }
+    },
+    {
+      "layer": "express",
+      "on": "ambient",
+      "every": [
+        48,
+        95
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "coaches": 4
+      },
+      "group": "line",
+      "weight": 2
+    },
+    {
+      "layer": "express",
+      "on": "ambient",
+      "every": [
+        48,
+        95
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "coaches": 9
+      },
+      "group": "line",
+      "weight": 1
+    },
+    {
+      "layer": "meteors",
+      "on": "ambient",
+      "every": [
+        48,
+        95
+      ],
+      "action": "burst",
+      "quantize": "beat",
+      "cooldown": 30,
+      "params": {
+        "count": 1
+      },
+      "group": "line",
+      "weight": 2
+    },
+    {
+      "layer": "land",
+      "on": "music:drop",
+      "action": "wave",
+      "quantize": "bar",
+      "cooldown": 45,
+      "params": {
+        "strength": 0.5
+      }
+    },
+    {
+      "layer": "land",
+      "on": "music:peak",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {
+        "target": "glitter",
+        "amount": 0.5,
+        "attack": 2,
+        "hold": 5,
+        "release": 8
+      }
+    }
+  ],
+  "classes": {
+    "journey.pace": "none",
+    "meteors.brightness": "none"
+  }
+}

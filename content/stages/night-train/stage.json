@@ -1,0 +1,487 @@
+{
+  "schemaVersion": 1,
+  "id": "night-train",
+  "name": "Night Train",
+  "description": "The window of a sleeper train at night. A country drawn in points of light streams past: dark fields, villages, a frozen lake, a mountain pass, a gorge, and by morning the sea.",
+  "order": 61,
+  "tags": [
+    "train",
+    "night",
+    "snow",
+    "journey",
+    "dawn"
+  ],
+  "intensity": 0.6,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#ff3d5a",
+    "secondary": "#ffb35c",
+    "highlight": "#ffe9e4",
+    "fog": "#060b1c",
+    "plate": "#03050d"
+  },
+  "fog": {
+    "color": "#060b1a",
+    "density": 0.0008
+  },
+  "backdrop": {
+    "top": "#050a1e",
+    "bottom": "#04070f",
+    "glow": "#1a2f60"
+  },
+  "lighting": {
+    "key": {
+      "color": "#c4d4ff",
+      "intensity": 1.2,
+      "azimuth": -28,
+      "elevation": 38
+    },
+    "rim": {
+      "color": "#ff9aa8",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#18244a",
+      "ground": "#07080f",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#ff4a62",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffb35c",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1.01
+    ],
+    "vignette": 0.34,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1.5,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#ff4560",
+      "O": "#ff5268",
+      "T": "#fb3352",
+      "S": "#ff3d5a",
+      "Z": "#f52c4b",
+      "J": "#fd3856",
+      "L": "#ff4d63"
+    }
+  },
+  "requires": {
+    "sdk": "^1.10.0"
+  },
+  "clearWave": {
+    "far": 700,
+    "travel": 3.4
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "land",
+        "target": "glitter",
+        "scale": 1.35,
+        "anticipate": 0.4
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "land",
+        "target": "brightness",
+        "scale": 1.1,
+        "anticipate": 0.4
+      },
+      {
+        "section": [
+          "break",
+          "intro"
+        ],
+        "layer": "snow",
+        "target": "brightness",
+        "scale": 0.8
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": [
+      {
+        "layer": "lights",
+        "target": "brightness",
+        "feature": "game.heat",
+        "amount": 0.22,
+        "category": "particles",
+        "attackMs": 2000,
+        "releaseMs": 6000
+      },
+      {
+        "layer": "land",
+        "target": "crystals",
+        "feature": "game.heat",
+        "amount": 0.5,
+        "category": "particles",
+        "attackMs": 1500,
+        "releaseMs": 6000
+      },
+      {
+        "layer": "meteors",
+        "target": "rate",
+        "feature": "game.heat",
+        "amount": 1.2,
+        "curve": "linear",
+        "attackMs": 800,
+        "releaseMs": 6000
+      }
+    ]
+  },
+  "events": [
+    {
+      "layer": "meteors",
+      "on": "combo>=3",
+      "quantize": "beat",
+      "cooldown": 14,
+      "action": "burst",
+      "params": {
+        "count": 2
+      }
+    },
+    {
+      "layer": "express",
+      "on": "progress>=0.22",
+      "quantize": "bar",
+      "cooldown": 60,
+      "action": "pass",
+      "params": {
+        "coaches": 6
+      }
+    },
+    {
+      "layer": "express",
+      "on": "progress>=0.52",
+      "quantize": "bar",
+      "cooldown": 60,
+      "action": "pass",
+      "params": {
+        "coaches": 9
+      }
+    }
+  ],
+  "environment": {
+    "layers": [
+      {
+        "id": "journey",
+        "type": "nightTrainJourney",
+        "params": {
+          "slow": 8.5,
+          "cruise": 13,
+          "fast": 19,
+          "accel": 0.9,
+          "ease": 1.2,
+          "arrivals": [
+            0.14,
+            0.29,
+            0.44,
+            0.57,
+            0.7
+          ],
+          "regionSeconds": 46,
+          "patience": 40,
+          "start": 1.7,
+          "stretch": 170,
+          "reduced": 0.2,
+          "snow": [
+            0.42,
+            0.7,
+            0.16,
+            1,
+            0.5,
+            0.1
+          ],
+          "clearFor": 75,
+          "moon": [
+            -27,
+            14
+          ],
+          "sun": [
+            27.5,
+            7.5
+          ],
+          "light": [
+            -0.82,
+            0.5,
+            0.04
+          ],
+          "contrast": 1.05
+        }
+      },
+      {
+        "id": "sky",
+        "type": "nightTrainSky",
+        "params": {
+          "exposure": 1,
+          "calm": 0.55,
+          "cloud": 0.8,
+          "stars": 2600,
+          "dust": 4600,
+          "starBrightness": 1.8,
+          "moonRadius": 2.1,
+          "moonBrightness": 0.55,
+          "sunBrightness": 1
+        }
+      },
+      {
+        "id": "meteors",
+        "type": "meteors",
+        "params": {
+          "interval": 26,
+          "intensityBoost": 0.5,
+          "fireballs": 0.02,
+          "showers": {
+            "enabled": true,
+            "every": 260,
+            "duration": 26,
+            "rate": 3
+          },
+          "distance": 1400,
+          "azimuth": [
+            22,
+            48
+          ],
+          "elevation": [
+            9,
+            34
+          ],
+          "view": {
+            "azimuth": [
+              22,
+              40
+            ],
+            "elevation": [
+              8,
+              18
+            ]
+          },
+          "avoid": [
+            {
+              "direction": [
+                -0.4405,
+                0.2419,
+                -0.8646
+              ],
+              "radius": 6
+            }
+          ],
+          "length": [
+            5,
+            13
+          ],
+          "speed": [
+            9,
+            22
+          ],
+          "brightness": 0.85,
+          "seed": 17
+        },
+        "bind": [
+          {
+            "target": "brightness",
+            "feature": "game.daylight",
+            "mode": "mul",
+            "amount": -1,
+            "curve": "linear",
+            "attackMs": 400,
+            "releaseMs": 400,
+            "min": 0
+          }
+        ]
+      },
+      {
+        "id": "land",
+        "type": "nightTrainLand",
+        "params": {
+          "dots": 94000,
+          "thickest": 110,
+          "spacing": [
+            5.2,
+            5.2,
+            5,
+            4.6,
+            4.4,
+            4.4
+          ],
+          "loose": 1.3,
+          "dotSize": 1.2,
+          "brightness": 2.3,
+          "peaks": 1.6,
+          "boulders": 0.35,
+          "climb": 0.8,
+          "falls": 0.4,
+          "ground": 1,
+          "haze": 0.00155,
+          "hazeLight": 1,
+          "glitter": 1.5,
+          "sheen": [
+            0.035,
+            0.2
+          ],
+          "crystals": 1.7,
+          "windowLight": 0.62,
+          "calm": 0.3,
+          "wave": 2.2
+        }
+      },
+      {
+        "id": "lights",
+        "type": "nightTrainLights",
+        "params": {
+          "brightness": 1.9,
+          "size": 1.1,
+          "farther": 0.75,
+          "pools": 0.045,
+          "smoke": 0.2,
+          "cones": 0.62,
+          "reflections": 0.7,
+          "late": 0.62,
+          "wake": 0.12,
+          "wakeFor": 14
+        }
+      },
+      {
+        "id": "lighthouse",
+        "type": "nightTrainLighthouse",
+        "params": {
+          "from": 25,
+          "to": 34,
+          "turn": 13,
+          "haze": 3400,
+          "brightness": 1
+        }
+      },
+      {
+        "id": "express",
+        "type": "nightTrainExpress",
+        "params": {
+          "coaches": [
+            3,
+            5,
+            8,
+            12
+          ],
+          "speed": 23,
+          "brightness": 1.15
+        }
+      },
+      {
+        "id": "trackside",
+        "type": "nightTrainTrackside",
+        "params": {
+          "wireLight": 1.1,
+          "fenceLight": 1,
+          "rest": 0.24,
+          "wake": 1.9,
+          "puff": 0.95
+        }
+      },
+      {
+        "id": "snow",
+        "type": "nightTrainSnow",
+        "params": {
+          "flakes": 8200,
+          "spindrift": 3400,
+          "brightness": 1.1,
+          "fall": 2.7
+        }
+      },
+      {
+        "id": "tunnel",
+        "type": "nightTrainTunnel",
+        "params": {
+          "close": 2.1,
+          "inside": 3.8,
+          "open": 2.3,
+          "rest": 26,
+          "spacing": 27,
+          "mostPerSecond": 1,
+          "lampLight": 1.1,
+          "brightness": 1.3
+        }
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "frostWave",
+      "params": {
+        "color": "mix",
+        "brightness": 2.2
+      }
+    },
+    "landing": {
+      "shape": "star"
+    },
+    "transition": {
+      "effect": "frost",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 152,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "night-train-main",
+        "title": "Sleeper to the Coast",
+        "kind": "composition",
+        "src": "music/main.ts"
+      }
+    ],
+    "defaultTrack": "night-train-main"
+  },
+  "ambience": {
+    "preset": "arctic",
+    "level": 0.8
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}
