@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "description": "Rice terraces in the rains: the bass deepens the mirrors and the rain, the mids are the wind in the rice and the water running over the banks, the treble glints in the drops that hang along every step, a build gets the wind up, and the quiet passages belong to the mist and the fireflies. The rain keeps to the sections of \"Water Steps\" (it stops where the music's rain stops), water runs over the banks where the harp does, and a few lanterns are set out for its end.",
+  "classes": { "rays.intensity": "none", "weather.rain": "particles", "weather.open": "none", "land.mirror": "none", "sky.light": "none", "fireflies.dance": "motion" },
+  "music": [
+    { "layer": "land", "target": "mirror", "drive": "body", "amount": 0.09, "role": "large", "note": "the steps shine a little deeper with the bass" },
+    { "layer": "sky", "target": "light", "drive": "swell", "amount": 0.06, "role": "large" },
+    { "layer": "weather", "target": "rain", "drive": "body", "amount": 0.16, "role": "large" },
+    { "layer": "mist", "target": "light", "drive": "swell", "amount": 0.24, "role": "large" },
+    { "layer": "rays", "target": "intensity", "drive": "swell", "amount": 0.25, "role": "large" },
+    { "layer": "rice", "target": "sway", "drive": "motion", "amount": 0.42, "role": "mid", "note": "waves of wind over the fields" },
+    { "layer": "spill", "target": "brightness", "drive": "motion", "amount": 0.34, "role": "mid" },
+    { "layer": "mist", "target": "drift", "drive": "flux", "amount": 0.3, "role": "mid" },
+    { "layer": "fireflies", "target": "dance", "drive": "motion", "amount": 0.3, "role": "mid" },
+    { "layer": "glints", "target": "sparkle", "drive": "detail", "amount": 0.6, "role": "fine", "note": "the mallets glint in the drops along the banks" },
+    { "layer": "glints", "target": "sparkle", "drive": "shimmer", "amount": 0.35, "role": "fine" },
+    { "layer": "rice", "target": "sheen", "drive": "detail", "amount": 0.3, "role": "fine" },
+    { "layer": "rain", "target": "brightness", "drive": "detail", "amount": 0.28, "role": "fine" },
+    { "layer": "lanterns", "target": "light", "drive": "accent", "amount": 0.12, "role": "beat" },
+    { "layer": "fireflies", "target": "light", "drive": "calm", "amount": 0.55, "role": "section", "note": "more light in the quiet passages" },
+    { "layer": "weather", "target": "wind", "drive": "tension", "amount": 0.6, "role": "section", "note": "the wind gets up through a build" },
+    { "layer": "land", "target": "sheen", "drive": "release", "amount": 0.4, "role": "section" }
+  ],
+  "events": [
+    { "layer": "weather", "on": "ambient", "every": [24, 46], "action": "pass", "quantize": "bar", "cooldown": 14, "vary": 0.3 },
+    { "layer": "weather", "on": "music:phrase", "action": "show", "quantize": "none", "cooldown": 13, "params": { "to": 0.42, "strength": 0.42 } },
+    { "layer": "weather", "on": "music:drop", "action": "wave", "quantize": "bar", "cooldown": 40, "params": { "strength": 0.45 } },
+    { "layer": "weather", "on": "section:outro", "action": "burst", "quantize": "bar", "cooldown": 60, "params": { "share": 0.2, "seconds": 13 } },
+    { "layer": "glints", "on": "music:peak", "action": "pulse", "quantize": "beat", "cooldown": 18, "params": { "target": "sparkle", "amount": 0.7, "attack": 0.8, "hold": 2.5, "release": 5 } },
+    { "layer": "fireflies", "on": "ambient", "every": [20, 42], "action": "pulse", "quantize": "bar", "cooldown": 14, "when": { "calm": true }, "params": { "target": "light", "amount": 0.8, "attack": 2, "hold": 4, "release": 5 } },
+    { "layer": "mist", "on": "ambient", "every": [38, 75], "action": "pulse", "quantize": "bar", "cooldown": 25, "params": { "target": "light", "amount": 0.45, "attack": 5, "hold": 6, "release": 9 } },
+    { "layer": "rays", "on": "clear>=4", "action": "pulse", "quantize": "none", "cooldown": 10, "params": { "target": "intensity", "amount": -0.8, "attack": 2, "hold": 9, "release": 5 } }
+  ]
+}

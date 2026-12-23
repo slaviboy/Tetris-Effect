@@ -1,0 +1,645 @@
+[
+  {
+    "what": "A water buffalo with her calf in a flooded field on the right, near the viewer, and a second cow far up on the left hill. They stand to their bellies' shadow in the mud and graze for half a minute at a time, take a few slow steps and stand again; the calf keeps to its own end of the field. By night the moon draws their backs and horns in points of light; by day they are dark grey against the silver water. The rice leaves this field bare for them (`fallow` in the layer `rice`).",
+    "lookFor": "A water buffalo of the Asian kind (Bubalus bubalis, swamp type): wide swept-back horns, low heavy body, bare grey hide. Not an American bison and not an African buffalo. Rigged, with a walk and a grazing or eating clip, and an idle that lifts or shakes the head if there is one; the calf may be the same model at its smaller scale. Realistic, textured, under 500,000 faces; CC0, CC BY or CC BY-SA, never a rip from a game or a film. The clip names below (Walk, Graze, Idle) are placeholders. The scale is for a model one metre tall and gives 2.8 units, which is 1.9 units to the metre, the measure of everything on these banks.",
+    "search": ["water buffalo animated walk graze", "asian water buffalo rigged realistic", "carabao buffalo 3d animated"],
+    "layer": {
+      "id": "buffalo",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/water-buffalo.glb",
+        "render": "particles",
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "ground": { "color": "#6f7a6c", "height": 0.5 },
+        "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
+        "instances": [
+          {
+            "position": [32.8, -0.5, -30],
+            "scale": 2.8,
+            "walk": {
+              "to": [30.9, -0.5, -29.3],
+              "via": [[32.7, -0.5, -31.7], [32.6, -0.5, -32.8], [30.7, -0.5, -32.3], [30.9, -0.5, -30.8]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.8,
+              "phase": 0.1,
+              "ease": 2.4,
+              "stroll": 0.15,
+              "tilt": false,
+              "stops": [{ "at": 0.22, "for": 34, "clip": "Graze" }, { "at": 0.55, "for": 21, "clip": "Idle" }, { "at": 0.86, "for": 40, "clip": "Graze" }]
+            }
+          },
+          {
+            "position": [29.5, -0.4, -36.8],
+            "scale": 1.75,
+            "walk": {
+              "to": [28.5, -0.4, -36.5],
+              "via": [[29, -0.4, -37.5], [28.6, -0.4, -38.2], [27.7, -0.4, -37.9], [28.1, -0.4, -37.1]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.7,
+              "phase": 0.62,
+              "ease": 1.4,
+              "stroll": 0.25,
+              "tilt": false,
+              "stops": [{ "at": 0.3, "for": 13, "clip": "Idle" }, { "at": 0.78, "for": 24, "clip": "Graze" }]
+            }
+          },
+          {
+            "position": [-45.6, -0.5, -76.1],
+            "scale": 2.9,
+            "walk": {
+              "to": [-42.6, -0.5, -75.9],
+              "via": [[-45.7, -0.5, -73.8], [-45.8, -0.5, -71.4], [-42.8, -0.5, -71.1], [-42.8, -0.5, -73.4]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.9,
+              "phase": 0.4,
+              "ease": 2.4,
+              "stroll": 0.15,
+              "tilt": false,
+              "stops": [{ "at": 0.35, "for": 45, "clip": "Graze" }, { "at": 0.8, "for": 28, "clip": "Graze" }]
+            }
+          }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 4500,
+          "even": true,
+          "size": 0.13,
+          "brightness": 1.05,
+          "tint": "#8f8a84",
+          "colorMix": 0.15,
+          "shading": 0.6,
+          "light": [0.45, 0.6, -0.65],
+          "crisp": 0.85,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [1, 0.8, 0],
+          "clearWave": 0.5,
+          "seed": 3,
+          "occlude": { "fill": 0.9, "color": "#1d1b1a" },
+          "glow": {
+            "color": "#b9cdf0",
+            "textureMix": 0.25,
+            "core": 0.32,
+            "edge": 1.3,
+            "twinkle": 0.4,
+            "sparkle": 0.08,
+            "drift": 0.02,
+            "flow": 0.2,
+            "flowRate": 0.08,
+            "shed": 0.03,
+            "shedLife": 2.2,
+            "shedSpread": 0.7,
+            "breathe": 0.3,
+            "shimmer": 0.4,
+            "overlay": 0.8,
+            "size": 1.2,
+            "brightness": 1
+          }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 }]
+    },
+    "events": [
+      { "layer": "buffalo", "on": "ambient", "every": [35, 80], "action": "clip", "quantize": "bar", "cooldown": 20, "params": { "clip": "Idle", "instances": "random", "fade": 0.6, "halt": true } },
+      { "layer": "buffalo", "on": "clear>=2", "action": "clip", "quantize": "beat", "cooldown": 16, "params": { "clip": "Idle", "instances": [0], "fade": 0.5, "halt": true } }
+    ]
+  },
+  {
+    "what": "Seven white egrets in the shallow water, five on the left hill and two on the right, each on a step of its own. They come one after another with the daylight, stand on long legs, take two or three slow steps, look, and stand again. When three lines go at once, and where the rain stops in the music, they are gone: they have flown up (the next slot), and come back half a minute later.",
+    "lookFor": "A great or little egret (a white heron): thin S-shaped neck, long black legs, yellow or black bill. Rigged, with a slow walk and an idle, a preening or hunting clip if there is one, and a flight clip, for the next slot uses the same file. Clean white plumage: white birds are what carries this picture by day. Under 200,000 faces, there are thirteen of them in all; CC0, CC BY or CC BY-SA. A model without a walk still serves: leave the ways out and let them stand. Until it is there, nothing in the project takes its place well; the whooping crane comes nearest.",
+    "search": ["egret animated walk fly", "white heron rigged realistic", "great egret bird animation"],
+    "layer": {
+      "id": "egrets",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/egret.glb",
+        "render": "particles",
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
+        "instances": [
+          {
+            "position": [-42.3, 0, -35.3],
+            "scale": 1.9,
+            "walk": {
+              "to": [-41.6, 0, -35.4],
+              "via": [[-42.3, 0, -34.4], [-42.4, 0, -33.5], [-41.7, 0, -33.4], [-41.6, 0, -34.4]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.5,
+              "phase": 0.05,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.3, "for": 17, "clip": "Idle" }, { "at": 0.74, "for": 26, "clip": "Preen" }]
+            }
+          },
+          {
+            "position": [-46.1, 0, -40.5],
+            "scale": 1.8,
+            "walk": {
+              "to": [-45.4, 0, -40.6],
+              "via": [[-46.3, 0, -39.5], [-46.4, 0, -38.5], [-45.7, 0, -38.5], [-45.6, 0, -39.5]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.42,
+              "phase": 0.33,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.42, "for": 23, "clip": "Idle" }, { "at": 0.9, "for": 12, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [-45.9, 0, -45.1],
+            "scale": 2,
+            "walk": {
+              "to": [-45.2, 0, -45.2],
+              "via": [[-45.9, 0, -44.3], [-45.9, 0, -43.6], [-45.2, 0, -43.7], [-45.2, 0, -44.4]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.55,
+              "phase": 0.71,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.2, "for": 31, "clip": "Preen" }, { "at": 0.66, "for": 15, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [-35.1, 0, -49.7],
+            "scale": 1.85,
+            "walk": {
+              "to": [-34.5, 0, -49.5],
+              "via": [[-35.2, 0, -48.8], [-35.2, 0, -47.9], [-34.5, 0, -47.8], [-34.5, 0, -48.7]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.47,
+              "phase": 0.5,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.5, "for": 19, "clip": "Idle" }, { "at": 0.95, "for": 29, "clip": "Preen" }]
+            }
+          },
+          {
+            "position": [-32.6, 0, -36.7],
+            "scale": 1.95,
+            "walk": {
+              "to": [-31.9, 0, -36.8],
+              "via": [[-32.5, 0, -35.9], [-32.3, 0, -35.2], [-31.7, 0, -35.3], [-31.8, 0, -36]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.52,
+              "phase": 0.9,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.36, "for": 14, "clip": "Idle" }, { "at": 0.8, "for": 33, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [38.7, 0, -44.2],
+            "scale": 1.9,
+            "walk": {
+              "to": [38.2, 0, -43.7],
+              "via": [[38.1, 0, -44.8], [37.8, 0, -45.3], [37.2, 0, -44.9], [37.6, 0, -44.3]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.45,
+              "phase": 0.18,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.25, "for": 27, "clip": "Preen" }, { "at": 0.7, "for": 18, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [34.4, 0, -40.7],
+            "scale": 2,
+            "walk": {
+              "to": [34.1, 0, -40],
+              "via": [[34, 0, -40.9], [33.6, 0, -41.3], [33, 0, -41], [33.5, 0, -40.4]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.5,
+              "phase": 0.62,
+              "ease": 0.7,
+              "stroll": 0.35,
+              "tilt": false,
+              "stops": [{ "at": 0.46, "for": 22, "clip": "Idle" }, { "at": 0.88, "for": 16, "clip": "Preen" }]
+            }
+          }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 900,
+          "even": true,
+          "size": 0.11,
+          "brightness": 1.2,
+          "tint": "#ffffff",
+          "colorMix": 0.1,
+          "shading": 0.45,
+          "light": [0.45, 0.6, -0.65],
+          "crisp": 0.85,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [1, 0.8, 0],
+          "clearWave": 0.5,
+          "seed": 5,
+          "occlude": { "fill": 0.9, "color": "#b9c6cc" },
+          "glow": {
+            "color": "#dbe8ff",
+            "textureMix": 0.25,
+            "core": 0.32,
+            "edge": 1.3,
+            "twinkle": 0.4,
+            "sparkle": 0.08,
+            "drift": 0.02,
+            "flow": 0.2,
+            "flowRate": 0.08,
+            "shed": 0.03,
+            "shedLife": 2.2,
+            "shedSpread": 0.7,
+            "breathe": 0.3,
+            "shimmer": 0.4,
+            "overlay": 0.6,
+            "size": 1.2,
+            "brightness": 1
+          }
+        }
+      },
+      "bind": [
+        { "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 },
+        { "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 3000, "releaseMs": 3000, "target": "visible", "amount": -1.15, "min": 0 }
+      ]
+    },
+    "events": [
+      { "layer": "egrets", "on": "clear>=3", "action": "hide", "quantize": "none", "cooldown": 34, "params": { "seconds": 0.8, "hold": 27 } },
+      { "layer": "egrets", "on": "section:break", "action": "hide", "quantize": "none", "cooldown": 34, "params": { "seconds": 0.8, "hold": 27 } }
+    ]
+  },
+  {
+    "what": "The same egrets on the wing: six of them, one behind the other, in one wide round over the left hill, white against the dark steps and through the slanting light. They are called in when the standing ones fly up, and settle out of sight again.",
+    "lookFor": "The same file as the slot before. The flight clip should be a slow, deep beat of the wings with the neck drawn in and the legs stretched out behind (the name below, Fly, is a placeholder). If the model's body moves forward in it, `inPlace` holds it.",
+    "search": ["egret flying animation", "heron flight cycle", "white crane bird flying rigged"],
+    "layer": {
+      "id": "egrets-flying",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/egret.glb",
+        "render": "particles",
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "animation": { "clip": "Fly", "speed": 0.9, "vary": 0.08, "inPlace": true },
+        "reveal": { "from": 1, "to": 1, "unlock": 2, "hold": 24 },
+        "instances": [
+          {
+            "position": [-71.1, -1.6, -64.9],
+            "scale": 1.9,
+            "snapToGround": false,
+            "walk": {
+              "to": [-65.4, -2.3, -77.6],
+              "via": [[-71.4, -3.1, -48.8], [-66.2, -4.8, -35.5], [-57.5, -4.3, -30], [-48.6, -2.3, -34.4], [-42.9, -1.6, -47.1], [-42.6, -3.1, -63.2], [-47.8, -4.8, -76.5], [-56.5, -4.3, -82]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.02,
+              "bank": 22
+            }
+          },
+          {
+            "position": [-69.7, -1, -64.1],
+            "scale": 1.8,
+            "snapToGround": false,
+            "walk": {
+              "to": [-64, -1.7, -76.8],
+              "via": [[-70, -2.5, -48], [-64.8, -4.2, -34.7], [-56.1, -3.7, -29.2], [-47.2, -1.7, -33.6], [-41.5, -1, -46.3], [-41.2, -2.5, -62.4], [-46.4, -4.2, -75.7], [-55.1, -3.7, -81.2]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.067,
+              "bank": 22
+            }
+          },
+          {
+            "position": [-72.2, -2.1, -65.5],
+            "scale": 2,
+            "snapToGround": false,
+            "walk": {
+              "to": [-66.5, -2.8, -78.2],
+              "via": [[-72.5, -3.6, -49.4], [-67.3, -5.3, -36.1], [-58.6, -4.8, -30.6], [-49.7, -2.8, -35], [-44, -2.1, -47.7], [-43.7, -3.6, -63.8], [-48.9, -5.3, -77.1], [-57.6, -4.8, -82.6]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.114,
+              "bank": 22
+            }
+          },
+          {
+            "position": [-70.4, -0.7, -65.9],
+            "scale": 1.85,
+            "snapToGround": false,
+            "walk": {
+              "to": [-64.7, -1.4, -78.6],
+              "via": [[-70.7, -2.2, -49.8], [-65.5, -3.9, -36.5], [-56.8, -3.4, -31], [-47.9, -1.4, -35.4], [-42.2, -0.7, -48.1], [-41.9, -2.2, -64.2], [-47.1, -3.9, -77.5], [-55.8, -3.4, -83]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.161,
+              "bank": 22
+            }
+          },
+          {
+            "position": [-71.7, -1.4, -63.7],
+            "scale": 1.95,
+            "snapToGround": false,
+            "walk": {
+              "to": [-66, -2.1, -76.4],
+              "via": [[-72, -2.9, -47.6], [-66.8, -4.6, -34.3], [-58.1, -4.1, -28.8], [-49.2, -2.1, -33.2], [-43.5, -1.4, -45.9], [-43.2, -2.9, -62], [-48.4, -4.6, -75.3], [-57.1, -4.1, -80.8]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.208,
+              "bank": 22
+            }
+          },
+          {
+            "position": [-70, -2.3, -64.6],
+            "scale": 1.8,
+            "snapToGround": false,
+            "walk": {
+              "to": [-64.3, -3, -77.3],
+              "via": [[-70.3, -3.8, -48.5], [-65.1, -5.5, -35.2], [-56.4, -5, -29.7], [-47.5, -3, -34.1], [-41.8, -2.3, -46.8], [-41.5, -3.8, -62.9], [-46.7, -5.5, -76.2], [-55.4, -5, -81.7]],
+              "closed": true,
+              "smooth": true,
+              "speed": 7,
+              "phase": 0.255,
+              "bank": 22
+            }
+          }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 1200,
+          "even": true,
+          "size": 0.14,
+          "brightness": 1.2,
+          "tint": "#ffffff",
+          "colorMix": 0.1,
+          "shading": 0.45,
+          "light": [0.45, 0.6, -0.65],
+          "crisp": 0.85,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [1, 0.8, 0],
+          "clearWave": 0.5,
+          "seed": 6,
+          "occlude": { "fill": 0.88, "color": "#b9c6cc" },
+          "glow": {
+            "color": "#dbe8ff",
+            "textureMix": 0.25,
+            "core": 0.32,
+            "edge": 1.3,
+            "twinkle": 0.4,
+            "sparkle": 0.08,
+            "drift": 0.02,
+            "flow": 0.2,
+            "flowRate": 0.08,
+            "shed": 0.03,
+            "shedLife": 2.2,
+            "shedSpread": 0.7,
+            "breathe": 0.3,
+            "shimmer": 0.4,
+            "overlay": 0.6,
+            "size": 1.2,
+            "brightness": 1,
+            "trail": { "share": 0.3, "seconds": 1.1, "spread": 0.35, "rise": 0, "threads": 80, "speed": [2, 8], "size": 0.8, "brightness": 0.6 }
+          }
+        }
+      },
+      "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 }]
+    },
+    "events": [
+      { "layer": "egrets-flying", "on": "clear>=3", "action": "reveal", "quantize": "none", "cooldown": 34, "params": { "hold": 24 } },
+      { "layer": "egrets-flying", "on": "section:break", "action": "reveal", "quantize": "none", "cooldown": 34, "params": { "hold": 24 } }
+    ]
+  },
+  {
+    "what": "Four people in conical hats who plant the rice, two and two on neighbouring steps of the right hill. They come with the daylight, bent over, a bundle of seedlings in one hand, and work backwards along a row, turn, and take the next; now and then one of them straightens up and rests a hand on the back. At a QUAD they all stand and look at the lanterns. At night these are the people whose lanterns walk along the banks, and nobody sees them.",
+    "lookFor": "A farmer, man or woman, in a conical straw hat (non la) and plain work clothes with the trousers rolled up. Rigged, with a clip that plants or picks, bent forward from the hips, and an idle, standing. Realistic, not a cartoon; under 300,000 faces; CC0, CC BY or CC BY-SA. The model walks backwards on purpose (`yaw` 180), as people do who plant rice, so its planting clip plays on the spot. A figure with a bare rig and no clip serves too: `flex` can bend the spine.",
+    "search": ["rice farmer conical hat animated", "vietnamese farmer planting rigged", "asian farmer straw hat 3d character"],
+    "layer": {
+      "id": "planters",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/rice-farmer.glb",
+        "render": "particles",
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "ground": { "color": "#6f7a6c", "height": 0.4 },
+        "animation": { "clip": "Planting", "speed": 0.9, "vary": 0.14, "inPlace": true },
+        "instances": [
+          {
+            "position": [43.7, -0.35, -47.2],
+            "yaw": 180,
+            "scale": 3,
+            "walk": {
+              "to": [42.6, -0.35, -46.4],
+              "via": [[42.7, -0.35, -48.9], [41.9, -0.35, -50.1], [40.7, -0.35, -49.5], [41.6, -0.35, -48.1]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.17,
+              "phase": 0.08,
+              "ease": 1.6,
+              "stroll": 0.4,
+              "tilt": false,
+              "stops": [{ "at": 0.31, "for": 7, "clip": "Idle" }, { "at": 0.83, "for": 5, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [40.3, -0.35, -52.2],
+            "yaw": 180,
+            "scale": 2.8,
+            "walk": {
+              "to": [39.2, -0.35, -51.7],
+              "via": [[39.2, -0.35, -53.7], [38.4, -0.35, -54.8], [37.3, -0.35, -54.4], [38.2, -0.35, -53.1]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.15,
+              "phase": 0.57,
+              "ease": 1.6,
+              "stroll": 0.4,
+              "tilt": false,
+              "stops": [{ "at": 0.52, "for": 8, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [47, -0.35, -54.1],
+            "yaw": 180,
+            "scale": 2.9,
+            "walk": {
+              "to": [45.9, -0.35, -53.3],
+              "via": [[45.7, -0.35, -55.7], [44.7, -0.35, -56.8], [43.6, -0.35, -55.9], [44.7, -0.35, -54.7]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.19,
+              "phase": 0.36,
+              "ease": 1.6,
+              "stroll": 0.4,
+              "tilt": false,
+              "stops": [{ "at": 0.18, "for": 5, "clip": "Idle" }, { "at": 0.7, "for": 9, "clip": "Idle" }]
+            }
+          },
+          {
+            "position": [43.5, -0.35, -58.3],
+            "yaw": 180,
+            "scale": 3.1,
+            "walk": {
+              "to": [42.4, -0.35, -57.6],
+              "via": [[43, -0.35, -59.7], [42.4, -0.35, -61.2], [41, -0.35, -61.4], [41.6, -0.35, -59.5]],
+              "closed": true,
+              "smooth": true,
+              "speed": 0.16,
+              "phase": 0.79,
+              "ease": 1.6,
+              "stroll": 0.4,
+              "tilt": false,
+              "stops": [{ "at": 0.44, "for": 6, "clip": "Idle" }]
+            }
+          }
+        ],
+        "particles": {
+          "style": "glowEdges",
+          "blend": "normal",
+          "count": 2200,
+          "even": true,
+          "size": 0.14,
+          "brightness": 1.05,
+          "tint": "#d8cdb8",
+          "colorMix": 0.08,
+          "shading": 0.6,
+          "light": [0.45, 0.6, -0.65],
+          "crisp": 0.85,
+          "texels": 512,
+          "jitter": 0,
+          "bloom": 0.08,
+          "spread": 3,
+          "wind": [1, 0.8, 0],
+          "clearWave": 0.5,
+          "seed": 7,
+          "occlude": { "fill": 0.9, "color": "#3a342c" },
+          "glow": {
+            "color": "#ffd9a0",
+            "textureMix": 0.25,
+            "core": 0.32,
+            "edge": 1.3,
+            "twinkle": 0.4,
+            "sparkle": 0.08,
+            "drift": 0.02,
+            "flow": 0.2,
+            "flowRate": 0.08,
+            "shed": 0.03,
+            "shedLife": 2.2,
+            "shedSpread": 0.7,
+            "breathe": 0.3,
+            "shimmer": 0.4,
+            "overlay": 0.8,
+            "size": 1.2,
+            "brightness": 1
+          }
+        }
+      },
+      "bind": [
+        { "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 },
+        { "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 3000, "releaseMs": 3000, "target": "visible", "amount": -1.15, "min": 0 }
+      ]
+    },
+    "events": [
+      { "layer": "planters", "on": "clear>=4", "action": "clip", "quantize": "none", "cooldown": 14, "params": { "clip": "Idle", "fade": 0.6, "stagger": 0.8, "halt": true } },
+      { "layer": "planters", "on": "ambient", "every": [40, 90], "action": "clip", "quantize": "bar", "cooldown": 20, "params": { "clip": "Idle", "instances": "random", "fade": 0.6, "halt": true } }
+    ]
+  },
+  {
+    "what": "A house on stilts on a broad step high on the left hill, over its own pond, with one window lit. All night that window is the one light in the valley that does not move; by day it is a dark roof in the mist with the sunbeams beside it. The step is left unplanted for it (`fallow` in the layer `rice`).",
+    "lookFor": "A small wooden or bamboo farmhouse on posts with a steep thatched or tiled roof, as in the hills of northern Vietnam, Yunnan or Luzon, with a ladder and an open or papered window that has a material of its own (the rule below lights whatever its name matches: window, light, lamp, glass). No village, no fence, no ground plate. Realistic, weathered, under 300,000 faces; CC0, CC BY or CC BY-SA. The scale is for a model one metre tall and gives 11 units.",
+    "search": ["stilt house bamboo asian", "vietnamese stilt house thatched", "ifugao hut rice terraces"],
+    "layer": {
+      "id": "stilt-house",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/stilt-house.glb",
+        "render": "solid",
+        "exposure": 0.8,
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "ground": { "color": "#6f7a6c", "height": 1 },
+        "materials": [{ "match": "window|light|lamp|glass", "preset": "emissive", "color": "#3a2412", "emissive": "#ffb45e", "emissiveIntensity": 3.4, "musicGlow": 0.1 }],
+        "instances": [{ "position": [-73.8, -0.2, -92.7], "yaw": 38, "scale": 11 }]
+      }
+    },
+    "events": []
+  },
+  {
+    "what": "Tall palms that frame the picture at both sides, near the viewer, where the steps leave its lower corners, and a few small ones far up in the mist. Their crowns stand against the hills and the sky at night and give the stair its measure by day.",
+    "lookFor": "An areca (betel) or coconut palm, one tree to a file: a thin, slightly leaning trunk, a small crown of drooping fronds, alpha-tested cards rather than blended ones. A clip that moves the crown in the wind is a gift (name it in `animation`). Under 60,000 faces, there are nine; CC0, CC BY or CC BY-SA. The scale is for a model one metre tall and gives trees of 15 to 21 units, eight to eleven metres.",
+    "search": ["areca palm tree realistic", "betel nut palm tree", "coconut palm tree wind animated"],
+    "layer": {
+      "id": "palms",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/areca-palm.glb",
+        "render": "solid",
+        "exposure": 0.7,
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "ground": { "color": "#4c5a2b", "height": 0.8 },
+        "instances": [
+          { "position": [-38.2, -0.15, -16.2], "yaw": 20, "scale": 19 },
+          { "position": [-42, -0.15, -19.3], "yaw": 160, "scale": 21 },
+          { "position": [-40.3, -0.15, -32], "yaw": 275, "scale": 17 },
+          { "position": [37.5, -0.15, -19.8], "yaw": 70, "scale": 18.5 },
+          { "position": [45.3, -0.15, -23.1], "yaw": 210, "scale": 20 },
+          { "position": [44.9, -0.15, -39.8], "yaw": 330, "scale": 16 },
+          { "position": [-58.4, -0.15, -81.5], "yaw": 95, "scale": 17 },
+          { "position": [-63.1, -0.15, -84.8], "yaw": 240, "scale": 15 },
+          { "position": [63.5, -0.15, -91.5], "yaw": 15, "scale": 18 }
+        ]
+      }
+    },
+    "events": []
+  },
+  {
+    "what": "Clumps of bamboo in the middle distance and on the upper steps, on both hills, bent over at the top. They break the lines of the stair where it would run on too evenly, and the mist catches in them.",
+    "lookFor": "One whole clump to a file, not a single cane: twenty to fifty canes from one foot that arch outward, leaves as alpha-tested cards. Green, realistic, under 150,000 faces, there are seven; a clip with wind is welcome. CC0, CC BY or CC BY-SA. The scale is for a model one metre tall and gives 12 to 16 units.",
+    "search": ["bamboo clump realistic", "bamboo grove tree photoscan", "giant bamboo cluster"],
+    "layer": {
+      "id": "bamboo",
+      "type": "model",
+      "params": {
+        "src": "/content/shared/creatures/bamboo-clump.glb",
+        "render": "solid",
+        "exposure": 0.7,
+        "haze": { "color": "#8ba6b5", "density": 0.0027 },
+        "ground": { "color": "#4c5a2b", "height": 1 },
+        "instances": [
+          { "position": [-65.4, -0.2, -51.5], "yaw": 30, "scale": 14 },
+          { "position": [-65.3, -0.2, -101], "yaw": 200, "scale": 13 },
+          { "position": [-90.8, -0.2, -98.4], "yaw": 115, "scale": 16 },
+          { "position": [61.6, -0.2, -61.4], "yaw": 290, "scale": 14.5 },
+          { "position": [82.7, -0.2, -65.9], "yaw": 75, "scale": 15 },
+          { "position": [64.4, -0.2, -110.9], "yaw": 340, "scale": 12 },
+          { "position": [84.2, -0.2, -112], "yaw": 150, "scale": 15 }
+        ]
+      }
+    },
+    "events": []
+  }
+]

@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "id": "monsoon-terraces",
+  "name": "Monsoon Terraces",
+  "description": "Flooded rice terraces climb the hills like a stairway of mirrors, at planting time, in the rains. Every step holds a piece of the sky, and at night people carry lanterns along the banks.",
+  "order": 26,
+  "module": "stage.ts",
+  "tags": ["water", "rain", "night", "hills"],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "thumbnail": "previews/thumb.jpg",
+  "palette": { "accent": "#3ddc84", "secondary": "#f2b35c", "highlight": "#e6fff2", "fog": "#0c1826", "plate": "#02060a" },
+  "fog": { "color": "#0d1a28", "density": 0.0009 },
+  "backdrop": { "top": "#0a1426", "bottom": "#03070d", "glow": "#1c3a4a" },
+  "lighting": {
+    "key": { "color": "#d2f0e2", "intensity": 1.2, "azimuth": -20, "elevation": 40 },
+    "rim": { "color": "#a6ffd2", "intensity": 0.55 },
+    "ambient": { "sky": "#17303a", "ground": "#04090a", "intensity": 0.5 },
+    "accents": [
+      { "color": "#3ddc84", "intensity": 6, "x": -9, "y": -6, "z": 6 },
+      { "color": "#9fdcf0", "intensity": 5, "x": 9, "y": 8, "z": 6 }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": { "exposure": 1, "saturation": 1.06, "contrast": 1.06, "tint": [1, 1, 1], "vignette": 0.34, "bloomThreshold": 0.3, "bloomRadius": 0.5, "toneMapping": "neutral", "envIntensity": 0.28 },
+  "camera": { "pitch": 2, "yaw": 0, "sway": 0.4, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": { "I": "#45e58c", "O": "#53e597", "T": "#33dc7b", "S": "#3de090", "Z": "#27da70", "J": "#38dc82", "L": "#4fe29c" }
+  },
+  "requires": { "sdk": "^1.10.0" },
+  "clearWave": { "near": 6, "far": 420, "travel": 3.4 },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "monsoonSky",
+        "params": {
+          "night": { "zenith": "#14233f", "middle": "#274168", "horizon": "#466480", "cloud": "#141f33", "lit": "#b9c9e0", "mist": "#243c55" },
+          "dawn": { "zenith": "#3c5078", "middle": "#91708f", "horizon": "#eba07c", "cloud": "#4a4766", "lit": "#ffb59c", "mist": "#6c6985" },
+          "day": { "zenith": "#659bb9", "middle": "#a1c3cf", "horizon": "#dbe6e2", "cloud": "#758e9b", "lit": "#f6f4ea", "mist": "#9ab6c4" },
+          "heights": [0.15, 0.46],
+          "moon": { "azimuth": -27, "elevation": 12.4, "size": 1.15, "color": "#e4ecf8", "light": 1.15, "halo": 1 },
+          "phase": 0.88,
+          "sun": { "azimuth": 31, "elevation": 8.2, "size": 1.05, "color": "#fff0cf", "light": 3.4, "halo": 1 },
+          "glow": { "color": "#ffb074", "strength": 0.9, "spread": 34, "height": 0.16 },
+          "clouds": {
+            "scale": 0.62,
+            "flat": 0.17,
+            "soft": 0.34,
+            "open": [0.44, 0.62],
+            "drift": [0.012, 0.005],
+            "cover": 0.94,
+            "storm": { "light": 0.5, "from": 12.5, "to": 27, "spread": 0.42, "billow": 0.3 }
+          },
+          "stars": { "amount": 0.62, "light": 1.25, "size": 1, "twinkle": 0.35 },
+          "calm": { "inner": 11, "outer": 31, "night": 0.62, "day": 0.42 },
+          "mist": { "density": 0.0027, "valley": 1.1, "from": -13, "full": -36, "moon": 0.9 },
+          "hush": 0.7,
+          "ranges": [
+            { "distance": 560, "crest": 3.4, "relief": 1.6, "middle": 1.2, "peaks": 8, "sharp": 0.25, "haze": [0.3, 0.92], "seed": 2 },
+            { "distance": 700, "crest": 5.6, "relief": 2.4, "middle": 3.6, "peaks": 6, "sharp": 0.4, "haze": [0.5, 0.96], "seed": 5 },
+            { "distance": 860, "crest": 7.6, "relief": 3, "middle": 5.4, "peaks": 5, "sharp": 0.5, "haze": [0.68, 0.98], "seed": 9 }
+          ],
+          "rock": ["#0b1420", "#2c4a4a"]
+        }
+      },
+      {
+        "id": "land",
+        "type": "monsoonLand",
+        "params": {
+          "shape": {
+            "seed": 3,
+            "steps": 45,
+            "lowest": -31,
+            "rise": [0.78, 1.25],
+            "at": 60,
+            "depth": [24.4, 24],
+            "climb": [0.58, 0.54],
+            "shoulder": [0.34, 0.3],
+            "upper": { "from": [150, 170], "rise": [10, 9], "power": 1.5 },
+            "valley": { "depth": 21.5, "fall": 0.07, "floor": [5, 0.06], "flank": [20, 0.2], "wander": 9 },
+            "spurs": [0.1, 12.5, 0.4],
+            "folds": [0.018, 5.6, 0.2],
+            "shelves": [
+              { "azimuth": -31, "distance": 60, "span": 7, "length": 9, "gentle": 0.6 },
+              { "azimuth": 27, "distance": 66, "span": 7, "length": 10, "gentle": 0.6 },
+              { "azimuth": -24, "distance": 104, "span": 6, "length": 16, "gentle": 0.55 },
+              { "azimuth": 36, "distance": 92, "span": 6, "length": 14, "gentle": 0.55 }
+            ],
+            "bank": { "width": 0.8, "height": 0.26, "uneven": 0.85 }
+          },
+          "water": {
+            "mirror": [0.78, 1],
+            "mud": ["#0a1018", "#5d5a45"],
+            "ripple": 0.004,
+            "wind": 0.014,
+            "gust": 0.05,
+            "sheen": 0.5,
+            "rings": { "slope": 0.16, "apart": 3.1, "reach": 1.15, "life": 1.5, "crest": 0.5 },
+            "drop": { "slope": 0.3, "wave": 1.15, "crest": 1.25 },
+            "shade": { "dark": 0.72, "reach": 0.42 },
+            "rice": { "color": "#8f9a55", "amount": 0.34, "from": 80, "full": 170 },
+            "lamp": { "light": 0.85, "wide": 0.19, "long": 2.2 },
+            "bloom": 0.3
+          },
+          "earth": {
+            "mud": "#4a3d2c",
+            "moss": "#4c5a2b",
+            "grass": "#74813c",
+            "hill": ["#1f342b", "#4d6038"],
+            "wild": { "from": -6, "full": 3, "size": 70, "share": 0.6 },
+            "ambient": [1.35, 0.6, 1],
+            "path": 0.62,
+            "cast": 0.55,
+            "moon": 0.85,
+            "dawn": 0.1,
+            "sun": 0.8,
+            "lip": { "light": 0.34, "width": 0.16 },
+            "wet": 0.3,
+            "spill": 0.34,
+            "sheen": 0.3,
+            "lamp": { "light": 0.62, "reach": 2.3 }
+          }
+        }
+      },
+      {
+        "id": "weather",
+        "type": "monsoonWeather",
+        "params": {
+          "rain": { "run": [[0, 1], [0.2, 0.78], [0.4, 0.5], [0.6, 0.26], [0.8, 0.1], [1, 0.03]], "ease": 3, "music": 0.2 },
+          "planted": [[0, 0.36], [0.3, 0.55], [0.6, 0.8], [0.9, 1]],
+          "steam": [[0, 0], [0.45, 0], [0.65, 0.7], [0.85, 1], [1, 1]],
+          "walkers": [[0, 0.6], [0.2, 1], [0.42, 1], [0.6, 0.15], [0.7, 0]],
+          "wind": { "gust": 0.8, "base": 0.35, "music": 0.35, "heat": 0.25, "danger": 0.35 },
+          "drop": { "fall": 0.55, "speed": 2.7, "life": 3.6, "lock": 0.75, "hard": 1 },
+          "spill": { "wait": 0.35, "from": 0.74, "to": [0.44, 0.3, 0.16, 0], "pace": 4.2, "runs": 1.7, "strength": [0.55, 0.75, 0.9, 1] },
+          "feast": { "dry": 1.1, "first": 0.4, "last": 8.4, "stay": 3.4, "out": 5, "wet": 7, "more": 6, "most": 28 }
+        }
+      },
+      {
+        "id": "rice",
+        "type": "monsoonRice",
+        "params": {
+          "blades": 52000,
+          "tuft": 5,
+          "apart": [0.56, 0.82],
+          "reach": [36, 150],
+          "height": [0.4, 0.62],
+          "fallow": [[30.6, -33.8, 9], [-73.8, -92.7, 7]],
+          "grass": { "blades": 18000, "apart": 0.055, "reach": [36, 190], "height": [0.22, 0.66], "wide": 1.7 },
+          "mirrored": { "blades": 7000, "far": 82, "clear": 0.42 },
+          "width": 0.066,
+          "rice": ["#8fa84e", "#d3dc8e"],
+          "weeds": ["#5d6e30", "#9d9c52"],
+          "ambient": [0.95, 0.9],
+          "pale": 0.42,
+          "moon": 0.95,
+          "dawn": 0.3,
+          "sun": 0.62,
+          "lamp": 1.5,
+          "sheen": 0.7,
+          "sway": 0.7,
+          "waves": 11,
+          "pace": 3.4,
+          "gust": 0.95,
+          "front": 1.15
+        }
+      },
+      {
+        "id": "mist",
+        "type": "monsoonMist",
+        "params": {
+          "veil": { "count": 780, "size": [7, 17], "long": 1.35, "cover": [0.05, 0.14], "light": [2.1, 1.4], "high": [1, 7], "soft": 4.5, "aside": [17, 30] },
+          "grains": { "count": 12000, "streams": 76, "wide": 2.1, "size": [0.09, 0.62], "light": 0.36, "high": [0.4, 3] },
+          "reach": [84, 320],
+          "streams": [56, 190],
+          "climb": [16, 42],
+          "life": [26, 48],
+          "eddies": { "size": 30, "reach": 4.6 },
+          "steam": { "count": 3600, "rise": [1.4, 4.2], "life": [4, 8], "size": [0.16, 0.75], "light": 0.3, "far": 130 },
+          "day": 0.4,
+          "colors": ["#8fb0dc", "#f0b6b0", "#e6f1f0"],
+          "steamColor": "#fff3dc",
+          "backlit": 1.5,
+          "lamp": 1.2,
+          "push": 3.2
+        }
+      },
+      {
+        "id": "glints",
+        "type": "monsoonGlints",
+        "params": {
+          "dew": { "count": 17000, "apart": 0.1, "reach": [37, 205], "high": 0.42, "size": [0.07, 0.17], "light": 1.15 },
+          "glitter": { "count": 4600, "wide": 7.5, "tall": 6.5, "size": [0.07, 0.16], "light": 0.9 },
+          "waves": { "size": 17, "speed": 3.6, "deep": 0.72 },
+          "colors": ["#b7cdf2", "#ffc3b4", "#fff6e2"],
+          "backlit": 2.1,
+          "lamp": 2.4,
+          "sheen": 1.4,
+          "day": 0.45
+        }
+      },
+      {
+        "id": "spill",
+        "type": "monsoonSpill",
+        "params": {
+          "flood": { "apart": 0.55, "near": 38, "far": 175, "most": 2700, "drops": 6, "light": 1.9 },
+          "trickles": { "count": 74, "threads": 4, "drops": 9, "wide": 0.5, "light": 0.6, "share": 0.62 },
+          "gravity": 8,
+          "leaves": [0.42, 0.85],
+          "size": [0.075, 0.16],
+          "held": 0.05,
+          "colors": ["#a9c4ea", "#f0c4c2", "#f2fbfb"],
+          "backlit": 1.1,
+          "lamp": 1.6
+        }
+      },
+      {
+        "id": "rain",
+        "type": "monsoonRain",
+        "params": {
+          "counts": [1400, 2900, 3000],
+          "reach": [33, 60, 108, 200],
+          "width": [0.045, 0.062, 0.095],
+          "light": [0.54, 0.44, 0.3],
+          "speed": [26, 33],
+          "held": 0.042,
+          "slant": [0.05, 0.17],
+          "curtains": { "wide": 52, "speed": 8, "thin": 0.62 },
+          "colors": ["#a9c1e6", "#e3bcc4", "#e8f2f2"],
+          "backlit": 1.7,
+          "lamp": 2.6,
+          "splash": { "cells": 260, "near": 38, "far": 98, "crown": 7, "ring": 9, "out": 0.75, "up": 2.3, "size": 0.062, "light": 0.95 },
+          "landing": { "height": 17, "trail": 9, "crown": 30, "ring": 48, "out": 1.55, "up": 5.2, "size": 0.15, "light": 1.8 },
+          "gravity": 9.5
+        }
+      },
+      {
+        "id": "lanterns",
+        "type": "monsoonLanterns",
+        "params": {
+          "walkers": { "each": 6, "reach": [47, 165], "cone": [21.5, 32.5], "least": 9, "light": 1.7, "size": 0.8 },
+          "walk": { "speed": [0.95, 1.7], "stretch": [7, 26], "rest": [2.5, 8], "carried": 1.35, "lowered": 0.72, "stride": 1.05, "bob": 0.05, "cord": 0.42, "swing": 2.6 },
+          "feast": { "count": 620, "reach": [40, 215], "apart": 1.25, "size": [0.5, 0.74], "light": 1.35, "glow": 0.17, "high": 0.5 },
+          "rising": { "share": 0.34, "high": [1.6, 6], "up": 4.2, "down": 6.5, "aside": 0.7 },
+          "mirror": { "dots": 5, "long": 2.1, "light": 0.42 },
+          "colors": ["#fff0cc", "#ffb45e", "#ff8a48"]
+        }
+      },
+      {
+        "id": "fireflies",
+        "type": "monsoonFireflies",
+        "params": {
+          "count": 520,
+          "reach": [42, 118],
+          "size": [0.17, 0.28],
+          "color": "#dcff7e",
+          "light": 2,
+          "beat": 2.7,
+          "lit": 0.42,
+          "apart": 0.22,
+          "dance": { "size": 8, "reach": 1.5, "speed": 0.55 },
+          "shelter": 0.5,
+          "startle": 1.8
+        }
+      },
+      {
+        "id": "rays",
+        "type": "godRays",
+        "params": {
+          "count": 30,
+          "sun": [0.42, 0.574, -0.702],
+          "center": [-114, 53, -179],
+          "size": [54, 46],
+          "length": [70, 130],
+          "width": [2.6, 11],
+          "color": "#fff0d0",
+          "intensity": 0.26,
+          "shimmer": 0.3,
+          "sway": 0.6,
+          "near": 46,
+          "fog": 0.3,
+          "play": 0.25,
+          "seed": 11
+        }
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": [{ "layer": "rays", "feature": "game.night", "target": "intensity", "mode": "mul", "curve": "linear", "amount": -1.35, "min": 0, "attackMs": 400, "releaseMs": 400 }]
+  },
+  "sectionStates": {
+    "fade": 4,
+    "states": [
+      { "section": ["before the rain"], "layer": "weather", "target": "rain", "scale": 0.5 },
+      { "section": ["the top terrace"], "layer": "weather", "target": "rain", "scale": 0.8 },
+      { "section": ["the rain thickens", "water steps"], "layer": "weather", "target": "rain", "scale": 1.35 },
+      { "section": ["the rain stops"], "layer": "weather", "target": "rain", "scale": 0.05 },
+      { "section": ["light on the water"], "layer": "weather", "target": "rain", "scale": 0.25 },
+      { "section": ["emerald", "and silver", "lanterns along the bank"], "layer": "weather", "target": "rain", "scale": 0.5 },
+      { "section": ["break"], "layer": "weather", "target": "open", "scale": 1.3 },
+      { "section": ["break", "outro"], "layer": "fireflies", "target": "light", "scale": 1.4 },
+      { "section": ["break"], "layer": "mist", "target": "light", "scale": 1.2 },
+      { "section": ["drop"], "layer": "glints", "target": "sparkle", "scale": 1.35, "anticipate": 0.5 },
+      { "section": ["drop"], "layer": "land", "target": "mirror", "scale": 1.07, "anticipate": 0.4 }
+    ]
+  },
+  "effects": { "lineClear": { "effect": "tideSpray", "params": {} }, "landing": { "shape": "soft" }, "transition": { "effect": "mist", "params": {} } },
+  "music": { "bpm": 140, "beatsPerBar": 4, "tracks": [{ "id": "monsoon-terraces-main", "title": "Water Steps", "kind": "composition", "src": "music/main.ts" }], "defaultTrack": "monsoon-terraces-main" },
+  "ambience": { "preset": "rain", "level": 0.7 },
+  "sfx": { "preset": "koto", "material": "water" },
+  "unlock": { "type": "always" }
+}

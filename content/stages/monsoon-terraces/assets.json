@@ -1,0 +1,200 @@
+{
+  "files": [
+    {
+      "path": "stage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "SDK module: registers the ten components of the world"
+    },
+    {
+      "path": "valley.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "what the layers share: the land, the sky's description, the director and its numbers for the shaders"
+    },
+    {
+      "path": "landShape.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the form of the hills and of the stair, as parameters"
+    },
+    {
+      "path": "terraces.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the hillside read in steps: water levels, banks along the contours, what the eye sees of them"
+    },
+    {
+      "path": "stair.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the meshes of water and earth, cut along the contours"
+    },
+    {
+      "path": "land.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: the terraces and the valley"
+    },
+    {
+      "path": "water.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the water of the steps: mirrors of the sky, rings, wind, lamplight"
+    },
+    {
+      "path": "earth.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the wet banks and the open hillside"
+    },
+    {
+      "path": "field.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "how a step is parted into fields that are planted one after another"
+    },
+    {
+      "path": "placing.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where everything drawn in dots stands"
+    },
+    {
+      "path": "light.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the light over the valley from night to day, in plain numbers"
+    },
+    {
+      "path": "nodes.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the same light for the shaders, with clouds, stars, mist, gusts and lamplight"
+    },
+    {
+      "path": "sky.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: sky, clouds, moon and sun, and three ranges in mist"
+    },
+    {
+      "path": "director.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "what happens when: rain, planting, steam, wind, drops, spills and the lanterns of a QUAD"
+    },
+    {
+      "path": "weather.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: runs the director and the weather's sound"
+    },
+    {
+      "path": "rings.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "when and where single drops of rain fall on the water"
+    },
+    {
+      "path": "rain.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: rain, its splashes, and the drop of a landing, in dots"
+    },
+    {
+      "path": "rice.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: young rice in rows and the grass of the banks, in short strokes"
+    },
+    {
+      "path": "groundMap.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the hillside's height as a small texture, for the mist"
+    },
+    {
+      "path": "mist.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: mist that climbs the hills and steam off the banks, in dots"
+    },
+    {
+      "path": "glints.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: drops hanging along the banks and glitter on the water, in dots"
+    },
+    {
+      "path": "spillNodes.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "which banks the water runs over now, for the shaders"
+    },
+    {
+      "path": "spill.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: water falling from step to step, in dots"
+    },
+    {
+      "path": "walkers.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "how a carried lantern moves along a bank"
+    },
+    {
+      "path": "lanterns.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: carried lanterns and the lanterns of a QUAD, with their reflections, in dots"
+    },
+    {
+      "path": "fireflies.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "component: fireflies over the young rice"
+    },
+    {
+      "path": "music/main.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "Water Steps composition"
+    },
+    {
+      "path": "previews/thumb.jpg",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "generated by npm run content:thumbnails",
+      "purpose": "world artwork"
+    }
+  ]
+}
