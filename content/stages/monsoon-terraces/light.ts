@@ -1,4 +1,4 @@
-import { z, zColor } from '@prismfall/sdk';
+import { DAYLIGHT, z, zColor } from '@prismfall/sdk';
 
 /**
  * The light over the valley: what the manifest says about it, and the same light as plain numbers.
@@ -242,13 +242,12 @@ export function clearAt(look: SkyParams, distance: number, y: number): number {
 }
 
 /**
- * The host's night grade (src/rendering/environments/daylight.ts), whose numbers the SDK does not
- * hand out: at night a lit surface keeps this share of its light, tinted towards moonlight, and
+ * The host's night grade (`DAYLIGHT`): at night a lit surface keeps this share of its light, tinted towards moonlight, and
  * what is far brighter than white keeps all of it. The sky and the water are pictures of light, not
  * lit surfaces, so they are written the other way round: `written` is what must be put down so that
  * the grade leaves `wanted`.
  */
-export const NIGHT = { floor: 0.13, extra: 0.42, scale: 0.07, tint: [0.6, 0.76, 1.2], shine: [2.2, 4.5] } as const;
+export const NIGHT = { floor: DAYLIGHT.floor, extra: DAYLIGHT.darkShare - DAYLIGHT.floor, scale: DAYLIGHT.darkScale, tint: DAYLIGHT.tint, shine: DAYLIGHT.lamp } as const;
 
 /** The host's grade in plain numbers (for the tests). */
 export function nightGrade(c: Rgb, day: number): Rgb {

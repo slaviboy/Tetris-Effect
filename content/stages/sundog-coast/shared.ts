@@ -1,6 +1,6 @@
 import { Vector3, Vector4 } from 'three/webgpu';
 import { clamp, exp, float, max, mix, mx_noise_float, smoothstep, sqrt, uniform, uniformArray, vec3 } from 'three/tsl';
-import { environmentUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 import { DayPalette, PALETTE, zKey } from './light';
 import { HaloDirector, comfortOf } from './director';
 import { IceField, WIND_TURN } from './iceField';
@@ -189,7 +189,7 @@ export function unfold(s: Sundog, ctx: EnvironmentContext, lines: number): void 
 
 /** The host keeps 72 % of additive light at night; the palette already is the night, so this gives it back. */
 export function nightUndone(): F {
-  return cast<F>(float(1).div(mix(float(0.72), float(1), environmentUniforms.daylight)));
+  return cast<F>(float(1).div(mix(float(DAYLIGHT.lightShare), float(1), environmentUniforms.daylight)));
 }
 
 /** Clouds of crystals on the wind: how strongly the display shows in a direction just now (around 1). */

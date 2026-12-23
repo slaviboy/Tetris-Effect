@@ -7,6 +7,7 @@
  * side of a wing shines through it, deeper and more saturated than sun on the near side. Under the
  * moon there is next to no colour; what warmth is left is a faint glow along the wing edges.
  */
+import { DAYLIGHT } from '@prismfall/sdk';
 import type { Val, Vec } from './motion';
 
 export type Rgb = readonly [number, number, number];
@@ -20,7 +21,7 @@ const part = (v: Vec, c: 0 | 1 | 2): Val => (c === 0 ? v.x : c === 1 ? v.y : v.z
  * the end; otherwise the first sun on a tree would be a dull brown, and the kick of a clear, which
  * lifts the night for a second, would light up ten thousand insects at once.
  */
-export const NIGHT = { share: 0.13, tint: [0.6, 0.76, 1.2] } as const;
+export const NIGHT = { share: DAYLIGHT.floor, tint: DAYLIGHT.tint } as const;
 const left = (day: Val, c: 0 | 1 | 2): Val => day.mix(NIGHT.share, 1).mul(day.mix(NIGHT.tint[c], 1));
 const undone = (day: Val, c: 0 | 1 | 2): Val => day.mul(0).add(1).div(left(day, c));
 

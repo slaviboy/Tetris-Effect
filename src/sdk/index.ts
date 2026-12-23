@@ -42,6 +42,7 @@ export type { AudioFeatures } from '../audio/analysis/features';
 export type { BurstParticle, ParticleShape } from '../rendering/particles/BurstSystem';
 export { frameUniforms, noBloom, additiveFog } from '../rendering/shaders/uniforms';
 export { environmentUniforms } from '../rendering/shaders/environmentUniforms';
+export { DAYLIGHT } from '../rendering/environments/daylight';
 export { MUSIC_DRIVES, MUSIC_CUES, type MusicDriveName, type MusicCueKind } from '../stages/music';
 export { clearFront, clearFrontMotion, clearFrontRaw } from '../rendering/shaders/clearFront';
 // Since SDK 1.10: the worlds' dots (see "Dots" in CONTENT_GUIDE.md).

@@ -86,6 +86,7 @@
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
+    "overrides": { "hueDrift": 8 },
     "palette": {
       "I": "#f6d38a",
       "O": "#f7d998",

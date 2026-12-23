@@ -1,6 +1,7 @@
 import { AdditiveBlending, Color, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, type Node } from 'three/webgpu';
 import { atan, cameraPosition, cameraViewMatrix, clamp, exp, float, instancedBufferAttribute, length, max, mix, modelWorldMatrix, mrt, smoothstep, step, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { pixelSize } from '../shaders/pixels';
+import { seenAlong } from '../shaders/stroke';
 import { frameUniforms } from '../shaders/uniforms';
 
 /**
@@ -177,9 +178,9 @@ export function dotCloud(o: DotCloudOptions): DotCloud {
   material.positionNode = at;
   // Drawn out along a world vector: the dot turns to it on screen and grows by its apparent length.
   if (o.stretch) {
-    const along = cameraViewMatrix.mul(vec4(o.stretch(dot, at), 0)).xy;
-    material.rotationNode = atan(along.y, along.x.add(1e-6));
-    material.scaleNode = vec2(shown.add(length(along).mul(step(1e-5, own))), shown);
+    const seen = seenAlong(cameraViewMatrix.mul(vec4(world, 1)).xyz as unknown as V3, cameraViewMatrix.mul(vec4(o.stretch(dot, at), 0)).xyz as unknown as V3);
+    material.rotationNode = atan(seen.y, seen.x.add(1e-6));
+    material.scaleNode = vec2(shown.add(length(seen).mul(step(1e-5, own))), shown);
   } else {
     material.scaleNode = shown;
   }

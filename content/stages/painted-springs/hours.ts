@@ -1,4 +1,4 @@
-import { z, zColor } from '@prismfall/sdk';
+import { DAYLIGHT, z, zColor } from '@prismfall/sdk';
 import { clamp01, lerp, smooth } from './basin';
 import { light, type Rgb } from './thermal';
 
@@ -35,13 +35,13 @@ export function atHour(hours: { readonly night: Rgb; readonly dawn: Rgb; readonl
 export const linearHours = (h: Hours): { night: Rgb; dawn: Rgb; day: Rgb } => ({ night: light(h.night), dawn: light(h.dawn), day: light(h.day) });
 
 /**
- * The engine's night (rendering/environments/daylight.ts), which dims every lit surface and tints
+ * The engine's night (`DAYLIGHT`), which dims every lit surface and tints
  * it towards moonlight: the share of its light a bright and a dark surface keep, the luminance
  * between the two, the tint, and the brightness from which a surface counts as a lamp and shines
  * on. The colours here are written as they should be seen, night included, so the materials undo
  * that dimming (`asSeen` in nodes.ts mirrors `asSeenAt`).
  */
-export const NIGHT = { floor: 0.13, dark: 0.55, scale: 0.07, tint: [0.6, 0.76, 1.2], lamp: 2.15, luma: [0.2126, 0.7152, 0.0722], steps: 4 } as const;
+export const NIGHT = { floor: DAYLIGHT.floor, dark: DAYLIGHT.darkShare, scale: DAYLIGHT.darkScale, tint: DAYLIGHT.tint, lamp: DAYLIGHT.lamp[0] - 0.05, luma: [0.2126, 0.7152, 0.0722], steps: 4 } as const;
 
 const luminance = (c: Rgb): number => c[0] * NIGHT.luma[0] + c[1] * NIGHT.luma[1] + c[2] * NIGHT.luma[2];
 const kept = (l: number, day: number): number => lerp(NIGHT.floor + (NIGHT.dark - NIGHT.floor) * Math.exp(-l / NIGHT.scale), 1, clamp01(day));

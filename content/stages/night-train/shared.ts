@@ -1,6 +1,6 @@
 import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, max, min, mix, smoothstep, sqrt, texture, uniform, vec2, vec3 } from 'three/tsl';
-import { environmentUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type ViewInfo } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type ViewInfo } from '@prismfall/sdk';
 import { Country, FRONTS, ICE, NO_FRONT, PERIOD, REGION_COUNT, SEA, VIEW, groundAt, groundHeight, regionAt, shares, wrapShare } from './country';
 import { HOURS, Palette, moonShare, skyDirection, sunHeight, type HourColor } from './hours';
 import { Journey, topSpeed } from './journey';
@@ -377,22 +377,25 @@ export function shownFrom(wanted: number, least: number, contrast: number): numb
   return (wanted + toe(Math.max(0, least)) + 0.18 * (contrast - 1)) / contrast;
 }
 
+/** The host's night: a surface of luminance L keeps `floor` + `dark` · e^(−L / `scale`) of its light. */
+const NIGHT = { floor: DAYLIGHT.floor, dark: DAYLIGHT.darkShare - DAYLIGHT.floor, scale: DAYLIGHT.darkScale } as const;
+
 /**
- * The host darkens lit surfaces for the night a run begins in (see its daylight.ts). This country
+ * The host darkens lit surfaces for the night a run begins in (`DAYLIGHT`). This country
  * has hours of its own, the same in the menus and in a run, so its opaque surfaces ask for the
  * colour that the host's grade turns into the one they mean. A few steps of Newton's method on
- * f(L) = L · (0.13 + 0.42 · e^(−L / 0.07)), mixed with daylight as the host mixes it.
+ * f(L) = L · (what is kept of L), mixed with daylight as the host mixes it.
  */
 export function asMeant(color: V3): V3 {
   const day = environmentUniforms.daylight;
-  const tint = mix(vec3(0.6, 0.76, 1.2), vec3(1, 1, 1), day);
+  const tint = mix(vec3(...DAYLIGHT.tint), vec3(1, 1, 1), day);
   const wanted = as<V3>(color.div(tint));
   const goal = as<F>(max(dot(wanted, vec3(0.2126, 0.7152, 0.0722)), 1e-5));
   let l: F = as<F>(goal.mul(mix(float(2.4), float(1), day)));
   for (let i = 0; i < 4; i++) {
-    const e = exp(l.div(-0.07)).mul(0.42);
-    const share = mix(e.add(0.13), float(1), day);
-    const slope = mix(e.mul(float(1).sub(l.div(0.07))).add(0.13), float(1), day);
+    const e = exp(l.div(-NIGHT.scale)).mul(NIGHT.dark);
+    const share = mix(e.add(NIGHT.floor), float(1), day);
+    const slope = mix(e.mul(float(1).sub(l.div(NIGHT.scale))).add(NIGHT.floor), float(1), day);
     l = as<F>(l.sub(l.mul(share).sub(goal).div(max(slope, 0.05))).clamp(goal, 4));
   }
   return as<V3>(wanted.mul(l.div(goal)));
@@ -402,9 +405,9 @@ export function asMeant(color: V3): V3 {
 export function luminanceAsMeant(wanted: number, day: number): number {
   let l = wanted * (2.4 + (1 - 2.4) * day);
   for (let i = 0; i < 4; i++) {
-    const e = Math.exp(-l / 0.07) * 0.42;
-    const share = (e + 0.13) * (1 - day) + day;
-    const slope = (e * (1 - l / 0.07) + 0.13) * (1 - day) + day;
+    const e = Math.exp(-l / NIGHT.scale) * NIGHT.dark;
+    const share = (e + NIGHT.floor) * (1 - day) + day;
+    const slope = (e * (1 - l / NIGHT.scale) + NIGHT.floor) * (1 - day) + day;
     l = Math.min(4, Math.max(wanted, l - (l * share - wanted) / Math.max(0.05, slope)));
   }
   return l;

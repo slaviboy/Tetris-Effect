@@ -42,12 +42,12 @@ The ten tracks are finished as code and not yet measured or heard: [music.md](mu
 ## What is left, in order
 
 1. **Each world**, one after the other: the next steps in its file, then `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
-2. **Shared work**, better done once all worlds rest:
-   - **Strokes and perspective.** `stretch` in `dotCloud` (`src/rendering/particles/dotCloud.ts`) uses only the sideways part of a direction, so a stroke that lies on the ground or flies towards the eye comes out too short and level. Right is `s.xy - p.xy * s.z / p.z` in view space. Only the new worlds and Blackwater draw strokes with it; look at each one afterwards.
-   - **The blocks' hue.** `litGlass` lets it wander by 34° after clears. Most handoffs found their stack leaving the world's colour: `"overrides": { "hueDrift": 8 }` in `blocks`, as Ink and Water has it.
+2. **Shared work**:
+   - Done: **strokes in true perspective** (`src/rendering/shaders/stroke.ts`, used by `stretch` in `dotCloud`), looked at in Blackwater, Sundog Coast, Event Horizon, Monsoon Terraces and Monarch Grove. Strokes that point into the picture are longer now, so Sundog Coast's blowing snow is a little brighter than it was tuned; the workaround in Monarch Grove's handoff is no longer needed.
+   - Done: **the blocks' hue**, `"overrides": { "hueDrift": 8 }` in all ten (10 in Echo Hollow).
    - **The first half minute of a real game.** After the menus `game.daylight` takes about 14 s to fall to 0, and a world that reads it can begin the night in the wrong state. The viewer builds a world already dark and never shows this: watch every world that reads the daylight in the real game.
    - **Ultra** multiplies the counts by 1.4 (detail) and by 1.5 (particle density): 2.1 times High, about 330,000 dots a world. The worlds' own Ultra tests use a density of 1. Measure before deciding whether that needs a limit.
-   - **The night's numbers.** The host dims every world material at night (`src/rendering/environments/daylight.ts`), and most new worlds undo that with numbers copied from there (0.72, 0.13, the tint). Export `DAYLIGHT` from `src/sdk/index.ts`, let the worlds use it, and say so in CONTENT_GUIDE.md (row 1.10 and section 6.1). Find the copies with `grep -nE "0\.72|0\.13|NIGHT" content/stages/<world>/*.ts`.
+   - Done: **the night's numbers** come from `DAYLIGHT` in the SDK; the worlds keep their own ways of undoing the night.
    - Look for leftovers: `grep -nE "console\.|performance\.now" content/stages/*/*.ts`.
 3. **Documents:** a licence row for each world's own files (in its handoff), FEATURES.md (28 worlds become 38, 120 tracks become 130: the rows about distinct worlds, original music, §27 A and §40.8, and the notes at the end), README.md line 3, PROTECTED_PLAYFIELD.md (its count and its table) with `node scripts/protectedPlayfield.ts --update`, MUSIC_REACTIVE_ENVIRONMENTS.md (written by `node scripts/living-report.ts`).
 4. **The test phase**, in small parts because the machine is shared:

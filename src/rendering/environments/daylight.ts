@@ -29,6 +29,8 @@ export const DAYLIGHT = {
   lightShare: 0.72,
   /** Moonlight: what the remaining light is tinted by at full night. */
   tint: [0.6, 0.76, 1.2] as const,
+  /** Brightness of the strongest channel from which a surface counts as a lamp, and from which it keeps all of its light. */
+  lamp: [2.2, 4.5] as const,
   /** Run progress (0..1) by which the world has all its light. */
   fullAt: 0.6,
   /** Lines cleared by which it has all its light whatever the goal (long and endless runs). */
@@ -76,7 +78,7 @@ export function nightGrade(color: Node<'vec3'>, light = false): Node<'vec3'> {
   const night = float(DAYLIGHT.floor).add(exp(luminance.div(-DAYLIGHT.darkScale)).mul(DAYLIGHT.darkShare - DAYLIGHT.floor));
   const share = mix(night, float(1), day);
   // What is far brighter than white is a light of its own: it keeps shining through the night.
-  const shining = smoothstep(2.2, 4.5, max(color.x, max(color.y, color.z)));
+  const shining = smoothstep(DAYLIGHT.lamp[0], DAYLIGHT.lamp[1], max(color.x, max(color.y, color.z)));
   const moon = mix(vec3(...DAYLIGHT.tint), vec3(1, 1, 1), day);
   return color.mul(mix(share, float(1), shining)).mul(mix(moon, vec3(1, 1, 1), shining)) as unknown as Node<'vec3'>;
 }

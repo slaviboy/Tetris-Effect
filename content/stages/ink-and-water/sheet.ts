@@ -1,6 +1,6 @@
 import { ClampToEdgeWrapping, Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, atan, clamp, cos, exp, float, length, log, max, mix, sin, smoothstep, step, tan, texture, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { environmentUniforms, frameUniforms, Noise2, z, zColor, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms, Noise2, z, zColor, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 
 /**
  * The sheet the world is painted on: what its layers share.
@@ -547,17 +547,15 @@ export function tickSheet(s: Sheet, ctx: EnvironmentContext, frame: EnvFrame): n
 
 // ------------------------------------------------------------------------------- the picture (TSL)
 
-/** The one place where the night grade is undone: an additive layer keeps `lightShare` of its light at night. */
-const NIGHT_SHARE = 0.72;
-/** For additive passes: written so, a colour arrives on screen as it was meant, by night as by day. */
-export const asSeen = (color: V3): V3 => as<V3>(color.div(mix(float(NIGHT_SHARE), float(1), environmentUniforms.daylight)));
+/** The one place where the host's night grade is undone. For additive passes: written so, a colour arrives on screen as it was meant, by night as by day. */
+export const asSeen = (color: V3): V3 => as<V3>(color.div(mix(float(DAYLIGHT.lightShare), float(1), environmentUniforms.daylight)));
 
 /**
  * The same for light paint that covers what is behind it (white water over dark rock, a crane's
  * back): a lit surface keeps about an eighth of its light at night, tinted blue. Held under the
  * brightness from which the grade takes a colour for a lamp.
  */
-export const asPaint = (color: V3): V3 => as<V3>(color.div(mix(float(0.13), float(1), environmentUniforms.daylight)).div(mix(vec3(0.6, 0.76, 1.2), vec3(1, 1, 1), environmentUniforms.daylight)).min(2.2));
+export const asPaint = (color: V3): V3 => as<V3>(color.div(mix(float(DAYLIGHT.floor), float(1), environmentUniforms.daylight)).div(mix(vec3(...DAYLIGHT.tint), vec3(1, 1, 1), environmentUniforms.daylight)).min(DAYLIGHT.lamp[0]));
 
 /**
  * The night's marks have to stay light under the night grade, which darkens every surface but lets

@@ -1,6 +1,6 @@
 import { Color, Group, Quaternion, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { dot, exp, float, fract, length, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
 import { EYE, VIEW_AXIS, direction, type Vec3 } from './celestial';
 import type { Atlas } from './atlas';
 
@@ -30,10 +30,8 @@ export const linearOf = (hex: string): Vec3 => {
   return [c.r, c.g, c.b];
 };
 
-/** What the host leaves of added light at full night (it dims every layer of a world until the run has earned its day). */
-const NIGHT_SHARE = 0.72;
-/** Undoes that, for what has to look by night exactly as it is given. */
-export const againstNight = (day: F): F => cast<F>(float(1).div(mix(NIGHT_SHARE, 1, day)));
+/** Undoes what the host takes of added light at night (it dims every layer of a world until the run has earned its day), for what has to look by night exactly as it is given. */
+export const againstNight = (day: F): F => cast<F>(float(1).div(mix(DAYLIGHT.lightShare, 1, day)));
 
 /**
  * The light that shows on the screen as this colour. The picture's tone curve takes the least of the

@@ -1,6 +1,6 @@
 import { Color, Vector3, Vector4, type Node } from 'three/webgpu';
 import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, max, min, mix, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { currents, environmentUniforms, floatUniform, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { currents, DAYLIGHT, environmentUniforms, floatUniform, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 import { EYE, NARROWS, WANDER, WIND, createValley, type RiverParams, type Valley } from './valley';
 
 /**
@@ -224,8 +224,8 @@ export function addRing(g: Giants, x: number, z: number, time: number, strength:
 // The night
 
 const LUMA = [0.2126, 0.7152, 0.0722] as const;
-/** The host's night (its `DAYLIGHT`): what is left of a bright surface's light, the tint of the rest, and from where on a surface counts as a lamp. */
-const NIGHT = { floor: 0.13, dark: 0.76, scale: 0.022, tint: [0.6, 0.76, 1.2], lamp: [2.2, 2.3] } as const;
+/** The host's night turned round: what is left of a bright surface's light, how much more a dark one asks for (fitted to the grade's curve), the tint, and the lamps' range (where it begins, how wide it is). */
+const NIGHT = { floor: DAYLIGHT.floor, dark: 0.76, scale: 0.022, tint: DAYLIGHT.tint, lamp: [DAYLIGHT.lamp[0], DAYLIGHT.lamp[1] - DAYLIGHT.lamp[0]] } as const;
 const greatest = (v: V3): F => cast<F>(max(v.x, max(v.y, v.z)));
 
 /**
