@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FileTrackPlayer, type FileTrackMeta } from './tracks';
+import { beat, composition } from '../sequencer/composition';
+import { CompositionPlayer, FileTrackPlayer, type FileTrackMeta } from './tracks';
 
 /** Just enough of an AudioContext for FileTrackPlayer's clock (no audio is produced). */
 function fakeContext(): BaseAudioContext {
@@ -11,6 +12,75 @@ function fakeContext(): BaseAudioContext {
 
 const buffer = (seconds: number): AudioBuffer => ({ duration: seconds }) as AudioBuffer;
 const destination = {} as AudioNode;
+
+/** An audio context that refuses negative times, as browsers do, and notes every value set at a time. */
+function strictContext(): { ctx: BaseAudioContext; set: { value: number; at: number }[] } {
+  const set: { value: number; at: number }[] = [];
+  const check = (at = 0): void => {
+    if (!(at >= 0)) throw new RangeError(`Time must be a finite non-negative number: ${at}`);
+  };
+  const param = () => ({
+    value: 0,
+    setValueAtTime(value: number, at: number) {
+      check(at);
+      set.push({ value, at });
+    },
+    linearRampToValueAtTime: (_: number, at: number) => check(at),
+    exponentialRampToValueAtTime: (_: number, at: number) => check(at),
+    setTargetAtTime: (_: number, at: number) => check(at),
+  });
+  const node = () => ({
+    gain: param(),
+    frequency: param(),
+    Q: param(),
+    detune: param(),
+    pan: param(),
+    delayTime: param(),
+    playbackRate: param(),
+    connect: (to: unknown) => to,
+    disconnect() {},
+    start: check,
+    stop: check,
+  });
+  const makers = ['createGain', 'createConvolver', 'createStereoPanner', 'createDelay', 'createBiquadFilter', 'createChannelMerger', 'createOscillator', 'createBufferSource', 'createWaveShaper'];
+  const ctx = {
+    currentTime: 0,
+    sampleRate: 3000,
+    createBuffer: (_: number, length: number) => {
+      const data = new Float32Array(length);
+      return { getChannelData: () => data };
+    },
+    ...Object.fromEntries(makers.map((name) => [name, node])),
+  };
+  return { ctx: ctx as unknown as BaseAudioContext, set };
+}
+
+describe('CompositionPlayer', () => {
+  const drums = composition({
+    id: 'drums',
+    title: 'drums',
+    bpm: 100,
+    beatsPerBar: 4,
+    key: 'D',
+    scale: 'minor',
+    swing: 0,
+    instruments: { kick: { kind: 'kick' }, pad: { kind: 'pad', duck: 0.37 } },
+    sections: [{ name: 'a', kind: 'drop', bars: 1, intensity: 0.9, chords: ['i'], parts: { kick: beat('x.......x.......') } }],
+    loopFrom: 0,
+  });
+
+  it('dips the music with every kick, also with one that rounding puts just before time zero', () => {
+    const { ctx, set } = strictContext();
+    const p = new CompositionPlayer(ctx, drums, destination);
+    // Where a render that begins six seconds before a section can end up, instead of at 0.
+    p.start(-2.84217e-14);
+    p.schedule(2);
+    const dips = set.filter((s) => Math.abs(s.value - 0.63) < 1e-9).map((s) => s.at);
+    expect(dips).toHaveLength(2);
+    expect(dips[0]).toBe(0);
+    expect(dips[1]).toBeCloseTo(1.2);
+  });
+});
 
 describe('FileTrackPlayer beat clock', () => {
   const bpm = 120; // 0.5 s per beat, 2 s per bar

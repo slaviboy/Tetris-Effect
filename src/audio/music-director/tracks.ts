@@ -256,8 +256,11 @@ export class CompositionPlayer implements TrackPlayer {
         if (!this.gateOpen(e.inst, ch, bar, sec.spec.intensity)) continue;
         const t = this.origin + absBeat * this.spb;
         if (t < this.ctx.currentTime - 0.01) continue;
-        playNote(this.ctx, ch.input, spec, e.note, Math.max(t, this.ctx.currentTime), (e.dur / STEPS_PER_BEAT) * this.spb, e.vel);
-        if (spec.kind === 'kick') this.duck(t);
+        // A note that is a hair late sounds now, and the dip of a kick comes with it. (A render that
+        // begins in mid-track can put one a rounding error before time zero, which Web Audio refuses.)
+        const at = Math.max(t, this.ctx.currentTime);
+        playNote(this.ctx, ch.input, spec, e.note, at, (e.dur / STEPS_PER_BEAT) * this.spb, e.vel);
+        if (spec.kind === 'kick') this.duck(at);
         this.onNote?.(e.inst, t, e.note);
       }
       from = to;
