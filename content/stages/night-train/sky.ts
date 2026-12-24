@@ -1,5 +1,5 @@
 import { AdditiveBlending, BackSide, Color, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
-import { abs, cameraPosition, dot, exp, float, max, mix, mrt, normalize, pow, positionWorld, screenCoordinate, sin, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
+import { abs, cameraPosition, dot, exp, float, length, max, mix, mrt, normalize, pow, positionWorld, screenCoordinate, sin, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
 import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { skyDirection } from './hours';
 import { clamp01, smooth } from './maths';
@@ -45,14 +45,26 @@ const MARIA: readonly (readonly [number, number, number, number])[] = [
   [-0.2, -0.36, 0.18, 0.6],
 ];
 
-/** How bright the moon's face is at a place on it (x right, y up, −1..1): its plains, and the evening edge of a waxing moon. */
+/** How bright the full moon's face is at a place on it (x right, y up, −1..1): its plains, and a rim a little softer. */
 export function moonFace(x: number, y: number): number {
   const r2 = x * x + y * y;
   if (r2 > 1) return 0;
   let dark = 0;
   for (const [mx, my, w, k] of MARIA) dark = Math.max(dark, k * Math.exp(-((x - mx) ** 2 + (y - my) ** 2) / (w * w)));
-  const lit = x * 0.6 + y * 0.12 + Math.sqrt(1 - r2) * 0.79;
-  return (1 - 0.72 * dark) * smooth(-0.06, 0.3, lit);
+  return (1 - 0.72 * dark) * (1 - 0.2 * r2 * r2);
+}
+
+/**
+ * The plane of the moon's face, and how much narrower it is drawn in it: a lens stretches what stands
+ * far from the middle of a picture, away from the middle, and a moon that stays there all night would
+ * be an egg. `away` points from the middle of the view (straight ahead) to the moon.
+ */
+export function moonPlane(moon: Vector3): { away: Vector3; across: Vector3; narrow: number } {
+  const narrow = Math.min(1, Math.max(0.2, -moon.z));
+  const away = new Vector3(0, 0, 1).addScaledVector(moon, -moon.z);
+  if (away.lengthSq() < 1e-8) away.set(1, 0, 0);
+  away.normalize();
+  return { away, across: moon.clone().cross(away).normalize(), narrow };
 }
 
 /** Stars, the Milky Way and the moon: positions on the dome, and what each dot is. */
@@ -112,12 +124,15 @@ export function starField(counts: { stars: number; dust: number; moon: number },
   const right = new Vector3(0, 1, 0).cross(moon).normalize().negate();
   const up = moon.clone().cross(right).normalize().negate();
   const radius = Math.tan((p.moonRadius * Math.PI) / 180);
+  const { away, narrow } = moonPlane(moon);
+  const place = new Vector3();
   for (let i = 0; i < counts.moon; i++) {
     const r = Math.sqrt((i + 0.5) / counts.moon) * 0.99;
     const a = i * 2.399963;
     const x = r * Math.cos(a) + (rnd() - 0.5) * 0.012;
     const y = r * Math.sin(a) + (rnd() - 0.5) * 0.012;
-    dir.copy(moon).addScaledVector(right, x * radius).addScaledVector(up, y * radius);
+    place.copy(right).multiplyScalar(x * radius).addScaledVector(up, y * radius);
+    dir.copy(moon).add(place).addScaledVector(away, place.dot(away) * (narrow - 1));
     const l = moonFace(x, y);
     put(dir, (DOME * radius * 3.5) / Math.sqrt(counts.moon), l, l, l, 2, 0, 0);
   }
@@ -181,9 +196,11 @@ export const skyLayer: ComponentFactory<Params> = {
     sky = as<V3>(sky.add(cloudLight.mul(veil)));
     // The moon lights the air around it; its face itself is dots over a faint disc.
     const toMoon = dot(dir, u.moon).max(0);
-    const rim = Math.cos((p.moonRadius * Math.PI) / 180);
     const air = pow(toMoon, 900).mul(0.16).add(pow(toMoon, 130).mul(0.05)).mul(u.moonlight);
-    const disc = smoothstep(rim - 0.00004, rim + 0.00005, toMoon).mul(0.035).mul(u.moonlight);
+    const face0 = moonPlane(skyDirection(line.weather.moon[0], line.weather.moon[1]));
+    const onFace = as<V3>(dir.div(toMoon.max(0.2)).sub(u.moon));
+    const fromCentre = length(vec2(dot(onFace, vec3(face0.away.x, face0.away.y, face0.away.z)).div(face0.narrow), dot(onFace, vec3(face0.across.x, face0.across.y, face0.across.z)))).div(Math.tan((p.moonRadius * Math.PI) / 180));
+    const disc = float(1).sub(smoothstep(0.97, 1.0, fromCentre)).mul(step(0.5, toMoon)).mul(0.035).mul(u.moonlight);
     sky = as<V3>(sky.add(vec3(0.55, 0.7, 1).mul(air)).add(vec3(0.42, 0.56, 0.86).mul(disc)));
     // The sun, small and very bright once it is up, and the light around it.
     const toSun = dot(dir, u.sun).max(0);

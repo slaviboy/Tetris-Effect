@@ -6,7 +6,7 @@ import { EDGE, MARGIN, NO_FRONT, PERIOD, VIEW } from './country';
 import { HOURS, Palette, moonShare, skyDirection, sunHeight } from './hours';
 import { SLICES, bearingAt, beamLook, coastOpen, headlandHeight, lanternLook } from './lighthouse';
 import { WEATHER } from './shared';
-import { moonFace, starField, starShare } from './sky';
+import { moonFace, moonPlane, starField, starShare } from './sky';
 import { NEAREST, airAbove, flakeHomes } from './snow';
 import { FENCE_AWAY, LAMPS, LAMP_AWAY, LAMP_GAP, LAMP_STRETCH, LampGlow, WIRE_AWAY, answeringLamp, lampAt, puffAt } from './trackside';
 
@@ -175,12 +175,35 @@ describe('the sky', () => {
     expect(moon.dot(new Vector3(...(meteors.avoid[0]!.direction as [number, number, number])))).toBeGreaterThan(0.9999);
   });
 
-  it('has a moon with a face, waxing', () => {
+  it('has a full moon with a face', () => {
     expect(moonFace(0.9, 0.9)).toBe(0);
     for (let x = -1; x <= 1; x += 0.1) for (let y = -1; y <= 1; y += 0.1) expect(moonFace(x, y)).toBeGreaterThanOrEqual(0);
     expect(moonFace(0.1, -0.7)).toBeGreaterThan(0.8);
-    expect(moonFace(-0.97, 0)).toBeLessThan(0.15);
+    // Lit to its rim on every side, dark where its plains lie.
+    for (let a = 0; a < Math.PI * 2; a += 0.2) expect(moonFace(0.97 * Math.cos(a), 0.97 * Math.sin(a))).toBeGreaterThan(0.55);
     expect(moonFace(0.4, 0.1)).toBeLessThan(0.45);
+  });
+
+  it('draws the moon round on the screen, where a lens would make an egg of it', () => {
+    const at = WEATHER.moon;
+    const { positions, count, extra } = starField({ stars: 10, dust: 10, moon: 900 }, { way: { from: [37, -2], to: [8, 46], width: 7.5 }, moonRadius: 2.1, starSize: 1.25 }, at);
+    const moon = skyDirection(at[0], at[1]);
+    // On the picture of a camera that looks straight ahead: how far the dots reach from the middle of the face, all round.
+    const middle = [moon.x / -moon.z, moon.y / -moon.z] as const;
+    const reach = new Array<number>(12).fill(0);
+    for (let i = 0; i < count; i++) {
+      if (extra[i * 4] !== 2) continue;
+      const x = positions[i * 3]! / -positions[i * 3 + 2]! - middle[0];
+      const y = positions[i * 3 + 1]! / -positions[i * 3 + 2]! - middle[1];
+      const k = Math.floor(((Math.atan2(y, x) + Math.PI) / (Math.PI * 2)) * 12) % 12;
+      reach[k] = Math.max(reach[k]!, Math.hypot(x, y));
+    }
+    expect(Math.max(...reach) / Math.min(...reach)).toBeLessThan(1.05);
+    // The plane it lies in: two directions at right angles to each other and to the moon.
+    const { away, across, narrow } = moonPlane(moon);
+    for (const d of [away.dot(across), away.dot(moon), across.dot(moon)]) expect(Math.abs(d)).toBeLessThan(1e-9);
+    expect(narrow).toBeCloseTo(-moon.z);
+    expect(moonPlane(new Vector3(0, 0, -1)).narrow).toBe(1);
   });
 
   it('has no star in front of the moon', () => {
