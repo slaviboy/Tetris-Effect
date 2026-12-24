@@ -138,7 +138,7 @@ export const basinSchema = z.object({
     .default([
       { id: 'grand', at: [-94.7, -133], height: 69, spread: 0.105, lean: [-0.03, 0], cone: [2.6, 11] },
       { id: 'summit', at: [86, -116], height: 42, spread: 0.13, lean: [0.03, 0], cone: [1.8, 5] },
-      { id: 'fan', at: [-57.6, -119], height: 32, spread: 0.27, lean: [-0.3, 0.04], cone: [1.1, 6] },
+      { id: 'fan', at: [-57.6, -119], height: 47, spread: 0.24, lean: [-0.24, 0.03], cone: [1.1, 6] },
       { id: 'spouter', at: [43, -39], height: 15, spread: 0.2, lean: [0.08, 0], cone: [0.6, 2.6] },
     ]),
 });

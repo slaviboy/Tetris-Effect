@@ -1,6 +1,6 @@
 /**
  * Reads and writes the JSON of Painted Springs the way its files are laid out: objects on lines of
- * their own, short lists of plain values on one. Used by slots.mjs and place.mjs beside it.
+ * their own, short lists of plain values on one. Used by place.mjs beside it.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';

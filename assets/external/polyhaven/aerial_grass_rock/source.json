@@ -1,0 +1,45 @@
+{
+  "id": "aerial_grass_rock",
+  "name": "Aerial Grass Rock",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/aerial_grass_rock",
+  "api": {
+    "info": "https://api.polyhaven.com/info/aerial_grass_rock",
+    "files": "https://api.polyhaven.com/files/aerial_grass_rock"
+  },
+  "authors": {
+    "Rob Tuytel": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    15000,
+    15000
+  ],
+  "resolution": "2k",
+  "filesHash": "d610669c24e20d7c2effc4c116c718176f5b044a",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "aerial_grass_rock_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_diff_2k.jpg",
+      "size": 2624635,
+      "md5": "024018554c0002620127749d1f585f3d"
+    },
+    {
+      "map": "nor_gl",
+      "path": "aerial_grass_rock_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_grass_rock/aerial_grass_rock_nor_gl_2k.jpg",
+      "size": 3799025,
+      "md5": "0c5423ce365169df7c242933b5137696"
+    }
+  ],
+  "downloaded": "2026-12-24",
+  "derived": [
+    {
+      "path": "content/stages/painted-springs/textures/meadow.webp",
+      "how": "2k diffuse map halved; large patches evened out by half, contrast 1.1, mean brightness 0.3 (linear) in its own colour, WebP quality 86 (scripts/painted_springs_textures.py ground)"
+    }
+  ]
+}

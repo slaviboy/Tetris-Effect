@@ -179,10 +179,11 @@ describe('what the picture shows', () => {
       expect(Math.abs(azimuth), v.id).toBeGreaterThan(18);
       expect(Math.abs(azimuth), v.id).toBeLessThan(40);
     }
-    // Vents on both sides, of different heights.
+    // Vents on both sides, of different heights, and one that stands above them all.
     expect(basin.vents.some((v) => v.x < 0) && basin.vents.some((v) => v.x > 0)).toBe(true);
     const heights = basin.vents.map((v) => v.height).sort((a, b) => a - b);
-    for (let i = 1; i < heights.length; i++) expect(heights[i]! / heights[i - 1]!).toBeGreaterThan(1.3);
+    for (let i = 1; i < heights.length; i++) expect(heights[i]! / heights[i - 1]!).toBeGreaterThan(1.1);
+    expect(heights[heights.length - 1]! / heights[heights.length - 2]!).toBeGreaterThan(1.4);
   });
 
   it('gives the middle of the picture little light and the sides all of it', () => {

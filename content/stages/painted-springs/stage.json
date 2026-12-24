@@ -39,55 +39,18 @@
     "geometry": "soft",
     "material": "litGlass",
     "overrides": { "hueDrift": 8 },
-    "palette": {
-      "I": "#ffe746",
-      "O": "#ffe95a",
-      "T": "#ffdd30",
-      "S": "#fce23c",
-      "Z": "#ffd82a",
-      "J": "#ffe036",
-      "L": "#ffe550"
-    }
+    "palette": { "I": "#ffe746", "O": "#ffe95a", "T": "#ffdd30", "S": "#fce23c", "Z": "#ffd82a", "J": "#ffe036", "L": "#ffe550" }
   },
   "environment": {
     "layers": [
-      {
-        "id": "ground",
-        "type": "springsGround",
-        "params": {
-          "basin": { "seed": 7 }
-        }
-      },
-      {
-        "id": "sky",
-        "type": "springsSky",
-        "params": {}
-      },
-      {
-        "id": "pools",
-        "type": "springsPools",
-        "params": { "count": 42000 }
-      },
-      {
-        "id": "cascade",
-        "type": "springsCascade",
-        "params": { "count": 14000 }
-      },
-      {
-        "id": "steam",
-        "type": "springsSteam",
-        "params": {}
-      },
-      {
-        "id": "heat",
-        "type": "springsHeat",
-        "params": { "count": 58000 }
-      },
-      {
-        "id": "geysers",
-        "type": "springsGeysers",
-        "params": { "count": 38000 }
-      },
+      { "id": "ground", "type": "springsGround", "params": {} },
+      { "id": "sky", "type": "springsSky", "params": {} },
+      { "id": "woods", "type": "springsWoods", "params": {} },
+      { "id": "pools", "type": "springsPools", "params": {} },
+      { "id": "cascade", "type": "springsCascade", "params": {} },
+      { "id": "steam", "type": "springsSteam", "params": {} },
+      { "id": "heat", "type": "springsHeat", "params": {} },
+      { "id": "geysers", "type": "springsGeysers", "params": {} },
       {
         "id": "elk",
         "type": "model",
@@ -95,8 +58,8 @@
           "src": "/content/shared/creatures/elk.glb",
           "render": "particles",
           "animation": { "clip": "WalkSlow", "inPlace": true },
-          "haze": { "color": "#8ea6bd", "density": 0.003 },
-          "ground": { "color": "#a9bac8", "height": 2.4 },
+          "haze": { "color": "#a9b3bb", "density": 0.0018 },
+          "ground": { "color": "#b3a48b", "height": 0.8 },
           "instances": [
             {
               "position": [-158, 0, -152],
@@ -110,9 +73,7 @@
                 "fade": 0.09,
                 "ease": 1.8,
                 "stroll": 0.22,
-                "stops": [
-                  { "at": 0.62, "for": 11, "clip": "Stand_Eating_01" }
-                ]
+                "stops": [{ "at": 0.62, "for": 11, "clip": "Stand_Eating_01" }]
               }
             },
             {
@@ -127,9 +88,7 @@
                 "fade": 0.09,
                 "ease": 1.8,
                 "stroll": 0.22,
-                "stops": [
-                  { "at": 0.44, "for": 14, "clip": "Stand_Eating_01" }
-                ]
+                "stops": [{ "at": 0.44, "for": 14, "clip": "Stand_Eating_01" }]
               }
             },
             {
@@ -144,16 +103,14 @@
                 "fade": 0.09,
                 "ease": 1.8,
                 "stroll": 0.22,
-                "stops": [
-                  { "at": 0.3, "for": 16, "clip": "Stand_Eating_01" }
-                ]
+                "stops": [{ "at": 0.3, "for": 16, "clip": "Stand_Eating_01" }]
               }
             }
           ],
           "particles": {
             "count": 4200,
             "even": true,
-            "size": 0.2,
+            "size": 0.215,
             "brightness": 1,
             "style": "glowEdges",
             "blend": "normal",
@@ -169,7 +126,7 @@
             "bloom": 0.05,
             "seed": 6,
             "clearWave": 0.7,
-            "occlude": { "fill": 0.88, "color": "#2a2018" },
+            "occlude": { "fill": 0.88, "color": "#6b4327" },
             "glow": {
               "color": "#ffd9a0",
               "textureMix": 0.2,
@@ -330,24 +287,16 @@
       "params": { "geyser": "fan", "strength": 0.9, "seconds": 6 }
     }
   ],
-  "clearWave": { "near": 6, "far": 700, "travel": 3.4, "strength": 1 },
+  "clearWave": { "near": 20, "far": 700, "travel": 2.4, "strength": 1 },
   "effects": {
-    "lineClear": {
-      "effect": "bubbleAscent",
-      "params": {}
-    },
+    "lineClear": { "effect": "bubbleAscent", "params": {} },
     "landing": { "shape": "bubble" },
-    "transition": {
-      "effect": "mist",
-      "params": { "colors": ["#f4efe2", "#ffcf7a", "#9fd6e0"] }
-    }
+    "transition": { "effect": "mist", "params": { "colors": ["#f4efe2", "#ffcf7a", "#9fd6e0"] } }
   },
   "music": {
     "bpm": 102,
     "beatsPerBar": 4,
-    "tracks": [
-      { "id": "painted-springs-main", "title": "Sulphur and Sky", "kind": "composition", "src": "music/main.ts" }
-    ],
+    "tracks": [{ "id": "painted-springs-main", "title": "Sulphur and Sky", "kind": "composition", "src": "music/main.ts" }],
     "defaultTrack": "painted-springs-main"
   },
   "ambience": { "preset": "volcanic", "level": 0.8 },

@@ -1,10 +1,10 @@
 import { AdditiveBlending, Group, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, Vector4 } from 'three/webgpu';
 import { cameraPosition, clamp, cos, exp, float, floor, fract, instancedBufferAttribute, length, mix, sin, sqrt, step, texture, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, floatUniform, noBloom, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { clearFrontMotion, currents, floatUniform, noBloom, seeded, z, type ComponentFactory } from '@prismfall/sdk';
 import { DEG, lerp } from './basin';
 import { inAir } from './ground';
 import { zHours } from './hours';
-import { asSeen, calmNode, down, element, f, heatNode, rampNode, throwNode, up, v2, v3, v4, type F, type V3 } from './nodes';
+import { asSeen, calmNode, down, element, f, heatNode, rampNode, throwNode, up, v2, v3, v4, wakeNode, type F, type V3 } from './nodes';
 import { poolShares } from './pools';
 import { joinSprings, leaveSprings, REDUCED } from './shared';
 import type { FieldSample } from './thermal';
@@ -21,7 +21,7 @@ import type { FieldSample } from './thermal';
 const schema = z.object({
   /** Banks over the pools, and over the geysers (all together). */
   pools: z.number().int().min(0).max(400).default(118),
-  geysers: z.number().int().min(0).max(300).default(96),
+  geysers: z.number().int().min(0).max(300).default(112),
   /** Opacity of a bank over the pools and of a billow at its thickest. */
   opacity: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).default([0.155, 0.44]),
   /** Size of a bank over the great spring when it leaves the water and when it is gone, units. */
@@ -94,7 +94,7 @@ export const springsSteam: ComponentFactory<Params> = {
         banks.push({ a: [x, q.level + 0.6, zz, heat], b: [p.height * size * lerp(0.4, 1.1, heat), p.seconds * (0.8 + rand() * 0.5), rand(), size * (0.75 + rand() * 0.5)], c: [wind.x, wind.z, -1, rand()], far: zz });
       }
     });
-    const billows = [0.38, 0.24, 0.26, 0.12];
+    const billows = [0.36, 0.22, 0.31, 0.11];
     basin.vents.forEach((v, g) => {
       const n = Math.round(p.geysers * detail * (billows[g] ?? 0.1));
       const wind = springs.windAt(v.x, v.z);
@@ -191,7 +191,7 @@ export const springsSteam: ComponentFactory<Params> = {
     let colour = v3(mix(shaded, lit, sunny));
     const ringColour = varying(rampNode(thermal.rings, f(a.w)));
     colour = v3(mix(colour, ringColour.mul(1.25).add(0.05), below.mul(p.tint).mul(up(0.4, 0.9, day))));
-    colour = v3(colour.mul(varying(clearFront(at)).mul(0.15).add(1)));
+    colour = v3(colour.mul(varying(wakeNode(at)).mul(0.15).add(1)));
 
     const material = new SpriteNodeMaterial();
     material.positionNode = at;
@@ -214,7 +214,7 @@ export const springsSteam: ComponentFactory<Params> = {
         .mul(glow)
         .mul(mix(0.1, 1, calmNode(at)))
         .mul(exp(away.mul(away).negate()))
-        .mul(clearFront(at).mul(0.8).add(1))
+        .mul(wakeNode(at).mul(0.9).add(1))
         .mul(presence)
         .mul(down(0.3, 0.8, day)),
     );

@@ -3,7 +3,8 @@ import { uniform, uniformArray } from 'three/tsl';
 import { Noise2, seeded, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 import { basinSchema, createBasin, DEG, skyDirection, smooth, type Basin } from './basin';
 import { airTime, arrivalAt, Fountains, launchSpeed, SLOTS } from './eruption';
-import { atHour, hourWeights, linearHours, zHours, type Hours } from './hours';
+import { atHour, hourWeights, linearHours, restOf, zHours, type Hours } from './hours';
+import { alone } from './nodes';
 import { createField, fieldSchema, thermalSchema, type ThermalField, type ThermalParams } from './thermal';
 
 /**
@@ -21,10 +22,12 @@ export const springsSchema = z.object({
   /** The light of the hour, as every surface of the world takes it: direct (moon, first light, sun), from the sky, and what water mirrors. */
   sunlight: zHours('#40517c', '#94707f', '#ffdfae'),
   skylight: zHours('#222d4e', '#5c5884', '#7f9cc0'),
+  /** Times the direct light at night, dawn and day: the sun is much stronger than the sky, and no colour can say so. */
+  strength: z.tuple([z.number().min(0), z.number().min(0), z.number().min(0)]).default([1, 1.15, 1.7]),
   mirror: zHours('#1d2950', '#8d82b4', '#8fb6dc'),
   /** The air's colour at a distance, and how soon it takes over (per unit). */
   haze: zHours('#141b36', '#716690', '#a9c2d9'),
-  hazeDensity: z.number().min(0).default(0.0021),
+  hazeDensity: z.number().min(0).default(0.0015),
   /** Share of its light the ground keeps straight ahead, behind the board (the viewer's hill casts its shadow there). */
   shade: z.number().min(0).max(1).default(0.34),
   /** The air: it comes down off the viewer's hill and parts round the board. Speed in units a second, and how far it turns aside, degrees. */
@@ -172,6 +175,7 @@ function build(p: SpringsParams, reduced: boolean): Springs {
   let now = 0;
   let shownDay = -1;
   let ripple = 0;
+  let rest = 0;
   const light = new Vector3();
   const setHour = (day: number): void => {
     if (Math.abs(day - shownDay) < 5e-5) return;
@@ -184,16 +188,18 @@ function build(p: SpringsParams, reduced: boolean): Springs {
     u.toLight.value.copy(light);
     u.opposite.value.copy(light).negate();
     const [night, dawn, full] = hourWeights(day);
+    sunlight.value.multiplyScalar(night * p.strength[0] + dawn * p.strength[1] + full * p.strength[2]);
     u.bow.value = night * 0.7 + dawn * 0.65 + full;
     u.pale.value = night * 0.62 + dawn * 0.12;
   };
-  setHour(1);
   const colour = (hours: Hours): ColorUniform => {
     const c = { uniform: uniform(new Color()), hours: linearHours(hours) };
     atHour(c.hours, u.day.value, c.uniform.value);
     colours.push(c);
     return c.uniform;
   };
+  const sunlight = colour(p.sunlight);
+  setHour(1);
   return {
     params: p,
     basin,
@@ -202,7 +208,7 @@ function build(p: SpringsParams, reduced: boolean): Springs {
     fountains,
     jets,
     noise: noiseTile(256, p.basin.seed * 13 + 2),
-    light: { sunlight: colour(p.sunlight), skylight: colour(p.skylight), mirror: colour(p.mirror), haze: colour(p.haze) },
+    light: { sunlight, skylight: colour(p.skylight), mirror: colour(p.mirror), haze: colour(p.haze) },
     u,
     get now() {
       return now;
@@ -222,6 +228,8 @@ function build(p: SpringsParams, reduced: boolean): Springs {
       last = frame.time;
       now = frame.time;
       setHour(frame.game.daylight ?? 1);
+      rest = restOf(rest, Math.min(0.1, Math.max(0, frame.dt)), { daylight: frame.game.daylight ?? 1, progress: frame.game.progress, stackHeight: frame.game.stackHeight ?? 0 });
+      alone.value = smooth(rest);
       const to = arrivalAt(frame.game.progress, frame.game.daylight ?? 1);
       u.arrival.value += (to - u.arrival.value) * (1 - Math.exp(-Math.min(0.1, Math.max(0, frame.dt)) / 2.5));
       for (let i = 0; i < eruptions.length; i++) {

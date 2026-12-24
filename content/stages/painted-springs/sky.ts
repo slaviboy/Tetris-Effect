@@ -20,6 +20,8 @@ const schema = z.object({
   warm: zHours('#2a335f', '#b98f94', '#cfdadb'),
   /** Elevation in degrees over which the horizon gives way to the sky overhead. */
   rise: z.number().positive().default(8.5),
+  /** How much brighter the sky is by day on the side of the sun. */
+  sunward: z.number().min(0).default(0.3),
   /** The earth's shadow and the arch above it, at dawn: colours, the elevation of each edge, strength. */
   shadow: zColor.default('#3d4470'),
   arch: zColor.default('#b97f9f'),
@@ -73,7 +75,8 @@ export const springsSky: ComponentFactory<Params> = {
     const side = f(dot(flat, lightFlat));
     const zenith = springs.colour(p.zenith) as unknown as V3;
     const horizon = mix(springs.colour(p.horizon) as unknown as V3, springs.colour(p.warm) as unknown as V3, up(-0.45, 0.75, side));
-    let colour = v3(mix(zenith, horizon, exp(above.div(-p.rise))));
+    // Towards the sun the sky is paler, and so much brighter that it does not look grey.
+    let colour = v3(mix(zenith, horizon, exp(above.div(-p.rise))).mul(up(-0.35, 0.85, side).mul(f(u.day)).mul(p.sunward).add(1)));
     // Dawn: the arch opposite the sun.
     const dawn = f(up(0.1, 0.38, f(u.day)).mul(down(0.6, 0.92, f(u.day))));
     const far = f(down(-0.75, 0.35, side)).mul(dawn).mul(p.archStrength);

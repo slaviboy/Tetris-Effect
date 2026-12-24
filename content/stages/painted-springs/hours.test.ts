@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { asSeenAt, atHour, graded, hourWeights, linearHours, NIGHT, zHours } from './hours';
+import { asSeenAt, atHour, graded, hourWeights, linearHours, NIGHT, restOf, zHours } from './hours';
 import { springsSchema } from './shared';
 import { light, type Rgb } from './thermal';
 
@@ -35,6 +35,26 @@ describe('the hours of a run', () => {
   it('take a colour for each, and defaults for what is not given', () => {
     const c = zHours('#101020', '#505070', '#f0f0ff').parse({ day: '#ffffff' });
     expect(c).toEqual({ night: '#101020', dawn: '#505070', day: '#ffffff' });
+  });
+});
+
+describe('the middle of the picture', () => {
+  const run = (rest: number, seconds: number, s: Parameters<typeof restOf>[2]): number => {
+    for (let t = 0; t < seconds; t += 1 / 60) rest = restOf(rest, 1 / 60, s);
+    return rest;
+  };
+  const menus = { daylight: 1, progress: 0, stackHeight: 0 };
+
+  it('is as bright as the rest where nobody plays', () => {
+    expect(run(0, 1, menus)).toBeLessThan(0.4);
+    expect(run(0, 4, menus)).toBe(1);
+  });
+
+  it('is quiet again within a second when a run begins, and stays so to its end', () => {
+    expect(run(1, 0.8, { ...menus, daylight: 0.95 })).toBe(0);
+    // Late in a run it is day as in the menus, but a way has been made and blocks lie there.
+    expect(run(0, 60, { daylight: 1, progress: 0.9, stackHeight: 0 })).toBe(0);
+    expect(run(0, 60, { daylight: 1, progress: 0, stackHeight: 0.2 })).toBe(0);
   });
 });
 

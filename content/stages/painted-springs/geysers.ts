@@ -18,25 +18,25 @@ const habit = (every: [number, number], length: [number, number], strength: [num
 
 const schema = z.object({
   /** Droplets at High, and each geyser's share in the order of the basin's list. */
-  count: z.number().int().min(0).max(120_000).default(38_000),
-  shares: z.array(z.number().min(0)).min(1).max(4).default([0.46, 0.2, 0.22, 0.12]),
+  count: z.number().int().min(0).max(120_000).default(52_000),
+  shares: z.array(z.number().min(0)).min(1).max(4).default([0.42, 0.18, 0.29, 0.11]),
   /** What they are: heavy drops, fine spray, splashes at the foot. */
-  mix: z.tuple([z.number(), z.number(), z.number()]).default([0.44, 0.5, 0.06]),
+  mix: z.tuple([z.number(), z.number(), z.number()]).default([0.58, 0.36, 0.06]),
   /** How far the fine spray is blown out from the jet, as a multiple of the jet's own opening. */
   veil: z.number().min(0).default(3.8),
   /** Apparent diameter in pixels of a 1080-line picture, smallest and largest. */
-  pixels: z.tuple([z.number().positive(), z.number().positive()]).default([1.5, 3.7]),
+  pixels: z.tuple([z.number().positive(), z.number().positive()]).default([1.6, 4.4]),
   /** Light of the water by night (its heat) and by day; seconds in which a flying drop loses most of its heat; a slow spray cools further. */
-  heatLight: z.number().min(0).default(0.72),
-  dayLight: z.number().min(0).default(0.5),
-  cooling: z.number().positive().default(4.6),
+  heatLight: z.number().min(0).default(1.15),
+  dayLight: z.number().min(0).default(0.95),
+  cooling: z.number().positive().default(8),
   /**
    * The rainbow: its light in the fine spray, the share of it that shows in the thick of the jet
    * (where the drops outshine each other), the white light added inside it, how much larger a drop
    * looks while it shines in the bow, and how far its colour takes the place of its white.
    */
   bow: z
-    .object({ light: z.number().min(0).default(2), jet: z.number().min(0).max(1).default(0.22), inside: z.number().min(0).default(0.12), swell: z.number().min(0).default(1.6), pure: z.number().min(0).max(1).default(0.9) })
+    .object({ light: z.number().min(0).default(2.3), jet: z.number().min(0).max(1).default(0.3), inside: z.number().min(0).default(0.12), swell: z.number().min(0).default(1.6), pure: z.number().min(0).max(1).default(0.9) })
     .prefault({}),
   /** How much of its water a geyser throws at a strength: share = `flow[0]` + `flow[1]` × strength^1.5. */
   flow: z.tuple([z.number().min(0), z.number().min(0)]).default([0.004, 1.35]),
@@ -74,7 +74,7 @@ export interface Play {
 
 /**
  * What the basin plays for a clear. One, two or three lines: a geyser on one side, the sides taking
- * turns, higher for more lines, and for three the great one of that side behind it; before the fan
+ * turns, higher for more lines, and from two on the great one of that side behind it; before the fan
  * and the summit have woken, the grand geyser and the spouter stand in for them. Four lines, or a
  * perfect clear: the grand geyser at its full height, and the summit answers.
  * `events` is the player's world-events setting: 1 full, 0.5 calm, 0 none.
@@ -95,7 +95,7 @@ export function answer(p: Pick<Params, 'clear' | 'standIn' | 'quad'>, lines: num
     const grand: Play = { geyser: GRAND, strength: strength * p.standIn[0] * calm, length, after: 0 };
     if (arrival < 0.2) return [grand];
     const fan: Play = { geyser: FAN, strength: strength * calm, length, after: 0 };
-    return lines === 3 ? [fan, { ...grand, after: 0.3 }] : [fan];
+    return lines >= 2 ? [fan, { ...grand, after: 0.3 }] : [fan];
   }
   const plays: Play[] = [{ geyser: SPOUTER, strength: Math.min(1, strength * p.standIn[1]) * calm, length, after: 0 }];
   if (arrival >= 0.6 || lines === 3) plays.push({ geyser: SUMMIT, strength: strength * calm, length, after: 0.3 });
@@ -114,8 +114,8 @@ export interface Droplets {
   readonly extraB: Float32Array;
 }
 
-/** The droplets of all geysers. `drag` and `air`: see the shared parameters. */
-export function seedDroplets(vents: readonly Vent[], p: Pick<Params, 'shares' | 'mix' | 'pixels' | 'veil'>, count: number, drag: readonly [number, number], spray: number, gravity: number, air: readonly number[]): Droplets {
+/** The droplets of all geysers. `drag` and `air`: see the shared parameters. Where the settings leave fewer of them than `p.count`, each is a little larger, so that a column stays a column. */
+export function seedDroplets(vents: readonly Vent[], p: Pick<Params, 'count' | 'shares' | 'mix' | 'pixels' | 'veil'>, count: number, drag: readonly [number, number], spray: number, gravity: number, air: readonly number[]): Droplets {
   const rand = seeded(733);
   const positions = new Float32Array(count * 3);
   const sizes = new Float32Array(count);
@@ -124,10 +124,11 @@ export function seedDroplets(vents: readonly Vent[], p: Pick<Params, 'shares' | 
   const extraB = new Float32Array(count * 4);
   const total = vents.reduce((a, _, i) => a + (p.shares[i] ?? 0), 0) || 1;
   const kinds = p.mix[0] + p.mix[1] + p.mix[2] || 1;
+  const fuller = Math.max(1, p.count / Math.max(1, count)) ** 0.36;
   let i = 0;
   vents.forEach((v, g) => {
     const n = g === vents.length - 1 ? count - i : Math.min(count - i, Math.round((count * (p.shares[g] ?? 0)) / total));
-    const pixel = Math.hypot(v.x, v.y + v.height * 0.5 - 2.65, v.z - 30.26) / 1410;
+    const pixel = (Math.hypot(v.x, v.y + v.height * 0.5 - 2.65, v.z - 30.26) / 1410) * fuller;
     const long = Math.min(spray, (air[g] as number) * 1.9 + 2.5);
     for (let j = 0; j < n; j++) {
       const pick = rand() * kinds;

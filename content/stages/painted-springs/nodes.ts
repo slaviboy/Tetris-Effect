@@ -1,11 +1,12 @@
 import type { Node } from 'three/webgpu';
-import { abs, acos, atan, cameraPosition, clamp, cos, dot, exp, float, fract, int, length, max, mix, mx_noise_float, normalize, positionWorld, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { environmentUniforms } from '@prismfall/sdk';
+import { abs, acos, atan, cameraPosition, clamp, cos, dot, exp, float, fract, int, length, log, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, step, uniform, vec2, vec3 } from 'three/tsl';
+import { environmentUniforms, frameUniforms } from '@prismfall/sdk';
 import { CALM, DEG, EYE } from './basin';
 import { BOW, PRIMARY, SECONDARY } from './bow';
 import { JET, SLOTS } from './eruption';
 import { NIGHT } from './hours';
 import { HEAT_LIGHT, light, MEANDER, type Stops, type ThermalParams } from './thermal';
+import { WAKE } from './wake';
 
 /**
  * The shader's side of the plain functions in thermal.ts, eruption.ts, bow.ts and basin.ts: the same
@@ -29,8 +30,11 @@ export const down = (a: number, b: number, x: F): F => f(smoothstep(a, b, x).one
 
 export const element = (array: unknown, index: F | number): V4 => v4((array as { element(i: unknown): unknown }).element(typeof index === 'number' ? int(index) : int(index.add(0.5))));
 
-/** Mirrors `calm`: how much of its light a place may keep, by its direction from the eye. */
-export const calmNode = (p: V3): F => up(CALM[0] * DEG, CALM[1] * DEG, f(abs(atan(p.x.sub(EYE.x), float(EYE.z).sub(p.z)))));
+/** 0 while a board stands in the middle of the picture, 1 where the world is shown alone (`restOf` in hours.ts; shared.ts keeps it). */
+export const alone = uniform(0);
+
+/** Mirrors `calm`: how much of its light a place may keep, by its direction from the eye. Without a board, all of it. */
+export const calmNode = (p: V3): F => f(mix(up(CALM[0] * DEG, CALM[1] * DEG, f(abs(atan(p.x.sub(EYE.x), float(EYE.z).sub(p.z))))), 1, alone));
 
 const rgb = (hex: string): V3 => v3(vec3(...light(hex)));
 
@@ -164,6 +168,22 @@ export function rippleNode(ripples: unknown, count: number, p: V3, time: F, spee
     lift = f(lift.add(group.mul(fade).mul(reach)));
   }
   return v2(vec2(glow.min(1.5), lift.clamp(-1.5, 1.5)));
+}
+
+/** Mirrors `wakeAt`, summed over the clears on their way: the warmth they leave at `p`, as much of it as the player's settings let light move. */
+export function wakeNode(p: V3): F {
+  const u = frameUniforms;
+  const way = log(max(length(p.sub(u.waveOrigin)), u.waveShape.x).div(u.waveShape.x)).mul(u.waveShape.y);
+  let sum: F = float(0);
+  for (const slot of [u.wave0, u.wave1, u.wave2, u.wave3]) {
+    const since = u.time.sub(slot.x).sub(way.div(u.waveShape.z));
+    const before = since.min(0).div(WAKE.lead);
+    const swell = mix(exp(since.max(0).div(-WAKE.after)), exp(before.mul(before).negate()), step(since, 0));
+    const past = clamp(way.sub(slot.z.mul(0.75)).div(slot.z.mul(0.35).max(1e-4)), 0, 1);
+    const near = past.mul(past).mul(float(3).sub(past.mul(2))).oneMinus();
+    sum = f(sum.add(swell.mul(pow(clamp(slot.y, 1e-6, 1), WAKE.lift)).mul(near).mul(step(1e-3, slot.y))));
+  }
+  return f(sum.min(1.3).mul(u.waveLight));
 }
 
 /** While worlds change over, what is solid appears outward from the viewer (opacity, with alphaTest 0.5). */

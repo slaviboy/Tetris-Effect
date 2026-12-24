@@ -3,7 +3,11 @@
     "id": "bison",
     "what": "A small herd of American bison in the steam behind the great spring: a bull, cows and two calves in two families, each on a round of its own. They graze, lift their heads, walk a few lengths and stop again; by night their coats are edged with the warm light of the water, by day they are dark shapes in white mist, legs lost in the vapour.",
     "lookFor": "One mesh with one material is best (each of the seven is drawn once for its body and once for its dots, times its meshes). Rigged, with a walk and a grazing or eating clip at least, and an idle that lifts or shakes the head if there is one. Realistic, shaggy, with the hump and the light shoulder cape against the dark hindquarters (that contrast is what the dots show; if the coat of the file is much lighter or darker than #3d2c20, set `occlude.color` to its middle tone, or the gaps between the dots read as spots). Textured, under 500,000 faces, CC0, CC BY or CC BY-SA, never a rip from a game or a film. The clip names below are placeholders: Walk, Graze, Idle.",
-    "search": ["american bison animated walk graze", "buffalo bison rigged realistic", "bison bull low poly game ready textured animation"],
+    "search": [
+      "american bison animated walk graze",
+      "buffalo bison rigged realistic",
+      "bison bull low poly game ready textured animation"
+    ],
     "scaleFor": "a model one metre tall at the hump, facing the way its clip walks",
     "layer": {
       "id": "bison",
@@ -12,8 +16,8 @@
         "src": "/content/shared/creatures/bison.glb",
         "render": "particles",
         "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
-        "haze": { "color": "#8ea6bd", "density": 0.003 },
-        "ground": { "color": "#a9bac8", "height": 2.2 },
+        "haze": { "color": "#a9b3bb", "density": 0.0018 },
+        "ground": { "color": "#b3a48b", "height": 0.8 },
         "instances": [
           {
             "position": [-71.21, 0, -117],
@@ -36,10 +40,7 @@
               "phase": 0.3,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.27, "for": 22, "clip": "Graze" },
-                { "at": 0.74, "for": 27, "clip": "Idle" }
-              ]
+              "stops": [{ "at": 0.27, "for": 22, "clip": "Graze" }, { "at": 0.74, "for": 27, "clip": "Idle" }]
             }
           },
           {
@@ -63,10 +64,7 @@
               "phase": 0.1988,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.0955, "for": 22, "clip": "Idle" },
-                { "at": 0.5655, "for": 27, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.0955, "for": 22, "clip": "Idle" }, { "at": 0.5655, "for": 27, "clip": "Graze" }]
             }
           },
           {
@@ -90,10 +88,7 @@
               "phase": 0.8463,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.45, "for": 27, "clip": "Graze" },
-                { "at": 0.98, "for": 22, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.45, "for": 27, "clip": "Graze" }, { "at": 0.98, "for": 22, "clip": "Graze" }]
             }
           },
           {
@@ -117,10 +112,7 @@
               "phase": 0.752,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.3177, "for": 27, "clip": "Idle" },
-                { "at": 0.8477, "for": 22, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.3177, "for": 27, "clip": "Idle" }, { "at": 0.8477, "for": 22, "clip": "Graze" }]
             }
           },
           {
@@ -144,10 +136,7 @@
               "phase": 0.62,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.35, "for": 25, "clip": "Graze" },
-                { "at": 0.86, "for": 18, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.35, "for": 25, "clip": "Graze" }, { "at": 0.86, "for": 18, "clip": "Graze" }]
             }
           },
           {
@@ -171,10 +160,7 @@
               "phase": 0.5474,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.181, "for": 25, "clip": "Idle" },
-                { "at": 0.691, "for": 18, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.181, "for": 25, "clip": "Idle" }, { "at": 0.691, "for": 18, "clip": "Graze" }]
             }
           },
           {
@@ -198,10 +184,7 @@
               "phase": 0.0433,
               "ease": 2.2,
               "stroll": 0.14,
-              "stops": [
-                { "at": 0.4984, "for": 18, "clip": "Idle" },
-                { "at": 0.9884, "for": 25, "clip": "Graze" }
-              ]
+              "stops": [{ "at": 0.4984, "for": 18, "clip": "Idle" }, { "at": 0.9884, "for": 25, "clip": "Graze" }]
             }
           }
         ],
@@ -311,7 +294,7 @@
         "src": "/content/shared/creatures/heron.glb",
         "render": "particles",
         "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
-        "haze": { "color": "#8ea6bd", "density": 0.003 },
+        "haze": { "color": "#a9b3bb", "density": 0.0018 },
         "ground": { "color": "#c9b48e", "height": 0.5 },
         "instances": [
           {
@@ -400,90 +383,6 @@
     ]
   },
   {
-    "id": "lodgepole-pines",
-    "what": "The dark edge of the forest: stands of lodgepole pine along the foot of the plateau on both sides, half lost in the haze, with the steam of far springs between them. On the right they show over the back of the travertine hill.",
-    "lookFor": "Best is one model that holds a small stand of four to eight tall, narrow pines (fewer draw calls); a single tree works too, then plant three where there is one now. Thin straight trunks, short branches, dark green. One mesh, one material: it stands sixteen times. Leaf cards are fine for dots. No rig. Under 150,000 faces, CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
-    "search": ["lodgepole pine tree realistic", "pine forest group conifer trees", "tall narrow pine trees cluster"],
-    "scaleFor": "a model one metre tall",
-    "layer": {
-      "id": "lodgepole-pines",
-      "type": "model",
-      "params": {
-        "src": "/content/shared/creatures/lodgepole-pines.glb",
-        "render": "particles",
-        "haze": { "color": "#8ea6bd", "density": 0.0016 },
-        "instances": [
-          { "position": [-133.9, -0.4, -329.7], "yaw": 10, "scale": 24 },
-          { "position": [-158.3, -0.4, -350.1], "yaw": 130, "scale": 28 },
-          { "position": [-157, -0.4, -300.4], "yaw": 250, "scale": 22 },
-          { "position": [-206.6, -0.4, -365], "yaw": 60, "scale": 30 },
-          { "position": [-242.1, -0.4, -372.6], "yaw": 200, "scale": 29 },
-          { "position": [-263.7, -0.4, -349.1], "yaw": 320, "scale": 31 },
-          { "position": [-230.3, -0.4, -264.5], "yaw": 95, "scale": 24 },
-          { "position": [-264.4, -0.4, -280.4], "yaw": 170, "scale": 28 },
-          { "position": [-239.2, -0.4, -228], "yaw": 285, "scale": 22 },
-          { "position": [179.5, -0.4, -427.8], "yaw": 40, "scale": 27 },
-          { "position": [216.5, -0.4, -446.9], "yaw": 215, "scale": 30 },
-          { "position": [234.1, -0.4, -413.8], "yaw": 120, "scale": 26 },
-          { "position": [282.8, -0.4, -436.8], "yaw": 300, "scale": 31 },
-          { "position": [290.7, -0.4, -391.2], "yaw": 75, "scale": 27 },
-          { "position": [341.4, -0.4, -403.5], "yaw": 190, "scale": 32 },
-          { "position": [345.2, -0.4, -358.6], "yaw": 350, "scale": 28 }
-        ],
-        "particles": {
-          "count": 2200,
-          "even": true,
-          "size": 0.72,
-          "brightness": 1,
-          "style": "glowEdges",
-          "blend": "normal",
-          "crisp": 0.6,
-          "jitter": 0,
-          "tint": "#2f4a3a",
-          "colorMix": 0.3,
-          "shading": 0.7,
-          "light": [0.86, 0.45, 0.42],
-          "saturation": 1,
-          "spread": 5,
-          "wind": [0, 0.6, 0],
-          "bloom": 0.03,
-          "seed": 29,
-          "clearWave": 0.5,
-          "occlude": { "fill": 0.94, "color": "#0f1a17" },
-          "glow": {
-            "color": "#8597e0",
-            "textureMix": 0.1,
-            "core": 0.15,
-            "edge": 1.1,
-            "twinkle": 0.3,
-            "sparkle": 0.02,
-            "drift": 0.05,
-            "flow": 0,
-            "shed": 0,
-            "breathe": 0.1,
-            "shimmer": 0.3,
-            "overlay": 0.2,
-            "size": 0.8,
-            "brightness": 0.4
-          }
-        }
-      },
-      "bind": [
-        {
-          "feature": "game.daylight",
-          "mode": "mul",
-          "curve": "linear",
-          "attackMs": 5000,
-          "releaseMs": 5000,
-          "target": "glow",
-          "amount": -0.95,
-          "min": 0
-        }
-      ]
-    },
-    "events": []
-  },
-  {
     "id": "dead-trunks",
     "what": "Pines that the hot water has killed: bare white trunks standing in the sinter in groups of three, their feet turned to stone as white as the ground (\"bobby socks\"). Behind the jade pool, by the far blue one, on the right of the near pool, and on top of the travertine hill against the sky.",
     "lookFor": "A standing dead conifer: straight, silver-grey, broken branch stubs, no foliage, no ground plane or grass at its foot. One mesh, one material; `occlude.color` should be the middle tone of the bark. No rig. Two or three different trunks in one file are a gift (then use `include`). Under 100,000 faces, CC0, CC BY or CC BY-SA, never a rip from a game or a film.",
@@ -495,7 +394,7 @@
       "params": {
         "src": "/content/shared/creatures/dead-trunk.glb",
         "render": "particles",
-        "haze": { "color": "#8ea6bd", "density": 0.0021 },
+        "haze": { "color": "#a9b3bb", "density": 0.0018 },
         "ground": { "color": "#efe8da", "height": 2.6 },
         "instances": [
           { "position": [-117.5, -0.25, -137], "yaw": 20, "scale": 15 },

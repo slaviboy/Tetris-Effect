@@ -11,9 +11,10 @@ import { springsPools } from './pools';
 import { joinSprings, leaveSprings, REDUCED, type Springs } from './shared';
 import { springsSky } from './sky';
 import { springsSteam } from './steam';
+import { springsWoods } from './woods';
 
 /** The world's own layers built together, in the manifest's order, as the game builds them. */
-const FACTORIES = new Map(([springsGround, springsSky, springsPools, springsCascade, springsHeat, springsSteam, springsGeysers] as unknown as ComponentFactory[]).map((c) => [c.type, c]));
+const FACTORIES = new Map(([springsGround, springsSky, springsWoods, springsPools, springsCascade, springsHeat, springsSteam, springsGeysers] as unknown as ComponentFactory[]).map((c) => [c.type, c]));
 
 interface Built {
   readonly layers: Map<string, EnvironmentComponent>;
@@ -30,6 +31,8 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
     scene: new Scene(),
     quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
+    // No pictures here: the layers take a plain point instead.
+    assets: { url: () => null },
     ground: { height: (x: number, z: number) => height?.(x, z) ?? -14, provide: (fn: typeof height) => (height = fn), surface: () => -14, setWaterLevel: () => undefined },
   } as unknown as EnvironmentContext;
   const layers = new Map<string, EnvironmentComponent>();
@@ -83,12 +86,12 @@ describe('Painted Springs, built', () => {
   afterAll(() => high.dispose());
 
   it('has all its layers', () => {
-    expect([...high.layers.keys()]).toEqual(['ground', 'sky', 'pools', 'cascade', 'steam', 'heat', 'geysers']);
+    expect([...high.layers.keys()]).toEqual(['ground', 'sky', 'woods', 'pools', 'cascade', 'steam', 'heat', 'geysers']);
   });
 
   it('keeps to its share of the machine at High', () => {
     high.run(0.2);
-    expect(drawn(high).length).toBeLessThanOrEqual(12);
+    expect(drawn(high).length).toBeLessThanOrEqual(13);
     expect(dots(high)).toBeLessThanOrEqual(160_000);
     expect(dots(high)).toBeGreaterThan(120_000);
     // Four buffers of four numbers for a dot, three for a bank of steam; the two meshes and the pictures.
@@ -182,7 +185,7 @@ describe('Painted Springs at other qualities', () => {
     const ultra = await build({ detail: 'ultra' });
     ultra.run(0.1);
     expect(dots(ultra)).toBeLessThanOrEqual(160_000 * 1.4);
-    expect(drawn(ultra).length).toBeLessThanOrEqual(12);
+    expect(drawn(ultra).length).toBeLessThanOrEqual(13);
     ultra.dispose();
     const low = await build({ detail: 'low' });
     low.run(0.1);

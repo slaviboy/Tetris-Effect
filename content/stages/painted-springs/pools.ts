@@ -1,9 +1,9 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, ClampToEdgeWrapping, DataTexture, FrontSide, Group, LinearFilter, Mesh, MeshBasicNodeMaterial, NormalBlending, RepeatWrapping, RGBAFormat, UnsignedByteType } from 'three/webgpu';
-import { attribute, cameraPosition, clamp, cos, exp, float, floor, fract, length, max, mix, normalize, positionWorld, sin, step, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
+import { attribute, cameraPosition, clamp, cos, exp, float, floor, fract, length, max, mix, normalize, positionWorld, sin, step, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
 import { DEG, EYE, lerp, smooth, type Basin, type Pool } from './basin';
 import { inAir, lit, mirrorShare } from './ground';
-import { asSeen, calmNode, chance, down, element, f, heatNode, meanderNode, rampNode, rippleNode, truthNode, up, v3, type F } from './nodes';
+import { asSeen, calmNode, chance, down, element, f, heatNode, meanderNode, rampNode, rippleNode, truthNode, up, v3, wakeNode, type F } from './nodes';
 import { joinSprings, leaveSprings, RIPPLES } from './shared';
 import { bakeField, MAP_RHO, runnelAngle, type FieldSample, type ThermalField } from './thermal';
 
@@ -241,6 +241,7 @@ async function create(ctx: EnvironmentContext, p: Params) {
   /** Share of the ground the colours cover here. */
   const cover = f(m.w).mul(down(1.82, 1.98, rho)).mul(attribute<'float'>('bed', 'float'));
   const cells = noise(17, f(time.mul(-0.0045)));
+  const wake = f(varying(wakeNode(P)));
   const seams = down(0.02, 0.3, f(cells.w));
   const t = f(clamp(m.x.mul(pool.z).add(cells.y.sub(0.5).mul(0.035).mul(inWater)), 0, 1));
   const hot = up(0.86, 1, t);
@@ -256,7 +257,7 @@ async function create(ctx: EnvironmentContext, p: Params) {
   const mirrored = f(mirrorShare(slant).mul(f(m.z)));
   const mirror = v3(springs.light.mirror).mul(detailNoise.x.mul(0.3).add(0.85)).mul(ring.x.mul(1.6).add(wash.mul(0.9)).add(1));
   const flat = v3(vec3(0, 1, 0));
-  const daySeen = mix(lit(v3(day), v3(springs.light.sunlight), v3(springs.light.skylight), v3(u.toLight), flat), mirror, mirrored.add(ring.x.mul(0.18)).clamp(0, 1));
+  const daySeen = mix(lit(v3(day.mul(wake.mul(0.42).add(1))), v3(springs.light.sunlight), v3(springs.light.skylight), v3(u.toLight), flat), mirror, mirrored.add(ring.x.mul(0.18)).clamp(0, 1));
   // By night: black water that mirrors the sky.
   const bed = lit(v3(vec3(0.05, 0.06, 0.08)), v3(springs.light.sunlight), v3(springs.light.skylight), v3(u.toLight), flat);
   const nightSeen = mix(bed, mirror, mirrored);
@@ -276,14 +277,14 @@ async function create(ctx: EnvironmentContext, p: Params) {
   surface.renderOrder = -8;
 
   // ---- The heat in it, which is light and so adds to what is there; it goes out as the true colours come in.
-  const warmth = heatNode(thermal.heat, f(t.mul(p.mellow)))
+  const warmth = heatNode(thermal.heat, f(t.mul(p.mellow).add(wake.mul(0.12)).min(1)))
     .mul(glow)
     .mul(seams.mul(0.3).add(0.84))
     .mul(grain.mul(0.4).add(0.78))
     .mul(detailNoise.y.mul(0.36).add(0.82))
     .mul(up(0.02, 0.2, t))
     .mul(f(m.z).mul(0.72).add(0.28))
-    .mul(ring.x.mul(0.9).add(front.mul(0.6)).add(1))
+    .mul(ring.x.mul(0.9).add(wake.mul(0.75)).add(1))
     .mul(environmentUniforms.music.swell.mul(0.35).add(0.86));
   const away = length(P.sub(cameraPosition)).mul(springs.params.hazeDensity);
   const ember = new MeshBasicNodeMaterial();
@@ -343,7 +344,7 @@ async function create(ctx: EnvironmentContext, p: Params) {
       const byNight = heatNode(thermal.heat, temperature).mul(p.heatLight).mul(bubble.mul(0.6).add(1)).add(facet.mul(vec3(0.35, 0.42, 0.7)).mul(0.5));
       const byDay = mix(rampNode(thermal.rings, temperature), vec3(0.75, 0.92, 1), bubble.mul(0.55)).mul(p.dayLight).add(vec3(0.86, 0.94, 1).mul(facet).mul(glitter));
       const rings = rippleNode(u.ripples, RIPPLES, at, time, p.rings.speed, p.rings.width, p.rings.life);
-      const stirred = rings.x.mul(p.rings.light).add(clearFront(at).mul(1.5)).add(1);
+      const stirred = rings.x.mul(p.rings.light).add(wakeNode(at).mul(1.6)).add(1);
       return v3(mix(byNight, byDay, truthHere).mul(own).mul(shown).mul(twinkle).mul(stirred).mul(mix(1, boil, bubble)).mul(mix(0.22, 1, calmNode(at))));
     },
   });

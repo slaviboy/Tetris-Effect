@@ -6,6 +6,7 @@ import { springsHeat } from './heat';
 import { springsPools } from './pools';
 import { springsSky } from './sky';
 import { springsSteam } from './steam';
+import { springsWoods } from './woods';
 
 /**
  * Painted Springs: a geyser basin whose colours are temperatures. By night it is seen by its heat,
@@ -19,6 +20,6 @@ import { springsSteam } from './steam';
 export default defineStage({
   sdkVersion: '1.10.0',
   register(sdk) {
-    for (const c of [springsGround, springsSky, springsPools, springsCascade, springsHeat, springsSteam, springsGeysers]) sdk.components.register(c as unknown as ComponentFactory);
+    for (const c of [springsGround, springsSky, springsWoods, springsPools, springsCascade, springsHeat, springsSteam, springsGeysers]) sdk.components.register(c as unknown as ComponentFactory);
   },
 });

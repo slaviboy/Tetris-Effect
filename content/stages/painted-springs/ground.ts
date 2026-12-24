@@ -1,17 +1,21 @@
-import { BufferAttribute, BufferGeometry, FrontSide, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, cameraPosition, clamp, dot, exp, float, length, max, mix, normalize, normalWorld, positionWorld, sin, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { BufferAttribute, BufferGeometry, FrontSide, Mesh, MeshBasicNodeMaterial, RepeatWrapping } from 'three/webgpu';
+import { attribute, cameraPosition, clamp, dot, exp, float, length, max, mix, normalize, normalWorld, positionWorld, sin, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { DEG, EYE, lerp, smooth, type Basin } from './basin';
-import { appear, asSeen, calmNode, f, heatNode, rampNode, truthNode, up, v3, type F, type V3 } from './nodes';
+import { appear, asSeen, calmNode, f, heatNode, rampNode, truthNode, up, v3, wakeNode, type F, type V3 } from './nodes';
 import { joinSprings, leaveSprings, springsSchema, type Springs } from './shared';
+import { picture } from './pictures';
 import { light } from './thermal';
 
 const schema = springsSchema.extend({
   /** Bare sinter, the ochre that old water leaves on it, thin soil and grass further out, the dark of the woods on the plateau (colours of the ground itself). */
-  sinter: zColor.default('#e2dccf'),
+  sinter: zColor.default('#ece2cc'),
   stain: zColor.default('#b88a56'),
-  soil: zColor.default('#6b6a4a'),
+  soil: zColor.default('#f0dcb4'),
   woods: zColor.default('#26352f'),
+  /** Photographs of a pale mineral crust and of a dry meadow (scripts/painted_springs_textures.py), the size of each on the ground (units), and how much of the crust shows on the travertine. */
+  crust: z.object({ src: z.string().default('textures/crust.webp'), size: z.number().positive().default(23), onStone: z.number().min(0).max(1).default(0.8) }).prefault({}),
+  meadow: z.object({ src: z.string().default('textures/meadow.webp'), size: z.number().positive().default(41) }).prefault({}),
   /** How much of the sinter the ochre covers, and how plainly the net of low rims shows that it dries in. */
   stained: z.number().min(0).max(1).default(0.42),
   rims: z.number().min(0).max(1).default(0.34),
@@ -20,6 +24,8 @@ const schema = springsSchema.extend({
   drapery: zColor.default('#c9a274'),
   /** Glow of the streams on the steps by night, as warm as they are (0 = none). */
   glow: z.number().min(0).default(0.42),
+  /** What a clear does as it comes by: how much hotter the streams get (0..1 of the heat's colours) and how much brighter they burn by night; and by day how much brighter the wet stone lies there. */
+  wake: z.object({ heat: z.number().min(0).max(1).default(0.2), burn: z.number().min(0).default(1.7), day: z.number().min(0).default(0.34) }).prefault({}),
   /** How strongly the living colours stain the steps by day, and how far they spread from the streams over the wet stone. */
   tint: z.number().min(0).max(1).default(0.85),
   spread: z.number().min(0).max(1).default(0.34),
@@ -155,10 +161,11 @@ export function lit(albedo: V3, sunlight: V3, skylight: V3, toLight: V3, normal:
 /** Share of the sky a level sheet of water mirrors, seen from above at this slant (Schlick's approximation). */
 export const mirrorShare = (slant: F): F => f(float(1).sub(clamp(slant, 0, 1)).pow(5).mul(0.98).add(0.02));
 
-function create(ctx: EnvironmentContext, p: Params) {
+async function create(ctx: EnvironmentContext, p: Params) {
   const springs = joinSprings(ctx, p);
   const { basin, thermal, u } = springs;
   ctx.ground.provide(basin.height);
+  const [crustMap, meadowMap] = await Promise.all([picture(ctx, p.crust.src, { colour: true, wrap: RepeatWrapping }), picture(ctx, p.meadow.src, { colour: true, wrap: RepeatWrapping })]);
   const share = ctx.quality.detail === 'low' ? 0.55 : ctx.quality.detail === 'medium' ? 0.75 : 1;
   const mesh = buildLand(basin, Math.round(p.columns * share), Math.round(p.lipColumns * share));
   const geometry = new BufferGeometry();
@@ -181,6 +188,13 @@ function create(ctx: EnvironmentContext, p: Params) {
   const mid = noise(46);
   const fine = noise(13);
   const crumb = noise(4.7);
+  /** A photograph on the level ground, read twice (the second time turned and larger) and mixed in patches, so that no repeat shows. */
+  const laid = (map: typeof crustMap, size: number): V3 => {
+    const at = P.xz.div(size);
+    const turned = vec2(at.x.mul(0.83).add(at.y.mul(0.56)), at.y.mul(0.83).sub(at.x.mul(0.56))).mul(0.39).add(0.37);
+    return v3(mix(texture(map, at).rgb, texture(map, turned).rgb, up(0.42, 0.6, f(wide.y.mul(0.6).add(mid.w.mul(0.4))))));
+  };
+  const crust = v3(laid(crustMap, p.crust.size).mul(2));
   const sunlight = v3(springs.light.sunlight);
   const skylight = v3(springs.light.skylight);
   const mirror = v3(springs.light.mirror);
@@ -192,8 +206,8 @@ function create(ctx: EnvironmentContext, p: Params) {
   const stained = up(0.5, 0.78, f(mid.x.mul(0.6).add(fine.z.mul(0.25)).add(wide.z.mul(0.2))));
   // Sinter dries in a net of low rims with a little water behind each: pale lines, darker between.
   const rims = up(0.62, 0.95, f(fine.z)).mul(0.6).add(up(0.6, 0.95, f(crumb.z)).mul(0.4));
-  const bare = mix(tone(p.sinter), tone(p.stain), stained.mul(p.stained)).mul(fine.y.mul(0.5).add(crumb.x.mul(0.45)).add(0.44)).mul(rims.mul(p.rims).add(1 - 0.4 * p.rims));
-  const grass = tone(p.soil).mul(mid.y.mul(0.5).add(fine.y.mul(0.6)).add(0.4));
+  const bare = mix(tone(p.sinter), tone(p.stain), stained.mul(p.stained)).mul(crust).mul(fine.y.mul(0.24).add(0.88)).mul(rims.mul(p.rims).add(1 - 0.4 * p.rims));
+  const grass = laid(meadowMap, p.meadow.size).mul(tone(p.soil)).mul(mid.y.mul(0.6).add(0.7));
   const plainTone = mix(mix(grass, bare, up(0.25, 0.7, f(sinter))), tone(p.woods).mul(mid.y.mul(0.6).add(0.7)), f(land.z)) as unknown as V3;
   // Water stands in the low places of the sinter and mirrors the sky.
   const damp = up(0.52, 0.66, f(wide.y.mul(0.5).add(mid.z.mul(0.3)).add(fine.x.mul(0.25)))).mul(up(0.3, 0.8, f(land.y)));
@@ -227,7 +241,7 @@ function create(ctx: EnvironmentContext, p: Params) {
   const alive = rampNode(thermal.rings, heat).mul(fine.y.mul(0.3).add(crumb.y.mul(0.3)).add(0.72));
   // New stone is whitest along the lip, where the water spills.
   const fresh = up(0.3, 0.7, f(normal.y)).mul(up(0.3, 1.6, f(lip.x)).oneMinus());
-  const dry = tone(p.travertine).mul(fine.x.mul(0.3).add(crumb.y.mul(0.34)).add(0.62)).mul(rims.mul(p.rims).add(1 - 0.4 * p.rims));
+  const dry = tone(p.travertine).mul(mix(vec3(1, 1, 1), crust, p.crust.onStone)).mul(fine.x.mul(0.2).add(0.88)).mul(rims.mul(p.rims).add(1 - 0.4 * p.rims));
   const tread = mix(mix(dry, alive, living), tone(p.travertine), fresh);
   const stoneTone = mix(mix(fall, hung.mul(relief), runs.mul(0.85).mul(p.tint)), tread, water.max(fresh)) as unknown as V3;
   const albedo = mix(plainTone, stoneTone, stone) as unknown as V3;
@@ -241,9 +255,11 @@ function create(ctx: EnvironmentContext, p: Params) {
   const ripple = sin(P.x.mul(1.9).add(fine.x.mul(9)).add(ctx.uniforms.time.mul(1.1))).mul(0.12).add(1);
   colour = v3(mix(colour, mirror.mul(ripple).mul(shimmer), mirrored.mul(film)));
   // By night the water on the steps shows how warm it is, in the streams and in the threads that hang from the lips.
-  const warm = heatNode(thermal.heat, heat).mul(glow).mul(heat.mul(0.75).add(0.25)).mul(mix(runs.mul(relief).mul(0.85), stream.mul(crumb.y.mul(0.5).add(0.72)), water)).mul(stone).mul(truth.oneMinus());
+  const wake = f(varying(wakeNode(P)));
+  const warm = heatNode(thermal.heat, f(heat.add(wake.mul(p.wake.heat)).min(1))).mul(glow).mul(heat.mul(0.75).add(0.25)).mul(wake.mul(p.wake.burn).add(1)).mul(mix(runs.mul(relief).mul(0.85), stream.mul(crumb.y.mul(0.5).add(0.72)), water)).mul(stone).mul(truth.oneMinus());
   colour = v3(colour.add(warm));
-  colour = v3(colour.mul(clearFront(P).mul(0.45).add(1)));
+  // By day it runs over the stone and lies bright on it.
+  colour = v3(colour.mul(wake.mul(mix(0.3, p.wake.day, f(u.day))).mul(film.mul(0.7).add(0.5)).add(1)));
 
   colour = inAir(springs, colour, P);
 
@@ -270,6 +286,8 @@ function create(ctx: EnvironmentContext, p: Params) {
       ctx.ground.provide(null);
       geometry.dispose();
       material.dispose();
+      crustMap.dispose();
+      meadowMap.dispose();
       leaveSprings(ctx);
     },
   };

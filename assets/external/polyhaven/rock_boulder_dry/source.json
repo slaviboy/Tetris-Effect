@@ -1,0 +1,46 @@
+{
+  "id": "rock_boulder_dry",
+  "name": "Rock Boulder Dry",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/rock_boulder_dry",
+  "api": {
+    "info": "https://api.polyhaven.com/info/rock_boulder_dry",
+    "files": "https://api.polyhaven.com/files/rock_boulder_dry"
+  },
+  "authors": {
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Processing"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    1799.9999523162842,
+    1800.0001907348633
+  ],
+  "resolution": "2k",
+  "filesHash": "d0ca2468d0a2b2453c93e504016641249b400e4d",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "rock_boulder_dry_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg",
+      "size": 3437626,
+      "md5": "fbc9cf377db427f54381f463c0639e1f"
+    },
+    {
+      "map": "nor_gl",
+      "path": "rock_boulder_dry_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_nor_gl_2k.jpg",
+      "size": 3307320,
+      "md5": "513ef3fdaadd106c38a9c40919918cc0"
+    }
+  ],
+  "downloaded": "2026-12-24",
+  "derived": [
+    {
+      "path": "content/stages/painted-springs/textures/crust.webp",
+      "how": "2k diffuse map halved; large patches evened out by 62 %, contrast 1.25, each channel to a mean of 0.5 (linear), WebP quality 86 (scripts/painted_springs_textures.py ground)"
+    }
+  ]
+}

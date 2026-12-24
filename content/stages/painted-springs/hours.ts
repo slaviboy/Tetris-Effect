@@ -24,6 +24,17 @@ export function hourWeights(day: number): readonly [number, number, number] {
   return [1 - up, up * (1 - full), up * full];
 }
 
+/**
+ * How far the middle of the picture may shine (0: it keeps quiet for the board .. 1: nobody plays).
+ * No layer is told that there is no board, but the menus show a world in full light, with no way
+ * made and nothing stacked: when that has lasted a moment the calm lifts, slowly, and it is back at
+ * once when a run begins.
+ */
+export function restOf(rest: number, dt: number, s: { readonly daylight: number; readonly progress: number; readonly stackHeight: number }): number {
+  const idle = s.daylight > 0.98 && s.progress <= 0 && s.stackHeight < 0.02;
+  return clamp01(rest + (idle ? dt / 3 : -dt / 0.7));
+}
+
 /** A colour of three hours at a daylight, written to `out` (linear RGB). */
 export function atHour(hours: { readonly night: Rgb; readonly dawn: Rgb; readonly day: Rgb }, day: number, out: { r: number; g: number; b: number }): void {
   const [n, w, d] = hourWeights(day);

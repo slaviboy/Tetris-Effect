@@ -98,7 +98,7 @@ describe('the places kept for models', () => {
   it('say what each is, what to look for and how to find it', () => {
     expect(coming.length).toBeGreaterThanOrEqual(3);
     expect(coming.length).toBeLessThanOrEqual(7);
-    expect(coming.map((s) => s.id)).toEqual(['bison', 'heron', 'lodgepole-pines', 'dead-trunks']);
+    expect(coming.map((s) => s.id)).toEqual(['bison', 'heron', 'dead-trunks']);
     const here = new Set(stage.environment.layers.map((l) => l.id));
     for (const s of coming) {
       expect(s.what.length).toBeGreaterThan(80);
@@ -266,25 +266,9 @@ describe('those that stand', () => {
   });
 
   it('frame the picture and leave its middle free', () => {
-    for (const id of ['lodgepole-pines', 'dead-trunks']) {
-      const at = slot(id).params.instances.map((i) => bearing(i.position[0]!, i.position[2]!).azimuth);
-      for (const a of at) expect(Math.abs(a), id).toBeGreaterThan(19.5);
-      expect(at.some((a) => a < 0) && at.some((a) => a > 0)).toBe(true);
-      expect(at.filter((a) => Math.abs(a) < 42).length / at.length).toBeGreaterThan(0.75);
-    }
-  });
-
-  it('keeps the forest at the foot of the plateau, behind the springs and never in front of one', () => {
-    for (const { position } of slot('lodgepole-pines').params.instances) {
-      const [x, z] = [position[0]!, position[2]!];
-      const { azimuth } = bearing(x, z);
-      const far = Math.hypot(x - EYE.x, z - EYE.z);
-      expect(far).toBeGreaterThan(330);
-      for (const q of basin.pools) {
-        const pool = bearing(q.x, q.z);
-        const wide = (Math.atan2(q.radius * 1.6, pool.depth) * 180) / Math.PI;
-        if (Math.abs(pool.azimuth - azimuth) < wide) expect(far, `pine at ${x}, ${z} and ${q.id}`).toBeGreaterThan(Math.hypot(q.x - EYE.x, q.z - EYE.z) + q.radius);
-      }
-    }
+    const at = slot('dead-trunks').params.instances.map((i) => bearing(i.position[0]!, i.position[2]!).azimuth);
+    for (const a of at) expect(Math.abs(a)).toBeGreaterThan(19.5);
+    expect(at.some((a) => a < 0) && at.some((a) => a > 0)).toBe(true);
+    expect(at.filter((a) => Math.abs(a) < 42).length / at.length).toBeGreaterThan(0.75);
   });
 });

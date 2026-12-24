@@ -14,7 +14,7 @@ import { clamp01, lerp, smooth } from './basin';
 /** How every eruption breathes. */
 export const JET = {
   /** Seconds to come up to strength, and to die down at the end. */
-  attack: 1.3,
+  attack: 0.9,
   release: 2.4,
   /** The surges: seconds from one to the next and how far the column sinks between them. */
   surge: 2.35,

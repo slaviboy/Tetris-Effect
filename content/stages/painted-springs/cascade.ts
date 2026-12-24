@@ -1,7 +1,7 @@
 import { clamp, float, fract, max, mix, sin, step, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
 import { bearing, DEG, EYE, lerp, streamAngle, type Basin } from './basin';
-import { calmNode, down, f, heatNode, rampNode, truthNode, up, v3 } from './nodes';
+import { calmNode, down, f, heatNode, rampNode, truthNode, up, v3, wakeNode } from './nodes';
 import { joinSprings, leaveSprings } from './shared';
 
 /**
@@ -126,7 +126,7 @@ export const springsCascade: ComponentFactory<Params> = {
         const glint = max(sin(time.mul(d.seed.mul(2).add(1)).add(d.seed.mul(177))), 0).pow(12);
         const night = heatNode(thermal.heat, t).mul(p.heatLight).mul(falling.mul(0.55).add(0.7));
         const day = mix(rampNode(thermal.rings, t), vec3(0.88, 0.96, 1), falling.mul(0.45).add(0.4)).mul(p.dayLight).mul(falling.mul(0.7).add(0.5)).add(glint.mul(0.35));
-        const more = clearFront(at).mul(1.6).add(environmentUniforms.music.detail.mul(0.35)).add(0.85);
+        const more = wakeNode(at).mul(2).add(environmentUniforms.music.detail.mul(0.35)).add(0.85);
         return v3(mix(night, day, truthNode(thermal.reveal, t, f(u.day))).mul(shown).mul(more).mul(mix(0.15, 1, calmNode(at))));
       },
       scale: (d) => f(step(p.level, f(fract(run.mul(d.extraB.w).add(d.extraB.z)))).mul(0.25).add(float(0.95))),

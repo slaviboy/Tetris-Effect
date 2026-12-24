@@ -22,7 +22,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Event Horizon | [event-horizon](event-horizon.md) | **finished** (108 tests, both backends, all settings, slots written). Test phase only |
 | Echo Hollow | [echo-hollow](echo-hollow.md) | **finished** (140 tests, both backends, all settings, slots written). Test phase only |
 | Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
-| Painted Springs | [painted-springs](painted-springs.md) | complete and valid (184 tests), stands without models. Next: look at clears and QUAD by night, which nobody has seen; block hue |
+| Painted Springs | [painted-springs](painted-springs.md) | **finished** (175 tests, both backends, all settings, slots written); now with woods and a photographed ground. Test phase only |
 | Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |
 | Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
 | Monarch Grove | [monarch-grove](monarch-grove.md) | **finished** (171 tests, both backends, all settings, slots written); now stands in a photographed fir wood. Test phase only |

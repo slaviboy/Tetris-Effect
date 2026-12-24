@@ -79,7 +79,7 @@ describe('the answer to a clear', () => {
 
 describe('the droplets', () => {
   const n = 12_000;
-  const drops = seedDroplets(basin.vents, p, n, params.drag, params.spray, params.gravity, jets.map((j) => j.air));
+  const drops = seedDroplets(basin.vents, { ...p, count: n }, n, params.drag, params.spray, params.gravity, jets.map((j) => j.air));
   const kind = (i: number): 'spray' | 'jet' | 'skirt' => (drops.colors[i * 3 + 2]! > 0.5 ? 'spray' : drops.extraB[i * 4 + 1]! > 1.0001 ? 'skirt' : 'jet');
 
   it('are all there, each at its vent, in the shares asked for', () => {
@@ -122,13 +122,19 @@ describe('the droplets', () => {
     expect(airTime(10, params.gravity * 0.3, params.drag[1])).toBeGreaterThan(airTime(10, params.gravity, params.drag[0]));
   });
 
-  it('are between one and a half and four pixels wide where they fly', () => {
-    for (let i = 0; i < n; i++) {
-      const v = basin.vents[drops.extra[i * 4]!]!;
-      const pixels = (drops.sizes[i]! / Math.hypot(v.x - EYE.x, v.y + v.height / 2 - EYE.y, v.z - EYE.z)) * 1410;
-      expect(pixels).toBeGreaterThan(1.45);
-      expect(pixels).toBeLessThan(4);
-    }
+  it('are one and a half to four and a half pixels wide where they fly, and larger where there are fewer', () => {
+    const widths = (of: typeof drops): number[] =>
+      Array.from({ length: n }, (_, i) => {
+        const v = basin.vents[of.extra[i * 4]!]!;
+        return (of.sizes[i]! / Math.hypot(v.x - EYE.x, v.y + v.height / 2 - EYE.y, v.z - EYE.z)) * 1410;
+      });
+    const all = widths(drops);
+    expect(Math.min(...all)).toBeGreaterThan(1.5);
+    expect(Math.max(...all)).toBeLessThan(4.6);
+    // At Low there are a third as many: each covers more, but stays a drop.
+    const few = widths(seedDroplets(basin.vents, { ...p, count: n / 0.35 }, n, params.drag, params.spray, params.gravity, jets.map((j) => j.air)));
+    expect(few[7]! / all[7]!).toBeCloseTo(0.35 ** -0.36, 6);
+    expect(Math.max(...few)).toBeLessThan(6.7);
   });
 
   it('are carried away from the board, never across it', () => {

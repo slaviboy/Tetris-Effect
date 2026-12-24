@@ -1,0 +1,86 @@
+{
+  "id": "fir_sapling_medium",
+  "name": "Fir Sapling Medium",
+  "type": "model",
+  "page": "https://polyhaven.com/a/fir_sapling_medium",
+  "api": {
+    "info": "https://api.polyhaven.com/info/fir_sapling_medium",
+    "files": "https://api.polyhaven.com/files/fir_sapling_medium"
+  },
+  "authors": {
+    "Rob Tuytel": "photography",
+    "Rico Cilliers": "modeling"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "resolution": "2k",
+  "format": "Blender (.blend + textures); not kept here: fetch them again from the addresses below",
+  "filesHash": "5a738c907f4ab7c327fd2924f1226df57a229bf2",
+  "files": [
+    {
+      "path": "fir_sapling_medium_2k.blend",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/fir_sapling_medium/fir_sapling_medium_2k.blend",
+      "size": 41801517,
+      "md5": "016908e2a0bbd13e0a33c5cec0d2c3b3"
+    },
+    {
+      "path": "textures/fir_sapling_medium_branches_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_branches_diff_2k.png",
+      "size": 22203773,
+      "md5": "0a8464460b3df69009f9d5d8b1cb5093"
+    },
+    {
+      "path": "textures/fir_sapling_medium_branches_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_branches_nor_gl_2k.png",
+      "size": 22422527,
+      "md5": "4a249448a15a27f2cc2645287dc65bf7"
+    },
+    {
+      "path": "textures/fir_sapling_medium_branches_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_branches_rough_2k.png",
+      "size": 6980724,
+      "md5": "0201b06fa2bbfa6676c4de2d69eb185f"
+    },
+    {
+      "path": "textures/fir_sapling_medium_twigs_alpha_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_alpha_2k.png",
+      "size": 996187,
+      "md5": "1d93929d869e5539ec245ae3eddb7243"
+    },
+    {
+      "path": "textures/fir_sapling_medium_twigs_diff_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_diff_2k.png",
+      "size": 5625379,
+      "md5": "480a9dfa4b42d36cfdb9cc1dba0aa493"
+    },
+    {
+      "path": "textures/fir_sapling_medium_twigs_mask_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_mask_2k.png",
+      "size": 4852003,
+      "md5": "9954526c3f6fa25e2544bc235c421bec"
+    },
+    {
+      "path": "textures/fir_sapling_medium_twigs_nor_gl_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_nor_gl_2k.png",
+      "size": 5650048,
+      "md5": "2db997b7951e2931cd05ded39e0e62c5"
+    },
+    {
+      "path": "textures/fir_sapling_medium_twigs_rough_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/fir_sapling_medium/fir_sapling_medium_twigs_rough_2k.png",
+      "size": 3825796,
+      "md5": "cf7f3790c492130fc6dc3d045eba5f80"
+    }
+  ],
+  "downloaded": "2026-12-24",
+  "derived": [
+    {
+      "path": "content/stages/painted-springs/textures/firs_colour.webp",
+      "how": "the four broad ones (cards 5 to 8): rendered in Blender (Cycles, orthographic, 512x1024, assets/blender/scripts/tree_cards.py: own colour with outline), halved, graded to one green, eight side by side (scripts/painted_springs_textures.py firs), WebP quality 90"
+    },
+    {
+      "path": "content/stages/painted-springs/textures/firs_light.webp",
+      "how": "the same renders in white: light of a low sun (red), of the sky (green) and from below in front (blue)"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 import { cos, exp, fract, mix, sin, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
 import { DEG, EYE, lerp, streamAngle, type Basin } from './basin';
 import { poolShares } from './pools';
-import { calmNode, down, f, heatNode, rampNode, up, v3 } from './nodes';
+import { calmNode, down, f, heatNode, rampNode, up, v3, wakeNode } from './nodes';
 import { joinSprings, leaveSprings, type Springs } from './shared';
 import type { FieldSample, ThermalField } from './thermal';
 
@@ -16,7 +16,7 @@ import type { FieldSample, ThermalField } from './thermal';
  */
 const schema = z.object({
   /** Motes at High. */
-  count: z.number().int().min(0).max(120_000).default(58_000),
+  count: z.number().int().min(0).max(120_000).default(46_000),
   /** Strands they rise in, on all pools, steps and vents together, and the fibres each is spun of. */
   strands: z.number().int().min(1).max(600).default(64),
   fibres: z.number().int().min(1).max(12).default(6),
@@ -197,7 +197,7 @@ export const springsHeat: ComponentFactory<Params> = {
         const day = mix(rampNode(thermal.rings, f(d.extra.x)), white, up(0.02, 0.42, a)).mul(p.dayLight);
         // The heat fades out of sight as the light comes, and the steam comes into it.
         const seen = mix(night, day, up(0.42, 0.88, f(u.day)));
-        const front = clearFront(at).mul(1.5).add(1);
+        const front = wakeNode(at).mul(1.5).add(1);
         return v3(seen.mul(shown).mul(flicker).mul(lives).mul(d.color.z).mul(front).mul(mix(0.12, 1, calmNode(at))).mul(environmentUniforms.music.body.mul(0.2).add(0.9)));
       },
       scale: (d) => {
