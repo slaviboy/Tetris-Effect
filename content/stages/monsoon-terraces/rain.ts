@@ -1,5 +1,5 @@
-import { float, fract, int, max, mix, mx_noise_float, pow, smoothstep, step, vec3 } from 'three/tsl';
-import { dotCloud, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { float, fract, int, max, mix, pow, smoothstep, step, vec3 } from 'three/tsl';
+import { bakedNoise, dotCloud, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { DROPS } from './director';
 import { clock, fall, LAMPLIGHT, lampsNode, now, once, rgb, tint, under } from './nodes';
 import { rainCells, rainfall, type RainLot } from './placing';
@@ -229,7 +229,7 @@ export const monsoonRain: ComponentFactory<RainParams> = {
         const o = read(d);
         // How hard it rains here: in curtains, and never quite the same twice.
         const c = p.curtains;
-        const sheet = mx_noise_float(vec3(d.home.x.sub(clock.mul(c.speed)).div(c.wide), d.home.z.div(c.wide * 1.7), clock.mul(0.05)));
+        const sheet = bakedNoise(vec3(d.home.x.sub(clock.mul(c.speed)).div(c.wide), d.home.z.div(c.wide * 1.7), clock.mul(0.05)));
         const here = rainNow.mul(mix(float(1 - c.thin), float(1), smoothstep(-0.3, 0.25, sheet)));
         const falling = smoothstep(d.seed.mul(0.94), d.seed.mul(0.94).add(0.06), here);
         const streak = o.next.falls.mul(step(o.next.turn, AHEAD));

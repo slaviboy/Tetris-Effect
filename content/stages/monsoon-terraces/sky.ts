@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
-import { attribute, dot, exp, float, fract, mix, mrt, mx_noise_float, normalize, positionWorld, positionWorldDirection, screenCoordinate, uniform, vec2, vec3, vec4, cameraPosition } from 'three/tsl';
-import { clearFront, frameUniforms, Noise2, type ComponentFactory } from '@prismfall/sdk';
+import { attribute, dot, exp, float, fract, mix, mrt, normalize, positionWorld, positionWorldDirection, screenCoordinate, uniform, vec2, vec3, vec4, cameraPosition } from 'three/tsl';
+import { bakedNoise, clearFront, frameUniforms, Noise2, type ComponentFactory } from '@prismfall/sdk';
 import { skySchema, type SkyParams } from './light';
 import { calmHour, calmNode, clock, hourColor, hushed, mistLight, now, sideOf, skyNode, tint, written } from './nodes';
 import { EYE } from './terraces';
@@ -94,7 +94,8 @@ export const monsoonSky: ComponentFactory<SkyParams> = {
     dome.colorNode = vec4(written(as<V3>(lifted.add(grain).max(0))).mul(u.presence), 1);
     dome.mrtNode = mrt({ emissive: vec4(sky.discs.mul(0.42).mul(u.presence), 1) });
     const domeMesh = new Mesh(new SphereGeometry(900, 48, 24), dome);
-    domeMesh.renderOrder = -20;
+    // After the land, the water and the ranges (all solid): the sky is only worked out where it is seen.
+    domeMesh.renderOrder = -4;
     domeMesh.frustumCulled = false;
     group.add(domeMesh);
 
@@ -107,12 +108,12 @@ export const monsoonSky: ComponentFactory<SkyParams> = {
     const at = as<V3>(positionWorld);
     const level = as<V3>(normalize(vec3(at.x.sub(cameraPosition.x), 0, at.z.sub(cameraPosition.z))));
     // Mist lies in the folds and climbs them, slowly.
-    const wisps = mx_noise_float(vec3(at.x.mul(0.011).add(clock.mul(0.012)), at.y.mul(0.03).sub(clock.mul(0.009)), ridge.w.mul(9)))
+    const wisps = bakedNoise(vec3(at.x.mul(0.011).add(clock.mul(0.012)), at.y.mul(0.03).sub(clock.mul(0.009)), ridge.w.mul(9)))
       .mul(0.6)
-      .add(mx_noise_float(vec3(at.x.mul(0.031).add(clock.mul(0.02)), at.y.mul(0.07).sub(clock.mul(0.017)), ridge.w.mul(9).add(4))).mul(0.3));
+      .add(bakedNoise(vec3(at.x.mul(0.031).add(clock.mul(0.02)), at.y.mul(0.07).sub(clock.mul(0.017)), ridge.w.mul(9).add(4))).mul(0.3));
     const sunk = as<F>(exp(ridge.x.mul(-0.036)).oneMinus());
     const haze = as<F>(mix(ridge.y, ridge.z, sunk).add(wisps.mul(0.2).mul(sunk.mul(0.8).add(0.2))).clamp(0, 1));
-    const folds = mx_noise_float(vec3(at.x.mul(0.05), ridge.x.mul(0.017), ridge.w.mul(5))).mul(0.4).add(0.9);
+    const folds = bakedNoise(vec3(at.x.mul(0.05), ridge.x.mul(0.017), ridge.w.mul(5))).mul(0.4).add(0.9);
     const rock = as<V3>(mix(tint(p.rock[0]), tint(p.rock[1]), toDay.max(toDawn.mul(0.35))).mul(folds).mul(hushed(v, p)).mul(calmNode(p, sideOf(level), calmHour).mul(0.5).add(0.5)));
     // Farther ranges go over into the light of the sky behind them, nearer ones into the valley's mist.
     const veil = mix(mistLight(v, p, level), hourColor(p, 'horizon', now).mul(calmNode(p, sideOf(level), calmHour)).mul(hushed(v, p)), ridge.w.mul(0.13).add(0.04).mul(toDawn.mul(-0.6).add(1).max(toDay)));

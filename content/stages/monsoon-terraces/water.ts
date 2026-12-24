@@ -1,6 +1,6 @@
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, cameraPosition, clamp, cos, dot, exp, float, floor, int, length, max, mix, mrt, mx_noise_float, normalize, positionWorld, pow, reflect, smoothstep, step, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, clearFrontMotion, frameUniforms, pixelSize, z, zColor } from '@prismfall/sdk';
+import { attribute, cameraPosition, clamp, cos, dot, exp, float, floor, int, length, max, mix, mrt, normalize, positionWorld, pow, reflect, smoothstep, step, vec2, vec3, vec4 } from 'three/tsl';
+import { bakedNoise, clearFront, clearFrontMotion, frameUniforms, pixelSize, z, zColor } from '@prismfall/sdk';
 import { DROPS } from './director';
 import type { SkyParams } from './light';
 import { calmHour, calmNode, clock, daylight, fall, fieldNode, gustNode, hourColor, hushed, mistNode, reveal, skyNode, tint, waterHoursNode, written } from './nodes';
@@ -67,15 +67,15 @@ export function waterMaterial(v: Valley, land: Terraces, look: SkyParams, p: Wat
   const grain = as<F>(pixelSize(away).div(steep));
 
   // Wind comes in patches that drift; a gust now and then, and the front of a clear, go over all of it.
-  const patches = smoothstep(-0.25, 0.5, mx_noise_float(vec3(at.xz.mul(0.045).sub(vec2(clock.mul(0.11), clock.mul(-0.05))), 3)));
+  const patches = smoothstep(-0.25, 0.5, bakedNoise(vec3(at.xz.mul(0.045).sub(vec2(clock.mul(0.11), clock.mul(-0.05))), 3)));
   // A gust touches the water in paws: here it is ruffled, and beside it still smooth. Behind the board it is hardly felt.
   const quiet = calmNode(look, as<F>(ahead.x), calmHour);
-  const paws = as<F>(smoothstep(-0.3, 0.42, mx_noise_float(vec3(at.xz.mul(0.16).sub(vec2(clock.mul(0.5), clock.mul(-0.22))), 11))).mul(0.8).add(0.2).mul(quiet));
+  const paws = as<F>(smoothstep(-0.3, 0.42, bakedNoise(vec3(at.xz.mul(0.16).sub(vec2(clock.mul(0.5), clock.mul(-0.22))), 11))).mul(0.8).add(0.2).mul(quiet));
   const gust = as<F>(clearFrontMotion(at).max(gustNode(v, at).mul(0.55)).mul(paws));
   const rough = as<F>(patches.mul(v.u.wind).mul(p.wind).add(p.ripple).add(gust.mul(p.gust)));
   // Bent twice, or five trains of waves would lay a pattern of tiles on the water.
-  const bend = as<F>(mx_noise_float(vec3(at.xz.mul(0.21), clock.mul(0.13))).mul(2.6));
-  const kink = as<F>(mx_noise_float(vec3(at.xz.mul(0.62), clock.mul(0.24).add(7))).mul(2.4));
+  const bend = as<F>(bakedNoise(vec3(at.xz.mul(0.21), clock.mul(0.13))).mul(2.6));
+  const kink = as<F>(bakedNoise(vec3(at.xz.mul(0.62), clock.mul(0.24).add(7))).mul(2.4));
   let slope = as<V2>(vec2(0, 0));
   WAVES.forEach(([deg, long, speed], i) => {
     const a = (deg * Math.PI) / 180;

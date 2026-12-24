@@ -1,6 +1,6 @@
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import { attribute, cameraPosition, clamp, dot, exp, float, int, length, max, mix, mrt, mx_noise_float, normalize, positionWorld, pow, smoothstep, step, vec3, vec4 } from 'three/tsl';
-import { clearFront, pixelSize, z, zColor } from '@prismfall/sdk';
+import { attribute, cameraPosition, clamp, dot, exp, float, int, length, max, mix, mrt, normalize, positionWorld, pow, smoothstep, step, vec3, vec4 } from 'three/tsl';
+import { bakedNoise, clearFront, pixelSize, z, zColor } from '@prismfall/sdk';
 import { toward, type SkyParams } from './light';
 import { calmHour, calmNode, clock, fall, hourColor, hushed, LAMPLIGHT, mistNode, now, reveal, rgb, sideOf, skyLight, tint, written } from './nodes';
 import { spillNode } from './spillNodes';
@@ -54,7 +54,7 @@ export function earthMaterial(v: Valley, land: Terraces, look: SkyParams, p: Ear
   const face = as<F>(packed.w.mul(FACE_SCALE));
   const wall = as<F>(step(face, 1.0005));
   const w = p.wild;
-  const patches = mx_noise_float(at.mul(vec3(1, 0.5, 1)).div(w.size)).add(mx_noise_float(at.mul(vec3(1, 0.5, 1)).div(w.size * 0.37)).mul(0.45));
+  const patches = bakedNoise(at.mul(vec3(1, 0.5, 1)).div(w.size)).add(bakedNoise(at.mul(vec3(1, 0.5, 1)).div(w.size * 0.37)).mul(0.45));
   // Soft at the rim: a sharp one would climb the steps like a flight of pixels.
   const grown = smoothstep(-0.12, 0.34, patches.add(w.share * 0.9 - 0.45)).mul(smoothstep(w.from, w.full, at.y));
   const open = as<F>(smoothstep(2.4, 2.6, face).max(grown));
@@ -66,14 +66,14 @@ export function earthMaterial(v: Valley, land: Terraces, look: SkyParams, p: Ear
 
   // What grows on it: patches of moss and mud on the walls, grass on the tops, all finer near by.
   const fine = fall(0.05, 0.16, pixel);
-  const patch = mx_noise_float(at.mul(vec3(0.42, 0.9, 0.42)));
-  const grit = mx_noise_float(at.mul(vec3(2.3, 3.7, 2.3))).mul(fine);
+  const patch = bakedNoise(at.mul(vec3(0.42, 0.9, 0.42)));
+  const grit = bakedNoise(at.mul(vec3(2.3, 3.7, 2.3))).mul(fine);
   const wallColor = mix(tint(p.mud), tint(p.moss), smoothstep(-0.25, 0.45, patch.add(grit.mul(0.5)).add(face.sub(0.45).mul(0.7))));
   const grown0 = mix(tint(p.moss), tint(p.grass), smoothstep(-0.3, 0.4, patch.add(grit.mul(0.7)).add(0.12)));
   // Trodden bare along the middle, here more and there less, and wet where it meets the water.
-  const bare = fall(0.06, 0.42, as<F>(face.sub(1.42).abs())).mul(smoothstep(-0.25, 0.3, mx_noise_float(at.mul(vec3(0.7, 0.2, 0.7)).add(9)).add(grit.mul(0.4)))).mul(p.path);
+  const bare = fall(0.06, 0.42, as<F>(face.sub(1.42).abs())).mul(smoothstep(-0.25, 0.3, bakedNoise(at.mul(vec3(0.7, 0.2, 0.7)).add(9)).add(grit.mul(0.4)))).mul(p.path);
   const topColor = mix(grown0, tint(p.mud).mul(1.15), bare).mul(fall(1.6, 2, face).mul(0.5).add(0.5));
-  const broad = mx_noise_float(at.mul(0.052)).add(mx_noise_float(at.mul(0.17)).mul(0.5)).add(grit.mul(0.3));
+  const broad = bakedNoise(at.mul(0.052)).add(bakedNoise(at.mul(0.17)).mul(0.5)).add(grit.mul(0.3));
   const hillColor = mix(tint(p.hill[0]), tint(p.hill[1]), smoothstep(-0.35, 0.5, broad));
   const ground = as<V3>(mix(mix(wallColor, topColor, smoothstep(0.86, 1.06, face)), hillColor, open).mul(grit.mul(0.28).add(1)));
 
@@ -100,7 +100,7 @@ export function earthMaterial(v: Valley, land: Terraces, look: SkyParams, p: Ear
   // Wet walls: the sky in them at a slant, and the water of a spill running down.
   const slant = pow(max(dot(normal, view), 0).oneMinus(), 4);
   const running = spillNode(v, land, as<F>(at.y.add(land.rise(0) * 0.5)));
-  const threads = smoothstep(0, 0.5, mx_noise_float(vec3(at.x.mul(7.5), at.y.mul(0.9).add(clock.mul(3.1)), at.z.mul(7.5)))).mul(fall(0.05, 0.14, pixel).mul(0.65).add(0.35));
+  const threads = smoothstep(0, 0.5, bakedNoise(vec3(at.x.mul(7.5), at.y.mul(0.9).add(clock.mul(3.1)), at.z.mul(7.5)))).mul(fall(0.05, 0.14, pixel).mul(0.65).add(0.35));
   const film = as<F>(wall.mul(running).mul(threads).mul(p.spill).mul(fall(0.12, 0.3, pixel).mul(0.7).add(0.3)));
   color = as<V3>(color.add(hourColor(look, 'horizon', now).mul(slant.mul(p.wet).mul(open.oneMinus()).mul(0.5).add(film))));
   color = as<V3>(color.add(ground.mul(clearFront(at).mul(u.sheen)).mul(1.4)));

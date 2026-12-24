@@ -1,5 +1,5 @@
-import { cameraPosition, dot, float, length, max, mix, mx_noise_float, normalize, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { cameraPosition, dot, float, length, max, mix, normalize, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
+import { bakedNoise, clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { light } from './light';
 import { clock, gustNode, LAMPLIGHT, lampsNode, mistNode, now, once, rgb, skyLight, tint, under, written } from './nodes';
 import { fringe, mirroredPlants, seedlings, type Plants } from './placing';
@@ -105,7 +105,7 @@ export const monsoonRice: ComponentFactory<RiceParams> = {
       // Waves of wind over the fields, a flutter of each blade's own, a gust, and the clear's front.
       const at = d.home;
       const run = vec2(clock.mul(p.pace), clock.mul(p.pace * 0.35));
-      const wave = mx_noise_float(vec3(at.xz.sub(run).div(p.waves), clock.mul(0.13)));
+      const wave = bakedNoise(vec3(at.xz.sub(run).div(p.waves), clock.mul(0.13)));
       const flutter = sin(clock.mul(2.9).add(d.extraB.z.mul(40)).add(at.x.mul(0.6))).mul(0.06);
       const lean = wave.mul(0.75).add(0.4).max(0).add(flutter).mul(as<F>(v.u.wind)).mul(u.sway).mul(p.sway * calm);
       const origin = frameUniforms.waveOrigin;

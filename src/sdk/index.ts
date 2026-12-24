@@ -50,6 +50,7 @@ export { dotCloud, type DotCloud, type DotCloudOptions, type DotNodes } from '..
 export { sampleModelDots, type ModelDots } from '../rendering/particles/modelDots';
 export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
 export { pixelSize } from '../rendering/shaders/pixels';
+export { bakedNoise, noiseAt } from '../rendering/shaders/bakedNoise';
 export { Noise2 } from '../rendering/environments/terrain/heightfield';
 export { colorUniform, floatUniform, linear, seeded, scaledCount, zColor, zVec3 } from '../rendering/environments/components/common';
 export { runRecipe, makeRecipeEffect, BASE_RECIPE, type ClearRecipe } from '../rendering/fx/lineClearEffects';

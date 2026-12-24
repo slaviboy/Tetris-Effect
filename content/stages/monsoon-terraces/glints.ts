@@ -1,5 +1,5 @@
-import { exp, float, mix, mx_noise_float, pow, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { exp, float, mix, pow, sin, smoothstep, vec2, vec3 } from 'three/tsl';
+import { bakedNoise, clearFront, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { clock, gustNode, LAMPLIGHT, lampsNode, now, once, rgb, tint, under } from './nodes';
 import { dewLines, glitterPlaces } from './placing';
 import { as, landOf, valley, type F, type V3 } from './valley';
@@ -90,7 +90,7 @@ export const monsoonGlints: ComponentFactory<GlintParams> = {
         const color = as<V3>(mix(mix(tint(p.colors[0]), tint(p.colors[1]), toDawn), tint(p.colors[2]), toDay));
         // Wind shakes the grass in waves, and every drop glints when its own turn comes.
         const w = p.waves;
-        const wave = mx_noise_float(vec3(at.xz.sub(vec2(clock.mul(w.speed), clock.mul(w.speed * 0.4))).div(w.size), clock.mul(0.1)));
+        const wave = bakedNoise(vec3(at.xz.sub(vec2(clock.mul(w.speed), clock.mul(w.speed * 0.4))).div(w.size), clock.mul(0.1)));
         const passing = mix(float(1), smoothstep(-0.32, 0.4, wave), w.deep);
         const turns = pow(sin(clock.mul(d.seed.mul(0.9).add(0.35)).add(d.extra.z)).mul(0.5).add(0.5), 4);
         const towards = under(at, look.moon.azimuth, 12)

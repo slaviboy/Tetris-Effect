@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
-import { cameraPosition, cameraWorldMatrix, dot, exp, float, fract, mix, mrt, mx_noise_float, normalize, positionView, sin, smoothstep, uv, varying, vec3, vec4 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { cameraPosition, cameraWorldMatrix, dot, exp, float, fract, mix, mrt, normalize, positionView, sin, smoothstep, uv, varying, vec3, vec4 } from 'three/tsl';
+import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { groundMap } from './groundMap';
 import { clock, gustNode, LAMPLIGHT, lampsNode, mistLight, now, once, rgb, tint, under, written } from './nodes';
 import { climbs, dewLines, type Climb } from './placing';
@@ -164,7 +164,7 @@ export const monsoonMist: ComponentFactory<MistParams> = {
       const q = uv().sub(0.5).mul(2);
       const rr = dot(q, q);
       const soft = exp(rr.mul(-2.7)).sub(Math.exp(-2.7)).max(0);
-      const wisps = smoothstep(-0.62, 0.5, mx_noise_float(vec3(q.x.mul(1.25 * (1 + p.veil.long)).add(own.mul(57)), q.y.mul(1.7), clock.mul(0.07 * calm).add(own.mul(23)))));
+      const wisps = smoothstep(-0.62, 0.5, bakedNoise(vec3(q.x.mul(1.25 * (1 + p.veil.long)).add(own.mul(57)), q.y.mul(1.7), clock.mul(0.07 * calm).add(own.mul(23)))));
       // And where one reaches the land it is gone, or the banks would cut it off in straight lines.
       const spot = as<V3>(cameraWorldMatrix.mul(vec4(positionView.xyz, 1)).xyz);
       const free = smoothstep(0.3, p.veil.soft, spot.y.sub(ground.height(spot)));

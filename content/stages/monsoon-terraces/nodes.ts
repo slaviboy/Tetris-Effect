@@ -1,6 +1,6 @@
 import type { NodeMaterial } from 'three/webgpu';
-import { abs, atan, cameraPosition, clamp, dot, exp, float, floor, fract, int, length, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, sqrt, step, vec2, vec3 } from 'three/tsl';
-import { environmentUniforms, frameUniforms } from '@prismfall/sdk';
+import { abs, atan, cameraPosition, clamp, dot, exp, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, sin, smoothstep, sqrt, step, vec2, vec3 } from 'three/tsl';
+import { bakedNoise, environmentUniforms, frameUniforms } from '@prismfall/sdk';
 import { GUST } from './director';
 import { FIELD } from './field';
 import { BACK, CLOUD_LIGHT, DUSK, HALO, HOURS, light, NIGHT, SUN_HALO, toward, WATER_LEAD, type Hour, type Rgb, type SkyParams } from './light';
@@ -70,19 +70,19 @@ function clouds(v: Valley, look: SkyParams, dir: V3, octaves: number, apart: F):
   const slow = as<F>(clock.mul(0.018));
   const at = as<V2>(dir.xz.div(up.add(c.flat)).mul(c.scale).sub(v.u.drift));
   // Bent by a slower noise, so that they are banks and rags of cloud and not blots.
-  const bent = as<V2>(at.add(vec2(mx_noise_float(vec3(at.mul(0.7), slow)), mx_noise_float(vec3(at.mul(0.7), slow.add(19.7)))).mul(0.42)));
-  let n = as<F>(mx_noise_float(vec3(bent, slow.mul(1.7))).mul(0.6));
-  if (octaves > 1) n = as<F>(n.add(mx_noise_float(vec3(bent.mul(2.17).add(3.7), slow.mul(2.3).add(5))).mul(0.3)));
-  if (octaves > 2) n = as<F>(n.add(mx_noise_float(vec3(bent.mul(4.6).add(8.1), slow.mul(3).add(9))).mul(0.16)));
-  if (octaves > 3) n = as<F>(n.add(mx_noise_float(vec3(bent.mul(9.7).add(1.3), slow.mul(4).add(2))).mul(0.08)));
+  const bent = as<V2>(at.add(vec2(bakedNoise(vec3(at.mul(0.7), slow)), bakedNoise(vec3(at.mul(0.7), slow.add(19.7)))).mul(0.42)));
+  let n = as<F>(bakedNoise(vec3(bent, slow.mul(1.7))).mul(0.6));
+  if (octaves > 1) n = as<F>(n.add(bakedNoise(vec3(bent.mul(2.17).add(3.7), slow.mul(2.3).add(5))).mul(0.3)));
+  if (octaves > 2) n = as<F>(n.add(bakedNoise(vec3(bent.mul(4.6).add(8.1), slow.mul(3).add(9))).mul(0.16)));
+  if (octaves > 3) n = as<F>(n.add(bakedNoise(vec3(bent.mul(9.7).add(1.3), slow.mul(4).add(2))).mul(0.08)));
   // The rain cloud at the head of the valley: it stands up from behind the mountains, spreads as it
   // rises, and its edges billow; behind the board it is always whole.
   const m = c.storm;
   const side = sideOf(dir);
   const off = as<F>(abs(side));
-  let puff = as<F>(mx_noise_float(vec3(side.mul(5.2), up.mul(7.5).sub(slow.mul(2)), 31)).mul(0.62));
-  puff = as<F>(puff.add(mx_noise_float(vec3(side.mul(12.5).add(puff), up.mul(19).sub(slow.mul(3)), 47)).mul(0.3)));
-  if (octaves > 2) puff = as<F>(puff.add(mx_noise_float(vec3(side.mul(31), up.mul(44).sub(slow.mul(5)), 53)).mul(0.13)));
+  let puff = as<F>(bakedNoise(vec3(side.mul(5.2), up.mul(7.5).sub(slow.mul(2)), 31)).mul(0.62));
+  puff = as<F>(puff.add(bakedNoise(vec3(side.mul(12.5).add(puff), up.mul(19).sub(slow.mul(3)), 47)).mul(0.3)));
+  if (octaves > 2) puff = as<F>(puff.add(bakedNoise(vec3(side.mul(31), up.mul(44).sub(slow.mul(5)), 53)).mul(0.13)));
   const from = Math.sin(m.from * RAD);
   const storm = as<F>(fall(from, Math.sin(m.to * RAD), as<F>(off.sub(up.mul(m.spread)).add(puff.mul(m.billow).mul(smoothstep(from * 0.85, from * 1.5, off))))));
   const edge = as<F>(mix(float(-0.42), float(0.34), v.u.open).add(apart).sub(storm.mul(0.82)));
@@ -121,7 +121,7 @@ function disc(dir: V3, azimuth: number, elevation: number, radius: number, phase
   const cos = 2 * phase - 1;
   const sine = Math.sqrt(Math.max(0, 1 - cos * cos));
   const lit = smoothstep(-0.03, 0.16, x.mul(sine * 0.95).sub(y.mul(sine * 0.3)).add(sqrt(float(1).sub(rr).max(0)).mul(cos)));
-  const seas = mx_noise_float(vec3(x.mul(1.5).add(4.2), y.mul(1.7).add(1.1), 3)).mul(0.5).add(mx_noise_float(vec3(x.mul(4), y.mul(4), 8)).mul(0.16));
+  const seas = bakedNoise(vec3(x.mul(1.5).add(4.2), y.mul(1.7).add(1.1), 3)).mul(0.5).add(bakedNoise(vec3(x.mul(4), y.mul(4), 8)).mul(0.16));
   return as<F>(round.mul(lit).mul(float(0.9).sub(smoothstep(-0.05, 0.42, seas).mul(0.38))));
 }
 
@@ -251,7 +251,7 @@ export function written(wanted: V3): V3 {
  * revealed outward from the viewer with a ragged edge as presence rises, and never fades to black.
  */
 export function reveal(material: NodeMaterial, presence: F, reach = 620): void {
-  const edge = mx_noise_float(positionWorld.mul(0.04)).mul(0.06);
+  const edge = bakedNoise(positionWorld.mul(0.04)).mul(0.06);
   material.opacityNode = step(length(positionWorld.sub(cameraPosition)).div(reach).add(edge).add(0.02), smoothstep(0, 1, presence).mul(1.12));
   material.alphaTest = 0.5;
 }

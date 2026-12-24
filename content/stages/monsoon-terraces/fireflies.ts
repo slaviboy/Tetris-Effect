@@ -1,5 +1,5 @@
-import { float, fract, mix, mx_noise_float, sin, smoothstep, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { float, fract, mix, sin, smoothstep, vec3 } from 'three/tsl';
+import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { clock, fall, now, once, tint } from './nodes';
 import { hours } from './light';
 import { overFields } from './placing';
@@ -66,7 +66,7 @@ export const monsoonFireflies: ComponentFactory<FireflyParams> = {
     const u = { light: floatUniform(1), dance: floatUniform(1) };
     const read = once((d: DotNodes) => {
       // The common beat travels: whoever lights up sets off the next.
-      const place = mx_noise_float(d.home.mul(vec3(0.021, 0, 0.021))).mul(1.5);
+      const place = bakedNoise(d.home.mul(vec3(0.021, 0, 0.021))).mul(1.5);
       const t = as<F>(fract(clock.div(p.beat).add(place).add(d.extra.x)));
       const flash = as<F>(smoothstep(0, p.lit * 0.28, t).mul(fall(p.lit * 0.34, p.lit, t)));
       return { flash };
