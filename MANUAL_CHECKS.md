@@ -55,6 +55,19 @@ Use headphones first, then speakers. Play each world for several minutes: in men
   - Northern Lights "Curtains of the Sky" (80)
   - Future Nights "Afterglow District" (118)
   - Folded Sky "Paper Wind" (136)
+- [ ] **The ten tracks of December 2026.** Their levels are measured and even (-21.5 to -20.8 LUFS), but nobody has listened to them yet:
+  - Valley of Giants "Ferns and Thunder" (74)
+  - Sundog Coast "Three Suns" (142)
+  - Star Atlas "Compass and Gold Leaf" (62)
+  - Event Horizon "Slower Near the Edge" (130)
+  - Echo Hollow "What the Dark Says Back" (86)
+  - Ink and Water "One Breath of Ink" (56)
+  - Painted Springs "Sulphur and Sky" (102)
+  - Night Train "Sleeper to the Coast" (152)
+  - Monsoon Terraces "Water Steps" (140)
+  - Monarch Grove "The Trees Are Breathing" (184 eighths)
+
+  A word is enough ("the bell in Three Suns tires me", "Water Steps is too quiet in the middle"): [docs/handoff/music.md](docs/handoff/music.md) says which part of each track to turn.
 - [ ] **Musical quality:** each track sounds like a coherent piece, not a demo loop. It is still pleasant after 20+ minutes and has no harsh, clicky or detuned notes. The music is synthesised live, so this is the main judgement only a listener can make.
 - [ ] **Loops and sections:** the loop point is seamless. Section changes (intro, build, drop, break) are audible but never abrupt.
 - [ ] **Adaptive layers** (Audio → Adaptive music):
@@ -125,8 +138,24 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Future Nights | Drones |
   | Folded Sky | Paper cranes |
   | Luminous Tide, Ember Foundry | No creatures: the water and the hall carry these worlds |
+  | Savanna Dawn | Elephants, giraffes, zebras, a rhinoceros and a lion, all in dots: each walks, halts and grazes on a round of its own, feet do not slide, stripes and manes read |
+  | Blackwater | The bait ball, the lanterns and the comb jellies move with the water; the moonlight is many thin shafts, never one stripe |
 
   Silhouettes are recognisable, motion is not jittery, and nothing crosses in front of the playfield.
+- [ ] **The ten worlds of December 2026**, each through a whole run (night at the start, day at the end) with at least one QUAD. They play without their 3D models, which come last ([REAL_ASSET_PIPELINE.md](REAL_ASSET_PIPELINE.md)):
+
+  | World | Through the run | On a QUAD |
+  |---|---|---|
+  | Valley of Giants | The comet is larger every time you look; footfalls shake dew, ferns, mist and river, and nothing is seen that makes them (the dinosaurs are models) | Pieces break off the comet, the sky lights up behind the volcanoes, a wave comes in through the ground |
+  | Sundog Coast | Rings, arcs and false suns of flashing ice crystals around a moon that becomes the sun | The whole display appears, one arc after another, and the whale comes up |
+  | Star Atlas | A pen draws the constellations, and beasts rise out of them in gold dust | A beast gallops beside the board, a stride to every beat |
+  | Event Horizon | The disc goes from ember through violet to blue-white; the middle stays black | A star is torn apart around the hole |
+  | Echo Hollow | Every landing and every clear sends light through the cave, near rock first | The whole cavern, near to far, then a stream of bats on both sides |
+  | Ink and Water | Silver on indigo, then ink on gold, then colours and a red sun; ink unfolds in the lake | Six cranes rise past the moon |
+  | Painted Springs | White-gold heat by night, the rings of the springs in their true colours by day | The grand geyser |
+  | Night Train | Fields, villages, a frozen lake, a pass, a gorge, and by morning the sea; nothing pops up | A tunnel |
+  | Monsoon Terraces | Rain, mirrors of the sky on every step, lanterns along the banks | The rain stops and lanterns light from the lowest step to the highest |
+  | Monarch Grove | The sun reaches tree after tree, and the butterflies on it wake | A river of butterflies passes on each side and returns over the crowns |
 - [ ] **Music reactivity:** bass, treble and beats produce distinguishable, intentional responses, never random flashing. Quiet passages still look alive. Reactivity presets and the strength sliders change the response live.
 - [ ] **Reduced motion and Reduce flashing:** camera motion and shake stop, transitions thin out, and no bright full-screen flashes remain.
 - [ ] **Dark Storm by ear and eye (headphones and speakers):** the rain never stops and never audibly loops; thunder rolls rather than repeats, nearby claps crack before the boom, distant thunder is low and late; the delay between flash and thunder grows with distance; thunder rises over the music without the mix turning harsh. Settings → Audio → Weather: each slider (rain, wind, distant thunder, nearby thunder, lightning crack) changes only its own sound, and Storm intensity Subtle and Extreme are clearly calmer and wilder. With Reduce flashing on, every strike is one slow, dimmer flash; with World events Calm the lightning stays far away. The storm crystal blocks read clearly in a tall stack during a nearby strike.

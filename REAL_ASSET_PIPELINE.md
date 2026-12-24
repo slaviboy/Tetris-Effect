@@ -245,6 +245,8 @@ Download each as glTF into `assets/external/sketchfab/` under the name Sketchfab
 
 All seven savanna models in the table above were downloaded by the owner as glTF archives and imported with `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>`; every archive's `license.txt` names CC-BY-4.0. Nothing else was added to the world but one model the project already had (the eagle).
 
+The table tells how the world was first built. Since 2026-12-24 every animal in it is drawn in dots, walks, halts and grazes on a round of its own, and there are six elephants (FEATURES.md, note 25).
+
 | In the world | Model | File | Triangles | Clips used |
 |---|---|---|---|---|
 | A family of five, walking one round of the plain in file | "African Elephant Bull - Rigged & Animated" by Animal Animator | `content/shared/creatures/elephant.glb` | 85,704 → 59,996 | `02_Walk` |
