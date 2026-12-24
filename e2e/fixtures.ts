@@ -47,9 +47,33 @@ export async function restPointer(page: Page): Promise<void> {
  */
 export const PARTS = [1, 2, 3, 4] as const;
 
+/** With `PW_WORLDS=sundog-coast,moving-sands` those tests look at these worlds only: the ones that changed. */
+export function askedFor(ids: readonly string[]): string[] {
+  const wanted = process.env.PW_WORLDS?.split(',').map((w) => w.trim()).filter(Boolean) ?? [];
+  const strangers = wanted.filter((w) => !ids.includes(w));
+  if (strangers.length > 0) throw new Error(`PW_WORLDS names no world: ${strangers.join(', ')}`);
+  return wanted.length > 0 ? ids.filter((id) => wanted.includes(id)) : [...ids];
+}
+
 /** What one of the parts takes of a list. */
 export function partOf<T>(all: readonly T[], part: (typeof PARTS)[number]): T[] {
   return all.filter((_, i) => i % PARTS.length === part - 1);
+}
+
+/**
+ * A test that builds one world after the other as fast as it can piles up what the last ones held,
+ * gigabytes of it, until the browser finds the time to clear it away; others use this machine as well.
+ */
+export async function collectGarbage(page: Page): Promise<void> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('HeapProfiler.collectGarbage');
+  await cdp.detach();
+}
+
+/** Lets go of the worlds that are kept ready off the screen, and of everything they held. */
+export async function letGoOfWorlds(page: Page): Promise<void> {
+  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { renderSystem: { environments: { clearCache(): void } } } } }).__PRISMFALL__.shell.renderSystem.environments.clearCache());
+  await collectGarbage(page);
 }
 
 /** Lets the built-in AI play the current session quickly by injecting timed inputs. */

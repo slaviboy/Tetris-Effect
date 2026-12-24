@@ -1,12 +1,12 @@
-import { AnimationClip, AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicNodeMaterial, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D } from 'three/webgpu';
+import { AnimationClip, AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicNodeMaterial, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D, type Texture } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { cameraPosition, length, mix, mrt, normalWorld, output, positionView, positionWorld, smoothstep, uniform, vec4 } from 'three/tsl';
+import { cameraPosition, length, mix, mrt, normalWorld, output, positionView, positionWorld, smoothstep, texture, uniform, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { z } from 'zod';
 import type { CallInfo, ComponentFactory } from '../../../sdk/types';
 import { alongBody } from '../../particles/bodyAxis';
 import { PosedPoints, candidatePoints, createBodyTrail, pickEmitters, swingOf, type BodyPoint, type TrailBody } from '../../particles/bodyTrail';
-import { lightParts, sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
+import { OPAQUE, cutoutMap, lightParts, sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
 import { colorUniform, floatUniform, hazeColor, seeded, zColor, zHaze, zVec3 } from './common';
@@ -325,6 +325,13 @@ const schema = z.object({
        * the frame side-on at about `distance[1]` units (a caravan, a whale, a rider in the distance).
        */
       path: z.enum(['axial', 'lateral']).default('axial'),
+      /**
+       * Since SDK 1.10: a way of its own through the world, for a heavy animal that must not walk
+       * through others: points in world units, `y` above the ground where it keeps to it. `path`,
+       * `side`, `distance`, `height` and `margin` are not read then, and nothing keeps the way off
+       * the board but the world that lays it.
+       */
+      way: z.array(zVec3).min(2).max(32).optional(),
     })
     .prefault({}),
   dissolve: z
@@ -387,15 +394,18 @@ const UP = new Vector3(0, 1, 0);
 const SIDE = new Vector3(1, 0, 0);
 const AHEAD = new Vector3(0, 0, 1);
 
-/** Bounds of a (possibly skinned) model in its current pose; skinned meshes are posed first. */
+/** Bounds of a model in its current pose: with its bones moved, and its shape changed by its morph targets. */
 function poseBox(scene: Object3D): Box3 {
   scene.updateMatrixWorld(true);
+  let morphs = false;
   scene.traverse((o) => {
-    if (!(o instanceof SkinnedMesh)) return;
-    o.skeleton.update();
-    o.computeBoundingBox();
+    if (o instanceof SkinnedMesh) {
+      o.skeleton.update();
+      o.computeBoundingBox();
+    } else if (o instanceof Mesh && o.morphTargetInfluences?.length) morphs = true;
   });
-  return new Box3().setFromObject(scene);
+  // A geometry's own box holds every shape it can take: a seal that lifts its head would lie on air.
+  return new Box3().setFromObject(scene, morphs);
 }
 
 /**
@@ -414,7 +424,8 @@ export const modelComponent: ComponentFactory<Params> = {
     const gltf = await ctx.assets.loadGLTF(p.src);
     const group = new Group();
     const presence = floatUniform(1);
-    const remapper = createRemapper(p.materials, { time: ctx.uniforms.time, presence, music: floatUniform(0), emissive: floatUniform(1) }, false);
+    const lit = floatUniform(1);
+    const remapper = createRemapper(p.materials, { time: ctx.uniforms.time, presence, music: floatUniform(0), emissive: lit }, false);
     const fading: Material[] = [];
     interface Walker {
       root: Group;
@@ -602,7 +613,7 @@ export const modelComponent: ComponentFactory<Params> = {
     const trailed: { inst: number; body: TrailBody }[] = [];
     const occlude = p.render !== 'particles' || p.particles.occlude === false ? null : p.particles.occlude === true ? { fill: 0, color: '#000000' } : p.particles.occlude;
     /** The bodies under the dots, by instance. */
-    const bodies: { meshes: Mesh[]; material: MeshBasicNodeMaterial; opacity: { value: number } }[] = [];
+    const bodies: { meshes: Mesh[]; materials: MeshBasicNodeMaterial[]; opacity: { value: number } }[] = [];
     // Every instance reuses the first one's samples (same points, its own meshes and skeleton).
     let template: { sets: SurfaceSampleSet[]; meshes: Mesh[] } | null = null;
     /** The first `share` of the samples, cut once and reused: instances that draw as many dots share their quads. */
@@ -668,6 +679,8 @@ export const modelComponent: ComponentFactory<Params> = {
         spinners.push({ obj: root, axis: new Vector3(rand() - 0.5, rand() - 0.5, rand() - 0.5).normalize(), speed: (inst.spin * Math.PI) / 180 });
       }
       const instanceMaterials: Material[] = [];
+      /** What cuts a surface out of its card, by the copy that stands for its material: the copy's own alpha is there to fade it. */
+      const cutouts = new Map<Material, Texture | null>();
       scene.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         const convert = (m: Material): Material => {
@@ -682,6 +695,7 @@ export const modelComponent: ComponentFactory<Params> = {
           dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
           fading.push(out);
           instanceMaterials.push(out);
+          cutouts.set(out, cutoutMap(m));
           return out;
         };
         o.material = Array.isArray(o.material) ? o.material.map(convert) : convert(o.material);
@@ -853,14 +867,21 @@ export const modelComponent: ComponentFactory<Params> = {
         if (covered && occlude) {
           for (const m of instanceMaterials) m.visible = false;
           const opacity = uniform(occlude.fill);
-          const material = bodyMaterial(occlude.color, opacity);
-          dress(material, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
+          // One material for the solid parts, and one for each texture that cuts leaves or feathers out of cards.
+          const cuts = new Map<Texture | null, MeshBasicNodeMaterial>();
           for (const o of covered) {
+            const cut = cutouts.get(Array.isArray(o.material) ? o.material[0]! : o.material) ?? null;
+            let material = cuts.get(cut);
+            if (!material) {
+              material = bodyMaterial(occlude.color, opacity, cut);
+              dress(material, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
+              cuts.set(cut, material);
+            }
             o.material = material;
             // After everything solid, before any dots: they are then hidden by whatever body is nearer.
             o.renderOrder = 1;
           }
-          bodies[insts.length] = { meshes: [...covered], material, opacity };
+          bodies[insts.length] = { meshes: [...covered], materials: [...cuts.values()], opacity };
         }
       }
       const walker = inst.walk && !inst.pass ? (walkers[walkers.length - 1] ?? null) : null;
@@ -1115,14 +1136,18 @@ export const modelComponent: ComponentFactory<Params> = {
       const dirParam = typeof q.direction === 'string' ? q.direction : cfg.direction;
       const direction = dirParam === 'out' ? 'out' : dirParam === 'in' ? 'in' : (passDir = -passDir) > 0 ? 'in' : 'out';
       const dist = Array.isArray(q.distance) ? [num(q.distance[0], cfg.distance[0]), num(q.distance[1], cfg.distance[1])] : cfg.distance;
-      const lateral = (typeof q.path === 'string' ? q.path : cfg.path) === 'lateral';
-      const pts = lateral
-        ? lateralWaypoints(view.boardRect(), side, direction, num(q.height, cfg.height), dist[1] as number, num(q.margin, cfg.margin))
-        : passWaypoints(view.boardRect(), side, direction, num(q.height, cfg.height), dist[0] as number, dist[1] as number, num(q.margin, cfg.margin));
+      const seen = (): Vector3[] => {
+        const lateral = (typeof q.path === 'string' ? q.path : cfg.path) === 'lateral';
+        const pts = lateral
+          ? lateralWaypoints(view.boardRect(), side, direction, num(q.height, cfg.height), dist[1] as number, num(q.margin, cfg.margin))
+          : passWaypoints(view.boardRect(), side, direction, num(q.height, cfg.height), dist[0] as number, dist[1] as number, num(q.margin, cfg.margin));
+        return pts.map((w) => view.toWorld(w.x, w.y, w.distance, new Vector3()));
+      };
+      const laid = cfg.way?.map((w) => new Vector3(...w));
       const fixedY = typeof q.y === 'number' ? q.y : cfg.y;
       const ground = fixedY === undefined && (typeof q.ground === 'boolean' ? q.ground : (cfg.ground ?? it.snap));
-      const world = pts.map((w) => view.toWorld(w.x, w.y, w.distance, new Vector3()));
-      if (ground) for (const w of world) w.y = ctx.ground.height(w.x, w.z) + it.lift;
+      const world = laid ? (direction === 'in' ? laid : laid.reverse()) : seen();
+      if (ground) for (const w of world) w.y = ctx.ground.height(w.x, w.z) + it.lift + (laid ? w.y : 0);
       else if (fixedY !== undefined) for (const w of world) w.y = fixedY;
       it.run = { path: buildPath(world, false, true), start: clock, duration: Math.max(1, num(q.duration, cfg.duration)), ground, arc: Math.max(0, num(q.arc, cfg.arc)), leaps: Math.max(1, Math.round(num(q.leaps, cfg.leaps))) };
       it.root.scale.setScalar(it.scale * num(q.scale, cfg.scale));
@@ -1235,6 +1260,8 @@ export const modelComponent: ComponentFactory<Params> = {
         // Since SDK 1.10: the light of a painted body (`glowEdges`) and of its bands, on their own.
         ...(overlays.size > 0 ? { glow: glowLevel } : {}),
         ...(glows && g.pulse ? { pulse: pulseLevel } : {}),
+        // And the light of what `materials` makes shine: a lamp behind a window, lit at night only.
+        ...(p.materials.length > 0 ? { emissive: lit } : {}),
       },
       onCall,
       update(frame) {
@@ -1296,7 +1323,7 @@ export const modelComponent: ComponentFactory<Params> = {
       },
       dispose() {
         trail?.dispose();
-        for (const b of bodies) b?.material.dispose();
+        for (const b of bodies) for (const m of b?.materials ?? []) m.dispose();
         for (const s of particleSets) s.dispose();
         for (const m of fading) m.dispose();
         for (const mixer of mixers) mixer.stopAllAction();
@@ -1312,11 +1339,13 @@ export const modelComponent: ComponentFactory<Params> = {
  * What a dotted animal is made of between its dots: nothing to see but its silhouette (`opacity`
  * of `color`), and everything behind it hidden. Drawn after the landscape and before all dots.
  */
-function bodyMaterial(color: string, opacity: { value: number }): MeshBasicNodeMaterial {
+function bodyMaterial(color: string, opacity: { value: number }, cut: Texture | null): MeshBasicNodeMaterial {
   const material = new MeshBasicNodeMaterial();
   const alpha = opacity as unknown as Node<'float'>;
   material.colorNode = uniform(new Color(color)) as unknown as Node<'vec3'>;
   material.opacityNode = alpha;
+  // Only where the dots can be: the rest of the card a leaf is cut out of is not there.
+  if (cut) material.maskNode = texture(cut).a.greaterThanEqual(OPAQUE);
   // It covers the glow of what is behind it as well.
   material.mrtNode = mrt({ emissive: vec4(0, 0, 0, alpha) });
   material.transparent = true;

@@ -10,7 +10,7 @@ npm run lint               # ESLint (also enforces content import rules)
 npm test                   # Vitest unit tests
 npm run test:e2e           # Playwright, installed Chrome, real GPU, one worker
 npm run test:e2e:light     # the same without the tests that go through every world, in four workers
-npm run test:e2e:worlds    # those tests: 4 to 7 GB of memory each, so never two at a time
+npm run test:e2e:worlds    # those tests: 4 GB of memory or more each, so never two at a time
 npm run build              # content validation + typecheck + vite build → dist/
 ```
 
@@ -18,6 +18,7 @@ npm run build              # content validation + typecheck + vite build → dis
 - Unit tests: `npx vitest run src/game/core/engine.test.ts`. Add `-t "name"` to filter by test name.
 - End-to-end: `npx playwright test e2e/smoke.spec.ts`. Add `-g "title"` to filter by title.
 - `PW_DEV=1` runs the e2e tests against the dev server on 5173 instead of the test build.
+- `PW_WORLDS=sundog-coast,moving-sands` keeps the tests that go through every world to these: the ones that changed.
 
 **Other commands:**
 - `npm run test:soak`: long run, `SOAK_MINUTES`, both backends.
@@ -27,8 +28,8 @@ npm run build              # content validation + typecheck + vite build → dis
 - `npm run content:record`: gameplay video of every world (transitions, play, clears 1–4) plus frame pacing, into `reference-capture/ours/`. `-- --stages <id>` for one world.
 - `node scripts/inspect-world.ts --stage <id> …`: looks closely at one thing. It parks a camera beside a creature (`--layer <id> --moving --frames 12`) and films a filmstrip on a frozen clock, plays a scripted QUAD (`--game --board --quad --frames 12 --dt 50`) or a landing among other blocks (`--quad --lines 0 --piece T`, `--hover 9` to leave the piece hanging), or prints how every walking model is paced against the ground (`--strides`: a clip rate far from 1 means racing or dragging legs). `--dev` uses the dev server, `--webgl2` the other backend. **Judge animation from a filmstrip, not from the code.**
 
-- `node scripts/view-world.ts <world> [night dawn day drop lock clear quad drift close]`: a quick look at one world in about ten seconds, without a build or a dev server (the real renderer and board, no menus, no audio). Prints every console error and warning. `close --layer <id> --centre` travels beside a creature; `--webgl2` is the other backend. Use it while making a world, and `inspect-world.ts` for the scripted thorough looks.
-- `node scripts/fetch-sketchfab.ts <uid> <name>`: downloads a model from Sketchfab, records its source and licence and optimises it into `content/shared/creatures/`. The owner's token is in the git-ignored `.env.local` and in the user environment variable `SKETCHFAB_TOKEN`: never print it, and never write it into a tracked file, a commit or a document. Read the model's page first: a CC BY label does not make a model taken from a game clean ([REAL_ASSET_PIPELINE.md](REAL_ASSET_PIPELINE.md), "Sketchfab models").
+- `node scripts/view-world.ts <world> [night dawn day drop lock clear quad drift close]`: a quick look at one world in about ten seconds, without a build or a dev server (the real renderer and board, no menus, no audio). Prints every console error and warning. `close --layer <id> --centre` travels beside a creature; `call --call <layer>.pass` films something being called in; `--webgl2` is the other backend. Use it while making a world, and `inspect-world.ts` for the scripted thorough looks.
+- `node scripts/fetch-sketchfab.ts <uid> <name>`: downloads a model from Sketchfab, records its source and licence and optimises it into `content/shared/creatures/`. `--keep`, `--drop`, `--pale` and `--pieces` cut one piece out of a scan, `--stand` puts it on the ground, `--paint` recolours a material, `--without` leaves materials out (in both, a name with a `*` means meshes), `--pane` sets a flat pane into a window so that it can be lit, `--nearest` parts things that stand in one file, `--straighten` lays out a body modelled in a turn, `--shorten` draws its tail together, `--far` fuses a building of a million tiles that is only seen small, `--as` makes a second file of the same download (`scripts/model-cuts.ts`). The owner's token is in the git-ignored `.env.local` and in the user environment variable `SKETCHFAB_TOKEN`: never print it, and never write it into a tracked file, a commit or a document. Read the model's page first: a CC BY label does not make a model taken from a game clean ([REAL_ASSET_PIPELINE.md](REAL_ASSET_PIPELINE.md), "Sketchfab models").
 - `node scripts/check-world.ts <world>`: one world without the rest of the project (its tests, its build, the manifest checks, the types and lint of its folder; about twenty seconds). `… <world> look night day` takes the pictures of `view-world.ts`. It waits while the machine is short of memory, which other programs share.
 
 **Ports** (all `strictPort`):

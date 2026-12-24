@@ -1,12 +1,12 @@
-import { test, expect, openMenu, hooks, autoplay, canvasStats, PARTS, partOf } from './fixtures';
+import { test, expect, openMenu, hooks, autoplay, canvasStats, letGoOfWorlds, askedFor, PARTS, partOf } from './fixtures';
 
 /** Every discovered stage loads, renders and plays without console errors. */
 for (const part of PARTS) test(`every stage loads, renders and plays (part ${part} of ${PARTS.length})`, { tag: '@worlds' }, async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 2560, height: 1080 });
   await openMenu(page, '?');
-  const ids = partOf(await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)'), part);
-  expect(ids.length).toBeGreaterThan(0);
+  const ids = partOf(askedFor(await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)')), part);
+  test.skip(ids.length === 0, 'no world is asked for in this part');
   // Every run begins at night and only its progress brings the light up; this test is about the
   // worlds themselves, so it looks at each in full light.
   await page.evaluate(() => {
@@ -27,6 +27,7 @@ for (const part of PARTS) test(`every stage loads, renders and plays (part ${par
     const stats = await canvasStats(page);
     expect(stats.stdDev, id).toBeGreaterThan(10);
     await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { quitToMenu(): void } } }).__PRISMFALL__.shell.quitToMenu());
+    await letGoOfWorlds(page);
   }
 });
 

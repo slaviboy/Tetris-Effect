@@ -134,6 +134,14 @@ describe('stage environment: sections, section states and call-ins', () => {
     expect(env.warnings.join()).toContain('no layer "b" exposes "nothing"');
     env.dispose();
   });
+
+  it("warns about a layer's own hook to something it does not offer", async () => {
+    const [a, b] = manifest.environment.layers;
+    const hook = (target: string) => ({ target, feature: 'game.night', amount: 1 });
+    const env = await StageEnvironment.build(stageManifestSchema.parse({ ...manifest, environment: { ...manifest.environment, layers: [{ ...a, bind: [hook('level')] }, { ...b, bind: [hook('lamp')] }] } }), context());
+    expect(env.warnings).toEqual([`layer "b" binds "lamp", which it does not offer`]);
+    env.dispose();
+  });
 });
 
 describe('layers that follow one another (SDK 1.10)', () => {

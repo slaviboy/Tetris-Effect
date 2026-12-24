@@ -134,6 +134,8 @@ export class StageEnvironment {
         if (target) this.reactivity.add(binding, target, this.classOf(b, binding.target));
       }
     }
+    // A layer's own hook to something it does not offer would otherwise pass in silence.
+    for (const b of this.built) for (const { target } of b.spec.bind) if (!b.component.reactive?.[target]) this.warnings.push(`layer "${b.spec.id ?? b.spec.type}" binds "${target}", which it does not offer`);
     // The living profile's music reactions (SDK 1.7).
     for (const r of this.living.music) {
       let wired = 0;
@@ -279,9 +281,9 @@ export class StageEnvironment {
     return this.built.flatMap((b) => Object.keys(b.component.reactive ?? {}).map((target) => ({ layer: b.spec.id ?? '', type: b.spec.type, target, cls: this.classOf(b, target) })));
   }
 
-  /** The built layers: what they drew and their reactive targets (review tools and tests). */
-  layers(): { id: string; type: string; object: Object3D | null; reactive: Readonly<Record<string, { value: number }>> }[] {
-    return this.built.map((b) => ({ id: b.spec.id ?? b.spec.type, type: b.spec.type, object: b.component.object ?? null, reactive: b.component.reactive ?? {} }));
+  /** The built layers: what they drew, their reactive targets and a way to call them (review tools and tests). */
+  layers(): { id: string; type: string; object: Object3D | null; reactive: Readonly<Record<string, { value: number }>>; call(info: CallInfo): void }[] {
+    return this.built.map((b) => ({ id: b.spec.id ?? b.spec.type, type: b.spec.type, object: b.component.object ?? null, reactive: b.component.reactive ?? {}, call: (info) => b.component.onCall?.(info) }));
   }
 
   dispose(): void {

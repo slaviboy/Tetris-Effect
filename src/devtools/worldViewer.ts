@@ -17,6 +17,7 @@ import { perfStore } from '../rendering/renderer/perfStore';
 import { RenderSystem } from '../rendering/renderer/RenderSystem';
 import { daylightTarget } from '../rendering/environments/daylight';
 import { defaultSettings } from '../settings/schema';
+import type { CallAction } from '../sdk/types';
 import { getStage } from '../stages/registry';
 import { StageManager } from '../stages/StageManager';
 import type { CloseUp, Viewer, ViewerState } from './viewerApi';
@@ -193,6 +194,11 @@ const viewer: Viewer = {
       lastFrameMs = performance.now() - t;
       if (i % 4 === 3 || i === steps - 1) await nextFrame();
     }
+  },
+  call(id, action, params) {
+    const layer = render.environments.current?.layers().find((l) => l.id === id);
+    if (!layer) throw new Error(`no layer "${id}"`);
+    layer.call({ action: action as CallAction, params, trigger: 'review', strength: 1, time: clock / 1000 });
   },
   drop(clear) {
     if (clear > 0) pile(Math.max(8, state.stack), clear);

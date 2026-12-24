@@ -68,6 +68,15 @@ function baseOf(material: Material | Material[]): { color: Color; map: Texture |
   return { color: m?.color instanceof Color ? m.color : new Color(1, 1, 1), map: m?.map ?? null, cutout };
 }
 
+/** From this alpha on a cut-out surface is there. */
+export const OPAQUE = 0.5;
+
+/** The texture that cuts a surface out of its card (a leaf, a feather, a lock of hair); null for a solid one. */
+export function cutoutMap(material: Material | Material[]): Texture | null {
+  const { map, cutout } = baseOf(material);
+  return cutout ? map : null;
+}
+
 /** Tries per point to land on an opaque texel of a cut-out surface before accepting a clear one. */
 const OPAQUE_TRIES = 8;
 
@@ -229,7 +238,7 @@ function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLik
         const w = uva.y * r0 + uvb.y * r1 + uvc.y * r2;
         const alpha = texel(u, w, tex);
         if (alpha >= 0) c.multiply(tex);
-        if (cutout && alpha >= 0 && alpha < 0.5) continue;
+        if (cutout && alpha >= 0 && alpha < OPAQUE) continue;
         if (!pattern || rand() < pattern(c)) break;
       }
     }

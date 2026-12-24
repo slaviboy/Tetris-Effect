@@ -35,14 +35,19 @@ interface Moment {
   /** Seconds the world has been running. */
   readonly settle?: number;
   /** Something that only happens now and then, set off so many seconds before the picture. */
-  readonly event?: WorldEvent;
+  readonly event?: (HandleEvent | LayerEvent) & { readonly before: number };
 }
 /** A call to the handle that a world's component keeps in test builds (`userData[handle]`). */
-interface WorldEvent {
+interface HandleEvent {
   readonly handle: string;
   readonly call: string;
   readonly args: readonly (string | number)[];
-  readonly before: number;
+}
+/** What living.json calls in, called in by us: the layer's own action. */
+interface LayerEvent {
+  readonly layer: string;
+  readonly action: string;
+  readonly params?: Readonly<Record<string, number | string>>;
 }
 const USUAL = { progress: 0.6, settle: 30 } as const;
 const MOMENTS: Readonly<Record<string, Moment>> = {
@@ -72,21 +77,28 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'lost-kingdom': { settle: 48 },
   // The caravan.
   'moving-sands': { settle: 46 },
+  // The other express on the far shore of the lake, its engine in the moonlight.
+  'night-train': { progress: 0.3, settle: 45, event: { layer: 'express', action: 'pass', params: { coaches: 8 }, before: 3.95 } },
   // An elk at the water.
   'northern-lights': { settle: 44 },
   // The walking refinery in its stride.
   'red-horizon': { settle: 63 },
   // Its whales come one after another; the last and nearest are there by now.
   'the-abyss': { progress: 0.95, settle: 34 },
+  // The lion on its hill, the elephants behind one another, giraffes at the trees.
+  'savanna-dawn': { settle: 36 },
   // What walks in the fog, beside one of the lights.
   'the-veil': { progress: 0.95, settle: 103 },
   // The spider out of its gate.
   'the-web': { settle: 145 },
+  // All five herds, and the flyers over the volcano.
+  'valley-of-giants': { settle: 36 },
   // These four keep a dark space behind the board and close it only where there is no run.
   'echo-hollow': { progress: 0 },
   'ink-and-water': { progress: 0 },
   'painted-springs': { progress: 0 },
-  'sundog-coast': { progress: 0 },
+  // With the penguins in their column.
+  'sundog-coast': { progress: 0, settle: 52 },
 };
 
 interface Page extends ClockedPage {
@@ -95,7 +107,10 @@ interface Page extends ClockedPage {
     shell: {
       previewProgress: number | null;
       stageManager: { show(id: string, o: unknown): Promise<boolean> };
-      renderSystem: { scene: { traverse(visit: (o: { userData: Record<string, Record<string, (...args: unknown[]) => void> | undefined> }) => void): void } };
+      renderSystem: {
+        scene: { traverse(visit: (o: { userData: Record<string, Record<string, (...args: unknown[]) => void> | undefined> }) => void): void };
+        environments: { current: { layers(): { id: string; call(info: unknown): void }[] } | null };
+      };
     };
   };
 }
@@ -123,15 +138,19 @@ try {
     }, { id, progress: Number(opt('progress', String(moment.progress))) });
     if (!shown) throw new Error(`${id} could not be shown`);
     let lived = 0;
-    /** Brings the world to this second of its own time, its event set off just before. */
+    /** Brings the world to this second of its own time, its event set off before it. */
     const at = async (second: number): Promise<void> => {
       const { event } = moment;
       const quiet = Math.max(0, second - lived - (event?.before ?? 0));
       await live(quiet);
       if (event) {
-        await page.evaluate(({ handle, call, args }) => {
-          (window as unknown as Page).__PRISMFALL__.shell.renderSystem.scene.traverse((o) => o.userData[handle]?.[call]?.(...args));
-        }, event);
+        await page.evaluate(({ event, time }) => {
+          const { scene, environments } = (window as unknown as Page).__PRISMFALL__.shell.renderSystem;
+          if ('handle' in event) return scene.traverse((o) => o.userData[event.handle]?.[event.call]?.(...event.args));
+          const layer = environments.current?.layers().find((l) => l.id === event.layer);
+          if (!layer) throw new Error(`no layer "${event.layer}"`);
+          layer.call({ action: event.action, params: event.params ?? {}, trigger: 'review', strength: 1, time });
+        }, { event, time: second - event.before });
       }
       await live(second - lived - quiet);
       lived = second;

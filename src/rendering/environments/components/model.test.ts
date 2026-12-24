@@ -15,9 +15,11 @@ import {
   Scene,
   Skeleton,
   SkinnedMesh,
+  Texture,
   Uint16BufferAttribute,
   Vector3,
   VectorKeyframeTrack,
+  type MeshBasicNodeMaterial,
   type Object3D,
 } from 'three/webgpu';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -358,6 +360,49 @@ describe('model component call-ins and reactive targets (SDK 1.5)', () => {
     expect(passer.visible).toBe(false);
   });
 
+  it('lays a creature that moves by changing its shape on the ground, not above it', async () => {
+    // It lies half a unit deep under its own middle, and can lift its head by two units or press it down by one.
+    const body = new BoxGeometry(4, 1, 1);
+    const at = body.getAttribute('position');
+    const lifted = Float32Array.from({ length: at.count * 3 }, (_, i) => (i % 3 === 1 && at.getX((i / 3) | 0) > 0 ? 2 : 0));
+    const pressed = lifted.map((v) => -v / 2);
+    body.morphAttributes.position = [new Float32BufferAttribute(lifted, 3), new Float32BufferAttribute(pressed, 3)];
+    body.morphTargetsRelative = true;
+    const seal = new Mesh(body, new MeshStandardMaterial());
+    seal.updateMorphTargets();
+    const scene = new Group();
+    scene.add(seal);
+    const { roots } = await build({ src: 'seal.glb', instances: [{ position: [3, 0, -8] }] }, { scene, animations: [] } as unknown as GLTF);
+    roots[0]!.updateMatrixWorld(true);
+    expect(new Box3().setFromObject(roots[0]!, true).min.y).toBeCloseTo(0, 5);
+  });
+
+  it('sends it along a way of its own where the world has laid one, there and back', async () => {
+    const view: ViewInfo = { boardRect: () => ({ x0: -0.2, y0: -0.8, x1: 0.2, y1: 0.8 }), toWorld: (_x, _y, _d, out) => out.set(999, 999, 999), cameraPosition: (out) => out.set(0, 2, 30) };
+    const ground = { height: (x: number) => 0.1 * x };
+    const way = [[-30, 0, -50], [-20, 2, -20], [-15, 0, 20]];
+    for (const direction of ['in', 'out'] as const) {
+      const component = await modelComponent.create({ ...context(creature()), view, ground } as unknown as EnvironmentContext, modelComponent.schema.parse({ src: 'x.glb', animation: { clip: 'Walk', inPlace: true }, instances: [{ position: [0, 0, 0], pass: true }], pass: { duration: 5, direction, way } }));
+      const passer = component.object.children[0]!;
+      component.update!(frame(0, 0.1));
+      component.onCall!(call('pass'));
+      const been: Vector3[] = [];
+      for (let t = 0.1; t < 5; t += 0.1) {
+        component.update!(frame(t, 0.1));
+        if (passer.visible) been.push(passer.position.clone());
+      }
+      expect(been.length).toBeGreaterThan(30);
+      const [first, last] = direction === 'in' ? [been[0]!, been.at(-1)!] : [been.at(-1)!, been[0]!];
+      expect(first.z).toBeLessThan(-40);
+      expect(last.z).toBeGreaterThan(10);
+      // Through the points, on the ground between them.
+      expect(Math.min(...been.map((at) => Math.hypot(at.x + 20, at.z + 20)))).toBeLessThan(1);
+      for (const at of been) expect(at.x).toBeLessThan(-14);
+      expect(first.y).toBeCloseTo(0.1 * first.x, 0);
+      component.dispose();
+    }
+  });
+
   it('reveal call-ins call creatures in whatever the progress', async () => {
     const make = vi.mocked(createSurfaceParticles);
     make.mockClear();
@@ -389,6 +434,14 @@ describe('what a solid model takes from its world', () => {
       expect(m.outputNode).toBeUndefined();
       expect(m.fog).toBe(true);
     }
+  });
+
+  it('offers the light of what its material rules make shine, and only then', async () => {
+    const rule = [{ match: 'window', preset: 'emissive', color: '#3a2412', emissive: '#ffb45e', emissiveIntensity: 3 }];
+    const lamp = (await build({ src: 'x.glb', materials: rule, instances: [{ position: [0, 0, 0] }] })).component;
+    expect(lamp.reactive!.emissive!.value).toBe(1);
+    const plain = (await build({ src: 'x.glb', instances: [{ position: [0, 0, 0] }] })).component;
+    expect(plain.reactive!.emissive).toBeUndefined();
   });
 
   it('writes the haze, the light of the water and the blend into the ground into the output, per instance', async () => {
@@ -480,6 +533,33 @@ describe('dotted creatures (SDK 1.10)', () => {
     component.onCall!({ ...call('show', { seconds: 0.2 }), time: 1 });
     for (let t = 1; t < 4; t += 0.05) component.update!(frame(t, 0.05));
     expect(mesh.layers.mask).toBe(1);
+  });
+
+  it('cuts that body out of its cards as the texture does, so that a leaf is no dark square', async () => {
+    const plant = creature();
+    const leaves = new Texture();
+    for (const name of ['Leaf', 'Other leaf']) {
+      const card = new Mesh(new BoxGeometry(1, 1, 0.01), new MeshStandardMaterial({ map: leaves, alphaTest: 0.5 }));
+      card.name = name;
+      plant.scene.add(card);
+    }
+    const painted = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial({ map: new Texture() }));
+    painted.name = 'Pot';
+    plant.scene.add(painted);
+    const { component, roots } = await build({ src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 200, occlude: { fill: 0.7, color: '#201008' } } }, plant);
+    const under: Record<string, MeshBasicNodeMaterial> = {};
+    roots[0]!.traverse((o) => {
+      if (o instanceof Mesh && !o.name.endsWith(':particles')) under[o.name] = o.material as MeshBasicNodeMaterial;
+    });
+    // What is solid keeps its whole shape, whatever is painted on it.
+    expect(under.Body!.maskNode).toBeNull();
+    expect(under.Pot).toBe(under.Body);
+    expect(under.Leaf!.maskNode).toBeTruthy();
+    expect(under['Other leaf']).toBe(under.Leaf);
+    let gone = 0;
+    for (const m of [under.Body!, under.Leaf!]) m.addEventListener('dispose', () => gone++);
+    component.dispose();
+    expect(gone).toBe(2);
   });
 
   it('draws nothing under the dots unless asked, and takes no haze then', async () => {

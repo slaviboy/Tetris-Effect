@@ -67,7 +67,7 @@ All three ports use `strictPort`. If a port is taken, the server refuses to star
 | `test` | Vitest unit tests (`src/**/*.test.ts`, `content/**/*.test.ts`, `scripts/**/*.test.ts`). |
 | `test:watch` | Vitest in watch mode. |
 | `test:e2e` | Playwright end-to-end tests in the installed Chrome. They run against a test build served on http://localhost:4174, which is built and started automatically when nothing is listening there. `PW_DEV=1` targets the dev server instead. |
-| `test:e2e:light`, `test:e2e:worlds` | The same tests in two halves: everything but the tests that go through every world, four at a time, and those, one at a time (each takes 4 to 7 GB of memory). |
+| `test:e2e:light`, `test:e2e:worlds` | The same tests in two halves: everything but the tests that go through every world, four at a time, and those, one at a time (each takes 4 GB of memory or more). `PW_WORLDS=<id>,<id>` keeps them to the worlds that changed. |
 | `test:soak` | Long-run stability test (`playwright.soak.config.ts`, `e2e/soak.spec.ts`). The AI plays Zen for `SOAK_MINUTES` (default 30) on each backend, WebGPU and WebGL 2, and switches world every five minutes. Results go to `perf-results/soak-*.json`. |
 | `content:validate` | Validates every stage manifest, reactivity profile and the Voyage campaign (`src/stages/content.test.ts`). |
 | `prebuild` | Runs `content:validate` automatically before `build`. |

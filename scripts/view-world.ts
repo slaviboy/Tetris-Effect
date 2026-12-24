@@ -13,7 +13,10 @@
  *   close --layer zebras [--child 0] [--offset 8,2,0] [--look 0,1.5,0] [--fov 35] [--step 0.12]
  *   (right, up and ahead of the creature, in world units; from the middle of its body instead of
  *   its feet with --centre), or --at x,y,z --target x,y,z;
- *   --progress 0..1 sets the time of day (default 0.95), --board draws the board as well.
+ *   --progress 0..1 sets the time of day (default 0.95), --board draws the board as well;
+ *   --call <layer>.<action> [--params '{"clip":"LookUp"}'] calls something in before the first frame.
+ * `call` is a strip in the game's own camera from the moment something is called in, a second apart:
+ *   call --call hunter.pass [--progress 0.6].
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
  * with `--size 1920x810 --frames 6 --columns 2`.
  *
@@ -21,11 +24,12 @@
  * content folder on a free port of this machine only, and closes everything when it is done.
  * Every error and warning the page prints is listed: a world is not finished while there are any.
  */
+import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
-import { rolldown, type Plugin } from 'rolldown';
+import type { Plugin } from 'rolldown';
 import type { Viewer, ViewerState } from '../src/devtools/viewerApi.ts';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/\/$/, '');
@@ -36,7 +40,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -44,7 +48,7 @@ const triple = (name: string, fallback?: [number, number, number]): [number, num
 const words = argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1] ?? ''));
 const world = words[0];
 if (!world || !existsSync(`${ROOT}/content/stages/${world}/stage.json`)) {
-  console.error(world ? `no world "${world}"` : 'usage: node scripts/view-world.ts <world> [menu night dawn day lock clear quad drift drop]');
+  console.error(world ? `no world "${world}"` : 'usage: node scripts/view-world.ts <world> [menu night dawn day lock clear quad drift drop close call]');
   process.exit(2);
 }
 const shots = words.length > 1 ? words.slice(1) : ['night', 'day'];
@@ -85,10 +89,18 @@ const oneWorld: Plugin = {
   },
 };
 
-const bundle = await rolldown({ input: `${ROOT}/src/devtools/worldViewer.ts`, platform: 'browser', plugins: [oneWorld], logLevel: 'silent', transform: { define: { __PRISMFALL_HOOKS__: 'true', 'import.meta.env.DEV': 'true', 'import.meta.env.PROD': 'false', 'import.meta.env.MODE': '"view"' } } });
-const built = await bundle.generate({ format: 'esm', codeSplitting: false });
-await bundle.close();
-const script = built.output[0].code;
+// Bundling takes most of a gigabyte, which Node gives back only when it ends: a child process does it,
+// and is gone before the browser opens. The machine is shared.
+if (flag('bundle') !== undefined) {
+  const { rolldown } = await import('rolldown');
+  const bundle = await rolldown({ input: `${ROOT}/src/devtools/worldViewer.ts`, platform: 'browser', plugins: [oneWorld], logLevel: 'silent', transform: { define: { __PRISMFALL_HOOKS__: 'true', 'import.meta.env.DEV': 'true', 'import.meta.env.PROD': 'false', 'import.meta.env.MODE': '"view"' } } });
+  const { output } = await bundle.generate({ format: 'esm', codeSplitting: false });
+  await new Promise<void>((done) => void process.stdout.write(output[0].code, () => done()));
+  process.exit(0);
+}
+const bundled = spawnSync(process.execPath, [import.meta.filename, world, '--bundle'], { maxBuffer: 2 ** 27, stdio: ['ignore', 'pipe', 'inherit'] });
+if (bundled.status !== 0) process.exit(1);
+const script = bundled.stdout;
 const TYPES: Record<string, string> = { '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json' };
 const server = createServer((req, res) => {
   const path = decodeURIComponent((req.url ?? '/').split('?')[0] ?? '/');
@@ -144,6 +156,11 @@ try {
     await sheet.close();
     console.log(`  ${file}`);
   };
+  const callIn = async (): Promise<void> => {
+    const [layer, action] = (flag('call') ?? '').split('.');
+    if (!layer || !action) return;
+    await page.evaluate(([l, a, p]) => (window as unknown as Win).viewer.call(l, a, p), [layer, action, JSON.parse(flag('params') || '{}') as Record<string, unknown>] as const);
+  };
   const plain: Record<string, ViewerState> = {
     menu: { progress: null, board: false, stack: 0 },
     night: { progress: 0, board: true, stack: 7, section: 'verse' },
@@ -167,12 +184,18 @@ try {
       const fov = Number(flag('fov') || 35);
       await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), layer ? { layer, child: Number(flag('child') || 0), offset: triple('offset', [8, 2, 0]), look: triple('look', [0, argv.includes('--centre') ? 0 : 1.5, 0]), centre: argv.includes('--centre'), fov } : { position: triple('at', [0, 1.5, 31]), target: triple('target', [0, 0, 0]), fov });
       await advance(settle, 30);
+      await callIn();
       await strip(`close-${layer ?? 'at'}${flag('child') ? `-${flag('child')}` : ''}`, Number(flag('step') || 0.12), 60);
       if (layer) {
         const w = await page.evaluate((c) => (window as unknown as Win).viewer.where(c.layer, c.child), { layer, child: Number(flag('child') || 0) });
         if (w) console.log(`  ${layer}[${Number(flag('child') || 0)}] stands at ${w.at.join(', ')}; its body reaches from ${w.min.join(', ')} to ${w.max.join(', ')}`);
       }
       await page.evaluate(() => (window as unknown as Win).viewer.camera(null));
+    } else if (shot === 'call') {
+      await set({ progress: Number(flag('progress') || 0.6), board: true, stack: 7, section: 'verse' });
+      await advance(settle, 20);
+      await callIn();
+      await strip(`call-${flag('call')}`, Number(flag('step') || 1), 30);
     } else if (shot === 'lock' || shot === 'clear' || shot === 'quad') {
       await set({ progress: Number(flag('progress') || 0.45), board: true, stack: 9, section: 'verse' });
       await advance(settle, 20);

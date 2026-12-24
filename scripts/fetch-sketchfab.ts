@@ -8,10 +8,14 @@
  * attribution is recorded; NonCommercial and NoDerivatives licences are refused).
  *
  *   node scripts/fetch-sketchfab.ts <uid> <name> [--max-texture 1024] [--max-triangles 60000] [--clips <a,b,...>] [--drop-tracks <node,...>] [--rest-pose <clip>]
+ *     [--keep <box;box>] [--drop <box;box>] [--pale 0.08] [--pieces 1] [--stand] [--paint <material=#rrggbb,...>]
+ *     [--nearest <point;…|point;…>] [--without <material,...>] [--pane <box;box>] [--straighten <point;point;...>] [--shorten <behind,share>] [--far <triangles>] [--as <name>]
  *   node scripts/fetch-sketchfab.ts <uid> <name> --zip <downloaded glTF zip> [--source-only]
  *
  * With --zip, a glTF archive the owner downloaded from the model's page is used instead of the API
  * download (no token needed); the licence and author still come from Sketchfab's public metadata.
+ * A model that lies in assets/external/sketchfab/<name>/ already, archive and source.json, is taken
+ * from there: cutting it anew asks Sketchfab nothing and keeps the day it was downloaded.
  * With --source-only, it stops after step 1 (for models a stage's own build script prepares, such
  * as scripts/build-red-horizon-robot.ts).
  *
@@ -27,6 +31,20 @@
  *    Meshes over --max-triangles are simplified; when per-vertex normal splits stop the simplifier
  *    well short of the budget (typical of scans and generated models), the normals are dropped,
  *    the mesh welded and simplified, and smooth normals rebuilt.
+ *    A scan often holds more than is wanted: --keep and --drop cut it with boxes (x0,y0,z0,x1,y1,z1 in
+ *    the model's own space, several parted by a semicolon), --pale drops the black parts no photograph
+ *    covered, --pieces keeps only the largest connected ones, --nearest those that come closer to the
+ *    points before its bar than to those behind it (one of two trees, three canes of a thicket; without
+ *    a bar the first point against the others), --stand puts the rest on the ground with its middle in
+ *    the origin. --paint gives materials a colour of ours, --without leaves out what is made of them
+ *    (in both a name with a * means meshes: `--paint "*Wall*=#9c3a26"`), --pane sets a flat pane of the
+ *    material `window` into a hole in a wall, for a world to light. --straighten lays a bent body out
+ *    straight along the line through these points, from its head to its tail; --shorten then draws what
+ *    lies further back than `behind` together to a share of its length. --far fuses everything smaller
+ *    than a cell until about so many triangles are left, for a building of a million tiles that is only
+ *    ever seen small: the careful simplifier would tear holes in it (it smears a picture that runs over
+ *    several parts: give those a colour with --paint). --as writes the result under another name: a
+ *    second piece out of the same download (scripts/model-cuts.ts).
  * 3. Prints the animation clips and the rows to add to ASSET_LICENSES.md.
  */
 import { createHash } from 'node:crypto';
@@ -37,13 +55,15 @@ import { type Document, NodeIO, Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { flatten, join as joinPrimitives, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import { boxesOf, cutModel, nearestOf, paintOf, pointsOf, smoothNormals } from './model-cuts.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PRIVATE_ENV = join(ROOT, '.env.local');
 if (!process.env.SKETCHFAB_TOKEN && existsSync(PRIVATE_ENV)) process.loadEnvFile(PRIVATE_ENV);
 const API = 'https://api.sketchfab.com/v3';
 const GLTF_TRANSFORM = join(ROOT, 'node_modules/@gltf-transform/cli/bin/cli.js');
-const ALLOWED = ['cc0', 'by', 'by-sa'];
+/** The licences that can be used, as Sketchfab writes them. */
+const ALLOWED = ['CC0 Public Domain', 'CC Attribution', 'CC Attribution-ShareAlike'];
 
 const [uid, name] = process.argv.slice(2);
 const opt = (flag: string, def: string): string => {
@@ -59,25 +79,54 @@ interface ModelInfo {
   name: string;
   viewerUrl: string;
   user: { displayName: string; username: string; profileUrl: string };
-  license: { slug: string; label: string; url: string } | null;
+  license: { label: string; url: string } | null;
   isDownloadable: boolean;
   faceCount: number;
   vertexCount: number;
   animationCount: number;
 }
 
-const info = (await (await fetch(`${API}/models/${uid}`)).json()) as ModelInfo;
-const slug = info.license?.slug ?? '';
-if (!ALLOWED.includes(slug)) throw new Error(`"${info.name}" is licensed ${info.license?.label ?? 'unknown'}; only CC0, CC BY and CC BY-SA can be used`);
-if (!info.isDownloadable) throw new Error(`"${info.name}" is not downloadable`);
+/** source.json: what is known of a download. */
+interface Source {
+  uid: string;
+  name: string;
+  page: string;
+  author: { name: string; username: string; profile: string };
+  licence: string;
+  licenceUrl: string;
+  downloaded: string;
+  faces: number;
+  vertices: number;
+  animations: number;
+  files: { path: string; md5: string; size: number }[];
+}
+
 const dir = join(ROOT, 'assets/external/sketchfab', name);
-mkdirSync(dir, { recursive: true });
 const zipPath = join(dir, `${name}.gltf.zip`);
+const recordPath = join(dir, 'source.json');
+const md5 = (buf: Buffer): string => createHash('md5').update(buf).digest('hex');
+const written = existsSync(recordPath) ? (JSON.parse(readFileSync(recordPath, 'utf8')) as Source) : null;
+// Imported once more, a model that lies here already is not asked for again.
+const record = written?.uid === uid ? written : null;
+const ask = async (): Promise<ModelInfo> => {
+  const res = await fetch(`${API}/models/${uid}`);
+  if (!res.ok) throw new Error(`Sketchfab answered ${res.status} ${res.statusText} for ${uid}`);
+  return (await res.json()) as ModelInfo;
+};
+const info: ModelInfo = record
+  ? { name: record.name, viewerUrl: record.page, user: { displayName: record.author.name, username: record.author.username, profileUrl: record.author.profile }, license: { label: record.licence, url: record.licenceUrl }, isDownloadable: true, faceCount: record.faces, vertexCount: record.vertices, animationCount: record.animations }
+  : await ask();
+if (!ALLOWED.includes(info.license?.label ?? '')) throw new Error(`"${info.name}" is licensed ${info.license?.label ?? 'unknown'}; only CC0, CC BY and CC BY-SA can be used`);
+if (!info.isDownloadable) throw new Error(`"${info.name}" is not downloadable`);
+mkdirSync(dir, { recursive: true });
 const localZip = process.argv.includes('--zip') ? opt('--zip', '') : '';
+const here = !localZip && record && existsSync(zipPath) ? readFileSync(zipPath) : null;
 let zip: Buffer;
 if (localZip) {
   if (!existsSync(localZip)) throw new Error(`no such file: ${localZip}`);
   zip = readFileSync(localZip);
+} else if (here && md5(here) === record?.files[0]?.md5) {
+  zip = here;
 } else {
   const token = process.env.SKETCHFAB_TOKEN;
   if (!token) throw new Error('set SKETCHFAB_TOKEN to your Sketchfab API token (Settings > Password & API), in the environment or in .env.local, or pass --zip with a glTF archive downloaded from the model page; downloads need a free account');
@@ -105,9 +154,8 @@ if (!top.some((f) => f.endsWith('.gltf')) && top.length === 1 && statSync(join(e
 const gltfFile = readdirSync(extracted).find((f) => f.endsWith('.gltf'));
 if (!gltfFile) throw new Error('the archive has no .gltf file');
 
-const md5 = (buf: Buffer): string => createHash('md5').update(buf).digest('hex');
 writeFileSync(
-  join(dir, 'source.json'),
+  recordPath,
   `${JSON.stringify(
     {
       uid,
@@ -117,7 +165,7 @@ writeFileSync(
       licence: info.license?.label,
       licenceUrl: info.license?.url,
       attribution: `"${info.name}" by ${info.user.displayName} (${info.viewerUrl}), ${info.license?.label}`,
-      downloaded: new Date().toISOString().slice(0, 10),
+      downloaded: record?.files[0]?.md5 === md5(zip) ? record.downloaded : new Date().toISOString().slice(0, 10),
       faces: info.faceCount,
       vertices: info.vertexCount,
       animations: info.animationCount,
@@ -158,60 +206,13 @@ const triangles = (doc: GlbJson): number => {
   return (doc.nodes ?? []).reduce((sum, n) => sum + (n.mesh === undefined ? 0 : (perMesh[n.mesh] ?? 0)), 0);
 };
 
-/**
- * Area-weighted smooth normals over every face at a vertex's position, so UV seams do not show;
- * faces turned more than `crease` degrees from the vertex's own are left out (thin two-sided parts).
- */
-function smoothNormals(pos: ArrayLike<number>, idx: ArrayLike<number>, crease: number): Float32Array<ArrayBuffer> {
-  const nv = pos.length / 3;
-  const nt = Math.floor(idx.length / 3);
-  const fn = new Float64Array(nt * 3);
-  const own = new Float64Array(nv * 3);
-  for (let t = 0; t < nt; t++) {
-    const a = idx[t * 3]! * 3, b = idx[t * 3 + 1]! * 3, c = idx[t * 3 + 2]! * 3;
-    const ux = pos[b]! - pos[a]!, uy = pos[b + 1]! - pos[a + 1]!, uz = pos[b + 2]! - pos[a + 2]!;
-    const vx = pos[c]! - pos[a]!, vy = pos[c + 1]! - pos[a + 1]!, vz = pos[c + 2]! - pos[a + 2]!;
-    fn[t * 3] = uy * vz - uz * vy;
-    fn[t * 3 + 1] = uz * vx - ux * vz;
-    fn[t * 3 + 2] = ux * vy - uy * vx;
-    for (const v of [a / 3, b / 3, c / 3]) for (let k = 0; k < 3; k++) own[v * 3 + k]! += fn[t * 3 + k]!;
-  }
-  // Faces around each distinct position.
-  const group = new Map<string, number>();
-  const gid = new Uint32Array(nv);
-  for (let v = 0; v < nv; v++) {
-    const key = `${pos[v * 3]},${pos[v * 3 + 1]},${pos[v * 3 + 2]}`;
-    let g = group.get(key);
-    if (g === undefined) group.set(key, (g = group.size));
-    gid[v] = g;
-  }
-  const faces: number[][] = Array.from({ length: group.size }, () => []);
-  for (let k = 0; k < nt * 3; k++) faces[gid[idx[k]!]!]!.push((k / 3) | 0);
-  const cosC = Math.cos((crease * Math.PI) / 180);
-  const out = new Float32Array(nv * 3);
-  for (let v = 0; v < nv; v++) {
-    const ol = Math.hypot(own[v * 3]!, own[v * 3 + 1]!, own[v * 3 + 2]!) || 1;
-    const o = [own[v * 3]! / ol, own[v * 3 + 1]! / ol, own[v * 3 + 2]! / ol] as const;
-    let x = 0, y = 0, z = 0;
-    for (const t of faces[gid[v]!]!) {
-      const fx = fn[t * 3]!, fy = fn[t * 3 + 1]!, fz = fn[t * 3 + 2]!;
-      const l = Math.hypot(fx, fy, fz) || 1;
-      if ((fx * o[0] + fy * o[1] + fz * o[2]) / l < cosC) continue;
-      x += fx;
-      y += fy;
-      z += fz;
-    }
-    const l = Math.hypot(x, y, z);
-    out.set(l > 0 ? [x / l, y / l, z / l] : o, v * 3);
-  }
-  return out;
-}
-
 // One GLB, skeleton and clips intact, then meshopt and WebP textures. Heavy scans are simplified to
 // --max-triangles (meshoptimizer keeps UVs and skin weights: it only collapses edges onto existing
 // vertices), so no model costs more than its budget to load or, when drawn solid, to render.
-const out = join(ROOT, 'content/shared/creatures', `${name}.glb`);
-const raw = join(dir, `${name}.raw.glb`);
+const target = opt('--as', name);
+if (!/^[a-z0-9-]+$/.test(target)) throw new Error('--as takes a name of a-z, 0-9 and -');
+const out = join(ROOT, 'content/shared/creatures', `${target}.glb`);
+const raw = join(dir, `${target}.raw.glb`);
 const tx = (...args: string[]) => execFileSync(process.execPath, [GLTF_TRANSFORM, ...args], { stdio: 'inherit' });
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const edit = async (path: string, change: (doc: Document) => Promise<void> | void): Promise<void> => {
@@ -265,6 +266,13 @@ if (keepClips.length > 0 || dropTracks.length > 0 || restPose) {
     }
   });
 }
+const cuts = { keep: boxesOf(opt('--keep', '')), drop: boxesOf(opt('--drop', '')), pale: Number(opt('--pale', '0')), pieces: Number(opt('--pieces', '0')), nearest: nearestOf(opt('--nearest', '')), straighten: pointsOf(opt('--straighten', '')), shorten: opt('--shorten', '') ? (([behind, to]) => ({ behind: behind!, to: to! }))(opt('--shorten', '').split(',').map(Number)) : undefined, stand: process.argv.includes('--stand'), paint: paintOf(opt('--paint', '')), without: list('--without'), panes: boxesOf(opt('--pane', '')), far: Number(opt('--far', '0')) };
+if (cuts.keep.length > 0 || cuts.drop.length > 0 || cuts.pale || cuts.pieces || cuts.nearest || cuts.straighten.length > 0 || cuts.shorten || cuts.stand || Object.keys(cuts.paint).length > 0 || cuts.without.length > 0 || cuts.panes.length > 0 || cuts.far) {
+  await edit(raw, async (doc) => {
+    const { before, after } = await cutModel(doc, cuts);
+    if (before > 0) console.log(`  cut: ${before} -> ${after} triangles`);
+  });
+}
 const maxTriangles = Number(opt('--max-triangles', '60000'));
 const sourceTriangles = triangles(glbJson(raw));
 const ratio = Math.min(1, maxTriangles / sourceTriangles);
@@ -304,7 +312,7 @@ const doc = glbJson(out);
 console.log(`\n${out}`);
 console.log(`  triangles: ${sourceTriangles} -> ${triangles(doc)} (budget ${maxTriangles}), ${Math.round(readFileSync(out).length / 1024)} KB`);
 console.log(`  skins: ${doc.skins?.length ?? 0}, clips: ${(doc.animations ?? []).map((a) => a.name).join(', ') || 'none'}`);
-console.log(`\nASSET_LICENSES.md row:\n| \`content/shared/creatures/${name}.glb\` | Sketchfab "${info.name}" by ${info.user.displayName} (${info.viewerUrl}); glTF packed to GLB and optimised with glTF-Transform (meshopt, WebP textures) | ${info.license?.label} (attribution: ${info.user.displayName}) |`);
+console.log(`\nASSET_LICENSES.md row:\n| \`content/shared/creatures/${target}.glb\` | Sketchfab "${info.name}" by ${info.user.displayName} (${info.viewerUrl}); glTF packed to GLB and optimised with glTF-Transform (meshopt, WebP textures) | ${info.license?.label} (attribution: ${info.user.displayName}) |`);
 if (!existsSync(join(ROOT, '.gitignore')) || !readFileSync(join(ROOT, '.gitignore'), 'utf8').includes('assets/external/sketchfab/')) {
   console.log('\nNote: add assets/external/sketchfab/*/gltf/ and *.zip to .gitignore (keep source.json).');
 }

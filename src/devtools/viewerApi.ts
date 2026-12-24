@@ -36,6 +36,8 @@ export interface Viewer {
   set(state: ViewerState): void;
   /** Lets `seconds` pass at `hz` frames a second. */
   advance(seconds: number, hz?: number): Promise<void>;
+  /** Calls something of a layer in, as the world's events do: an animal's pass, a clip. */
+  call(layer: string, action: string, params: Readonly<Record<string, unknown>>): void;
   /** Drops a piece: `clear` lines (1 to 4) with an I piece into a prepared well, or 0 for a plain landing. */
   drop(clear: number): void;
   stats(): { drawCalls: number; triangles: number; geometries: number; textures: number; frameMs: number };
