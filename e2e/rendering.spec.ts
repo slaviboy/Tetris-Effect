@@ -92,6 +92,36 @@ test('post-processing and quality options apply live without errors', async ({ p
   }
 });
 
+test('a change of quality builds the world on screen again, and a game started right after one runs in its own world', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openMenu(page);
+  await startAndPlay(page, 'zen', 4);
+  const world = 'h.shell.renderSystem.environments.current';
+  const shown = () => hooks<string>(page, `${world} ? ${world}.manifest.id + ' ' + ${world}.ctx.quality.detail : 'none'`);
+  const settled = () => expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.environments.activeCount'), { timeout: 15_000 }).toBe(1);
+  const first = await hooks<string>(page, `${world}.manifest.id`);
+  expect(await shown()).toBe(`${first} high`);
+
+  // The world itself, not only the picture: more or fewer points, copies and layers.
+  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('graphics', { preset: 'low' }));
+  await expect.poll(shown, { timeout: 30_000 }).toBe(`${first} low`);
+  await settled();
+  expect(await hooks<string>(page, 'h.shell.session?.status')).toBe('running');
+
+  // The rebuild is due 0.4 seconds after a change: a game started in another world by then must stay in it.
+  const other = first === 'mirror-flats' ? 'golden-steppe' : 'mirror-flats';
+  await page.evaluate((stageId) => {
+    const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void; shell: { startGame(o: unknown): void } } }).__PRISMFALL__;
+    h.updateSection('graphics', { preset: 'high' });
+    h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId });
+  }, other);
+  await expect.poll(shown, { timeout: 30_000 }).toBe(`${other} high`);
+  await settled();
+  await page.waitForTimeout(1500);
+  expect(await shown()).toBe(`${other} high`);
+  expect(await hooks<string>(page, 'h.shell.session?.config.stageId')).toBe(other);
+});
+
 test('level up shifts the frame tint and surges its glow', async ({ page }) => {
   await openMenu(page);
   await page.getByTestId('menu-play').click();

@@ -13,6 +13,7 @@ import { NEUTRAL_LEVELS, type BackgroundLevels } from './living/intensity';
 import { EnvironmentMusicDirector, MUSIC_DRIVES, createMusicDrive } from './living/musicDirector';
 import { PLAY_KICK, decayKick, kickOf, kickScale, liftDrive } from './living/playKick';
 import { daylightShown, daylightTarget, easeDaylight, installDaylight } from './daylight';
+import { sameQuality } from './quality';
 import { StageEnvironment } from './StageEnvironment';
 import type { ReactivitySettings } from './reactivity';
 
@@ -31,6 +32,8 @@ const DEFAULT_FOG = { color: '#05040f', density: 0.002 };
 export class EnvironmentHost {
   private readonly active: Active[] = [];
   private readonly prepared = new Map<string, StageEnvironment>();
+  /** Worlds on screen whose place in the cache a newer build has taken: disposed when they have faded out. */
+  private readonly replaced = new Set<StageEnvironment>();
   private transitionSeconds = 2.5;
   current: StageEnvironment | null = null;
   reactivity: ReactivitySettings = {
@@ -125,10 +128,14 @@ export class EnvironmentHost {
     u.atmosphere.value = levels.atmosphere;
   }
 
-  /** Builds a stage environment off-scene and precompiles its shaders. Cached by stage id. */
+  /**
+   * Builds a stage environment off-scene and precompiles its shaders. Cached by stage id, for one
+   * set of quality settings. A build the settings changed under is no use to anyone: it comes back
+   * disposed, and is to be asked for again.
+   */
   async prepare(manifest: StageManifest, assets: StageAssets, quality: QualityInfo, onProgress?: (fraction: number) => void): Promise<StageEnvironment> {
     const cached = this.prepared.get(manifest.id);
-    if (cached) return cached;
+    if (cached && sameQuality(cached.ctx.quality, quality)) return cached;
     const ctx: EnvironmentContext = {
       stageId: manifest.id,
       scene: this.render.scene,
@@ -169,6 +176,13 @@ export class EnvironmentHost {
       env.setPresence(0);
     }
     onProgress?.(1);
+    if (!sameQuality(quality, this.render.quality())) {
+      env.dispose();
+      return env;
+    }
+    const older = this.prepared.get(manifest.id);
+    if (older && this.active.some((a) => a.env === older)) this.replaced.add(older);
+    else older?.dispose();
     this.prepared.set(manifest.id, env);
     this.evict(manifest.id);
     return env;
@@ -307,6 +321,7 @@ export class EnvironmentHost {
         if (next <= 0 && a.direction < 0) {
           a.env.group.removeFromParent();
           this.active.splice(i, 1);
+          if (this.replaced.delete(a.env)) a.env.dispose();
           continue;
         }
       }
@@ -375,6 +390,7 @@ export class EnvironmentHost {
     for (const env of this.prepared.values()) env.dispose();
     for (const a of this.active) if (![...this.prepared.values()].includes(a.env)) a.env.dispose();
     this.prepared.clear();
+    this.replaced.clear();
     this.active.length = 0;
   }
 }

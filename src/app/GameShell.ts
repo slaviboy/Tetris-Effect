@@ -10,7 +10,7 @@ import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
 import type { ActionEvent } from '../input/types';
 import type { InputAction } from '../settings/schema';
-import { getSettings, handlingFromSettings, replaceSettings, settingsStore, subscribeSettings, updateSection } from '../settings/store';
+import { getSettings, handlingFromSettings, reducedMotion, replaceSettings, settingsStore, subscribeSettings, updateSection } from '../settings/store';
 import { openSaveBackend, requestPersistentStorage, type SaveBackend } from '../storage/backend';
 import {
   HighScoreRepository,
@@ -230,13 +230,16 @@ export class GameShell {
       const browsing = ['stages', 'setup'].includes(appStore.getState().screen);
       if (!browsing || getSettings().audio.musicPreview || this.audio.stageId === null) void this.loadStageAudio(info);
     };
-    // Rebuild environments when their quality inputs change.
+    // Rebuild environments when their quality inputs change (what RenderSystem.quality gives them).
     let rebuildTimer: ReturnType<typeof setTimeout> | null = null;
     subscribeSettings(
-      (s) => `${s.graphics.environmentDetail}|${s.graphics.particleDensity}|${s.graphics.reflections}`,
+      (s) => `${s.graphics.environmentDetail}|${s.graphics.particleDensity}|${s.graphics.reflections}|${reducedMotion(s)}`,
       () => {
         if (rebuildTimer) clearTimeout(rebuildTimer);
-        rebuildTimer = setTimeout(() => void manager.rebuild(), 400);
+        rebuildTimer = setTimeout(() => {
+          // After a lost graphics device a new manager has taken over.
+          if (this.stageManager === manager) void manager.rebuild();
+        }, 400);
       },
     );
     // Show the attract world behind the menus as soon as possible.
@@ -424,7 +427,7 @@ export class GameShell {
   /** Ensures a stage is on screen before play, showing the loading screen while it builds. */
   private async ensureStage(stageId: string): Promise<void> {
     const manager = this.stageManager;
-    if (!manager || manager.activeId === stageId) return;
+    if (!manager || manager.isShown(stageId)) return;
     const info = getStage(stageId);
     if (!info?.available) return;
     appStore.setState({ loading: { label: info.manifest?.name ?? stageId, progress: 0 } });

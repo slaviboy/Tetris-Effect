@@ -80,6 +80,7 @@ React is never inside this loop. The HUD updates on events through a zustand van
   - Each world's `living.json` maps them onto its layers and schedules its events through the event director (music cues, ambient timers, groups).
   - Background intensity (Settings → World) scales the world's motion, music response, particles, light, events, creatures and atmosphere by target class.
   - None of it touches the board ([PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md)).
+- **One world at a time:** `StageManager` builds worlds on demand and `EnvironmentHost` crossfades them; only the world asked for last may take the screen. A world's detail is fixed when it is built, so a change of the quality settings builds the one on screen again beside the old copy and fades it in.
 - **Post-processing** (`RenderPipeline`): bloom, colour grading, tone mapping and AA, plus optional GTAO, DOF and FSR1 depending on quality (no screen-space reflections; reflections come from the environment map and material fresnel). MSAA is used only when no depth-based pass is active.
 
 ## 5. Audio

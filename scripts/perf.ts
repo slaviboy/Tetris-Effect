@@ -22,7 +22,7 @@ const opt = (name: string, def: string): string => {
 };
 const quick = args.includes('--quick');
 const seconds = Number(opt('seconds', quick ? '5' : '8'));
-/** Milliseconds between starting the game and measuring (heavy worlds finish building in this time). */
+/** Milliseconds between the world being alone on screen and measuring (late models, shaders and arrivals). */
 const settleMs = Number(opt('settle', '2500'));
 /** Run progress to hold the world at (0..1), or NaN for the game's own (a fresh run: 0). */
 const progress = Number(opt('progress', 'NaN'));
@@ -85,10 +85,25 @@ async function ensureServer(): Promise<ChildProcess | null> {
 
 /** Shape of the dev/test debug hooks used here (window.__PRISMFALL__). */
 interface Hooks {
-  shell: { aiStep(): boolean; startGame(o: { modeId: string; variantId: string; stageId: string }): void; quitToMenu(): void; previewProgress: number | null };
+  shell: { aiStep(): boolean; startGame(o: { modeId: string; variantId: string; stageId: string }): void; quitToMenu(): void; previewProgress: number | null; stageManager: { isShown(id: string): boolean }; renderSystem: { environments: { activeCount: number } } };
   perfStore: { getState(): Record<string, unknown> };
   updateSection(section: string, patch: unknown): void;
   getSettings(): { setup: { stageId: string } };
+}
+
+/**
+ * Waits until the world asked for is alone on screen, built for the preset asked for, and the one
+ * before it has faded out. A heavy world takes longer to arrive than any fixed settling time.
+ */
+async function worldShown(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      const { shell, getSettings } = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+      return shell.stageManager.isShown(getSettings().setup.stageId) && shell.renderSystem.environments.activeCount === 1;
+    },
+    undefined,
+    { timeout: 120_000 },
+  );
 }
 
 async function measure(page: Page): Promise<Omit<Result, 'stage' | 'backend' | 'preset' | 'resolution'>> {
@@ -146,6 +161,7 @@ try {
             h.shell.previewProgress = held;
             h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: h.getSettings().setup.stageId });
           }, Number.isNaN(progress) ? null : progress);
+          await worldShown(page);
           await page.waitForTimeout(settleMs);
           const m = await measure(page);
           const row: Result = { stage, backend, preset, resolution: res.name, ...m };
