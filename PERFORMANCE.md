@@ -13,6 +13,8 @@ All numbers here are measured with `npm run perf`, never estimated.
 | CPU time | Timing per subsystem: scene update and render encoding. |
 | 4K measurement | A 1920×1080 viewport at device pixel ratio 2, which renders 3840×2160 pixels. |
 
+**What "Ultra" means in the older tables.** Until 2026-12-24 a change of the quality settings did not reach the world on screen (it came back from the cache as it was), and the benchmark measures High first. So in every section measured before that day the Ultra cells show a world **built at High** under Ultra's resolution (1.25 times), shadows and post-processing. At its real Ultra a world has about twice the dots, grass and copies (1.4 for the detail times 1.5 for the particle density). The fault is fixed, and `scripts/perf.ts` now waits until the world asked for is alone on screen, built for the preset asked for, before it settles and measures. The matrix in [BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md) was taken at one preset a run and is not affected.
+
 **Test system:** AMD Radeon RX 9070 XT (RDNA 4), Ryzen 7 5800X3D, 32 GB RAM, Windows 10, Chrome 156, three r187.
 
 **All 23 worlds after the living-environment work (2026-11-04):** see [BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md).
@@ -107,6 +109,7 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 | coral-shallows, with its reef | WebGL 2 | 116 (14.3) | 91 (16.0) | 76 (16.4) | 79 (14.0) |
 
 - **Coral Shallows' first High cells are not kept.** It was measured straight after Golden Steppe, and its first cell at each resolution still counted the outgoing world (118 draw calls against 66 once it was alone), eight seconds of settling notwithstanding.
+- **The High cells of Mirror Flats are really Coral Shallows** (found on 2026-12-24, by their 61 draw calls against the 81 to 84 of its Ultra cells): a game started right after a change of preset ran in the world before it. Its right numbers are in the table of the 26 older worlds below.
 - **The reef costs Coral Shallows about a third of its frame rate.** Measured alone later the same day (`--stages coral-shallows`, raw data `perf-results/perf-2026-12-22T16-34-52-521Z.json`): twelve coral mounds and fifteen sea fans from the downloaded models, about 1.4 million triangles in all (two of the mound models would not simplify below 312,000 and 179,000 triangles), three schools of fish, and the water's light and haze on each.
 - **Golden Steppe was the heaviest world as first built**, and the `grass` layer was why: 200,000 blades at High (280,000 at Ultra), twelve vertices each, drawn unsorted and shaded pixel by pixel (three noise lookups and the clear front in every fragment), about half the cost being fill. It fell below 60 fps at 4K High on WebGL 2. The grass was then changed to be lit once per vertex, to take each blade's dryness from the planting and to be planted nearest first, so far blades fail the depth test before they are shaded: measured alone the same day (`--stages golden-steppe`, raw data `perf-results/perf-2026-12-22T16-50-48-910Z.json`), 1.4 to 1.9 times the frame rate, with the same picture.
 
@@ -144,6 +147,87 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 - **Where the GPU time goes** (4K High on WebGPU, measured by leaving one thing out at a time against the dev server, single 4 s cells): the grass about 2.2 ms, all the models about 1.2 ms, the cloud 0.5 ms, the terrain's shade pools and patches 0.6 ms.
 - **The sky's noise was the largest single cost and was taken out.** As first built the sky carried a drifting cloud noise (its `nebula`, seven octaves) and a Milky Way for the night (nine octaves, computed in daylight too): 1.7 ms and 1.8 ms at 4K, of a 10.5 ms frame (54 fps at 4K Ultra on WebGPU, 48 at 4K High on WebGL 2 in the first matrix, `perf-2026-12-23T01-49-17-572Z.json`). Without them the frame is 7.0 ms; the night sky keeps its stars and the day sky its cloud layer.
 - Not measured: the start of a run on its own (night: fireflies instead of cloud and eagles), the Low and Medium presets, 2560×1440.
+
+## The ten worlds of December, Savanna Dawn and Blackwater — 2026-12-24
+
+Measured with `node scripts/perf.ts --quick --stages <four worlds> --settle 5000 --seconds 4 --progress 1` in three runs of four worlds (full light, everything that arrives with the run there; 4 s a cell, the AI playing Zen, uncapped), **with the worlds really built for their preset** (see "How the benchmark works"). The machine was not idle: other programs were using it, so read these as a lower bound; the GPU times are the steadier figures. Raw data: `perf-results/perf-2026-12-24T05-03-40-701Z.json`, `perf-2026-12-24T05-10-28-589Z.json`, `perf-2026-12-24T05-18-07-244Z.json`, `perf-2026-12-24T05-23-57-015Z.json` for Monsoon Terraces and `perf-2026-12-24T06-17-08-526Z.json` for Blackwater as they are now (not committed).
+
+Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in ms**.
+
+| World | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Monsoon Terraces | WebGPU | 321 (4.5) · 2.0 | 302 (5.0) · 2.4 | 150 (8.4) · 4.7 | 145 (8.8) · 5.6 |
+| Monsoon Terraces | WebGL 2 | 178 (8.3) | 161 (8.5) | 132 (12.2) | 122 (11.7) |
+| Night Train | WebGPU | 594 (2.7) · 0.7 | 620 (2.5) · 0.9 | 224 (5.6) · 2.4 | 312 (4.4) · 2.2 |
+| Night Train | WebGL 2 | 273 (5.7) | 264 (5.5) | 172 (6.8) | 184 (6.0) |
+| Echo Hollow | WebGPU | 360 (4.9) · 1.3 | 434 (3.8) · 1.3 | 166 (8.2) · 3.9 | 203 (6.6) · 3.7 |
+| Echo Hollow | WebGL 2 | 211 (8.4) | 248 (4.6) | 144 (8.1) | 160 (7.6) |
+| Star Atlas | WebGPU | 444 (3.7) · 1.2 | 316 (7.3) · 1.8 | 174 (8.3) · 3.3 | 156 (9.1) · 4.7 |
+| Star Atlas | WebGL 2 | 216 (5.9) | 190 (8.0) | 147 (8.1) | 158 (7.0) |
+| Event Horizon | WebGPU | 400 (3.7) · 1.4 | 484 (3.2) · 1.3 | 139 (10.2) · 4.9 | 171 (8.5) · 4.3 |
+| Event Horizon | WebGL 2 | 248 (5.8) | 251 (5.3) | 123 (12.5) | 136 (9.6) |
+| Valley of Giants | WebGPU | 363 (4.5) · 1.4 | 367 (4.7) · 1.9 | 188 (5.9) · 3.7 | 166 (8.3) · 4.9 |
+| Valley of Giants | WebGL 2 | 211 (5.9) | 188 (6.0) | 142 (10.2) | 132 (11.4) |
+| Sundog Coast | WebGPU | 231 (5.0) · 3.3 | 210 (6.7) · 4.0 | 103 (10.7) · 7.8 | 86 (15.1) · 10.4 |
+| Sundog Coast | WebGL 2 | 141 (11.4) | 151 (8.3) | 97 (11.7) | 85 (14.3) |
+| Monarch Grove | WebGPU | 456 (2.7) · 1.3 | 460 (3.0) · 1.5 | 180 (5.9) · 3.9 | 179 (6.5) · 4.3 |
+| Monarch Grove | WebGL 2 | 247 (4.7) | 229 (5.2) | 146 (7.8) | 140 (8.3) |
+| Painted Springs | WebGPU | 298 (3.9) · 2.3 | 287 (5.2) · 2.7 | 141 (9.5) · 4.9 | 131 (10.6) · 6.2 |
+| Painted Springs | WebGL 2 | 168 (6.7) | 149 (7.7) | 116 (9.6) | 120 (9.4) |
+| Ink and Water | WebGPU | 500 (2.3) · 1.2 | 388 (2.9) · 1.9 | 182 (7.2) · 3.5 | 154 (8.3) · 5.3 |
+| Ink and Water | WebGL 2 | 228 (5.1) | 193 (5.9) | 138 (8.3) | 151 (7.3) |
+| Savanna Dawn | WebGPU | 163 (9.6) · 3.6 | 165 (9.7) · 4.3 | 103 (11.2) · 7.6 | 98 (18.6) · 8.6 |
+| Savanna Dawn | WebGL 2 | 264 (12.6) | 81 (15.3) | 76 (14.3) | 73 (15.1) |
+| Blackwater | WebGPU | 391 (3.7) · 1.1 | 306 (4.4) · 1.5 | 182 (11.4) · 3.2 | 211 (6.0) · 3.3 |
+| Blackwater | WebGL 2 | 229 (5.7) | 184 (6.9) | 126 (10.8) | 118 (10.2) |
+| Monsoon Terraces, as first built | WebGPU | 148 (9.6) · 4.6 | 101 (13.4) · 8.2 | 74 (16.0) · 11.3 | 48 (23.4) · 19.3 |
+| Monsoon Terraces, as first built | WebGL 2 | 156 (7.0) | 111 (10.8) | 80 (13.3) | 52 (21.2) |
+
+- **At the owner's display (2560×1080 at 144 Hz) all twelve stay above the refresh rate on WebGPU, at Ultra too:** the ten new worlds at 210 fps and more, Savanna Dawn at 163 to 165. On WebGL 2 every cell of the new worlds is above 140 there.
+- **At 4K Ultra on WebGPU** the slowest are Sundog Coast (86 fps, 10.4 ms of GPU time: snow, water and a sky full of ice crystals, all worked out per pixel) and Savanna Dawn (98 fps); the other nine new worlds run at 131 to 312.
+- **Monsoon Terraces was the one heavy world as first built** (101 fps at 2560×1080 Ultra, 48 at 4K Ultra). Its sky, its forty-five mirrors of that sky and its mist asked `mx_noise_float` more than twenty times a pixel, some four hundred operations each. Read from a small volume instead (`bakedNoise`, SDK 1.10), and with the sky drawn after the land that covers most of it, the same picture takes 2.4 ms of GPU time instead of 8.2 at 2560×1080 Ultra: three times the frame rate. What is left is mostly the mist (1.0 ms of it, measured by taking one layer out at a time) and the land with its water (0.4 ms).
+- **Ultra is often as fast as High** in the worlds drawn in points: twice the dots cost little beside the full-screen work, and the noise between cells is larger than the difference.
+- **Savanna Dawn is the one that costs the CPU:** 318 draw calls (133 to 141 before its animals were drawn in dots), because each of its 34 dotted animals is a cloud of points, a body under it that hides what is behind it, and a skeleton posed every frame; 4.4 ms of render encoding.
+- Not measured: the start of a run (night) on its own, the Low and Medium presets, the ten worlds with their models (they are not there yet; the dotted animals planned for Monsoon Terraces, Painted Springs and Valley of Giants will add draw calls of this kind).
+
+## The 26 older worlds, built for their preset — 2026-12-24
+
+The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).
+
+Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| World | High | Ultra | Draw calls, High and Ultra |
+|---|---|---|---|
+| Alpine Horizon | 639 (2.1) · 0.5 | 479 (3.0) · 0.7 | 43, 51 |
+| Ancient Garden | 728 (2.1) · 0.5 | 539 (2.6) · 0.7 | 32, 40 |
+| Ashen Vigil | 225 (5.2) · 3.4 | 159 (7.7) · 5.3 | 35, 37 |
+| Coral Shallows | 212 (6.0) · 3.5 | 210 (5.6) · 3.9 | 94, 99 |
+| Dark Storm | 379 (3.7) · 1.6 | 308 (4.6) · 2.3 | 65, 70 |
+| Dead Acre | 345 (3.7) · 1.8 | 339 (4.2) · 2.1 | 82, 90 |
+| Deep Cosmos | 374 (3.4) · 1.7 | 272 (4.7) · 2.6 | 43, 45 |
+| Ember Core | 319 (4.3) · 2.1 | 256 (5.2) · 2.9 | 40, 45 |
+| Ember Foundry | 400 (3.5) · 1.0 | 357 (3.8) · 1.4 | 233, 238 |
+| Enchanted Wilderness | 625 (2.4) · 0.7 | 522 (2.9) · 1.0 | 42, 50 |
+| Folded Sky | 695 (3.6) · 0.4 | 599 (4.4) · 0.3 | 32, 37 |
+| Frozen Kingdom | 295 (4.0) · 2.2 | 249 (5.1) · 3.0 | 50, 52 |
+| Future Nights | 590 (2.5) · 0.9 | 488 (3.0) · 1.3 | 42, 47 |
+| Golden Steppe | 260 (5.2) · 2.5 | 223 (9.0) · 3.4 | 115, 120 |
+| Luminous Tide | 276 (4.2) · 2.7 | 199 (6.7) · 4.0 | 34, 42 |
+| Mirror Flats | 398 (3.8) · 1.5 | 317 (4.0) · 2.3 | 73, 78 |
+| Moving Sands | 420 (2.8) · 1.6 | 322 (3.9) · 2.3 | 73, 75 |
+| Northern Lights | 190 (6.1) · 3.9 | 155 (7.1) · 5.4 | 93, 101 |
+| Red Horizon | 224 (6.9) · 3.0 | 176 (7.8) · 4.1 | 152, 158 |
+| The Abyss | 350 (4.3) · 1.6 | 314 (3.8) · 2.4 | 52, 57 |
+| The Last Frontier | 103 (12.4) · 5.9 | 112 (12.2) · 6.0 | 1228, 1230 |
+| The Lost Kingdom | 190 (5.6) · 4.2 | 200 (6.0) · 3.9 | 106, 108 |
+| The Veil | 121 (8.9) · 6.9 | 84 (13.2) · 9.9 | 166, 174 |
+| The Warden's Spire | 195 (6.0) · 3.9 | 167 (6.5) · 5.1 | 78, 83 |
+| The Web | 309 (4.7) · 1.8 | 301 (4.9) · 2.5 | 223, 228 |
+| Tradewind Cove | 185 (5.8) · 4.4 | 196 (5.8) · 4.4 | 51, 56 |
+
+- **24 of the 26 stay above the display's 144 Hz at Ultra** (155 to 599 fps). Real Ultra costs about 1.4 times the GPU time of High (median).
+- **The Veil (84 fps) is held by its ray-marched fog**, 9.9 ms of GPU time at Ultra; at High it makes 121. **The Last Frontier (112 fps) is held by the CPU**, which encodes 1,230 draw calls; the preset makes no difference to it. Both were so in November ([BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md): 126 and 111 at High).
+- These worlds look as they did before the work of December: the old and the new build were photographed beside each other on a stepped clock with a seeded `Math.random`, by night and by day, and compared pixel by pixel on both backends. What differs was changed on purpose (the great white of The Abyss, the fireflies' halos of Enchanted Wilderness). Red Horizon was compared on WebGPU only: its machines never stand the same way twice, and its old and new pictures differ no more than two of the old.
 
 ## Dark Storm
 

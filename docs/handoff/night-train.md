@@ -1,6 +1,6 @@
 # Handoff: Night Train
 
-`content/stages/night-train/`, order 61, blocks ruby glass (`#ff3d5a`), track "Sleeper to the Coast". **Finished as code** (24 December 2026): all of the idea is drawn, its own tests and `slots.json` are written, both backends, 16:9 and Low have been looked at. Left for the test phase: the real game with its track, GPU time, thumbnail, models.
+`content/stages/night-train/`, order 61, blocks ruby glass (`#ff3d5a`), track "Sleeper to the Coast". **Finished as code** (24 December 2026): all of the idea is drawn, its own tests and `slots.json` are written, both backends, 16:9, Low and Ultra have been looked at, the real game with its track as well; measured (PERFORMANCE.md) and photographed for the menus. Only the models are left.
 
 `stage.json` and `living.json` are the source, no generator is needed. Read [making-a-world.md](making-a-world.md) first: the owner's wishes, the stage, the budgets. This file only says what is special here.
 
@@ -21,7 +21,7 @@ In full, with what became of it.
 
 ## What the player sees
 
-- **Night, the start:** snowed fields as beads of light in furrows that turn past like spokes, wires dipping as frost, fence posts, ruby and amber signal lamps low over the snow with flat pools of light, far farms with smoke, a dotted waxing moon with cloud at the upper left, the Milky Way at the right, falling snow.
+- **Night, the start:** snowed fields as beads of light in furrows that turn past like spokes, wires dipping as frost, fence posts, ruby and amber signal lamps low over the snow with flat pools of light, far farms with smoke, a full moon in dots with cloud at the upper left, the Milky Way at the right, falling snow.
 - **Through the run** (progress): valley of villages (0.14), frozen lake with cracks, the moon's path and reflections (0.29), high mountains with driving snow (0.44), gorge with a river, frozen falls and first dawn colour (0.57), coast (0.70). Trains of 6 and 9 coaches pass at 0.22 and 0.52. Each region comes in from the right edge with the land itself.
 - **Day:** the sun low at the right over a blue and gold sea in rows of dots, a headland with the lighthouse at the left, fishing boats.
 - **Lock:** the signal lamp on that side wakes and lights the snow for about 1.7 s, and a puff of snow rises beside the board; a hard drop throws a bigger one.
@@ -80,13 +80,14 @@ The lighthouse turning, as a strip: `look close --at 0,1.5,31 --target -16.5,3,0
 - **Sun**: its glow ends at the horizon. **Summits** sharper (softened once). **Falls**: each has its own height, width and number of threads.
 - **Models**: the untested defaults of `scenery.ts` were a fifth of the land's light, now 3.2; new place `at: "lighthouse"`; `express.engine` is the room for the engine.
 
-**Never checked:** the music's own calls in the real game (tunnel on `section:break`, wave on `music:drop`, glitter on `music:peak`); all six regions in a row on the train's own clock, with the evening after the coast (its logic is tested); Ultra on screen; pictures wider than 21:9; `npm run perf`; VR.
+**Checked on 24 December:** Ultra at 2560×1080; the whole journey of six minutes in the game, region after region, to the sunrise; the frame rate (PERFORMANCE.md). The moon was a waxing one before, and the lens made an egg of it so far from the middle: it is full now and drawn round on the screen (`moonPlane` in `sky.ts`).
+
+**Never checked:** the music's own calls in the real game (tunnel on `section:break`, wave on `music:drop`, glitter on `music:peak`); the evening after the coast in a very long run (its logic is tested); pictures wider than 21:9; VR.
 
 ## Next steps
 
-1. In the test phase: `npm run content:thumbnails -- --stages night-train` and its entry in `assets.json`; `npm run perf`.
-2. The models of `slots.json`. Their dots (about 29,000) may come half out of `land.dots`; measure before cutting more.
-3. **Only if it helps:** two or three does galloping beside the train in the fields and the valley (`content/shared/creatures/doe.glb`, 5,216 triangles). At 13 units a second they would nearly stand still in the window. They need a small layer of their own: poses of the clip in a texture, the gait driven by the ground they cover, feet on `heightNode`; about 7,000 dots. `snowy-owl.glb` has no skeleton and cannot fly.
+1. The models of `slots.json`. Their dots (about 29,000) may come half out of `land.dots`; measure before cutting more.
+2. **Only if it helps:** two or three does galloping beside the train in the fields and the valley (`content/shared/creatures/doe.glb`, 5,216 triangles). At 13 units a second they would nearly stand still in the window. They need a small layer of their own: poses of the clip in a texture, the gait driven by the ground they cover, feet on `heightNode`; about 7,000 dots. `snowy-owl.glb` has no skeleton and cannot fly.
 
 ## Decisions, and why
 

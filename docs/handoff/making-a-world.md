@@ -16,6 +16,7 @@ The common part of the brief that the ten authors had (23 December 2026). It say
 - The board is 10 × 20 cells of one unit at the origin: x −5..5, y −10..10, z 0. The camera stands at about (0, 1.5, 31), looking towards −z; vertical field of view 42°. The owner plays at **2560×1080 (21:9)**, so the picture spans about ±42° horizontally and ±21° vertically; check 16:9 (±34°) too.
 - With its hold and next boxes the board covers about ±12° horizontally and the full height. **Keep the cone within about 20° of the view axis calm**: nothing bright, busy, large or fast behind or in front of the board. The scene lives left and right of it (14° to 42°), below it, and far behind it where it stays dim. Anything that flies past close goes around the board, never across it.
 - A thing at distance d and angle a stands at x = d·sin a, z = 31 − d·cos a. Typical distances: near 30 to 60 units, middle 60 to 140, far 140 to 400, horizon beyond (camera far plane about 2300). Put large quiet shapes far, detail in the middle, a little texture near.
+- **The lens stretches what stands far from the middle** (1.16 times at 30°, away from the middle). Land, clouds and creatures hide it; a moon or a sun becomes an egg. Draw a disc that much narrower: `moonPlane` in Night Train's `sky.ts`.
 - One world unit is one block. For living things use about three units to the metre near the board; landscapes may be compressed.
 - **Never add scene lights** (three.js lights): they would light the blocks. Light your own materials in their shaders.
 - **Never draw beams, rings, flares, halos or any invented effect on or over the board**, never pulse global light on the beat, never flash. The blocks' look (`litGlass`) and the clear and landing effects are the engine's.
@@ -58,6 +59,7 @@ Respect: `ctx.quality.detail` and `.particles` (via `scaledCount`), `ctx.quality
 ## 6. Engineering
 
 - **Budget per world**, High detail: at most about 160,000 dots of your own in all, 12 draw calls of your own, 0.3 ms of CPU a frame, 1.2 s of building on the CPU (yield with `await` between slices if you need more than 200 ms), 30 MB of GPU data. No loops over dots per frame: motion lives in the vertex shader.
+- **What fills the screen decides the frame rate**, not the dots. Noise in a sky, in water or in a veil is `bakedNoise` (SDK 1.10), never `mx_noise_float`; a solid sky is drawn after the solid land; a hundred large soft dots over each other cost more than a hundred thousand small ones.
 - At most 8 vertex buffers per material (`dotCloud` uses 4). No compute shaders, no storage buffers: everything must run on both WebGPU and WebGL 2. Loops in shaders: small and fixed. Uniform arrays (`uniformArray`) up to about 16 entries are fine for recent events.
 - Everything created is disposed in `dispose()`; every `ctx.assets.loadGLTF` has its `release`.
 - No allocation in `update()`. Clocks integrate `frame.dt` (a bindable speed must not make things jump). `frame.time` is the audio-independent frame clock, the same as `frameUniforms.time`.

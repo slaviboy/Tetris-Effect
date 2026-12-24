@@ -1164,3 +1164,51 @@ CC BY 4.0 models from Sketchfab, imported by `scripts/fetch-sketchfab.ts --zip` 
 | Modifications | packed to GLB, meshopt compression, WebP textures; packed and optimised (8,932 triangles, four skins, its one swimming clip); three small schools of reef fish |
 | Final format | `content/shared/creatures/reef-fish-school.glb` (source record: `assets/external/sketchfab/reef-fish-school/source.json`) |
 | Used by | Coral Shallows |
+
+## Photographs and measured land (the worlds of December 2026)
+
+Three of the ten worlds added on 2026-12-24 brought new outside files with them, listed here. The other seven make their land, sky and light in their own modules; where creatures appear before the wanted models are there, they are animals the project already had (above, and in `ASSET_LICENSES.md`): a bat in Echo Hollow, a humpback in Sundog Coast, the beasts of Star Atlas' constellations.
+
+### Forest Slope (Poly Haven HDRI)
+
+| Field | Value |
+|---|---|
+| Source URL | https://polyhaven.com/a/forest_slope |
+| Author | Andreas Mischok |
+| Licence | CC0 1.0 |
+| Modifications | `scripts/fetch-panorama.ts`: band from the tonemapped JPG (8192 x 1775, elevations -34 to +44 degrees), detail crop from the 16k HDR (5006 x 3549, uRange 0.3887..0.6943, tone curve matched). In both, the photograph's stitching seam in the sunlight on the moss, to the lower right of the board, is faded by hand (Pillow/numpy); a fresh download has it again |
+| Final files | `content/stages/monarch-grove/textures/forest_slope_band.webp`, `forest_slope_detail.webp` (source record: `assets/external/polyhaven/forest_slope/source.json`) |
+| Used by | Monarch Grove: the wood itself. Its near trunks are measured from the picture (`grove.ts`: azimuth, foot, width), stand in the world's depth and carry the butterflies |
+
+### Fir Tree 01 and Fir Sapling Medium (Poly Haven models)
+
+| Field | Value |
+|---|---|
+| Source URLs | https://polyhaven.com/a/fir_tree_01, /fir_sapling_medium |
+| Authors | Rob Tuytel (photography), Rico Cilliers (modeling) |
+| Licence | CC0 1.0 |
+| Modifications | The models are not shipped. Eight views of them are rendered in Blender (`assets/blender/scripts/tree_cards.py`), once in their own colour and once in white under three lights, and put side by side into two pictures (`scripts/painted_springs_textures.py firs`) |
+| Final files | `content/stages/painted-springs/textures/firs_colour.webp`, `firs_light.webp` (source records: `assets/external/polyhaven/fir_tree_01/source.json`, `fir_sapling_medium/source.json`) |
+| Used by | Painted Springs: the woods around the basin, lit by the hour of the run and from below by the springs |
+
+### Rock Boulder Dry and Aerial Grass Rock (Poly Haven textures)
+
+| Field | Value |
+|---|---|
+| Source URLs | https://polyhaven.com/a/rock_boulder_dry, /aerial_grass_rock |
+| Authors | Dimitrios Savva and Rico Cilliers; Rob Tuytel |
+| Licence | CC0 1.0 |
+| Modifications | 2k diffuse maps halved, large patches evened out so that no repeat shows, the rock made neutral grey (`scripts/painted_springs_textures.py ground`) |
+| Final files | `content/stages/painted-springs/textures/crust.webp`, `meadow.webp` |
+| Used by | Painted Springs: the sinter crust of the basin and the meadow at its edge |
+
+### Heights of the Na Pali coast, Kauai (USGS)
+
+| Field | Value |
+|---|---|
+| Source URL | https://registry.opendata.aws/terrain-tiles/ (Terrain Tiles on AWS, made by Mapzen) |
+| Data | United States 3DEP (formerly NED) and SRTM terrain data courtesy of the U.S. Geological Survey; ETOPO1 sea floor courtesy of NOAA |
+| Licence | Public domain (works of the United States Government) |
+| Modifications | Nine views of the fluted cliffs, drawn steeper than they are, with brush strokes traced down the slopes (`scripts/ink_and_water_mountains.py`: fetch, land, paint, pack) |
+| Final files | `content/stages/ink-and-water/textures/mountains.avif`, `content/stages/ink-and-water/mountains.json` (record of the 96 tiles, which are git-ignored: `assets/external/usgs/na-pali/source.json`) |
+| Used by | Ink and Water: its mountains |

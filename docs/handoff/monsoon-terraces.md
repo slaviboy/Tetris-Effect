@@ -1,8 +1,8 @@
 # Handoff: Monsoon Terraces
 
-`content/stages/monsoon-terraces/`, order 26, blocks emerald (`#3ddc84`), track "Water Steps" (`music/main.ts`, 140 BPM, finished: leave `music/` and `music.test.ts` as they are). Stopped on 23 December 2026, when work went back to one agent.
+`content/stages/monsoon-terraces/`, order 26, blocks emerald (`#3ddc84`), track "Water Steps" (`music/main.ts`, 140 BPM, finished: leave `music/` and `music.test.ts` as they are).
 
-**State (24 December 2026):** complete, with its own tests (141 in 12 files), looked at by night, at dawn and by day, at a clear and at a QUAD, on WebGPU and WebGL 2, with reduced motion, at low detail and at 16:9. Missing: the real game with its track, GPU time, the thumbnail, and the models. `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
+**State (24 December 2026):** complete, with its own tests (141 in 12 files), looked at by night, at dawn and by day, at a clear and at a QUAD, on WebGPU and WebGL 2, with reduced motion, at low detail, at Ultra and at 16:9, and in the real game with its track; measured and photographed for the menus. Only the models are missing. `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
 
 What is the same for all ten worlds is in [making-a-world.md](making-a-world.md). The direction for this one stands word for word at the end of this file.
 
@@ -34,11 +34,13 @@ What is the same for all ten worlds is in [making-a-world.md](making-a-world.md)
 - Broader and longer rays by day, warmer sun, fresher rice, more light in the drops where the moon does not reach.
 - Fireflies and lanterns are not drawn while none is lit: 12 draw calls by night, 11 by day.
 
-## Next steps, in order
+## What is left
 
-1. **Measure.** The stage takes 3 to 5 s to build in the viewer (11 s on WebGL 2), but its own work on the CPU is only about 0.6 s in Node; most of the rest is probably the compiling of shaders. GPU time was never measured. The water is the most expensive shader: 12 lamps, 6 drops, 5 trains of waves, 2 layers of rings and 3 octaves of cloud for every pixel. First things to save: `octaves: 3` in `water.ts` to 2, one of the two `RING_LAYERS`.
-2. **In the real game,** with the track: does the rain stop at "the rain stops", do the lanterns of the outro come and go, does water run over the top banks on a phrase; the sound of rain, gusts and drops; the first half minute after the menus.
-3. Thumbnail and documents with the shared work, then the models. **After any change to `land.shape`:** make the same change in `landShape.ts`, run the layout tool (see "Places for models"), and correct the ways in `slots.json` and `rice.fallow` (`slots.test.ts` says which no longer fit).
+**The models** (`slots.json`). After any change to `land.shape`: make the same change in `landShape.ts`, run the layout tool (see "Places for models"), and correct the ways in `slots.json` and `rice.fallow` (`slots.test.ts` says which no longer fit).
+
+## What it costs
+
+2.4 ms of GPU time at 2560×1080 Ultra (302 frames a second; 145 at 4K), of which the mist takes 1.0, land and water 0.4, sky, rays, rice, rain, glints and falling water 0.1 to 0.2 each. As first built it took 8.2 ms: sky, mirrors and mist asked three.js's noise function more than twenty times for every pixel. All noise is `bakedNoise` now, and the sky is drawn after the land (`domeMesh.renderOrder` in `sky.ts`). If more has to be saved: fewer and smaller `mist.veil` first, then `octaves: 3` in `water.ts` to 2, then one of the two `RING_LAYERS`.
 
 ## Files
 
@@ -121,9 +123,9 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 | `menu` | the whole valley, sharp mirrors | |
 | `lock` | drop, crown and rings show, on the hill of the column the piece fell in | easy to overlook by day |
 | `clear` (two lines) | the front in rice and water, then bright threads on the banks from the fifth frame | the threads are faint by day; judge them at full size |
-| `quad` | lanterns climb the hills in 8 to 9 s, with reflections, some rise | the end, when they go out and the rain returns, lies outside the strip and was never seen |
+| `quad` | lanterns climb the hills in 8 to 9 s, with reflections, some rise; filmed over a minute: a second QUAD keeps them, then they go out over 5 s and the rain returns | |
 
-**Never checked:** `drift`, a second QUAD while the lanterns burn, `worldEvents` in the picture, everything the real track sets off, sound, GPU time, VR, the protected-playfield and other end-to-end tests, memory when worlds change.
+**Never checked:** `worldEvents` in the picture, how the sounds of rain, gusts and drops sit under the track, VR.
 
 ## Turning it
 

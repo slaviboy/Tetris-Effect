@@ -1,65 +1,49 @@
-# Handoff: ten new worlds, ten tracks, two worlds reworked
+# Handoff: ten new worlds, waiting for their models
 
-For the one agent who continues. Read this first, then the file of the world you are working on. Written on 23 December 2026, when the owner went back from fifteen agents to one at a time.
+For whoever continues. Read this first, then the file of the world you are working on. Brought up to date on 24 December 2026, after the test phase.
 
 ## What the owner asked for
 
 > add 10 more levels and make improvemnt on the last recentyl with savana (improve movments animals, and make them made from dots like how we have all other) and the underwater (improve the animation the dots). Also 5 agent each a new unique tracks. Lanch 10 agents each working on its own new level (we will add the 3d models at the very end). NOW FOCUS ON IMPLEMANTATION CODE GENERATION + TEST GENERATION (Once finished, only then we test and we add the improvement 3D objects)
 
-And later: one agent at a time.
+And later: one agent at a time; finish all levels, then say when they are ready.
 
-So the order is: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 is done: every world is finished, with tests of its own. Next are the shared work and the documents below, then the test phase.
+So the order was: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 and 2 are done. **Only 3 is left, and it begins with the owner's downloads.**
 
 ## Where everything stands
 
-All ten agents stopped on 24 December 2026, just after midnight. The whole project was then checked once: lint, all three typechecks and 2,056 unit tests pass. That state is committed on `main`, world by world. Not run yet: the build, the end-to-end tests, performance, the measurement of the tracks.
-
-| World | Folder and handoff | State |
+| World | Its handoff file | Places kept for models |
 |---|---|---|
-| Valley of Giants | [valley-of-giants](valley-of-giants.md) | **finished** (147 tests, both backends, all settings, slots written). Test phase only |
-| Sundog Coast | [sundog-coast](sundog-coast.md) | **finished** (165 tests, both backends, all settings, slots written). Test phase only |
-| Star Atlas | [star-atlas](star-atlas.md) | **finished** (154 tests, both backends, all settings, slots written). Test phase only |
-| Event Horizon | [event-horizon](event-horizon.md) | **finished** (108 tests, both backends, all settings, slots written). Test phase only |
-| Echo Hollow | [echo-hollow](echo-hollow.md) | **finished** (140 tests, both backends, all settings, slots written). Test phase only |
-| Ink and Water | [ink-and-water](ink-and-water.md) | **finished** (146 tests, both backends, all settings, slots written); its mountains are painted from real cliffs now. Test phase only |
-| Painted Springs | [painted-springs](painted-springs.md) | **finished** (175 tests, both backends, all settings, slots written); now with woods and a photographed ground. Test phase only |
-| Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |
-| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
-| Monarch Grove | [monarch-grove](monarch-grove.md) | **finished** (171 tests, both backends, all settings, slots written); now stands in a photographed fir wood. Test phase only |
+| Valley of Giants | [valley-of-giants](valley-of-giants.md) | 7, and it needs them most: a valley of dinosaurs without dinosaurs |
+| Sundog Coast | [sundog-coast](sundog-coast.md) | 7 |
+| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | 7 (one, the rice planters, has no suitable free model) |
+| Ink and Water | [ink-and-water](ink-and-water.md) | 6 |
+| Night Train | [night-train](night-train.md) | 5 |
+| Echo Hollow | [echo-hollow](echo-hollow.md) | 5 |
+| Star Atlas | [star-atlas](star-atlas.md) | 4 |
+| Event Horizon | [event-horizon](event-horizon.md) | 4 |
+| Painted Springs | [painted-springs](painted-springs.md) | 3 |
+| Monarch Grove | [monarch-grove](monarch-grove.md) | 1 |
 
-The ten tracks are finished as code and not yet measured or heard: [music.md](music.md). What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).
+All ten are playable, tested, measured, photographed for the menus, licensed and documented. The ten tracks ([music.md](music.md)) are measured and in range; nobody has listened to them yet. What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).
 
-### Finished besides the new worlds
+Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their stripes, Blackwater's own water, lanterns and bait ball, the great white of The Abyss turned round. The other worlds are as they were: the old and the new build were photographed beside each other on both backends, world by world, and compared pixel by pixel (Red Horizon on WebGPU only; its machines never stand the same way twice).
 
-- **SDK 1.10**, all new options off by default, so existing worlds look as they did. Dots for components (`dotCloud`, `sampleModelDots`, `currents`), and for the `model` layer trails, pulses, a body under the dots, crisp and even dots, finer colours, strolling, stops on call. Documented in CONTENT_GUIDE.md (version table, sections 6.6 and 9) and PARTICLE_SURFACE_RENDERING.md, with tests beside every module.
-- **Savanna Dawn**: every animal in dots (points of light at night, painted by day, about 324,000 dots), three zebra companies, six elephants, giraffes, rhinoceros and lion that walk, stop and graze. `src/stages/walkers.test.ts` follows them for minutes: nobody walks through anybody.
-- **Blackwater**: water, lanterns and bait ball in its own `stage.ts`, dots that drift together, a great white that comes for the bait ball.
-- **The Abyss**: its great white swam tail first; her `yaw` is now 0.
-- **Shaders of dotted animals compile ahead** (`src/rendering/renderer/unveil.ts`): objects hidden by their layer mask had been left out.
-- Tools: `scripts/check-world.ts` and `scripts/view-world.ts` (in CLAUDE.md).
-- Documents: licences and rows of the ten tracks, the models' uses in Savanna Dawn and Blackwater.
+## What is left: the models
 
-## What is left, in order
+1. **The owner downloads them.** The exact list, with link, author, licence and purpose, is in [REAL_ASSET_PIPELINE.md](../../REAL_ASSET_PIPELINE.md) under "Wanted for the ten new worlds" (35) and in the table above it (the 13 dinosaur and Antarctic rows). Each as glTF, into `assets/external/sketchfab/`, under the name Sketchfab gives it. Or the owner sets a free Sketchfab token in the environment variable `SKETCHFAB_TOKEN`, and the script downloads by itself. The token is never written into a file or a chat.
+2. **Import:** `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` writes `content/shared/creatures/<name>.glb` and records the source; `--max-triangles`, `--max-texture` and `--clips` keep it small. Look at the printed clip names and the size: both are unknown until then.
+3. **Place it:** the world's `slots.json` holds a finished layer for each model (and the call-ins it adds). Set its `src`, its real clip names and its scale (the scales there are for a model one metre tall), and move it into `stage.json`. The entry leaves `slots.json`. Some places have a counterpart in the world's own code that has to know the model is there (Valley of Giants: take the herd's id off `unseen`): the entry says so.
+4. **Look at it moving**, at night and by day, in the game's own camera: `node scripts/view-world.ts <world> close --layer <id> --centre`, then `night dawn day`. `node scripts/inspect-world.ts --stage <id> --strides` prints whether legs race or drag. A creature is judged from the strip, never from the code.
+5. **Record it:** a row in [ASSET_LICENSES.md](../../ASSET_LICENSES.md) and the entry in the world's `assets.json`, the world's pictures again (`npm run content:thumbnails -- --stages <id>`), `node scripts/protectedPlayfield.ts --update`, its handoff file, and the numbers in PERFORMANCE.md if it is heavy.
+6. **When every place is filled or given up:** move `making-a-world.md` to `docs/`, link it from CONTENT_GUIDE.md and delete this folder.
 
-1. Done: **each world**, one after the other, checked with `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
-2. **Shared work**:
-   - Done: **strokes in true perspective** (`src/rendering/shaders/stroke.ts`, used by `stretch` in `dotCloud`), looked at in Blackwater, Sundog Coast, Event Horizon, Monsoon Terraces and Monarch Grove. Strokes that point into the picture are longer now, so Sundog Coast's blowing snow is a little brighter than it was tuned; the workaround in Monarch Grove's handoff is no longer needed.
-   - Done: **the blocks' hue**, by what the drift does on screen: it turns colours in linear light, and the same 8 degrees move gold by 7 but red by 20. Night Train 3, Ink and Water 2, Event Horizon 4, Monarch Grove 5, Monsoon Terraces 6, Star Atlas 4, Echo Hollow 10, the other three 8.
-   - **The first half minute of a real game.** After the menus `game.daylight` takes about 14 s to fall to 0, and a world that reads it can begin the night in the wrong state. The viewer builds a world already dark and never shows this: watch every world that reads the daylight in the real game.
-   - **Ultra** multiplies the counts by 1.4 (detail) and by 1.5 (particle density): 2.1 times High, about 330,000 dots a world. The worlds' own Ultra tests use a density of 1. Measure before deciding whether that needs a limit.
-   - Done: **the night's numbers** come from `DAYLIGHT` in the SDK; the worlds keep their own ways of undoing the night.
-   - Look for leftovers: `grep -nE "console\.|performance\.now" content/stages/*/*.ts`.
-3. **Documents:** a licence row for each world's own files (in its handoff), FEATURES.md (28 worlds become 38, 120 tracks become 130: the rows about distinct worlds, original music, §27 A and §40.8, and the notes at the end), README.md line 3, PROTECTED_PLAYFIELD.md (its count and its table) with `node scripts/protectedPlayfield.ts --update`, MUSIC_REACTIVE_ENVIRONMENTS.md (written by `node scripts/living-report.ts`).
-4. **The test phase**, in small parts because the machine is shared:
-   - `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`;
-   - end-to-end tests on a fresh test build (stop your own old preview server on 4174 first);
-   - every world in the game camera at progress 0 and 1, filmstrips of clears and QUADs, WebGPU and WebGL 2; Moving Sands must look exactly as before;
-   - the ten tracks measured ([music.md](music.md));
-   - frame times with `npm run perf`: Savanna Dawn first, because of its many dots; only measured numbers go into PERFORMANCE.md;
-   - thumbnails: `npm run content:thumbnails -- --stages <ids>` for the ten and for Blackwater and Savanna Dawn, whose old pictures no longer match.
-5. **Commit** after each world or shared change that passes, and push `main` to the private `origin`.
-6. **The models, last.** Every world has or will have a `slots.json`: complete layers waiting for a model. Give the owner one exact list (link, author, licence, what it is for; look at the thumbnail first; only CC0, CC BY or CC BY-SA, at most 500,000 faces, nothing from a game or film). They download, `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` imports. REAL_ASSET_PIPELINE.md already lists checked models for the dinosaurs and for Antarctica.
-7. **Clean up:** `node_modules/.tmp/` (`dottest`, `clips`, `where`, `feet.test.ts`, `vitest.*.config.ts`, `tsconfig.world-*.json`, `tsconfig.viewer.json`, `tsconfig.next.json`), `test-results/views/`, and this folder when nothing in it is needed any more.
+## Learnt in the test phase
+
+- **Ultra is the preset the game recommends for the owner's card.** It draws about twice the dots of High (`scaledCount`: 1.4 for the detail, 1.5 for the particle density), at 1.25 times the resolution. Look at a new model there as well.
+- **`mx_noise_float` is dear**: about four hundred operations a call. `bakedNoise` (SDK 1.10) reads the same noise from a small volume. Monsoon Terraces, whose sky and mirrors ask for it more than twenty times a pixel, uses nothing else.
+- **A solid sky is drawn after the land** (`renderOrder` above the land's), or it is worked out for every pixel the land then covers.
+- `scripts/perf.ts` waits until the world asked for is alone on screen, built for the preset asked for. Before 24 December 2026 it did not, and the game itself did not apply a change of quality to the world on screen (PERFORMANCE.md).
 
 ## Rules that matter most here
 

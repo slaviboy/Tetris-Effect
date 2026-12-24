@@ -1,6 +1,6 @@
 # Handoff: Echo Hollow
 
-`content/stages/echo-hollow/`, order 41, blocks orchid (`#d872ff`), track "What the Dark Says Back" (86 BPM, four beats to the bar, C phrygian). **Finished as code** (24 December 2026, second pass): every state has been looked at on both backends, at 16:9, Low, Ultra and with reduced motion; its own tests, `slots.json` and `assets.json` are written. Left for the test phase: the real game with its track, GPU time, thumbnail, models.
+`content/stages/echo-hollow/`, order 41, blocks orchid (`#d872ff`), track "What the Dark Says Back" (86 BPM, four beats to the bar, C phrygian). **Finished as code** (24 December 2026, second pass): every state has been looked at on both backends, at 16:9, Low, Ultra and with reduced motion; its own tests, `slots.json` and `assets.json` are written. The real game with its track has been looked at as well; measured (PERFORMANCE.md) and photographed for the menus. Only the models are left.
 
 **Checks** (`node scripts/check-world.ts echo-hollow`, run after the last edit): tests ok (10 files, 140 tests), types ok, lint ok. The viewer prints no error and no warning.
 
@@ -69,8 +69,7 @@ About 154,400 dots and 5 draw calls of its own; 34 with the board.
 
 ## What is left
 
-1. **In the game itself:** a run with music and sounds, the drives of the track (`node scripts/living-report.ts`), `npm run perf`, and the thumbnail (`previews/thumb.jpg`, then its entry in `assets.json`).
-2. **The models** (`slots.json`; what each one is and why it stands where it does is under "Places for models"). The component was tried with stand-ins in the real places: a rock scan in the five places of the crystals, the wagon as the boat with its lantern lit. Each model costs two draw calls (its points, and one instanced black body for each part of it). They look a little paler than the rock: `held` in `rock.ts` could be used in `figures.ts` as well.
+**The models** (`slots.json`; what each one is and why it stands where it does is under "Places for models"). The component was tried with stand-ins in the real places: a rock scan in the five places of the crystals, the wagon as the boat with its lantern lit. Each model costs two draw calls (its points, and one instanced black body for each part of it). They look a little paler than the rock: `held` in `rock.ts` could be used in `figures.ts` as well.
 
 ## Decisions, and what did not work
 
