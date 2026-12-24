@@ -1,4 +1,4 @@
-import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Vector2, type MRTNode, type Node, type Object3D, type Renderer } from 'three/webgpu';
+import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Vector2, type Node } from 'three/webgpu';
 import {
   abs,
   cameraPosition,
@@ -15,7 +15,6 @@ import {
   mrt,
   mx_noise_float,
   normalize,
-  output,
   positionLocal,
   positionWorld,
   reflector,
@@ -32,6 +31,7 @@ import type { ComponentFactory } from '../../../sdk/types';
 import { colorUniform, floatUniform, zColor, zVec3 } from './common';
 import { clearFront, clearFrontMotion } from '../../shaders/clearFront';
 import { glintField } from '../../shaders/glints';
+import { mirrorWorldOnly } from './mirror';
 
 const schema = z.object({
   y: z.number().default(-14),
@@ -99,33 +99,6 @@ const schema = z.object({
     .object({ glitter: z.number().min(0).default(0), swell: z.number().min(0).max(4).default(0), surf: z.number().min(0).default(0), color: zColor.optional() })
     .prefault({}),
 });
-
-/**
- * The reflector renders the scene with no MRT, where a material's `mrtNode` (bloom masks) would
- * replace its colour output; route plain renders to the colour output instead, and hide the
- * playfield and its effects while the mirrored view is drawn.
- */
-function reflectWorldOnly(node: ReturnType<typeof reflector>, scene: Object3D): void {
-  const outputOnly: MRTNode = mrt({ '': output });
-  outputOnly.setBlendMode('', outputOnly.getBlendMode('output'));
-  const base = node.reflector as unknown as { updateBefore(frame: { renderer: Renderer }): unknown };
-  const original = base.updateBefore.bind(base);
-  let hidden: Object3D[] | null = null;
-  base.updateBefore = (frame) => {
-    hidden ??= ['board', 'fx'].map((name) => scene.getObjectByName(name)).filter((o): o is Object3D => !!o);
-    const r = frame.renderer;
-    const setMRT = r.setMRT;
-    r.setMRT = (m: MRTNode | null) => setMRT.call(r, m ?? outputOnly);
-    const shown = hidden.map((o) => o.visible);
-    for (const o of hidden) o.visible = false;
-    try {
-      return original(frame);
-    } finally {
-      r.setMRT = setMRT;
-      hidden.forEach((o, i) => (o.visible = shown[i] as boolean));
-    }
-  };
-}
 
 /** Animated ocean surface with fresnel sky reflection, moon glint, glowing crests and clear ripples. */
 export const waterComponent: ComponentFactory<z.infer<typeof schema>> = {
@@ -304,7 +277,7 @@ export const waterComponent: ComponentFactory<z.infer<typeof schema>> = {
       mirror.target.rotateX(-Math.PI / 2);
       mirror.target.position.y = p.y;
       group.add(mirror.target);
-      reflectWorldOnly(mirror, ctx.scene);
+      mirrorWorldOnly(mirror, ctx.scene);
       // Fine ripples wobble the mirrored image slightly; calmer with distance.
       const rp = positionWorld.xz.mul(0.18);
       const wobble = vec2(mx_noise_float(vec3(rp, t.mul(0.15))), mx_noise_float(vec3(rp.add(7.3), t.mul(0.15)))).mul(r.distortion).mul(exp(positionWorld.xz.length().mul(-0.004)));

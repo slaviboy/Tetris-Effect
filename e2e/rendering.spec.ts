@@ -122,6 +122,17 @@ test('a change of quality builds the world on screen again, and a game started r
   expect(await hooks<string>(page, 'h.shell.session?.config.stageId')).toBe(other);
 });
 
+test('a world with a mirror takes over from one with shadows of its own, and back, without shader errors', async ({ page }) => {
+  test.setTimeout(120_000);
+  await openMenu(page);
+  // While they cross, the mirror shows the outgoing world as well, and that one draws its shadow map inside the mirrored view.
+  for (const stageId of ['dark-storm', 'the-veil', 'dark-storm', 'mirror-flats']) {
+    await page.evaluate((id) => (window as unknown as { __PRISMFALL__: { shell: { startGame(o: unknown): void } } }).__PRISMFALL__.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: id }), stageId);
+    await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 45_000 }).toBe(stageId);
+    await expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.environments.activeCount'), { timeout: 15_000 }).toBe(1);
+  }
+});
+
 test('level up shifts the frame tint and surges its glow', async ({ page }) => {
   await openMenu(page);
   await page.getByTestId('menu-play').click();

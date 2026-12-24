@@ -52,6 +52,7 @@ export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/current
 export { pixelSize } from '../rendering/shaders/pixels';
 export { bakedNoise, noiseAt } from '../rendering/shaders/bakedNoise';
 export { Noise2 } from '../rendering/environments/terrain/heightfield';
+export { mirrorWorldOnly } from '../rendering/environments/components/mirror';
 export { colorUniform, floatUniform, linear, seeded, scaledCount, zColor, zVec3 } from '../rendering/environments/components/common';
 export { runRecipe, makeRecipeEffect, BASE_RECIPE, type ClearRecipe } from '../rendering/fx/lineClearEffects';
 export { resolveBlockPreset, BLOCK_PRESETS, type BlockMaterialPreset } from '../rendering/materials/blockPresets';

@@ -1,6 +1,6 @@
-import { BufferAttribute, BufferGeometry, CircleGeometry, DataTexture, Group, LinearFilter, Mesh, MeshBasicNodeMaterial, RedFormat, RepeatWrapping, SRGBColorSpace, TextureLoader, UnsignedByteType, Vector3, type MRTNode, type Object3D, type Renderer, type Texture } from 'three/webgpu';
-import { cameraPosition, dot, exp, float, mix, mrt, mx_noise_float, normalize, normalWorld, output, positionWorld, reflector, screenUV, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { BufferAttribute, BufferGeometry, CircleGeometry, DataTexture, Group, LinearFilter, Mesh, MeshBasicNodeMaterial, RedFormat, RepeatWrapping, SRGBColorSpace, TextureLoader, UnsignedByteType, Vector3, type Texture } from 'three/webgpu';
+import { cameraPosition, dot, exp, float, mix, mrt, mx_noise_float, normalize, normalWorld, positionWorld, reflector, screenUV, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
+import { floatUniform, mirrorWorldOnly, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { fogModelFor } from './atmosphere';
 import { cast, noisePlane, release, shared, type F, type V2, type V3 } from './shared';
 import { createLighting, zLighting } from './surface';
@@ -26,35 +26,6 @@ const schema = z.object({
 });
 
 type Params = z.infer<typeof schema>;
-
-/** The reflector renders the world only (no playfield) and to the plain colour output. */
-function reflectWorldOnly(node: ReturnType<typeof reflector>, scene: Object3D, halfRate: boolean): void {
-  const outputOnly: MRTNode = mrt({ '': output });
-  outputOnly.setBlendMode('', outputOnly.getBlendMode('output'));
-  const base = node.reflector as unknown as { updateBefore(frame: { renderer: Renderer }): unknown };
-  const original = base.updateBefore.bind(base);
-  let hidden: Object3D[] | null = null;
-  let frameNo = 0;
-  base.updateBefore = (frame) => {
-    // On WebGL 2, or below High detail, the mirror is refreshed every other frame: it is a whole
-    // second render of the world, and still water changes slowly (measured on WebGL 2: no render
-    // object churn from skipping it, unlike the shadow capture).
-    const webgl = (frame.renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend !== true;
-    if ((halfRate || webgl) && frameNo++ % 2 === 1) return undefined;
-    hidden ??= ['board', 'fx'].map((name) => scene.getObjectByName(name)).filter((o): o is Object3D => !!o);
-    const r = frame.renderer;
-    const setMRT = r.setMRT;
-    r.setMRT = (m: MRTNode | null) => setMRT.call(r, m ?? outputOnly);
-    const shown = hidden.map((o) => o.visible);
-    for (const o of hidden) o.visible = false;
-    try {
-      return original(frame);
-    } finally {
-      r.setMRT = setMRT;
-      hidden.forEach((o, i) => (o.visible = shown[i] as boolean));
-    }
-  };
-}
 
 function loadTexture(ctx: EnvironmentContext, path: string, srgb: boolean): Texture {
   const url = ctx.assets.url(path);
@@ -258,7 +229,14 @@ export const landComponent: ComponentFactory<Params> = {
       mirror.target.rotateX(-Math.PI / 2);
       mirror.target.position.y = WATER;
       group.add(mirror.target);
-      reflectWorldOnly(mirror, ctx.scene, slow);
+      // On WebGL 2, or below High detail, the mirror is refreshed every other frame: it is a whole
+      // second render of the world, and still water changes slowly (measured on WebGL 2: no render
+      // object churn from skipping it, unlike the shadow capture).
+      let frameNo = 0;
+      mirrorWorldOnly(mirror, ctx.scene, (renderer) => {
+        const webgl = (renderer as unknown as { backend?: { isWebGPUBackend?: boolean } }).backend?.isWebGPUBackend !== true;
+        return (slow || webgl) && frameNo++ % 2 === 1;
+      });
       mirror.uvNode = screenUV.flipX().add(vec2(ripX, ripZ).mul(0.012 * p.water.ripples).mul(exp(dist.mul(-0.004))));
       refl = cast<V3>(mix(refl, mirror.rgb, p.water.reflection));
     }

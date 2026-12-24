@@ -1082,7 +1082,7 @@
     "type": "always"
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.10.0"
   },
   "thumbnail": "previews/thumb.jpg"
 }
