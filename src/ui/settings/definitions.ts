@@ -91,7 +91,7 @@ export const INTERFACE_TAB: TabDef = {
       section: 'interface',
       key: 'liveWorldPreviews',
       label: 'Live world previews',
-      description: 'Builds each world in 3D as you browse them. Off shows a picture instead, so browsing stays smooth.',
+      description: 'Shows worlds in 3D, moving, in the menus where you choose what to play. Off shows their pictures instead, so those menus stay smooth.',
     },
   ],
 };

@@ -31,6 +31,27 @@ export async function hooks<T>(page: Page, fn: string): Promise<T> {
   return page.evaluate(`(() => { const h = window.__PRISMFALL__; if (!h) return undefined; return ${fn}; })()`) as Promise<T>;
 }
 
+/**
+ * Moves the pointer aside and lets it rest, as a keyboard player's would. One that has just moved
+ * (a click counts) takes the focus from any card that a list opens or scrolls under it.
+ */
+export async function restPointer(page: Page): Promise<void> {
+  await page.mouse.move(4, 4);
+  await page.waitForTimeout(200);
+}
+
+/**
+ * The tests that go through every world or every track are cut into this many, and none needs
+ * another. Those of the tracks can run side by side; those of the worlds (tagged @worlds) build one
+ * after the other as fast as they can, which takes 4 to 7 GB of memory, and stay alone.
+ */
+export const PARTS = [1, 2, 3, 4] as const;
+
+/** What one of the parts takes of a list. */
+export function partOf<T>(all: readonly T[], part: (typeof PARTS)[number]): T[] {
+  return all.filter((_, i) => i % PARTS.length === part - 1);
+}
+
 /** Lets the built-in AI play the current session quickly by injecting timed inputs. */
 export async function autoplay(page: Page, pieces: number): Promise<void> {
   await page.evaluate(async (n) => {

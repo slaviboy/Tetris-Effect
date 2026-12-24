@@ -2,8 +2,10 @@ import type { ReactNode } from 'react';
 import { useNavScope } from '../navigation/useNavScope';
 import { Glyph, isGlyphLabel } from '../components/Glyph';
 import { useApp } from '../../app/stores';
+import type { StageInfo } from '../../stages/registry';
+import { usePicture } from './WorldBackdrop';
 
-/** Shared layout for menu screens: left column of typography over a scrim, world visible on the right. */
+/** Shared layout for menu screens: left column of typography over a scrim, the world on the right. */
 export function MenuScreen(props: {
   title?: string;
   subtitle?: string;
@@ -11,16 +13,16 @@ export function MenuScreen(props: {
   onTab?: (delta: number) => void;
   children: ReactNode;
   aside?: ReactNode;
-  /** Full-screen layer behind the scrim (a world's picture). */
-  backdrop?: ReactNode;
+  /** The world whose still picture stands behind this screen; none: the live world. */
+  picture?: StageInfo | null;
   wide?: boolean;
   testId?: string;
   footer?: ReactNode;
 }): ReactNode {
   const ref = useNavScope<HTMLDivElement>({ onBack: props.onBack, onTab: props.onTab });
+  usePicture(props.picture);
   return (
     <div className={`menu-screen ${props.wide ? 'wide' : ''}`} data-nav-scope ref={ref} data-testid={props.testId}>
-      {props.backdrop}
       <div className="menu-scrim" aria-hidden />
       <section className="menu-column">
         {props.title ? (

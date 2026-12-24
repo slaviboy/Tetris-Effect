@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks } from './fixtures';
+import { test, expect, openMenu, hooks, PARTS, partOf } from './fixtures';
 
 interface MemoryInfo {
   geometries: number;
@@ -12,10 +12,11 @@ interface MemoryInfo {
 const CYCLES = 5;
 
 /** Loading and unloading stages repeatedly must not leak GPU resources. */
-test('stage load/unload cycles return GPU memory to baseline', async ({ page }) => {
+for (const part of PARTS) test(`stage load/unload cycles return GPU memory to baseline (part ${part} of ${PARTS.length})`, { tag: '@worlds' }, async ({ page }) => {
   test.setTimeout(120_000);
   await openMenu(page);
-  const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
+  const ids = partOf(await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)'), part);
+  expect(ids.length).toBeGreaterThan(0);
   // Every world builds CYCLES times; the heaviest take about 5 s each, so budget by the world count.
   test.setTimeout(120_000 + ids.length * (CYCLES + 1) * 5_000);
   const settle = async (): Promise<MemoryInfo> => {

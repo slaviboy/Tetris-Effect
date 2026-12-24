@@ -96,6 +96,8 @@ export class GameShell {
   xr: XRManager | null = null;
   /** True while another loop (the XR session) drives frames instead of requestAnimationFrame. */
   private externalFrames = false;
+  /** The world of the game about to start is being built (the loading screen is up). */
+  private building = false;
   private readonly hapticListeners = new Set<(kind: 'drop' | 'clear' | 'quad' | 'lock') => void>();
   private readonly listenerPose = { position: new Vector3(), forward: new Vector3() };
   backend!: SaveBackend;
@@ -177,6 +179,9 @@ export class GameShell {
     registerBuiltinTransitions();
     this.view = await this.createView(canvas);
     this.setupStages();
+    appStore.subscribe((s, prev) => {
+      if (s.picture !== prev.picture || s.screen !== prev.screen) this.syncPicture();
+    });
     if (this.renderSystem) {
       this.xr = new XRManager(this.xrHost());
       void this.xr.detect();
@@ -244,6 +249,26 @@ export class GameShell {
     );
     // Show the attract world behind the menus as soon as possible.
     void manager.show(this.menuStageId(), { transition: 0 });
+  }
+
+  /**
+   * A still picture covers the world in the menus where the player chooses what to play. Nothing
+   * is drawn under it and no world is built, so those menus stay smooth. The headset shows the
+   * world whatever the page shows.
+   */
+  private get covered(): boolean {
+    return appStore.getState().picture !== null && !this.externalFrames;
+  }
+
+  /** Worlds wait while a picture covers them, except behind the loading screen, which is there for that. */
+  private syncPicture(): void {
+    const hold = this.covered && appStore.getState().screen !== 'loading';
+    this.stageManager?.hold(hold);
+    // The menu's music comes in with its world. When that has to wait, it comes by itself.
+    if (hold && this.audio.stageId === null) {
+      const info = getStage(this.menuStageId());
+      if (info) void this.loadStageAudio(info);
+    }
   }
 
   /** Builds the stage's audio description (composition module, ambience, SFX palette). */
@@ -430,13 +455,13 @@ export class GameShell {
     if (!manager || manager.isShown(stageId)) return;
     const info = getStage(stageId);
     if (!info?.available) return;
-    appStore.setState({ loading: { label: info.manifest?.name ?? stageId, progress: 0 } });
+    const report = (progress: number): void => appStore.setState({ loading: { stageId, label: info.manifest?.name ?? stageId, progress } });
+    report(0);
     navigate('loading', true);
-    const ok = await manager.show(stageId, {
-      transition: 1.2,
-      onProgress: (f) => appStore.setState({ loading: { label: info.manifest?.name ?? stageId, progress: f } }),
-    });
-    appStore.setState({ loading: null });
+    this.building = true;
+    // Under a picture nobody sees the world before it go.
+    const ok = await manager.show(stageId, { transition: this.covered ? 0 : 1.2, onProgress: report });
+    this.building = false;
     if (!ok) toast(`${info.manifest?.name ?? stageId} could not be loaded; playing in the neutral space instead.`, 'warning', 6000);
   }
 
@@ -669,7 +694,7 @@ export class GameShell {
       const best = top[0];
       hudStore.setState({ best: best ? (mode.metric === 'time' ? best.timeMs : best.score) : null });
     });
-    appStore.setState({ paused: false, pauseView: 'menu', results: null });
+    appStore.setState({ paused: false, pauseView: 'menu', results: null, loading: null });
     navigate('game');
     this.input.setContext('gameplay');
     session.begin(performance.now());
@@ -968,6 +993,9 @@ export class GameShell {
 
   /** Frame limiter: simulation and input run every rAF; only rendering is capped. */
   private shouldRender(now: number): boolean {
+    // Nothing is drawn under a still picture, but for the first frames of a world that has just been
+    // built: it warms up behind the loading screen, and the game starts without a hitch.
+    if (this.covered && (this.building || appStore.getState().screen !== 'loading')) return false;
     const cap = getSettings().graphics.fpsCap;
     // The headset sets the pace in VR; the desktop frame cap must never drop headset frames.
     if (cap === 'display' || this.externalFrames) return true;
@@ -996,6 +1024,7 @@ export class GameShell {
   beginExternalFrames(): void {
     this.externalFrames = true;
     cancelAnimationFrame(this.rafId);
+    this.syncPicture();
   }
 
   endExternalFrames(): void {
@@ -1003,6 +1032,7 @@ export class GameShell {
     this.externalFrames = false;
     this.lastFrame = 0;
     this.rafId = requestAnimationFrame(this.frame);
+    this.syncPicture();
   }
 
   externalFrame(now: number): void {
@@ -1064,6 +1094,8 @@ export class GameShell {
       // Only real music produces visual beat cues (not the silent metronome stand-in).
       if (this.audio.hub.playing && hasCueListeners()) for (const b of beats) emitCue({ kind: 'beat', downbeat: b.downbeat });
     }
+    // No world is there to hear the beats that pass under a picture.
+    if (this.covered) this.pendingBeats.length = 0;
     let events: GameEvent[] = [];
     const session = this.session;
     if (session) events = session.update(t);

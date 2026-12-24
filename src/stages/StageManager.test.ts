@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { registerBuiltinComponents } from '../rendering/environments/builtins';
 import type { StageEnvironment } from '../rendering/environments/StageEnvironment';
 import type { RenderSystem } from '../rendering/renderer/RenderSystem';
@@ -191,5 +191,97 @@ describe('a change of the quality settings', () => {
     w.setQuality(HIGH);
     await w.sm.rebuild();
     expect(w.built()).toEqual(['mirror-flats high']);
+  });
+});
+
+/** A manager over a stand-in for EnvironmentHost that builds a world in three steps, pausing before each as the host does. */
+function inSteps() {
+  /** The steps taken, in order: "world step". */
+  const steps: string[] = [];
+  /** What happens while a step is being taken. */
+  let during: ((step: number) => void) | null = null;
+  const screen: string[] = [];
+  const environments = {
+    current: null as FakeWorld | null,
+    prepare: async (manifest: { id: string }, _assets: unknown, quality: QualityInfo, onProgress: (f: number) => void, pause: () => Promise<void>) => {
+      for (const step of [1, 2, 3]) {
+        await pause();
+        steps.push(`${manifest.id} ${step}`);
+        onProgress(step / 3);
+        during?.(step);
+      }
+      return { id: manifest.id, ctx: { quality }, disposed: false };
+    },
+    activate: (env: FakeWorld) => {
+      environments.current = env;
+      screen.push(env.id);
+    },
+  };
+  const sm = new StageManager({ environments, feedback: {}, setBlockDesign: () => undefined, quality: () => HIGH } as unknown as RenderSystem);
+  /** A picture comes over the world during this step. */
+  const coverDuring = (step: number) => (during = (n) => void (n === step && sm.hold(true)));
+  return { sm, steps, screen, coverDuring };
+}
+
+describe('builds under a still picture', () => {
+  it('wait between two steps, and go on when the picture has gone', async () => {
+    const { sm, steps, screen, coverDuring } = inSteps();
+    coverDuring(1);
+    const shown = sm.show('mirror-flats');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(steps).toEqual(['mirror-flats 1']);
+    expect(screen).toEqual([]);
+
+    sm.hold(false);
+    expect(await shown).toBe(true);
+    expect(steps).toEqual(['mirror-flats 1', 'mirror-flats 2', 'mirror-flats 3']);
+    expect(screen).toEqual(['mirror-flats']);
+  });
+
+  it('do not go on when one menu gives way to another (the picture goes and comes in one go)', async () => {
+    const { sm, steps } = inSteps();
+    sm.hold(true);
+    void sm.show('mirror-flats');
+    await new Promise((r) => setTimeout(r, 20));
+    sm.hold(false);
+    sm.hold(true);
+    await new Promise((r) => setTimeout(r, 40));
+    expect(steps).toEqual([]);
+  });
+
+  it('are given up when a game starts in another world, which does not have to share the machine with them', async () => {
+    const complaint = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { sm, steps, screen } = inSteps();
+    sm.hold(true);
+    const menuWorld = sm.show('mirror-flats');
+    await new Promise((r) => setTimeout(r, 20));
+    // As the shell does: the loading screen lets builds go on, and the game asks for its world.
+    sm.hold(false);
+    const game = sm.show('golden-steppe');
+    expect(await game).toBe(true);
+    expect(await menuWorld).toBe(false);
+    expect(steps).toEqual(['golden-steppe 1', 'golden-steppe 2', 'golden-steppe 3']);
+    expect(screen).toEqual(['golden-steppe']);
+    expect(sm.activeId).toBe('golden-steppe');
+    expect(complaint).not.toHaveBeenCalled();
+    // It can be asked for again, and is built from the start.
+    expect(await sm.show('mirror-flats')).toBe(true);
+    expect(steps.slice(3)).toEqual(['mirror-flats 1', 'mirror-flats 2', 'mirror-flats 3']);
+    complaint.mockRestore();
+  });
+
+  it('go on for a game in the same world, whose loading bar starts where the build stands', async () => {
+    const { sm, steps, coverDuring } = inSteps();
+    coverDuring(2);
+    void sm.show('mirror-flats');
+    await new Promise((r) => setTimeout(r, 60));
+    expect(steps).toEqual(['mirror-flats 1', 'mirror-flats 2']);
+    sm.hold(false);
+    const seen: number[] = [];
+    expect(await sm.show('mirror-flats', { onProgress: (f) => seen.push(f) })).toBe(true);
+    expect(steps).toEqual(['mirror-flats 1', 'mirror-flats 2', 'mirror-flats 3']);
+    expect(seen[0]).toBeCloseTo(0.08 + (2 / 3) * 0.92);
+    expect(seen.at(-1)).toBeCloseTo(1);
+    expect([...seen].sort((a, b) => a - b)).toEqual(seen);
   });
 });

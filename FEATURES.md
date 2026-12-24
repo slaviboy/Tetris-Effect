@@ -147,6 +147,7 @@ How to read the Evidence column:
 | Customisable HUD: next on/off and count, per-element visibility, scale, opacity, mirroring | Done | Interface and Gameplay tabs (`src/ui/settings/definitions.ts`), `Hud.tsx` |
 | Every listed menu: main, modes, campaign, stage select, pause, results, high scores, settings tabs | Done | `src/ui/menus/`, `src/ui/settings/`; `e2e/smoke.spec.ts`, `e2e/screens.spec.ts` |
 | Keyboard and controller navigation everywhere | Done | `src/ui/navigation/MenuNavigator.ts`; `e2e/smoke.spec.ts`, `e2e/gamepad.spec.ts` |
+| The menus where the player chooses what to play stay smooth: a still picture of the world, nothing drawn or built behind it | Done | `WorldBackdrop.tsx`, `GameShell.ts` (`syncPicture`, `shouldRender`), `StageManager.hold`; `e2e/menu-pictures.spec.ts`, `StageManager.test.ts`, `EnvironmentHost.test.ts` |
 
 ## §10 Game modes
 
@@ -261,7 +262,7 @@ How to read the Evidence column:
 | C, D. Each world looks and sounds different, with independent audiovisual control | Done / Manual check | Per-world environment, blocks, palette, lighting, music, ambience, impact profile, clear effect and transition in each manifest |
 | E. Discover, validate, load on demand, preview, cache, unload, dispose, handle errors, show progress, preload | Done | `registry.ts`, `StageManager.ts`, `EnvironmentHost.ts`, `LoadingScreen` in `src/ui/menus/screens.tsx`; `e2e/stage-memory.spec.ts`, `e2e/stages.spec.ts` |
 | F. New worlds without core changes | Partial | Environments, line clears and transitions can come from content through the SDK. New block surface types, SFX timbre presets and impact profiles still need code in `src/`: the SDK has no registry for them, and manifests can only tune built-in presets (`blocks.overrides`, inline `sfx.material`) |
-| G. Stage select built from manifests: art, name, description, music preview, live preview, lock state, completion, loading | Done | `StageSelect.tsx`; `e2e/stage-select.spec.ts` |
+| G. Stage select built from manifests: art, name, description, music preview, live preview (a setting, off by default), lock state, completion, loading | Done | `StageSelect.tsx`; `e2e/stage-select.spec.ts` |
 | New stages never break saved progress | Done | `storage.test.ts` ("keeps old progress readable when new stages are added") |
 | H. Documented local content packs | Partial | Build-time packs only: `content/packs/<pack>/pack.json` plus `stages/`, discovered at build time with an engine-version check (`registry.ts`). A pack needs a rebuild; there is no runtime (in-browser) pack import, no pack in the repository and no test that exercises packs |
 | Versioned manifests, dependency validation, compatibility checks | Done | `requires.sdk`, `requires.components`, `satisfiesRange`; `content.test.ts` ("checks semver ranges", "reports unknown components…") |

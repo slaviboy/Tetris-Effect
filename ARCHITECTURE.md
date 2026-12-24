@@ -56,7 +56,7 @@ Each `requestAnimationFrame` callback runs these steps in order:
    - Advances at most 100 ms per frame. Anything beyond that shifts the time base instead of applying burst gravity.
 3. **Event dispatch.** Engine events are drained into the feedback, SFX and music systems and the HUD store.
 4. **Music signals.** The audio clock, read through `getOutputTimestamp` and smoothed, gives the beat phase. The analysis frames supply the `AudioFeatures`.
-5. **Render.** The frame limiter may skip **only** this step; simulation and input still run.
+5. **Render.** The frame limiter may skip **only** this step; simulation and input still run. It is skipped as well while a still picture covers the world (below).
 
 React is never inside this loop. The HUD updates on events through a zustand vanilla store. The timer text is written through a ref at about 20 Hz.
 
@@ -81,6 +81,11 @@ React is never inside this loop. The HUD updates on events through a zustand van
   - Background intensity (Settings → World) scales the world's motion, music response, particles, light, events, creatures and atmosphere by target class.
   - None of it touches the board ([PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md)).
 - **One world at a time:** `StageManager` builds worlds on demand and `EnvironmentHost` crossfades them; only the world asked for last may take the screen. A world's detail is fixed when it is built, so a change of the quality settings builds the one on screen again beside the old copy and fades it in.
+- **Still pictures in the menus:** drawing a world takes most of a 144 Hz frame and building one holds the page up for tenths of a second at a time, which made the menus where the player chooses what to play stutter. So the mode list, the mode set-up, world select, the level editor, Voyage and the loading screen show the world's picture (`previews/backdrop.jpg`) instead.
+  - A screen asks for one with `usePicture`; `WorldBackdrop` is the one layer behind all of them, so the picture stays put from screen to screen and crossfades when another world comes into focus.
+  - While `appStore.picture` is set, `GameShell` draws nothing and holds the builds: `StageManager.hold` makes them wait between two layers, and one that has waited is given up when another world is wanted by then. The world's music does not wait.
+  - The loading screen shows the picture too, but lets the build go on. The world's first frames are drawn under it, and then it fades.
+  - Settings → Interface → Live world previews (off by default) shows the worlds themselves in these menus.
 - **Post-processing** (`RenderPipeline`): bloom, colour grading, tone mapping and AA, plus optional GTAO, DOF and FSR1 depending on quality (no screen-space reflections; reflections come from the environment map and material fresnel). MSAA is used only when no depth-based pass is active.
 
 ## 5. Audio

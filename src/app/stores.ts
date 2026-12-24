@@ -63,7 +63,12 @@ export interface AppState {
   readonly audioUnlocked: boolean;
   readonly renderer: RendererInfo | null;
   readonly pads: readonly PadInfo[];
-  readonly loading: { readonly label: string; readonly progress: number } | null;
+  readonly loading: { readonly stageId: string; readonly label: string; readonly progress: number } | null;
+  /**
+   * The world whose still picture stands behind the menu in place of the world itself, or null.
+   * Menu screens set it (usePicture); while it is there the shell neither draws nor builds a world.
+   */
+  readonly picture: string | null;
   readonly storageKind: string;
   readonly fatalError: string | null;
   /** Device used most recently (for button hints). */
@@ -82,6 +87,7 @@ export const appStore = createStore<AppState>(() => ({
   renderer: null,
   pads: [],
   loading: null,
+  picture: null,
   storageKind: 'unknown',
   fatalError: null,
   device: 'keyboard',

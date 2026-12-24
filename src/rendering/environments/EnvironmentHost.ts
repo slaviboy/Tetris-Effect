@@ -14,7 +14,7 @@ import { EnvironmentMusicDirector, MUSIC_DRIVES, createMusicDrive } from './livi
 import { PLAY_KICK, decayKick, kickOf, kickScale, liftDrive } from './living/playKick';
 import { daylightShown, daylightTarget, easeDaylight, installDaylight } from './daylight';
 import { sameQuality } from './quality';
-import { StageEnvironment } from './StageEnvironment';
+import { StageEnvironment, type BuildPause } from './StageEnvironment';
 import type { ReactivitySettings } from './reactivity';
 
 interface Active {
@@ -131,9 +131,10 @@ export class EnvironmentHost {
   /**
    * Builds a stage environment off-scene and precompiles its shaders. Cached by stage id, for one
    * set of quality settings. A build the settings changed under is no use to anyone: it comes back
-   * disposed, and is to be asked for again.
+   * disposed, and is to be asked for again. `pause` is awaited between its steps; when that
+   * rejects, the build is given up with the same error.
    */
-  async prepare(manifest: StageManifest, assets: StageAssets, quality: QualityInfo, onProgress?: (fraction: number) => void): Promise<StageEnvironment> {
+  async prepare(manifest: StageManifest, assets: StageAssets, quality: QualityInfo, onProgress?: (fraction: number) => void, pause?: BuildPause): Promise<StageEnvironment> {
     const cached = this.prepared.get(manifest.id);
     if (cached && sameQuality(cached.ctx.quality, quality)) return cached;
     const ctx: EnvironmentContext = {
@@ -151,7 +152,13 @@ export class EnvironmentHost {
       },
       view: this.view,
     };
-    const env = await StageEnvironment.build(manifest, ctx, (f) => onProgress?.(f * 0.85));
+    const env = await StageEnvironment.build(manifest, ctx, (f) => onProgress?.(f * 0.85), undefined, pause);
+    try {
+      await pause?.();
+    } catch (err) {
+      env.dispose();
+      throw err;
+    }
     // Every material of the world answers the daylight (before its shaders are compiled).
     installDaylight(env.group);
     // The `wave` action: a front from the music, only for the world on screen.

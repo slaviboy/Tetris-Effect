@@ -1,5 +1,6 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { test, expect, openMenu } from './fixtures';
+import type { Page } from '@playwright/test';
+import { test, expect, openMenu, PARTS } from './fixtures';
 
 /**
  * §24 acceptance corpus: nine synthesized styles rendered offline by the real synthesizer and
@@ -27,6 +28,13 @@ interface StyleReport {
   minFeature: number;
   maxFeature: number;
   silentEnergy: number | null;
+}
+
+/** The mode list keeps a still picture over the world: nothing is drawn, and the renders get the machine. */
+async function openQuietly(page: Page): Promise<void> {
+  await openMenu(page);
+  await page.getByTestId('menu-play').click();
+  await expect(page.getByTestId('mode-select')).toBeVisible();
 }
 
 type Lab = { lab: () => Promise<Record<string, ((...a: unknown[]) => unknown) | undefined>> };
@@ -105,34 +113,42 @@ test.describe('music analysis acceptance corpus', () => {
     expect(get('sandstone', 'hardDrop').seconds).toBeGreaterThan(get('wood', 'lock').seconds);
   });
 
-  test('every SFX in every preset and every shipped track keeps headroom without NaN or DC', async ({ page }) => {
-    await openMenu(page);
-    // Two 12 s renders per track, beside a world that keeps drawing: the time allowed follows the
-    // size of the soundtrack (it outgrew a fixed ten minutes at 102 tracks).
-    const shipped = await page.evaluate(async () => {
+  test('every SFX in every preset keeps headroom without NaN', async ({ page }) => {
+    await openQuietly(page);
+    const effects = await page.evaluate(async () => {
       const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
-      return ((await lab.shippedCompositions!()) as unknown[]).length;
+      return (await lab.checkSfx!((await lab.sfxPresetNames!()) as string[])) as { id: string; preset: string; peakDb: number; nan: boolean }[];
     });
-    test.setTimeout(180_000 + shipped * 10_000);
-    const result = await page.evaluate(async () => {
-      const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
-      const names = (await lab.sfxPresetNames!()) as string[];
-      const effects = (await lab.checkSfx!(names)) as { id: string; preset: string; peakDb: number; nan: boolean }[];
-      const tracks = (await lab.checkCompositions!(await lab.shippedCompositions!(), 24)) as { id: string; peakDb: number; dc: number; nan: boolean }[];
-      return { effects, tracks };
-    });
-    expect(result.effects.length).toBeGreaterThan(20);
-    for (const e of result.effects) {
+    expect(effects.length).toBeGreaterThan(20);
+    for (const e of effects) {
       expect.soft(e.nan, `${e.preset}/${e.id}`).toBe(false);
       expect.soft(e.peakDb, `${e.preset}/${e.id} peak`).toBeLessThanOrEqual(-1);
       expect.soft(e.peakDb, `${e.preset}/${e.id} audible`).toBeGreaterThan(-40);
     }
-    expect(result.tracks.length).toBe(shipped);
-    expect(shipped).toBeGreaterThanOrEqual(3);
-    for (const t of result.tracks) {
-      expect.soft(t.nan, t.id).toBe(false);
-      expect.soft(t.peakDb, `${t.id} peak`).toBeLessThanOrEqual(-1);
-      expect.soft(Math.abs(t.dc), `${t.id} DC`).toBeLessThan(0.005);
-    }
   });
+
+  for (const part of PARTS) {
+    test(`every shipped track keeps headroom without NaN or DC (part ${part} of ${PARTS.length})`, async ({ page }) => {
+      await openQuietly(page);
+      // Two 12 s renders per track: the time allowed follows the size of the soundtrack (it outgrew
+      // a fixed ten minutes at 102 tracks).
+      const shipped = await page.evaluate(async () => {
+        const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+        return ((await lab.shippedCompositions!()) as unknown[]).length;
+      });
+      expect(shipped).toBeGreaterThanOrEqual(PARTS.length);
+      test.setTimeout(180_000 + Math.ceil(shipped / PARTS.length) * 10_000);
+      const tracks = await page.evaluate(async ([nth, parts]) => {
+        const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+        const mine = ((await lab.shippedCompositions!()) as unknown[]).filter((_, i) => i % parts === nth - 1);
+        return (await lab.checkCompositions!(mine, 24)) as { id: string; peakDb: number; dc: number; nan: boolean }[];
+      }, [part, PARTS.length] as const);
+      expect(tracks.length).toBe(Math.ceil((shipped - part + 1) / PARTS.length));
+      for (const t of tracks) {
+        expect.soft(t.nan, t.id).toBe(false);
+        expect.soft(t.peakDb, `${t.id} peak`).toBeLessThanOrEqual(-1);
+        expect.soft(Math.abs(t.dc), `${t.id} DC`).toBeLessThan(0.005);
+      }
+    });
+  }
 });

@@ -13,6 +13,7 @@ import { StageSelectScreen } from './menus/StageSelect';
 import { VoyageScreen } from './menus/VoyageScreen';
 import { MusicRoom } from './menus/MusicRoom';
 import { ReplayControls } from './menus/ReplayControls';
+import { WorldBackdrop } from './menus/WorldBackdrop';
 import { reducedMotion } from '../settings/store';
 import { PerfOverlay } from './hud/PerfOverlay';
 import './settings/graphicsPanels';
@@ -69,6 +70,7 @@ export function App(): ReactNode {
 
   return (
     <div className={`ui-layer ${animations ? 'animated' : 'still'}`} data-screen={screen}>
+      <WorldBackdrop />
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}
       {screen === 'modes' ? <ModeSelectScreen onPick={pickMode} /> : null}

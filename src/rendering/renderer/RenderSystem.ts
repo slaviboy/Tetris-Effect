@@ -378,6 +378,7 @@ export class RenderSystem implements GameView {
   }
 
   render(frame: ViewFrame): void {
+    this.drawn = true;
     const t0 = performance.now();
     const time = frame.now / 1000;
     frameUniforms.time.value = time;
@@ -468,6 +469,8 @@ export class RenderSystem implements GameView {
 
   private dynamicTimer = 0;
   private dynamicScale = 1;
+  /** Something was drawn since the last look: in the menus a still picture may cover the world (GameShell). */
+  private drawn = false;
 
   /** Adjusts render scale toward the target frame rate (GPU time when available, else frame time). */
   private updateDynamicResolution(now: number): void {
@@ -477,8 +480,9 @@ export class RenderSystem implements GameView {
       this.dynamicScale = this.renderScale;
       return;
     }
-    if (now - this.dynamicTimer < 1000) return;
+    if (now - this.dynamicTimer < 1000 || !this.drawn) return;
     this.dynamicTimer = now;
+    this.drawn = false;
     const budget = 1000 / Math.min(g.dynamicTargetFps, this.perf.refreshHz);
     const snapshot = perfStoreSnapshot();
     const cost = snapshot.gpuMs ?? snapshot.frameMs;

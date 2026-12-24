@@ -9,7 +9,7 @@ import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
-import { StageArt, WorldBackdrop, liveWorldPreviews, orderedStages } from './StageSelect';
+import { StageArt, liveWorldPreviews, orderedStages } from './StageSelect';
 
 const WORLD_MUSIC = 'stage';
 const WORLD_BLOCKS = 'stage';
@@ -134,7 +134,7 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
       title={props.isNew ? 'New level' : 'Edit level'}
       onBack={props.onDone}
       testId="level-editor"
-      backdrop={live ? undefined : <WorldBackdrop info={getStage(level.stageId)} />}
+      picture={getStage(level.stageId)}
       footer={<ControlHints hints={hints} />}
       aside={
         <div className="world-details" data-testid="level-preview">

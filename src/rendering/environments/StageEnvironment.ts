@@ -20,6 +20,12 @@ interface Built {
   readonly component: EnvironmentComponent;
 }
 
+/**
+ * Awaited between the steps of a build: it lets the page answer input and draw, and may take its
+ * time. When it rejects, the build is given up and whatever it has made is disposed.
+ */
+export type BuildPause = () => Promise<void>;
+
 /** Number param of a call, clamped, or the default. */
 function num(params: Readonly<Record<string, unknown>>, key: string, def: number, min: number, max: number): number {
   const v = params[key];
@@ -61,12 +67,19 @@ export class StageEnvironment {
     for (const e of this.calls.errors) this.warnings.push(e);
   }
 
-  static async build(manifest: StageManifest, ctx: EnvironmentContext, onProgress?: (fraction: number) => void, living?: LivingProfile | null): Promise<StageEnvironment> {
+  static async build(manifest: StageManifest, ctx: EnvironmentContext, onProgress?: (fraction: number) => void, living?: LivingProfile | null, pause?: BuildPause): Promise<StageEnvironment> {
     const env = new StageEnvironment(manifest, ctx, living === undefined ? livingProfile(manifest.id) : living);
     const layers = manifest.environment.layers.filter((l) => DETAIL_RANK[l.minDetail] <= DETAIL_RANK[ctx.quality.detail]);
     const own: EnvironmentContext = { ...ctx, layer: (id) => env.built.find((b) => b.spec.id === id)?.component.object ?? null };
     let done = 0;
     for (const spec of layers) {
+      try {
+        await pause?.();
+      } catch (err) {
+        // Given up half way: what is built so far goes with it.
+        env.dispose();
+        throw err;
+      }
       const factory = registries.components.get(spec.type);
       if (!factory) {
         env.warnings.push(`component "${spec.type}" is not registered`);

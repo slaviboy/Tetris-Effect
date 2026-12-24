@@ -12,14 +12,27 @@ export interface ShowOptions {
   readonly onProgress?: (fraction: number) => void;
 }
 
+/** How a build is getting on. */
+interface Work {
+  /** How far it is (0..1), and everyone who wants to know. */
+  progress: number;
+  readonly listeners: ((fraction: number) => void)[];
+  /** It has been on hold (see StageManager.hold). */
+  waited: boolean;
+}
+
 /** A world being built, or built already. */
 interface Build {
   /** The quality settings it is made for. */
   readonly quality: QualityInfo;
+  readonly work: Work;
   readonly task: Promise<StageEnvironment>;
   /** The finished world, null until then (to notice one disposed since). */
   env: StageEnvironment | null;
 }
+
+/** Why a build that was waiting stopped: by the time it could go on, another world was wanted. */
+class GivenUp extends Error {}
 
 /**
  * Loads stages on demand (module, assets, environment build, shader warm-up), switches between
@@ -31,6 +44,8 @@ export class StageManager {
   /** The world asked for last, by show or preview: the only one that may take the screen. */
   private wanted: string | null = null;
   private previewTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Set while builds have to wait (see hold). */
+  private held: { readonly promise: Promise<void>; readonly open: () => void } | null = null;
   activeId: string | null = null;
   /** Called when a stage becomes active (music BPM, palette, effects). */
   onActivate: ((info: StageInfo) => void) | null = null;
@@ -42,14 +57,17 @@ export class StageManager {
     return availableStages();
   }
 
-  private assetsFor(info: StageInfo): StageAssets {
+  private assetsFor(info: StageInfo, work: Work): StageAssets {
     const resolve = (rel: string): string | null => (rel.startsWith('/content/') ? resolveAsset('', rel) : resolveAsset(info.dir, rel));
     return {
       url: resolve,
-      loadGLTF: (rel) => {
+      loadGLTF: async (rel) => {
         const url = resolve(rel);
-        if (!url) return Promise.reject(new Error(`asset ${rel} not found in ${info.id}`));
-        return assetCache.load(url);
+        if (!url) throw new Error(`asset ${rel} not found in ${info.id}`);
+        const gltf = await assetCache.load(url);
+        // What a layer makes of its model is the longest part of many a build: that waits as well.
+        await this.pause(work);
+        return gltf;
       },
       release: (rel) => {
         const url = resolve(rel);
@@ -59,27 +77,69 @@ export class StageManager {
     };
   }
 
+  /**
+   * Makes builds wait between their steps, or lets them go on. Building a world takes seconds and
+   * holds the page up for tenths of a second at a time, so it does not go with a menu that has to
+   * stay smooth: while a still picture covers the world, nothing is built under it.
+   */
+  hold(on: boolean): void {
+    if (on === (this.held !== null)) return;
+    if (on) {
+      let open!: () => void;
+      const promise = new Promise<void>((resolve) => (open = resolve));
+      this.held = { promise, open };
+    } else {
+      this.held?.open();
+      this.held = null;
+    }
+  }
+
+  /** Between two steps of a build: the page answers input and draws, and a build on hold waits. */
+  private async pause(work: Work): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    while (this.held) {
+      work.waited = true;
+      await this.held.promise;
+    }
+  }
+
   /** Builds (or returns the cached) environment for a stage, for the quality settings as they are now, without showing it. */
   prepare(id: string, onProgress?: (fraction: number) => void): Promise<StageEnvironment> {
     const quality = this.render.quality();
     const existing = this.builds.get(id);
     // One made for other quality settings, or evicted since (it is disposed then), is built again.
-    if (existing && !existing.env?.disposed && sameQuality(existing.quality, quality)) return existing.task;
+    if (existing && !existing.env?.disposed && sameQuality(existing.quality, quality)) {
+      if (onProgress && !existing.env) {
+        existing.work.listeners.push(onProgress);
+        onProgress(existing.work.progress);
+      }
+      return existing.task;
+    }
     this.builds.delete(id);
     const info = getStage(id);
     if (!info || !info.manifest || !info.available) return Promise.reject(new Error(info ? info.errors.join('; ') : `unknown stage ${id}`));
     const manifest = info.manifest;
     const started = performance.now();
+    const work: Work = { progress: 0, listeners: onProgress ? [onProgress] : [], waited: false };
+    const report = (fraction: number): void => {
+      work.progress = fraction;
+      for (const listener of work.listeners) listener(fraction);
+    };
+    const step = async (): Promise<void> => {
+      await this.pause(work);
+      // By the time it can go on, the player may have chosen another world: it does not slow that one down.
+      if (work.waited && this.wanted !== id) throw new GivenUp(id);
+    };
     const task = (async () => {
       await loadStageModule(info);
-      onProgress?.(0.08);
+      report(0.08);
       const buildStart = performance.now();
-      const env = await this.render.environments.prepare(manifest, this.assetsFor(info), quality, (f) => onProgress?.(0.08 + f * 0.92));
+      const env = await this.render.environments.prepare(manifest, this.assetsFor(info, work), quality, (f) => report(0.08 + f * 0.92), step);
       const total = performance.now() - started;
       perfStore.setState({ stageLoadMs: total, stageCompileMs: performance.now() - buildStart });
       return env;
     })();
-    const build: Build = { quality, task, env: null };
+    const build: Build = { quality, work, task, env: null };
     this.builds.set(id, build);
     task.then(
       (env) => (build.env = env),
@@ -118,6 +178,7 @@ export class StageManager {
       for (const [key, build] of this.builds) if (build.env?.disposed) this.builds.delete(key);
       return true;
     } catch (err) {
+      if (err instanceof GivenUp) return false;
       // What is on screen stays there, and is the one a change of quality builds again.
       if (this.wanted === id) this.wanted = this.activeId;
       this.lastError = err instanceof Error ? err.message : String(err);

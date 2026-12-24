@@ -14,7 +14,8 @@ import { BRAND } from '../../config/branding';
 import { useLatest } from '../useLatest';
 import { getCampaign, getStage } from '../../stages/registry';
 import { PracticeOptions } from './PracticeOptions';
-import { StageArt, WorldBackdrop, orderedStages } from './StageSelect';
+import { StageArt, orderedStages } from './StageSelect';
+import { useChosenWorld, usePicture } from './WorldBackdrop';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { activeLevel } from '../../app/levels';
 import { VRMenuItem } from '../vr/VRControls';
@@ -84,9 +85,10 @@ export function MainMenu(): ReactNode {
 export function ModeSelectScreen(props: { onPick: (id: ModeId) => void }): ReactNode {
   const hints = useHints();
   const last = useSettings((s) => s.setup.lastMode);
+  const world = useChosenWorld();
   const modes = MODES.filter((m) => m.id !== 'voyage');
   return (
-    <MenuScreen title="Play" onBack={() => goBack()} testId="mode-select" footer={<ControlHints hints={hints} />}>
+    <MenuScreen title="Play" onBack={() => goBack()} testId="mode-select" picture={world} footer={<ControlHints hints={hints} />}>
       <MenuList>
         {modes.map((m) => (
           <MenuItem key={m.id} label={m.name} description={m.description} onSelect={() => props.onPick(m.id)} autoFocus={m.id === last} testId={`mode-${m.id}`} />
@@ -125,6 +127,8 @@ function WorldRow(): ReactNode {
 
 export function LoadingScreen(): ReactNode {
   const loading = useApp((s) => s.loading);
+  // The world being entered, until it is there.
+  usePicture(loading ? getStage(loading.stageId) : null);
   return (
     <div className="loading-screen" data-testid="loading-screen" role="status">
       <p className="loading-kicker">Entering</p>
@@ -146,18 +150,14 @@ export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }):
     void shell.highScores.top(highScoreKey(mode.id, variantId), mode.lowerIsBetter, 1).then((t) => setBest(t[0] ?? null));
   }, [mode, variantId]);
   const variant = getVariant(mode, variantId);
-  // Without live previews the chosen world is built when the game starts; until then its picture
-  // stands in for the world still on screen.
-  const stageId = useSettings((s) => s.setup.stageId);
-  const live = useSettings((s) => s.interface.liveWorldPreviews);
-  const picture = mode.stageSelectable && !live && shell.stageManager?.activeId !== stageId;
+  const world = useChosenWorld();
   return (
     <MenuScreen
       title={mode.name}
       subtitle={mode.tagline}
       onBack={() => goBack()}
       testId="mode-setup"
-      backdrop={picture ? <WorldBackdrop info={getStage(stageId)} /> : undefined}
+      picture={world}
       footer={<ControlHints hints={hints} />}
     >
       <div className="setup-rows">

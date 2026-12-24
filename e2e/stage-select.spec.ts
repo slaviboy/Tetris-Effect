@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks } from './fixtures';
+import { test, expect, openMenu, hooks, restPointer } from './fixtures';
 
 test.describe('world select', () => {
   test.use({ viewport: { width: 2560, height: 1080 } });
@@ -39,10 +39,7 @@ test.describe('world select', () => {
     await expect(page.locator('.world-card.is-locked')).toHaveCount(0);
     await expect(page.getByTestId('world-unlock-all')).toHaveCount(0);
     // A world that used to need its Voyage leg can be chosen straight away.
-    // A pointer that just moved (the click above) would take focus from any card the list
-    // scrolls under it; let it rest first, as a keyboard player's would.
-    await page.mouse.move(4, 4);
-    await page.waitForTimeout(200);
+    await restPointer(page);
     await page.getByTestId('world-ember-foundry').focus();
     await expect(page.getByTestId('world-details')).toContainText('Ember Foundry');
     await page.keyboard.press('Enter');
@@ -71,6 +68,7 @@ test.describe('world select', () => {
     await page.getByTestId('setup-world').click();
     const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
     const other = ids.find((i) => i !== selected) as string;
+    await restPointer(page);
     await page.getByTestId(`world-${other}`).focus();
     await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 15_000 }).toBe(other);
     // Music stays with the selected world while previews are off.
@@ -82,12 +80,13 @@ test.describe('world select', () => {
 
   test('without live previews the cards show pictures and no world is built while browsing', async ({ page }) => {
     await openMenu(page);
-    await page.getByTestId('menu-play').click();
-    await page.getByTestId('mode-marathon').click();
     const selected = await hooks<string>(page, 'h.getSettings().setup.stageId');
     await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 15_000 }).toBe(selected);
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-world').click();
     await expect(page.getByTestId('stage-select')).toBeVisible();
+    await restPointer(page);
     const backdrop = page.locator('.world-backdrop img').last();
     const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
     const seen = new Set<string>();

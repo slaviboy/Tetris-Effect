@@ -52,6 +52,7 @@ export function VoyageScreen(): ReactNode {
   const campaign = info.campaign;
   const progress = useProgress((s) => s.progress);
   const difficulty = difficultyOf(useSettings((s) => s.setup.variants.voyage));
+  const live = useSettings((s) => s.interface.liveWorldPreviews);
   const [focus, setFocus] = useState(0);
   const { confirm, back } = useConfirmBackLabels();
   const mode = getMode('voyage');
@@ -64,10 +65,12 @@ export function VoyageScreen(): ReactNode {
     );
   }
 
+  /** An area shows the world it sets out from. */
+  const firstWorld = (area: Area | undefined): string => area?.legs[0]?.stage ?? '';
   const start = (index: number): void => {
     const area = campaign.areas[index];
     if (!area) return;
-    shell.startGame({ modeId: 'voyage', variantId: `${difficulty}@${area.id}`, stageId: area.legs[0]?.stage ?? '', voyage: { areaId: area.id, difficulty } });
+    shell.startGame({ modeId: 'voyage', variantId: `${difficulty}@${area.id}`, stageId: firstWorld(area), voyage: { areaId: area.id, difficulty } });
   };
 
   return (
@@ -76,6 +79,7 @@ export function VoyageScreen(): ReactNode {
       subtitle={mode.tagline}
       onBack={() => goBack()}
       testId="voyage-screen"
+      picture={getStage(firstWorld(campaign.areas[focus]))}
       aside={<AreaDetails campaign={campaign} area={campaign.areas[focus]} difficulty={difficulty} />}
       footer={
         <ControlHints
@@ -109,8 +113,7 @@ export function VoyageScreen(): ReactNode {
               data-testid={`area-${area.id}`}
               onFocus={() => {
                 setFocus(i);
-                const first = area.legs[0]?.stage;
-                if (first) shell.stageManager?.preview(first);
+                if (live) shell.stageManager?.preview(firstWorld(area));
               }}
               onMouseEnter={hoverFocus}
               onClick={() => start(i)}

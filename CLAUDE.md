@@ -9,6 +9,8 @@ npm run typecheck          # tsc: app, node-side files, audio worklet
 npm run lint               # ESLint (also enforces content import rules)
 npm test                   # Vitest unit tests
 npm run test:e2e           # Playwright, installed Chrome, real GPU, one worker
+npm run test:e2e:light     # the same without the tests that go through every world, in four workers
+npm run test:e2e:worlds    # those tests: 4 to 7 GB of memory each, so never two at a time
 npm run build              # content validation + typecheck + vite build → dist/
 ```
 
@@ -49,6 +51,7 @@ npm run build              # content validation + typecheck + vite build → dis
   5. render.
 
   The frame limiter may skip only the render step. In VR the XR session drives the same frame function.
+- **A still picture stands in for the world in the menus where the player chooses what to play** (`appStore.picture`; `usePicture` in `src/ui/menus/WorldBackdrop.tsx`): the owner wants those menus fast. While it is there, nothing is drawn and a world being built waits (`StageManager.hold`), so no code or test may count on a world getting ready behind them. A new menu of that kind passes `picture` to `MenuScreen`.
 - **`src/game` is deterministic and pure TypeScript.** No DOM, three.js, audio or React imports. It uses integer milliseconds, fixed-point gravity and a seeded `sfc32` 7-bag. Replays must re-simulate to the same state hash.
 - **Rendering reads engine state only.**
   - `src/rendering` never mutates the engine and never touches audio nodes. It consumes the `AudioFeatures` interface.
@@ -78,7 +81,7 @@ npm run build              # content validation + typecheck + vite build → dis
 - **Debug hooks** (`window.__PRISMFALL__`) exist only in dev and test builds, behind the `__PRISMFALL_HOOKS__` define. Never rely on them in game code, and never ship them in production.
 - **Walking creatures** (`model` layers with `walk`): the clip's ground speed must match the distance walked, or feet slide and legs race. Leave `animation.stride` out when the clip has root motion, set `"feet"` when it plays on the spot, and pick `walk.speed` so the clip rate stays near 1 (`inspect-world.ts --strides`). A model's `yaw` of 0 means "face the way the clip walks".
 - **Every run begins at night.** The host grades every world material by `environmentUniforms.daylight` (`src/rendering/environments/daylight.ts`), so a world needs no work for it; what must shine through the night has to be an additive layer or brighter than white (HDR). Review worlds in both states: `inspect-world.ts --game --board --shot --progress 0` and `--progress 1`. Judge a creature's brightness there as well, in the game's own camera beside what stands around it: a close-up filmstrip shows its gait but flatters its light (Dead Acre's solid zombies looked right close up and pasted-on in the game). A world that wants more than the grade binds the same light, `game.daylight` or `game.night` (SDK 1.9): stars, fireflies and a sun that rises, as in Savanna Dawn ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 6.1).
-- **Menu pictures must match the game.** Take a world's `previews/` again whenever its look changes: `npm run build:test`, then `npm run content:thumbnails -- --stages <id>`, which photographs it as it is 60 % into a run ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 12). No test notices a stale picture: The Warden's Spire showed a building that had long been replaced.
+- **Menu pictures must match the game.** Take a world's `previews/` again whenever its look changes: `npm run build:test`, then `npm run content:thumbnails -- --stages <id>`, which photographs it as it is 60 % into a run ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 12). They are all a player sees of a world until its game starts, and no test notices a stale one: The Warden's Spire showed a building that had long been replaced. `--out <dir>` photographs into a folder instead, to compare.
 - **Animals are drawn in dots** (`render: "particles"`), as the owner wants all of them: points of light in a dark world (`style: "glow"`), dabs of paint on a body that hides what is behind it in a bright one (`glowEdges` with `occlude` and `crisp`, its light bound to `game.daylight`). See [CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 6.6. Herds walk, halt and graze on rounds that cannot meet (`src/stages/walkers.test.ts`).
 - **Natural light** in a world is the `godRays` layer and the terrain's `caustics.style: "waves"`; `beams` are stage lights and read as stripes.
 - **Ground cover** is the `grass` layer, after the `terrain` it grows on and with the same `haze`. It is planted for the game camera (a fan in front of `viewer`, from `near`); thin blades are what make it grass, so raise `count` before `width`.

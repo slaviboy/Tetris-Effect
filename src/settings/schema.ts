@@ -307,7 +307,7 @@ export const settingsSchema = z.object({
       showCallouts: b(true),
       mirrored: b(false),
       menuAnimations: b(true),
-      /** World select and the level creator build each focused world live (heavy) instead of showing its picture. */
+      /** The menus where the player chooses what to play show worlds live (heavy) instead of their pictures. */
       liveWorldPreviews: b(false),
     })
     .prefault({}),

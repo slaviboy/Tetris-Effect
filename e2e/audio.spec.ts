@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks } from './fixtures';
+import { test, expect, openMenu, hooks, restPointer } from './fixtures';
 
 /** Live audio checks (the test Chrome runs with --autoplay-policy=no-user-gesture-required). */
 test.describe('audio engine', () => {
@@ -31,6 +31,7 @@ test.describe('audio engine', () => {
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-world').click();
+    await restPointer(page);
     await page.getByTestId('world-moving-sands').focus();
     await page.keyboard.press('Enter');
     await page.getByTestId('setup-start').click();

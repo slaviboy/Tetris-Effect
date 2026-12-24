@@ -3,7 +3,7 @@ import { shell } from '../../app/GameShell';
 import { goBack, toast } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import type { Progress } from '../../storage/repositories';
-import { availableStages, discoverStages, getStage, resolveAsset, type StageInfo } from '../../stages/registry';
+import { availableStages, discoverStages, getStage, type StageInfo } from '../../stages/registry';
 import type { StageManifest } from '../../stages/schema';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
 import { MenuList } from '../components/controls';
@@ -11,44 +11,16 @@ import { formatScore } from '../format';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { hoverFocus } from '../navigation/hoverFocus';
+import { thumbnailUrl } from './WorldBackdrop';
 
 /** Stages in play order (manifest `order`, then name). */
 export function orderedStages(): StageInfo[] {
   return [...availableStages()].sort((a, b) => (a.manifest?.order ?? 1000) - (b.manifest?.order ?? 1000) || (a.manifest?.name ?? a.id).localeCompare(b.manifest?.name ?? b.id));
 }
 
-export function thumbnailUrl(info: StageInfo | undefined): string | null {
-  const m = info?.manifest;
-  return m?.thumbnail && info ? resolveAsset(info.dir, m.thumbnail) : null;
-}
-
-/** The wide backdrop render (previews/backdrop.jpg) when the world has one, else its thumbnail. */
-function backdropUrl(info: StageInfo | undefined): string | null {
-  return (info ? resolveAsset(info.dir, 'previews/backdrop.jpg') : null) ?? thumbnailUrl(info);
-}
-
-/** Whether menus build focused worlds live (heavy) rather than showing their pictures. */
+/** Whether the menus build focused worlds live (heavy) rather than showing their pictures. */
 export function liveWorldPreviews(): boolean {
   return getSettings().interface.liveWorldPreviews;
-}
-
-/**
- * The focused world's picture behind the menu, crossfading as focus moves. Building each world
- * live stalls the main thread for up to seconds per world, so menus show this unless the live
- * previews setting is on.
- */
-export function WorldBackdrop(props: { info: StageInfo | undefined }): ReactNode {
-  const url = backdropUrl(props.info);
-  const [layers, setLayers] = useState<string[]>(url ? [url] : []);
-  // A new picture joins on top of the last one (state adjusted while rendering, not in an effect).
-  if (url && layers[layers.length - 1] !== url) setLayers([...layers.slice(-1), url]);
-  return (
-    <div className="world-backdrop" aria-hidden>
-      {layers.map((u) => (
-        <img key={u} src={u} alt="" decoding="async" />
-      ))}
-    </div>
-  );
 }
 
 /** Artwork: the rendered thumbnail, or a card painted from the stage palette when none exists. */
@@ -112,7 +84,7 @@ export function StageSelectScreen(): ReactNode {
       title="Choose a world"
       onBack={cancel}
       testId="stage-select"
-      backdrop={live ? undefined : <WorldBackdrop info={focus} />}
+      picture={focus}
       aside={<WorldDetails info={focus} />}
       footer={
         <ControlHints

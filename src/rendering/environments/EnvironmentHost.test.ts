@@ -13,6 +13,8 @@ const ULTRA: QualityInfo = { detail: 'ultra', particles: 1.5, reflections: 'high
 
 /** Lets a build wait until the test says so. */
 let gate: Promise<void> = Promise.resolve();
+/** Layers built and disposed so far. */
+const count = { built: 0, disposed: 0 };
 const layer: ComponentFactory<Record<string, never>> = {
   type: 'hostProbe',
   version: 1,
@@ -20,7 +22,8 @@ const layer: ComponentFactory<Record<string, never>> = {
   schema: z.object({}),
   async create() {
     await gate;
-    return { object: new Group(), dispose: () => undefined };
+    count.built++;
+    return { object: new Group(), dispose: () => void count.disposed++ };
   },
 };
 registries.components.register(layer as unknown as ComponentFactory);
@@ -122,5 +125,34 @@ describe('environment host and the quality settings', () => {
     expect(ultra.disposed).toBe(false);
     expect(await host.prepare(manifest, assets, ULTRA)).toBe(ultra);
     expect(worldRoot.children).toEqual([]);
+  });
+});
+
+describe('environment host and a build that is given up', () => {
+  const first = manifest.environment.layers[0]!;
+  const two = { ...manifest, id: 'host-two', environment: { ...manifest.environment, layers: [first, { ...first, id: 'b' }] } };
+  /** A pause that gives the build up the nth time it is asked. */
+  const givingUpAt = (n: number) => {
+    let asked = 0;
+    return () => (++asked === n ? Promise.reject(new Error('given up')) : Promise.resolve());
+  };
+
+  it.each([
+    ['before its first layer', 1, 0],
+    ['between two layers', 2, 1],
+    ['before its shaders', 3, 2],
+  ])('%s: disposes of what there is of it, and builds it from the start when it is asked for again', async (_when, at, layers) => {
+    const { host, worldRoot } = setUp();
+    count.built = 0;
+    count.disposed = 0;
+    await expect(host.prepare(two, assets, HIGH, undefined, givingUpAt(at))).rejects.toThrow('given up');
+    expect(count).toEqual({ built: layers, disposed: layers });
+    expect(worldRoot.children).toEqual([]);
+    expect(host.preparedIds).toEqual([]);
+
+    const env = await host.prepare(two, assets, HIGH, undefined, () => Promise.resolve());
+    expect(env.disposed).toBe(false);
+    expect(env.componentCount).toBe(2);
+    expect(host.preparedIds).toEqual(['host-two']);
   });
 });
