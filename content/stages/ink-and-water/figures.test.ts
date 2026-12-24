@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BLANK, drawingOrder } from './body';
+import { landAt, placeCards, skylineAt } from './cards';
+import { inkCranes } from './cranes';
 import { inkFigures } from './figures';
-import { coverAt, crestAt, landAt, pileFolds, zFold } from './folds';
+import { inkMountains } from './mountains';
 import { DEG, seenAt, WATER } from './sheet';
 import slots from './slots.json';
 import stage from './stage.json';
@@ -22,7 +24,8 @@ interface Slot {
 const layers = (stage as unknown as { environment: { layers: Layer[] } }).environment.layers;
 const places = slots as unknown as Slot[];
 const figures = places.map((s) => ({ id: s.layer.id, p: inkFigures.schema.parse(s.layer.params) }));
-const folds = pileFolds(zFold.array().parse(layers.find((l) => l.id === 'mountains')!.params.folds), 5);
+const land = inkMountains.schema.parse(layers.find((l) => l.id === 'mountains')!.params);
+const cards = placeCards(land.cards);
 const length = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const ways = figures.flatMap(({ id, p }) => (p.way ? p.way.lines.map((line) => ({ id, way: p.way!, line: evenWay(line, 16 / p.way!.lines.length) })) : []));
 
@@ -116,26 +119,34 @@ describe('the places kept for models', () => {
     }
   });
 
-  it('stand on the lake or on a crest that can be seen, beside the board and inside a wide picture', () => {
+  it('stand on the lake or on a ridge that can be seen, beside the board and inside a wide picture', () => {
     for (const { id, p } of figures) {
       if (!p.way) expect(p.stand.length, id).toBeGreaterThan(0);
       for (const { position, size } of p.stand) {
         const seen = seenAt(...position);
-        expect(Math.abs(seen.az), id).toBeGreaterThan(24);
+        expect(Math.abs(seen.az), id).toBeGreaterThan(21);
         expect(Math.abs(seen.az), id).toBeLessThan(42);
-        const land = landAt(folds, position[0], position[2]);
+        const { y, card } = landAt(cards, position[0], position[2]);
         if (p.mirror > 0) {
-          expect(land.y, id).toBe(WATER);
+          expect(card, id).toBeNull();
           expect(position[1], id).toBe(0);
           continue;
         }
-        expect(land.fold, id).not.toBeNull();
-        expect(Math.abs(position[1]), id).toBeLessThanOrEqual(0.5);
-        const foot = seenAt(position[0], land.y + position[1], position[2]);
-        const top = seenAt(position[0], land.y + position[1] + size, position[2]);
-        expect(foot.el, `${id}: hidden behind what stands nearer`).toBeGreaterThan(Math.max(...folds.filter((f) => f.group === 0 && f.spec.distance < seen.distance * 0.96).map((f) => crestAt(f, seen.az))) - 1);
-        expect(coverAt(land.fold!, seen.az), id).toBeLessThan(top.el);
-        expect(Math.tan(top.el * DEG) / Math.cos(top.az * DEG), `${id}: its top`).toBeLessThan(0.335);
+        if (seen.distance < 40) {
+          // The bamboo grows from below the picture: its foot is out of sight, its crown is not.
+          expect(seenAt(position[0], WATER + position[1], position[2]).el, id).toBeLessThan(-20);
+          expect(seenAt(position[0], WATER + position[1] + size, position[2]).el, id).toBeGreaterThan(5);
+          continue;
+        }
+        expect(card, id).not.toBeNull();
+        expect(Math.abs(position[1]), id).toBeLessThanOrEqual(1);
+        // Painted when the ground it stands on is there, not before.
+        expect(p.arrive, id).toBeGreaterThanOrEqual(card!.spec.arrive);
+        const foot = seenAt(position[0], y + position[1], position[2]);
+        const top = seenAt(position[0], y + position[1] + size, position[2]);
+        const before = cards.filter((c) => c.spec.peak === 0 && c.spec.distance < seen.distance * 0.96).map((c) => skylineAt(c, seen.az));
+        expect(foot.el, `${id}: hidden behind what stands nearer`).toBeGreaterThan(Math.max(-90, ...before));
+        expect(Math.tan(top.el * DEG) / Math.cos(top.az * DEG), `${id}: its top`).toBeLessThan(0.32);
       }
     }
   });
@@ -165,9 +176,10 @@ describe('the places kept for models', () => {
 
   it('fit into what the world may cost, together with everything it draws already', () => {
     const count = (id: string, key = 'count'): number => layers.find((l) => l.id === id)!.params[key] as number;
-    const own = count('mountains') + count('mountains', 'reflected') + 620 + 5200 + count('lake') + count('blooms') * count('blooms', 'blooms') + count('cranes') * 16;
+    const cranes = inkCranes.schema.parse(layers.find((l) => l.id === 'cranes')!.params);
+    const own = land.moss.count + land.stars.count + land.runs.count + count('lake') + count('blooms') * count('blooms', 'blooms') + cranes.count * 16;
     const coming = figures.reduce((sum, { p }) => sum + p.count * (p.way ? p.way.figures : p.stand.length * (p.mirror > 0 ? 1.5 : 1)), 0);
-    expect(own).toBeLessThanOrEqual(142_000);
+    expect(own).toBeLessThanOrEqual(130_000);
     expect(own + coming).toBeLessThanOrEqual(160_000);
   });
 });

@@ -210,9 +210,11 @@ export const inkPlumes: ComponentFactory<Params> = {
       // The veil is thinner than the ring; the skin thinner still.
       const body = mix(float(1), mix(n.v.mul(0.45).add(0.4), n.v.mul(-0.6).add(0.75), n.is(KIND.skin)), step(0.5, n.kind).mul(float(1).sub(n.splash)));
       const all = n.alive.mul(body).mul(d.extraB.z).mul(n.strength);
-      const cover = all.mul(p.ink).mul(turn.ink).mul(float(1).sub(valley)).mul(n.splash.mul(0.8).add(1));
+      // Ink on silk is a stain, light in the dark is sparks: by day the broad dots carry the bloom, by night the fine ones.
+      const broad = smoothstep(0.9, 2.6, d.extraB.y);
+      const cover = all.mul(p.ink).mul(mix(float(0.66), float(1.35), broad)).mul(smoothstep(0, 0.16, n.age).mul(0.5).add(0.5)).mul(turn.ink).mul(float(1).sub(valley)).mul(n.splash.mul(1.6).add(1));
       const shine = all.mul(p.glow).mul(glow).mul(turn.night.max(valley.mul(0.45))).mul(float(1).sub(field.y.mul(0.6)));
-      return { cover: as<F>(cover.clamp(0, 1)), shine: as<F>(shine.div(GLOW).clamp(0, 1)), old: n.age };
+      return { cover: as<F>(cover.clamp(0, 1)), shine: as<F>(shine.div(GLOW).clamp(0, 1)), old: n.age, day: turn.ink };
     };
     let laid: { d: DotNodes; n: ReturnType<typeof layers> } | null = null;
     const layersOf = (d: DotNodes) => {
@@ -236,7 +238,7 @@ export const inkPlumes: ComponentFactory<Params> = {
         const n = of(d);
         const grown = mix(float(p.dot[0]), float(p.dot[1]), smoothstep(0, 0.8, n.age));
         const own = mix(grown.mul(d.extraB.y), mix(float(p.bead), float(p.bead * 0.45), step(3.5, n.kind)), n.splash);
-        return as<F>(own.mul(step(1e-4, n.alive)).mul(clearFrontMotion(d.home).mul(0.25).add(1)));
+        return as<F>(own.mul(step(1e-4, n.alive)).mul(layersOf(d).day.mul(0.3).add(1)).mul(clearFrontMotion(d.home).mul(0.25).add(1)));
       },
       stretch: (d) => {
         // The bead is drawn out by its own speed.

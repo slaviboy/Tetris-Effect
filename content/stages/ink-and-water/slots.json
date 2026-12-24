@@ -1,6 +1,6 @@
 [
   {
-    "what": "Koi under the surface: five long fish that come out of the milk of the lake on either side, pass among the blooms of ink with a slow wave through body and tail, and are gone again. Each goes one long bend and never circles; no two swim at the same pace. By night they are pale shapes in the black water, by day a wash with a wet outline, half hidden by the strokes on the lake.",
+    "what": "Koi under the surface: five long fish that come out of the deep on either side, pass among the blooms of ink with a slow wave through body and tail, and are gone again. Each goes one long bend and never circles; no two swim at the same pace. By night they are silver in the black water, by day shell white with patches of ink, half hidden by the strokes on the lake.",
     "lookFor": "One fish, realistic, in a straight pose (no skeleton needed: the layer bends the body itself; a rigged one works in its rest pose). White with large black patches (a Shiro Utsuri or Kohaku pattern): only light and dark are read from the texture, so the pattern must be strong. Fins as geometry or alpha-tested cards. Under 100,000 faces. Turn it with `turn` until the head looks along -z. CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["koi fish realistic", "koi carp 3d scan", "nishikigoi shiro utsuri"],
     "layer": {
@@ -11,15 +11,29 @@
         "turn": [0, 0, 0],
         "count": 520,
         "dot": 0.0175,
-        "ink": 0.72,
-        "wash": 0.3,
+        "ink": 0.8,
+        "wash": 0.75,
         "glow": 0.5,
-        "solid": 0.35,
+        "solid": 0.6,
         "mist": 0.4,
         "way": {
           "lines": [
-            [[56.6, -12.5, -25.6], [38.4, -12.4, -19], [25.9, -12.3, -12.9], [18.7, -12.4, -6.6], [16, -12.6, 2.1], [16, -13, 10.5]],
-            [[-32.6, -12.9, -2.8], [-27, -12.4, -7.5], [-25.3, -12.3, -15.6], [-27.6, -12.4, -26.8], [-38.5, -12.5, -39.1], [-60.1, -12.6, -50.2]]
+            [
+              [56.6, -12.5, -25.6],
+              [38.4, -12.4, -19],
+              [25.9, -12.3, -12.9],
+              [18.7, -12.4, -6.6],
+              [16, -12.6, 2.1],
+              [16, -13, 10.5]
+            ],
+            [
+              [-32.6, -12.9, -2.8],
+              [-27, -12.4, -7.5],
+              [-25.3, -12.3, -15.6],
+              [-27.6, -12.4, -26.8],
+              [-38.5, -12.5, -39.1],
+              [-60.1, -12.6, -50.2]
+            ]
           ],
           "size": 5.6,
           "figures": 5,
@@ -38,7 +52,7 @@
     "events": []
   },
   {
-    "what": "A small fishing boat on the open water to the right, under the moon and in its road of light: it rolls a little on the swell, its likeness broken in the lake below it, and at night its lantern is the one warm light in the picture. By day it is a few dark strokes and an empty hull.",
+    "what": "A small fishing boat on the open water to the right, under the moon and in its road of light: it rolls a little on the swell, its likeness broken in the lake below it, and at night its lantern is the one warm light in the picture. By day it is a few dark strokes under a red sun.",
     "lookFor": "A plain old wooden boat with a low rounded awning or bare, a pole or a bent staff at one end to hang a lantern from, nobody in it (or one still figure in a straw cape). Weathered wood, no sail, no engine, no writing. The lantern may be missing: `lamp.at` (in heights of the model, from the middle of its foot) says where the light is; set it to the lantern or the tip of the pole. Under 200,000 faces. CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["sampan boat old wooden", "chinese fishing boat with lantern", "small wooden fishing boat photoscan"],
     "layer": {
@@ -50,20 +64,20 @@
         "count": 2200,
         "dot": 0.03,
         "ink": 0.97,
-        "wash": 0.5,
+        "wash": 0.6,
         "glow": 0.62,
         "mist": 0.6,
-        "stand": [{"position": [52.9, 0, -63.2], "size": 5.4, "yaw": 64}],
+        "stand": [{ "position": [33.1, 0, -44.0], "size": 5, "yaw": 64 }],
         "mirror": 0.75,
         "rock": [2, 6.8],
-        "lamp": {"at": [0, 0.82, -0.7], "radius": 0.36, "color": "#ffc98a", "light": 3},
+        "lamp": { "at": [0, 0.82, -0.7], "radius": 0.36, "color": "#ffc98a", "light": 3 },
         "seed": 5
       }
     },
     "events": []
   },
   {
-    "what": "One old pine on the shoulder of the near hills to the left, leaning out over the lake with its boughs in level tiers. The air moves its crown and leaves its foot alone; it is the darkest thing in the painting and a lace of pale dots in the rubbing.",
+    "what": "One old pine on the summit of the islet to the left, leaning out over the lake with its boughs in level tiers. It is painted soon after the islet itself; the air moves its crown and leaves its foot alone. The darkest thing in the painting, and a lace of silver dots by night.",
     "lookFor": "A single windswept pine with a bent trunk and flat, separate tiers of needles (Pinus densiflora, Pinus thunbergii or a Huangshan pine), realistic, not a bonsai in a pot. Needles as alpha-tested cards or geometry; the dots take only what is opaque. Under 400,000 faces, trunk upright, foot at the origin. It should lean to the right in its place (`yaw`). CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["windswept japanese pine tree", "old black pine tree realistic", "huangshan pine"],
     "layer": {
@@ -73,20 +87,21 @@
         "src": "/content/shared/creatures/old-pine.glb",
         "turn": [0, 0, 0],
         "count": 4400,
-        "dot": 0.013,
+        "dot": 0.016,
         "ink": 1,
         "wash": 0.72,
         "glow": 0.66,
-        "mist": 0.7,
-        "stand": [{"position": [-65.4, -0.4, -66.7], "size": 15, "yaw": 20}],
+        "mist": 0.2,
+        "stand": [{ "position": [-49.1, -0.7, -75.7], "size": 8.6, "yaw": 20 }],
         "sway": 0.012,
-        "seed": 7
+        "seed": 7,
+        "arrive": 0.44
       }
     },
     "events": []
   },
   {
-    "what": "A pavilion on the ridge under the moon, small and far: the only roof in the picture. It is painted into the landscape a third of the way through the run, from its steps to the tip of its roof, and the banks of mist cover and show it with the ridge it stands on.",
+    "what": "A pavilion on the far ridge under the moon, small: the only roof in the picture, its tip beside the disc. It is painted into the landscape a third of the way through the run, from its steps upwards, and the banks of mist cover and show it with the ridge it stands on.",
     "lookFor": "One small open pavilion or a slender pagoda of three to five storeys, Chinese or Japanese, dark tiled roof with upturned eaves and lighter posts; no ground plate, no trees, no writing on it. The outline is all that will be seen, so a clear one matters more than detail. Under 300,000 faces. CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["chinese pavilion ancient", "small pagoda temple", "japanese pagoda three storey"],
     "layer": {
@@ -101,7 +116,7 @@
         "wash": 0.6,
         "glow": 0.7,
         "mist": 1,
-        "stand": [{"position": [118.4, -0.3, -155.6], "size": 10.5, "yaw": 24}],
+        "stand": [{ "position": [75.1, -0.3, -121.5], "size": 8.6, "yaw": 24 }],
         "arrive": 0.34,
         "seed": 9
       }
@@ -109,7 +124,7 @@
     "events": []
   },
   {
-    "what": "Bamboo at both edges of a wide screen: a few tall stems on the near banks whose tops bend in over the water. The nearest thing in the picture, so the one with the finest leaves; it sways slowly and never comes near the board.",
+    "what": "Bamboo at both edges of a wide screen: a few tall stems that rise from below the picture and bend in over the water. The nearest thing in it, so the one with the finest leaves; it sways slowly and never comes near the board.",
     "lookFor": "A small clump of three to seven stems with leaves mostly in the upper half, realistic; leaves as alpha-tested cards or geometry. One clump per file, foot at the origin, under 300,000 faces. CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["bamboo clump realistic", "bamboo tree photorealistic", "bamboo grove low number of stems"],
     "layer": {
@@ -118,21 +133,25 @@
       "params": {
         "src": "/content/shared/creatures/bamboo.glb",
         "turn": [0, 0, 0],
-        "count": 1700,
-        "dot": 0.0085,
+        "count": 5200,
+        "dot": 0.0042,
         "ink": 1,
         "wash": 0.8,
         "glow": 0.6,
         "mist": 0.15,
-        "stand": [{"position": [25.4, -0.3, 0.1], "size": 17, "yaw": 0}, {"position": [-27.8, -0.3, -0.5], "size": 19, "yaw": 130}],
+        "stand": [
+          { "position": [17.6, -1, 10.5], "size": 17, "yaw": 0 },
+          { "position": [-17.1, -1, 11.4], "size": 18.5, "yaw": 130 }
+        ],
         "sway": 0.045,
-        "seed": 11
+        "seed": 11,
+        "solid": 0.8
       }
     },
     "events": []
   },
   {
-    "what": "A dragon in ink, for the greatest moments only: it comes out of the mist at the left edge, winds between the peaks of the great mountain (hidden where a peak stands in front of it) and climbs out over the top of the picture. As long as three of the hills; pale fire by night, black brushwork by day.",
+    "what": "A dragon in ink, for the greatest moments only: it comes in low over the lake at the left edge, winds up before the great mountain, over its shoulder and down behind it, and out again above the summit and the top of the picture. As long as three of its ribs; pale fire by night, black brushwork by day.",
     "lookFor": "An eastern dragon: long serpent body, four short legs, mane, whiskers, no wings. Its body straight or in gentle waves, not coiled upon itself (the layer bends it along its way and sends a wave through it, so no clip is needed; a rigged one works in its rest pose). Scales and mane as geometry, body dark, belly light. Under 500,000 faces. Turn it with `turn` until the head looks along -z. CC0, CC BY or CC BY-SA, never from a game or a film.",
     "search": ["chinese dragon long body", "eastern dragon realistic", "japanese dragon ryu sculpture"],
     "layer": {
@@ -144,20 +163,22 @@
         "count": 4400,
         "dot": 0.0062,
         "ink": 1,
-        "wash": 0.55,
+        "wash": 0.75,
         "glow": 0.85,
-        "mist": 0.75,
+        "mist": 0.6,
         "way": {
           "lines": [
             [
-              [-150.9, 4.3, -70.8],
-              [-130.8, 18, -86.8],
-              [-108.9, 7.5, -94.3],
-              [-88.4, 13.1, -97.6],
-              [-73.2, 29.3, -102.2],
-              [-79.2, 50.3, -103.4],
-              [-105.7, 70.7, -99.6],
-              [-145.5, 93.7, -91.1]
+              [-105.7, -0.1, -60.8],
+              [-98.4, 11.6, -82.2],
+              [-84.4, 6.0, -99.0],
+              [-71.0, 17.0, -117.9],
+              [-69.6, 38.1, -137.1],
+              [-91.0, 55.0, -151.6],
+              [-110.2, 36.5, -152.4],
+              [-123.1, 44.6, -141.6],
+              [-125.6, 65.4, -129.8],
+              [-136.7, 89.7, -101.0]
             ]
           ],
           "size": 58,
@@ -173,9 +194,16 @@
       }
     },
     "events": [
-      {"layer": "dragon", "on": "perfect", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 60},
-      {"layer": "dragon", "on": "progress>=0.9", "action": "pass", "params": {}, "quantize": "phrase", "cooldown": 60},
-      {"layer": "dragon", "on": "combo>=7", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 90}
+      { "layer": "dragon", "on": "perfect", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 60 },
+      {
+        "layer": "dragon",
+        "on": "progress>=0.9",
+        "action": "pass",
+        "params": {},
+        "quantize": "phrase",
+        "cooldown": 60
+      },
+      { "layer": "dragon", "on": "combo>=7", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 90 }
     ]
   }
 ]

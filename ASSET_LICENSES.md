@@ -371,6 +371,15 @@ Real astronomical imagery behind Deep Cosmos, prepared with `scripts/space_asset
 
 The rings of the giant are not an image: their radial profile is generated in code from Saturn's published ring radii (`src/rendering/environments/components/ringProfile.ts`).
 
+### Elevation data (Ink and Water)
+
+The mountains of Ink and Water are painted by `scripts/ink_and_water_mountains.py` (numpy and Pillow) from the measured heights of the Na Pali coast of Kauai. United States 3DEP (formerly NED) and SRTM terrain data courtesy of the U.S. Geological Survey, ETOPO1 sea floor courtesy of NOAA; read from the Terrain Tiles on AWS (https://registry.opendata.aws/terrain-tiles/), which Mapzen made. The record of all 96 tiles is in `assets/external/usgs/na-pali/source.json`.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/ink-and-water/textures/mountains.avif` | Nine views of those cliffs, drawn steeper than they are, with brush strokes traced down their slopes; ink, silver, light and mist as four channels (2048 x 3060), AVIF | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/ink-and-water/mountains.json` | Written by the same script: where each view lies in the picture, skylines, crests, and the ways water takes down the flutes | Original work for Prismfall, from public-domain data (USGS) |
+
 ## 6. Stage thumbnails
 
 Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run content:thumbnails`) renders each world in Chrome without UI and saves a 960×540 JPEG.
@@ -505,7 +514,7 @@ All hand-authored for Prismfall; licence "Original work for Prismfall".
 | `content/stages/star-atlas/`: `stage.json`, `living.json`, `slots.json`, `stage.ts` with its modules and their tests, `assets.json` | Star Atlas manifest and SDK module: the engraved sky and land, the pen and the beasts. The places, brightness and colours of the stars in `catalogue.ts` are facts written down from general knowledge and checked against known separations; no catalogue file was copied. The beasts' dots come from seven animals listed above. |
 | `content/stages/event-horizon/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Event Horizon manifest and SDK module: the black hole's disc on computed orbits with bent light, the torn star, dust and sky (all computed); the asteroids are `namaqualand_boulder_05.glb` and `namaqualand_rocks_01.glb`, listed above. |
 | `content/stages/echo-hollow/`: `stage.json`, `living.json`, `slots.json`, `stage.ts` with its modules and their tests, `assets.json` | Echo Hollow manifest and SDK module: the cave as a distance field and its survey in points, the echoes that light it, seeping water, lake, drips, mist, glow-worms and the bats' ways (all computed); the bats' dots come from `bat.glb`, listed above. |
-| `content/stages/ink-and-water/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Ink and Water manifest and SDK module: the paper with its wet front, mountains, waterfall, lake and ink in water (all computed); the cranes' dots come from `whooping-crane.glb`, listed above. |
+| `content/stages/ink-and-water/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Ink and Water manifest and SDK module: the silk with its wet front, how the painted mountains are lit, coloured and mirrored, moss, running water, lake and ink in water (all computed); the mountains' picture is listed under "Elevation data", the cranes' dots come from `whooping-crane.glb`, listed above. |
 | `content/stages/painted-springs/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Painted Springs manifest and SDK module: the basin and its travertine steps, pools coloured by temperature, heat, overflow and steam, four geysers, a rainbow worked out from the refraction of water, and the sky (all computed); the woods are pictures of firs and the ground has two photographs laid over it, all listed above; the elk's dots come from `elk.glb`, listed above. |
 | `content/stages/night-train/`: `stage.json`, `living.json`, `slots.json`, `stage.ts` with its modules and their tests, `assets.json` | Night Train manifest and SDK module: six regions as formulas of the distance travelled, villages, wires and signals, snowfall, passing trains, the tunnel, the lighthouse and a sky with its own hours (all computed, no external files). |
 | `content/stages/monsoon-terraces/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Monsoon Terraces manifest and SDK module: the hillsides and their stair of flooded steps, sky, weather, rice, mist, falling water, lanterns and fireflies (all computed, no external files). |
@@ -529,6 +538,7 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/scans.json`, `assets/ASSET_CATALOG.md` | photoscan pipeline manifest and third-party asset catalog | Original work for Prismfall |
 | `assets/external/eso/eso0932a/source.json` (the 29 MB `eso0932a.tif` is git-ignored and downloaded again from the URL in it) | ESO all-sky panorama download record | CC BY 4.0 (ESO/S. Brunier) |
 | `assets/external/nasa/PIA07782/PIA07782.jpg`, `metadata.json`, `source.json` | NASA Cassini Jupiter map, unmodified, with NASA's metadata and the download record | Public domain (NASA/JPL/Space Science Institute) |
+| `assets/external/usgs/na-pali/source.json` (the 96 PNG tiles, 9 MB, are git-ignored and downloaded again from the URLs in it) | Elevation tiles of the Na Pali coast, unmodified: the download record | Public domain (USGS 3DEP and SRTM, NOAA ETOPO1) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |
 | `assets/blender/exports/scans/<id>.glb`, `<id>.preview.png`, `<id>.report.json` | `import_external.py` output before glTF-Transform: decimated GLB (git-ignored), four-view contact sheet, import report | CC0 1.0 (derived from Poly Haven scans) |
 

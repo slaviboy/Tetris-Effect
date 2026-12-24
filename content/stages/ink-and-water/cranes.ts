@@ -11,13 +11,12 @@ import { as, closeSheet, GROUPS, openSheet, tickSheet, type F, type V3, type V4 
  *
  * A flight of cranes comes up one side of the board, over the top of the picture and down the
  * other side, never across it; a broad dry stroke of mist is drawn after them over the ridges, and
- * where it has passed a new peak is left standing (flight.ts plans it, folds.ts holds the peaks).
+ * where it has passed a new peak is left standing (flight.ts plans it, cards.ts holds the peaks).
  * Now and then a few cranes also cross far away, by themselves.
  *
  * One crane model gives the dots; crane.ts lays it straight, and the shader beats its wings: the
- * shoulder leads, the tip follows, the wing is drawn in on the way up. By day a crane is blank paper
- * and one pale wash inside a wet outline, with black flight feathers; by night it is a pale shape
- * with a lit edge (body.ts).
+ * shoulder leads, the tip follows, the wing is drawn in on the way up. By day a crane is shell white
+ * with black flight feathers, by night silver (body.ts).
  */
 
 const FLOCK = 6;
@@ -27,16 +26,16 @@ const BIRDS = FLOCK * 2 + FAR;
 const schema = z.object({
   src: z.string().default('/content/shared/creatures/whooping-crane.glb'),
   /** Dots of one crane at High detail. */
-  count: z.number().int().min(20).max(6000).default(1280),
+  count: z.number().int().min(20).max(6000).default(2300),
   /** World units to a unit of the model (about 1.3 across the open wings), near and far. */
   scale: z.tuple([z.number().positive(), z.number().positive()]).default([7.6, 8.4]),
   /** Diameter of a dot against the crane's size. */
-  dot: z.number().positive().default(0.0195),
-  /** Ink of outline and feathers, of the wash over the white body, light at night, and how far it hides what is behind it. */
+  dot: z.number().positive().default(0.0145),
+  /** Ink of the flight feathers, thickness of the white, light at night, and how far a crane hides what is behind it. */
   ink: z.number().min(0).max(1).default(0.95),
-  wash: z.number().min(0).max(1).default(0.6),
+  wash: z.number().min(0).max(1).default(0.9),
   glow: z.number().min(0).default(0.7),
-  solid: z.number().min(0).max(1).default(0.92),
+  solid: z.number().min(0).max(1).default(0.96),
   /** Wing beats a second. */
   beat: z.number().positive().default(1.3),
   /** The flight a QUAD calls: seconds of the whole way, of the stroke behind it, and between them. */
@@ -130,7 +129,7 @@ export const inkCranes: ComponentFactory<Params> = {
       const at = as<V3>(a.xyz.add(turn(as<V3>(local)).mul(a.w)));
       const normal = normalize(turn(as<V3>(nLocal)).add(vec3(0, 1e-5, 0)));
       const facing = abs(dot(normal, normalize(cameraPosition.sub(at))));
-      return { at, size: as<F>(a.w), shown: as<F>(w.w), rim: as<F>(smoothstep(0.5, 0.08, facing)) };
+      return { at, size: as<F>(a.w), shown: as<F>(w.w), rim: as<F>(smoothstep(0.5, 0.08, facing)), lit: as<F>(normal.y) };
     };
     let last: { d: DotNodes; n: ReturnType<typeof nodes> } | null = null;
     const of = (d: DotNodes) => {
@@ -139,7 +138,7 @@ export const inkCranes: ComponentFactory<Params> = {
     };
     const layers = (d: DotNodes) => {
       const m = of(d);
-      return bodyNodes(s, m.at, as<F>(d.extra.z), m.rim, as<F>(d.extraB.x), m.shown, p, as<F>(glow));
+      return bodyNodes(s, m.at, as<F>(d.extra.z), m.rim, as<F>(d.extraB.x), m.shown, p, as<F>(glow), m.lit);
     };
     let laid: { d: DotNodes; n: ReturnType<typeof layers> } | null = null;
     const layersOf = (d: DotNodes) => {

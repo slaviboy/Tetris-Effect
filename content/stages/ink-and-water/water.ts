@@ -87,7 +87,7 @@ export const inkWater: ComponentFactory<Params> = {
     const layers = (d: DotNodes) => {
       const m = of(d);
       const valley = smoothstep(0.35, 0.8, m.dark);
-      const wet = wetNode(s, as<F>(d.extra.z));
+      const wet = wetNode(s, m.view.az, 0.8);
       const own = d.extra.w.mul(0.6).add(0.4);
       const ink = m.up.mul(p.ink).mul(own).add(m.ring.mul(0.75)).mul(m.turn.ink).mul(float(1).sub(valley)).mul(wet.mul(0.4).add(1));
       // The moon's road: strokes under it light up as the water tilts, each for a moment.

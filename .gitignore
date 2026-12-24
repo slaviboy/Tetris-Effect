@@ -32,6 +32,10 @@ assets/external/polyhaven/*/*.hdr
 # ESO's all-sky TIFF (29 MB) behind the Deep Cosmos sky; URL and MD5 are in its source.json.
 assets/external/eso/*/*.tif
 
+# Elevation tiles behind the mountains of Ink and Water; URLs and MD5s are in source.json, and
+# scripts/ink_and_water_mountains.py fetch downloads them again.
+assets/external/usgs/*/*.png
+
 # Sketchfab downloads (scripts/fetch-sketchfab.ts): only source.json is committed.
 assets/external/sketchfab/*/*.zip
 assets/external/sketchfab/*/gltf/

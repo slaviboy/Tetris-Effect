@@ -2,17 +2,16 @@ import { Vector4, type Object3D } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
 import { colorUniform, currents, dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder } from './body';
-import { paintedBy } from './mountains';
-import { as, closeSheet, GLOW, grainAt, mistNode, OPEN_MIST, openSheet, tickSheet, viewOf, WATER, type F, type V3, type V4 } from './sheet';
+import { as, closeSheet, GLOW, grainAt, mistNode, OPEN_MIST, openSheet, paintedBy, tickSheet, viewOf, WATER, type F, type V3, type V4 } from './sheet';
 import { evenWay, frameNode, headway, lampLight, layFigure, wayNode, type Laid, type Runner } from './way';
 
 /**
  * Ink and Water: any model painted in this world's own ink.
  *
  * The built-in `model` layer draws a body in dots of its own light, which would stay the same while
- * the picture around it turns from a rubbing to a painting. Here a model's dots are painted as the
- * cranes are: pale by night, ink by day, each when the wet front reaches it, and lost in the same
- * mist as the ridge it stands on. A figure either **stands** (a boat, a pavilion, a pine: with its
+ * the picture around it turns from silver to gold. Here a model's dots are painted as the cranes
+ * are: silver by night, shell white and ink by day, each when the wet front reaches it, and lost in
+ * the same mist as the ridge it stands on. A figure either **stands** (a boat, a pavilion, a pine: with its
  * reflection in the lake, rocking or swaying a little, with a lamp if it has one) or goes a **way**
  * (a fish under the surface, a dragon through the mist): then its body bends along the way, and a
  * wave runs through it from the head to the tail. The model needs no skeleton, only a straight pose.
@@ -25,9 +24,9 @@ const schema = z.object({
   /** Dots of one figure at High detail, and a dot's diameter against the figure's size. */
   count: z.number().int().min(20).max(30_000).default(3000),
   dot: z.number().positive().default(0.011),
-  /** Ink of its outline and dark parts, of the wash over white ones, its light at night, and how far it hides what is behind it. */
+  /** Ink of its dark parts, thickness of the white on light ones, its light at night, and how far it hides what is behind it. */
   ink: z.number().min(0).max(1).default(0.95),
-  wash: z.number().min(0).max(1).default(0.45),
+  wash: z.number().min(0).max(1).default(0.75),
   glow: z.number().min(0).default(0.7),
   solid: z.number().min(0).max(1).default(0.9),
   /** How far mist covers it (0: never). */
@@ -79,7 +78,7 @@ const MIRRORED = 0.5;
 export const inkFigures: ComponentFactory<Params> = {
   type: 'inkFigures',
   version: 1,
-  description: "Any model painted in this world's ink dots, pale by night and dark by day: standing (with its reflection, a lamp) or going a way through the picture with a wave running through its body.",
+  description: "Any model painted in this world's dots, silver by night, shell white and ink by day: standing (with its reflection, a lamp) or going a way through the picture with a wave running through its body.",
   schema,
   async create(ctx, p) {
     const s = openSheet(ctx);
@@ -162,13 +161,14 @@ export const inkFigures: ComponentFactory<Params> = {
     const nodes = (d: DotNodes) => {
       const f = int(d.extra.x.add(0.5));
       const m = (way ? going : standing)(d, as<V4>(uWhere.element(f)), as<V4>(uHow.element(f)));
-      const facing = abs(dot(normalize(m.normal.add(vec3(0, 1e-5, 0))), normalize(cameraPosition.sub(m.at))));
+      const normal = normalize(m.normal.add(vec3(0, 1e-5, 0)));
+      const facing = abs(dot(normal, normalize(cameraPosition.sub(m.at))));
       const rim = as<F>(smoothstep(0.5, 0.08, facing));
       const v = as<V4>(uVeil.element(f));
       const view = viewOf(m.real);
       const clear = float(1).sub(mistNode(s, view.az, view.el, as<F>(view.el.sub(v.y).div(v.z.max(0.05))), as<F>(v.x)).mul(p.mist));
       const shown = as<F>(m.kept.mul(clear));
-      const inks = bodyNodes(s, m.at, as<F>(d.extra.y), rim, as<F>(d.extraB.y), shown, p, as<F>(glow));
+      const inks = bodyNodes(s, m.at, as<F>(d.extra.y), rim, as<F>(d.extraB.y), shown, p, as<F>(glow), as<F>(normal.y));
       if (!p.lamp || !lamp) return { ...m, rim, shown, inks, pale: s.tones.moonlit };
       // By day the lamp is out; at night it is the warmest thing in the picture, and small.
       const lit = lampLight(as<F>(length(d.home.sub(vec3(...p.lamp.at)))), p.lamp.radius).mul(p.lamp.light).mul(inks.night).mul(shown).mul(float(1).sub(d.extraB.y)).div(GLOW);

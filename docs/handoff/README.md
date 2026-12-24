@@ -8,7 +8,7 @@ For the one agent who continues. Read this first, then the file of the world you
 
 And later: one agent at a time.
 
-So the order is: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** We are near the end of 1: every world is built, but some still lack tests of their own (see the table).
+So the order is: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 is done: every world is finished, with tests of its own. Next are the shared work and the documents below, then the test phase.
 
 ## Where everything stands
 
@@ -21,7 +21,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Star Atlas | [star-atlas](star-atlas.md) | **finished** (154 tests, both backends, all settings, slots written). Test phase only |
 | Event Horizon | [event-horizon](event-horizon.md) | **finished** (108 tests, both backends, all settings, slots written). Test phase only |
 | Echo Hollow | [echo-hollow](echo-hollow.md) | **finished** (140 tests, both backends, all settings, slots written). Test phase only |
-| Ink and Water | [ink-and-water](ink-and-water.md) | finished; small things left to look at |
+| Ink and Water | [ink-and-water](ink-and-water.md) | **finished** (146 tests, both backends, all settings, slots written); its mountains are painted from real cliffs now. Test phase only |
 | Painted Springs | [painted-springs](painted-springs.md) | **finished** (175 tests, both backends, all settings, slots written); now with woods and a photographed ground. Test phase only |
 | Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |
 | Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
@@ -41,7 +41,7 @@ The ten tracks are finished as code and not yet measured or heard: [music.md](mu
 
 ## What is left, in order
 
-1. **Each world**, one after the other: the next steps in its file, then `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
+1. Done: **each world**, one after the other, checked with `node scripts/check-world.ts <world>` and pictures by night and by day on both backends.
 2. **Shared work**:
    - Done: **strokes in true perspective** (`src/rendering/shaders/stroke.ts`, used by `stretch` in `dotCloud`), looked at in Blackwater, Sundog Coast, Event Horizon, Monsoon Terraces and Monarch Grove. Strokes that point into the picture are longer now, so Sundog Coast's blowing snow is a little brighter than it was tuned; the workaround in Monarch Grove's handoff is no longer needed.
    - Done: **the blocks' hue**, by what the drift does on screen: it turns colours in linear light, and the same 8 degrees move gold by 7 but red by 20. Night Train 3, Ink and Water 2, Event Horizon 4, Monarch Grove 5, Monsoon Terraces 6, Star Atlas 4, Echo Hollow 10, the other three 8.

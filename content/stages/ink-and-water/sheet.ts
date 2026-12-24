@@ -1,5 +1,5 @@
 import { ClampToEdgeWrapping, Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
-import { abs, atan, clamp, cos, exp, float, length, log, max, mix, sin, smoothstep, step, tan, texture, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { abs, atan, clamp, cos, exp, float, int, length, log, max, mix, sin, smoothstep, step, tan, texture, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import { DAYLIGHT, environmentUniforms, frameUniforms, Noise2, z, zColor, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 
 /**
@@ -9,18 +9,19 @@ import { DAYLIGHT, environmentUniforms, frameUniforms, Noise2, z, zColor, type E
  * `el` upwards) from the place the game's camera stands, and every layer asks the sheet the same
  * three questions about a place in it:
  *
- * - **Has the paper turned here?** The run begins as a rubbing (pale marks on black) and ends as a
- *   painting (ink on paper). The change is a wet front that starts at the outer edges and soaks
- *   inwards: each place has an arrival (0 first .. 1 last, baked into a texture with ragged lobes
- *   and runs), and what a place shows depends only on how far the front is past it.
- * - **Is it in the valley?** Behind the board a wash of ink stays on the paper in every state, so
- *   the blocks always stand on something dark.
- * - **Is there mist?** Mist is the paper itself, left empty: it takes the ink off whatever it
+ * - **Has the silk turned here?** The run begins at night, in silver on indigo silk, and ends as a
+ *   painting in ink and mineral colours on gold silk. The change is a wet front that starts at the
+ *   outer edges and soaks inwards: each place has an arrival (0 first .. 1 last, baked into a
+ *   texture with ragged lobes and runs), and what a place shows depends only on how far the front
+ *   is past it. The colours follow when the ink has dried (`u.colour`).
+ * - **Is it in the valley?** Behind the board a pool of the night stays in the gold, deep blue-green
+ *   towards its edge, so the blocks always stand on something dark. Without a board it goes.
+ * - **Is there mist?** Mist is the silk itself, left empty: it takes the paint off whatever it
  *   covers. The sea of mist at the mountains' feet, the drifting banks and the great dry stroke of
  *   a QUAD are one function.
  *
  * It also keeps the clocks and the few events more than one layer answers: rings on the water, the
- * brush that re-inks the mountains after a clear, the pieces of the picture that are painted later.
+ * wet brush that goes over the picture after a clear, the pieces of it that are painted later.
  * Maths that tests rely on is written twice, here on the CPU and beside it in TSL, from the same
  * constants.
  */
@@ -104,13 +105,18 @@ export type Turning = z.infer<typeof zTurning>;
 
 export const zValley = z
   .object({
-    /** The wash of ink behind the board: at full strength within `inner` degrees, gone at `outer`. */
-    inner: z.number().min(5).max(40).default(19),
-    outer: z.number().min(8).max(60).default(28),
-    /** How deep it is (optical density: 3.6 leaves about 3 % of the paper's light). */
-    depth: z.number().min(1).max(8).default(3.7),
-    /** How far its edge wanders outwards (degrees): splashed ink above, streaks on the water below. */
-    ragged: z.number().min(0).max(12).default(7),
+    /** The pool of night behind the board: at full strength within `inner` degrees, gone at `outer`. */
+    inner: z.number().min(5).max(40).default(12),
+    outer: z.number().min(8).max(60).default(24),
+    /** How deep it is (optical density of its green; red goes twice as fast, blue slower: see `POOL`). */
+    depth: z.number().min(0.2).max(8).default(2.1),
+    /** How far its edge wanders outwards (degrees): a wash above, streaks on the water below. */
+    ragged: z.number().min(0).max(12).default(2.5),
+    /** The same wash along the picture's lower edge: how much of it, and the elevations it goes over. */
+    near: z.number().min(0).max(1).default(0.62),
+    below: z.tuple([z.number(), z.number()]).default([-12.5, -22]),
+    /** How much of it is left in the menus, where there is no board. */
+    menu: z.number().min(0).max(1).default(0.12),
   })
   .prefault({});
 export type Valley = z.infer<typeof zValley>;
@@ -124,14 +130,14 @@ export const zSheet = z
       .object({
         amount: z.number().min(0).max(3).default(1),
         drift: z.number().min(0).max(5).default(0.55),
-        banks: z.number().min(0).max(1).default(0.72),
+        banks: z.number().min(0).max(1).default(0.96),
         /** Elevation (degrees) the banks gather around, and how far they reach above and below it. */
         height: z.number().default(2.6),
         reach: z.number().positive().default(5.5),
       })
       .prefault({}),
-    /** The wet brush that passes over the mountains after a clear: seconds a stroke takes to dry. */
-    drying: z.number().min(0.5).max(20).default(4.5),
+    /** The wet brush that passes over the picture after a clear: seconds a stroke takes to dry. */
+    drying: z.number().min(0.5).max(20).default(3.4),
     /** Seconds a new part of the picture takes to be painted. */
     painting: z.number().min(0.5).max(30).default(6.5),
     seed: z.number().int().default(7),
@@ -139,14 +145,15 @@ export const zSheet = z
   .prefault({});
 export type SheetParams = z.infer<typeof zSheet>;
 
-/** What the bare sheet looks like: numbers of the paper layer that the feet of the mountains need as well. */
+/** What the bare sheet looks like: numbers of the paper layer that the mountains need as well. */
 export const LOOK = {
-  /** Night: light of the stone, and of the grain in it. */
-  stone: z.number().min(0).default(0.8),
+  /** Night: light of the indigo, and of the gold dust in it. */
+  stone: z.number().min(0).default(1),
   specks: z.number().min(0).default(0.022),
-  /** Day: strength of the paper's stains and of its fibres. */
+  /** Day: strength of the silk's stains and of its threads, and of the squares of gold leaf laid on it. */
   stains: z.number().min(0).max(1).default(0.2),
   fibres: z.number().min(0).max(1).default(0.1),
+  leaf: z.number().min(0).max(1).default(0.09),
   /** Day: depth of the wash that makes the lake (optical density at the far shore, and near the viewer). */
   lake: z.tuple([z.number().min(0), z.number().min(0)]).default([0.07, 0.4]),
   /** Day: depth of the dry strokes brushed over parts of the lake. */
@@ -157,22 +164,29 @@ export const LOOK = {
   /** How much closer the mist stands when the stack is about to reach the top. */
   closing: z.number().min(0).max(2).default(0.4),
 } as const;
-const zLook = z.object({ ...LOOK, moonAz: z.number().default(30.6) });
+const zLook = z.object({ ...LOOK, moonAz: z.number().default(24.5) });
 export type Look = z.infer<typeof zLook>;
 
 export const zInk = z
   .object({
-    /** The paper by day, and the stone the rubbing is taken from by night. */
-    paper: zColor.default('#f1e4c9'),
-    stone: zColor.default('#1c1f24'),
+    /** The silk: gold by day, indigo by night. */
+    paper: zColor.default('#cfa662'),
+    stone: zColor.default('#0b1536'),
     /** Near ink, warm and black; far ink, thinned with water. */
-    near: zColor.default('#1a1613'),
-    far: zColor.default('#7f8793'),
-    /** Night: the near marks' light and the far ones'. */
-    moonlit: zColor.default('#f4ecd8'),
-    distant: zColor.default('#9db4dc'),
-    /** Moonlight in the mist. */
-    mist: zColor.default('#aeb7c6'),
+    near: zColor.default('#120f0d'),
+    far: zColor.default('#4b5a66'),
+    /** Night: silver near by and far away, moonlight in the mist, and gold for the fewest marks. */
+    moonlit: zColor.default('#e6ecff'),
+    distant: zColor.default('#8ba4e4'),
+    mist: zColor.default('#6d8fd8'),
+    gold: zColor.default('#f0c76c'),
+    /** Shell white: feathers, falling water. */
+    white: zColor.default('#f7f0e0'),
+    /** The mineral colours: azurite for the heights, malachite for the slopes, ochre for the feet; cinnabar for the sun. */
+    azurite: zColor.default('#1f5cae'),
+    malachite: zColor.default('#2f9b78'),
+    ochre: zColor.default('#b57f3e'),
+    sun: zColor.default('#d8402a'),
   })
   .prefault({});
 export type InkColors = z.infer<typeof zInk>;
@@ -240,8 +254,27 @@ export function valleyAt(v: Valley, noise: Noise2, az: number, el: number): numb
   return 1 - smooth(v.inner, v.outer, Math.abs(az) - (wander > 0 ? wander : wander * 0.22));
 }
 
-/** The share of the paper's light a wash leaves (its density falls off faster than its edge). */
-export const washShare = (v: Valley, wash: number): number => Math.exp(-v.depth * Math.pow(wash, 1.25));
+/** What the pool of night takes from the light of the silk, red first: gold goes through bronze green to a deep blue-green, never through grey. */
+export const POOL = [2.2, 1, 0.36] as const;
+/** The share of the silk's light a wash leaves in red, green and blue. */
+export const washShare = (v: Valley, wash: number): [number, number, number] => POOL.map((k) => Math.exp(-v.depth * k * Math.pow(Math.max(0, wash), 1.25))) as [number, number, number];
+
+/** Without a board (the menus: full light, no run, nothing stacked) the valley is not needed. 0 a game .. 1 the menus. */
+export function restOf(rest: number, dt: number, s: { readonly daylight: number; readonly progress: number; readonly stackHeight: number }): number {
+  const idle = s.daylight > 0.98 && s.progress <= 0 && s.stackHeight < 0.02;
+  return clamp01(rest + (idle ? dt / 3 : -dt / 0.7));
+}
+
+/**
+ * How far the painting has come, 0..1: the run's progress; or, where there is none (menus, Zen, a
+ * run without a goal), as far as the light of the run says, which always comes. Full light without
+ * progress is a menu: everything is there.
+ */
+export const paintedBy = (progress: number, light: number): number => Math.max(progress, light > 0.995 ? 1 : 0.62 * Math.sqrt(Math.max(0, light)));
+
+/** How much of the mineral colours is laid: they come last, when the ink has dried. */
+export const COLOURED = [0.22, 0.8] as const;
+export const colouredBy = (progress: number, light: number): number => smooth(COLOURED[0], COLOURED[1], paintedBy(progress, light));
 
 // --------------------------------------------------------------------------------------- textures
 
@@ -360,8 +393,11 @@ export interface Sheet {
     readonly mist: ReturnType<typeof uniform<'float', number>>;
     readonly mistGlow: ReturnType<typeof uniform<'float', number>>;
     readonly closing: ReturnType<typeof uniform<'float', number>>;
-    /** The two last strokes of the re-inking brush: when, how strong. */
+    /** The two last strokes of the wet brush: when, how strong. */
     readonly brush: ReturnType<typeof uniform<'vec4', Vector4>>;
+    /** How much of the mineral colours is laid, and how much of the valley there is. */
+    readonly colour: ReturnType<typeof uniform<'float', number>>;
+    readonly valley: ReturnType<typeof uniform<'float', number>>;
     /** The dry stroke: where its head is (degrees), its elevation, half its width, how much of it there is. */
     readonly stroke: ReturnType<typeof uniform<'vec4', Vector4>>;
     /** Its direction (1 rightwards), and how far it has come (degrees). */
@@ -377,18 +413,19 @@ export interface Sheet {
   readonly groupValues: Vector4[];
   /** What each group is waiting for: progress of the run, or a QUAD. */
   readonly wanted: Float32Array;
-  readonly tones: { readonly paper: V3; readonly stone: V3; readonly near: V3; readonly far: V3; readonly moonlit: V3; readonly distant: V3; readonly mist: V3 };
+  readonly tones: { readonly [K in keyof InkColors]: V3 };
   readonly field: DataTexture;
   readonly grain: DataTexture;
   /** The mist something that stands at (x, z) shares with the ridge under it. The mountains set it. */
   mistAt: (x: number, zz: number) => MistFoot;
   /** A new ring on the water. */
   ring(x: number, z: number, strength: number, time: number): void;
-  /** The brush passes over everything, outwards from the board. */
+  /** The wet brush passes over everything, outwards from the board. */
   rewet(strength: number, time: number): void;
   users: number;
   lastTime: number;
   light: number;
+  rest: number;
 }
 
 const float1 = (v: number) => uniform(v);
@@ -434,6 +471,8 @@ function build(params: SheetParams, colors: InkColors, look: Look, baked: Baked)
       mistGlow: float1(1),
       closing: float1(0),
       brush: uniform(new Vector4(-1000, 0, -1000, 0)),
+      colour: float1(1),
+      valley: float1(1),
       stroke: uniform(new Vector4(-90, 4, 4, 0)),
       strokeWay: uniform(new Vector2(1, 0)),
       rings: uniformArray(ringValues, 'vec4'),
@@ -443,15 +482,7 @@ function build(params: SheetParams, colors: InkColors, look: Look, baked: Baked)
     ringValues,
     groupValues,
     wanted: new Float32Array(GROUPS),
-    tones: {
-      paper: inkColor(colors.paper),
-      stone: inkColor(colors.stone),
-      near: inkColor(colors.near),
-      far: inkColor(colors.far),
-      moonlit: inkColor(colors.moonlit),
-      distant: inkColor(colors.distant),
-      mist: inkColor(colors.mist),
-    },
+    tones: Object.fromEntries(Object.entries(colors).map(([k, hex]) => [k, inkColor(hex)])) as Sheet['tones'],
     field,
     grain,
     mistAt: () => OPEN_MIST,
@@ -468,6 +499,7 @@ function build(params: SheetParams, colors: InkColors, look: Look, baked: Baked)
     users: 0,
     lastTime: -1,
     light: -1,
+    rest: -1,
   };
   return s;
 }
@@ -521,7 +553,14 @@ export function tickSheet(s: Sheet, ctx: EnvironmentContext, frame: EnvFrame): n
   const dt = Math.min(0.1, Math.max(0, frame.dt));
   const calm = ctx.quality.reducedMotion ? 0.35 : 1;
   const { u, params } = s;
-  s.light = followLight(s.light, frame.game.daylight ?? 1, dt, params.turning.follow);
+  const { progress, stackHeight } = frame.game;
+  const daylight = frame.game.daylight ?? 1;
+  const colour = colouredBy(progress, daylight);
+  // The first frame finds the picture as it should be; from then on it changes as paint does.
+  u.colour.value = s.light < 0 ? colour : u.colour.value + (colour - u.colour.value) * (1 - Math.exp(-dt / 3.5));
+  s.light = followLight(s.light, daylight, dt, params.turning.follow);
+  s.rest = s.rest < 0 ? restOf(0, 99, { daylight, progress, stackHeight }) : restOf(s.rest, dt, { daylight, progress, stackHeight });
+  u.valley.value = 1 - (1 - params.valley.menu) * smooth(0, 1, s.rest);
   u.front.value = frontFor(params.turning, s.light);
   u.presence.value = frame.presence;
   // Danger draws the mist in, slowly; it lets go as slowly.
@@ -577,7 +616,7 @@ export function viewOf(p: V3): { az: F; el: F; distance: F } {
  * shore, drawn out into level streaks on the water, where it is the reflection of itself.
  */
 export function valleyNode(s: Sheet, az: F, el: F, depth: F | null = null): F {
-  const feather = grainAt(s, as<F>(az.div(15).add(0.4)), as<F>(el.div(15))).y.sub(0.5).mul(3.8).add(grainAt(s, as<F>(az.div(4.4)), as<F>(el.div(4.4))).z.sub(0.5).mul(0.5));
+  const feather = grainAt(s, as<F>(az.div(52).add(0.4)), as<F>(el.div(38))).x.sub(0.5).mul(5).add(grainAt(s, as<F>(az.div(26)), as<F>(el.div(22))).y.sub(0.5).mul(1.4));
   const edge = depth ? as<F>(mix(feather, streakNode(s, az, depth).sub(0.5).mul(11), smoothstep(-3.2, -5, el))) : feather;
   return as<F>(fieldAt(s, as<F>(az.add(edge)), el).y);
 }
@@ -596,7 +635,7 @@ export function glassNode(az: F, el: F): { x: F; y: F } {
   return { x: as<F>(sin(a).div(ahead).div(DEG)), y: as<F>(up.mul(Math.cos(TILT)).sub(cos(a).mul(Math.sin(TILT))).div(ahead).div(DEG)) };
 }
 
-export const fieldAt = (s: Sheet, az: F, el: F): V4 => as<V4>(texture(s.field, vec2(az.div(FIELD.az * 2).add(0.5), el.sub(FIELD.el[0]).div(FIELD.el[1] - FIELD.el[0]))).level(float(0)));
+export const fieldAt = (s: Sheet, az: F, el: F): V4 => as<V4>(texture(s.field, vec2(az.div(FIELD.az * 2).add(0.5), el.sub(FIELD.el[0]).div(FIELD.el[1] - FIELD.el[0]))).level(float(0)).mul(vec4(1, s.u.valley, 1, 1)));
 export const grainAt = (s: Sheet, x: F, y: F): V4 => as<V4>(texture(s.grain, vec2(x, y)).level(float(0)));
 
 export interface Turned {
@@ -604,6 +643,8 @@ export interface Turned {
   readonly night: F;
   readonly ink: F;
   readonly paper: F;
+  /** How much of the night's wash still lies on the coming silk: 1 as the front arrives .. 0. */
+  readonly soak: F;
   readonly tide: F;
   readonly swell: F;
 }
@@ -618,6 +659,7 @@ export function turnNodes(s: Sheet, arrival: F, lag: F | number = 0): Turned {
     night: down(TURN.night),
     ink: up(TURN.ink),
     paper: as<F>(up(TURN.paper).mul(float(1).sub(down(TURN.dry).mul(TURN.wet)))),
+    soak: down(TURN.paper),
     tide: as<F>(up(TURN.tideUp).mul(down(TURN.tideDown)).mul(s.params.turning.tide)),
     swell: as<F>(up(TURN.swellUp).mul(down(TURN.swellDown))),
   };
@@ -632,10 +674,10 @@ export const lagNode = (s: Sheet, distance: F): F => {
   return as<F>(smoothstep(0, 1, float(330).sub(distance).div(270)).mul(t.lag + t.lead).sub(t.lead));
 };
 
-/** TSL twin of `washShare`: the paper's light left under the valley's wash, a little bluer as it deepens. */
+/** TSL twin of `washShare`: the silk's light left under the valley's wash. */
 export function washNode(s: Sheet, wash: F): V3 {
   const density = wash.max(0).pow(1.25).mul(s.params.valley.depth).negate();
-  return as<V3>(exp(vec3(1.03, 0.98, 0.9).mul(density)));
+  return as<V3>(exp(vec3(...POOL).mul(density)));
 }
 
 /**
@@ -654,9 +696,10 @@ export function mistNode(s: Sheet, az: F, el: F, rise: F, phase: F | number): F 
   const surface = rise.div(max(much.mul(m.amount), 0.05)).add(slow.sub(0.5).mul(-1.5)).add(quick.sub(0.5).mul(-0.7));
   const sea = float(1).sub(smoothstep(0.22, 1.02, surface));
   // Loose banks, long and level, at the height mist gathers.
-  const long = grainAt(s, as<F>(az.add(t.mul(1.35)).div(88).add(p.mul(0.41))), as<F>(el.div(13).add(p.mul(0.83)).add(quick.mul(0.05)))).x;
+  const long = grainAt(s, as<F>(az.add(t.mul(1.35)).div(88).add(p.mul(0.41))), as<F>(el.div(8.5).add(p.mul(0.83)).add(quick.mul(0.06)))).x;
   const level = el.sub(m.height).div(m.reach);
-  const bank = smoothstep(0.52, 0.74, long.mul(0.8).add(quick.mul(0.2)))
+  // Level bands with rounded ends and a clear edge, as gold mist is laid on a screen.
+  const bank = smoothstep(0.69, 0.77, long.mul(0.92).add(quick.mul(0.08)))
     .mul(exp(level.mul(level).negate()))
     .mul(m.banks)
     .mul(much.min(1.5));
@@ -696,22 +739,41 @@ export function strokeNode(s: Sheet, az: F, el: F): F {
 }
 
 /**
- * How wet the brush has just left a place: two strokes, each a front that leaves the board and
- * reaches the horizon in `travel` seconds (as the clear wave does, evenly on screen) and dries
- * slowly behind it.
+ * The wet brush of a clear: it leaves the board's edge (degrees off the axis) and is at the
+ * picture's in `travel` seconds; the water runs down after it, so the foot of a mountain is wet
+ * `fall` seconds after its summit; all there `up` seconds after it has come, then it dries.
  */
-export function wetNode(s: Sheet, distance: F, travel = 2.6): F {
+export const BRUSH = { from: 10, to: 46, travel: 0.95, fall: 0.55, up: 0.3 } as const;
+
+/** How wet a place is, `age` seconds after a stroke of `strength`. `down`: 0 at a summit .. 1 at its foot. */
+export function wetAt(age: number, strength: number, az: number, down: number, drying: number): number {
+  const since = age - BRUSH.travel * clamp01((Math.abs(az) - BRUSH.from) / (BRUSH.to - BRUSH.from)) - BRUSH.fall * down;
+  return since <= 0 ? 0 : smooth(0, BRUSH.up, since) * Math.exp(-since / drying) * strength;
+}
+
+/** TSL twin of `wetAt`, for both strokes. */
+export function wetNode(s: Sheet, az: F, down: F | number): F {
   const b = s.u.brush;
-  const reach = log(distance.max(8).div(8)).mul(travel / Math.log(400 / 8));
+  const reach = abs(az).sub(BRUSH.from).div(BRUSH.to - BRUSH.from).clamp(0, 1).mul(BRUSH.travel).add(float(down as number).mul(BRUSH.fall));
   let sum: F = float(0);
   for (const [start, strength] of [
     [b.x, b.y],
     [b.z, b.w],
   ] as const) {
-    const age = frameUniforms.time.sub(start).sub(reach);
-    sum = as<F>(sum.add(smoothstep(0, 0.55, age).mul(exp(age.max(0).div(-s.params.drying))).mul(strength)));
+    const since = frameUniforms.time.sub(start).sub(reach);
+    sum = as<F>(sum.add(smoothstep(0, BRUSH.up, since).mul(exp(since.max(0).div(-s.params.drying))).mul(strength)));
   }
   return as<F>(sum.min(1.4));
+}
+
+/** How much of a mark or a card is painted yet: its group's painting has come as far as its place in the order. */
+export function paintedNode(s: Sheet, group: F, order: F): { painted: F; fresh: F } {
+  const g = as<V4>(s.u.groups.element(int(group.add(0.5))));
+  const come = g.x.mul(1.12);
+  const painted = smoothstep(order, order.add(0.12), come);
+  // Wet from the brush: most where it has only just been.
+  const fresh = g.y.mul(smoothstep(0.5, 0, come.sub(order))).mul(step(0.5, group));
+  return { painted: as<F>(painted), fresh: as<F>(fresh.mul(painted)) };
 }
 
 /** The rings at a place on the lake: the slope of their waves (-1..1 about) and how much ring there is. */
