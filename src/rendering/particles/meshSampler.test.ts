@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Bone, BoxGeometry, BufferAttribute, BufferGeometry, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Skeleton, SkinnedMesh, Texture, Uint16BufferAttribute, Float32BufferAttribute } from 'three/webgpu';
 import type { TexelReader } from './meshSampler';
 import { seeded } from '../environments/components/common';
-import { canvasTexelReader, sampleModel, texelReader } from './meshSampler';
+import { canvasTexelReader, lightParts, sampleModel, texelReader } from './meshSampler';
 
 /** Two triangles in the z = 0 plane: the second has three times the area of the first. */
 function unevenPlane(): BufferGeometry {
@@ -94,6 +94,47 @@ describe('mesh surface sampling', () => {
     // Eight tries at a 25% chance each: about 90% land on the opaque part; opaque materials ignore alpha.
     expect(opaque(true)).toBeGreaterThan(0.85);
     expect(opaque(false)).toBeLessThan(0.3);
+  });
+
+  it('follows the light parts of a coat when it is told to: stripes stay stripes', () => {
+    // A unit quad with four white stripes, each a third of its period wide, on nearly black.
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0]), 3));
+    g.setAttribute('uv', new BufferAttribute(new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]), 2));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    const white = (u: number): boolean => (u * 4) % 1 < 1 / 3;
+    const coat: TexelReader = () => (u, _v, out) => {
+      out.setScalar(white(u) ? 0.8 : 0.01);
+      return 1;
+    };
+    const mesh = new Mesh(g, new MeshBasicMaterial({ map: new Texture() }));
+    const share = (dark: number | null): number => {
+      const [set] = sampleModel(mesh, 6000, seeded(8), coat, () => true, dark === null ? null : lightParts(0.1, 0.35, dark));
+      expect(set!.count).toBe(6000);
+      let light = 0;
+      for (let i = 0; i < set!.count; i++) if (white(set!.position[i * 3]!)) light++;
+      return light / set!.count;
+    };
+    expect(share(null)).toBeCloseTo(1 / 3, 1);
+    expect(share(0)).toBeGreaterThan(0.999);
+    // One third of the surface at full weight, two thirds at a tenth of it.
+    expect(share(0.1)).toBeCloseTo(1 / (1 + 2 * 0.1), 1);
+    // Without a pattern the points are the ones they were before there was one.
+    const [plain] = sampleModel(mesh, 50, seeded(9), coat);
+    const [same] = sampleModel(mesh, 50, seeded(9), coat, () => true, null);
+    expect(same!.position).toEqual(plain!.position);
+  });
+
+  it('goes from the share of the dark parts to all of the light ones, and never back', () => {
+    const keep = lightParts(0.1, 0.35, 0.05);
+    const at = (v: number): number => keep(new Color(v, v, v));
+    expect(at(0)).toBeCloseTo(0.05);
+    expect(at(0.1)).toBeCloseTo(0.05);
+    expect(at(0.35)).toBeCloseTo(1);
+    expect(at(1)).toBeCloseTo(1);
+    for (let v = 0; v < 1; v += 0.02) expect(at(v + 0.02)).toBeGreaterThanOrEqual(at(v) - 1e-9);
+    // A step is allowed: nothing is divided by zero.
+    expect(lightParts(0.2, 0.2, 0)(new Color(0.5, 0.5, 0.5))).toBeCloseTo(1);
   });
 
   it('carries morph target offsets to every point, relative or absolute', () => {

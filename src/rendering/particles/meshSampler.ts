@@ -71,6 +71,23 @@ function baseOf(material: Material | Material[]): { color: Color; map: Texture |
 /** Tries per point to land on an opaque texel of a cut-out surface before accepting a clear one. */
 const OPAQUE_TRIES = 8;
 
+/** Tries per point to land where the pattern wants one (see `sampleModel`). */
+const PATTERN_TRIES = 24;
+
+/** The chance (0..1) that a point is kept where the surface has this colour (linear RGB). */
+export type SurfacePattern = (color: Color) => number;
+
+/**
+ * Points follow the light parts of a surface: parts darker than `from` (linear luminance) get `dark`
+ * of the points their area asks for, parts lighter than `to` all of them.
+ */
+export function lightParts(from: number, to: number, dark: number): SurfacePattern {
+  return (c) => {
+    const t = Math.min(1, Math.max(0, (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b - from) / Math.max(1e-4, to - from)));
+    return dark + (1 - dark) * t * t * (3 - 2 * t);
+  };
+}
+
 /**
  * World-space area of every triangle of a mesh (so samples split between meshes by real size).
  * Skinned meshes are measured as posed: their raw positions can be in any space (quantised exports
@@ -115,9 +132,17 @@ function triangleAreas(mesh: Mesh, toWorld: Matrix4): { areas: Float64Array; tot
  * cumulative areas, and points are uniform inside each triangle (folded barycentrics). Positions
  * stay in each mesh's local space; skinned meshes keep their joints and weights (blended from the
  * triangle's corners), so particles can be skinned by the same skeleton. `include` leaves meshes
- * out (false or 0) or has them count for less than their area (a number below 1).
+ * out (false or 0) or has them count for less than their area (a number below 1). `pattern` moves
+ * the points of textured meshes to where their colours want them; their number stays the same.
  */
-export function sampleModel(root: Object3D, count: number, rand: () => number, readTexels: TexelReader | null = canvasTexelReader, include: (mesh: Mesh) => boolean | number = () => true): SurfaceSampleSet[] {
+export function sampleModel(
+  root: Object3D,
+  count: number,
+  rand: () => number,
+  readTexels: TexelReader | null = canvasTexelReader,
+  include: (mesh: Mesh) => boolean | number = () => true,
+  pattern: SurfacePattern | null = null,
+): SurfaceSampleSet[] {
   root.updateWorldMatrix(true, true);
   const meshes: { mesh: Mesh; weight: number; areas: Float64Array; total: number; tri: ArrayLike<number> }[] = [];
   root.traverse((o) => {
@@ -132,12 +157,12 @@ export function sampleModel(root: Object3D, count: number, rand: () => number, r
   meshes.forEach((m, mi) => {
     const share = mi === meshes.length - 1 ? count - assigned : Math.round((count * m.total * m.weight) / grand);
     assigned += share;
-    if (share > 0) sets.push(sampleOne(m.mesh, m.areas, m.total, m.tri, share, rand, readTexels));
+    if (share > 0) sets.push(sampleOne(m.mesh, m.areas, m.total, m.tri, share, rand, readTexels, pattern));
   });
   return sets;
 }
 
-function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLike<number>, count: number, rand: () => number, readTexels: TexelReader | null): SurfaceSampleSet {
+function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLike<number>, count: number, rand: () => number, readTexels: TexelReader | null, pattern: SurfacePattern | null): SurfaceSampleSet {
   const g = mesh.geometry;
   const pos = g.getAttribute('position');
   const nor = g.getAttribute('normal');
@@ -168,6 +193,7 @@ function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLik
   const c = new Color();
   const tex = new Color();
   const triCount = areas.length;
+  const tries = !texel ? 1 : pattern ? PATTERN_TRIES : cutout ? OPAQUE_TRIES : 1;
   for (let s = 0; s < count; s++) {
     let r0 = 1;
     let r1 = 0;
@@ -175,7 +201,7 @@ function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLik
     let i0 = 0;
     let i1 = 0;
     let i2 = 0;
-    for (let attempt = 0; attempt < (cutout && texel ? OPAQUE_TRIES : 1); attempt++) {
+    for (let attempt = 0; attempt < tries; attempt++) {
       const target = rand() * total;
       let lo = 0;
       let hi = triCount - 1;
@@ -203,7 +229,8 @@ function sampleOne(mesh: Mesh, areas: Float64Array, total: number, tri: ArrayLik
         const w = uva.y * r0 + uvb.y * r1 + uvc.y * r2;
         const alpha = texel(u, w, tex);
         if (alpha >= 0) c.multiply(tex);
-        if (!cutout || alpha < 0 || alpha >= 0.5) break;
+        if (cutout && alpha >= 0 && alpha < 0.5) continue;
+        if (!pattern || rand() < pattern(c)) break;
       }
     }
     pa.fromBufferAttribute(pos, i0);

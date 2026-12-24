@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { CallInfo, ComponentFactory } from '../../../sdk/types';
 import { alongBody } from '../../particles/bodyAxis';
 import { PosedPoints, candidatePoints, createBodyTrail, pickEmitters, swingOf, type BodyPoint, type TrailBody } from '../../particles/bodyTrail';
-import { sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
+import { lightParts, sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
 import { colorUniform, floatUniform, hazeColor, seeded, zColor, zHaze, zVec3 } from './common';
@@ -180,6 +180,12 @@ const schema = z.object({
        * times the surface it shows, and its dots run together into a patch of light.
        */
       thin: z.object({ parts: z.string(), share: z.number().gt(0).max(1) }).optional(),
+      /**
+       * Dots only where the model's own colours are light (since SDK 1.10): a zebra is then drawn by its
+       * white stripes, and the dark body of `occlude` is its black ones. Parts darker than `from`
+       * (linear luminance) get `dark` of the dots their surface asks for, parts lighter than `to` all.
+       */
+      pattern: z.object({ from: z.number().min(0).max(1).default(0.08), to: z.number().min(0).max(1).default(0.3), dark: z.number().min(0).max(1).default(0.05) }).optional(),
       size: z.number().positive().default(0.25),
       brightness: z.number().min(0).default(1),
       tint: zColor.default('#ffffff'),
@@ -724,7 +730,8 @@ export const modelComponent: ComponentFactory<Params> = {
           const from = template;
           sets = from.sets.map((set) => ({ ...set, mesh: meshes[from.meshes.indexOf(set.mesh)]! }));
         } else {
-          sets = sampleModel(scene, perInstance, rand, texelReader(p.particles.texels), weight);
+          const { pattern } = p.particles;
+          sets = sampleModel(scene, perInstance, rand, texelReader(p.particles.texels), weight, pattern && lightParts(pattern.from, pattern.to, pattern.dark));
           if (glows && g.pulse) {
             // The way the model faces: where its heading turns it to, or where its clip carries it.
             const h = headingOf(inst);

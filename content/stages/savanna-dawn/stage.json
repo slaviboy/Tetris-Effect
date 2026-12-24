@@ -2889,12 +2889,12 @@
             "stride": 1.64
           },
           "tint": "#fff0dc",
-          "particles": {
+          "particles": { "pattern": {"from": 0.1, "to": 0.35, "dark": 0.03},
             "style": "glowEdges",
             "blend": "normal",
             "count": 12000,
             "even": true,
-            "size": 0.075,
+            "size": 0.046,
             "brightness": 1.0,
             "tint": "#fff0dc",
             "colorMix": 0.12,
@@ -2917,7 +2917,7 @@
             "clearWave": 0.5,
             "seed": 5,
             "occlude": {
-              "fill": 0.86,
+              "fill": 0.97,
               "color": "#1d1612"
             },
             "glow": {
@@ -2936,7 +2936,7 @@
               "breathe": 0.3,
               "shimmer": 0.4,
               "overlay": 0.5,
-              "size": 1.5,
+              "size": 2.4,
               "brightness": 1.15,
               "trail": {
                 "share": 0.22,
@@ -3009,12 +3009,12 @@
             "vary": 0.1
           },
           "tint": "#fff0dc",
-          "particles": {
+          "particles": { "pattern": {"from": 0.1, "to": 0.35, "dark": 0.03},
             "style": "glowEdges",
             "blend": "normal",
             "count": 12000,
             "even": true,
-            "size": 0.075,
+            "size": 0.046,
             "brightness": 1.0,
             "tint": "#fff0dc",
             "colorMix": 0.12,
@@ -3037,7 +3037,7 @@
             "clearWave": 0.5,
             "seed": 6,
             "occlude": {
-              "fill": 0.86,
+              "fill": 0.97,
               "color": "#1d1612"
             },
             "glow": {
@@ -3056,7 +3056,7 @@
               "breathe": 0.3,
               "shimmer": 0.4,
               "overlay": 0.5,
-              "size": 1.5,
+              "size": 2.4,
               "brightness": 1.15
             }
           }
@@ -3115,12 +3115,12 @@
             "vary": 0.1
           },
           "tint": "#fff0dc",
-          "particles": {
+          "particles": { "pattern": {"from": 0.1, "to": 0.35, "dark": 0.03},
             "style": "glowEdges",
             "blend": "normal",
             "count": 12000,
             "even": true,
-            "size": 0.075,
+            "size": 0.046,
             "brightness": 1.0,
             "tint": "#fff0dc",
             "colorMix": 0.12,
@@ -3143,7 +3143,7 @@
             "clearWave": 0.5,
             "seed": 7,
             "occlude": {
-              "fill": 0.86,
+              "fill": 0.97,
               "color": "#1d1612"
             },
             "glow": {
@@ -3162,7 +3162,7 @@
               "breathe": 0.3,
               "shimmer": 0.4,
               "overlay": 0.5,
-              "size": 1.5,
+              "size": 2.4,
               "brightness": 1.15
             }
           }
@@ -3253,12 +3253,12 @@
             "direction": "in",
             "ground": true
           },
-          "particles": {
+          "particles": { "pattern": {"from": 0.1, "to": 0.35, "dark": 0.03},
             "style": "glowEdges",
             "blend": "normal",
             "count": 9000,
             "even": true,
-            "size": 0.09,
+            "size": 0.056,
             "brightness": 1.0,
             "tint": "#fff0dc",
             "colorMix": 0.12,
@@ -3281,7 +3281,7 @@
             "clearWave": 0.5,
             "seed": 8,
             "occlude": {
-              "fill": 0.86,
+              "fill": 0.97,
               "color": "#1d1612"
             },
             "glow": {
@@ -3300,7 +3300,7 @@
               "breathe": 0.3,
               "shimmer": 0.4,
               "overlay": 0.5,
-              "size": 1.5,
+              "size": 2.4,
               "brightness": 1.15,
               "trail": {
                 "share": 0.9,
