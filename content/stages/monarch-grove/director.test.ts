@@ -49,13 +49,36 @@ describe('the sun in the grove', () => {
     expect(d.trees[i]!.lift).toBeCloseTo(TEMPER.wakeSeconds / 2, 1);
     live(d, TEMPER.wakeSeconds, { daylight: 0.07 });
     expect(d.trees[i]!.front).toBeGreaterThan(1);
-    // A little less light does not put it back to sleep; a lot less does, without a jump.
-    live(d, 2, { daylight: 0.02 });
+    // The light that stands still leaves it awake; the light that falls puts it to sleep, without a jump.
+    live(d, 2, { daylight: 0.07 });
     expect(d.trees[i]!.awake).toBe(true);
     const front = d.trees[i]!.front;
-    live(d, 1 / 60, { daylight: -0.01 });
+    live(d, 1 / 60, { daylight: 0.069 });
     expect(d.trees[i]!.awake).toBe(false);
     expect(front - d.trees[i]!.front).toBeLessThan(0.01);
+  });
+
+  it('is gone from the whole wood seconds after a run has begun from the menus, when the night has fallen', () => {
+    const d = made();
+    live(d, 5, { daylight: 1 });
+    // The host's light, falling towards the night of a new run (`easeDaylight`).
+    const light = (t: number): number => Math.exp(-t / 1.5);
+    live(d, 1.5, (t) => ({ daylight: light(t) }));
+    // Half-way down the trees still stand in the last of it.
+    for (const s of d.trees) {
+      expect(s.front).toBeGreaterThan(0.3);
+      expect(s.front).toBeLessThan(0.7);
+    }
+    live(d, 1.5, (t) => ({ daylight: light(1.5 + t) }));
+    for (const s of d.trees) {
+      expect(s.front).toBe(0);
+      expect(s.awake).toBe(false);
+    }
+    // The first lines then bring the sun to the trees whose hour it is, and to no others.
+    const now = 0.15;
+    live(d, 1, { daylight: now });
+    d.trees.forEach((s, i) => expect(s.awake, TREES[i]!.id).toBe(TREES[i]!.dawn <= now));
+    expect(d.trees.filter((s) => s.awake).length).toBeGreaterThan(0);
   });
 
   it('is simply there when a world opens by day (the menus), with nothing startled', () => {

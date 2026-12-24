@@ -155,6 +155,19 @@ describe('mesh surface sampling', () => {
     expect(sets[0]!.mesh).toBe(body);
     expect(sets[0]!.count).toBe(300);
   });
+
+  it('counts a mesh for less than its area when the filter gives it a share', () => {
+    const root = new Group();
+    const body = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    const hair = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    hair.name = 'Hair';
+    root.add(body, hair);
+    const counts = (share: number): number[] => sampleModel(root, 300, seeded(9), null, (m) => (m.name === 'Hair' ? share : 1)).map((s) => s.count);
+    expect(counts(1)).toEqual([150, 150]);
+    // The dots it loses go to the rest of the body: the count stays what was asked for.
+    expect(counts(0.25)).toEqual([240, 60]);
+    expect(counts(0)).toEqual([300]);
+  });
 });
 
 describe('reading the colours of a texture', () => {

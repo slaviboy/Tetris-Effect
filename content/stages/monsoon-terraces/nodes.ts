@@ -63,8 +63,8 @@ const lobes = (cos: F, halo: readonly (readonly [number, number])[]): F => {
 /** Three random numbers for a cell. */
 export const hash3 = (id: V3): V3 => as<V3>(fract(sin(vec3(dot(id, vec3(127.1, 311.7, 74.7)), dot(id, vec3(269.5, 183.3, 246.1)), dot(id, vec3(113.5, 271.9, 124.6)))).mul(43758.5453)));
 
-/** The clouds over a direction: how much they cover, and how deep into one it looks. */
-function clouds(v: Valley, look: SkyParams, dir: V3, octaves: number): { cover: F; core: F; storm: F; puff: F } {
+/** The clouds over a direction: how much they cover, and how deep into one it looks. `apart`: how much further they stand open there. */
+function clouds(v: Valley, look: SkyParams, dir: V3, octaves: number, apart: F): { cover: F; core: F; storm: F; puff: F } {
   const c = look.clouds;
   const up = as<F>(dir.y.max(0));
   const slow = as<F>(clock.mul(0.018));
@@ -85,7 +85,7 @@ function clouds(v: Valley, look: SkyParams, dir: V3, octaves: number): { cover: 
   if (octaves > 2) puff = as<F>(puff.add(mx_noise_float(vec3(side.mul(31), up.mul(44).sub(slow.mul(5)), 53)).mul(0.13)));
   const from = Math.sin(m.from * RAD);
   const storm = as<F>(fall(from, Math.sin(m.to * RAD), as<F>(off.sub(up.mul(m.spread)).add(puff.mul(m.billow).mul(smoothstep(from * 0.85, from * 1.5, off))))));
-  const edge = as<F>(mix(float(-0.42), float(0.34), v.u.open).sub(storm.mul(0.82)));
+  const edge = as<F>(mix(float(-0.42), float(0.34), v.u.open).add(apart).sub(storm.mul(0.82)));
   const cover = as<F>(smoothstep(edge, edge.add(c.soft), n).mul(smoothstep(0, 0.08, up).max(storm)));
   const core = as<F>(smoothstep(edge.add(c.soft * 0.35), edge.add(c.soft * 2.3), n));
   return { cover, core, storm, puff };
@@ -156,7 +156,8 @@ export function skyNode(v: Valley, look: SkyParams, dir: V3, hour: HourNodes, o:
       .add(tint(look.glow.color).mul(glow.mul(toDawn).mul(toDay.oneMinus()))),
   );
 
-  const { cover, core, storm, puff } = clouds(v, look, dir, o.octaves);
+  // The deck parts around the moon: a night of this valley is a moon in a gap with clouds passing by it.
+  const { cover, core, storm, puff } = clouds(v, look, dir, o.octaves, as<F>(pow(nearMoon, 60).mul(look.clouds.moon).mul(night.max(dusk))));
   const [n1, k1, n2, k2] = CLOUD_LIGHT.moon;
   const [m1, l1, m2, l2] = CLOUD_LIGHT.sun;
   const byMoon = pow(nearMoon, n1).mul(k1).add(pow(nearMoon, n2).mul(k2));
@@ -169,8 +170,10 @@ export function skyNode(v: Valley, look: SkyParams, dir: V3, hour: HourNodes, o:
   const open = as<F>(covered.oneMinus());
   let color = as<V3>(mix(clear, cloud, covered));
   if (o.stars) color = as<V3>(color.add(stars(look, dir).mul(open.mul(open)).mul(night.mul(night)).mul(smoothstep(0.03, 0.14, up))));
-  // The discs show through thin cloud, as a brightness in it.
-  const moon = disc(dir, look.moon.azimuth, look.moon.elevation, look.moon.size, look.phase, 0.035).mul(look.moon.light).mul(open.mul(0.92).add(thin.mul(0.08))).mul(night.mul(0.75).add(0.25).mul(toDay.oneMinus()).max(dusk));
+  // The discs show through thin cloud, as a brightness in it. The moon is too faint for more: a
+  // whole cloud hides it (what a cloud lets through elsewhere left a grey disc on its dark side).
+  const bare = as<F>(smoothstep(0.12, 0.85, open));
+  const moon = disc(dir, look.moon.azimuth, look.moon.elevation, look.moon.size, look.phase, 0.035).mul(look.moon.light).mul(bare).mul(night.mul(0.75).add(0.25).mul(toDay.oneMinus()).max(dusk));
   const sun = disc(dir, look.sun.azimuth, look.sun.elevation, look.sun.size, null, 0.4).mul(look.sun.light).mul(open.mul(0.75).add(thin.mul(0.25))).mul(toDay).mul(dusk.mul(1.3).min(1).oneMinus());
   // Its shadow has its own shape (`skyLeft` in light.ts), so that no straight edge stands in the sky.
   const shadow = mix(float(1), mix(float(look.calm.night), float(look.calm.day), toDay.max(toDawn.mul(0.5))), storm);

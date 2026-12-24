@@ -73,7 +73,7 @@ The lighthouse turning, as a strip: `look close --at 0,1.5,31 --target -16.5,3,0
 
 ### What changed on 24 December, after a look at each
 
-- **Blocks**: `hueDrift` 3. The drift turns colours in linear light, so the 8 degrees that are ±7 on screen for gold are ±20 for this red.
+- **Blocks**: `hueDrift` 1.2. The drift turns colours in linear light, where a red has very little room: from 1.3 on its lit blocks flip from crimson to orange (`src/stages/hueDrift.test.ts`).
 - **Tunnel**: the light of our windows is on the stones only (on the wall itself it read as brown pillars), narrower pools of lamplight, courses of masonry with more dots, rings of the lining between the lamps, a sharper mouth. The short passage in which a run begins no longer counts, so the first QUAD of a run has its tunnel.
 - **Reflections** are as large as their lights; the boats' light on the sea is a path.
 - **Lighthouse**: the lamp stands on the headland, the beam is a cone that turns.

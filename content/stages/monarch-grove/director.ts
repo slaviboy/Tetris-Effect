@@ -40,7 +40,7 @@ export const TEMPER: Temper = {
   clearLong: 3.5,
   clearLonger: 0.3,
   wakeSeconds: 12,
-  duskSeconds: 5,
+  duskSeconds: 2,
 };
 
 export interface TreeState {
@@ -145,15 +145,18 @@ export class Director {
     this.turn += (dt / this.#company.breathPeriod) * (1 + Math.max(-YIELD, Math.min(YIELD, behind * 1.6)));
     // A jump in the light (the first frame, a menu, a new run) is not a sunrise: the grove is simply there.
     const jump = this.#light < 0 || Math.abs(m.daylight - this.#light) > 0.25;
+    // Within a run the light only grows. It falls when a new run begins, and then the sun leaves
+    // every tree at once: one that went on being lit would stand as a patch of day in the night.
+    const falling = m.daylight < this.#light - 1e-6;
     this.#light = m.daylight;
     const t = this.#temper;
     const day = Math.min(0.62, t.dayFlight + t.laterFlight * m.progress + t.heatFlight * m.heat + t.musicFlight * (m.intensity - 0.5));
     this.trees.forEach((s, i) => {
       const dawn = TREES[i]!.dawn;
-      if (!s.awake && m.daylight >= dawn) {
+      if (!s.awake && !falling && m.daylight >= dawn) {
         s.awake = true;
         s.lift = 0;
-      } else if (s.awake && m.daylight < dawn - 0.05) {
+      } else if (s.awake && falling) {
         s.awake = false;
         s.lift = -LONG_AGO;
       }

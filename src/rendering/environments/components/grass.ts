@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
+import { BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
 import {
   attribute,
   cameraPosition,
@@ -23,7 +23,6 @@ import {
   sin,
   smoothstep,
   step,
-  uniform,
   varying,
   vec2,
   vec3,
@@ -34,7 +33,7 @@ import { z } from 'zod';
 import type { ComponentFactory, GroundField } from '../../../sdk/types';
 import { clearFront, clearFrontMotion } from '../../shaders/clearFront';
 import { environmentUniforms } from '../../shaders/environmentUniforms';
-import { colorUniform, floatUniform, scaledCount, seeded, zColor, zVec3 } from './common';
+import { colorUniform, floatUniform, hazeColor, scaledCount, seeded, zColor, zHaze, zVec3 } from './common';
 import { Noise2 } from '../terrain/heightfield';
 
 const schema = z.object({
@@ -121,7 +120,7 @@ const schema = z.object({
   /** How much of the light shining through the blades reaches the bloom (kept low: a field, not a lamp). */
   bloom: z.number().min(0).max(1).default(0.08),
   /** The field's own distance haze, as the terrain's (give both the same values). */
-  haze: z.object({ color: zColor, density: z.number().positive().max(0.1) }).optional(),
+  haze: zHaze.optional(),
   seed: z.number().default(5),
 });
 
@@ -396,7 +395,7 @@ export const grassComponent: ComponentFactory<Params> = {
       // The same haze as the terrain's, so the field and the ground under it fade together.
       const far = positionView.z.negate().mul(p.haze.density);
       material.fog = false;
-      material.outputNode = vec4(mix(output.rgb, uniform(new Color(p.haze.color)), far.mul(far).negate().exp().oneMinus()), output.a);
+      material.outputNode = vec4(mix(output.rgb, hazeColor(p.haze), far.mul(far).negate().exp().oneMinus()), output.a);
     } else material.fog = true;
     material.opacityNode = shown;
     material.alphaTest = 0.5;

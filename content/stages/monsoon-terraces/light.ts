@@ -62,6 +62,8 @@ export const skySchema = z.object({
       soft: z.number().positive().default(0.34),
       /** How far the deck stands open at the start of the night and by full day (0 closed, 1 clear). */
       open: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).default([0.44, 0.62]),
+      /** How much further it stands open around the moon, which would else spend minutes behind a bank (0: no more than elsewhere). */
+      moon: z.number().min(0).max(1).default(0.42),
       /** Drift in cloud sizes a second (to the right, towards the viewer). */
       drift: z.tuple([z.number(), z.number()]).default([0.012, 0.005]),
       /** How much of the sky behind them they hide. */

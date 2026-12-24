@@ -41,15 +41,15 @@
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
-    "overrides": { "hueDrift": 4 },
+    "overrides": { "hueDrift": 1.4 },
     "palette": {
-      "I": "#7f62ff",
-      "O": "#8a6cff",
-      "T": "#7758fd",
-      "S": "#7a68ff",
-      "Z": "#8559fb",
-      "J": "#6f5dff",
-      "L": "#8d63ff"
+      "I": "#8a62ff",
+      "O": "#956cff",
+      "T": "#8158fd",
+      "S": "#8a66ff",
+      "Z": "#8d59fb",
+      "J": "#825cff",
+      "L": "#9763ff"
     }
   },
   "requires": { "sdk": "^1.10.0", "components": ["horizonSky", "horizonDisc", "horizonStar", "horizonRocks", "horizonDust"] },

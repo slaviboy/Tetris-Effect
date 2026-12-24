@@ -110,25 +110,27 @@ function triangleAreas(mesh: Mesh, toWorld: Matrix4): { areas: Float64Array; tot
 }
 
 /**
- * Area-weighted samples over every visible mesh under `root` (that `include` accepts): each mesh gets a share of `count`
+ * Area-weighted samples over every visible mesh under `root`: each mesh gets a share of `count`
  * proportional to its world-space surface area, triangles are picked by a binary search over the
  * cumulative areas, and points are uniform inside each triangle (folded barycentrics). Positions
  * stay in each mesh's local space; skinned meshes keep their joints and weights (blended from the
- * triangle's corners), so particles can be skinned by the same skeleton.
+ * triangle's corners), so particles can be skinned by the same skeleton. `include` leaves meshes
+ * out (false or 0) or has them count for less than their area (a number below 1).
  */
-export function sampleModel(root: Object3D, count: number, rand: () => number, readTexels: TexelReader | null = canvasTexelReader, include: (mesh: Mesh) => boolean = () => true): SurfaceSampleSet[] {
+export function sampleModel(root: Object3D, count: number, rand: () => number, readTexels: TexelReader | null = canvasTexelReader, include: (mesh: Mesh) => boolean | number = () => true): SurfaceSampleSet[] {
   root.updateWorldMatrix(true, true);
-  const meshes: { mesh: Mesh; areas: Float64Array; total: number; tri: ArrayLike<number> }[] = [];
+  const meshes: { mesh: Mesh; weight: number; areas: Float64Array; total: number; tri: ArrayLike<number> }[] = [];
   root.traverse((o) => {
-    if (!(o instanceof Mesh) || !o.visible || !o.geometry.getAttribute('position') || !include(o)) return;
-    meshes.push({ mesh: o, ...triangleAreas(o, o.matrixWorld) });
+    if (!(o instanceof Mesh) || !o.visible || !o.geometry.getAttribute('position')) return;
+    const weight = Number(include(o));
+    if (weight > 0) meshes.push({ mesh: o, weight, ...triangleAreas(o, o.matrixWorld) });
   });
-  const grand = meshes.reduce((s, m) => s + m.total, 0);
+  const grand = meshes.reduce((s, m) => s + m.total * m.weight, 0);
   if (grand <= 0 || count <= 0) return [];
   const sets: SurfaceSampleSet[] = [];
   let assigned = 0;
   meshes.forEach((m, mi) => {
-    const share = mi === meshes.length - 1 ? count - assigned : Math.round((count * m.total) / grand);
+    const share = mi === meshes.length - 1 ? count - assigned : Math.round((count * m.total * m.weight) / grand);
     assigned += share;
     if (share > 0) sets.push(sampleOne(m.mesh, m.areas, m.total, m.tri, share, rand, readTexels));
   });

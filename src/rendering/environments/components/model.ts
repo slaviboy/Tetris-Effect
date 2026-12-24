@@ -9,7 +9,7 @@ import { PosedPoints, candidatePoints, createBodyTrail, pickEmitters, swingOf, t
 import { sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
 import { createRemapper, materialRuleSchema } from './materialRemap';
-import { colorUniform, floatUniform, seeded, zColor, zHaze, zVec3 } from './common';
+import { colorUniform, floatUniform, hazeColor, seeded, zColor, zHaze, zVec3 } from './common';
 import { waveCaustics } from './waveCaustics';
 import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, strollTime, type PathPlan, type PathShape } from './modelMotion';
 
@@ -174,6 +174,12 @@ const schema = z.object({
       even: z.boolean().default(false),
       /** Regex on mesh or material names that get no particles (hair cards, shadow planes, props). */
       exclude: z.string().optional(),
+      /**
+       * Parts (a regex as in `exclude`) that get only this share of the dots their surface asks for
+       * (since SDK 1.10). Hair is many cards one on the other: a tail's tuft or a mane has several
+       * times the surface it shows, and its dots run together into a patch of light.
+       */
+      thin: z.object({ parts: z.string(), share: z.number().gt(0).max(1) }).optional(),
       size: z.number().positive().default(0.25),
       brightness: z.number().min(0).default(1),
       tint: zColor.default('#ffffff'),
@@ -365,7 +371,7 @@ function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics
   const m = material as Material & { outputNode?: Node | null; fog?: boolean };
   if (p.haze) {
     const depth = positionView.z.negate().mul(p.haze.density);
-    rgb = mix(rgb, uniform(new Color(p.haze.color)), depth.mul(depth).negate().exp().oneMinus()) as unknown as Node<'vec3'>;
+    rgb = mix(rgb, hazeColor(p.haze), depth.mul(depth).negate().exp().oneMinus()) as unknown as Node<'vec3'>;
     m.fog = false;
   }
   m.outputNode = vec4(rgb, output.a);
@@ -606,7 +612,11 @@ export const modelComponent: ComponentFactory<Params> = {
     };
     const largest = Math.max(...p.instances.map((i) => i.scale));
     const skip = p.particles.exclude ? new RegExp(p.particles.exclude, 'i') : null;
-    const sampled = (m: Mesh): boolean => !skip || !(skip.test(m.name) || (Array.isArray(m.material) ? m.material : [m.material]).some((x) => skip.test(x.name)));
+    const sparse = p.particles.thin ? { re: new RegExp(p.particles.thin.parts, 'i'), share: p.particles.thin.share } : null;
+    const called = (m: Mesh, re: RegExp): boolean => re.test(m.name) || (Array.isArray(m.material) ? m.material : [m.material]).some((x) => re.test(x.name));
+    const sampled = (m: Mesh): boolean => !skip || !called(m, skip);
+    /** Dots a mesh gets, as a share of what its surface asks for. */
+    const weight = (m: Mesh): number => (sampled(m) ? (sparse && called(m, sparse.re) ? sparse.share : 1) : 0);
     const meshesOf = (root: Object3D): Mesh[] => {
       const out: Mesh[] = [];
       root.traverse((o) => o instanceof Mesh && o.visible && sampled(o) && out.push(o));
@@ -714,7 +724,7 @@ export const modelComponent: ComponentFactory<Params> = {
           const from = template;
           sets = from.sets.map((set) => ({ ...set, mesh: meshes[from.meshes.indexOf(set.mesh)]! }));
         } else {
-          sets = sampleModel(scene, perInstance, rand, texelReader(p.particles.texels), sampled);
+          sets = sampleModel(scene, perInstance, rand, texelReader(p.particles.texels), weight);
           if (glows && g.pulse) {
             // The way the model faces: where its heading turns it to, or where its clip carries it.
             const h = headingOf(inst);

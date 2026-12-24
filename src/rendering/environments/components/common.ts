@@ -1,6 +1,7 @@
-import { Color, Vector3 } from 'three/webgpu';
-import { uniform } from 'three/tsl';
+import { Color, Vector3, type Node } from 'three/webgpu';
+import { mix, uniform } from 'three/tsl';
 import { z } from 'zod';
+import { environmentUniforms } from '../../shaders/environmentUniforms';
 
 /** "#rrggbb" colour parameter (sRGB in manifests, converted to linear for shaders). */
 export const zColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -14,8 +15,22 @@ export function linear(hex: string, scale = 1): Vector3 {
 export const colorUniform = (hex: string, scale = 1) => uniform(linear(hex, scale));
 export const floatUniform = (v: number) => uniform(v);
 
-/** A world's own distance haze: the colour things fade into, and how quickly (as the terrain's `haze`). */
-export const zHaze = z.object({ color: zColor, density: z.number().positive().max(0.1) });
+/**
+ * A world's own distance haze: the colour things fade into, and how quickly (as the terrain's `haze`).
+ * `night` (since SDK 1.10) is that colour at night, before the host's night grade. Without it the
+ * grade alone darkens the day's colour, and the hills of a pale haze stand grey before a dark sky.
+ */
+export const zHaze = z.object({ color: zColor, density: z.number().positive().max(0.1), night: zColor.optional() });
+
+/**
+ * The colour of a haze in the shaders. It is read as the scene fog's colour is (not through
+ * `colorUniform`), so that the same two values give the same picture as the fog did.
+ */
+export function hazeColor(haze: z.infer<typeof zHaze>): Node<'vec3'> {
+  const day = uniform(new Color(haze.color)) as unknown as Node<'vec3'>;
+  if (!haze.night) return day;
+  return mix(uniform(new Color(haze.night)) as unknown as Node<'vec3'>, day, environmentUniforms.daylight) as unknown as Node<'vec3'>;
+}
 
 /** Deterministic pseudo-random sequence for procedural placement (stable layouts per stage). */
 export function seeded(seed: number): () => number {

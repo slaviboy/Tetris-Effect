@@ -576,7 +576,8 @@
           },
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           }
         },
         "bind": []
@@ -641,7 +642,8 @@
           "play": 0.9,
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "seed": 9
         }
@@ -655,7 +657,8 @@
           "exposure": 0.85,
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -819,7 +822,8 @@
           "exposure": 0.9,
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -847,7 +851,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -1519,7 +1524,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -1620,6 +1626,10 @@
             "blend": "normal",
             "count": 11000,
             "even": true,
+            "thin": {
+              "parts": "TailHair",
+              "share": 0.22
+            },
             "size": 0.19,
             "brightness": 1.12,
             "tint": "#f2e8dc",
@@ -1688,7 +1698,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -1829,6 +1840,10 @@
             "blend": "normal",
             "count": 7000,
             "even": true,
+            "thin": {
+              "parts": "TailHair",
+              "share": 0.22
+            },
             "size": 0.24,
             "brightness": 1.12,
             "tint": "#f2e8dc",
@@ -1897,7 +1912,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -2960,7 +2976,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -3065,7 +3082,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -3170,7 +3188,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -3321,7 +3340,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -3480,7 +3500,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "instances": [
             {
@@ -3644,7 +3665,8 @@
           "render": "particles",
           "haze": {
             "color": "#f8e8d4",
-            "density": 0.002
+            "density": 0.002,
+            "night": "#4f5c86"
           },
           "animation": {
             "clip": "motion4",

@@ -121,6 +121,27 @@ describe('model component', () => {
     }
   });
 
+  it('thins the dots of the parts it is told to, by mesh or material name', async () => {
+    const make = vi.mocked(createSurfaceParticles);
+    const withTuft = (): GLTF => {
+      const g = creature();
+      const tuft = new Mesh(new BoxGeometry(1, 1, 2), new MeshStandardMaterial());
+      (tuft.material as MeshStandardMaterial).name = 'TailHair_Mat';
+      g.scene.add(tuft);
+      return g;
+    };
+    const dots = async (particles: object): Promise<number[]> => {
+      make.mockClear();
+      await build({ src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }], particles: { count: 400, ...particles } }, withTuft());
+      return make.mock.calls[0]![0].map((s) => s.count);
+    };
+    expect(await dots({})).toEqual([200, 200]);
+    expect(await dots({ thin: { parts: 'tailhair', share: 0.25 } })).toEqual([320, 80]);
+    expect(await dots({ exclude: 'tailhair' })).toEqual([400]);
+    // Left out is left out, whatever else is said about it.
+    expect(await dots({ exclude: 'tailhair', thin: { parts: 'tailhair', share: 0.5 } })).toEqual([400]);
+  });
+
   it('sits a skinned model on the ground from its posed bounds', async () => {
     const { roots } = await build({ src: 'x.glb', instances: [{ position: [0, 0, 0], scale: 2 }] });
     const root = roots[0]!;
