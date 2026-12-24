@@ -4,6 +4,19 @@ Prismfall is an original 3D, music-reactive falling-block puzzle game for the br
 
 Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with automatic WebGL 2 fallback, materials in TSL), Web Audio, Zustand, zod, idb (IndexedDB), Vitest and Playwright.
 
+## Screenshots
+
+![Savanna Dawn: zebra, giraffes, elephants and a lion around the playfield as the sun comes up](docs/screenshots/savanna-dawn.jpg)
+
+| | |
+|---|---|
+| ![Moving Sands: a caravan of light under the Milky Way](docs/screenshots/moving-sands.jpg)<br>Moving Sands | ![The Abyss: jellyfish and shoals of fish in shafts of light](docs/screenshots/the-abyss.jpg)<br>The Abyss |
+| ![Northern Lights: four rows clear at once over a lake that mirrors the sky](docs/screenshots/northern-lights.jpg)<br>Northern Lights, as four rows clear | ![The Warden's Spire: the dark tower and its searching eye](docs/screenshots/wardens-spire.jpg)<br>The Warden's Spire |
+| ![The Last Frontier: a frontier town at dusk](docs/screenshots/last-frontier.jpg)<br>The Last Frontier | ![Golden Steppe: horses at full gallop in the last hour of sun](docs/screenshots/golden-steppe.jpg)<br>Golden Steppe |
+| ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | ![Choosing one of the 38 worlds](docs/screenshots/worlds.jpg)<br>Choosing one of the 38 worlds |
+
+`npm run content:readme` takes them again.
+
 ## Requirements
 
 | Need | Version / note |
@@ -64,6 +77,7 @@ All three ports use `strictPort`. If a port is taken, the server refuses to star
 | `perf` | Performance matrix (`scripts/perf.ts`): plays Zen with the AI across resolutions, presets, backends and stages, and writes `perf-results/perf-*.json`. Needs a test build. See [PERFORMANCE.md](PERFORMANCE.md). |
 | `assets:blender` | Runs the Blender generators headless and optimises the GLBs into `content/` (meshopt geometry, WebP textures). Needs Blender 5.2. |
 | `content:thumbnails` | Photographs each world as it looks in play for the menus, into `content/stages/<id>/previews/`. Run it again when a world's look changes. |
+| `content:readme` | Takes the pictures of this README again, into `docs/screenshots/`: a real game in seven worlds, played by the built-in player, and two menus. Needs a test build. |
 | `content:shots` | Captures acceptance screenshots of every world (default output `docs/acceptance/`). |
 | `audio:encode` | Encodes WAV masters from `assets/audio/` into Ogg Opus in `content/stages/<id>/music/`. Needs ffmpeg. |
 
