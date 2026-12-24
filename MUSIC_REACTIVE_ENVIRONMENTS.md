@@ -54,6 +54,152 @@ Measured on "Moonwater" (84 BPM, first 149 s):
 | still water | break | 0.30 | 0.31 / 0.50 | 0.51 / 0.67 | 0.33 / 0.63 | 0.35 / 0.57 | 0.00 / 0.00 | 0.71 / 0.84 | 2.6 |
 | **whole track** | | | 0.54 / 0.73 | 0.53 / 0.70 | 0.50 / 0.73 | 0.48 / 0.70 | 0.08 / 0.57 | 0.43 / 0.84 | 43.2 |
 
+## Blackwater (`blackwater`)
+
+Black water: the bass breathes in the hammerheads and the bait ball, the mids drive the shoals of lanternfish and lift the mantas, accents send a flash down the shoals, the treble lights the sparks, and at the peak of the music every lantern gathers into the ring around the well.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | hammerheads.brightness | body | ×0.22 |
+| Large (bass, slow) | moon-shafts.intensity | swell | ×0.4 |
+| Medium (mids) | lanterns.brightness | motion | ×0.24 |
+| Medium (mids) | mantas.brightness | motion | ×0.2 |
+| Medium (mids) | comb-jellies.glow | motion | ×0.3 |
+| Medium (mids) | marine-snow.turbulence | flux | ×0.3 |
+| Medium (mids) | bait-ball.wave | motion | ×0.6 |
+| Medium (mids) | bait-ball.brightness | body | ×0.2 |
+| Medium (mids) | mantas.pulse | swell | ×0.6 |
+| Medium (mids) | hunter.brightness | body | ×0.18 |
+| Fine (treble) | sparks.brightness | detail | ×0.45 |
+| Fine (treble) | marine-snow.brightness | detail | ×0.25 |
+| Beat | anglerfish.brightness | accent | ×0.3 |
+| Beat | lanterns.wave | accent | ×0.8 |
+| Song structure | sparks.brightness | intensity | ×0.3 |
+| Song structure | sparks.density | calm | ×-0.35 |
+| Song structure | marine-snow.density | calm | ×-0.3 |
+| Song structure | sky.exposure | intensity | ×0.12 |
+| Song structure | hammerheads.pulse | intensity | ×0.7 |
+
+| When | What | Limits |
+|---|---|---|
+| music peak | lanterns reveal {"hold":16} | cooldown 90 s |
+| music section | moon-shafts.intensity swells ×0.5 | cooldown 30 s |
+| every 70–130 s | manta-pass pass | group deep, cooldown 24 s |
+
+Measured on "What Rises at Night" (84 BPM, first 194 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| no light from above | intro | 0.12 | 0.74 / 1.00 | 0.59 / 0.86 | 0.09 / 0.46 | 0.14 / 0.20 | 0.00 / 0.00 | 0.82 / 0.99 | 0 |
+| the first lights | verse | 0.30 | 0.40 / 0.66 | 0.58 / 0.82 | 0.41 / 0.72 | 0.29 / 0.31 | 0.00 / 0.00 | 0.83 / 0.97 | 0 |
+| the long climb | verse | 0.46 | 0.52 / 0.76 | 0.55 / 0.69 | 0.49 / 0.77 | 0.40 / 0.43 | 0.19 / 0.67 | 0.58 / 0.77 | 21 |
+| a mile of water | build | 0.62 | 0.62 / 0.75 | 0.55 / 0.72 | 0.47 / 0.79 | 0.48 / 0.54 | 0.70 / 0.82 | 0.43 / 0.53 | 31.5 |
+| what rises at night | drop | 0.84 | 0.62 / 0.71 | 0.52 / 0.67 | 0.49 / 0.74 | 0.71 / 0.72 | 0.00 / 0.00 | 0.02 / 0.06 | 73.5 |
+| hanging in the dark | break | 0.20 | 0.43 / 0.80 | 0.31 / 0.72 | 0.07 / 0.26 | 0.30 / 0.57 | 0.19 / 0.67 | 0.79 / 0.96 | 0 |
+| the whole sea climbs | drop | 0.90 | 0.63 / 0.72 | 0.55 / 0.70 | 0.54 / 0.79 | 0.70 / 0.76 | 0.00 / 0.00 | 0.10 / 0.48 | 72.2 |
+| sinking with the dawn | outro | 0.24 | 0.49 / 0.64 | 0.25 / 0.41 | 0.22 / 0.44 | 0.43 / 0.71 | 0.00 / 0.00 | 0.60 / 0.79 | 5.3 |
+| **whole track** | | | 0.56 / 0.73 | 0.50 / 0.71 | 0.40 / 0.74 | 0.51 / 0.75 | 0.09 / 0.52 | 0.40 / 0.94 | 38.9 |
+
+## Coral Shallows (`coral-shallows`)
+
+Lagoon: the bass swells the light falling through the water and warms the sand, the mids move the bubbles, the treble lights the glitter in the water, and the sections open and close the rays.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sun-shafts.intensity | swell | ×0.35 |
+| Large (bass, slow) | seafloor.glow | body | ×0.25 |
+| Medium (mids) | bubbles.speed | motion | ×0.3 |
+| Medium (mids) | glitter.turbulence | flux | ×0.4 |
+| Fine (treble) | glitter.brightness | detail | ×0.45 |
+| Song structure | sun-shafts.intensity | intensity | ×0.3 |
+| Song structure | glitter.brightness | intensity | ×0.3 |
+| Song structure | sky.glow | intensity | ×0.15 |
+
+Measured on "Sunlit Shoal" (112 BPM, first 146 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| light on the sand | intro | 0.22 | 0.81 / 0.99 | 0.83 / 0.93 | 0.66 / 0.82 | 0.19 / 0.32 | 0.00 / 0.00 | 0.73 / 0.90 | 35 |
+| the shoal | verse | 0.44 | 0.66 / 0.80 | 0.47 / 0.77 | 0.58 / 0.81 | 0.46 / 0.48 | 0.00 / 0.00 | 0.46 / 0.68 | 63 |
+| they turn as one | verse | 0.55 | 0.63 / 0.69 | 0.49 / 0.68 | 0.54 / 0.74 | 0.53 / 0.54 | 0.18 / 0.63 | 0.28 / 0.36 | 59.5 |
+| a shadow overhead | build | 0.66 | 0.57 / 0.68 | 0.50 / 0.66 | 0.49 / 0.67 | 0.55 / 0.57 | 0.67 / 0.78 | 0.24 / 0.26 | 56 |
+| sunlit shoal | drop | 0.88 | 0.61 / 0.69 | 0.51 / 0.70 | 0.53 / 0.68 | 0.71 / 0.73 | 0.00 / 0.00 | 0.02 / 0.07 | 59.5 |
+| under the manta | break | 0.24 | 0.45 / 0.55 | 0.46 / 0.64 | 0.24 / 0.57 | 0.41 / 0.65 | 0.18 / 0.63 | 0.64 / 0.77 | 35 |
+| silver turn | drop | 0.93 | 0.64 / 0.71 | 0.51 / 0.71 | 0.55 / 0.74 | 0.70 / 0.76 | 0.00 / 0.00 | 0.11 / 0.52 | 61.3 |
+| the light moves on | outro | 0.30 | 0.52 / 0.59 | 0.36 / 0.59 | 0.25 / 0.41 | 0.55 / 0.73 | 0.00 / 0.00 | 0.54 / 0.69 | 63 |
+| **whole track** | | | 0.61 / 0.72 | 0.51 / 0.74 | 0.50 / 0.73 | 0.57 / 0.75 | 0.08 / 0.48 | 0.28 / 0.73 | 56 |
+
+## Mirror Flats (`mirror-flats`)
+
+Salt flat at dawn: the bass breathes in the sun and the glow on the horizon, the mids drift the motes, the treble lights them, and the sections thicken and thin the cloud.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sky.disc | swell | ×0.2 |
+| Large (bass, slow) | sky.glow | body | ×0.2 |
+| Medium (mids) | motes.speed | motion | ×0.3 |
+| Medium (mids) | motes.turbulence | flux | ×0.4 |
+| Fine (treble) | motes.brightness | detail | ×0.45 |
+| Song structure | sky.nebula | intensity | ×0.25 |
+| Song structure | high-cloud.opacity | intensity | ×0.15 |
+| Song structure | motes.brightness | intensity | ×0.3 |
+
+Measured on "First Light" (76 BPM, first 202 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| before the sun | intro | 0.14 | 0.53 / 0.74 | 0.65 / 0.95 | 0.49 / 0.76 | 0.15 / 0.21 | 0.00 / 0.00 | 0.84 / 0.98 | 0 |
+| the flat fills with sky | verse | 0.32 | 0.56 / 0.94 | 0.47 / 0.72 | 0.35 / 0.71 | 0.31 / 0.33 | 0.00 / 0.00 | 0.78 / 0.94 | 9.5 |
+| long clouds | verse | 0.46 | 0.62 / 0.74 | 0.56 / 0.74 | 0.54 / 0.75 | 0.44 / 0.47 | 0.20 / 0.68 | 0.50 / 0.71 | 38 |
+| the rim of the sun | build | 0.62 | 0.55 / 0.66 | 0.56 / 0.69 | 0.51 / 0.70 | 0.53 / 0.56 | 0.84 / 1.00 | 0.29 / 0.41 | 33.2 |
+| first light | drop | 0.84 | 0.56 / 0.65 | 0.49 / 0.67 | 0.53 / 0.71 | 0.66 / 0.68 | 0.00 / 0.00 | 0.02 / 0.09 | 42.8 |
+| the whole sky, twice | break | 0.22 | 0.50 / 0.69 | 0.47 / 0.69 | 0.27 / 0.61 | 0.33 / 0.53 | 0.20 / 0.68 | 0.73 / 0.84 | 4.7 |
+| full morning | drop | 0.90 | 0.57 / 0.67 | 0.52 / 0.72 | 0.56 / 0.75 | 0.64 / 0.72 | 0.01 / 0.00 | 0.17 / 0.71 | 52.2 |
+| day | outro | 0.26 | 0.45 / 0.66 | 0.31 / 0.64 | 0.19 / 0.49 | 0.41 / 0.65 | 0.00 / 0.00 | 0.61 / 0.78 | 4.7 |
+| **whole track** | | | 0.55 / 0.70 | 0.51 / 0.72 | 0.45 / 0.71 | 0.48 / 0.68 | 0.16 / 0.75 | 0.41 / 0.84 | 28.2 |
+
+## Savanna Dawn (`savanna-dawn`)
+
+Savanna: the bass warms the horizon and the rising sun, the mids drive the wind that combs the long grass and carries the dust, the treble turns the blades to catch the light, a build gets the wind up before the plain wakes, and the quiet passages belong to the fireflies. Tuned against the drives of "The Plain Wakes" (calm 0.71 in its opening and 0.63 in its break, tension 0.78 in its build, intensity 0.72 in its two drops).
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sky.glow | body | ×0.2 |
+| Large (bass, slow) | sky.disc | swell | ×0.18 |
+| Medium (mids) | grass.wind | motion | ×0.35 |
+| Medium (mids) | dust.speed | motion | ×0.5 |
+| Medium (mids) | dust.turbulence | flux | ×0.4 |
+| Fine (treble) | grass.sheen | detail | ×0.3 |
+| Fine (treble) | dust.brightness | detail | ×0.4 |
+| Fine (treble) | fireflies.activity | calm | ×0.45 |
+| Song structure | dust.brightness | intensity | ×0.3 |
+| Song structure | cloud.opacity | intensity | ×0.12 |
+| Song structure | grass.wind | tension | ×0.3 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | sky.glow swells ×0.5 | cooldown 30 s |
+| music drop | a wave through the world (0.5) | cooldown 45 s |
+| every 80–150 s | lion clip {"clip":"Roar","fade":0.5,"halt":true} | group plain, cooldown 40 s |
+| every 80–150 s | zebras clip {"clip":"Idle02","fade":0.5,"halt":true,"instances":"random"} | group plain, cooldown 30 s |
+| every 80–150 s | zebras-bolting pass | group plain, cooldown 40 s |
+
+Class overrides: `sky.disc` → none, `sky.stars` → none, `cloud.opacity` → none, `fireflies.brightness` → none, `fireflies.activity` → none.
+
+Measured on "The Plain Wakes" (104 BPM, first 194 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| before the light | intro | 0.20 | 0.76 / 0.91 | 0.69 / 0.96 | 0.57 / 0.81 | 0.30 / 0.39 | 0.00 / 0.00 | 0.71 / 0.86 | 65 |
+| dark shapes, walking | verse | 0.38 | 0.55 / 0.63 | 0.51 / 0.65 | 0.53 / 0.75 | 0.43 / 0.45 | 0.00 / 0.00 | 0.51 / 0.63 | 65 |
+| the first birds | verse | 0.50 | 0.59 / 0.65 | 0.56 / 0.69 | 0.54 / 0.78 | 0.51 / 0.53 | 0.09 / 0.44 | 0.32 / 0.43 | 68.3 |
+| the rim of the sun | build | 0.66 | 0.55 / 0.61 | 0.56 / 0.69 | 0.59 / 0.77 | 0.59 / 0.61 | 0.78 / 0.97 | 0.16 / 0.27 | 65 |
+| the plain wakes | drop | 0.88 | 0.58 / 0.65 | 0.53 / 0.66 | 0.53 / 0.74 | 0.72 / 0.74 | 0.00 / 0.00 | 0.01 / 0.02 | 68.3 |
+| giraffes, standing very still | break | 0.24 | 0.57 / 0.68 | 0.55 / 0.69 | 0.49 / 0.71 | 0.44 / 0.63 | 0.18 / 0.64 | 0.63 / 0.70 | 55.2 |
+| everything that walks | drop | 0.94 | 0.60 / 0.67 | 0.53 / 0.68 | 0.56 / 0.77 | 0.72 / 0.77 | 0.00 / 0.00 | 0.08 / 0.37 | 66.6 |
+| the day begins | outro | 0.30 | 0.53 / 0.63 | 0.45 / 0.63 | 0.43 / 0.62 | 0.54 / 0.72 | 0.00 / 0.00 | 0.55 / 0.69 | 58.5 |
+| **whole track** | | | 0.59 / 0.68 | 0.55 / 0.70 | 0.54 / 0.76 | 0.57 / 0.76 | 0.11 / 0.62 | 0.29 / 0.70 | 65.3 |
+
 ## Frozen Kingdom (`frozen-kingdom`)
 
 Ice: the bass breathes slowly through the frozen lake and the snowfield, the treble glints in the snow crystals, accents shake loose a few bright flakes, and strong sections lift the aurora.
@@ -96,6 +242,61 @@ Measured on "Glass Meridian" (76 BPM, first 164 s):
 | aurora | drop | 0.82 | 0.57 / 0.71 | 0.53 / 0.67 | 0.43 / 0.73 | 0.64 / 0.66 | 0.00 / 0.00 | 0.04 / 0.15 | 39.2 |
 | thaw | break | 0.25 | 0.34 / 0.58 | 0.54 / 0.66 | 0.29 / 0.69 | 0.31 / 0.51 | 0.00 / 0.00 | 0.77 / 0.91 | 0 |
 | **whole track** | | | 0.50 / 0.73 | 0.54 / 0.68 | 0.41 / 0.75 | 0.42 / 0.65 | 0.09 / 0.58 | 0.51 / 0.99 | 21.2 |
+
+## Sundog Coast (`sundog-coast`)
+
+Diamond dust: the bass breathes in the soft light of the arcs and in the black water, the mids drive the snow over the ice and the smoke out of the leads, the treble glitters in the crystals, and at the peak of the music the sundogs kindle by themselves.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sky.display | body | ×0.3 |
+| Large (bass, slow) | sky.glow | swell | ×0.12 |
+| Large (bass, slow) | sky.aurora | swell | ×0.4 |
+| Large (bass, slow) | ice.water | swell | ×0.25 |
+| Large (bass, slow) | ice.air | body | ×0.3 |
+| Medium (mids) | sea-smoke.brightness | motion | ×0.3 |
+| Medium (mids) | spindrift.speed | motion | ×0.35 |
+| Medium (mids) | spindrift.brightness | flux | ×0.3 |
+| Medium (mids) | display.pace | motion | ×0.25 |
+| Fine (treble) | display.glitter | detail | ×0.35 |
+| Fine (treble) | dust.glitter | shimmer | ×0.5 |
+| Fine (treble) | sky.stars | shimmer | ×0.25 |
+| Beat | dust.brightness | accent | ×0.22 |
+| Song structure | sea-smoke.height | intensity | ×0.18 |
+| Song structure | spindrift.snake | tension | ×0.35 |
+| Song structure | spindrift.density | calm | ×-0.35 |
+| Song structure | display.brightness | intensity | ×0.25 |
+| Song structure | display.glitter | release | ×0.3 |
+
+| When | What | Limits |
+|---|---|---|
+| music peak | display burst {"steps":3,"strength":0.7} | cooldown 60 s |
+| every 48–95 s | display burst {"steps":1,"strength":0.6} | group air, cooldown 30 s |
+| every 26–55 s | spindrift.speed swells ×0.8 | group wind, cooldown 16 s |
+| every 40–80 s | sea-smoke.brightness swells ×0.55 | group wind, cooldown 20 s |
+| music section | sky.aurora swells ×0.9 | cooldown 30 s |
+| music build | spindrift.brightness swells ×0.5 | cooldown 24 s |
+| music drop | a wave through the world (0.45) | cooldown 30 s |
+| every 75–150 s | whale burst | cooldown 45 s |
+| clear>=4 | whale burst {"wait":4.5} | cooldown 20 s |
+
+Class overrides: `sky.display` → light, `sky.aurora` → light, `ice.water` → light, `ice.air` → light, `display.brightness` → light, `display.glitter` → particles, `display.pace` → motion, `dust.glitter` → particles, `sea-smoke.brightness` → atmosphere, `sea-smoke.height` → motion, `spindrift.speed` → motion, `spindrift.snake` → motion, `spindrift.brightness` → atmosphere.
+
+Measured on "Three Suns" (142 BPM, first 193 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| forty below, and no wind | intro | 0.16 | 0.65 / 0.77 | 0.77 / 0.98 | 0.64 / 0.88 | 0.22 / 0.33 | 0.00 / 0.00 | 0.72 / 0.87 | 65.1 |
+| one low sun | verse | 0.32 | 0.62 / 0.88 | 0.54 / 0.73 | 0.43 / 0.72 | 0.42 / 0.45 | 0.00 / 0.00 | 0.53 / 0.69 | 85.8 |
+| and one on either side | verse | 0.48 | 0.56 / 0.65 | 0.55 / 0.73 | 0.49 / 0.77 | 0.51 / 0.54 | 0.07 / 0.35 | 0.33 / 0.48 | 97.6 |
+| the light climbs the dust | build | 0.64 | 0.59 / 0.72 | 0.59 / 0.69 | 0.52 / 0.78 | 0.59 / 0.63 | 0.67 / 0.76 | 0.18 / 0.25 | 88.8 |
+| three suns | drop | 0.86 | 0.56 / 0.64 | 0.52 / 0.71 | 0.49 / 0.77 | 0.73 / 0.75 | 0.00 / 0.00 | 0.00 / 0.01 | 91.7 |
+| how slowly it turns | break | 0.18 | 0.21 / 0.39 | 0.40 / 0.66 | 0.28 / 0.48 | 0.45 / 0.66 | 0.00 / 0.00 | 0.58 / 0.72 | 47.4 |
+| only the images | bridge | 0.42 | 0.62 / 0.73 | 0.53 / 0.67 | 0.51 / 0.70 | 0.42 / 0.47 | 0.07 / 0.34 | 0.54 / 0.76 | 53.2 |
+| the same stair, and the sun on it | build | 0.66 | 0.69 / 0.74 | 0.64 / 0.74 | 0.58 / 0.80 | 0.58 / 0.66 | 0.67 / 0.77 | 0.23 / 0.41 | 94.6 |
+| the whole halo | drop | 0.93 | 0.57 / 0.65 | 0.52 / 0.68 | 0.49 / 0.75 | 0.77 / 0.79 | 0.00 / 0.00 | 0.00 / 0.00 | 91.7 |
+| one sun | outro | 0.28 | 0.41 / 0.59 | 0.33 / 0.61 | 0.30 / 0.55 | 0.52 / 0.74 | 0.00 / 0.00 | 0.56 / 0.69 | 71.1 |
+| **whole track** | | | 0.56 / 0.71 | 0.54 / 0.72 | 0.48 / 0.75 | 0.58 / 0.78 | 0.09 / 0.59 | 0.27 / 0.69 | 82.8 |
 
 ## Moving Sands (`moving-sands`)
 
@@ -245,6 +446,59 @@ Measured on "Lanterns on Still Water" (82 BPM, first 152 s):
 | still water | break | 0.25 | 0.29 / 0.50 | 0.51 / 0.69 | 0.24 / 0.51 | 0.29 / 0.47 | 0.00 / 0.00 | 0.80 / 0.93 | 0 |
 | **whole track** | | | 0.52 / 0.71 | 0.53 / 0.73 | 0.41 / 0.69 | 0.40 / 0.61 | 0.08 / 0.57 | 0.55 / 0.98 | 7.9 |
 
+## Monsoon Terraces (`monsoon-terraces`)
+
+Rice terraces in the rains: the bass deepens the mirrors and the rain, the mids are the wind in the rice and the water running over the banks, the treble glints in the drops that hang along every step, a build gets the wind up, and the quiet passages belong to the mist and the fireflies. The rain keeps to the sections of "Water Steps" (it stops where the music's rain stops), water runs over the banks where the harp does, and a few lanterns are set out for its end.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | land.mirror | body | ×0.09 |
+| Large (bass, slow) | sky.light | swell | ×0.06 |
+| Large (bass, slow) | weather.rain | body | ×0.16 |
+| Large (bass, slow) | mist.light | swell | ×0.24 |
+| Large (bass, slow) | rays.intensity | swell | ×0.25 |
+| Medium (mids) | rice.sway | motion | ×0.42 |
+| Medium (mids) | spill.brightness | motion | ×0.34 |
+| Medium (mids) | mist.drift | flux | ×0.3 |
+| Medium (mids) | fireflies.dance | motion | ×0.3 |
+| Fine (treble) | glints.sparkle | detail | ×0.6 |
+| Fine (treble) | glints.sparkle | shimmer | ×0.35 |
+| Fine (treble) | rice.sheen | detail | ×0.3 |
+| Fine (treble) | rain.brightness | detail | ×0.28 |
+| Beat | lanterns.light | accent | ×0.12 |
+| Song structure | fireflies.light | calm | ×0.55 |
+| Song structure | weather.wind | tension | ×0.6 |
+| Song structure | land.sheen | release | ×0.4 |
+
+| When | What | Limits |
+|---|---|---|
+| every 24–46 s | weather pass | cooldown 14 s |
+| music phrase | weather show {"to":0.42,"strength":0.42} | cooldown 13 s |
+| music drop | a wave through the world (0.45) | cooldown 40 s |
+| section:outro | weather burst {"share":0.2,"seconds":13} | cooldown 60 s |
+| music peak | glints.sparkle swells ×0.7 | cooldown 18 s |
+| every 20–42 s | fireflies.light swells ×0.8 | cooldown 14 s |
+| every 38–75 s | mist.light swells ×0.45 | cooldown 25 s |
+| clear>=4 | rays.intensity swells ×-0.8 | cooldown 10 s |
+
+Class overrides: `rays.intensity` → none, `weather.rain` → particles, `weather.open` → none, `land.mirror` → none, `sky.light` → none, `fireflies.dance` → motion.
+
+Measured on "Water Steps" (140 BPM, first 206 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| before the rain | intro | 0.24 | 0.53 / 0.88 | 0.73 / 0.92 | 0.61 / 0.79 | 0.29 / 0.39 | 0.00 / 0.00 | 0.70 / 0.83 | 65.7 |
+| the top terrace | verse | 0.42 | 0.53 / 0.77 | 0.50 / 0.66 | 0.47 / 0.72 | 0.46 / 0.50 | 0.00 / 0.00 | 0.45 / 0.61 | 74.4 |
+| one step down, in the rain | verse | 0.54 | 0.53 / 0.63 | 0.53 / 0.72 | 0.47 / 0.73 | 0.56 / 0.59 | 0.08 / 0.40 | 0.21 / 0.34 | 94 |
+| the rain thickens | build | 0.70 | 0.56 / 0.65 | 0.53 / 0.75 | 0.59 / 0.82 | 0.64 / 0.67 | 0.72 / 0.85 | 0.06 / 0.14 | 96.2 |
+| water steps | drop | 0.88 | 0.55 / 0.67 | 0.53 / 0.69 | 0.53 / 0.71 | 0.76 / 0.77 | 0.01 / 0.00 | 0.00 / 0.00 | 105 |
+| the rain stops | break | 0.20 | 0.42 / 0.67 | 0.44 / 0.79 | 0.17 / 0.64 | 0.32 / 0.58 | 0.08 / 0.40 | 0.79 / 0.93 | 10.9 |
+| light on the water | build | 0.64 | 0.64 / 0.73 | 0.60 / 0.75 | 0.58 / 0.80 | 0.51 / 0.64 | 0.72 / 0.85 | 0.44 / 0.87 | 91.9 |
+| emerald | drop | 0.93 | 0.58 / 0.70 | 0.52 / 0.69 | 0.61 / 0.76 | 0.76 / 0.80 | 0.17 / 0.59 | 0.01 / 0.02 | 96.2 |
+| and silver | drop | 0.98 | 0.55 / 0.65 | 0.53 / 0.66 | 0.58 / 0.75 | 0.82 / 0.83 | 0.00 / 0.00 | 0.00 / 0.00 | 98.5 |
+| lanterns along the bank | outro | 0.30 | 0.30 / 0.69 | 0.46 / 0.64 | 0.27 / 0.50 | 0.48 / 0.75 | 0.00 / 0.00 | 0.60 / 0.70 | 39.4 |
+| **whole track** | | | 0.52 / 0.69 | 0.53 / 0.73 | 0.47 / 0.74 | 0.57 / 0.81 | 0.13 / 0.66 | 0.31 / 0.84 | 77 |
+
 ## The Lost Kingdom (`lost-kingdom`)
 
 Maya: the bass thickens the jungle haze, the mids sway the vines and undergrowth, the treble lights pollen, sections move the sun shafts, and drops wake the old glow in the ruins.
@@ -287,6 +541,59 @@ Measured on "Under the Ceiba" (84 BPM, first 217 s):
 | rain in the leaves | break | 0.26 | 0.18 / 0.32 | 0.44 / 0.67 | 0.24 / 0.61 | 0.23 / 0.33 | 0.00 / 0.00 | 0.89 / 0.99 | 5.3 |
 | **whole track** | | | 0.52 / 0.74 | 0.51 / 0.72 | 0.40 / 0.68 | 0.41 / 0.62 | 0.06 / 0.07 | 0.53 / 0.96 | 26.5 |
 
+## Ink and Water (`ink-and-water`)
+
+Ink and Water: the long strokes of bow and flute keep the picture wet, so the silver of the cliffs and the moonlit mist brighten as a stroke leans in; the plucked water runs down the flutes and moves the lake, its strokes rising and the moon's glitter breaking with every run; a build loosens the moss along the crests before the brush passes over the mountains on the drop; quiet passages belong to the mist, and a drop of ink falls at every phrase. Written against "One Breath of Ink" (56 BPM: two verses, a build of five starts, a drop, a nearly dry break, two crossing strokes).
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | paper.glow | body | ×0.25 |
+| Large (bass, slow) | paper.mist | swell | ×0.4 |
+| Large (bass, slow) | mountains.glow | body | ×0.22 |
+| Large (bass, slow) | mountains.swell | swell | ×0.12 |
+| Large (bass, slow) | blooms.glow | swell | ×0.35 |
+| Medium (mids) | mountains.flow | motion | ×0.6 |
+| Medium (mids) | mountains.runSpeed | motion | ×0.22 |
+| Medium (mids) | lake.swell | motion | ×0.7 |
+| Medium (mids) | blooms.flow | motion | ×0.35 |
+| Medium (mids) | cranes.glow | energy | ×0.2 |
+| Fine (treble) | mountains.shimmer | shimmer | ×0.8 |
+| Fine (treble) | mountains.runGlow | detail | ×0.3 |
+| Fine (treble) | lake.glint | detail | ×0.7 |
+| Beat | paper.ripple | accent | ×0.3 |
+| Song structure | paper.mistAmount | calm | ×0.16 |
+| Song structure | mountains.glow | intensity | ×0.18 |
+| Song structure | mountains.flow | tension | ×1.1 |
+| Song structure | lake.glow | release | ×0.35 |
+
+| When | What | Limits |
+|---|---|---|
+| every 7–13 s | blooms burst {"count":1} | cooldown 4 s |
+| music phrase | blooms burst {"count":1} | cooldown 15 s |
+| every 55–100 s | cranes pass | cooldown 40 s |
+| music drop | mountains burst {"strength":0.85} | cooldown 40 s |
+| music drop | a wave through the world (0.5) | cooldown 40 s |
+| music drop | blooms burst {"count":3} | cooldown 40 s |
+| music break | paper.mistAmount swells ×0.4 | cooldown 40 s |
+| combo>=4 | blooms burst {"count":2} | cooldown 8 s |
+| progress>=0.5 | cranes pass | cooldown 30 s |
+
+Class overrides: `paper.mistAmount` → atmosphere, `mountains.swell` → none, `mountains.runSpeed` → motion, `mountains.runGlow` → light.
+
+Measured on "One Breath of Ink" (56 BPM, first 223 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the stone, wet | intro | 0.16 | 0.62 / 0.97 | 0.69 / 0.91 | 0.41 / 0.80 | 0.22 / 0.27 | 0.00 / 0.00 | 0.80 / 0.92 | 28 |
+| a far mountain | verse | 0.34 | 0.48 / 0.68 | 0.49 / 0.70 | 0.37 / 0.75 | 0.33 / 0.36 | 0.00 / 0.00 | 0.71 / 0.82 | 22.8 |
+| the water at its foot | verse | 0.48 | 0.53 / 0.69 | 0.51 / 0.70 | 0.43 / 0.76 | 0.41 / 0.43 | 0.21 / 0.71 | 0.55 / 0.65 | 14 |
+| the brush, loaded | build | 0.66 | 0.44 / 0.67 | 0.52 / 0.68 | 0.50 / 0.74 | 0.52 / 0.56 | 0.84 / 1.00 | 0.30 / 0.45 | 18.7 |
+| paper | drop | 0.86 | 0.53 / 0.69 | 0.49 / 0.70 | 0.39 / 0.70 | 0.62 / 0.65 | 0.00 / 0.00 | 0.09 / 0.30 | 24.5 |
+| flying white | break | 0.20 | 0.41 / 0.65 | 0.53 / 0.68 | 0.31 / 0.71 | 0.35 / 0.57 | 0.42 / 0.81 | 0.69 / 0.86 | 21 |
+| mountains and water | drop | 0.94 | 0.54 / 0.71 | 0.50 / 0.70 | 0.42 / 0.75 | 0.63 / 0.69 | 0.00 / 0.00 | 0.12 / 0.56 | 16.8 |
+| a seal, and the rest left white | outro | 0.26 | 0.47 / 0.66 | 0.49 / 0.71 | 0.34 / 0.74 | 0.37 / 0.57 | 0.00 / 0.00 | 0.66 / 0.81 | 17.5 |
+| **whole track** | | | 0.51 / 0.70 | 0.52 / 0.72 | 0.40 / 0.75 | 0.46 / 0.66 | 0.16 / 0.76 | 0.43 / 0.83 | 19.9 |
+
 ## Deep Cosmos (`celestial-drift`)
 
 Dark space: the bass swells the giant's atmosphere, the mids drift the nebula, the treble lights the stars and dust, phrases send faint waves of light through space and sections change the haze.
@@ -325,6 +632,104 @@ Measured on "Leviathan of Stars" (84 BPM, first 149 s):
 | starfall | break | 0.25 | 0.39 / 0.73 | 0.42 / 0.66 | 0.20 / 0.56 | 0.31 / 0.52 | 0.00 / 0.00 | 0.77 / 0.92 | 0 |
 | **whole track** | | | 0.54 / 0.76 | 0.52 / 0.69 | 0.41 / 0.67 | 0.44 / 0.67 | 0.08 / 0.45 | 0.49 / 0.97 | 27.9 |
 
+## Star Atlas (`star-atlas`)
+
+The atlas breathes with the music: the bass moves the Milky Way and the wind over the engraved hills, the middle voices light the drawn lines and the beasts, the high notes set single leaves of gold flashing; phrases light the grid, and now and then a star rings by itself.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | field.dust | swell | ×0.32 |
+| Large (bass, slow) | vault.milk | body | ×0.3 |
+| Large (bass, slow) | engraving.wind | swell | ×0.4 |
+| Medium (mids) | engraving.glow | body | ×0.16 |
+| Medium (mids) | figures.lines | motion | ×0.24 |
+| Medium (mids) | beasts.glow | motion | ×0.18 |
+| Medium (mids) | grid.glow | phrase | ×0.45 |
+| Fine (treble) | figures.shimmer | shimmer | +0.8 |
+| Fine (treble) | field.twinkle | detail | ×0.45 |
+| Fine (treble) | field.shimmer | shimmer | +0.6 |
+| Fine (treble) | beasts.shimmer | detail | +0.8 |
+| Fine (treble) | engraving.shimmer | detail | +0.6 |
+| Fine (treble) | leaf.shimmer | shimmer | +1 |
+| Song structure | leaf.glow | intensity | ×0.35 |
+| Song structure | beasts.trickle | intensity | +0.07 |
+| Song structure | vault.brightness | tension | ×-0.14 |
+
+| When | What | Limits |
+|---|---|---|
+| clear>=4 | beasts pass | cooldown 1 s |
+| combo>=3 | figures reveal {"lines":1} | cooldown 4 s |
+| every 7–16 s | figures burst | cooldown 4 s |
+| music accent | figures burst | chance 0.5, cooldown 6 s |
+| combo>=2 | leaf.glow swells ×0.8 | cooldown 6 s |
+| music phrase | engraving.glow swells ×0.35 | cooldown 14 s |
+| music drop | a wave through the world (0.45) | cooldown 45 s |
+
+Measured on "Compass and Gold Leaf" (62 BPM, first 232 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| a clean sheet | intro | 0.15 | 0.63 / 0.98 | 0.65 / 0.97 | 0.36 / 0.86 | 0.18 / 0.23 | 0.00 / 0.00 | 0.85 / 0.97 | 11.6 |
+| outline | verse | 0.32 | 0.50 / 0.63 | 0.52 / 0.69 | 0.51 / 0.74 | 0.35 / 0.37 | 0.00 / 0.00 | 0.69 / 0.88 | 34.9 |
+| cross-hatching | verse | 0.46 | 0.50 / 0.61 | 0.55 / 0.72 | 0.51 / 0.74 | 0.44 / 0.46 | 0.21 / 0.70 | 0.48 / 0.60 | 38.8 |
+| gold size | build | 0.62 | 0.51 / 0.61 | 0.54 / 0.67 | 0.56 / 0.73 | 0.53 / 0.56 | 0.74 / 0.90 | 0.31 / 0.43 | 42.6 |
+| gold leaf | drop | 0.80 | 0.51 / 0.60 | 0.51 / 0.66 | 0.52 / 0.70 | 0.64 / 0.65 | 0.01 / 0.00 | 0.05 / 0.17 | 42.6 |
+| by one candle | break | 0.20 | 0.47 / 0.63 | 0.45 / 0.67 | 0.40 / 0.68 | 0.33 / 0.47 | 0.21 / 0.70 | 0.72 / 0.83 | 31 |
+| the beast steps out | drop | 0.92 | 0.51 / 0.62 | 0.53 / 0.71 | 0.48 / 0.72 | 0.67 / 0.71 | 0.00 / 0.00 | 0.07 / 0.25 | 32.9 |
+| the ink dries | outro | 0.26 | 0.39 / 0.60 | 0.34 / 0.67 | 0.15 / 0.57 | 0.37 / 0.63 | 0.00 / 0.00 | 0.68 / 0.86 | 7.8 |
+| **whole track** | | | 0.50 / 0.63 | 0.51 / 0.70 | 0.46 / 0.73 | 0.48 / 0.70 | 0.11 / 0.60 | 0.40 / 0.83 | 32.6 |
+
+## Event Horizon (`event-horizon`)
+
+A black hole that breathes with the music: the bass fills the disc and lifts it, the mids stir its gas, the treble runs as glints round the photon ring, a build draws the inner edge closer, and in the break the hole dims, everything turns more slowly and the stars come out. Written for "Slower Near the Edge" (intensity 0.86 and 0.95 in its two drops, 0.16 in the break between them).
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | disc.brightness | swell | ×0.16 |
+| Large (bass, slow) | disc.thickness | swell | ×0.55 |
+| Large (bass, slow) | disc.arms | body | ×0.35 |
+| Large (bass, slow) | rocks.brightness | swell | ×0.16 |
+| Medium (mids) | disc.turbulence | motion | ×0.7 |
+| Medium (mids) | dust.brightness | body | ×0.25 |
+| Medium (mids) | dust.drift | motion | ×0.6 |
+| Fine (treble) | disc.glints | detail | ×0.9 |
+| Fine (treble) | sky.glint | shimmer | ×0.8 |
+| Fine (treble) | dust.sparkle | detail | ×0.6 |
+| Song structure | disc.brightness | intensity | ×0.18 |
+| Song structure | disc.thickness | intensity | ×0.35 |
+| Song structure | disc.edge | tension | ×-0.08 |
+| Song structure | disc.heat | release | ×0.05 |
+| Song structure | disc.brightness | calm | ×-0.16 |
+| Song structure | sky.stars | calm | ×0.35 |
+
+| When | What | Limits |
+|---|---|---|
+| every 16–34 s | disc burst {"count":1} | group infall, cooldown 8 s |
+| every 16–34 s | disc pass | group infall, cooldown 24 s |
+| every 55–110 s | comet pass | cooldown 40 s |
+| music phrase | disc.glints swells ×1.2 | chance 0.6, cooldown 18 s |
+| music drop | disc.arms swells ×0.7 | cooldown 40 s |
+| music drop | disc pass | cooldown 40 s |
+| music drop | a wave through the world (0.45) | cooldown 45 s |
+| music break | sky.glint swells ×1.5 | cooldown 60 s |
+
+Class overrides: `disc.arms` → light, `disc.glints` → light, `disc.heat` → none, `disc.edge` → none, `star.heat` → none, `comet.heat` → none, `sky.density` → none, `dust.brightness` → particles, `dust.density` → particles.
+
+Measured on "Slower Near the Edge" (130 BPM, first 207 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| far out | intro | 0.20 | 0.66 / 0.98 | 0.71 / 0.89 | 0.68 / 0.79 | 0.25 / 0.38 | 0.00 / 0.00 | 0.74 / 0.92 | 56.9 |
+| a hundred thousand grains | verse | 0.42 | 0.48 / 0.62 | 0.54 / 0.64 | 0.58 / 0.71 | 0.48 / 0.49 | 0.00 / 0.00 | 0.41 / 0.58 | 83.3 |
+| the first lag | verse | 0.54 | 0.57 / 0.65 | 0.54 / 0.68 | 0.52 / 0.68 | 0.56 / 0.58 | 0.09 / 0.41 | 0.20 / 0.32 | 81.3 |
+| time leans over | build | 0.68 | 0.60 / 0.70 | 0.54 / 0.73 | 0.61 / 0.74 | 0.62 / 0.65 | 0.73 / 0.88 | 0.09 / 0.18 | 81.3 |
+| the bright ring | drop | 0.86 | 0.57 / 0.65 | 0.53 / 0.64 | 0.53 / 0.71 | 0.74 / 0.76 | 0.01 / 0.00 | 0.00 / 0.00 | 85.3 |
+| almost nothing moves | break | 0.16 | 0.45 / 0.65 | 0.51 / 0.69 | 0.42 / 0.71 | 0.33 / 0.53 | 0.09 / 0.41 | 0.75 / 0.89 | 22.3 |
+| one second, one year | build | 0.64 | 0.59 / 0.79 | 0.60 / 0.72 | 0.64 / 0.81 | 0.52 / 0.64 | 0.73 / 0.88 | 0.39 / 0.83 | 77.2 |
+| the clocks agree | drop | 0.95 | 0.58 / 0.67 | 0.54 / 0.66 | 0.56 / 0.74 | 0.78 / 0.81 | 0.01 / 0.00 | 0.00 / 0.01 | 85.3 |
+| weightless | outro | 0.24 | 0.41 / 0.64 | 0.48 / 0.63 | 0.39 / 0.71 | 0.44 / 0.71 | 0.00 / 0.00 | 0.61 / 0.72 | 44.7 |
+| **whole track** | | | 0.54 / 0.66 | 0.54 / 0.70 | 0.54 / 0.74 | 0.54 / 0.78 | 0.13 / 0.67 | 0.33 / 0.81 | 69.6 |
+
 ## Alpine Horizon (`alpine-horizon`)
 
 Mountains: the bass lifts the sky light slowly, the mids stir the meadow pollen, the treble catches it, sections change the light and visitors come and go: an eagle, the does.
@@ -360,6 +765,143 @@ Measured on "Above the Treeline" (88 BPM, first 142 s):
 | summit | drop | 0.85 | 0.48 / 0.68 | 0.54 / 0.65 | 0.48 / 0.72 | 0.61 / 0.63 | 0.00 / 0.00 | 0.11 / 0.19 | 9.6 |
 | high meadow | break | 0.25 | 0.33 / 0.67 | 0.47 / 0.65 | 0.24 / 0.60 | 0.30 / 0.51 | 0.00 / 0.00 | 0.77 / 0.92 | 0 |
 | **whole track** | | | 0.50 / 0.74 | 0.53 / 0.68 | 0.43 / 0.70 | 0.40 / 0.62 | 0.08 / 0.56 | 0.56 / 0.99 | 3 |
+
+## Golden Steppe (`golden-steppe`)
+
+Grassland: the bass warms the horizon, the mids drive the wind that combs the grass and carries the seeds, the treble turns the blades to catch the sun, and the sections gather and clear the cloud.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sky.glow | body | ×0.2 |
+| Large (bass, slow) | sky.disc | swell | ×0.2 |
+| Medium (mids) | seeds.speed | motion | ×0.5 |
+| Medium (mids) | seeds.turbulence | flux | ×0.4 |
+| Medium (mids) | grass.wind | motion | ×0.35 |
+| Fine (treble) | seeds.brightness | detail | ×0.4 |
+| Fine (treble) | grass.sheen | detail | ×0.3 |
+| Song structure | sky.nebula | intensity | ×0.2 |
+| Song structure | cumulus.opacity | intensity | ×0.12 |
+| Song structure | seeds.brightness | intensity | ×0.3 |
+
+Measured on "Open Country" (132 BPM, first 185 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| hoofbeats | intro | 0.24 | 0.80 / 0.93 | 0.81 / 0.91 | 0.61 / 0.74 | 0.21 / 0.34 | 0.00 / 0.00 | 0.75 / 0.92 | 22 |
+| the herd | verse | 0.46 | 0.63 / 0.83 | 0.48 / 0.67 | 0.56 / 0.78 | 0.46 / 0.50 | 0.00 / 0.00 | 0.46 / 0.62 | 49.5 |
+| wind in the manes | verse | 0.56 | 0.57 / 0.67 | 0.51 / 0.67 | 0.52 / 0.70 | 0.50 / 0.52 | 0.19 / 0.66 | 0.35 / 0.45 | 44 |
+| over the rise | build | 0.70 | 0.54 / 0.64 | 0.51 / 0.67 | 0.52 / 0.75 | 0.55 / 0.61 | 0.69 / 0.81 | 0.24 / 0.30 | 60.5 |
+| open country | drop | 0.90 | 0.57 / 0.67 | 0.52 / 0.65 | 0.52 / 0.72 | 0.69 / 0.71 | 0.00 / 0.00 | 0.01 / 0.02 | 46.8 |
+| an eagle, very high | break | 0.26 | 0.49 / 0.69 | 0.47 / 0.61 | 0.34 / 0.67 | 0.36 / 0.58 | 0.19 / 0.66 | 0.69 / 0.81 | 8.3 |
+| full gallop | drop | 0.95 | 0.58 / 0.68 | 0.53 / 0.68 | 0.54 / 0.73 | 0.69 / 0.75 | 0.00 / 0.00 | 0.09 / 0.45 | 53.6 |
+| dust on the wind | outro | 0.30 | 0.50 / 0.64 | 0.30 / 0.47 | 0.26 / 0.52 | 0.49 / 0.73 | 0.00 / 0.00 | 0.57 / 0.69 | 27.5 |
+| **whole track** | | | 0.58 / 0.71 | 0.51 / 0.69 | 0.50 / 0.72 | 0.56 / 0.73 | 0.09 / 0.52 | 0.29 / 0.77 | 42.1 |
+
+## Painted Springs (`painted-springs`)
+
+Painted Springs: the bass warms the water and lifts the steam, the mids drive its flow over the rims and down the steps, the treble is the glitter on the ripples and the small stars. A build heats the springs before a drop, the drop sets off the grand geyser, and after it the bow stands clearest.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | pools.glow | body | ×0.3 |
+| Large (bass, slow) | ground.glow | body | ×0.35 |
+| Large (bass, slow) | heat.brightness | swell | ×0.3 |
+| Large (bass, slow) | steam.lift | swell | ×0.12 |
+| Medium (mids) | pools.flow | motion | ×0.6 |
+| Medium (mids) | cascade.flow | motion | ×0.5 |
+| Medium (mids) | heat.swirl | flux | ×0.3 |
+| Medium (mids) | heat.rise | motion | ×0.25 |
+| Fine (treble) | pools.brightness | detail | ×0.35 |
+| Fine (treble) | pools.glitter | shimmer | ×0.7 |
+| Fine (treble) | ground.shimmer | detail | ×0.2 |
+| Fine (treble) | cascade.brightness | detail | ×0.4 |
+| Fine (treble) | sky.stars | shimmer | ×0.3 |
+| Beat | pools.boil | accent | ×0.45 |
+| Song structure | heat.warmth | tension | +0.8 |
+| Song structure | steam.density | intensity | ×0.25 |
+| Song structure | geysers.light | intensity | ×0.18 |
+| Song structure | geysers.bow | release | ×0.4 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | geysers burst {"geyser":"grand","strength":0.66,"seconds":7.5} | cooldown 40 s |
+| music build | geysers burst {"geyser":"fan","strength":0.55,"seconds":6,"warn":3} | cooldown 24 s |
+| music phrase | geysers burst {"geyser":"spouter","strength":0.9,"seconds":5} | chance 0.6, cooldown 14 s |
+| music drop | a wave through the world (0.5) | cooldown 45 s |
+| music calm | heat.brightness swells ×0.35 | cooldown 30 s |
+| every 22–48 s | pools.boil swells ×1.1 | cooldown 15 s |
+| every 34–70 s | steam.density swells ×0.5 | cooldown 20 s |
+
+Class overrides: `heat.warmth` → light, `heat.rise` → motion, `heat.swirl` → motion, `pools.glitter` → light, `pools.boil` → particles, `pools.density` → none, `cascade.density` → none, `heat.density` → none, `geysers.density` → none, `pools.paint` → none, `steam.density` → atmosphere, `steam.lift` → none, `geysers.bow` → light.
+
+Measured on "Sulphur and Sky" (102 BPM, first 216 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| a crack in the crust | intro | 0.20 | 0.72 / 0.88 | 0.67 / 0.92 | 0.56 / 0.89 | 0.29 / 0.38 | 0.00 / 0.00 | 0.72 / 0.87 | 63.8 |
+| warm ground | verse | 0.42 | 0.61 / 0.69 | 0.55 / 0.78 | 0.61 / 0.79 | 0.45 / 0.48 | 0.00 / 0.00 | 0.47 / 0.65 | 67 |
+| two pots | verse | 0.50 | 0.60 / 0.68 | 0.55 / 0.69 | 0.59 / 0.76 | 0.52 / 0.54 | 0.18 / 0.64 | 0.31 / 0.37 | 73.3 |
+| the ground lifts | build | 0.66 | 0.57 / 0.66 | 0.55 / 0.75 | 0.59 / 0.74 | 0.59 / 0.62 | 0.78 / 0.98 | 0.14 / 0.25 | 67 |
+| sulphur and sky | drop | 0.88 | 0.60 / 0.69 | 0.50 / 0.67 | 0.50 / 0.71 | 0.70 / 0.74 | 0.00 / 0.00 | 0.01 / 0.04 | 63.7 |
+| steam | break | 0.16 | 0.31 / 0.54 | 0.50 / 0.69 | 0.38 / 0.80 | 0.33 / 0.63 | 0.00 / 0.00 | 0.77 / 0.96 | 9.6 |
+| the same yawn upside down | verse | 0.48 | 0.68 / 0.80 | 0.56 / 0.69 | 0.59 / 0.74 | 0.46 / 0.52 | 0.18 / 0.64 | 0.49 / 0.88 | 66.9 |
+| the kettle | build | 0.72 | 0.60 / 0.66 | 0.57 / 0.76 | 0.58 / 0.75 | 0.62 / 0.66 | 0.78 / 0.98 | 0.10 / 0.27 | 57.4 |
+| the whole basin goes | drop | 0.95 | 0.60 / 0.69 | 0.51 / 0.70 | 0.51 / 0.73 | 0.74 / 0.77 | 0.00 / 0.00 | 0.01 / 0.02 | 62.2 |
+| puddles | outro | 0.30 | 0.55 / 0.66 | 0.35 / 0.54 | 0.45 / 0.63 | 0.56 / 0.75 | 0.00 / 0.00 | 0.55 / 0.69 | 63.7 |
+| **whole track** | | | 0.59 / 0.71 | 0.53 / 0.72 | 0.54 / 0.76 | 0.56 / 0.75 | 0.17 / 0.76 | 0.29 / 0.75 | 59.9 |
+
+## Valley of Giants (`valley-of-giants`)
+
+Valley of Giants: the bass breathes in the comet’s head and the glow of the mist, the mids drive the wind in the ferns and the kinks of the ion tail, the treble makes stars, dew and spores sparkle, accents brighten the giants’ footfalls, and at a drop the comet’s blue tail breaks off and a new one grows.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | comet.glow | body | ×0.2 |
+| Large (bass, slow) | comet.dust | swell | ×0.22 |
+| Large (bass, slow) | mist.glow | body | ×0.24 |
+| Large (bass, slow) | land.veil | swell | ×0.2 |
+| Medium (mids) | ferns.wind | motion | ×0.5 |
+| Medium (mids) | comet.kink | motion | ×0.7 |
+| Medium (mids) | mist.stir | flux | ×0.4 |
+| Medium (mids) | pollen.speed | motion | ×0.4 |
+| Fine (treble) | comet.ion | detail | ×0.35 |
+| Fine (treble) | sky.twinkle | shimmer | ×0.6 |
+| Fine (treble) | spores.dew | shimmer | ×0.6 |
+| Fine (treble) | spores.brightness | detail | ×0.4 |
+| Fine (treble) | pollen.brightness | detail | ×0.35 |
+| Fine (treble) | spores.glints | detail | ×0.5 |
+| Beat | herds.dew | accent | ×0.35 |
+| Song structure | plume.wind | intensity | ×0.35 |
+| Song structure | ferns.wind | tension | ×0.35 |
+| Song structure | fireflies.activity | calm | ×0.4 |
+| Song structure | sky.milkyWay | calm | ×0.35 |
+
+| When | What | Limits |
+|---|---|---|
+| every 50–100 s | herds pass | group plain, cooldown 45 s |
+| every 28–70 s | fragments burst | group heavens, cooldown 14 s |
+| every 70–140 s | comet burst | group heavens, cooldown 40 s |
+| music drop | comet burst | cooldown 40 s |
+| music drop | a wave through the world (0.45) | cooldown 45 s |
+| music peak | comet.glow swells ×0.45 | cooldown 40 s |
+| music section | mist.glow swells ×0.35 | cooldown 30 s |
+
+Class overrides: `fireflies.brightness` → none, `fireflies.activity` → none, `herds.dew` → particles, `land.rings` → none, `comet.kink` → motion.
+
+Measured on "Ferns and Thunder" (74 BPM, first 259 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| one light over the river | intro | 0.16 | 0.61 / 0.88 | 0.61 / 0.91 | 0.42 / 0.77 | 0.24 / 0.30 | 0.00 / 0.00 | 0.80 / 0.94 | 27.8 |
+| something very large is walking | verse | 0.32 | 0.52 / 0.65 | 0.47 / 0.70 | 0.43 / 0.75 | 0.34 / 0.37 | 0.00 / 0.00 | 0.71 / 0.87 | 32.4 |
+| reeds in the mist | verse | 0.46 | 0.54 / 0.65 | 0.50 / 0.72 | 0.48 / 0.75 | 0.42 / 0.45 | 0.20 / 0.69 | 0.52 / 0.69 | 37 |
+| the ground begins to answer | build | 0.62 | 0.54 / 0.64 | 0.54 / 0.74 | 0.49 / 0.80 | 0.51 / 0.53 | 0.71 / 0.84 | 0.35 / 0.47 | 41.6 |
+| ferns and thunder | drop | 0.84 | 0.52 / 0.62 | 0.51 / 0.69 | 0.46 / 0.74 | 0.65 / 0.67 | 0.00 / 0.00 | 0.03 / 0.13 | 39.3 |
+| they stand and look up | break | 0.20 | 0.44 / 0.68 | 0.45 / 0.67 | 0.29 / 0.62 | 0.28 / 0.46 | 0.20 / 0.68 | 0.81 / 0.98 | 0 |
+| the herd sets out | build | 0.66 | 0.58 / 0.72 | 0.54 / 0.69 | 0.54 / 0.78 | 0.50 / 0.57 | 0.84 / 1.00 | 0.38 / 0.83 | 30.1 |
+| the last morning | drop | 0.92 | 0.53 / 0.62 | 0.52 / 0.68 | 0.46 / 0.72 | 0.69 / 0.72 | 0.00 / 0.00 | 0.02 / 0.08 | 43.9 |
+| what the comet was saying | outro | 0.26 | 0.45 / 0.56 | 0.39 / 0.66 | 0.37 / 0.66 | 0.44 / 0.65 | 0.00 / 0.00 | 0.60 / 0.71 | 27.8 |
+| **whole track** | | | 0.53 / 0.66 | 0.51 / 0.70 | 0.44 / 0.74 | 0.49 / 0.70 | 0.16 / 0.75 | 0.38 / 0.88 | 32.8 |
 
 ## The Abyss (`the-abyss`)
 
@@ -404,6 +946,64 @@ Measured on "Pressure and Light" (72 BPM, first 173 s):
 | stillness | break | 0.22 | 0.28 / 0.44 | 0.41 / 0.69 | 0.28 / 0.71 | 0.28 / 0.47 | 0.00 / 0.00 | 0.82 / 0.97 | 0 |
 | **whole track** | | | 0.50 / 0.73 | 0.51 / 0.73 | 0.31 / 0.64 | 0.39 / 0.59 | 0.09 / 0.59 | 0.58 / 0.99 | 1.7 |
 
+## Echo Hollow (`echo-hollow`)
+
+Echo Hollow: the slow swell of the music keeps the memory of the rock alight, its mids stir the mist and the threads of the glow-worms, its treble is the wet stone and the water; a build thickens the mist, the drop is answered from the deep of the cave, and the quiet passages belong to the roof.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | cave.memory | swell | ×0.3 |
+| Large (bass, slow) | cave.glow | body | ×0.16 |
+| Large (bass, slow) | glowworms.glow | swell | ×0.2 |
+| Large (bass, slow) | glowworms.wave | body | ×0.45 |
+| Large (bass, slow) | mist.glow | swell | ×0.35 |
+| Medium (mids) | cave.seep | motion | ×0.5 |
+| Medium (mids) | glowworms.sway | motion | ×0.5 |
+| Medium (mids) | lake.ripple | motion | ×0.6 |
+| Medium (mids) | mist.pace | motion | ×0.5 |
+| Medium (mids) | bats.glow | energy | ×0.25 |
+| Fine (treble) | cave.shimmer | shimmer | ×0.7 |
+| Fine (treble) | glowworms.twinkle | detail | ×0.5 |
+| Fine (treble) | lake.glint | detail | ×0.45 |
+| Beat | cave.shimmer | accent | ×0.35 |
+| Beat | lake.ring | downbeat | ×0.3 |
+| Song structure | cave.memory | intensity | ×0.22 |
+| Song structure | cave.glow | release | ×0.25 |
+| Song structure | glowworms.glow | calm | ×0.3 |
+| Song structure | mist.thickness | tension | ×0.4 |
+
+| When | What | Limits |
+|---|---|---|
+| every 6–13 s | bats pass {"count":1} |  |
+| every 8–15 s | cave burst {"from":[-68,6,-134],"strength":0.34,"reach":150,"linger":1.5} | group deep-by-itself |
+| every 8–15 s | cave burst {"from":[74,2,-150],"strength":0.34,"reach":150,"linger":1.5} | group deep-by-itself |
+| every 8–15 s | cave burst {"from":[0,-4,-190],"strength":0.34,"reach":170,"linger":1.5} | group deep-by-itself |
+| music phrase | cave burst {"from":[-68,6,-134],"strength":0.42,"reach":190,"linger":3.4} | group deep, chance 0.7, cooldown 26 s |
+| music phrase | cave burst {"from":[74,2,-150],"strength":0.42,"reach":190,"linger":3.4} | group deep, chance 0.7, cooldown 26 s |
+| music drop | cave burst {"from":[0,-4,-190],"strength":0.8,"reach":330,"linger":5} | cooldown 20 s |
+| music drop | bats pass {"count":4} | cooldown 20 s |
+| music break | lake burst {"count":3} | cooldown 16 s |
+| every 17–34 s | lake burst {"count":2} |  |
+| music calm | glowworms.glow swells ×0.45 | cooldown 30 s |
+
+Class overrides: `cave.memory` → atmosphere, `cave.glow` → light, `cave.shimmer` → particles, `cave.seep` → motion, `lake` → particles, `lake.ripple` → motion, `mist` → atmosphere, `glowworms` → light, `glowworms.sway` → motion, `bats` → creatures.
+
+Measured on "What the Dark Says Back" (86 BPM, first 234 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the lamp goes out | intro | 0.14 | 0.71 / 1.00 | 0.74 / 0.92 | 0.30 / 0.69 | 0.18 / 0.25 | 0.00 / 0.00 | 0.79 / 0.93 | 21.5 |
+| a voice, and the same voice | verse | 0.30 | 0.43 / 0.59 | 0.46 / 0.81 | 0.39 / 0.77 | 0.29 / 0.32 | 0.00 / 0.00 | 0.80 / 0.89 | 13.4 |
+| it knows the words | verse | 0.46 | 0.50 / 0.65 | 0.45 / 0.74 | 0.47 / 0.79 | 0.42 / 0.45 | 0.13 / 0.57 | 0.54 / 0.74 | 35.8 |
+| closer | build | 0.62 | 0.60 / 0.75 | 0.58 / 0.78 | 0.61 / 0.81 | 0.50 / 0.55 | 0.69 / 0.82 | 0.38 / 0.52 | 53.7 |
+| the whole hall sings | drop | 0.86 | 0.55 / 0.64 | 0.48 / 0.70 | 0.52 / 0.81 | 0.69 / 0.71 | 0.00 / 0.00 | 0.02 / 0.08 | 55.1 |
+| nothing answers | break | 0.16 | 0.17 / 0.32 | 0.37 / 0.68 | 0.18 / 0.47 | 0.36 / 0.63 | 0.00 / 0.00 | 0.64 / 0.92 | 0 |
+| something is thinking about it | bridge | 0.42 | 0.49 / 0.66 | 0.49 / 0.71 | 0.45 / 0.72 | 0.36 / 0.40 | 0.13 / 0.57 | 0.66 / 0.92 | 19.7 |
+| the cave draws breath | build | 0.66 | 0.62 / 0.74 | 0.57 / 0.77 | 0.61 / 0.79 | 0.50 / 0.59 | 0.69 / 0.82 | 0.42 / 0.62 | 48.4 |
+| the dark speaks first | drop | 0.94 | 0.56 / 0.66 | 0.51 / 0.72 | 0.48 / 0.75 | 0.72 / 0.75 | 0.00 / 0.00 | 0.01 / 0.03 | 53.8 |
+| it keeps the last word | outro | 0.24 | 0.34 / 0.47 | 0.30 / 0.52 | 0.21 / 0.47 | 0.42 / 0.68 | 0.00 / 0.00 | 0.60 / 0.77 | 21.5 |
+| **whole track** | | | 0.51 / 0.67 | 0.49 / 0.74 | 0.45 / 0.76 | 0.50 / 0.73 | 0.10 / 0.61 | 0.39 / 0.80 | 36.9 |
+
 ## Enchanted Wilderness (`enchanted-wilderness`)
 
 Forest: the bass moves the mist gently, the mids stir the spores, the treble lights the fireflies, which grow busier in quiet passages, and sections shift the forest light.
@@ -438,6 +1038,57 @@ Measured on "Where the Fireflies Gather" (90 BPM, first 139 s):
 | firefly bloom | drop | 0.84 | 0.53 / 0.77 | 0.55 / 0.67 | 0.44 / 0.75 | 0.64 / 0.66 | 0.00 / 0.00 | 0.04 / 0.12 | 30.9 |
 | moss and starlight | break | 0.24 | 0.28 / 0.64 | 0.49 / 0.64 | 0.20 / 0.59 | 0.31 / 0.53 | 0.00 / 0.00 | 0.77 / 0.93 | 0 |
 | **whole track** | | | 0.49 / 0.77 | 0.54 / 0.68 | 0.41 / 0.74 | 0.42 / 0.65 | 0.08 / 0.56 | 0.51 / 0.98 | 19 |
+
+## Monarch Grove (`monarch-grove`)
+
+The grove breathes with the music: its opening waves keep to the four-bar breath of "The Trees Are Breathing", the strings deepen them, a build holds them open, a flight takes the insects up, the mids are the air that carries them and the treble glints along their wings.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | monarchs.breath | swell | ×0.3 |
+| Large (bass, slow) | monarchs.bask | body | ×0.15 |
+| Large (bass, slow) | monarchs.glow | body | ×0.25 |
+| Large (bass, slow) | mist.strength | body | ×0.35 |
+| Large (bass, slow) | rays-left.intensity | swell | ×0.25 |
+| Large (bass, slow) | rays-right.intensity | swell | ×0.25 |
+| Medium (mids) | monarchs.wind | motion | ×0.4 |
+| Medium (mids) | motes.speed | motion | ×0.5 |
+| Medium (mids) | motes.turbulence | flux | ×0.4 |
+| Fine (treble) | monarchs.glints | shimmer | +0.9 |
+| Fine (treble) | motes.brightness | detail | ×0.4 |
+| Beat | monarchs.glints | accent | +0.4 |
+| Song structure | monarchs.breath | tension | ×0.5 |
+| Song structure | monarchs.flight | intensity | ×0.3 |
+| Song structure | monarchs.flight | release | ×0.25 |
+| Song structure | monarchs.flight | calm | ×-0.4 |
+
+| When | What | Limits |
+|---|---|---|
+| music build | monarchs.breath swells ×0.5 | cooldown 40 s |
+| music drop | monarchs burst {"lines":3} | cooldown 30 s |
+| music drop | a wave through the world (0.6) | cooldown 30 s |
+| section:bridge | monarchs.glow swells ×0.6 | cooldown 40 s |
+| every 26–55 s | monarchs.wind swells ×1.1 | group grove, cooldown 20 s |
+| every 26–55 s | monarchs burst {"lines":1} | group grove, cooldown 45 s |
+
+Class overrides: `monarchs.flight` → creatures, `monarchs.breath` → creatures, `monarchs.bask` → none, `rays-left.intensity` → none, `rays-right.intensity` → none, `mist.strength` → none.
+
+Measured on "The Trees Are Breathing" (184 BPM, first 219 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| frost | intro | 0.16 | 0.63 / 1.00 | 0.59 / 0.91 | 0.65 / 0.84 | 0.28 / 0.36 | 0.00 / 0.00 | 0.71 / 0.85 | 76.7 |
+| wings closed | verse | 0.34 | 0.49 / 0.65 | 0.52 / 0.74 | 0.59 / 0.76 | 0.43 / 0.47 | 0.00 / 0.00 | 0.53 / 0.69 | 92 |
+| a shiver goes through them | verse | 0.48 | 0.43 / 0.59 | 0.52 / 0.72 | 0.58 / 0.74 | 0.52 / 0.54 | 0.17 / 0.61 | 0.32 / 0.41 | 103.5 |
+| the sun reaches the tree | build | 0.66 | 0.57 / 0.71 | 0.51 / 0.76 | 0.58 / 0.77 | 0.60 / 0.66 | 0.74 / 0.90 | 0.14 / 0.25 | 95.8 |
+| the whole tree lifts | drop | 0.86 | 0.54 / 0.64 | 0.50 / 0.68 | 0.58 / 0.71 | 0.73 / 0.75 | 0.00 / 0.00 | 0.00 / 0.00 | 103.5 |
+| a cloud over the sun | break | 0.22 | 0.36 / 0.67 | 0.36 / 0.61 | 0.32 / 0.68 | 0.41 / 0.66 | 0.00 / 0.00 | 0.64 / 0.79 | 42.2 |
+| one tree at night | bridge | 0.12 | 0.18 / 0.61 | 0.42 / 0.78 | 0.19 / 0.57 | 0.21 / 0.30 | 0.00 / 0.00 | 0.92 / 1.00 | 0 |
+| the first ray | verse | 0.45 | 0.58 / 0.78 | 0.57 / 0.77 | 0.67 / 0.87 | 0.43 / 0.53 | 0.17 / 0.61 | 0.57 / 1.00 | 92 |
+| every tree at once | build | 0.72 | 0.57 / 0.69 | 0.53 / 0.74 | 0.60 / 0.78 | 0.63 / 0.69 | 0.74 / 0.90 | 0.11 / 0.28 | 99.7 |
+| the mountain takes off | drop | 0.95 | 0.52 / 0.64 | 0.52 / 0.71 | 0.59 / 0.71 | 0.78 / 0.79 | 0.00 / 0.00 | 0.00 / 0.00 | 101 |
+| the wings settle | outro | 0.25 | 0.39 / 0.62 | 0.35 / 0.59 | 0.43 / 0.71 | 0.49 / 0.71 | 0.00 / 0.00 | 0.61 / 0.70 | 80.5 |
+| **whole track** | | | 0.49 / 0.67 | 0.50 / 0.73 | 0.54 / 0.75 | 0.56 / 0.79 | 0.13 / 0.68 | 0.33 / 0.79 | 85.2 |
 
 ## Ember Foundry (`ember-foundry`)
 
@@ -590,6 +1241,54 @@ Measured on "Afterglow District" (118 BPM, first 106 s):
 | neon rush | drop | 0.90 | 0.59 / 0.65 | 0.53 / 0.61 | 0.62 / 0.78 | 0.75 / 0.77 | 0.00 / 0.00 | 0.01 / 0.02 | 79.3 |
 | last train | break | 0.28 | 0.45 / 0.73 | 0.47 / 0.64 | 0.39 / 0.65 | 0.41 / 0.67 | 0.00 / 0.00 | 0.63 / 0.75 | 7.4 |
 | **whole track** | | | 0.61 / 0.74 | 0.54 / 0.66 | 0.57 / 0.78 | 0.53 / 0.77 | 0.08 / 0.52 | 0.37 / 0.83 | 59 |
+
+## Night Train (`night-train`)
+
+The music drives the train: its intensity sets the speed over many seconds. The bass breathes through the snow of the land and the villages, the mids stir the wires, the treble sparkles in the snow crystals and the falling flakes, a build thickens the snow, quiet passages belong to the stars, and where the song goes into its tunnel the train does too.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | land.brightness | swell | ×0.14 |
+| Large (bass, slow) | land.glitter | body | ×0.35 |
+| Large (bass, slow) | lighthouse.brightness | swell | ×0.2 |
+| Medium (mids) | lights.brightness | body | ×0.14 |
+| Medium (mids) | trackside.brightness | motion | ×0.3 |
+| Medium (mids) | express.brightness | body | ×0.15 |
+| Fine (treble) | land.crystals | detail | ×0.55 |
+| Fine (treble) | snow.brightness | detail | ×0.35 |
+| Fine (treble) | sky.stars | shimmer | ×0.35 |
+| Song structure | lights.brightness | release | ×0.2 |
+| Song structure | snow.size | tension | ×0.25 |
+| Song structure | sky.stars | calm | ×0.3 |
+| Song structure | sky.cloud | tension | ×0.35 |
+| Song structure | journey.pace | intensity | ×0.12 |
+
+| When | What | Limits |
+|---|---|---|
+| section:break | tunnel show {"inside":9.6} | cooldown 120 s |
+| every 48–95 s | express pass {"coaches":4} | group line, cooldown 30 s |
+| every 48–95 s | express pass {"coaches":9} | group line, cooldown 30 s |
+| every 48–95 s | meteors burst {"count":1} | group line, cooldown 30 s |
+| music drop | a wave through the world (0.5) | cooldown 45 s |
+| music peak | land.glitter swells ×0.5 | cooldown 40 s |
+
+Class overrides: `journey.pace` → none, `meteors.brightness` → none.
+
+Measured on "Sleeper to the Coast" (152 BPM, first 189 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| lights out | intro | 0.20 | 0.74 / 0.87 | 0.71 / 0.97 | 0.68 / 0.82 | 0.22 / 0.34 | 0.00 / 0.00 | 0.76 / 0.93 | 38 |
+| dark fields | verse | 0.38 | 0.55 / 0.75 | 0.45 / 0.75 | 0.51 / 0.77 | 0.47 / 0.50 | 0.00 / 0.00 | 0.42 / 0.60 | 106.9 |
+| villages | verse | 0.54 | 0.54 / 0.63 | 0.51 / 0.68 | 0.51 / 0.71 | 0.56 / 0.58 | 0.00 / 0.00 | 0.22 / 0.36 | 97.4 |
+| the frozen lake | bridge | 0.28 | 0.38 / 0.71 | 0.42 / 0.81 | 0.28 / 0.69 | 0.35 / 0.49 | 0.08 / 0.38 | 0.63 / 0.77 | 23.7 |
+| the pass | build | 0.60 | 0.58 / 0.81 | 0.60 / 0.84 | 0.61 / 0.80 | 0.56 / 0.62 | 0.78 / 0.98 | 0.28 / 0.71 | 101.3 |
+| the summit | build | 0.72 | 0.59 / 0.66 | 0.50 / 0.59 | 0.64 / 0.77 | 0.65 / 0.67 | 0.65 / 0.69 | 0.04 / 0.08 | 104.5 |
+| the tunnel | break | 0.18 | 0.38 / 0.62 | 0.17 / 0.46 | 0.11 / 0.54 | 0.36 / 0.63 | 0.15 / 0.48 | 0.67 / 0.94 | 33.3 |
+| the coast at dawn | drop | 0.88 | 0.59 / 0.83 | 0.57 / 0.92 | 0.57 / 0.75 | 0.67 / 0.75 | 0.08 / 0.38 | 0.17 / 0.75 | 83.1 |
+| the sea | drop | 0.96 | 0.56 / 0.65 | 0.54 / 0.69 | 0.54 / 0.74 | 0.78 / 0.81 | 0.00 / 0.00 | 0.00 / 0.00 | 80.7 |
+| the next night | outro | 0.32 | 0.49 / 0.63 | 0.35 / 0.57 | 0.43 / 0.62 | 0.56 / 0.77 | 0.00 / 0.00 | 0.59 / 0.70 | 104.5 |
+| **whole track** | | | 0.53 / 0.74 | 0.49 / 0.78 | 0.48 / 0.75 | 0.53 / 0.76 | 0.13 / 0.65 | 0.36 / 0.77 | 77.6 |
 
 ## Dead Acre (`dead-acre`)
 

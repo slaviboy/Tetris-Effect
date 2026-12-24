@@ -4443,5 +4443,3894 @@
    "combo>=4 -> lightning.burst"
   ],
   "warnings": []
+ },
+ "monsoon-terraces": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "monsoonSky"
+   },
+   {
+    "id": "weather",
+    "type": "monsoonWeather"
+   },
+   {
+    "id": "land",
+    "type": "monsoonLand"
+   },
+   {
+    "id": "rice",
+    "type": "monsoonRice"
+   },
+   {
+    "id": "mist",
+    "type": "monsoonMist"
+   },
+   {
+    "id": "glints",
+    "type": "monsoonGlints"
+   },
+   {
+    "id": "spill",
+    "type": "monsoonSpill"
+   },
+   {
+    "id": "rain",
+    "type": "monsoonRain"
+   },
+   {
+    "id": "lanterns",
+    "type": "monsoonLanterns"
+   },
+   {
+    "id": "fireflies",
+    "type": "monsoonFireflies"
+   },
+   {
+    "id": "rays",
+    "type": "godRays"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "monsoonSky",
+    "target": "light",
+    "cls": "none"
+   },
+   {
+    "layer": "weather",
+    "type": "monsoonWeather",
+    "target": "rain",
+    "cls": "particles"
+   },
+   {
+    "layer": "weather",
+    "type": "monsoonWeather",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "weather",
+    "type": "monsoonWeather",
+    "target": "open",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "monsoonLand",
+    "target": "mirror",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "monsoonLand",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "rice",
+    "type": "monsoonRice",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rice",
+    "type": "monsoonRice",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "rice",
+    "type": "monsoonRice",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "mist",
+    "type": "monsoonMist",
+    "target": "drift",
+    "cls": "motion"
+   },
+   {
+    "layer": "mist",
+    "type": "monsoonMist",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "mist",
+    "type": "monsoonMist",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "glints",
+    "type": "monsoonGlints",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "glints",
+    "type": "monsoonGlints",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "glints",
+    "type": "monsoonGlints",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "spill",
+    "type": "monsoonSpill",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rain",
+    "type": "monsoonRain",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rain",
+    "type": "monsoonRain",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "lanterns",
+    "type": "monsoonLanterns",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "lanterns",
+    "type": "monsoonLanterns",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fireflies",
+    "type": "monsoonFireflies",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "fireflies",
+    "type": "monsoonFireflies",
+    "target": "dance",
+    "cls": "motion"
+   },
+   {
+    "layer": "fireflies",
+    "type": "monsoonFireflies",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "rays",
+    "type": "godRays",
+    "target": "intensity",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
+ },
+ "echo-hollow": {
+  "layers": [
+   {
+    "id": "cave",
+    "type": "echoCave"
+   },
+   {
+    "id": "lake",
+    "type": "echoLake"
+   },
+   {
+    "id": "mist",
+    "type": "echoMist"
+   },
+   {
+    "id": "glowworms",
+    "type": "echoGlowworms"
+   },
+   {
+    "id": "bats",
+    "type": "echoBats"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "memory",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "shimmer",
+    "cls": "particles"
+   },
+   {
+    "layer": "cave",
+    "type": "echoCave",
+    "target": "seep",
+    "cls": "motion"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "glint",
+    "cls": "particles"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "lake",
+    "type": "echoLake",
+    "target": "ring",
+    "cls": "particles"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "brightness",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "size",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "glow",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "thickness",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "pace",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "echoMist",
+    "target": "stir",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "size",
+    "cls": "light"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "density",
+    "cls": "light"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "wave",
+    "cls": "light"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "glowworms",
+    "type": "echoGlowworms",
+    "target": "twinkle",
+    "cls": "light"
+   },
+   {
+    "layer": "bats",
+    "type": "echoBats",
+    "target": "brightness",
+    "cls": "creatures"
+   },
+   {
+    "layer": "bats",
+    "type": "echoBats",
+    "target": "size",
+    "cls": "creatures"
+   },
+   {
+    "layer": "bats",
+    "type": "echoBats",
+    "target": "density",
+    "cls": "creatures"
+   },
+   {
+    "layer": "bats",
+    "type": "echoBats",
+    "target": "glow",
+    "cls": "creatures"
+   }
+  ],
+  "events": [
+   "clear>=4 -> bats.burst",
+   "perfect -> bats.burst",
+   "combo>=4 -> bats.pass",
+   "heat>=0.6 -> bats.pass"
+  ],
+  "warnings": []
+ },
+ "night-train": {
+  "layers": [
+   {
+    "id": "journey",
+    "type": "nightTrainJourney"
+   },
+   {
+    "id": "sky",
+    "type": "nightTrainSky"
+   },
+   {
+    "id": "meteors",
+    "type": "meteors"
+   },
+   {
+    "id": "land",
+    "type": "nightTrainLand"
+   },
+   {
+    "id": "lights",
+    "type": "nightTrainLights"
+   },
+   {
+    "id": "lighthouse",
+    "type": "nightTrainLighthouse"
+   },
+   {
+    "id": "express",
+    "type": "nightTrainExpress"
+   },
+   {
+    "id": "trackside",
+    "type": "nightTrainTrackside"
+   },
+   {
+    "id": "snow",
+    "type": "nightTrainSnow"
+   },
+   {
+    "id": "tunnel",
+    "type": "nightTrainTunnel"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "journey",
+    "type": "nightTrainJourney",
+    "target": "pace",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "nightTrainSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "nightTrainSky",
+    "target": "cloud",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "nightTrainSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "meteors",
+    "type": "meteors",
+    "target": "rate",
+    "cls": "events"
+   },
+   {
+    "layer": "meteors",
+    "type": "meteors",
+    "target": "brightness",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "nightTrainLand",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "nightTrainLand",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "nightTrainLand",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "land",
+    "type": "nightTrainLand",
+    "target": "glitter",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "nightTrainLand",
+    "target": "crystals",
+    "cls": "none"
+   },
+   {
+    "layer": "lights",
+    "type": "nightTrainLights",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "lights",
+    "type": "nightTrainLights",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "lights",
+    "type": "nightTrainLights",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "lighthouse",
+    "type": "nightTrainLighthouse",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "lighthouse",
+    "type": "nightTrainLighthouse",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "lighthouse",
+    "type": "nightTrainLighthouse",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "express",
+    "type": "nightTrainExpress",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "express",
+    "type": "nightTrainExpress",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "express",
+    "type": "nightTrainExpress",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "trackside",
+    "type": "nightTrainTrackside",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "trackside",
+    "type": "nightTrainTrackside",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "trackside",
+    "type": "nightTrainTrackside",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "snow",
+    "type": "nightTrainSnow",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "snow",
+    "type": "nightTrainSnow",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "snow",
+    "type": "nightTrainSnow",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "tunnel",
+    "type": "nightTrainTunnel",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "tunnel",
+    "type": "nightTrainTunnel",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "tunnel",
+    "type": "nightTrainTunnel",
+    "target": "density",
+    "cls": "atmosphere"
+   }
+  ],
+  "events": [
+   "combo>=3 -> meteors.burst",
+   "progress>=0.22 -> express.pass",
+   "progress>=0.52 -> express.pass"
+  ],
+  "warnings": []
+ },
+ "star-atlas": {
+  "layers": [
+   {
+    "id": "vault",
+    "type": "starAtlasVault"
+   },
+   {
+    "id": "land",
+    "type": "terrain"
+   },
+   {
+    "id": "engraving",
+    "type": "starAtlasEngraving"
+   },
+   {
+    "id": "field",
+    "type": "starAtlasField"
+   },
+   {
+    "id": "figures",
+    "type": "starAtlasFigures"
+   },
+   {
+    "id": "grid",
+    "type": "starAtlasGrid"
+   },
+   {
+    "id": "beasts",
+    "type": "starAtlasBeasts"
+   },
+   {
+    "id": "leaf",
+    "type": "starAtlasLeaf"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "vault",
+    "type": "starAtlasVault",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "vault",
+    "type": "starAtlasVault",
+    "target": "milk",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "music",
+    "cls": "none"
+   },
+   {
+    "layer": "land",
+    "type": "terrain",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "engraving",
+    "type": "starAtlasEngraving",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "engraving",
+    "type": "starAtlasEngraving",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "engraving",
+    "type": "starAtlasEngraving",
+    "target": "front",
+    "cls": "none"
+   },
+   {
+    "layer": "engraving",
+    "type": "starAtlasEngraving",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "dust",
+    "cls": "none"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "twinkle",
+    "cls": "none"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "front",
+    "cls": "none"
+   },
+   {
+    "layer": "field",
+    "type": "starAtlasField",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "lines",
+    "cls": "none"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "wet",
+    "cls": "none"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "front",
+    "cls": "none"
+   },
+   {
+    "layer": "figures",
+    "type": "starAtlasFigures",
+    "target": "ring",
+    "cls": "none"
+   },
+   {
+    "layer": "grid",
+    "type": "starAtlasGrid",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "grid",
+    "type": "starAtlasGrid",
+    "target": "front",
+    "cls": "none"
+   },
+   {
+    "layer": "beasts",
+    "type": "starAtlasBeasts",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "beasts",
+    "type": "starAtlasBeasts",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "beasts",
+    "type": "starAtlasBeasts",
+    "target": "trickle",
+    "cls": "none"
+   },
+   {
+    "layer": "beasts",
+    "type": "starAtlasBeasts",
+    "target": "leaf",
+    "cls": "none"
+   },
+   {
+    "layer": "leaf",
+    "type": "starAtlasLeaf",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "leaf",
+    "type": "starAtlasLeaf",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "leaf",
+    "type": "starAtlasLeaf",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "leaf",
+    "type": "starAtlasLeaf",
+    "target": "motes",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
+ },
+ "event-horizon": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "horizonSky"
+   },
+   {
+    "id": "disc",
+    "type": "horizonDisc"
+   },
+   {
+    "id": "star",
+    "type": "horizonStar"
+   },
+   {
+    "id": "comet",
+    "type": "horizonStar"
+   },
+   {
+    "id": "rocks",
+    "type": "horizonRocks"
+   },
+   {
+    "id": "dust",
+    "type": "horizonDust"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "horizonSky",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "horizonSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "horizonSky",
+    "target": "glint",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "horizonSky",
+    "target": "density",
+    "cls": "none"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "heat",
+    "cls": "none"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "thickness",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "arms",
+    "cls": "light"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "edge",
+    "cls": "none"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "glints",
+    "cls": "light"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "disc",
+    "type": "horizonDisc",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "star",
+    "type": "horizonStar",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "star",
+    "type": "horizonStar",
+    "target": "heat",
+    "cls": "none"
+   },
+   {
+    "layer": "comet",
+    "type": "horizonStar",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "comet",
+    "type": "horizonStar",
+    "target": "heat",
+    "cls": "none"
+   },
+   {
+    "layer": "rocks",
+    "type": "horizonRocks",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rocks",
+    "type": "horizonRocks",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "horizonDust",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "horizonDust",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "horizonDust",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "horizonDust",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "dust",
+    "type": "horizonDust",
+    "target": "drift",
+    "cls": "motion"
+   }
+  ],
+  "events": [
+   "combo>=4 -> comet.pass",
+   "progress>=0.4 -> comet.pass",
+   "b2b -> disc.burst",
+   "levelUp -> disc.pass"
+  ],
+  "warnings": []
+ },
+ "valley-of-giants": {
+  "layers": [
+   {
+    "id": "land",
+    "type": "giantsLand"
+   },
+   {
+    "id": "sky",
+    "type": "giantsSky"
+   },
+   {
+    "id": "plume",
+    "type": "giantsPlume"
+   },
+   {
+    "id": "comet",
+    "type": "giantsComet"
+   },
+   {
+    "id": "fragments",
+    "type": "giantsFragments"
+   },
+   {
+    "id": "herds",
+    "type": "giantsHerds"
+   },
+   {
+    "id": "ferns",
+    "type": "giantsFerns"
+   },
+   {
+    "id": "mist",
+    "type": "giantsMist"
+   },
+   {
+    "id": "spores",
+    "type": "giantsSpores"
+   },
+   {
+    "id": "fireflies",
+    "type": "fireflies"
+   },
+   {
+    "id": "pollen",
+    "type": "particles"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "land",
+    "type": "giantsLand",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "giantsLand",
+    "target": "veil",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "land",
+    "type": "giantsLand",
+    "target": "chop",
+    "cls": "motion"
+   },
+   {
+    "layer": "land",
+    "type": "giantsLand",
+    "target": "rings",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "giantsSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "giantsSky",
+    "target": "twinkle",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "giantsSky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "giantsSky",
+    "target": "clouds",
+    "cls": "none"
+   },
+   {
+    "layer": "plume",
+    "type": "giantsPlume",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "plume",
+    "type": "giantsPlume",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "plume",
+    "type": "giantsPlume",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "comet",
+    "type": "giantsComet",
+    "target": "dust",
+    "cls": "none"
+   },
+   {
+    "layer": "comet",
+    "type": "giantsComet",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "comet",
+    "type": "giantsComet",
+    "target": "ion",
+    "cls": "none"
+   },
+   {
+    "layer": "comet",
+    "type": "giantsComet",
+    "target": "kink",
+    "cls": "motion"
+   },
+   {
+    "layer": "comet",
+    "type": "giantsComet",
+    "target": "flow",
+    "cls": "motion"
+   },
+   {
+    "layer": "fragments",
+    "type": "giantsFragments",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "herds",
+    "type": "giantsHerds",
+    "target": "dew",
+    "cls": "particles"
+   },
+   {
+    "layer": "herds",
+    "type": "giantsHerds",
+    "target": "spread",
+    "cls": "none"
+   },
+   {
+    "layer": "ferns",
+    "type": "giantsFerns",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "ferns",
+    "type": "giantsFerns",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "ferns",
+    "type": "giantsFerns",
+    "target": "lighten",
+    "cls": "none"
+   },
+   {
+    "layer": "mist",
+    "type": "giantsMist",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mist",
+    "type": "giantsMist",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "mist",
+    "type": "giantsMist",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "mist",
+    "type": "giantsMist",
+    "target": "drift",
+    "cls": "motion"
+   },
+   {
+    "layer": "mist",
+    "type": "giantsMist",
+    "target": "lift",
+    "cls": "none"
+   },
+   {
+    "layer": "spores",
+    "type": "giantsSpores",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "spores",
+    "type": "giantsSpores",
+    "target": "dew",
+    "cls": "none"
+   },
+   {
+    "layer": "spores",
+    "type": "giantsSpores",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "spores",
+    "type": "giantsSpores",
+    "target": "glints",
+    "cls": "none"
+   },
+   {
+    "layer": "spores",
+    "type": "giantsSpores",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "fireflies",
+    "type": "fireflies",
+    "target": "activity",
+    "cls": "none"
+   },
+   {
+    "layer": "fireflies",
+    "type": "fireflies",
+    "target": "brightness",
+    "cls": "none"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "pollen",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   }
+  ],
+  "events": [
+   "combo>=4 -> herds.pass",
+   "b2b -> comet.burst"
+  ],
+  "warnings": []
+ },
+ "sundog-coast": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sundogSky"
+   },
+   {
+    "id": "ice",
+    "type": "sundogIce"
+   },
+   {
+    "id": "display",
+    "type": "sundogDisplay"
+   },
+   {
+    "id": "dust",
+    "type": "sundogDust"
+   },
+   {
+    "id": "sea-smoke",
+    "type": "sundogSmoke"
+   },
+   {
+    "id": "spindrift",
+    "type": "sundogSpindrift"
+   },
+   {
+    "id": "powder",
+    "type": "sundogPuffs"
+   },
+   {
+    "id": "whale",
+    "type": "sundogWhale"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sundogSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sundogSky",
+    "target": "display",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sundogSky",
+    "target": "aurora",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sundogSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "ice",
+    "type": "sundogIce",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "ice",
+    "type": "sundogIce",
+    "target": "water",
+    "cls": "light"
+   },
+   {
+    "layer": "ice",
+    "type": "sundogIce",
+    "target": "air",
+    "cls": "light"
+   },
+   {
+    "layer": "display",
+    "type": "sundogDisplay",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "display",
+    "type": "sundogDisplay",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "display",
+    "type": "sundogDisplay",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "display",
+    "type": "sundogDisplay",
+    "target": "glitter",
+    "cls": "particles"
+   },
+   {
+    "layer": "display",
+    "type": "sundogDisplay",
+    "target": "pace",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "sundogDust",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "dust",
+    "type": "sundogDust",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "dust",
+    "type": "sundogDust",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "dust",
+    "type": "sundogDust",
+    "target": "glitter",
+    "cls": "particles"
+   },
+   {
+    "layer": "sea-smoke",
+    "type": "sundogSmoke",
+    "target": "brightness",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sea-smoke",
+    "type": "sundogSmoke",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "sea-smoke",
+    "type": "sundogSmoke",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sea-smoke",
+    "type": "sundogSmoke",
+    "target": "height",
+    "cls": "motion"
+   },
+   {
+    "layer": "sea-smoke",
+    "type": "sundogSmoke",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "spindrift",
+    "type": "sundogSpindrift",
+    "target": "brightness",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "spindrift",
+    "type": "sundogSpindrift",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "spindrift",
+    "type": "sundogSpindrift",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "spindrift",
+    "type": "sundogSpindrift",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "spindrift",
+    "type": "sundogSpindrift",
+    "target": "snake",
+    "cls": "motion"
+   },
+   {
+    "layer": "powder",
+    "type": "sundogPuffs",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "powder",
+    "type": "sundogPuffs",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "powder",
+    "type": "sundogPuffs",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "whale",
+    "type": "sundogWhale",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "whale",
+    "type": "sundogWhale",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "whale",
+    "type": "sundogWhale",
+    "target": "density",
+    "cls": "atmosphere"
+   }
+  ],
+  "events": [],
+  "warnings": []
+ },
+ "ink-and-water": {
+  "layers": [
+   {
+    "id": "paper",
+    "type": "inkPaper"
+   },
+   {
+    "id": "mountains",
+    "type": "inkMountains"
+   },
+   {
+    "id": "lake",
+    "type": "inkWater"
+   },
+   {
+    "id": "blooms",
+    "type": "inkPlumes"
+   },
+   {
+    "id": "cranes",
+    "type": "inkCranes"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "paper",
+    "type": "inkPaper",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "paper",
+    "type": "inkPaper",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "paper",
+    "type": "inkPaper",
+    "target": "mist",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "paper",
+    "type": "inkPaper",
+    "target": "mistAmount",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "swell",
+    "cls": "none"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "flow",
+    "cls": "motion"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "runSpeed",
+    "cls": "motion"
+   },
+   {
+    "layer": "mountains",
+    "type": "inkMountains",
+    "target": "runGlow",
+    "cls": "light"
+   },
+   {
+    "layer": "lake",
+    "type": "inkWater",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "lake",
+    "type": "inkWater",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "lake",
+    "type": "inkWater",
+    "target": "swell",
+    "cls": "motion"
+   },
+   {
+    "layer": "lake",
+    "type": "inkWater",
+    "target": "glint",
+    "cls": "light"
+   },
+   {
+    "layer": "lake",
+    "type": "inkWater",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "blooms",
+    "type": "inkPlumes",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "blooms",
+    "type": "inkPlumes",
+    "target": "flow",
+    "cls": "motion"
+   },
+   {
+    "layer": "blooms",
+    "type": "inkPlumes",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "blooms",
+    "type": "inkPlumes",
+    "target": "dotSize",
+    "cls": "none"
+   },
+   {
+    "layer": "cranes",
+    "type": "inkCranes",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "cranes",
+    "type": "inkCranes",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "cranes",
+    "type": "inkCranes",
+    "target": "dotSize",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
+ },
+ "painted-springs": {
+  "layers": [
+   {
+    "id": "ground",
+    "type": "springsGround"
+   },
+   {
+    "id": "sky",
+    "type": "springsSky"
+   },
+   {
+    "id": "woods",
+    "type": "springsWoods"
+   },
+   {
+    "id": "pools",
+    "type": "springsPools"
+   },
+   {
+    "id": "cascade",
+    "type": "springsCascade"
+   },
+   {
+    "id": "steam",
+    "type": "springsSteam"
+   },
+   {
+    "id": "heat",
+    "type": "springsHeat"
+   },
+   {
+    "id": "geysers",
+    "type": "springsGeysers"
+   },
+   {
+    "id": "elk",
+    "type": "model"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "ground",
+    "type": "springsGround",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "ground",
+    "type": "springsGround",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "springsSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "springsSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "springsSky",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "density",
+    "cls": "none"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "paint",
+    "cls": "none"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "glitter",
+    "cls": "light"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "boil",
+    "cls": "particles"
+   },
+   {
+    "layer": "pools",
+    "type": "springsPools",
+    "target": "flow",
+    "cls": "motion"
+   },
+   {
+    "layer": "cascade",
+    "type": "springsCascade",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "cascade",
+    "type": "springsCascade",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "cascade",
+    "type": "springsCascade",
+    "target": "density",
+    "cls": "none"
+   },
+   {
+    "layer": "cascade",
+    "type": "springsCascade",
+    "target": "flow",
+    "cls": "motion"
+   },
+   {
+    "layer": "steam",
+    "type": "springsSteam",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "steam",
+    "type": "springsSteam",
+    "target": "lift",
+    "cls": "none"
+   },
+   {
+    "layer": "steam",
+    "type": "springsSteam",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "density",
+    "cls": "none"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "rise",
+    "cls": "motion"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "swirl",
+    "cls": "motion"
+   },
+   {
+    "layer": "heat",
+    "type": "springsHeat",
+    "target": "warmth",
+    "cls": "light"
+   },
+   {
+    "layer": "geysers",
+    "type": "springsGeysers",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "geysers",
+    "type": "springsGeysers",
+    "target": "size",
+    "cls": "none"
+   },
+   {
+    "layer": "geysers",
+    "type": "springsGeysers",
+    "target": "density",
+    "cls": "none"
+   },
+   {
+    "layer": "geysers",
+    "type": "springsGeysers",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "geysers",
+    "type": "springsGeysers",
+    "target": "bow",
+    "cls": "light"
+   },
+   {
+    "layer": "elk",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "elk",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "elk",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "elk",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   }
+  ],
+  "events": [
+   "progress>=0.2 -> geysers.burst",
+   "progress>=0.6 -> geysers.burst",
+   "combo>=3 -> geysers.burst",
+   "b2b -> geysers.burst"
+  ],
+  "warnings": []
+ },
+ "monarch-grove": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "rays-left",
+    "type": "godRays"
+   },
+   {
+    "id": "rays-right",
+    "type": "godRays"
+   },
+   {
+    "id": "mist",
+    "type": "groveMist"
+   },
+   {
+    "id": "monarchs",
+    "type": "monarchSwarm"
+   },
+   {
+    "id": "motes",
+    "type": "particles"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "rays-left",
+    "type": "godRays",
+    "target": "intensity",
+    "cls": "none"
+   },
+   {
+    "layer": "rays-right",
+    "type": "godRays",
+    "target": "intensity",
+    "cls": "none"
+   },
+   {
+    "layer": "mist",
+    "type": "groveMist",
+    "target": "strength",
+    "cls": "none"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "glints",
+    "cls": "none"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "breath",
+    "cls": "creatures"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "bask",
+    "cls": "none"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "flight",
+    "cls": "creatures"
+   },
+   {
+    "layer": "monarchs",
+    "type": "monarchSwarm",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   }
+  ],
+  "events": [
+   "combo>=3 -> monarchs.burst",
+   "levelUp -> monarchs.burst",
+   "progress>=0.72 -> monarchs.pass"
+  ],
+  "warnings": []
+ },
+ "blackwater": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "moon-shafts",
+    "type": "godRays"
+   },
+   {
+    "id": "hammerheads",
+    "type": "model"
+   },
+   {
+    "id": "mantas",
+    "type": "model"
+   },
+   {
+    "id": "anglerfish",
+    "type": "model"
+   },
+   {
+    "id": "hunter",
+    "type": "model"
+   },
+   {
+    "id": "bait-ball",
+    "type": "blackwaterBaitBall"
+   },
+   {
+    "id": "lanterns",
+    "type": "blackwaterLanterns"
+   },
+   {
+    "id": "comb-jellies",
+    "type": "jellyfish"
+   },
+   {
+    "id": "marine-snow",
+    "type": "particles"
+   },
+   {
+    "id": "sparks",
+    "type": "particles"
+   },
+   {
+    "id": "manta-pass",
+    "type": "model"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "moon-shafts",
+    "type": "godRays",
+    "target": "intensity",
+    "cls": "light"
+   },
+   {
+    "layer": "hammerheads",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "hammerheads",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "hammerheads",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "hammerheads",
+    "type": "model",
+    "target": "pulse",
+    "cls": "none"
+   },
+   {
+    "layer": "mantas",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "mantas",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "mantas",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "mantas",
+    "type": "model",
+    "target": "pulse",
+    "cls": "none"
+   },
+   {
+    "layer": "anglerfish",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "anglerfish",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "anglerfish",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "anglerfish",
+    "type": "model",
+    "target": "pulse",
+    "cls": "none"
+   },
+   {
+    "layer": "hunter",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "hunter",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "hunter",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "bait-ball",
+    "type": "blackwaterBaitBall",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "bait-ball",
+    "type": "blackwaterBaitBall",
+    "target": "wave",
+    "cls": "motion"
+   },
+   {
+    "layer": "bait-ball",
+    "type": "blackwaterBaitBall",
+    "target": "pace",
+    "cls": "motion"
+   },
+   {
+    "layer": "lanterns",
+    "type": "blackwaterLanterns",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "lanterns",
+    "type": "blackwaterLanterns",
+    "target": "wave",
+    "cls": "motion"
+   },
+   {
+    "layer": "lanterns",
+    "type": "blackwaterLanterns",
+    "target": "pace",
+    "cls": "motion"
+   },
+   {
+    "layer": "comb-jellies",
+    "type": "jellyfish",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "comb-jellies",
+    "type": "jellyfish",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "marine-snow",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "sparks",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "manta-pass",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "manta-pass",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "manta-pass",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "manta-pass",
+    "type": "model",
+    "target": "pulse",
+    "cls": "none"
+   }
+  ],
+  "events": [
+   "clear>=4 -> manta-pass.pass",
+   "combo>=4 -> manta-pass.pass",
+   "b2b -> lanterns.reveal"
+  ],
+  "warnings": []
+ },
+ "savanna-dawn": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "cloud",
+    "type": "clouds"
+   },
+   {
+    "id": "plain",
+    "type": "terrain"
+   },
+   {
+    "id": "grass",
+    "type": "grass"
+   },
+   {
+    "id": "acacias",
+    "type": "model"
+   },
+   {
+    "id": "baobabs",
+    "type": "model"
+   },
+   {
+    "id": "elephants",
+    "type": "model"
+   },
+   {
+    "id": "giraffe-browsing",
+    "type": "model"
+   },
+   {
+    "id": "giraffes",
+    "type": "model"
+   },
+   {
+    "id": "zebras",
+    "type": "model"
+   },
+   {
+    "id": "zebras-watching",
+    "type": "model"
+   },
+   {
+    "id": "zebras-grazing",
+    "type": "model"
+   },
+   {
+    "id": "zebras-bolting",
+    "type": "model"
+   },
+   {
+    "id": "rhino",
+    "type": "model"
+   },
+   {
+    "id": "lion",
+    "type": "model"
+   },
+   {
+    "id": "eagles",
+    "type": "model"
+   },
+   {
+    "id": "dust",
+    "type": "particles"
+   },
+   {
+    "id": "fireflies",
+    "type": "fireflies"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "cloud",
+    "type": "clouds",
+    "target": "opacity",
+    "cls": "none"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "music",
+    "cls": "none"
+   },
+   {
+    "layer": "plain",
+    "type": "terrain",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "acacias",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "acacias",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "acacias",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "baobabs",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "baobabs",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "baobabs",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "elephants",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "elephants",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "elephants",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "elephants",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "giraffe-browsing",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "giraffe-browsing",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "giraffe-browsing",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "giraffe-browsing",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "giraffes",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "giraffes",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "giraffes",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "giraffes",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "zebras",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "zebras",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-watching",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-watching",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "zebras-watching",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "zebras-watching",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-grazing",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-grazing",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "zebras-grazing",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "zebras-grazing",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-bolting",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "zebras-bolting",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "zebras-bolting",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "zebras-bolting",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "rhino",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rhino",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "rhino",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "rhino",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "lion",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "lion",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "lion",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "lion",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "fireflies",
+    "type": "fireflies",
+    "target": "activity",
+    "cls": "none"
+   },
+   {
+    "layer": "fireflies",
+    "type": "fireflies",
+    "target": "brightness",
+    "cls": "none"
+   }
+  ],
+  "events": [
+   "clear>=4 -> lion.clip",
+   "perfect -> lion.clip",
+   "clear>=2 -> zebras.clip",
+   "clear>=4 -> zebras-bolting.pass",
+   "clear>=4 -> zebras-bolting.pass",
+   "clear>=4 -> zebras-bolting.pass",
+   "clear>=4 -> zebras-bolting.pass"
+  ],
+  "warnings": []
+ },
+ "coral-shallows": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "seafloor",
+    "type": "terrain"
+   },
+   {
+    "id": "reef-rainbow",
+    "type": "model"
+   },
+   {
+    "id": "reef-lazulight",
+    "type": "model"
+   },
+   {
+    "id": "reef-crown",
+    "type": "model"
+   },
+   {
+    "id": "reef-aurora",
+    "type": "model"
+   },
+   {
+    "id": "fans-orange",
+    "type": "model"
+   },
+   {
+    "id": "fans-violet",
+    "type": "model"
+   },
+   {
+    "id": "fans-white",
+    "type": "model"
+   },
+   {
+    "id": "fans-yellow",
+    "type": "model"
+   },
+   {
+    "id": "reef-fish",
+    "type": "model"
+   },
+   {
+    "id": "sun-shafts",
+    "type": "godRays"
+   },
+   {
+    "id": "shoals",
+    "type": "fishSchool"
+   },
+   {
+    "id": "turtles",
+    "type": "model"
+   },
+   {
+    "id": "manta",
+    "type": "model"
+   },
+   {
+    "id": "bubbles",
+    "type": "particles"
+   },
+   {
+    "id": "glitter",
+    "type": "particles"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "music",
+    "cls": "none"
+   },
+   {
+    "layer": "seafloor",
+    "type": "terrain",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-rainbow",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-rainbow",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "reef-rainbow",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "reef-lazulight",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-lazulight",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "reef-lazulight",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "reef-crown",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-crown",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "reef-crown",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "reef-aurora",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-aurora",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "reef-aurora",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "fans-orange",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fans-orange",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "fans-orange",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "fans-violet",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fans-violet",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "fans-violet",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "fans-white",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fans-white",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "fans-white",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "fans-yellow",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fans-yellow",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "fans-yellow",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "reef-fish",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "reef-fish",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "reef-fish",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "sun-shafts",
+    "type": "godRays",
+    "target": "intensity",
+    "cls": "light"
+   },
+   {
+    "layer": "shoals",
+    "type": "fishSchool",
+    "target": "flash",
+    "cls": "light"
+   },
+   {
+    "layer": "shoals",
+    "type": "fishSchool",
+    "target": "tempo",
+    "cls": "creatures"
+   },
+   {
+    "layer": "turtles",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "turtles",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "turtles",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "manta",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "manta",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "manta",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "bubbles",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "glitter",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   }
+  ],
+  "events": [
+   "clear>=4 -> manta.pass",
+   "combo>=4 -> manta.pass"
+  ],
+  "warnings": []
+ },
+ "mirror-flats": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "high-cloud",
+    "type": "clouds"
+   },
+   {
+    "id": "ranges",
+    "type": "ridges"
+   },
+   {
+    "id": "flats",
+    "type": "water"
+   },
+   {
+    "id": "flamingos",
+    "type": "model"
+   },
+   {
+    "id": "flight",
+    "type": "birdFlock"
+   },
+   {
+    "id": "motes",
+    "type": "particles"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "high-cloud",
+    "type": "clouds",
+    "target": "opacity",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "flats",
+    "type": "water",
+    "target": "amplitude",
+    "cls": "motion"
+   },
+   {
+    "layer": "flats",
+    "type": "water",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "flats",
+    "type": "water",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "flamingos",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "flamingos",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "flamingos",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "motes",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
+ },
+ "golden-steppe": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "sky"
+   },
+   {
+    "id": "cumulus",
+    "type": "clouds"
+   },
+   {
+    "id": "hills",
+    "type": "terrain"
+   },
+   {
+    "id": "grass",
+    "type": "grass"
+   },
+   {
+    "id": "herd",
+    "type": "model"
+   },
+   {
+    "id": "eagles",
+    "type": "model"
+   },
+   {
+    "id": "seeds",
+    "type": "particles"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "nebula",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "disc",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "dusk",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "rise",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sky",
+    "target": "milkyWay",
+    "cls": "none"
+   },
+   {
+    "layer": "cumulus",
+    "type": "clouds",
+    "target": "opacity",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "ripple",
+    "cls": "motion"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "presence",
+    "cls": "none"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "music",
+    "cls": "none"
+   },
+   {
+    "layer": "hills",
+    "type": "terrain",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "sheen",
+    "cls": "light"
+   },
+   {
+    "layer": "grass",
+    "type": "grass",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "herd",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "herd",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "herd",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "eagles",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "speed",
+    "cls": "motion"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "size",
+    "cls": "particles"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "turbulence",
+    "cls": "motion"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "seeds",
+    "type": "particles",
+    "target": "presence",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

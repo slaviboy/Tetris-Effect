@@ -163,7 +163,7 @@ Three more would add to it and are optional (picked from thumbnails and listed l
 
 ### Wanted for three new worlds (2026-12-22)
 
-The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences. The owner downloaded the seven savanna models on 2026-12-23 and the world was built from them (Savanna Dawn, below); the dinosaur and Antarctic rows are still open, not downloaded or opened, and the owner may prefer other themes.
+The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences. The owner downloaded the seven savanna models on 2026-12-23 and the world was built from them (Savanna Dawn, below); the dinosaur and Antarctic rows are still open, not downloaded or opened. Their two worlds, Valley of Giants and Sundog Coast, were built on 2026-12-24 with places kept free for them.
 
 | World | For | Model | Author | Licence | Faces | UID |
 |---|---|---|---|---|---|---|
@@ -187,6 +187,56 @@ The owner then asked for the models new worlds would need. Three worlds were pro
 | Antarctic ice | icebergs | [Ice Glacier](https://sketchfab.com/3d-models/933b3c2ee51c48bb958d06655d1ff8bd) | gwenchana3 | CC BY | 5k | `933b3c2ee51c48bb958d06655d1ff8bd` |
 | Antarctic ice | ice towers (scan) | [Ice Castles NY — Ice Formations](https://sketchfab.com/3d-models/293eff95dafc409f8d203374e0ff45be) | kalois | CC BY | 335k | `293eff95dafc409f8d203374e0ff45be` |
 | Antarctic ice | glacier front (scan) | [Svalbard Ausfonna Glacier Wall](https://sketchfab.com/3d-models/5e85cea18e0d453d878ce089da4b0a92) | Sircher | CC BY | 286k | `5e85cea18e0d453d878ce089da4b0a92` |
+
+### Wanted for the ten new worlds (2026-12-24)
+
+All ten worlds of December 2026 run without these models. Each has places kept free for them, described in its `slots.json` (what it is, where it stands, what the file has to have, and the finished layer to paste into `stage.json`). Valley of Giants and Sundog Coast take the dinosaur and Antarctic rows of the table above, thirteen models; the 35 here are new, so 48 downloads fill every place but one. **Bold** rows are the ones a world gains most from. Valley of Giants comes first of all: until its dinosaurs are there, it is a valley without giants.
+
+Picked from Sketchfab's public search by picture, licence, face count and description; nothing has been downloaded or opened yet, so clip names and proportions are still unknown. Left out on purpose: anything that comes from a game or a film, and models whose author has tagged them `noai`.
+
+| World | For | Model | Author | Licence | Faces | UID |
+|---|---|---|---|---|---|---|
+| Sundog Coast | snow petrels, flying (3 clips) | [Flying Seagull](https://sketchfab.com/3d-models/07dde3ea7d9048588d3c4edfd37ac20d) | The lighthouse keeper | CC BY-SA | 1k | `07dde3ea7d9048588d3c4edfd37ac20d` |
+| Monsoon Terraces | **water buffalo and calf** (1 clip) | [Water Buffalo](https://sketchfab.com/3d-models/124c4dec50a144489158eda878017f8c) | kenchoo | CC BY | 30k | `124c4dec50a144489158eda878017f8c` |
+| Monsoon Terraces | **white wading birds** (1 clip) | [Ibis Anim_ Textured](https://sketchfab.com/3d-models/ea7fbc7a164045f6a47031f9677bc596) | ben.mazza | CC BY | 30k | `ea7fbc7a164045f6a47031f9677bc596` |
+| Monsoon Terraces | the same birds flying (1 clip) | [stork](https://sketchfab.com/3d-models/224ec84e92424611a1ba9178b663be0b) | chernyi.r | CC BY | 6k | `224ec84e92424611a1ba9178b663be0b` |
+| Monsoon Terraces | house on stilts | [Stilt house in DenHung (CanTho - VietNam)](https://sketchfab.com/3d-models/73b917a1b8564feaad1583dfe263c40b) | Wang Sh D | CC BY | 7k | `73b917a1b8564feaad1583dfe263c40b` |
+| Monsoon Terraces | palms | [Coconut Palm](https://sketchfab.com/3d-models/26e787f2ff2e4c0fb004c3b0210805a3) | evolveduk | CC BY | 7k | `26e787f2ff2e4c0fb004c3b0210805a3` |
+| Monsoon Terraces | bamboo clumps | [Bamboo](https://sketchfab.com/3d-models/b2e6f889630e4ab593376a151836a3e1) | arthur | CC BY | 177k | `b2e6f889630e4ab593376a151836a3e1` |
+| Night Train | **steam locomotive** | [BR 01 german steam locomotive](https://sketchfab.com/3d-models/cdf7e415aa75441897c0b5dfb384302f) | Tom Zimmermann | CC BY | 122k | `cdf7e415aa75441897c0b5dfb384302f` |
+| Night Train | firs under snow | [Snow Pine Tree and Bush Pack LOWPOLY](https://sketchfab.com/3d-models/7afc4ca23dd84adea90dc0ba8506c500) | sixonetwo | CC BY | 1k | `7afc4ca23dd84adea90dc0ba8506c500` |
+| Night Train | village church | [Karelian Orthodox Chapel](https://sketchfab.com/3d-models/0dbc0ad6c0e5447cb817711f2167f76f) | andrea.notarstefano | CC BY | 56k | `0dbc0ad6c0e5447cb817711f2167f76f` |
+| Night Train | country station | [Train Station - Nieborowice, Poland](https://sketchfab.com/3d-models/a8c64b5719564007838493cf12960f31) | Balaclava3DStudio | CC BY | 8k | `a8c64b5719564007838493cf12960f31` |
+| Night Train | lighthouse | [Phare de Ouistreham LOWPOLY](https://sketchfab.com/3d-models/f4c4bc0bdfe14e35bc08e6221a35802e) | Vlasov Daniil | CC BY | 1k | `f4c4bc0bdfe14e35bc08e6221a35802e` |
+| Echo Hollow | **crystal clusters** | [Crystal Cluster (Free)](https://sketchfab.com/3d-models/06d912aa58774a498ac95c90d5a2b614) | chrismartin1337 | CC BY | 40k | `06d912aa58774a498ac95c90d5a2b614` |
+| Echo Hollow | boat with a lantern | [Victorian Row Boat](https://sketchfab.com/3d-models/3e9093b6f0ce474da4d8cfea7e01f420) | Ashley Aslett | CC BY | 7k | `3e9093b6f0ce474da4d8cfea7e01f420` |
+| Echo Hollow | cave fish (6 clips) | [Rainbow Trout - Redband](https://sketchfab.com/3d-models/442ab10476d0486e8eb689941bc4ad6e) | eb78 | CC BY | 18k | `442ab10476d0486e8eb689941bc4ad6e` |
+| Echo Hollow | stalagmites | [Stalagmites, Collums and Stalacites](https://sketchfab.com/3d-models/3e06d8e13be64faf85d6ba6a1049b769) | RBG_illustrations | CC BY | 4k | `3e06d8e13be64faf85d6ba6a1049b769` |
+| Echo Hollow | flowstone (museum scan) | [Limonite dripstone](https://sketchfab.com/3d-models/d41f797b9bed4347ae976324a75e532f) | Virtual Museums of Małopolska | CC0 | 240k | `d41f797b9bed4347ae976324a75e532f` |
+| Star Atlas | telescope | [Antique telescope](https://sketchfab.com/3d-models/863065f9e96a43c9a01464df95fc69d2) | andrew | CC BY | 4k | `863065f9e96a43c9a01464df95fc69d2` |
+| Star Atlas | **armillary sphere** | [Armillary sphere](https://sketchfab.com/3d-models/534e240ac6b0412cb526dd2b14bf8909) | KRei | CC BY | 20k | `534e240ac6b0412cb526dd2b14bf8909` |
+| Star Atlas | celestial globe (museum scan) | [Celestial globe](https://sketchfab.com/3d-models/341fa8a777e94883841409438756f747) | Virtual Museums of Małopolska | CC0 | 97k | `341fa8a777e94883841409438756f747` |
+| Star Atlas | observatory | [Tutor TV Observatory](https://sketchfab.com/3d-models/28a2c1ff61304e6eb36b6840b43e2fc1) | Tommen | CC BY | 100k | `28a2c1ff61304e6eb36b6840b43e2fc1` |
+| Event Horizon | space probe | [Cassini](https://sketchfab.com/3d-models/5914f53edf6040c4b5a03b1e4d446010) | Almaz | CC BY | 24k | `5914f53edf6040c4b5a03b1e4d446010` |
+| Event Horizon | **astronaut** (1 clip) | [Animated Floating Astronaut in Space Suit Loop](https://sketchfab.com/3d-models/e2c4b146e58141e4b87917456a9970b1) | LasquetiSpice | CC BY | 58k | `e2c4b146e58141e4b87917456a9970b1` |
+| Event Horizon | pieces of a station | [SpaceShips Junk Yard ASSET (part2)](https://sketchfab.com/3d-models/f8fc1c20073448ccb4803335703c9129) | SebastianSosnowski | CC BY | 54k | `f8fc1c20073448ccb4803335703c9129` |
+| Event Horizon | split asteroid | [Toutatis asteroid - potential Earth`s impactor](https://sketchfab.com/3d-models/5446cb4764674e49a5e4eda95ed497dc) | SebastianSosnowski | CC BY | 11k | `5446cb4764674e49a5e4eda95ed497dc` |
+| Monarch Grove | **monarchs close by** (7 clips) | [Monarch Butterfly (Danaus plexippus) - Animated](https://sketchfab.com/3d-models/9682aebc9f93491b9cf1d0b2f021a87f) | Animal Animator | CC BY | 36k | `9682aebc9f93491b9cf1d0b2f021a87f` |
+| Painted Springs | **bison herd** (1 clip) | [Animated Free Bison](https://sketchfab.com/3d-models/be2dcd97db1c4b9c91a7728d9bc89925) | Anees Animates | CC BY | 61k | `be2dcd97db1c4b9c91a7728d9bc89925` |
+| Painted Springs | heron (no clips: it will stand) | [Great blue heron Чапля північна](https://sketchfab.com/3d-models/52cffc22bf2441468739ac3ba6d599aa) | Fayer Wildlife 3D | CC BY | 37k | `52cffc22bf2441468739ac3ba6d599aa` |
+| Painted Springs | dead pines | [Mid Poly Dead Pine Tree](https://sketchfab.com/3d-models/84b73e8b6efb4ca7b47409c89689927a) | sujirour | CC BY | 6k | `84b73e8b6efb4ca7b47409c89689927a` |
+| Ink and Water | **koi** | [Koi fish](https://sketchfab.com/3d-models/602b3cbfc4014fc3b890936c019ffb6f) | amalie.kma | CC BY | 10k | `602b3cbfc4014fc3b890936c019ffb6f` |
+| Ink and Water | fishing boat | [Fishing boat](https://sketchfab.com/3d-models/f4b38ccf5ffb46018aa7931c0e106654) | Pabooklas | CC BY | 7k | `f4b38ccf5ffb46018aa7931c0e106654` |
+| Ink and Water | **old pine** | [pine](https://sketchfab.com/3d-models/4f322c60a8074877879f1dcf5b1ca134) | local.yany | CC BY | 136k | `4f322c60a8074877879f1dcf5b1ca134` |
+| Ink and Water | pavilion (a pagoda) | [Chinese storehouse](https://sketchfab.com/3d-models/caa4a09b78c344f5a568ce667eccef4c) | Rulik006 | CC BY | 13k | `caa4a09b78c344f5a568ce667eccef4c` |
+| Ink and Water | bamboo stems | [Bamboo](https://sketchfab.com/3d-models/420d5be345904567a51466259c9476a2) | 1-3D.com | CC BY-SA | 57k | `420d5be345904567a51466259c9476a2` |
+| Ink and Water | **dragon** | [Day 8 - Air Snake](https://sketchfab.com/3d-models/5169d45c530844bead43fc8562457c1f) | Ida Faber | CC BY | 251k | `5169d45c530844bead43fc8562457c1f` |
+
+The rice planters of Monsoon Terraces have no good free model (a person in a conical hat who bends down to plant); their place stays empty.
+
+Second choices, only if one above disappoints: buffalo [Water Buffalo](https://sketchfab.com/3d-models/52704a4f28eb437694affaed27dec3cb) by kenchoo (CC BY, 30k, `52704a4f28eb437694affaed27dec3cb`); white wading birds [Crane Male 001](https://sketchfab.com/3d-models/a67274660d1e427b89c66ba244d1b658) by pitopuy (CC BY, 35k, `a67274660d1e427b89c66ba244d1b658`); house on stilts [ISAN THAI HOUSE HERNKEAY](https://sketchfab.com/3d-models/fc28f1e1b5ac45e4803cd0f7642da0ab) by suchartstudio (CC BY, 120k, `fc28f1e1b5ac45e4803cd0f7642da0ab`); locomotive [JNR D51](https://sketchfab.com/3d-models/b42756245d814b10b8b859642d5c888d) by Stormer332 (CC BY, 278k, `b42756245d814b10b8b859642d5c888d`); church [Altstädtische Kirche](https://sketchfab.com/3d-models/2f2d2056af104813aac73a4c753d9c2f) by Kisielev Mikhail (CC BY, 74k, `2f2d2056af104813aac73a4c753d9c2f`); lighthouse [Lighthouse](https://sketchfab.com/3d-models/017e775cb72349b99e08cfe93ae7ad29) by dylanheyes (CC BY, 158k, `017e775cb72349b99e08cfe93ae7ad29`); cave fish [Carp Fish](https://sketchfab.com/3d-models/ef0c406d4ca84242a0464abecb7d7037) by huykhoi2407 (CC BY, 7k, `ef0c406d4ca84242a0464abecb7d7037`); armillary sphere [Armillary sphere (1828)](https://sketchfab.com/3d-models/b57c5788aadb426784b30fc9b6d4cd0f) by Virtual Museums of Małopolska (CC BY, 126k, `b57c5788aadb426784b30fc9b6d4cd0f`); astronaut with a tether [drifting Astronaut](https://sketchfab.com/3d-models/739af7000c0242d8b327d7fdf6062aaa) by Lukas Hahn 3D (CC BY, 117k, `739af7000c0242d8b327d7fdf6062aaa`); bison [bison](https://sketchfab.com/3d-models/e0bcfce727c5430daa32ff196b4a6b41) by ap-school (CC BY, 50k, `e0bcfce727c5430daa32ff196b4a6b41`); dead pines [4 Dead Firs Trees pack (high-Poly)](https://sketchfab.com/3d-models/e844586b21d04da9a7bfded2e1b55a10) by Sereib (CC BY, 123k, `e844586b21d04da9a7bfded2e1b55a10`); koi [Koi Fish](https://sketchfab.com/3d-models/8338f778de8145e1b77083a972871b23) by all of life (CC BY, 18k, `8338f778de8145e1b77083a972871b23`); old pine [Japanese Black Pine](https://sketchfab.com/3d-models/f0cb4705f1c446c7bc393fdbfcdf024a) by matt z chan (CC BY, 159k, `f0cb4705f1c446c7bc393fdbfcdf024a`); dragon [Chinese dragon](https://sketchfab.com/3d-models/a5ad5ec06f43461f95bb93e95fe7553b) by MAXDESIGN-3D (CC BY, 51k, `a5ad5ec06f43461f95bb93e95fe7553b`).
+
+Download each as glTF into `assets/external/sketchfab/` under the name Sketchfab gives it; the import is the same as for the earlier ones (`fetch-sketchfab.ts … --zip`), with `--max-triangles` for the heavy ones (flowstone, dragon, bamboo clumps, old pine, locomotive).
 
 ### Savanna Dawn: built from the owner's seven downloads (2026-12-23)
 

@@ -76,22 +76,24 @@ out.push('');
 const ids = readdirSync(stagesDir).filter((id) => existsSync(join(stagesDir, id, 'living.json'))).sort();
 const manifests = ids.map((id) => ({ id, m: JSON.parse(readFileSync(join(stagesDir, id, 'stage.json'), 'utf8')) as { name: string; order: number } })).sort((a, b) => a.m.order - b.m.order);
 for (const { id, m } of manifests) {
-  const living = JSON.parse(readFileSync(join(stagesDir, id, 'living.json'), 'utf8')) as { description: string; music: Reaction[]; events: Event[]; classes?: Record<string, string> };
+  const living = JSON.parse(readFileSync(join(stagesDir, id, 'living.json'), 'utf8')) as { description: string; music?: Reaction[]; events?: Event[]; classes?: Record<string, string> };
+  const music = living.music ?? [];
+  const events = living.events ?? [];
   out.push(`## ${m.name} (\`${id}\`)`);
   out.push('');
   out.push(living.description);
   out.push('');
-  if (living.music.length > 0) {
+  if (music.length > 0) {
     out.push('| Role | Layer target | Drive | Amount |');
     out.push('|---|---|---|---|');
-    const sorted = [...living.music].sort((a, b) => ROLE_ORDER.indexOf(a.role ?? '') - ROLE_ORDER.indexOf(b.role ?? ''));
+    const sorted = [...music].sort((a, b) => ROLE_ORDER.indexOf(a.role ?? '') - ROLE_ORDER.indexOf(b.role ?? ''));
     for (const r of sorted) out.push(`| ${ROLE_LABEL[r.role ?? ''] ?? ''} | ${r.layer}.${r.target} | ${r.drive} | ${r.mode === 'add' ? '+' : '×'}${r.amount} |`);
     out.push('');
   }
-  if (living.events.length > 0) {
+  if (events.length > 0) {
     out.push('| When | What | Limits |');
     out.push('|---|---|---|');
-    for (const e of living.events) out.push(eventText(e));
+    for (const e of events) out.push(eventText(e));
     out.push('');
   }
   if (living.classes && Object.keys(living.classes).length > 0) out.push(`Class overrides: ${Object.entries(living.classes).map(([k, v]) => `\`${k}\` → ${v}`).join(', ')}.\n`);
