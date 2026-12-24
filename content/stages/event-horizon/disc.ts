@@ -3,8 +3,10 @@ import { acos, cos, exp, float, max, mix, sin, smoothstep, step, uniform, vec3 }
 import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
 import { Clumps, clumpNode } from './clumps';
 import {
+  Answer,
   abundanceNode,
   armsNode,
+  feasting,
   feedFront,
   feedLightNode,
   generation,
@@ -15,7 +17,6 @@ import {
   packGeneration,
   plungeNode,
   reach,
-  swell,
   type FeedSpec,
   type GasSpec,
   type Generation,
@@ -23,7 +24,7 @@ import {
 } from './gas';
 import { layGrains } from './grains';
 import { SHADOW, beamingNode, impactAroundNode, seenNode, shiftNode, type F, type SeenNodes, type V2, type V3, type V4 } from './optics';
-import { holeSchema, picture } from './view';
+import { WARM, fullness, holeSchema, picture } from './view';
 
 /**
  * The accretion disc: a hundred thousand grains, each on its own orbit, seen as the hole bends
@@ -126,10 +127,11 @@ const schema = z.object({
       to: z.number().positive().default(3.7),
     })
     .prefault({}),
-  /** A clear sends a wave down the disc: seconds from the outer edge to the inner, light it gives for one line and for each more. An event's `pass` sends a weak one, its `burst` lets clumps go. */
+  /** A clear sends a wave down the disc: where it is first seen (Schwarzschild radii; 6.4 is the edge of a wide picture), seconds from there to the inner edge, light it gives for one line and for each more. An event's `pass` sends a weak one, its `burst` lets clumps go. */
   wave: z
     .object({
-      travel: z.number().positive().default(3.3),
+      from: z.number().min(4).default(6.4),
+      travel: z.number().positive().default(2.2),
       light: z.number().min(0).default(0.7),
       perLine: z.number().min(0).default(0.3),
       width: z.number().positive().default(0.9),
@@ -184,6 +186,7 @@ export const horizonDisc: ComponentFactory<Params> = {
       phase: floatUniform(0),
       clock: floatUniform(0),
       turned: floatUniform(0),
+      whirl: floatUniform(0),
       fed: floatUniform(1),
       heatNow: floatUniform(p.heatDay),
       lightNow: floatUniform(p.light),
@@ -226,7 +229,7 @@ export const horizonDisc: ComponentFactory<Params> = {
     };
     const carry = (birth: F, start: F, lift: F, short: F, falling: F, stir: F, seed: F): Grain => {
       const on = orbitNode(birth, short, start, f(u.phase), gas);
-      const down = plungeNode(birth, short, start.add(f(u.turned).mul(0.55)) as unknown as F, f(u.phase));
+      const down = plungeNode(birth, short, start.add(f(u.whirl)) as unknown as F, f(u.phase));
       const depth = mix(on.depth, down.depth, falling) as unknown as F;
       const phi0 = mix(on.phi, down.phi, falling) as unknown as F;
       const r0 = mix(on.r, down.r, falling) as unknown as F;
@@ -267,7 +270,8 @@ export const horizonDisc: ComponentFactory<Params> = {
 
     // --- The disc -----------------------------------------------------------------------------
     const count = scaledCount(p.count, q.detail, q.particles);
-    const grains = layGrains({ count, outer: p.outer, threads: p.threads, strands: p.strands, glow: p.glow, plunge: p.plunge, size: p.size, glowSize: p.glowSize, seed: p.seed });
+    const full = fullness(p.count, count);
+    const grains = layGrains({ count, outer: p.outer, threads: p.threads, strands: p.strands, glow: p.glow, plunge: p.plunge, size: p.size * full, glowSize: p.glowSize * full, seed: p.seed });
     let known: Grain | null = null;
     const grainOf = (d: DotNodes): Grain => (known ??= carry(d.home.x as unknown as F, d.home.y as unknown as F, d.home.z as unknown as F, d.extra.x as unknown as F, d.extra.y as unknown as F, d.extraB.y as unknown as F, d.seed));
     /** Alight: enough gas has come this far, it is not just being born or gone, and the shadow does not cover it. */
@@ -333,7 +337,7 @@ export const horizonDisc: ComponentFactory<Params> = {
       const off = (rand() + rand() - 1) * (rand() < 0.75 ? 1 : 3.2);
       ringKind.set([rand() < 0.35 ? 2 : 4, glint ? 1 : 0, 0.35 + 0.9 * rand() ** 2, off], i * 4);
       ringWake.set([rand(), 0.25 + 1.1 * rand(), rand() * 40, 0], i * 4);
-      ringSizes[i] = p.ring.size * (0.75 + 0.5 * rand());
+      ringSizes[i] = p.ring.size * full * (0.75 + 0.5 * rand());
     }
     interface RingGrain {
       readonly g: Grain;
@@ -441,10 +445,12 @@ export const horizonDisc: ComponentFactory<Params> = {
     let stirred = 0;
     let turned = 0;
     let fed = -1;
-    let flare = 0;
-    let flareAim = 0;
-    let feasted = -1000;
+    // The inner edge brightens over a third of a second and lets go over two.
+    const flare = new Answer(0.3, 1.5, 1.6);
+    // The last three stars that reached the disc: it keeps glowing from one while the next is on its way.
+    const feasts = [-1000, -1000, -1000];
     let now = 0;
+    let present = true;
     let rows = 0;
     let waveCount = 0;
 
@@ -461,8 +467,10 @@ export const horizonDisc: ComponentFactory<Params> = {
       u.phase.value = (clock / p.fall) % 1;
       u.clock.value = stirred;
       u.turned.value = turned % (Math.PI * 2);
+      // What falls in turns at its own pace, so it needs its own whole turns.
+      u.whirl.value = (turned * 0.55) % (Math.PI * 2);
       u.fed.value = fed;
-      const feast = swell(now - feasted, p.feast.rise, p.feast.fall) * frameUniforms.worldEvents.value;
+      const feast = feasting(now, feasts, p.feast.rise, p.feast.fall) * frameUniforms.worldEvents.value;
       u.feast.value = feast;
       const hot = Math.pow(fed, 0.75);
       u.heatNow.value = (p.heatNight + (p.heatDay - p.heatNight) * hot) * (1 + p.feast.heat * feast);
@@ -479,20 +487,18 @@ export const horizonDisc: ComponentFactory<Params> = {
         }
         const late = Math.max(0, t - p.wave.travel) / 1.6;
         const early = Math.min(1, t / 0.35);
-        v.set(feedFront(t, p.outer * 0.96, p.wave.travel), w.strength * early * (1 - late) * (1 - late), w.side, 0);
+        v.set(feedFront(t, p.wave.from, p.wave.travel), w.strength * early * (1 - late) * (1 - late), w.side, 0);
         if (!w.landed && t >= p.wave.travel * 0.96) {
           w.landed = true;
-          flareAim = Math.min(1.6, flareAim + p.wave.arrival * w.strength * frameUniforms.flashLimit.value);
+          flare.give(p.wave.arrival * w.strength * frameUniforms.flashLimit.value);
         }
       }
-      // The inner edge brightens over a third of a second and lets go over two.
-      flare += (flareAim - flare) * (1 - Math.exp(-dt / 0.3));
-      flareAim *= Math.exp(-dt / 1.5);
-      u.flare.value = flare;
+      u.flare.value = flare.update(dt);
       clumps.update(dt, frameUniforms.flashLimit.value);
+      lump.object.visible = present && (clumps.any || now < WARM);
     };
 
-    /** Sends a feeding wave from the outer edge, in the slot of the oldest. */
+    /** Sends a feeding wave down the disc, in the slot of the oldest. */
     const feedWave = (strength: number): void => {
       const w = running[waveCount++ % WAVES] as typeof start;
       w.at = now;
@@ -507,8 +513,11 @@ export const horizonDisc: ComponentFactory<Params> = {
         rows = 0;
       } else if (e.kind === 'clear') {
         feedWave(waveStrength(e.perfectClear ? 4 : e.lines, p.wave.light, p.wave.perLine));
-        if (e.lines >= 4 || e.perfectClear) feasted = now + p.feast.delay;
-      } else if (e.kind === 'levelUp') flareAim = Math.min(1.6, flareAim + 0.25 * frameUniforms.flashLimit.value);
+        if (e.lines >= 4 || e.perfectClear) {
+          feasts.shift();
+          feasts.push(now + p.feast.delay);
+        }
+      } else if (e.kind === 'levelUp') flare.give(0.25 * frameUniforms.flashLimit.value);
     };
 
     return {
@@ -537,6 +546,7 @@ export const horizonDisc: ComponentFactory<Params> = {
         disc.setPresence(v);
         ring.setPresence(v);
         lump.setPresence(v);
+        present = v > 1e-3;
       },
       dispose() {
         disc.dispose();

@@ -11,8 +11,8 @@ import { layTide } from './tide';
 import { shadowDegrees } from './view';
 
 /*
- * What the layers of this world must agree on. Each has its own block in the manifest, so nothing
- * else would notice when one of them is changed alone.
+ * What the layers of this world must agree on. Each has its own parameters, so nothing else would
+ * notice when one of them is changed alone.
  */
 const { layers } = manifest.environment;
 const params = (id: string): unknown => layers.find((l) => l.id === id)?.params;
@@ -25,7 +25,11 @@ const dust = horizonDust.schema.parse(params('dust'));
 
 describe('the layers of the world', () => {
   it('agree on where the hole stands and how it leans', () => {
-    for (const l of layers) expect(l.params.hole, l.id).toEqual(layers[0]?.params.hole);
+    for (const [name, l] of Object.entries({ sky, star, comet, rocks, dust })) expect(l.hole, name).toEqual(disc.hole);
+  });
+
+  it('leave every tuned number to the code; only the comet, a star of its own kind, has some', () => {
+    for (const l of layers) expect(Object.keys(l.params).length > 0, l.id).toBe(l.id === 'comet');
   });
 
   it('let the torn star become gas of the disc it falls into', () => {

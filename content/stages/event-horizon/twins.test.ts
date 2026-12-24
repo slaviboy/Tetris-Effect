@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Vector4 } from 'three/webgpu';
+import { Color, Vector3, Vector4 } from 'three/webgpu';
 import { uniform, vec4 } from 'three/tsl';
 import { clumpAt, clumpNode } from './clumps';
-import { moteAt, moteNode } from './dust';
+import { horizonDust, moteAt, moteNode } from './dust';
 import {
   HEAT_STOPS,
   PLUNGE,
@@ -24,10 +24,12 @@ import {
   plungeNode,
   plungeRadius,
   reach,
+  throughNode,
   type Generation,
   type HeatColors,
 } from './gas';
-import { beaming, beamingNode, impact, impactAround, impactAroundNode, impactNode, lensed, lensedNode, seen, seenNode, shift, shiftNode, type F, type V4 } from './optics';
+import { beaming, beamingNode, impact, impactAround, impactAroundNode, impactNode, lensed, lensedNode, seen, seenNode, shift, shiftNode, type F, type V3, type V4 } from './optics';
+import { horizonRocks, litNode, litShare } from './rocks';
 import { starNode, starSeen } from './sky';
 import { beside, besideNode, layTide, tideAt, tideNode, tideTexture } from './tide';
 import { calmAt, holeSchema, onScreen, picture, swung, worldAt } from './view';
@@ -107,6 +109,11 @@ function read(root: unknown): Value {
       case 'MathNode': {
         const args = [n.aNode, n.bNode, n.cNode].filter((x): x is TreeNode => !!x).map(go);
         if (n.method === 'length') return Math.hypot(...(args[0] as number[]));
+        if (n.method === 'dot') return (args[0] as number[]).reduce((sum, x, i) => sum + x * ((args[1] as number[])[i] as number), 0);
+        if (n.method === 'normalize') {
+          const long = Math.hypot(...(args[0] as number[]));
+          return (args[0] as number[]).map((x) => x / long);
+        }
         const f = MATHS[n.method as string];
         if (f) return each(f, ...args);
         break;
@@ -303,6 +310,34 @@ describe('the shader works out what the tests look at', () => {
       expect(one(star.x)).toBeCloseTo(at2.x, 4);
       expect(one(star.y)).toBeCloseTo(at2.y, 4);
     });
+  });
+
+  it('lights a rock alike', () => {
+    const [normal, here] = [uniform(new Vector3()), uniform(new Vector3())];
+    const [hole, viewer] = [new Vector3(0, -40, -270), new Vector3(0, 1, 30)];
+    const lit = litNode(normal as unknown as V3, here as unknown as V3, uniform(hole) as unknown as V3, uniform(viewer) as unknown as V3, 1);
+    times(150, () => {
+      normal.value.set(random(-1, 1), random(-1, 1), random(-1, 1)).normalize();
+      here.value.set(random(-90, 90), random(-40, 60), random(-120, -80));
+      expect(one(lit)).toBeCloseTo(litShare(normal.value, here.value, hole, viewer, 1), 5);
+    });
+  });
+
+  it('takes the light on the left from ember to blue without ever turning grey', () => {
+    const fed = input();
+    const color = (hex: string): V3 => uniform(new Color(hex)) as unknown as V3;
+    for (const p of [horizonRocks.schema.parse({}), horizonDust.schema.parse({})]) {
+      const light = throughNode(color(p.night[0]), color(p.between), color(p.day[0]), fed.node);
+      let last = [...(new Color(p.night[0]).toArray() as number[])];
+      for (let i = 0; i <= 100; i++) {
+        fed.set(i / 100);
+        const now = read(light) as number[];
+        expect((Math.max(...now) - Math.min(...now)) / Math.max(...now), `fed ${i / 100}`).toBeGreaterThan(0.4);
+        now.forEach((v, k) => expect(Math.abs(v - (last[k] as number))).toBeLessThan(0.05));
+        last = now;
+      }
+      new Color(p.day[0]).toArray().forEach((v, k) => expect(last[k]).toBeCloseTo(v as number, 6));
+    }
   });
 
   it('reads the torn star from its table alike', () => {

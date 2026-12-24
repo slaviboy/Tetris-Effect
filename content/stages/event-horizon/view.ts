@@ -90,6 +90,15 @@ export function worldAt(h: Pick<HoleSpec, 'viewer' | 'aim'>, tx: number, ty: num
   return a.eye.addScaledVector(a.ahead, distance).addScaledVector(a.right, tx * distance).addScaledVector(a.up, ty * distance);
 }
 
+/**
+ * How much wider a dot is drawn where there are fewer of them than were asked for (low detail), so
+ * that the gas stays as full, and how much finer where there are more.
+ */
+export const fullness = (wanted: number, given: number): number => Math.max(0.8, Math.min(1.5, (wanted / Math.max(1, given)) ** 0.42));
+
+/** Seconds after the world is entered in which even what is not there is drawn, so that its shader is ready before it is needed. */
+export const WARM = 3;
+
 /** The picture for the shader: turns places around the hole into world positions, and tells how calm they must be. */
 export interface Picture {
   readonly tilt: { readonly cos: F; readonly sin: F };

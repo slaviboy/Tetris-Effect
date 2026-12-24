@@ -1,10 +1,10 @@
 import { Color, Vector4 } from 'three/webgpu';
-import { cos, float, max, mix, sin, smoothstep, step, uniform } from 'three/tsl';
+import { cos, float, length, max, mix, sin, smoothstep, step, uniform } from 'three/tsl';
 import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
 import { heatColorNode, type HeatColors } from './gas';
 import { beamingNode, seenNode, shiftNode, type F, type SeenNodes, type V2, type V3, type V4 } from './optics';
 import { besideNode, drawn, layTide, streamWidth, stretched, threaded, tideAt, tideNode, tideTexture, type TideSpec } from './tide';
-import { DEG, holeSchema, picture } from './view';
+import { DEG, WARM, fullness, holeSchema, picture } from './view';
 
 /**
  * A QUAD's answer: a star falls in over the upper left edge of the picture, is drawn out into a
@@ -67,8 +67,9 @@ const schema = z.object({
   glowLight: z.number().min(0).default(0.045),
   /** Seconds of flight a grain, and a soft stroke, is drawn out over. */
   streak: z.tuple([z.number().min(0), z.number().min(0)]).default([0.012, 0.1]),
-  /** Colour of the star. The stream takes the disc's colours from cold to hot, at this temperature, but keeps this much of its own. */
+  /** Colour of the star, and of its edge while it is whole. The stream takes the disc's colours from cold to hot, at this temperature, but keeps this much of its own. */
   color: zColor.default('#ffdca8'),
+  limb: zColor.default('#ff8a3a'),
   keeps: z.number().min(0).max(1).default(0.3),
   heat: z.number().positive().default(0.98),
   colors: z.tuple([zColor, zColor, zColor, zColor, zColor, zColor, zColor]).default(['#6b1206', '#d42e0d', '#ff6a20', '#ff9148', '#9a5cff', '#7f9aff', '#cfdaff']),
@@ -232,7 +233,9 @@ export const horizonStar: ComponentFactory<Params> = {
     const texture = tideTexture(table);
     const { lead } = table;
     const rand = seeded(p.seed);
-    const grains = layStar(scaledCount(p.count, q.detail, q.particles), p, rand);
+    const count = scaledCount(p.count, q.detail, q.particles);
+    const full = fullness(p.count, count);
+    const grains = layStar(count, { ...p, size: p.size * full, glowSize: p.glowSize * full }, rand);
     // (seconds from its nearest point, light, width, turn of its orbit), and (seconds from the head of the stream to its end, how far it has gathered into threads).
     const star = uniform(new Vector4(1000, 0, 1, 0));
     const stream = uniform(new Vector4(0, 0, 0, 0));
@@ -242,6 +245,7 @@ export const horizonStar: ComponentFactory<Params> = {
     const heat = floatUniform(1);
     const f = (x: { value: number }): F => x as unknown as F;
     const whole = uniform(new Color(p.color)) as unknown as V3;
+    const limb = uniform(new Color(p.limb)) as unknown as V3;
     const ramp: HeatColors = p.colors.map((hex) => {
       const k = new Color(hex);
       return [k.r, k.g, k.b] as const;
@@ -308,7 +312,9 @@ export const horizonStar: ComponentFactory<Params> = {
         const heating = f(heat).mul(p.heat).div(out.pow(0.75)).mul(s);
         const warm = mix(cooling, heating, bound.mul(smoothstep(0, tide.grip * 1.8, t))) as unknown as F;
         const torn = smoothstep(0, 3 * slower, t);
-        const color = mix(whole, heatColorNode(warm, ramp), torn.mul(1 - p.keeps));
+        // Towards its edge we see less deep into it, where it is cooler.
+        const round = smoothstep(0.35, 1.05, length(d.home)).mul(float(1).sub(flow.y));
+        const color = mix(mix(whole, limb, round), heatColorNode(warm, ramp), torn.mul(1 - p.keeps));
         // One half is lost in the disc, the other in the dark.
         const late = state.x.sub(p.joins * slower).div(p.fades * slower);
         const joined = float(1).sub(smoothstep(0, 1, late));
@@ -323,10 +329,15 @@ export const horizonStar: ComponentFactory<Params> = {
     const begin = (): void => {
       if (frameUniforms.worldEvents.value > 0) coming.call();
     };
+    let warm = WARM;
+    let present = true;
     const update = (frame: EnvFrame): void => {
+      const dt = Math.min(0.1, Math.max(0, frame.dt));
       view.update(frame.time);
-      coming.update(Math.min(0.1, Math.max(0, frame.dt)));
+      coming.update(dt);
+      warm -= dt;
       const { t } = coming;
+      cloud.object.visible = present && (t !== Infinity || warm > 0);
       const now = (star as unknown as { value: Vector4 }).value;
       if (t === Infinity) {
         now.set(1000, 0, 1, 0);
@@ -352,7 +363,10 @@ export const horizonStar: ComponentFactory<Params> = {
       onCall(call) {
         if (call.action === 'burst' || call.action === 'pass') begin();
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        present = v > 1e-3;
+      },
       dispose() {
         cloud.dispose();
         texture.dispose();

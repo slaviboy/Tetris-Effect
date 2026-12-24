@@ -1,7 +1,7 @@
 import { Color } from 'three/webgpu';
 import { float, fract, length, max, min, mix, pow, sin, smoothstep, sqrt } from 'three/tsl';
 import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
-import { swell } from './gas';
+import { Answer } from './gas';
 import { lensed, lensedNode, type F, type V2, type V3 } from './optics';
 import { DEG, holeSchema, picture } from './view';
 
@@ -215,15 +215,13 @@ export const horizonSky: ComponentFactory<Params> = {
     let by = 0;
     let clock = 0;
     let fed = -1;
-    let hit = -1000;
-    let hitBy = 0;
-    let now = 0;
+    // The hole gains weight within a fifth of a second and settles over the next two.
+    const weight = new Answer(0.2, 1.4);
     return {
       object: cloud.object,
       reactive: { brightness: cloud.reactive.brightness, stars: u.stars, glint: u.glint, density: cloud.reactive.density },
       update(frame: EnvFrame) {
         const dt = Math.min(0.1, Math.max(0, frame.dt));
-        now += dt;
         clock += dt * calmer;
         by = (by + dt * p.drift * calmer) % (STRIP.along * 2);
         view.update(frame.time);
@@ -233,12 +231,11 @@ export const horizonSky: ComponentFactory<Params> = {
         u.offset.value = p.sway * Math.sin((2 * Math.PI * clock) / p.swayPeriod + 0.5);
         u.clock.value = clock;
         u.night.value = 1 + (p.day - 1) * fed;
-        u.ring.value = 1 + p.heavier * hitBy * swell(now - hit, 0.5, 1.4) * frameUniforms.waveMotion.value;
+        u.ring.value = 1 + p.heavier * weight.update(dt) * frameUniforms.waveMotion.value;
       },
       onGameEvent(e: StageGameEvent) {
         if (e.kind !== 'clear') return;
-        hit = now;
-        hitBy = e.perfectClear ? 2 : 0.5 + 0.375 * e.lines;
+        weight.raise(e.perfectClear ? 2 : 0.5 + 0.375 * e.lines);
       },
       setPresence: cloud.setPresence,
       dispose: cloud.dispose,

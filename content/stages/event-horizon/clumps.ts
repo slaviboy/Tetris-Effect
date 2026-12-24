@@ -74,9 +74,14 @@ export function clumpNode(age: F, start: F, place: V4, limit: F, spec: ClumpSpec
 
 export class Clumps {
   readonly slots: Vector4[] = Array.from({ length: CLUMP_SLOTS }, () => new Vector4(-1, 0, 0, 0));
-  private next = 0;
+  private latest = 0;
 
   constructor(readonly spec: ClumpSpec & { readonly calmer: number }) {}
+
+  /** Whether one is on its way. */
+  get any(): boolean {
+    return this.slots.some((s) => s.x >= 0);
+  }
 
   /** The grains of all the slots: (along, across, own light, soft) and which slot each belongs to. One in ten is large, faint and soft: together they are the glow of its gas. */
   lay(perClump: number, size: number, seed: number): { home: Float32Array; sizes: Float32Array; along: Float32Array; slot: Float32Array } {
@@ -99,11 +104,30 @@ export class Clumps {
     return { home, sizes, along, slot };
   }
 
-  /** A piece came down in `column` after falling `rows`: the oldest slot takes the new clump. */
+  /**
+   * A piece came down in `column` after falling `rows`: a free slot takes the new clump, or the one
+   * whose clump is all but lost in the disc. When very fast play has all eight on their way, none is
+   * taken from the picture: the landing makes the last one stronger.
+   */
   drop(column: number, rows: number): void {
-    const s = this.slots[this.next] as Vector4;
-    this.next = (this.next + 1) % CLUMP_SLOTS;
-    s.set(0, clumpStart(column), 0, 0.75 + 0.35 * Math.min(1, rows / 14));
+    const strength = 0.75 + 0.35 * Math.min(1, rows / 14);
+    let at = 0;
+    for (let i = 0; i < CLUMP_SLOTS; i++) {
+      const age = (this.slots[i] as Vector4).x;
+      if (age < 0) {
+        at = i;
+        break;
+      }
+      if (age > (this.slots[at] as Vector4).x) at = i;
+    }
+    const s = this.slots[at] as Vector4;
+    if (s.x >= 0 && s.x < this.spec.fall + 0.8 * this.spec.linger) {
+      const last = this.slots[this.latest] as Vector4;
+      last.w = Math.min(1.5, last.w + 0.3 * strength);
+      return;
+    }
+    this.latest = at;
+    s.set(0, clumpStart(column), 0, strength);
   }
 
   update(dt: number, limit: number): void {

@@ -1,8 +1,9 @@
 import { Color } from 'three/webgpu';
 import { cos, float, fract, max, mix, pow, sin, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
 import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame } from '@prismfall/sdk';
+import { throughNode } from './gas';
 import type { F, V2, V3 } from './optics';
-import { DEG, holeSchema, picture, placing } from './view';
+import { DEG, fullness, holeSchema, picture, placing } from './view';
 
 /**
  * Dust and ice between us and the hole, the nearest thing in this world, and what feeds it. It
@@ -44,8 +45,9 @@ const schema = z.object({
   /** How far shared eddies carry it (tangents), and light of a crystal that catches the disc. */
   drift: z.number().min(0).default(0.012),
   sparkle: z.number().min(0).default(2.2),
-  /** Colours on the left and on the right, at night and by day. */
+  /** Colours on the left and on the right, at night and by day, and what they pass through between them on the left. */
   night: z.tuple([zColor, zColor]).default(['#ffa552', '#d8431a']),
+  between: zColor.default('#a86cff'),
   day: z.tuple([zColor, zColor]).default(['#a9c2ff', '#ff9a4c']),
   /** Light a clear's front gives it, and how far it is drawn in as the front passes (tangents). */
   clearWave: z.object({ light: z.number().min(0).default(1.5), pull: z.number().min(0).default(0.035) }).prefault({}),
@@ -150,11 +152,12 @@ export const horizonDust: ComponentFactory<Params> = {
     const view = picture(p.hole, q.reducedMotion);
     const calmer = q.reducedMotion ? 0.33 : 1;
     const { x: cx, y: cy } = placing(p.hole);
-    const motes = layDust(p.count > 0 ? scaledCount(p.count, q.detail, q.particles) : 0, p);
+    const count = p.count > 0 ? scaledCount(p.count, q.detail, q.particles) : 0;
+    const motes = layDust(count, { ...p, size: p.size * fullness(p.count, count) });
     const u = { phase: floatUniform(0), clock: floatUniform(0), fed: floatUniform(1), speed: floatUniform(1), sparkle: floatUniform(1), drift: floatUniform(1) };
     const f = (n: { value: number }): F => n as unknown as F;
     const paint = (hex: string): V3 => uniform(new Color(hex)) as unknown as V3;
-    const [nightLeft, nightRight, dayLeft, dayRight] = [paint(p.night[0]), paint(p.night[1]), paint(p.day[0]), paint(p.day[1])];
+    const [nightLeft, nightRight, between, dayLeft, dayRight] = [paint(p.night[0]), paint(p.night[1]), paint(p.between), paint(p.day[0]), paint(p.day[1])];
     let known: { screen: V2; s: F; side: F } | null = null;
     const cloud = dotCloud({
       name: 'dust:particles',
@@ -182,7 +185,9 @@ export const horizonDust: ComponentFactory<Params> = {
       },
       light: (d, at) => {
         const { screen, s, side } = known as NonNullable<typeof known>;
-        const color = mix(mix(nightLeft, nightRight, side), mix(dayLeft, dayRight, side), f(u.fed));
+        // Each mote turns in its own time, so that in between there are motes of both colours.
+        const turn = smoothstep(d.seed.mul(0.4), d.seed.mul(0.4).add(0.6), f(u.fed)) as unknown as F;
+        const color = mix(throughNode(nightLeft, between, dayLeft, turn), mix(nightRight, dayRight, turn), side);
         // `moteLight`.
         const there = smoothstep(0, 0.14, s).mul(float(1).sub(smoothstep(0.8, 1, s))).mul(s.mul(s).mul(0.9).add(0.55));
         const spark = pow(max(sin(f(u.clock).mul(d.extra.w).add(d.seed.mul(60))), 0), 22).mul(f(u.sparkle)).mul(p.sparkle);

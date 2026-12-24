@@ -81,7 +81,7 @@
       "path": "rocks.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",
-      "source": "authored; draws the project's own Poly Haven scans content/shared/scans/moon_rock_01.glb and moon_rock_03.glb (CC0 1.0, recorded in ASSET_LICENSES.md): their surfaces and normal maps as black bodies, and dots sampled off them",
+      "source": "authored; draws the project's own Poly Haven scans content/shared/scans/namaqualand_boulder_05.glb and namaqualand_rocks_01.glb (CC0 1.0, recorded in ASSET_LICENSES.md): their surfaces and normal maps as black bodies, and dots sampled off them",
       "purpose": "layer horizonRocks: asteroids circling the hole"
     },
     {

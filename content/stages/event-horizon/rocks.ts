@@ -1,16 +1,17 @@
 import { AdditiveBlending, Box3, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, Vector3, Vector4, type MeshStandardMaterial, type Object3D, type Texture } from 'three/webgpu';
 import { cameraPosition, cameraWorldMatrix, clamp, cross, dot, float, int, mix, mrt, normalMap, normalView, normalize, positionWorld, smoothstep, step, texture, transformDirection, uniform, uniformArray, vec2, vec4 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type ModelDots } from '@prismfall/sdk';
+import { throughNode } from './gas';
 import type { F, V3, V4 } from './optics';
-import { DEG, axes, holeSchema, placing, worldAt } from './view';
+import { DEG, axes, fullness, holeSchema, placing, worldAt } from './view';
 
 /**
  * Asteroids the hole has not swallowed yet, real rocks from the project's scans. They go round it
  * far outside the bright gas in wide slow circles that keep clear of the board: down the left of
  * the picture and up the right, out of sight above and below, small ones across the outer disc,
- * larger ones near the edge of the picture. The disc behind them is all the light they have, so
- * each is a black shape that hides the gas and the stars, with one bright edge full of glints. The
- * two largest drift in from outside as the run goes on.
+ * larger ones near the edge of the picture. The disc is all the light they have, and it is always
+ * behind them, so each is a black shape that hides the gas and the stars, with one bright edge full
+ * of glints on the side of the hole. The two largest drift in from outside as the run goes on.
  *
  * Each is drawn twice. Its body is the scan itself, black but for the light that grazes it; over
  * that lie the dots, sampled off the same surface. Places and turns are worked out once a frame.
@@ -33,17 +34,22 @@ const rockSchema = z.object({
 });
 export type RockSpec = z.infer<typeof rockSchema>;
 
-const MODELS = ['/content/shared/scans/moon_rock_01.glb', '/content/shared/scans/moon_rock_03.glb'];
-/** The six that are always there are spaced so that at any time one or more of them are in the picture. */
+/** Both scans are closed all round and have no large flat side, which would light up as a whole when it turns to the light. */
+const MODELS = ['/content/shared/scans/namaqualand_boulder_05.glb', '/content/shared/scans/namaqualand_rocks_01.glb'];
+/**
+ * The further out, the slower, as Kepler has it. The four inner ones are equally far from the hole
+ * and so equally fast: they keep their distances for ever, and those are chosen so that at any time
+ * one or more of them are in the picture.
+ */
 const ROCKS: z.input<typeof rockSchema>[] = [
-  { model: 1, size: 19, reach: 0.8, at: 114, distance: 118, turn: 480, spin: 96 },
-  { model: 0, size: 12, reach: 0.68, at: 212, distance: 128, turn: 410, spin: 71 },
-  { model: 1, size: 7, reach: 0.64, at: 126, distance: 140, turn: 385, spin: 52 },
-  { model: 0, size: 8, reach: 0.66, at: 290, distance: 146, turn: 430, spin: 63 },
-  { model: 0, size: 10, reach: 0.74, at: 7, distance: 134, turn: 445, spin: 58 },
-  { model: 1, size: 6, reach: 0.63, at: 6, distance: 150, turn: 360, spin: 44 },
-  { model: 0, size: 17, reach: 0.84, at: -14, distance: 112, turn: 520, spin: 104, from: 0.35 },
-  { model: 1, size: 24, reach: 0.88, at: 138, distance: 125, turn: 560, spin: 128, from: 0.6 },
+  { model: 1, size: 19, reach: 0.8, at: 114, distance: 118, turn: 546, spin: 96 },
+  { model: 0, size: 12, reach: 0.68, at: 202, distance: 128, turn: 400, spin: 71 },
+  { model: 1, size: 7, reach: 0.64, at: 124, distance: 140, turn: 400, spin: 52 },
+  { model: 0, size: 8, reach: 0.66, at: 290, distance: 146, turn: 400, spin: 63 },
+  { model: 0, size: 10, reach: 0.74, at: 5, distance: 134, turn: 486, spin: 58 },
+  { model: 1, size: 6, reach: 0.63, at: 12, distance: 150, turn: 400, spin: 44 },
+  { model: 0, size: 17, reach: 0.84, at: -14, distance: 112, turn: 588, spin: 104, from: 0.35 },
+  { model: 1, size: 24, reach: 0.88, at: 138, distance: 125, turn: 630, spin: 128, from: 0.6 },
 ];
 
 const schema = z.object({
@@ -58,28 +64,48 @@ const schema = z.object({
   /** Diameter of a dot, in pixels at 2560 x 1080. */
   dot: z.number().positive().default(1.9),
   /** Light of the lit edge at night and by day: of the dots, and of the scanned surface under them. */
-  lightNight: z.number().min(0).default(1.5),
-  lightDay: z.number().min(0).default(1.9),
-  surface: z.number().min(0).default(0.3),
+  lightNight: z.number().min(0).default(3.4),
+  lightDay: z.number().min(0).default(4),
+  surface: z.number().min(0).default(0.13),
   /** How much deeper than scanned the surface's own bumps are lit. */
   relief: z.number().min(0).default(2.6),
   /** Light of the side that is turned away from the disc. */
   fill: z.number().min(0).default(0.045),
-  /** How far the light reaches round a rock: 0 = only where it faces the disc, 1 = all round. */
-  wrap: z.number().min(0).max(1).default(0.08),
   /** How uneven the dots' own faces are (0 = as smooth as the rock): it makes them glint as it turns. */
-  rough: z.number().min(0).max(1).default(0.45),
-  /** How deep in the picture the light seems to stand, against the hole's distance: the disc is as wide as it is far, so much of it shines from the side. */
-  lightDepth: z.number().positive().default(0.6),
-  /** Colours of the disc's light on the left and on the right, at night and by day, and of the dark side. */
-  night: z.tuple([zColor, zColor]).default(['#ffa050', '#f0501c']),
-  day: z.tuple([zColor, zColor]).default(['#c3d3ff', '#ffa25c']),
+  rough: z.number().min(0).max(1).default(0.3),
+  /** How far from behind the light falls on a rock: 0 from the side of the hole (one half of it is lit), 1 from half way behind, 2 a thin line is left. */
+  behind: z.number().min(0).default(1),
+  /** Colours of the disc's light on the left and on the right, at night and by day, what it passes through between them on the left, and of the dark side. */
+  night: z.tuple([zColor, zColor]).default(['#ffa888', '#f45a3a']),
+  between: zColor.default('#b07cff'),
+  day: z.tuple([zColor, zColor]).default(['#a9c2ff', '#ffa888']),
   shade: zColor.default('#5a5f8c'),
   clearWave: z.number().min(0).default(0.9),
   bloom: z.number().min(0).max(1).default(0.15),
   seed: z.number().int().default(19),
 });
 type Params = z.infer<typeof schema>;
+
+/**
+ * How much of the disc's light a face takes that looks along `normal` at `here` (0..1). The light
+ * falls from behind the rock as we see it and from the side of the hole, so the same edge is lit
+ * wherever in the picture the rock stands; were it a lamp in the hole, those far out would turn
+ * their whole lit half to us and look like cut-out photographs. `behind` as in the schema.
+ */
+export function litShare(normal: Vector3, here: Vector3, hole: Vector3, viewer: Vector3, behind: number): number {
+  const sight = here.clone().sub(viewer).normalize();
+  const to = hole.clone().sub(here);
+  const from = to.addScaledVector(sight, -to.dot(sight)).normalize().addScaledVector(sight, behind).normalize();
+  return Math.min(1, Math.max(0, normal.dot(from)));
+}
+
+/** `litShare` in the shader. */
+export function litNode(normal: V3, here: V3, hole: V3, viewer: V3, behind: number): F {
+  const sight = normalize(here.sub(viewer));
+  const to = hole.sub(here);
+  const from = normalize(normalize(to.sub(sight.mul(dot(to, sight)))).add(sight.mul(behind)));
+  return clamp(dot(normal, from), 0, 1) as unknown as F;
+}
 
 /** How much further out than its circle a rock waits before it arrives (tangents): beyond any picture. */
 const AWAY = 0.9;
@@ -150,7 +176,9 @@ export const horizonRocks: ComponentFactory<Params> = {
   async create(ctx, p) {
     const q = ctx.quality;
     const calmer = q.reducedMotion ? 0.33 : 1;
-    const shares = shareDots(p.rocks, p.count > 0 ? scaledCount(p.count, q.detail, Math.min(1.5, q.particles)) : 0);
+    const count = p.count > 0 ? scaledCount(p.count, q.detail, Math.min(1.5, q.particles)) : 0;
+    const shares = shareDots(p.rocks, count);
+    const wide = p.dot * fullness(p.count, count);
     const n = shares.reduce((a, b) => a + b, 0);
     const laid: RockDots = { positions: new Float32Array(n * 3), normals: new Float32Array(n * 3), sizes: new Float32Array(n), extra: new Float32Array(n * 4) };
 
@@ -160,18 +188,18 @@ export const horizonRocks: ComponentFactory<Params> = {
     const uPlace = uniformArray(places, 'vec4');
     const uTurn = uniformArray(turns, 'vec4');
     const centre = placing(p.hole);
-    const light = uniform(worldAt(p.hole, centre.x, centre.y, p.hole.distance * p.lightDepth)) as unknown as V3;
+    const light = uniform(worldAt(p.hole, centre.x, centre.y, p.hole.distance)) as unknown as V3;
+    const viewer = uniform(new Vector3(...p.hole.viewer)) as unknown as V3;
     const u = { fed: floatUniform(1), brightness: floatUniform(1), speed: floatUniform(1), presence: floatUniform(1) };
     const f = (v: { value: number }): F => v as unknown as F;
     const paint = (hex: string): V3 => uniform(new Color(hex)) as unknown as V3;
-    const [nightLeft, nightRight, dayLeft, dayRight, shade] = [paint(p.night[0]), paint(p.night[1]), paint(p.day[0]), paint(p.day[1]), paint(p.shade)];
+    const [nightLeft, nightRight, between, dayLeft, dayRight, shade] = [paint(p.night[0]), paint(p.night[1]), paint(p.between), paint(p.day[0]), paint(p.day[1]), paint(p.shade)];
     /** The disc's light on a face that looks along `normal` at `here`. */
     const lit = (normal: V3, here: V3): V3 => {
-      const facing = clamp(dot(normal, normalize(light.sub(here))).add(p.wrap).div(1 + p.wrap), 0, 1);
       const side = smoothstep(-60, 60, here.x);
-      const glow = mix(mix(nightLeft, nightRight, side), mix(dayLeft, dayRight, side), f(u.fed));
+      const glow = mix(throughNode(nightLeft, between, dayLeft, f(u.fed)), mix(nightRight, dayRight, f(u.fed)), side);
       const strong = mix(float(p.lightNight), float(p.lightDay), f(u.fed)).mul(clearFront(here).mul(p.clearWave).add(1));
-      return glow.mul(facing.pow(1.3)).mul(strong).add(shade.mul(p.fill)).mul(f(u.brightness)) as unknown as V3;
+      return glow.mul(litNode(normal, here, light, viewer, p.behind).pow(1.3)).mul(strong).add(shade.mul(p.fill)).mul(f(u.brightness)) as unknown as V3;
     };
 
     const group = new Group();
@@ -193,7 +221,7 @@ export const horizonRocks: ComponentFactory<Params> = {
       const size = box.getSize(new Vector3());
       const extent: Extent = { middle: box.getCenter(new Vector3()), long: Math.max(1e-6, size.x, size.y, size.z) };
       // These scans are one even grey all over, so their colours are not read.
-      for (const i of mine) at = layRock(sampleModelDots(root, shares[i] as number, p.seed + i * 31, undefined, null), extent, p.rocks[i] as RockSpec, i, p, at, laid, rand);
+      for (const i of mine) at = layRock(sampleModelDots(root, shares[i] as number, p.seed + i * 31, undefined, null), extent, p.rocks[i] as RockSpec, i, { dot: wide, rough: p.rough }, at, laid, rand);
       root.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         const bumps = ((Array.isArray(o.material) ? o.material[0] : o.material) as Partial<MeshStandardMaterial>).normalMap as Texture | null | undefined;

@@ -171,6 +171,15 @@ export function heatColorNode(t: F, colors: HeatColors): V3 {
   return out;
 }
 
+/**
+ * The light the disc's left side throws on things, from a starving hole (`fed` 0) to a full one: from
+ * the ember's colour through `between` to the day's. The gas itself goes that way (HEAT_STOPS);
+ * orange mixed straight into blue would be grey for half of every run.
+ */
+export function throughNode(night: V3, between: V3, day: V3, fed: F): V3 {
+  return mix(mix(night, between, smoothstep(0.2, 0.55, fed)), day, smoothstep(0.55, 0.95, fed)) as unknown as V3;
+}
+
 // --- Patterns in the gas ----------------------------------------------------------------------
 
 /** The knots of the disc: a few waves in azimuth and depth. `m` is whole, or the pattern would have a seam. */
@@ -283,6 +292,44 @@ export function feedLightNode(r: F, phi: F, wave: V4, width: F): F {
   // One side of the front each, so that neither is ever the exponential of a large number.
   const ahead = min(d, 0);
   return exp(ahead.mul(ahead).mul(-4)).mul(exp(max(d, 0).mul(-0.8))).mul(wave.y) as unknown as F;
+}
+
+/**
+ * An answer that may be given again while the last one is still alive: it rises within about `rise`
+ * seconds, dies away over `fall`, adds up to no more than `most`, and never jumps.
+ */
+export class Answer {
+  value = 0;
+  private aim = 0;
+
+  constructor(
+    private readonly rise: number,
+    private readonly fall: number,
+    private readonly most = Infinity,
+  ) {}
+
+  /** Adds to what is there. */
+  give(by: number): void {
+    this.aim = Math.min(this.most, this.aim + by);
+  }
+
+  /** Raises what is there to this much, if it is less. */
+  raise(to: number): void {
+    this.aim = Math.max(this.aim, Math.min(this.most, to));
+  }
+
+  update(dt: number): number {
+    this.value += (this.aim - this.value) * (1 - Math.exp(-dt / this.rise));
+    this.aim *= Math.exp(-dt / this.fall);
+    return this.value;
+  }
+}
+
+/** The glow of the stars whose gas reached the disc at the `times`: the strongest counts, so the next one never cuts off what the last one left. */
+export function feasting(now: number, times: readonly number[], rise: number, fall: number): number {
+  let most = 0;
+  for (const at of times) most = Math.max(most, swell(now - at, rise, fall));
+  return most;
 }
 
 /** An answer that swells over `rise` seconds and dies away over `fall`: 0 before, 1 at its height. */

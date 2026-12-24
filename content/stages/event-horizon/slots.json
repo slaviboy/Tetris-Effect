@@ -28,12 +28,12 @@
           }
         ],
         "particles": {
-          "count": 7000,
-          "size": 0.11,
-          "brightness": 0.75,
+          "count": 3000,
+          "size": 0.13,
+          "brightness": 2.4,
           "blend": "additive",
           "style": "glow",
-          "occlude": true,
+          "occlude": { "fill": 1, "color": "#000000" },
           "shading": 0.7,
           "light": [0.42, -0.12, -0.9],
           "jitter": 0.004,
@@ -45,6 +45,7 @@
       },
       "bind": []
     },
+    "change": {},
     "events": [
       { "layer": "probe", "on": "clear>=4", "quantize": "bar", "cooldown": 20, "action": "pulse", "params": { "target": "brightness", "amount": 0.9, "attack": 3, "hold": 4, "release": 6 } }
     ]
@@ -59,15 +60,15 @@
       "params": {
         "src": "/content/shared/creatures/astronaut.glb",
         "render": "particles",
-        "instances": [{ "position": [25.5, 4.5, -24], "yaw": 215, "scale": 1.7, "snapToGround": false, "spin": 3.2 }],
+        "instances": [{ "position": [25.5, 4.5, -24], "yaw": 215, "scale": 2.4, "snapToGround": false, "spin": 3.2 }],
         "reveal": { "from": 0.22, "to": 0.34 },
         "particles": {
-          "count": 5000,
-          "size": 0.062,
-          "brightness": 0.8,
+          "count": 1200,
+          "size": 0.09,
+          "brightness": 2.4,
           "blend": "additive",
           "style": "glow",
-          "occlude": true,
+          "occlude": { "fill": 1, "color": "#000000" },
           "shading": 0.75,
           "light": [-0.4, -0.14, -0.9],
           "jitter": 0.003,
@@ -81,6 +82,7 @@
       },
       "bind": []
     },
+    "change": {},
     "events": [
       { "layer": "astronaut", "on": "music:break", "quantize": "bar", "cooldown": 60, "action": "pulse", "params": { "target": "brightness", "amount": 0.7, "attack": 4, "hold": 6, "release": 8 } }
     ]
@@ -104,13 +106,13 @@
         "reveal": { "from": 0.5, "to": 0.68 },
         "pass": { "duration": 17, "distance": [26, 190], "height": -0.12, "margin": 0.22, "direction": "out", "side": "alternate" },
         "particles": {
-          "count": 5000,
+          "count": 2400,
           "even": true,
-          "size": 0.12,
-          "brightness": 0.7,
+          "size": 0.15,
+          "brightness": 2.2,
           "blend": "additive",
           "style": "glow",
-          "occlude": true,
+          "occlude": { "fill": 1, "color": "#000000" },
           "shading": 0.7,
           "light": [0, -0.12, -1],
           "jitter": 0.004,
@@ -124,6 +126,7 @@
       },
       "bind": []
     },
+    "change": { "disc.count": 90000 },
     "events": [
       { "layer": "station", "on": "combo>=5", "quantize": "bar", "cooldown": 30, "action": "pass" },
       { "layer": "station", "on": "ambient", "every": [100, 190], "quantize": "bar", "cooldown": 60, "action": "pass", "group": "visitors", "weight": 1 }
@@ -142,12 +145,12 @@
         "instances": [{ "position": [-104, 42, -150], "yaw": 25, "scale": 25, "snapToGround": false, "spin": 0.9 }],
         "reveal": { "from": 0.72, "to": 0.88 },
         "particles": {
-          "count": 9000,
-          "size": 0.3,
-          "brightness": 0.55,
+          "count": 6000,
+          "size": 0.34,
+          "brightness": 1.8,
           "blend": "additive",
           "style": "glow",
-          "occlude": true,
+          "occlude": { "fill": 1, "color": "#000000" },
           "shading": 0.85,
           "light": [0.5, -0.3, -0.8],
           "jitter": 0.01,
@@ -160,6 +163,7 @@
       },
       "bind": []
     },
+    "change": { "rocks.count": 4500 },
     "events": [
       { "layer": "cracked-asteroid", "on": "clear>=4", "quantize": "bar", "cooldown": 20, "action": "pulse", "params": { "target": "brightness", "amount": 0.7, "attack": 3, "hold": 5, "release": 6 } }
     ]
