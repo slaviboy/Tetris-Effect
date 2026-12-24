@@ -152,6 +152,14 @@ describe('the places kept for models', () => {
     }
   });
 
+  it('ask for few dots beside the world’s own, and for a little more light on the ice by night', () => {
+    expect(coming.reduce((n, s) => n + s.layer.params.particles.count * s.layer.params.instances.length, 0)).toBeLessThanOrEqual(110_000);
+    // Solid ice stands dark against a moonlit sky; the glitter on it has to say what it is.
+    const solid = coming.filter((s) => s.layer.params.render !== 'particles');
+    expect(solid.map((s) => s.layer.id)).toEqual(['glacier', 'icebergs', 'ice-towers']);
+    for (const s of solid) expect(s.layer.bind.some((x) => x.feature === 'game.night' && x.target === 'brightness'), s.layer.id).toBe(true);
+  });
+
   it('stay beside the board and in the picture', () => {
     for (const s of coming)
       for (const i of s.layer.params.instances) {

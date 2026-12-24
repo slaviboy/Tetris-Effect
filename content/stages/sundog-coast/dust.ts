@@ -1,13 +1,14 @@
 import { Vector4 } from 'three/webgpu';
-import { cameraPosition, exp, float, floor, fract, int, length, log, max, mix, mod, normalize, smoothstep, step, uniformArray, vec3 } from 'three/tsl';
-import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { cameraPosition, float, floor, fract, int, length, log, max, mix, mod, normalize, smoothstep, step, uniformArray, vec3 } from 'three/tsl';
+import { currents, dotCloud, environmentUniforms, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { PIXEL, spectrum } from './crystals';
 import { hashNode } from './glints';
 import { onIce, type IceField } from './iceField';
-import { LIFT_HANG, LIFT_RISE, calmOf, liftOf, turningOf } from './motion';
+import { calmOf, liftOf, turningOf } from './motion';
+import { liftNode } from './motionNodes';
 import { EYE, altitudeOf, aroundLight, azimuthOf, direction, inPicture, lensed, minDeviation, openness, type Calm, type Lens, type Rgb } from './optics';
 import { bell, cast, opennessNode, type F, type V2, type V3, type V4 } from './opticsNodes';
-import { iceOf, release, softNode, sundog, tick } from './shared';
+import { frontLight, iceOf, release, softNode, strikeNode, sundog, tick } from './shared';
 
 const pair = (a: number, b: number) => z.tuple([z.number().min(0), z.number().min(0)]).default([a, b]);
 const schema = z.object({
@@ -29,14 +30,20 @@ const schema = z.object({
   arcs: z.number().min(0).default(3),
   /** How much a glint shows a colour of its own (by day). */
   prism: z.number().min(0).max(1).default(0.6),
-  /** What a clear's front does to the dust: how high it lifts it (world units), how long it hangs (s), how far the air stirs it, how much brighter it is up there, and how much brighter the front itself is. */
+  /**
+   * What a clear does to the dust: how high it lifts it (world units), how long it hangs (s), how far
+   * the air stirs it and how much brighter it is up there; and while the clear's light passes in the
+   * ice below (`crest`), how many more of the crystals flash and how much brighter they are. A
+   * landing's light does the last a little, too (`landing`).
+   */
   lift: z
     .object({
-      height: pair(1.6, 12),
+      height: pair(1, 6),
       hang: pair(6, 11),
       stir: z.number().min(0).default(3.2),
       light: z.number().min(0).default(4.5),
-      front: z.number().min(0).default(3),
+      crest: z.object({ more: z.number().min(0).default(5), light: z.number().min(0).default(3.5) }).prefault({}),
+      landing: z.number().min(0).default(0.6),
       /** How much longer a crystal shows its light while it tumbles in the air (0: as long as on the snow), and how much larger it looks. */
       tumble: z.number().min(0).default(2.2),
       grow: z.number().min(0).default(0.8),
@@ -148,7 +155,7 @@ export const dust: ComponentFactory<Params> = {
     const slots = uniformArray(lifts, 'vec4');
     let next = 0;
 
-    const cache = new WeakMap<DotNodes, { up: F; x: F; h: V2; air: F }>();
+    const cache = new WeakMap<DotNodes, { up: F; x: F; h: V2; air: F; crest: F }>();
     const state = (d: DotNodes) => {
       let c = cache.get(d);
       if (!c) {
@@ -159,21 +166,19 @@ export const dust: ComponentFactory<Params> = {
         let up: F = cast<F>(float(0));
         for (let i = 0; i < SLOTS; i++) {
           const slot = cast<V4>(slots.element(int(i)));
-          const age = max(time.sub(slot.x).sub(wait), 0);
-          const h = float(1)
-            .sub(exp(age.div(-LIFT_RISE)))
-            .mul(float(1).sub(smoothstep(d.extra.w.mul(LIFT_HANG), d.extra.w, age)));
+          const h = liftNode(cast<F>(max(time.sub(slot.x).sub(wait), 0)), cast<F>(d.extra.w));
           up = cast<F>(max(up, h.mul(step(d.extraB.x, slot.y)).mul(step(way, slot.z)).mul(slot.w)));
         }
         const turn = clock.div(d.extra.y).add(d.extra.x);
-        c = { up: cast<F>(up.mul(float(1).sub(air))), x: cast<F>(fract(turn).sub(0.5)), h: hashNode(d.seed, cast<F>(floor(turn).mod(211))), air };
+        const crest = frontLight(cast<V3>(d.home), time).add(strikeNode(s, cast<V3>(d.home), time).mul(p.lift.landing)).mul(float(1).sub(air));
+        c = { up: cast<F>(up.mul(float(1).sub(air))), x: cast<F>(fract(turn).sub(0.5)), h: hashNode(d.seed, cast<F>(floor(turn).mod(211))), air, crest: cast<F>(crest) };
         cache.set(d, c);
       }
       return c;
     };
 
-    /** The peak of a flash; in the air a crystal tumbles freely and shows its light longer. */
-    const flash = (x: F, up: F): F => bell(cast<F>(x.div(up.mul(p.lift.tumble).add(1).mul(p.flash))));
+    /** The peak of a flash; in the air a crystal tumbles freely and shows its light longer, and the light that passes below finds many of them at once. */
+    const flash = (x: F, up: F, crest: F): F => bell(cast<F>(x.div(up.mul(p.lift.tumble).add(crest.mul(p.lift.crest.more)).add(1).mul(p.flash))));
 
     const tall = p.air.high - p.air.low;
     const cloud = dotCloud({
@@ -202,22 +207,22 @@ export const dust: ComponentFactory<Params> = {
         return mix(lifted, near, air) as never;
       },
       light: (d, at) => {
-        const { up, x, h, air } = state(d);
+        const { up, x, h, air, crest } = state(d);
         const w = cast<V3>(normalize(at.sub(cameraPosition)));
-        const peak = flash(x, up);
+        const peak = flash(x, up, crest);
         const own = h.y.mul(h.y).mul(1.2).add(0.4);
         const ink = mix(vec3(1, 1, 1), d.color, s.nodes.sun.z.mul(p.prism));
         const open = opennessNode(w, s.o.calm);
         const treble = environmentUniforms.music.shimmer.mul(0.4).add(1);
-        const any = cast<V3>(s.u.light).mul(open).mul(up.mul(p.lift.light).add(1).mul(p.sparkle).mul(clearFront(at).mul(p.lift.front).add(1)));
+        const any = cast<V3>(s.u.light).mul(open).mul(up.mul(p.lift.light).add(1).mul(p.sparkle).mul(crest.mul(p.lift.crest.light).add(1)));
         const lit = softNode(w, s).mul(p.arcs).mul(up.mul(0.8).add(1)).add(any);
         // Those that sink through the near air leave and enter it unseen.
         const edge = smoothstep(0, 3, at.y.sub(p.air.low)).mul(smoothstep(0, 3, float(p.air.high).sub(at.y))).mul(smoothstep(0, 5, float(p.air.half).sub(at.x.abs())));
         return lit.mul(ink).mul(peak.mul(own).mul(treble).mul(glitter).mul(p.brightness)).mul(mix(float(1), edge, air)) as never;
       },
       scale: (d) => {
-        const { up, x } = state(d);
-        return step(0.02, flash(x, up)).mul(up.mul(p.lift.grow).add(1)) as never;
+        const { up, x, crest } = state(d);
+        return step(0.02, flash(x, up, crest)).mul(up.mul(p.lift.grow).add(1)) as never;
       },
     });
 

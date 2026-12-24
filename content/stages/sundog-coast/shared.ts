@@ -1,11 +1,12 @@
 import { Vector3, Vector4 } from 'three/webgpu';
-import { clamp, exp, float, max, mix, mx_noise_float, smoothstep, sqrt, uniform, uniformArray, vec3 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { clamp, exp, float, int, length, log, max, min, mix, mx_noise_float, pow, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { DAYLIGHT, environmentUniforms, frameUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 import { DayPalette, PALETTE, zKey } from './light';
 import { HaloDirector, comfortOf } from './director';
 import { IceField, WIND_TURN } from './iceField';
-import { calmOf } from './motion';
-import { ARCS, CALM, DEG, czaAltitude, czaReach, direction, iceIndex, makeLens, PRIMARIES, sundogAzimuth, type Lens } from './optics';
+import { PASSING, STRIKE, calmOf, restOf } from './motion';
+import { swellNode } from './motionNodes';
+import { ARCS, CALM, DEG, czaAltitude, czaReach, direction, iceIndex, makeLens, PRIMARIES, smooth, sundogAzimuth, type Lens } from './optics';
 import { altitudeNode, azimuthFromNode, cast, displayNode, offAxisNode, opennessNode, unbendNode, type DisplayNodes, type F, type V3, type V4 } from './opticsNodes';
 
 /**
@@ -22,7 +23,7 @@ export const zWorld = z.object({
   light: z.object({ moon: z.number().min(1).max(12).default(3.2), sun: z.number().min(1).max(12).default(4.6) }).prefault({}),
   /** How far from the light the 46 degree halo is shown (46: true to scale, and outside the picture). */
   outerRing: z.number().min(27).max(46).default(33.5),
-  /** The quiet middle of the view: degrees from its axis (`inner`, `outer`) and azimuths of the board's strip (`side`, `sideOuter`); `dim` is what the sky and the ice behind the board keep of their light. */
+  /** The quiet middle of the view: degrees from its axis (`inner`, `outer`) and azimuths of the board's strip (`side`, `sideOuter`); `dim` is what the sky and the ice behind the board keep of their light, `tint` the colour they keep it in (dusk, or the rose of the horizon would go brown). */
   calm: z
     .object({
       inner: z.number().default(CALM.inner),
@@ -30,6 +31,7 @@ export const zWorld = z.object({
       side: z.number().default(CALM.side),
       sideOuter: z.number().default(CALM.sideOuter),
       dim: z.number().min(0).max(1).default(0.38),
+      tint: z.tuple([z.number().min(0), z.number().min(0), z.number().min(0)]).default([0.78, 0.96, 1.45]),
     })
     .prefault({}),
   /** Colours of the hours, from moonlight (0) to day (1). */
@@ -88,13 +90,19 @@ export interface Sundog {
     readonly aurora: ReturnType<typeof num>;
     /** Slow time of the drifting crystal clouds (s). */
     readonly drift: ReturnType<typeof num>;
+    /** 1 while nobody plays: the middle of the picture need not be quiet. */
+    readonly rest: ReturnType<typeof num>;
   };
   readonly nodes: DisplayNodes;
   readonly arcValues: Vector4[];
+  /** The last landings: x and z on the ice under the piece, start (s), strength. */
+  readonly strikes: { readonly values: readonly Vector4[]; readonly nodes: DisplayNodes['arcs']; next: number };
   /** The ice, once its layer (or the first layer that needs it) has made it. */
   field: IceField | null;
   users: number;
   lastTime: number;
+  /** `restOf` in motion.ts, before it is eased. */
+  rest: number;
 }
 
 const worlds = new WeakMap<GroundField, Sundog>();
@@ -106,7 +114,8 @@ export function sundog(ctx: EnvironmentContext, options?: WorldOptions): Sundog 
     const o = options ?? zWorld.parse({});
     const arcValues = ARCS.map(() => new Vector4());
     const sun = uniform(new Vector4());
-    const u = { dir: vec(), sun, dogs: vec(), zenithArc: vec(), light: vec(), zenith: vec(), upper: vec(), horizon: vec(), bank: vec(), shade: vec(), lit: vec(), water: vec(), smoke: vec(), glow: num(1), stars: num(), aurora: num(), drift: num() };
+    const u = { dir: vec(), sun, dogs: vec(), zenithArc: vec(), light: vec(), zenith: vec(), upper: vec(), horizon: vec(), bank: vec(), shade: vec(), lit: vec(), water: vec(), smoke: vec(), glow: num(1), stars: num(), aurora: num(), drift: num(), rest: num() };
+    const strikes = Array.from({ length: STRIKES }, () => new Vector4(0, 0, -1000, 0));
     s = {
       o,
       lens: makeLens(o.outerRing),
@@ -116,9 +125,11 @@ export function sundog(ctx: EnvironmentContext, options?: WorldOptions): Sundog 
       u,
       nodes: { dir: cast<V3>(u.dir), sun: cast<V4>(sun), dogs: cast<V3>(u.dogs), zenith: cast<V3>(u.zenithArc), arcs: uniformArray(arcValues, 'vec4') },
       arcValues,
+      strikes: { values: strikes, nodes: uniformArray(strikes, 'vec4'), next: 0 },
       field: null,
       users: 0,
       lastTime: -1,
+      rest: 0,
     };
     worlds.set(ctx.ground, s);
     settle(s, 1);
@@ -177,7 +188,17 @@ export function tick(s: Sundog, ctx: EnvironmentContext, frame: EnvFrame): void 
   const daylight = frame.game.daylight ?? 1;
   s.director.update(dt, { progress: frame.game.progress, daylight });
   s.u.drift.value += dt * s.o.veil.speed * calmOf(ctx.quality.reducedMotion);
+  s.rest = restOf(s.rest, dt, { daylight, progress: frame.game.progress, stackHeight: frame.game.stackHeight });
+  s.u.rest.value = smooth(0, 1, s.rest);
   settle(s, daylight);
+}
+
+/** Landings whose light the ice remembers. */
+const STRIKES = 6;
+/** A piece has landed: its light starts from the place on the ice under it. Called by the ice alone. */
+export function strike(s: Sundog, ctx: EnvironmentContext, column: number, strength: number): void {
+  s.strikes.values[s.strikes.next]!.set(column - 5, 0, ctx.uniforms.time.value, strength);
+  s.strikes.next = (s.strikes.next + 1) % STRIKES;
 }
 
 /** A clear unfolds its share of the display. Called by the display layer alone. */
@@ -214,9 +235,34 @@ export function windNode(x: F, outward: number): V3 {
   return cast<V3>(vec3(aside, 0, sqrt(max(float(1).sub(aside.mul(aside)), 0))));
 }
 
-/** How far a direction is from the middle of the view: `calm.dim` behind the board .. 1 in the open. */
-export function quietNode(v: V3, s: Sundog): F {
-  return cast<F>(mix(float(s.o.calm.dim), float(1), smoothstep(8, s.o.calm.outer + 4, offAxisNode(v))));
+/** What the sky and the ice keep of their light in a direction: dusk behind the board, all of it in the open and while nobody plays. */
+export function quietNode(v: V3, s: Sundog): V3 {
+  const { dim, tint, outer } = s.o.calm;
+  return cast<V3>(mix(vec3(dim * tint[0], dim * tint[1], dim * tint[2]), vec3(1, 1, 1), max(smoothstep(8, outer + 4, offAxisNode(v)), s.u.rest)));
+}
+
+/** `passingLight` in motion.ts, summed over the clears whose fronts are under way; as much of it as the player's settings leave. */
+export function frontLight(at: V3, time: F): F {
+  const shape = frameUniforms.waveShape;
+  const way = cast<F>(log(max(length(at.sub(frameUniforms.waveOrigin)), shape.x).div(shape.x)).mul(shape.y));
+  let sum = cast<F>(float(0));
+  for (const slot of [frameUniforms.wave0, frameUniforms.wave1, frameUniforms.wave2, frameUniforms.wave3]) {
+    const band = swellNode(cast<F>(time.sub(slot.x).sub(way.div(shape.z))), PASSING.lead, PASSING.after);
+    const reaches = float(1).sub(smoothstep(slot.z.mul(0.7), slot.z.mul(1.1).add(1e-4), way));
+    sum = cast<F>(sum.add(band.mul(pow(max(slot.y, 1e-6), PASSING.lift)).mul(reaches).mul(step(1e-3, slot.y))));
+  }
+  return cast<F>(min(sum, 1.4).mul(frameUniforms.waveLight));
+}
+
+/** `strikeLight` in motion.ts, summed over the last landings. */
+export function strikeNode(s: Sundog, at: V3, time: F): F {
+  let sum = cast<F>(float(0));
+  for (let i = 0; i < STRIKES; i++) {
+    const slot = cast<V4>(s.strikes.nodes.element(int(i)));
+    const far = length(at.xz.sub(vec2(slot.x, slot.y)));
+    sum = cast<F>(sum.add(swellNode(cast<F>(time.sub(slot.z).sub(far.div(STRIKE.speed))), STRIKE.lead, STRIKE.after).mul(exp(far.div(-STRIKE.reach))).mul(slot.w)));
+  }
+  return cast<F>(min(sum, 1).mul(frameUniforms.waveLight));
 }
 
 /** The sky without its display, stars and frost smoke: the hour's colours and the light in the haze. */

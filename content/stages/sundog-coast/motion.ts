@@ -53,7 +53,7 @@ export function ribbonAt(phase: number, pace: number, travel: number, length: nu
 // ------------------------------------------------------------------------------------- diamond dust lifted by a clear
 
 /** Seconds a front takes to lift the dust it passes. */
-export const LIFT_RISE = 0.7;
+export const LIFT_RISE = 1.1;
 /** Share of the time in the air after which it begins to sink. */
 export const LIFT_HANG = 0.22;
 
@@ -86,6 +86,59 @@ export function liftOf(lines: number, limit: number): { share: number; reach: nu
   const n = Math.min(4, Math.max(1, Math.round(lines)));
   const [share, reach] = LIFTS[n]!;
   return { share, reach, height: (0.55 + 0.45 * (n / 4)) * Math.min(1.1, Math.max(0, limit)) };
+}
+
+// ------------------------------------------------------------------------------------- light that runs through the ice
+
+/**
+ * A clear sends its light through the ice, as a landing fills the glass of a block: it comes out
+ * where the ice is broken. It runs with the world's clear front but stays a while behind it, and a
+ * small clear is seen as well as a large one, only less far. Seconds before the front in which it
+ * rises, seconds in which it fades behind it, and the power that lifts the small ones.
+ */
+export const PASSING = { lead: 0.17, after: 0.9, lift: 0.45 } as const;
+
+/** That light at `way` (0 the board .. 1 the horizon, evenly on the screen), `age` seconds after a clear. */
+export function passingLight(way: number, age: number, strength: number, reach: number, travel: number): number {
+  if (strength <= 0) return 0;
+  return swell(age - way * travel, PASSING.lead, PASSING.after) * strength ** PASSING.lift * (1 - smooth(reach * 0.7, reach * 1.1, way));
+}
+
+/** A landing sends a small light out through the ice under the board: how fast it runs and how far it gets (world units), how long it rises and how soon it is gone (s). */
+export const STRIKE = { speed: 44, reach: 20, lead: 0.1, after: 0.6 } as const;
+
+/** That light `distance` from the place on the ice under the piece, `age` seconds after it has landed. */
+export const strikeLight = (distance: number, age: number, strength: number): number => (strength <= 0 ? 0 : strength * swell(age - distance / STRIKE.speed, STRIKE.lead, STRIKE.after) * Math.exp(-distance / STRIKE.reach));
+
+/** Light that rises before its moment and drains after it. */
+const swell = (since: number, lead: number, after: number): number => (since > 0 ? Math.exp(-since / after) : Math.exp(-((since / lead) ** 2)));
+
+/** Tells landings from the game's events. A hard drop counts by its height; the lock that follows it at once is the same landing. */
+export class Landings {
+  private dropped = -Infinity;
+  /** `gentle`: strength of a piece that is only set down. */
+  constructor(private readonly gentle: number) {}
+  /** Strength (0..1) of the landing this event stands for; 0: it is none, or it has been counted. */
+  of(e: { readonly kind: string; readonly rows?: number }, now: number): number {
+    if (e.kind === 'hardDrop') {
+      this.dropped = now;
+      return this.gentle + (1 - this.gentle) * Math.min(1, (e.rows ?? 0) / 14);
+    }
+    return e.kind === 'lock' && Math.abs(now - this.dropped) > 0.08 ? this.gentle : 0;
+  }
+}
+
+// ------------------------------------------------------------------------------------- the calm middle
+
+/**
+ * How far the middle of the picture may shine (0: it keeps quiet for the board .. 1: nobody plays).
+ * No layer is told that there is no board, but the menus show a world in full light, with no way
+ * made and nothing stacked: when that has lasted a moment the calm lifts, slowly, and it is back at
+ * once when a run begins.
+ */
+export function restOf(rest: number, dt: number, s: { readonly daylight: number; readonly progress: number; readonly stackHeight: number }): number {
+  const idle = s.daylight > 0.98 && s.progress <= 0 && s.stackHeight < 0.02;
+  return Math.min(1, Math.max(0, rest + (idle ? dt / 3 : -dt / 0.7)));
 }
 
 // ------------------------------------------------------------------------------------- a puff of powder

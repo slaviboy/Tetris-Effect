@@ -54,7 +54,7 @@
     }
   },
   "requires": { "sdk": "^1.10.0" },
-  "clearWave": { "far": 900, "travel": 3.4 },
+  "clearWave": { "near": 10, "far": 900, "travel": 3.2 },
   "sectionStates": {
     "fade": 5,
     "states": [

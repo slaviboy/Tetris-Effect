@@ -1,11 +1,12 @@
 import { cameraPosition, dot, exp, float, fract, max, mx_noise_float, normalize, smoothstep, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { PIXEL } from './crystals';
 import { onIce, type IceField } from './iceField';
-import { RIBBON_ENDS, calmOf } from './motion';
+import { calmOf } from './motion';
+import { ribbonNode } from './motionNodes';
 import { DEG, EYE } from './optics';
 import { cast, opennessNode, type F, type V3 } from './opticsNodes';
-import { iceOf, release, sundog, tick } from './shared';
+import { frontLight, iceOf, release, sundog, tick } from './shared';
 
 const schema = z.object({
   /** Dots at High detail, and the ribbons they run in. */
@@ -33,6 +34,8 @@ const schema = z.object({
   brightness: z.number().min(0).default(1.15),
   /** How much of the snow is left over open water: the rest falls into it. */
   wet: z.number().min(0).max(1).default(0.1),
+  /** Light a clear adds to it as it passes in the ice below. */
+  front: z.number().min(0).default(1.2),
 });
 type Params = z.infer<typeof schema>;
 
@@ -160,13 +163,13 @@ export const spindrift: ComponentFactory<Params> = {
         const w = cast<V3>(normalize(at.sub(cameraPosition)));
         const over = (from: F, to: F): F => cast<F>(smoothstep(from.sub(0.01), from.add(0.05), q).mul(float(1).sub(smoothstep(to.sub(0.02), to.add(0.03), q))));
         const water = max(over(d.extraB.x as F, d.extraB.y as F), over(d.extraB.z as F, d.extraB.w as F)).mul(1 - p.wet);
-        const seen = smoothstep(0, RIBBON_ENDS[0], q).mul(float(1).sub(smoothstep(1 - RIBBON_ENDS[1], 1, q))).mul(float(1).sub(water));
+        const seen = ribbonNode(q).mul(float(1).sub(water));
         // Gusts run along a ribbon a little slower than the snow in them.
         const n = mx_noise_float(vec3(q.mul(d.extra.z).sub(travel.mul(0.72)).div(p.gust.length), d.extra.w.mul(37), time.mul(0.08)));
         const gust = smoothstep(-0.12, 0.42, n).mul(1 - p.gust.between).add(p.gust.between);
         const behind = exp(float(1).sub(dot(w, s.nodes.dir)).mul(-7)).mul(1.1).add(0.6);
         const tone = cast<V3>(s.u.smoke).mul(0.6).add(cast<V3>(s.u.light).mul(0.4));
-        return tone.mul(seen.mul(gust).mul(behind).mul(opennessNode(w, s.o.calm))).mul(clearFront(at).mul(1.1).add(1)).mul(p.brightness) as never;
+        return tone.mul(seen.mul(gust).mul(behind).mul(opennessNode(w, s.o.calm))).mul(frontLight(at, time).mul(p.front).add(1)).mul(p.brightness) as never;
       },
       stretch: (d) => alongOf(d).mul(speed.mul(p.speed * p.streak * calmer)) as never,
     });

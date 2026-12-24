@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '@prismfall/sdk';
+import stage from './stage.json';
 import {
   BLOWHOLE,
   BLOW_AT,
   BREATH_TIME,
   HEAD,
+  Landings,
+  PASSING,
+  STRIKE,
   TAIL,
   arrival,
   blowAt,
@@ -15,10 +19,13 @@ import {
   glintMean,
   liftAt,
   liftOf,
+  passingLight,
   puffAt,
   puffPlace,
+  restOf,
   ribbonAt,
   smokeAt,
+  strikeLight,
   type WhalePose,
 } from './motion';
 
@@ -99,8 +106,9 @@ describe('diamond dust lifted by a clear', () => {
       expect(liftAt(0, hang)).toBe(0);
       expect(liftAt(hang, hang)).toBe(0);
       expect(liftAt(hang + 1, hang)).toBe(0);
-      expect(liftAt(1.5, hang)).toBeGreaterThan(0.75);
-      expect(largestStep((t) => liftAt(t, hang), 0, hang + 1)).toBeLessThan(0.03);
+      // It is up within two seconds, and rises as a breath of air would lift it, not as if thrown.
+      expect(Math.max(...[1, 1.5, 2, 2.5].map((t) => liftAt(t, hang)))).toBeGreaterThan(0.7);
+      expect(largestStep((t) => liftAt(t, hang), 0, hang + 1)).toBeLessThan(0.02);
       // Most of its time in the air it is sinking, slowly.
       expect(liftAt(hang * 0.6, hang)).toBeGreaterThan(0.3);
     }
@@ -129,6 +137,101 @@ describe('diamond dust lifted by a clear', () => {
     expect(liftOf(4, 0.3).height).toBeCloseTo(0.3, 9);
     expect(liftOf(4, 0).height).toBe(0);
     expect(liftOf(4, 9).height).toBeLessThan(1.2);
+  });
+});
+
+describe('the light a clear sends through the ice', () => {
+  const { near, far, travel } = stage.clearWave;
+  /** Strength and reach of a clear of one to four lines, as the game sends them. */
+  const CLEARS = [0.32, 0.5, 0.68, 1].map((strength) => ({ strength, reach: 0.55 + 0.75 * strength }));
+  /** The share of the front's way at which a place `distance` from the board lies. */
+  const way = (distance: number): number => arrival(distance, near, far, travel) / travel;
+
+  it('is seen of a single line too: half as bright as a QUAD’s, only not so far', () => {
+    const [one, , , four] = CLEARS;
+    const at = (x: number, c: (typeof CLEARS)[number]): number => passingLight(x, x * travel + 1e-6, c.strength, c.reach, travel);
+    for (const x of [0.02, 0.2, 0.4, 0.5]) expect(at(x, one!)).toBeGreaterThan(at(x, four!) * 0.5);
+    expect(at(0.9, one!)).toBeLessThan(0.05);
+    expect(at(0.9, four!)).toBeGreaterThan(0.5);
+    expect(passingLight(0.2, 1, 0, 1, travel)).toBe(0);
+  });
+
+  it('is in the ice beside the board at once, and at the horizon three seconds later', () => {
+    expect(way(20) * travel).toBeLessThan(0.6);
+    expect(way(60) * travel).toBeGreaterThan(1);
+    expect(way(far) * travel).toBeLessThan(3.5);
+  });
+
+  it('swells and drains, and never flashes', () => {
+    for (const c of CLEARS)
+      for (const x of [0.1, 0.4]) {
+        const f = (age: number): number => passingLight(x, age, c.strength, c.reach, travel);
+        expect(largestStep(f, 0, 8)).toBeLessThan(0.1);
+        const lit = Array.from({ length: 480 }, (_, i) => f(i * STEP)).filter((v) => v > 0.3).length * STEP;
+        expect(lit).toBeGreaterThan(0.4);
+        expect(f(x * travel + PASSING.after * 4.5)).toBeLessThan(0.02);
+      }
+  });
+});
+
+describe('the light of a landing', () => {
+  it('runs out from under the piece, weaker the further it gets, and is gone in a moment', () => {
+    /** When it is brightest at a distance, and how bright. */
+    const peak = (d: number): readonly [when: number, light: number] => {
+      let best: readonly [number, number] = [0, 0];
+      for (let t = 0; t < 4; t += STEP / 4) if (strikeLight(d, t, 1) > best[1]) best = [t, strikeLight(d, t, 1)];
+      return best;
+    };
+    const [near, middle, far] = [peak(5), peak(20), peak(45)];
+    expect(near[1]).toBeGreaterThan(0.7);
+    expect(middle[1]).toBeGreaterThan(0.3);
+    expect(far[1]).toBeLessThan(0.12);
+    expect(middle[0]).toBeGreaterThan(near[0]);
+    expect(far[0]).toBeGreaterThan(middle[0]);
+    for (const d of [0, 5, 20]) {
+      expect(largestStep((t) => strikeLight(d, t, 1), 0, 4)).toBeLessThan(0.16);
+      expect(strikeLight(d, d / STRIKE.speed + STRIKE.after * 4, 1)).toBeLessThan(0.02);
+    }
+    expect(strikeLight(3, 0.1, 0)).toBe(0);
+  });
+
+  it('is counted once for a drop and the lock that ends it, and gently for a piece set down', () => {
+    const falls = new Landings(0.55);
+    expect(falls.of({ kind: 'hardDrop', rows: 14 }, 10)).toBe(1);
+    expect(falls.of({ kind: 'lock' }, 10)).toBe(0);
+    expect(falls.of({ kind: 'lock' }, 10.05)).toBe(0);
+    // The next one is only set down.
+    expect(falls.of({ kind: 'lock' }, 11)).toBe(0.55);
+    // From higher up it is heavier; never more than all of it.
+    const [low, high, far] = [2, 9, 20].map((rows, i) => falls.of({ kind: 'hardDrop', rows }, 12 + i));
+    expect(low!).toBeGreaterThan(0.55);
+    expect(high!).toBeGreaterThan(low!);
+    expect(far).toBe(1);
+    for (const kind of ['clear', 'levelUp', 'hold']) expect(falls.of({ kind }, 20)).toBe(0);
+  });
+});
+
+describe('the calm middle', () => {
+  const run = (rest: number, seconds: number, s: Parameters<typeof restOf>[2]): number => {
+    for (let t = 0; t < seconds; t += STEP) rest = restOf(rest, STEP, s);
+    return rest;
+  };
+
+  it('lifts while nobody plays, slowly, and is back within a second of the start of a run', () => {
+    const menu = { daylight: 1, progress: 0, stackHeight: 0 };
+    expect(run(0, 1, menu)).toBeLessThan(0.5);
+    expect(run(0, 3.2, menu)).toBe(1);
+    // A run begins as the light goes; long before it is dark the middle is quiet again.
+    expect(run(1, 0.8, { daylight: 0.9, progress: 0, stackHeight: 0 })).toBe(0);
+  });
+
+  it('is there for the whole of a run, by day as well', () => {
+    for (const s of [
+      { daylight: 0, progress: 0, stackHeight: 0 },
+      { daylight: 1, progress: 0.9, stackHeight: 0 },
+      { daylight: 1, progress: 0, stackHeight: 0.3 },
+    ])
+      expect(run(0, 20, s)).toBe(0);
   });
 });
 

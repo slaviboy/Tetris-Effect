@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Scene, Sprite, type Object3D } from 'three/webgpu';
-import { frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
+import { frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo, type StageGameEvent } from '@prismfall/sdk';
 import { dust } from './dust';
 import { unfoldingTime } from './director';
 import { display } from './glints';
@@ -156,6 +156,62 @@ describe('Sundog Coast, built', () => {
     for (const [i, v] of arcValues.entries()) expect(v.x + v.y * v.z).toBeGreaterThan(before[i]! + 1);
     high.run(30, { progress: 0.1 });
     expect(director.complete).toBe(0);
+  });
+
+  it('sends one light out under the ice for a landing, from under the piece, and a puff of powder beside the board', () => {
+    const { values } = high.s.strikes;
+    const lit = (): number => values.filter((v) => v.z > frameUniforms.time.value - 0.02).length;
+    const land = (kind: 'hardDrop' | 'lock', column: number, rows = 0): void => high.all({ kind, column, rows, piece: 'T' } as unknown as StageGameEvent);
+    high.run(1);
+    expect(lit()).toBe(0);
+    // A drop and the lock that ends it are one landing.
+    land('hardDrop', 2, 12);
+    land('lock', 2);
+    expect(lit()).toBe(1);
+    const first = values.reduce((a, b) => (b.z > a.z ? b : a));
+    expect(first.x).toBe(-3);
+    expect(first.w).toBeGreaterThan(0.9);
+    // One that is only set down is one as well, a gentler one.
+    high.run(1);
+    land('lock', 8);
+    expect(lit()).toBe(1);
+    const second = values.reduce((a, b) => (b.z > a.z ? b : a));
+    expect(second.x).toBe(3);
+    expect(second.w).toBeLessThan(first.w);
+    expect(second.w).toBeGreaterThan(0.3);
+  });
+
+  it('keeps the middle quiet through a run and lets it shine in the menus', () => {
+    const { rest } = high.s.u;
+    high.run(5, { daylight: 1, progress: 0 });
+    expect(rest.value).toBe(1);
+    // The run begins: before the light has gone, the middle is quiet.
+    high.run(1, { daylight: 0.9 });
+    expect(rest.value).toBe(0);
+    high.run(10, { daylight: 1, progress: 0.95, stackHeight: 0.4 });
+    expect(rest.value).toBe(0);
+  });
+
+  it('hides the whale’s far side: a black body, and its light on top of it', () => {
+    breathe();
+    high.run(0.2);
+    const [body, skin] = ['sundog:whale', 'sundog:whale:skin'].map((name) => drawn(high).find((o) => o.name === name) as Mesh);
+    expect(body!.geometry).toBe(skin!.geometry);
+    // The light comes before the dots that stand on it and the breath in front of it.
+    expect(skin!.renderOrder).toBeLessThan(drawn(high).find((o) => o.name === 'sundog:whale:particles')!.renderOrder);
+    expect((skin!.material as { transparent: boolean }).transparent).toBe(true);
+    expect((body!.material as { transparent: boolean }).transparent).toBe(false);
+    high.run(BREATH_TIME + 8);
+    expect(whaleThere()).toBe(false);
+  });
+
+  it('has every value that the music, the run and the track’s sections move', () => {
+    const targets = (id: string): string[] => Object.keys(high.layers.get(id)?.reactive ?? {});
+    const wanted: { layer: string; target: string }[] = [...living.music, ...stage.reactivity.bindings, ...stage.sectionStates.states];
+    for (const e of living.events as { layer: string; action: string; params?: { target?: string } }[]) if (e.action === 'pulse') wanted.push({ layer: e.layer, target: e.params!.target! });
+    expect(wanted.length).toBeGreaterThan(25);
+    for (const { layer, target } of wanted) expect(targets(layer), `${layer}.${target}`).toContain(target);
+    for (const name of Object.keys(living.classes)) expect(targets(name.split('.')[0]!), name).toContain(name.split('.')[1]);
   });
 
   it('lets one whale breathe at a time, for as long as its breath hangs, in one lead and then in the other', () => {

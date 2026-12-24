@@ -26,13 +26,13 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { clearFront, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { CARVED_FROM, CARVED_TO, ICE_DEFAULTS, IceField, LEADS, RIDGES, zLead, zRidge } from './iceField';
-import { turningOf } from './motion';
+import { Landings, turningOf } from './motion';
 import { DEG, EYE } from './optics';
 import { altitudeNode, azimuthFromNode, bell, cast, type F, type V2, type V3 } from './opticsNodes';
 import { hashNode } from './glints';
-import { nightUndone, quietNode, release, skyNode, softNode, sundog, tick, veilNode } from './shared';
+import { frontLight, nightUndone, quietNode, release, skyNode, softNode, strike, strikeNode, sundog, tick, veilNode } from './shared';
 
 const D = ICE_DEFAULTS;
 const schema = z.object({
@@ -96,8 +96,26 @@ const schema = z.object({
   air: z.object({ light: z.number().min(0).default(0.6), depth: z.number().positive().default(80) }).prefault({}),
   /** Distance haze, into the colour of the horizon. */
   haze: z.number().min(0).max(0.02).default(0.0024),
-  /** Light the front of a clear adds to the snow as it rolls out over it. */
-  front: z.number().min(0).default(0.5),
+  /**
+   * The light a clear and a landing send through the ice (`frontLight`, `strikeNode` in shared.ts).
+   * It comes out where the ice is broken: in the cracks, some way (`spread`, world units) into the
+   * snow beside them, along the water and in the joints of the ridges; and more or less of it comes
+   * up through the snow, for no two floes are equally thick. `landing` is a landing's light beside a
+   * clear's, `gentle` that of a piece only set down beside a hard drop's.
+   */
+  glow: z
+    .object({
+      light: z.number().min(0).default(1),
+      spread: z.number().positive().default(1.2),
+      snow: z.number().min(0).max(1).default(0.3),
+      ridge: z.number().min(0).max(1).default(0.45),
+      water: z.number().min(0).default(0.35),
+      landing: z.number().min(0).default(0.8),
+      gentle: z.number().min(0).max(1).default(0.5),
+      color: zColor.default('#2894ff'),
+      core: zColor.default('#9cdcff'),
+    })
+    .prefault({}),
   /** How far the ice reaches. */
   far: z.number().positive().default(1150),
 });
@@ -250,7 +268,7 @@ export const ice: ComponentFactory<Params> = {
     s.field = field;
     ctx.ground.provide((x, zz) => field.height(x, zz));
     const detail = ctx.quality.detail;
-    const builder = buildIce(field, { far: p.far, edge: p.edge.height, share: detail === 'low' ? 0.5 : detail === 'medium' ? 0.75 : 1 });
+    const builder = buildIce(field, { far: p.far, edge: p.edge.height, share: detail === 'low' ? 0.68 : detail === 'medium' ? 0.82 : 1 });
     let slice = builder.next();
     while (!slice.done) {
       await new Promise<void>((r) => setTimeout(r, 0));
@@ -318,10 +336,11 @@ export const ice: ComponentFactory<Params> = {
         const b = vec3(at.x.mul(0.82).add(at.z.mul(0.57)), at.y.mul(1.9).add(at.x.mul(0.34)).add(warp), at.z.mul(0.82).sub(at.x.mul(0.57)).add(warp)).div(p.relief.block).toVar();
         const id = floor(b).toVar();
         const h = hashNode(cast<F>(id.x.add(id.y.mul(17.3))), cast<F>(id.z.add(id.y.mul(7.1)))).toVar();
-        bumped.addAssign(vec3(h.x.sub(0.5), h.x.add(h.y).sub(1).mul(0.35), h.y.sub(0.5)).mul(heap.mul(p.relief.rubble)));
-        // Dark joints, while a pixel can still show them.
         const f = fract(b);
-        const gap = min(min(f.x, float(1).sub(f.x)), min(min(f.y, float(1).sub(f.y)), min(f.z, float(1).sub(f.z))));
+        const gap = min(min(f.x, float(1).sub(f.x)), min(min(f.y, float(1).sub(f.y)), min(f.z, float(1).sub(f.z)))).toVar();
+        // Snow has filled the corners: a block's own tilt fades towards its edges.
+        bumped.addAssign(vec3(h.x.sub(0.5), h.x.add(h.y).sub(1).mul(0.35), h.y.sub(0.5)).mul(heap.mul(p.relief.rubble)).mul(smoothstep(0, 0.24, gap)));
+        // Dark joints, while a pixel can still show them.
         joint.assign(float(1).sub(smoothstep(0.02, 0.13, gap)).mul(heap).mul(exp(dist.div(-90))));
       });
       const normal = normalize(bumped);
@@ -340,14 +359,17 @@ export const ice: ComponentFactory<Params> = {
       const pixel = fwidth(apart).toVar();
       const wide = clamp(mx_noise_float(at.xz.mul(0.021).add(3.3)).mul(1.5).add(0.36), 0, 1).mul(p.floes.crack).toVar();
       // They run between the ridges, not over them.
-      const there = smoothstep(0.04, 0.2, wide).mul(clamp(wide.add(0.2).div(max(pixel, 0.05)), 0, 1)).mul(float(1).sub(smoothstep(0.02, 0.4, heap)));
+      const level = float(1).sub(smoothstep(0.02, 0.4, heap)).toVar();
+      const parted = smoothstep(0.04, 0.2, wide).toVar();
+      const there = parted.mul(clamp(wide.add(0.2).div(max(pixel, 0.05)), 0, 1)).mul(level).toVar();
       const crack = float(1).sub(smoothstep(wide.mul(0.5), wide.mul(0.5).add(max(pixel, 0.16)), apart)).mul(there);
       const rim = smoothstep(wide.mul(0.5), wide.add(0.5), apart).mul(float(1).sub(smoothstep(wide.add(0.6), wide.add(2.8), apart))).mul(there);
 
       const lit = clamp(caught.add(p.relief.flat).add(rim.mul(p.floes.rim)), 0, 1).mul(float(1).sub(a.z.mul(0.92)));
-      const tone = plate.sub(0.5).mul(p.floes.tone).add(1).add(mx_noise_float(at.xz.mul(0.017)).mul(0.22));
+      // No two floes are the same white, but where they have frozen together one passes into the other.
+      const tone = plate.sub(0.5).mul(p.floes.tone).mul(smoothstep(0, 0.34, gap)).add(1).add(mx_noise_float(at.xz.mul(0.017)).mul(0.22));
       const hollow = carved.mul(0.3).add(0.82).mul(float(1).sub(a.z.mul(0.3))).mul(tone);
-      let snow: V3 = cast<V3>(mix(cast<V3>(u.shade).mul(hollow), cast<V3>(u.lit), lit).mul(float(1).sub(crack.mul(p.floes.dark))).mul(float(1).sub(joint.mul(0.5))).mul(own.light));
+      const snow = mix(cast<V3>(u.shade).mul(hollow), cast<V3>(u.lit), lit).mul(float(1).sub(crack.mul(p.floes.dark))).mul(float(1).sub(joint.mul(0.5))).mul(own.light).toVar();
 
       // ---- The broken edge: snow lit along its lip, the blue face of the ice above the water where one looks across it.
       const grain = mx_noise_float(at.xz.mul(1.3)).mul(0.16).mul(exp(dist.div(-90)));
@@ -360,9 +382,22 @@ export const ice: ComponentFactory<Params> = {
       const wet = dot(cast<V3>(u.lit).add(cast<V3>(u.shade)), vec3(0.3, 0.4, 0.3)).mul(bare.mul(p.edge.light));
       const blue = colour(p.edge.color).mul(wet);
       const lip = float(1).sub(smoothstep(0.2, 1.5, a.y.add(grain))).mul(float(1).sub(face));
-      snow = cast<V3>(mix(snow, cast<V3>(u.lit), lip.mul(0.34)));
-      snow = cast<V3>(mix(snow, blue.mul(0.55).add(cast<V3>(u.shade).mul(0.3)), face));
-      const ground = snow.mul(quiet).mul(clearFront(at).mul(p.front).add(1)).toVar();
+      snow.assign(mix(snow, cast<V3>(u.lit), lip.mul(0.34)));
+      snow.assign(mix(snow, blue.mul(0.55).add(cast<V3>(u.shade).mul(0.3)), face));
+
+      // ---- The light of a clear or a landing, running through the ice: it comes out where the ice is broken.
+      const inside = frontLight(at, time).add(strikeNode(s, at, time).mul(p.glow.landing)).mul(p.glow.light).toVar();
+      If(inside.greaterThan(0.004), () => {
+        const beside = exp(max(apart.sub(wide.mul(0.5)), 0).div(max(pixel, p.glow.spread).negate()));
+        const seam = parted.mul(0.72).add(0.28).mul(clamp(float(p.glow.spread * 2.2).div(max(pixel, 0.05)), 0.2, 1)).mul(level);
+        // A thin floe lets a good part of it up through the snow, a thick one hardly any; the tongues of snow lie dark on it.
+        const drifts = mx_noise_float(at.xz.div(9)).mul(0.7).add(mx_noise_float(at.xz.div(2.7)).mul(0.4)).add(1);
+        const thin = plate.mul(plate).mul(1.5).add(0.35).mul(smoothstep(0, 0.3, gap).mul(0.5).add(0.5)).mul(float(1).sub(carved.mul(0.55))).mul(drifts);
+        const out = max(max(beside.mul(seam), thin.mul(p.glow.snow)), max(joint.add(heap.mul(0.4)).mul(p.glow.ridge), face.mul(1.1).add(lip.mul(0.45))));
+        const hot = mix(colour(p.glow.color), colour(p.glow.core), clamp(crack.mul(inside), 0, 1).mul(0.6));
+        snow.assign(mix(snow, hot, clamp(out.mul(inside), 0, 0.94)));
+      });
+      const ground = snow.mul(quiet).toVar();
 
       // ---- Water: black, and a mirror. It shows the sky and the display upside down.
       If(open.greaterThan(0.002), () => {
@@ -388,8 +423,8 @@ export const ice: ComponentFactory<Params> = {
           .mul(mix(fresnel, float(1), p.water.mirror))
           .add(arcs.mul(spark.mul(p.water.glitter).add(p.water.arcs)).mul(mix(fresnel, float(1), p.water.keep)))
           .mul(own.water);
-        // The ice goes on under water a little way.
-        const shelf = blue.mul(exp(min(lead, 0).div(0.7))).mul(0.2);
+        // The ice goes on under water a little way; what runs through it lights the water there.
+        const shelf = blue.mul(exp(min(lead, 0).div(0.7))).mul(0.2).add(colour(p.glow.color).mul(exp(min(lead, 0).div(1.7)).mul(inside).mul(p.glow.water)));
         const sea = cast<V3>(u.water)
           .add(shelf)
           .add(cast<V3>(u.shade).mul(skin.mul(0.3)))
@@ -403,8 +438,8 @@ export const ice: ComponentFactory<Params> = {
       ground.addAssign(softNode(v, s).mul(veilNode(v, s)).mul(depth.mul(p.air.light).mul(own.air)));
       // ---- Haze, into the frost smoke on the horizon.
       const clear = bell(cast<F>(dist.mul(p.haze)));
-      const level = cast<V3>(normalize(vec3(v.x, 0.01, v.z)));
-      return mix(mix(skyNode(level, s), cast<V3>(u.bank).mul(quiet), 0.75), ground, clear);
+      const yonder = cast<V3>(normalize(vec3(v.x, 0.01, v.z)));
+      return mix(mix(skyNode(yonder, s), cast<V3>(u.bank).mul(quiet), 0.75), ground, clear);
     })() as unknown as V3;
 
     // Drawn twice: black, in the solid world, so that it hides what lies behind it; then as light,
@@ -432,6 +467,7 @@ export const ice: ComponentFactory<Params> = {
     lightMesh.name = 'sundog:ice';
     const group = new Group();
     group.add(solid, lightMesh);
+    const landings = new Landings(p.glow.gentle);
 
     return {
       object: group,
@@ -439,6 +475,10 @@ export const ice: ComponentFactory<Params> = {
       update(frame) {
         tick(s, ctx, frame);
         clock.value += Math.min(0.1, frame.dt) * turningOf(ctx.quality.reducedMotion);
+      },
+      onGameEvent(e) {
+        const strength = landings.of(e, ctx.uniforms.time.value);
+        if (strength > 0 && 'column' in e && e.column !== undefined) strike(s, ctx, e.column, strength);
       },
       setPresence(k) {
         own.presence.value = k;

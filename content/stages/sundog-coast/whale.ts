@@ -1,12 +1,13 @@
-import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type Object3D } from 'three/webgpu';
-import { attribute, cameraPosition, clamp, cos, dot, exp, float, fract, max, mix, mx_noise_float, normalize, pow, select, sin, smoothstep, sqrt, step, uniform, vec3 } from 'three/tsl';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type Object3D, type Texture } from 'three/webgpu';
+import { attribute, cameraPosition, clamp, cos, dot, exp, float, fract, max, mix, mx_noise_float, normalize, positionWorld, pow, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec3, vec4 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, noBloom, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { PIXEL, spectrum } from './crystals';
 import type { IceField } from './iceField';
 import { BLOWHOLE, BLOW_AT, BREATH_TIME, HEAD, TAIL, bodyAt, breathAt, calmOf, type WhalePose } from './motion';
+import { blowNode, bodyNode } from './motionNodes';
 import { EYE, type Rgb } from './optics';
 import { bell, cast, type F, type V3, type V4 } from './opticsNodes';
-import { iceOf, release, skyNode, softNode, sundog, tick, windNode } from './shared';
+import { iceOf, nightUndone, release, skyNode, softNode, sundog, tick, windNode } from './shared';
 
 const pair = (a: number, b: number) => z.tuple([z.number().min(0), z.number().min(0)]).default([a, b]);
 const zPlace = z.object({
@@ -38,8 +39,16 @@ const schema = z.object({
   pixels: pair(1.7, 3.6),
   breathPixels: pair(2, 13),
   brightness: z.number().min(0).default(1),
-  /** The wet skin: how much of the sky and of the display it mirrors where one looks along it, the shine of the light itself on its back, and the light from above that shows its form. */
-  gloss: z.object({ sky: z.number().min(0).default(2), arcs: z.number().min(0).default(2.4), light: z.number().min(0).default(1.6), form: z.number().min(0).default(1.3) }).prefault({}),
+  /** The wet skin: how much of the sky and of the display it mirrors where one looks along it, the shine of the light itself on its back, the light that falls on it and shows its form and markings, and how much of all that the body itself shows under its dots. */
+  gloss: z
+    .object({
+      sky: z.number().min(0).default(1.5),
+      arcs: z.number().min(0).default(2),
+      light: z.number().min(0).default(2.4),
+      form: z.number().min(0).default(0.7),
+      body: z.number().min(0).default(0.6),
+    })
+    .prefault({}),
   /**
    * The breath: its height and half width at the top (world units), the seconds it blows for, the
    * life of a drop (s), how fast the wind takes it (world units a second) and how far to the side
@@ -156,7 +165,8 @@ const RIPPLE = 3;
  * A humpback comes up to breathe in a lead: its head parts the black water, it blows, its back
  * slides over and arches, and as it goes down its flukes lift clear, streaming, and slip under. The
  * breath freezes as it hangs: the steam becomes diamond dust, falls glittering in the colours of the
- * display and drifts away on the wind. Its skin is wet and black, and mirrors the sky and the arcs.
+ * display and drifts away on the wind. Its skin is wet and dark, with the pale marks a humpback has,
+ * and mirrors the sky and the arcs.
  *
  * The body is the shared humpback model, bent and moved by the pure functions `breathAt` and
  * `bodyAt` (motion.ts) instead of its swimming clip, which has no breath in it; the shader does the
@@ -175,11 +185,10 @@ export const whale: ComponentFactory<Params> = {
     const scaled = (n: number): number => scaledCount(n, ctx.quality.detail, ctx.quality.particles);
     const counts = [scaled(p.skin), scaled(p.breath), scaled(p.drips), scaled(p.wake)] as const;
 
-    // ---- The model: dots on its surface and the surface itself, in body lengths; then it is let go.
+    // ---- The model: dots on its surface and the surface itself, in body lengths. Its picture stays in use.
     const gltf = await ctx.assets.loadGLTF(p.src);
-    const taken = sampleModelDots(gltf.scene, Math.ceil(counts[SKIN] * 2.4) + 200, p.seed, undefined, null);
+    const taken = sampleModelDots(gltf.scene, Math.ceil(counts[SKIN] * 2.4) + 200, p.seed);
     const surface = surfaceOf(gltf.scene);
-    ctx.assets.release(p.src);
     const frame = frameOf(surface.positions);
     const points = intoBody(taken.positions, frame);
     const facing = intoBody(taken.normals, frame, true);
@@ -220,6 +229,7 @@ export const whale: ComponentFactory<Params> = {
       for (let c = 0; c < 3; c++) {
         positions[i * 3 + c] = points[k * 3 + c]!;
         extra[i * 4 + c] = facing[k * 3 + c]!;
+        colors[i * 3 + c] = taken.colors[k * 3 + c]!;
       }
     };
     for (const k of skin) {
@@ -270,15 +280,11 @@ export const whale: ComponentFactory<Params> = {
     const place = cast<V4>(placeU);
     const hole = cast<V4>(holeU);
 
-    /** `bodyAt` in motion.ts, set down in the world (the arc's chord by its series: exact to a millionth here). */
+    /** `bodyAt` in motion.ts, set down in the world. */
     const bent = (b: V3): V3 => {
-      const half = now.w.mul(b.z).mul(0.5);
-      const h2 = half.mul(half);
-      const chord = b.z.mul(float(1).sub(h2.div(6)).add(h2.mul(h2).div(120)));
-      const angle = now.z.add(half.mul(2));
-      const mean = now.z.add(half);
-      const ahead = now.x.add(cos(mean).mul(chord)).sub(sin(angle).mul(b.y)).mul(p.length);
-      const up = now.y.add(sin(mean).mul(chord)).add(cos(angle).mul(b.y)).mul(p.length);
+      const at = bodyNode(now, cast<F>(b.z), cast<F>(b.y));
+      const ahead = at.forward.mul(p.length);
+      const up = at.height.mul(p.length);
       const aside = b.x.mul(p.length);
       return cast<V3>(vec3(place.x.add(place.z.mul(ahead)).sub(place.w.mul(aside)), up.add(base), place.y.add(place.w.mul(ahead)).add(place.z.mul(aside))));
     };
@@ -288,6 +294,38 @@ export const whale: ComponentFactory<Params> = {
       const ahead = cos(angle).mul(face.z).sub(sin(angle).mul(face.y));
       const up = sin(angle).mul(face.z).add(cos(angle).mul(face.y));
       return cast<V3>(vec3(place.z.mul(ahead).sub(place.w.mul(face.x)), up, place.w.mul(ahead).add(place.z.mul(face.x))));
+    };
+    /**
+     * The wet skin at a place that faces `face`, as light: what falls on it from the sky, from the
+     * snow all round and past it from the low light behind it, through the colour the animal has
+     * there; and what it mirrors, most where one looks along it, so that its contour is drawn by the
+     * sky. `film` is the water that runs over it.
+     */
+    const wetSkin = (at: V3, face: V3, hide: V3, home: V3): V3 => {
+      const w = cast<V3>(normalize(at.sub(cameraPosition)));
+      const cosine = dot(w, face);
+      const v = cast<V3>(normalize(w.sub(face.mul(cosine.mul(2)))));
+      const fresnel = pow(float(1).sub(clamp(cosine.negate(), 0, 1)), 5).mul(0.97).add(0.03);
+      const sky = skyNode(cast<V3>(normalize(vec3(v.x, max(v.y, 0.01), v.z))), s).mul(smoothstep(-0.12, 0.12, v.y));
+      const towards = max(dot(v, s.nodes.dir), 0);
+      const shine = pow(towards, 26).add(pow(towards, 5).mul(0.28));
+      const above = face.y.mul(0.5).add(0.5);
+      const round = smoothstep(-0.35, 0.7, dot(face, s.nodes.dir));
+      const below = float(1).sub(above);
+      const falls = cast<V3>(s.u.shade)
+        .mul(above.mul(above).mul(0.7).add(0.8))
+        .add(cast<V3>(s.u.lit).mul(above.mul(above).mul(0.1).add(below.mul(below).mul(0.34)).add(round.mul(round).mul(0.7))));
+      const film = mx_noise_float(vec3(home.x.mul(34), home.z.mul(20).add(time.mul(0.7 * calmer)), time.mul(0.45 * calmer))).mul(0.5).add(1);
+      return cast<V3>(
+        // Nearly black as it is, it would be a hole in the water: the eye is used to the dark.
+        falls
+          .mul(hide.mul(1.25).add(0.2))
+          .mul(p.gloss.form)
+          .add(sky.mul(fresnel.mul(p.gloss.sky)))
+          .add(softNode(v, s).mul(fresnel.mul(p.gloss.arcs)))
+          .add(cast<V3>(s.u.light).mul(shine.mul(fresnel.add(0.02)).mul(p.gloss.light)))
+          .mul(film),
+      );
     };
     const is = (d: DotNodes, kind: number) => d.extra.w.sub(kind).abs().lessThan(0.5);
     const breathAge = (d: DotNodes): F => cast<F>(max(age.sub(BLOW_AT).sub(d.extra.x), 0));
@@ -311,9 +349,7 @@ export const whale: ComponentFactory<Params> = {
         const dropped = body.sub(vec3(0, fallen.mul(fallen).mul(p.fall / 2), 0));
         // The breath: `blowAt` in motion.ts, then the wind and the eddies have it.
         const a = breathAge(d);
-        const t = clamp(a.div(d.extra.y), 0, 1);
-        const up = float(1).sub(exp(a.div(-0.42))).mul(float(1).sub(t.mul(t).mul(0.35)));
-        const out = float(1).sub(exp(a.div(-1.5))).mul(0.88).add(0.12);
+        const { t, up, out } = blowNode(a, cast<F>(d.extra.y));
         const on = hole.w.mul(d.extra.x);
         const crown = hole.xyz
           .add(vec3(place.z.mul(on), 0, place.w.mul(on)))
@@ -325,33 +361,16 @@ export const whale: ComponentFactory<Params> = {
       },
       light: (d, at) => {
         const w = cast<V3>(normalize(at.sub(cameraPosition)));
-        const face = turned(d.home, d.extra.xyz as V3);
-        const cosine = dot(w, face);
-        // What the wet skin mirrors; the breath and the ripples are looked at straight.
-        const mirrored = w.sub(face.mul(cosine.mul(2)));
-        const wet = is(d, SKIN).or(is(d, DRIP));
-        const v = cast<V3>(select(wet, normalize(mirrored), w));
-        const arcs = softNode(v, s);
+        const arcs = softNode(w, s);
         const glint = bell(cast<F>(fract(time.mul(calmer).div(d.extraB.z).add(d.extraB.y)).sub(0.5).div(p.blow.flash)));
 
-        // ---- Skin: a black mirror, brighter where one looks along it, with the light's own shine on its back, and water running over it.
-        const fresnel = pow(float(1).sub(clamp(cosine.negate(), 0, 1)), 3).mul(0.95).add(0.05);
-        const sky = skyNode(cast<V3>(normalize(vec3(v.x, max(v.y, 0.01), v.z))), s).mul(smoothstep(-0.12, 0.12, v.y));
-        const towards = max(dot(v, s.nodes.dir), 0);
-        const shine = pow(towards, 26).add(pow(towards, 5).mul(0.28));
-        const above = face.y.mul(0.5).add(0.5);
-        const film = mx_noise_float(vec3(d.home.x.mul(34), d.home.z.mul(20).add(time.mul(0.7 * calmer)), time.mul(0.45 * calmer))).mul(0.9).add(1);
-        const skinLight = sky
-          .mul(fresnel.mul(p.gloss.sky))
-          .add(arcs.mul(fresnel.mul(p.gloss.arcs)))
-          .add(cast<V3>(s.u.light).mul(shine.mul(p.gloss.light)))
-          .add(cast<V3>(s.u.lit).add(cast<V3>(s.u.shade)).mul(above.mul(above).mul(0.5 * p.gloss.form)))
-          .mul(film);
+        // ---- Skin: points of what is there, few of them bright, for they lie three deep; and now and then a drop on it catches the light.
+        const few = d.extraB.x.mul(d.extraB.x).mul(d.extraB.x);
+        const skinLight = wetSkin(at, turned(d.home, d.extra.xyz as V3), cast<V3>(d.color), cast<V3>(d.home)).mul(few.mul(1.3).add(0.06).add(glint.mul(0.7)));
 
         // ---- Breath: steam with the light coming through it, then crystals that flash.
         const a = breathAge(d);
-        const t = clamp(a.div(d.extra.y), 0, 1);
-        const seen = smoothstep(0, 0.04, t).mul(float(1).sub(smoothstep(0.3, 1, t)));
+        const { seen } = blowNode(a, cast<F>(d.extra.y));
         const frozen = smoothstep(0.8, 3.6, a);
         const soft = pow(float(2).div(max(d.size.div(PIXEL * reach), 2)), 1.25);
         const through = exp(float(1).sub(dot(w, s.nodes.dir)).mul(-8)).mul(1.3).add(0.45);
@@ -390,13 +409,16 @@ export const whale: ComponentFactory<Params> = {
       stretch: (d) => select(is(d, DRIP), vec3(0, dripAge(d).mul(p.fall * 0.035), 0), vec3(0, 0, 0)) as never,
     });
 
-    // ---- The body itself, nearly black, so that it hides its far side and the ice behind it.
+    // ---- The body under them, drawn like the ice: black, so that it hides its far side and the ice behind it, then the light of its skin.
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(intoBody(surface.positions, frame), 3));
+    geometry.setAttribute('normal', new BufferAttribute(intoBody(surface.normals, frame, true), 3));
+    geometry.setAttribute('uv', new BufferAttribute(surface.uvs, 2));
     geometry.setIndex(new BufferAttribute(surface.index, 1));
+    const home = cast<V3>(attribute<'vec3'>('position', 'vec3'));
     const black = new MeshBasicNodeMaterial();
-    black.positionNode = bent(cast<V3>(attribute<'vec3'>('position', 'vec3')));
-    black.colorNode = cast<V3>(cast<V3>(s.u.water).add(cast<V3>(s.u.shade).mul(0.08)));
+    black.positionNode = bent(home);
+    black.colorNode = vec4(0, 0, 0, 1);
     black.fog = false;
     black.polygonOffset = true;
     black.polygonOffsetFactor = 1;
@@ -405,8 +427,29 @@ export const whale: ComponentFactory<Params> = {
     const body = new Mesh(geometry, black);
     body.name = 'sundog:whale';
     body.frustumCulled = false;
+    const presence = floatUniform(1);
+    const skinMaterial = new MeshBasicNodeMaterial();
+    skinMaterial.positionNode = bent(home);
+    const faces = cast<V3>(normalize(varying(turned(home, cast<V3>(attribute<'vec3'>('normal', 'vec3'))))));
+    const hide = surface.picture ? cast<V3>(texture(surface.picture, attribute<'vec2'>('uv', 'vec2')).rgb) : cast<V3>(vec3(0.12, 0.12, 0.13));
+    skinMaterial.colorNode = vec4(
+      wetSkin(cast<V3>(positionWorld), faces, hide, cast<V3>(varying(home)))
+        .mul(clearFront(positionWorld).mul(0.6).add(1))
+        .mul(nightUndone())
+        .mul(presence.mul(p.gloss.body)),
+      1,
+    );
+    skinMaterial.transparent = true;
+    skinMaterial.blending = AdditiveBlending;
+    skinMaterial.depthWrite = false;
+    skinMaterial.fog = false;
+    noBloom(skinMaterial);
+    const lit = new Mesh(geometry, skinMaterial);
+    lit.renderOrder = -5;
+    lit.name = 'sundog:whale:skin';
+    lit.frustumCulled = false;
     const group = new Group();
-    group.add(body, cloud.object);
+    group.add(body, lit, cloud.object);
     group.visible = false;
 
     const end = Math.max(BREATH_TIME, BLOW_AT + p.blow.seconds + p.blow.life[1]);
@@ -462,12 +505,15 @@ export const whale: ComponentFactory<Params> = {
       },
       setPresence(k) {
         cloud.setPresence(k);
+        presence.value = k;
         body.visible = k > 0.5;
       },
       dispose() {
         cloud.dispose();
         geometry.dispose();
         black.dispose();
+        skinMaterial.dispose();
+        ctx.assets.release(p.src);
         release(ctx, s);
       },
     };
@@ -479,8 +525,8 @@ function distanceTo(at: readonly [number, number], base: number): number {
   return Math.hypot(at[0] - EYE[0], base - EYE[1], at[1] - EYE[2]);
 }
 
-/** All of a model's triangles as it stands in its rest pose, in the space of its root. */
-function surfaceOf(root: Object3D): { positions: Float32Array; index: Uint32Array } {
+/** All of a model's triangles as it stands in its rest pose, in the space of its root, the way they face, and the picture on them. */
+function surfaceOf(root: Object3D): { positions: Float32Array; normals: Float32Array; uvs: Float32Array; index: Uint32Array; picture: Texture | null } {
   root.updateWorldMatrix(true, true);
   const toRoot = root.matrixWorld.clone().invert();
   const meshes: Mesh[] = [];
@@ -488,7 +534,9 @@ function surfaceOf(root: Object3D): { positions: Float32Array; index: Uint32Arra
     if (o instanceof Mesh) meshes.push(o as Mesh);
   });
   const positions: number[] = [];
+  const uvs: number[] = [];
   const index: number[] = [];
+  let picture: Texture | null = null;
   const v = new Vector3();
   for (const mesh of meshes) {
     const start = positions.length / 3;
@@ -498,9 +546,31 @@ function surfaceOf(root: Object3D): { positions: Float32Array; index: Uint32Arra
       mesh.getVertexPosition(i, v).applyMatrix4(mesh.matrixWorld).applyMatrix4(toRoot);
       positions.push(v.x, v.y, v.z);
     }
+    const uv = mesh.geometry.getAttribute('uv');
+    for (let i = 0; i < vertices; i++) uvs.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
+    picture ??= (mesh.material as { map?: Texture | null }).map ?? null;
     const own = mesh.geometry.getIndex();
     const corners = own ? own.count : vertices;
     for (let i = 0; i < corners; i++) index.push(start + (own ? own.getX(i) : i));
   }
-  return { positions: Float32Array.from(positions), index: Uint32Array.from(index) };
+  // The way each corner faces, from the triangles as they stand; corners that only the picture's seams hold apart face the same way.
+  const normals = new Float32Array(positions.length);
+  const shared = new Map<string, number>();
+  const first = Array.from({ length: positions.length / 3 }, (_, i) => {
+    const key = [0, 1, 2].map((c) => Math.round(positions[i * 3 + c]! * 1e3)).join();
+    return shared.get(key) ?? (shared.set(key, i), i);
+  });
+  for (let i = 0; i < index.length; i += 3) {
+    const [a, b, c] = [first[index[i]!]!, first[index[i + 1]!]!, first[index[i + 2]!]!];
+    const e = [0, 1, 2].map((k) => positions[b * 3 + k]! - positions[a * 3 + k]!) as [number, number, number];
+    const f = [0, 1, 2].map((k) => positions[c * 3 + k]! - positions[a * 3 + k]!) as [number, number, number];
+    const n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    for (const corner of [a, b, c]) for (let k = 0; k < 3; k++) normals[corner * 3 + k]! += n[k]!;
+  }
+  for (let i = 0; i < first.length; i++) {
+    const from = first[i]! * 3;
+    const l = first[i] === i ? Math.hypot(normals[from]!, normals[from + 1]!, normals[from + 2]!) || 1 : 1;
+    for (let k = 0; k < 3; k++) normals[i * 3 + k] = normals[from + k]! / l;
+  }
+  return { positions: Float32Array.from(positions), normals, uvs: Float32Array.from(uvs), index: Uint32Array.from(index), picture };
 }

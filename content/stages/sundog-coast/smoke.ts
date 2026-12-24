@@ -1,11 +1,12 @@
 import { cameraPosition, dot, exp, float, fract, mx_noise_float, normalize, smoothstep, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { PIXEL } from './crystals';
 import type { IceField } from './iceField';
-import { LEAN, calmOf } from './motion';
+import { calmOf } from './motion';
+import { smokeNode } from './motionNodes';
 import { EYE, inPicture, openness, type Calm } from './optics';
 import { cast, opennessNode, type F, type V3 } from './opticsNodes';
-import { iceOf, release, softNode, sundog, tick, windNode } from './shared';
+import { frontLight, iceOf, release, softNode, sundog, tick, windNode } from './shared';
 
 const schema = z.object({
   /** Dots at High detail. */
@@ -38,6 +39,8 @@ const schema = z.object({
   /** How much brighter it is where the light shines through it, and where the display crosses it. */
   through: z.number().min(0).default(1.4),
   arcs: z.number().min(0).default(0.9),
+  /** Light a clear adds to it as it passes in the ice below. */
+  front: z.number().min(0).default(0.9),
 });
 type Params = z.infer<typeof schema>;
 
@@ -178,8 +181,9 @@ export const smoke: ComponentFactory<Params> = {
       name: 'sundog:smoke:particles',
       position: (d) => {
         const a = ageOf(d);
-        const rise = a.mul(float(1.5).sub(a.mul(0.5))).mul(d.extra.z).mul(height);
-        const lean = a.mul(LEAN).add(a.mul(a).mul(1 - LEAN)).mul(d.extra.y).mul(d.extra.w).mul(wind).mul(p.speed * calmer);
+        const way = smokeNode(a);
+        const rise = way.rise.mul(d.extra.z).mul(height);
+        const lean = way.lean.mul(d.extra.y).mul(d.extra.w).mul(wind).mul(p.speed * calmer);
         const wide = a.mul(p.width[1] - p.width[0]).add(p.width[0]).mul(d.extra.w);
         const up = d.home.add(vec3(d.extraB.x.mul(wide), rise, d.extraB.y.mul(wide))).add(windNode(d.home.x as F, p.outward).mul(lean));
         // It curls more the longer it has been in the air.
@@ -195,10 +199,10 @@ export const smoke: ComponentFactory<Params> = {
         const born = clock.sub(a.mul(d.extra.y));
         const n = mx_noise_float(vec3(d.extraB.z.mul(91), d.home.x.mul(d.extraB.w).div(9), born.div(p.puff.seconds)));
         const puff = smoothstep(-0.12, 0.4, n).mul(1 - p.puff.between).add(p.puff.between);
-        const seen = smoothstep(0, 0.12, a).mul(float(1).sub(smoothstep(0.42, 1, a)));
+        const { seen } = smokeNode(a);
         const behind = exp(float(1).sub(dot(w, s.nodes.dir)).mul(-9)).mul(p.through).add(0.55);
         const lit = cast<V3>(s.u.smoke).mul(behind).add(softNode(w, s).mul(p.arcs));
-        return lit.mul(d.color).mul(seen.mul(puff).mul(opennessNode(w, s.o.calm))).mul(clearFront(at).mul(0.8).add(1)).mul(p.brightness) as never;
+        return lit.mul(d.color).mul(seen.mul(puff).mul(opennessNode(w, s.o.calm))).mul(frontLight(at, time).mul(p.front).add(1)).mul(p.brightness) as never;
       },
       scale: (d) => ageOf(d).mul(1.2).add(0.7) as never,
     });

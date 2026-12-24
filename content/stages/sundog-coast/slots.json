@@ -47,7 +47,7 @@
           "clearWave": 0.8,
           "seed": 5,
           "occlude": { "fill": 0.9, "color": "#0a101c" },
-          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.3, "edge": 1.3, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.01, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.45, "edge": 1.35, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.01, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.7 }
         }
       },
       "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
@@ -97,7 +97,7 @@
           "clearWave": 0.8,
           "seed": 11,
           "occlude": { "fill": 0.9, "color": "#0a101c" },
-          "glow": { "color": "#a9c8ff", "textureMix": 0.4, "core": 0.25, "edge": 1.35, "twinkle": 0.3, "sparkle": 0.05, "drift": 0.01, "flow": 0.08, "shed": 0, "breathe": 0.3, "shimmer": 0.35, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+          "glow": { "color": "#a9c8ff", "textureMix": 0.4, "core": 0.42, "edge": 1.4, "twinkle": 0.3, "sparkle": 0.05, "drift": 0.01, "flow": 0.08, "shed": 0, "breathe": 0.3, "shimmer": 0.35, "overlay": 0.4, "size": 1.1, "brightness": 1.7 }
         }
       },
       "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
@@ -148,7 +148,7 @@
           "clearWave": 0.8,
           "seed": 17,
           "occlude": { "fill": 0.88, "color": "#161b26" },
-          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.35, "edge": 1.2, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.02, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.1 }
+          "glow": { "color": "#a9c8ff", "textureMix": 0.5, "core": 0.5, "edge": 1.3, "twinkle": 0.35, "sparkle": 0.06, "drift": 0.02, "flow": 0.05, "shed": 0.03, "shedLife": 1.6, "shedSpread": 0.5, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.4, "size": 1.1, "brightness": 1.7 }
         }
       },
       "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.9, "min": 0 }]
@@ -186,7 +186,7 @@
           "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.5, "edge": 0.9, "twinkle": 0.8, "sparkle": 0.3, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
         }
       },
-      "bind": []
+      "bind": [{ "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "brightness", "amount": 2.5 }]
     },
     "events": []
   },
@@ -224,7 +224,7 @@
           "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.4, "edge": 1, "twinkle": 0.8, "sparkle": 0.3, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
         }
       },
-      "bind": []
+      "bind": [{ "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "brightness", "amount": 2.5 }]
     },
     "events": []
   },
@@ -308,7 +308,7 @@
           "glow": { "color": "#bcd6ff", "textureMix": 0.25, "core": 0.4, "edge": 1, "twinkle": 0.8, "sparkle": 0.35, "drift": 0, "flow": 0, "shed": 0, "breathe": 0.3, "shimmer": 0.6, "size": 1, "brightness": 1 }
         }
       },
-      "bind": []
+      "bind": [{ "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "brightness", "amount": 2.5 }]
     },
     "events": []
   }

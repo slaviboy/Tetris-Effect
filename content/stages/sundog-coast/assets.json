@@ -47,7 +47,14 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "how powder, lifted dust and the breathing whale move"
+      "purpose": "how smoke, blowing snow, powder, lifted dust, the light in the ice and the breathing whale move"
+    },
+    {
+      "path": "motionNodes.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the same movements for the shaders (TSL)"
     },
     {
       "path": "iceField.ts",
