@@ -1,0 +1,25 @@
+{
+  "uid": "d41f797b9bed4347ae976324a75e532f",
+  "name": "Limonite dripstone",
+  "page": "https://sketchfab.com/3d-models/limonite-dripstone-d41f797b9bed4347ae976324a75e532f",
+  "author": {
+    "name": "Virtual Museums of Małopolska",
+    "username": "WirtualneMuzeaMalopolski",
+    "profile": "https://sketchfab.com/WirtualneMuzeaMalopolski"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Limonite dripstone\" by Virtual Museums of Małopolska (https://sketchfab.com/3d-models/limonite-dripstone-d41f797b9bed4347ae976324a75e532f), CC0 Public Domain",
+  "downloaded": "2026-12-24",
+  "faces": 240372,
+  "vertices": 120104,
+  "animations": 0,
+  "files": [
+    {
+      "path": "flowstone.gltf.zip",
+      "md5": "03904dfbbaa0d9b5f6304319d2f81664",
+      "size": 14987135,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

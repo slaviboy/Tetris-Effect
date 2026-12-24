@@ -1,8 +1,8 @@
 # Handoff: Echo Hollow
 
-`content/stages/echo-hollow/`, order 41, blocks orchid (`#d872ff`), track "What the Dark Says Back" (86 BPM, four beats to the bar, C phrygian). **Finished as code** (24 December 2026, second pass): every state has been looked at on both backends, at 16:9, Low, Ultra and with reduced motion; its own tests, `slots.json` and `assets.json` are written. The real game with its track has been looked at as well; measured (PERFORMANCE.md) and photographed for the menus. Only the models are left.
+`content/stages/echo-hollow/`, order 41, blocks orchid (`#d872ff`), track "What the Dark Says Back" (86 BPM, four beats to the bar, C phrygian). **Finished, with its models in** (24 December 2026): every state has been looked at on both backends, at 16:9, Low, Ultra and with reduced motion; the real game with its track as well; measured (PERFORMANCE.md, before the models) and photographed for the menus. Crystals ring after every echo, a boat with a lantern lies on the lake, trout swim under it, and scanned stones stand among those of the cave.
 
-**Checks** (`node scripts/check-world.ts echo-hollow`, run after the last edit): tests ok (10 files, 140 tests), types ok, lint ok. The viewer prints no error and no warning.
+**Checks** (`node scripts/check-world.ts echo-hollow`, run after the last edit): tests ok (11 files, 150 tests), types ok, lint ok. The viewer prints no error and no warning.
 
 `stage.json` was written by hand and is the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md). One helper: `node docs/handoff/echo-hollow/places.mjs` tells whether a place in this cave can be seen and is free (how to use it is at the top of the file).
 
@@ -17,12 +17,9 @@ A vast cave in complete darkness, seen only by its echoes. Every sound the playe
 - **Answers:** a landing small and low on its side; a clear large, further with more lines; a QUAD the whole cavern from near to far over eight to ten seconds, and a stream of bats out of a gallery and round the board on both sides. Never a flash.
 - **Dangers it named:** a cloud of random points in place of a cave (edges, columns, rows of stalactites and depth must read), and too much darkness for too long.
 
-All of that is built. **Not built yet, in the words of the direction:**
+All of that is built, and so is its last sentence, *"large crystal clusters, an explorer's lantern and small boat on the lake, blind cave fish, photogrammetry scans of stalagmites and flowstone"*: see "The models in it". The fish are trout; there is no free model of a blind one.
 
-- *"Large crystal clusters, an explorer's lantern and small boat on the lake, blind cave fish, photogrammetry scans of stalagmites and flowstone."* The component they need exists (`echoFigures`); what each one is and where it goes is under "Places for models".
-- Tests: all written.
-
-One limit is missed: loading takes about 1.5 s of CPU where 1.2 s was asked. All of it runs in slices of 45 ms, so the page never stands still.
+One limit is missed: loading takes about 1.5 s of CPU where 1.2 s was asked, and the models add 0.6 s. All of it runs in slices of 45 ms, so the page never stands still.
 
 ## What the player sees
 
@@ -46,14 +43,16 @@ One limit is missed: loading takes about 1.5 s of CPU where 1.2 s was asked. All
 | `mist` | `echoMist`, `mist.ts` | 6,400 fine points and 1,800 wide wisps | 1 |
 | `glowworms` | `echoGlowworms`, `worms.ts` | 11,360 (2,700 lights, the rest beads and reflections) | 1 |
 | `bats` | `echoBats`, `bats.ts` | 23,000 for the stream, 1,270 for four single bats | 1 |
-| none yet | `echoFigures`, `figures.ts` | for the models | 2 for each kind |
+| `crystals`, `stalagmites`, `flowstone`, `boat` | `echoFigures`, `figures.ts` | 8,000, 2,600, 2,700 and 570, their images included | 2 each |
+| `cave-fish` | `model`, the host's own | 4 × 380 | 1 |
 
-About 154,400 dots and 5 draw calls of its own; 34 with the board.
+About 154,400 dots and 5 draw calls of its own, 15,400 dots and 9 draw calls for the models. With the board: 41 to 51 draw calls, 0.65 to 0.8 million triangles, 1.4 to 2.1 ms of work a frame.
 
 **Pure TypeScript, without shaders:**
 
 - `field.ts`: the cave as a distance field: halls, galleries, columns, banks, stalactites along the joints of the roof, stalagmites, draperies, the skin of folds and tiers. `air` (distance to the rock), `floor`, `roof`, `look` (a line of sight, through the mirror of the lake).
 - `scan.ts`: the survey: where the points are, with their rows, outlines, ridges and shores.
+- `figureScan.ts`: the survey of a model: rows over its faces, closer points along its edges, nothing where one cannot see; and how much of it the rock leaves uncovered.
 - `sight.ts`: a map of 256 × 112 distances made from the survey, so that bats pass behind columns.
 - `echo.ts`: how a pulse lights rock, the ring of sixteen pulses, what a landing and a clear send out.
 - `seep.ts`: the water that runs down the rock: threads, beads, spells.
@@ -63,18 +62,16 @@ About 154,400 dots and 5 draw calls of its own; 34 with the board.
 
 **With shaders:** `shared.ts` holds what all layers share in one built world (cave, pulses, drops, growth, the lantern) and the shader side of the modules above; the other files are the layers of the table; `stage.ts` registers them.
 
-**Tests:** `cave`, `echo`, `roof` (glow-worms, drips, water), `seep`, `flight`, `figures` and `stage` (all layers built together, the settings, the manifest, the slots); `music` is the composer's.
+**Tests:** `cave`, `echo`, `roof` (glow-worms, drips, water), `seep`, `flight`, `figures` (how a model is stood in the cave), `figureScan` (its points) and `stage` (all layers built together, the settings, the manifest, the models); `music` is the composer's.
 
-**Loading:** built in about 2.0 s in the viewer (WebGPU), 2.8 s (WebGL 2), 1.1 s (Low).
-
-## What is left
-
-**The models** (`slots.json`; what each one is and why it stands where it does is under "Places for models"). The component was tried with stand-ins in the real places: a rock scan in the five places of the crystals, the wagon as the boat with its lantern lit. Each model costs two draw calls (its points, and one instanced black body for each part of it). They look a little paler than the rock: `held` in `rock.ts` could be used in `figures.ts` as well.
+**Loading:** built in about 2.7 s in the viewer (WebGPU), 3.4 s (WebGL 2), 1.9 s (Low); before the models 2.0, 2.8 and 1.1 s.
 
 ## Decisions, and what did not work
 
 - **Points on courses of the rock, not random ones.** Random points on the right surface looked like fog. Now each point is moved up or down the picture until it lies on a level course of the rock, so the rows bend over whatever they cross, and outlines are searched for separately.
-- **There is no surface under the points.** Only what the eye can see was surveyed, so nothing behind it can shine through. What moves asks `sight.ts` whether rock stands before it; a model brings its own black body.
+- **There is no surface under the points.** Only what the eye can see was surveyed, so nothing behind it can shine through. What moves asks `sight.ts` whether rock stands before it; a model brings its own body, black or faintly lit.
+- **A model is surveyed like the rock** (`figureScan.ts`). Dots strewn over it, as `sampleModelDots` gives them, said nothing about its form: a crystal was a pale ball of light. Now it is drawn into a grid of lines of sight, its edges get points of their own and its faces rows.
+- **A lit body must know the rock before it** (`Uncovered`). The crystals and the boat have a faint light of their own under their points (`solid`), and shone through the bank they stand behind, which is only points. The survey says how much of each is seen, as a picture of 48 × 48.
 - **The lake is a mirrored cave.** A line of sight that meets the water goes on through the same rock upside down. Reflections are true and evenly dense, and cost no second rendering.
 - **Too much light bleaches.** The crest of an echo turned to pale pink because light far over 1 is white after tone mapping. `held` in `rock.ts` (parameter `hold`) lets it rise ever less beyond full, so the rose stays; the crest is carried by size.
 - **Water instead of more creatures.** By day nothing moved unless something sounded. Seeping water costs no dot and no draw call: a light passes from row to row of the points that are there.
@@ -101,28 +98,26 @@ About 154,400 dots and 5 draw calls of its own; 34 with the board.
 ## Turning it
 
 - **Brighter:** `cave.night`, `cave.day`; echoes `cave.echo.crest`, `ember`, `after`; `glowworms.glow`; `bats.glow`.
-- **Denser:** `cave.count`, `glowworms.count`. There is room for about 8,000 more dots within 160,000.
+- **Denser:** `cave.count`, `glowworms.count`. The limit was 160,000 without the models; with them the world draws about 170,000 and still takes 2 ms of work a frame.
 - **Calmer:** `cave.answers.lock.strength`, `lake.every` up, the ambient events in `living.json` further apart.
 - **Slower:** `cave.echo.speed`, `bats.speed`, `mist.pace`.
 - **Darker behind the board:** `calmLight` of `cave`, `lake`, `mist` and `glowworms`.
 
 What is not in `stage.json` stands at its default; the schema at the top of each layer's file explains every parameter.
 
-## Places for models
+## The models in it
 
-`slots.json` is the source: complete layers with their numbers, and what to give up for them in `cave.count`. This section says why.
+Four are `echoFigures` layers, because a `model` layer cannot be lit by the echoes; the fish are a `model` layer in dots. All were read on their own pages; sources, authors and licences are in [ASSET_LICENSES.md](../../ASSET_LICENSES.md). Coordinates are world x and z, `size` is the longest side in world units.
 
-All real, licensed CC0, CC BY or CC BY-SA, never from a game or film, under 500,000 faces and better under 100,000, one or two meshes, nothing animated except the fish. Coordinates are world x and z; `size` is the longest side in world units. "Seen" is the share no rock hides, from `places.mjs`.
+1. **`crystals`** (`crystal-cluster.glb`): five clusters, cold blue in a cave of rose and violet. They ring: after an echo has passed they glow on for five seconds, so a clear leaves lights standing in the dark. Two stand at the board's sides on the near banks, one behind the left bank, two at the gates of the galleries. `crease` is low, because a crystal is its edges.
+2. **`boat`** (`rowing-boat.glb`, an empty Victorian rowing boat): moored right of the board, rocking a little, there from about a third of the run. Its lantern hangs from a post over the bow (`lamp.at` fits this file) and is the only lasting warm light in the cave.
+3. **`cave-fish`** (`cave-fish.glb`, a redband trout): four, rose, under the surface on closed rounds; each beat of the tail sends a band of light through the body. Its nose points along -z, so `yaw` is 180.
+4. **`stalagmites`** (`tiered-stalagmite.glb`): three among those of the cave, on the near banks. The mesh came from a generator, as the names in the file say; its author published it under CC BY.
+5. **`flowstone`** (`flowstone.glb`, a museum's scan of real dripstone): a row of pillars on a wedge of rock. The wedge is sunk into the bank with `lift`. The file has no normals: `bodyOf` gives each face its own.
 
-1. **Crystal clusters** (selenite or quartz). They ring: after an echo has passed they glow on for five seconds, so a clear leaves lights standing in the dark. *Look for* one cluster of long clear prisms with a natural base. *Search:* "selenite crystal cluster photoscan", "quartz crystal cluster realistic", "gypsum crystals cave scan". *Places:* [-21.6, -15.6] size 5.5 (seen 87 %), [22, -13.6] size 4.5 (93 %), [-56.2, -43.6] size 8 (80 %), and at the gates of the two galleries [-57.6, -100.6] size 11 (67 %) and [57.6, -89.6] size 11 (87 %).
-2. **An explorer's small boat with a lantern**, moored on the open lake right of the board, rocking a little; it is there from about a third of the run. Its lamp would be the only lasting warm light in the cave, and it falls on the rock and the banks near by. *Look for* an old wooden rowing boat or punt, empty, with a lantern or without (the flame is drawn by the layer). *Search:* "old wooden rowing boat lantern", "small wooden boat realistic", "flat bottomed boat photoscan". *Place:* [25.2, -29.6], afloat, size 8, seen 100 %, eleven units of water under it.
-3. **Blind cave fish**, about nine, pale rose, just under the surface (y about -13.4), each beat of the tail sending a band of light through the body. *Look for* a small fish with a swimming clip, rigged. *Search:* "blind cave fish swimming rigged", "astyanax mexicanus animated", "small fish swim animation realistic". A `model` layer with `render: "particles"`, `style: "glow"`, `glow.pulse` with `stroke: 1`, `snapToGround: false`, closed smooth walks with `stroll`, `reveal` from 0.3 to 0.5, some 500 dots each. *Rounds:* centre (30, -36), radii 5 × 8, seen all the way, one unit 19 pixels; centre (-36, -62), radii 4 × 5, seen 96 %, one unit 14 pixels, so fish of about 2.5 units.
-4. **Scanned stalagmites** among those of the cave, so that the nearest forms are real. *Search:* "stalagmite photogrammetry", "cave stalagmite scan", "cave formation photoscan". *Places:* [-29.1, -16.6] size 6.5 (80 %), [28.8, -9.6] size 5 (93 %), [34.4, -9.6] size 7 (73 %), [-31.2, -10.6] size 5 (60 %).
-5. **Flowstone**, one at the foot of the great column and one before the twin columns on the right. *Search:* "flowstone cave scan", "cave wall photogrammetry", "limestone flowstone photoscan". *Places:* [-34, -19.6] size 11 (73 %, it leans on the column), [46.2, -37.6] size 11 (87 %).
+The scans take `crease` 0.95 and larger points further apart (`apart` 4.6): with less, every bump of weathered stone became an edge.
 
-Measure every new place with `places.mjs`: two that looked right on the plan turned out to be hidden behind rock. A `model` layer cannot be lit by the echoes, which is why everything but the fish uses `echoFigures`:
-
-`turn`, `lift` and `lamp.at` have to be fitted to the real model. `count` is for the place that looks largest; the others get their share, and an image in the lake half as many again. All five kinds together come to about 30,000 dots (with `count` 1,600 for the stalagmites and 2,200 for the flowstone), more than the 8,000 that are left: take them from `cave.count`, or measure first whether the frame time allows them. If a `slots.json` layer goes into the manifest, it can stand anywhere after `cave`.
+**Another model or another place:** measure the place with `places.mjs` first; two that looked right on the plan turned out to be hidden behind rock. `turn`, `lift` and `lamp.at` have to be fitted to the file. The number of points follows from how large the thing is in the picture (`apart`); an image in the lake takes half as many again.
 
 ## Text to paste
 

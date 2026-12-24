@@ -1,32 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three/webgpu';
-import type { ModelDots } from '@prismfall/sdk';
+import { BoxGeometry, BufferGeometry, Group, Mesh, SkinnedMesh, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Cave, EYE } from './field';
-import { facingPoints, figureParams, footOf, rocking, sharesOf, standing, type FigurePoints, type Place } from './figures';
-import slots from './slots.json';
+import { bodyOf, figureParams, footOf, paintOf, rocking, standing, type Place } from './figures';
+import stage from './stage.json';
 
-/** The places kept for real models: how a model is stood there, and which of its points are drawn. */
+/** The places of the real models: how a model is stood there, and what is taken from its file. */
 const cave = Cave.now({ seed: 11, lake: -12.5 });
 const place = (given: Partial<Place> = {}): Place => figureParams({ src: 'x.glb', places: [{ at: [20, -30], ...given }] }).places[0]!;
 const LOW = [-1, -2, -3] as const;
 const HIGH = [1, 4, 5] as const;
 const corner = (to: ReturnType<typeof standing>, x: number, y: number, z: number): Vector3 => new Vector3(x, y, z).applyMatrix4(to);
-
-/** A ball of points with its surface facing outwards, `r` wide, its foot at the file's zero. */
-function ball(count: number, r = 1): ModelDots {
-  const positions = new Float32Array(count * 3);
-  const normals = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3).fill(0.5);
-  for (let i = 0; i < count; i++) {
-    const y = 1 - (2 * (i + 0.5)) / count;
-    const a = i * 2.39996;
-    const s = Math.sqrt(1 - y * y);
-    normals.set([s * Math.cos(a), y, s * Math.sin(a)], i * 3);
-    positions.set([r * s * Math.cos(a), r * (y + 1), r * s * Math.sin(a)], i * 3);
-  }
-  return { count, positions, normals, colors, min: [-r, 0, -r], max: [r, 2 * r, r] } as unknown as ModelDots;
-}
-const none = (): FigurePoints => ({ place: [], facing: [], paint: [], far: [], mirror: [], which: [] });
 
 describe('a model in the cave', () => {
   it('stands on what it is told to: rock, water, or nothing', () => {
@@ -61,66 +44,61 @@ describe('a model in the cave', () => {
     expect(nose.x).toBeCloseTo(22, 5);
     expect(nose.z).toBeCloseTo(-30, 5);
   });
-
-  it('gives each place points by how large it looks', () => {
-    const near = place({ at: [20, -10], size: 6 });
-    const far = place({ at: [40, -110], size: 6 });
-    const shares = sharesOf([far, near]);
-    expect(shares[1]).toBe(1);
-    const [a, b] = [near, far].map((q) => q.size / Math.hypot(q.at[0] - EYE.x, EYE.z - q.at[1])) as [number, number];
-    expect(shares[0]).toBeCloseTo((b / a) ** 2, 6);
-  });
 });
 
-describe('the points of a model', () => {
-  const lake = -12.5;
-  const at = place({ on: 'air', at: [20, -30], size: 6 });
-  const to = standing(at, -10, [-1, 0, -1], [1, 2, 1]);
+describe('what is taken from the file', () => {
+  it('is all its parts in one body, each where the file puts it', () => {
+    const scene = new Group();
+    scene.position.set(50, 0, 0);
+    const [box, ball] = [new Mesh(new BoxGeometry(2, 2, 2)), new Mesh(new SphereGeometry(1, 12, 8))];
+    box.position.set(0, 3, 0);
+    const arm = new Group();
+    arm.rotation.y = Math.PI / 2;
+    arm.scale.setScalar(2);
+    ball.position.set(0, 0, 4);
+    arm.add(ball);
+    scene.add(box, arm);
+    const body = bodyOf(scene);
+    const corners = box.geometry.attributes.position!.count + ball.geometry.attributes.position!.count;
+    expect(body.positions.length).toBe(3 * corners);
+    expect(body.normals.length).toBe(3 * corners);
+    expect(body.index.length).toBe(box.geometry.index!.count + ball.geometry.index!.count);
+    expect(Math.max(...body.index)).toBe(corners - 1);
+    // The scene's own place in the world does not count; what is inside it does: the ball is at x = 8, twice as large.
+    const first = box.geometry.attributes.position!.count;
+    const xs = Array.from(body.positions.slice(3 * first)).filter((_, i) => i % 3 === 0);
+    expect(Math.min(...xs)).toBeCloseTo(6, 1);
+    expect(Math.max(...xs)).toBeCloseTo(10, 1);
+    for (let i = 0; i < corners; i++) expect(Math.hypot(body.normals[i * 3]!, body.normals[i * 3 + 1]!, body.normals[i * 3 + 2]!)).toBeCloseTo(1, 5);
+    // A part that has bones moves: it is not a thing of this layer.
+    scene.add(new SkinnedMesh(new BoxGeometry(1, 1, 1)));
+    expect(bodyOf(scene).index.length).toBe(body.index.length);
+  });
 
-  it('are those the player can see, each on its own side of the body', () => {
-    const out = none();
-    const put = facingPoints(ball(600), to, 3, 10_000, lake, false, out);
-    expect(put).toBeGreaterThan(200);
-    expect(put).toBeLessThan(400);
-    expect(out.far.length).toBe(put);
-    for (let i = 0; i < put; i++) {
-      const [x, y, z] = [out.place[i * 3]!, out.place[i * 3 + 1]!, out.place[i * 3 + 2]!];
-      const [nx, ny, nz] = [out.facing[i * 3]!, out.facing[i * 3 + 1]!, out.facing[i * 3 + 2]!];
-      expect(nx * (EYE.x - x) + ny * (EYE.y - y) + nz * (EYE.z - z)).toBeGreaterThan(0);
-      expect(out.far[i]).toBeCloseTo(Math.hypot(x - EYE.x, y - EYE.y, z - EYE.z), 4);
-      expect(out.which[i]).toBe(3);
-      expect(out.mirror[i]).toBe(0);
+  it('may come without a list of triangles, and without saying which way it faces', () => {
+    const cube = new BoxGeometry(1, 1, 1);
+    for (const from of [cube, cube.toNonIndexed()]) {
+      const body = bodyOf(new Mesh(new BufferGeometry().setAttribute('position', from.attributes.position!).setIndex(from.index)));
+      expect(body.index.length).toBe(36);
+      // Each corner lies on the side it faces: a cube's flat faces, not the mean of three.
+      for (const i of body.index) {
+        const [n, p] = [body.normals, body.positions].map((a) => a.slice(i * 3, i * 3 + 3)) as [Float32Array, Float32Array];
+        expect(n[0]! * p[0]! + n[1]! * p[1]! + n[2]! * p[2]!).toBeCloseTo(0.5, 5);
+        expect(Math.max(...n.map(Math.abs))).toBeCloseTo(1, 5);
+      }
     }
   });
 
-  it('are never more than asked for', () => {
-    const out = none();
-    expect(facingPoints(ball(600), to, 0, 50, lake, false, out)).toBe(50);
-    expect(out.place.length).toBe(150);
-  });
-
-  it('have an image in the lake, which shows the side that is turned down', () => {
-    const [real, image] = [none(), none()];
-    facingPoints(ball(900), to, 0, 10_000, lake, false, real);
-    const put = facingPoints(ball(900), to, 0, 10_000, lake, true, image);
-    expect(put).toBeGreaterThan(200);
-    const mean = (all: number[]): number => all.filter((_, i) => i % 3 === 1).reduce((a, b) => a + b, 0) / (all.length / 3);
-    expect(mean(image.facing)).toBeLessThan(mean(real.facing) - 0.2);
-    for (let i = 0; i < put; i++) {
-      expect(image.place[i * 3 + 1]).toBeLessThanOrEqual(lake);
-      expect(image.mirror[i]).toBeGreaterThan(0);
-      expect(image.mirror[i]).toBeLessThan(1);
-    }
-  });
-
-  it('show nothing of what lies under the water', () => {
-    const sunk = standing(at, lake - 3, [-1, 0, -1], [1, 2, 1]);
-    for (const mirrored of [false, true]) {
-      const out = none();
-      const put = facingPoints(ball(900), sunk, 0, 10_000, lake, mirrored, out);
-      expect(put).toBeGreaterThan(50);
-      for (let i = 0; i < put; i++) expect(mirrored ? 2 * lake - out.place[i * 3 + 1]! : out.place[i * 3 + 1]!).toBeGreaterThanOrEqual(lake);
-    }
+  it('is its colour, looked up beside each point', () => {
+    // Red on the left, blue on the right.
+    const n = 400;
+    const positions = Float32Array.from({ length: 3 * n }, (_, i) => (i % 3 === 0 ? (2 * Math.floor(i / 3)) / n - 1 : ((i * 7) % 10) / 10));
+    const colors = Float32Array.from({ length: 3 * n }, (_, i) => (i % 3 === 1 ? 0 : positions[i - (i % 3)]! < 0 === (i % 3 === 0) ? 1 : 0));
+    const paint = paintOf({ count: n, positions, colors, min: [-1, 0, 0], max: [1, 1, 1] } as unknown as Parameters<typeof paintOf>[0]);
+    expect(paint(-0.6, 0.5, 0.5)).toEqual([1, 0, 0]);
+    expect(paint(0.6, 0.5, 0.5)).toEqual([0, 0, 1]);
+    // Far from any of it: grey.
+    expect(paint(9, 9, 9)).toEqual([0.5, 0.5, 0.5]);
   });
 });
 
@@ -153,8 +131,8 @@ describe('what floats', () => {
   });
 });
 
-describe('the places kept for models', () => {
-  const figures = slots.filter((s) => s.layer.type === 'echoFigures').map((s) => ({ id: s.layer.id, p: figureParams(s.layer.params as unknown as Parameters<typeof figureParams>[0]) }));
+describe('the places of the models', () => {
+  const figures = stage.environment.layers.filter((l) => l.type === 'echoFigures').map((l) => ({ id: l.id, p: figureParams(l.params as unknown as Parameters<typeof figureParams>[0]) }));
 
   it('lie beside the board, on ground that is there', () => {
     expect(figures.length).toBe(4);
@@ -163,8 +141,8 @@ describe('the places kept for models', () => {
         const across = (q.at[0] - EYE.x) / (EYE.z - q.at[1]);
         expect(Math.abs(across), `${id} at ${q.at}`).toBeGreaterThan(0.4);
         expect(Math.abs(across), `${id} at ${q.at}`).toBeLessThan(0.9);
-        const foot = footOf(q, cave);
-        // On a bank, at the water's edge or on the water; none is drowned, none hangs.
+        // On a bank, at the water's edge or on the water; none is drowned, none hangs. Flowstone stands on a wedge that is sunk into the ground.
+        const foot = q.on === 'rock' ? Math.max(footOf(q, cave), cave.floor(...q.at)) : footOf(q, cave);
         expect(foot, `${id} at ${q.at}`).toBeGreaterThan(cave.lake - 0.7);
         expect(foot, `${id} at ${q.at}`).toBeLessThan(cave.lake + 6);
         // And there is air over it. Flowstone clings to the rock it runs down: there the air is before it.

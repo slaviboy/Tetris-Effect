@@ -1,0 +1,25 @@
+{
+  "uid": "06d912aa58774a498ac95c90d5a2b614",
+  "name": "Crystal Cluster (Free)",
+  "page": "https://sketchfab.com/3d-models/crystal-cluster-free-06d912aa58774a498ac95c90d5a2b614",
+  "author": {
+    "name": "chrismartin1337",
+    "username": "chrismartin1337",
+    "profile": "https://sketchfab.com/chrismartin1337"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Crystal Cluster (Free)\" by chrismartin1337 (https://sketchfab.com/3d-models/crystal-cluster-free-06d912aa58774a498ac95c90d5a2b614), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 40000,
+  "vertices": 19958,
+  "animations": 0,
+  "files": [
+    {
+      "path": "crystal-cluster.gltf.zip",
+      "md5": "e5acf7465f5f66a4e8290859a8a45826",
+      "size": 4748683,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

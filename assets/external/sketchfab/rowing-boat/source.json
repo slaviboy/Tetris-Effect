@@ -1,0 +1,25 @@
+{
+  "uid": "3e9093b6f0ce474da4d8cfea7e01f420",
+  "name": "Victorian Row Boat",
+  "page": "https://sketchfab.com/3d-models/victorian-row-boat-3e9093b6f0ce474da4d8cfea7e01f420",
+  "author": {
+    "name": "Ashley Aslett",
+    "username": "AshleyAslett",
+    "profile": "https://sketchfab.com/AshleyAslett"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Victorian Row Boat\" by Ashley Aslett (https://sketchfab.com/3d-models/victorian-row-boat-3e9093b6f0ce474da4d8cfea7e01f420), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 7046,
+  "vertices": 4122,
+  "animations": 0,
+  "files": [
+    {
+      "path": "rowing-boat.gltf.zip",
+      "md5": "f83a0bec28cd68c30b876b81f81eef2d",
+      "size": 10657149,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "442ab10476d0486e8eb689941bc4ad6e",
+  "name": "Rainbow Trout - Redband",
+  "page": "https://sketchfab.com/3d-models/rainbow-trout-redband-442ab10476d0486e8eb689941bc4ad6e",
+  "author": {
+    "name": "eb78",
+    "username": "E.A.Cornell",
+    "profile": "https://sketchfab.com/E.A.Cornell"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Rainbow Trout - Redband\" by eb78 (https://sketchfab.com/3d-models/rainbow-trout-redband-442ab10476d0486e8eb689941bc4ad6e), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 18144,
+  "vertices": 9068,
+  "animations": 6,
+  "files": [
+    {
+      "path": "cave-fish.gltf.zip",
+      "md5": "5f57935d6315e71f4cfa697b065fd046",
+      "size": 22355657,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

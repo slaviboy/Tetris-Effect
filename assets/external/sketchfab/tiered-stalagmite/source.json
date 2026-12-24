@@ -1,0 +1,25 @@
+{
+  "uid": "d2be479c72384a4fa2abab61bc9a71ce",
+  "name": "Stalagmite",
+  "page": "https://sketchfab.com/3d-models/stalagmite-d2be479c72384a4fa2abab61bc9a71ce",
+  "author": {
+    "name": "korsakovnikita",
+    "username": "korsakovnikita",
+    "profile": "https://sketchfab.com/korsakovnikita"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Stalagmite\" by korsakovnikita (https://sketchfab.com/3d-models/stalagmite-d2be479c72384a4fa2abab61bc9a71ce), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 325806,
+  "vertices": 162901,
+  "animations": 0,
+  "files": [
+    {
+      "path": "tiered-stalagmite.gltf.zip",
+      "md5": "7a9846a5bec388417d5710e8d496ad89",
+      "size": 20624744,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

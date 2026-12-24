@@ -3,11 +3,10 @@ import { BoxGeometry, Group, InstancedMesh, Mesh, MeshStandardMaterial, Scene, S
 import { environmentUniforms, frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
 import stage from './stage.json';
 import living from './living.json';
-import slots from './slots.json';
 import { echoBats } from './bats';
 import { PULSE_SLOTS } from './echo';
 import { EYE } from './field';
-import { echoFigures, figureParams } from './figures';
+import { echoFigures, figureParams, type Place } from './figures';
 import { LEFT, RIGHT } from './flight';
 import { echoLake } from './lake';
 import { echoMist } from './mist';
@@ -41,7 +40,7 @@ function thing(): Group {
   return group;
 }
 
-async function build(quality: Partial<QualityInfo> = {}, more: readonly Layer[] = []): Promise<Built> {
+async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ground: Built['ground'] = { height: null, water: null, held: 0 };
   const model = thing();
   const ctx = {
@@ -54,9 +53,10 @@ async function build(quality: Partial<QualityInfo> = {}, more: readonly Layer[] 
     sounds: { emit: () => undefined },
   } as unknown as EnvironmentContext;
   const layers = new Map<string, EnvironmentComponent>();
-  for (const l of [...LAYERS, ...more]) {
-    const c = FACTORIES.get(l.type)!;
-    layers.set(l.id, await c.create(ctx, c.schema.parse(l.params)));
+  for (const l of LAYERS) {
+    // The fish are the host's own kind of layer, which has tests of its own.
+    const c = FACTORIES.get(l.type);
+    if (c) layers.set(l.id, await c.create(ctx, c.schema.parse(l.params)));
   }
   const h = await hollow(ctx);
   let time = 50;
@@ -136,18 +136,21 @@ describe('Echo Hollow, built', () => {
   afterAll(() => high.dispose());
 
   it('has all its layers, and says where its ground and its water are', () => {
-    expect([...high.layers.keys()]).toEqual(['cave', 'lake', 'mist', 'glowworms', 'bats']);
+    expect([...high.layers.keys()]).toEqual(['cave', 'lake', 'mist', 'glowworms', 'bats', 'crystals', 'stalagmites', 'flowstone', 'boat']);
     expect(high.ground.water).toBe(-12.5);
     expect(high.ground.height!(28.8, -9.6)).toBeCloseTo(high.h.cave.floor(28.8, -9.6), 6);
-    // The bat's file is let go as soon as its points are taken.
-    expect(high.ground.held).toBe(0);
+    // The bat's file is let go as soon as its points are taken; the four that stand here lend their bodies.
+    expect(high.ground.held).toBe(4);
   });
 
   it('keeps to its share of the machine at High', () => {
     expect(dots(high)).toBeLessThanOrEqual(160_000);
     expect(dots(high)).toBeGreaterThan(130_000);
     high.run(0.2);
-    expect(drawn(high).length).toBeLessThanOrEqual(5);
+    // One drawing for each layer of the cave; for a model its points and each part of its body, two in the stand-in.
+    const [bodies, points] = [drawn(high).filter((o) => o instanceof InstancedMesh), drawn(high).filter((o) => !(o instanceof InstancedMesh))];
+    expect(points.length).toBeLessThanOrEqual(5 + 4);
+    expect(bodies.length).toBeLessThanOrEqual(2 * 4);
   });
 
   it('is dark at the start of a run, and remembers more of itself as the light comes', () => {
@@ -357,32 +360,48 @@ describe('Echo Hollow at other qualities', () => {
   }, 60_000);
 });
 
-describe('with the models it waits for', () => {
-  it('takes every one of them, still within its share, and lets go of all of it', async () => {
-    const mine = slots.filter((s) => s.layer.type === 'echoFigures').map((s) => s.layer as unknown as Layer);
-    // The rock gives some of its points for them, as each slot says.
-    const cave = LAYERS.find((l) => l.id === 'cave')!;
-    const was = cave.params.count as number;
-    let count = was;
-    for (const s of slots) count += ((s.change as Record<string, number>)['cave.count'] ?? was) - was;
-    expect(count).toBeGreaterThan(50_000);
-    const b = await build({ detail: 'medium' }, mine);
-    expect(b.ground.held).toBe(mine.length);
-    b.run(1);
-    const bodies = drawn(b).filter((o) => o instanceof InstancedMesh);
-    // One drawing for each part of each model, wherever it stands; the boat comes later in the run.
-    expect(bodies.length).toBe(2 * (mine.length - 1));
+describe('its models', () => {
+  let b: Built;
+  const things = LAYERS.filter((l) => l.type === 'echoFigures');
+  const placesOf = (id: string): Place[] => figureParams(things.find((l) => l.id === id)!.params as unknown as Parameters<typeof figureParams>[0]).places;
+  const bodies = (): Mesh[] => drawn(b).filter((o): o is Mesh => o instanceof InstancedMesh);
+  beforeAll(async () => {
+    b = await build({ detail: 'medium' });
+  }, 60_000);
+  afterAll(() => b.dispose());
+
+  it('has crystals, stones and flowstone, a boat, and fish', () => {
+    expect(things.map((l) => l.id)).toEqual(['crystals', 'stalagmites', 'flowstone', 'boat']);
+    const fish = LAYERS.find((l) => l.id === 'cave-fish')!;
+    expect(fish.type).toBe('model');
+    for (const l of [...things, fish]) expect(l.params.src, l.id).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
+  });
+
+  it('draws each as one body, wherever it stands; the boat and its lantern come later in the run', () => {
+    b.run(20);
+    // The stand-in for the files has two parts.
+    expect(bodies().length).toBe(2 * (things.length - 1));
     expect(b.h.u.lamp.value.w).toBeLessThan(0.05);
     b.run(40, { progress: 1, daylight: 1 });
-    expect(drawn(b).filter((o) => o instanceof InstancedMesh).length).toBe(2 * mine.length);
-    // Its lantern burns, over the water, where the boat lies.
+    expect(bodies().length).toBe(2 * things.length);
     const lamp = b.h.u.lamp.value;
-    const boat = figureParams(mine.find((l) => l.id === 'boat')!.params as unknown as Parameters<typeof figureParams>[0]);
+    const [boat] = placesOf('boat');
     expect(lamp.w).toBeGreaterThan(1);
     expect(lamp.y).toBeGreaterThan(-12.5);
-    expect(Math.hypot(lamp.x - boat.places[0]!.at[0], lamp.z - boat.places[0]!.at[1])).toBeLessThan(boat.places[0]!.size);
-    b.dispose();
-  }, 60_000);
+    expect(Math.hypot(lamp.x - boat!.at[0], lamp.z - boat!.at[1])).toBeLessThan(boat!.size);
+  });
+
+  it('lets the fish swim in water, clear of the banks, on rounds that close', () => {
+    const { instances } = LAYERS.find((l) => l.id === 'cave-fish')!.params as unknown as { instances: { position: number[]; walk: { to: number[]; via: number[][]; closed: boolean } }[] };
+    expect(instances.length).toBeGreaterThanOrEqual(4);
+    for (const { position, walk } of instances) {
+      expect(walk.closed).toBe(true);
+      for (const [x, y, z] of [position, ...walk.via, walk.to] as [number, number, number][]) {
+        expect(y).toBeLessThan(-12.5 - 0.5);
+        expect(b.h.cave.floor(x, z), `${x}, ${z}`).toBeLessThan(y - 1.2);
+      }
+    }
+  });
 });
 
 describe('its manifest', () => {
@@ -399,8 +418,9 @@ describe('its manifest', () => {
 
   it('writes down the numbers the code was tuned with', () => {
     for (const l of LAYERS) {
-      const c = FACTORIES.get(l.type)!;
-      expect(c.schema.parse(l.params), l.id).toEqual(c.schema.parse({}));
+      const c = FACTORIES.get(l.type);
+      // What a model needs is its own: it has no defaults to agree with.
+      if (c && c.type !== 'echoFigures') expect(c.schema.parse(l.params), l.id).toEqual(c.schema.parse({}));
     }
   });
 
@@ -417,26 +437,5 @@ describe('its manifest', () => {
     for (const r of [...living.music, ...living.events]) expect(LAYERS.some((l) => l.id === r.layer), r.layer).toBe(true);
     // Something happens by itself every few seconds.
     expect(living.events.filter((e) => e.on === 'ambient').length).toBeGreaterThanOrEqual(4);
-  });
-});
-
-describe('the list of models', () => {
-  it('says what each is, what to look for and how to find it', () => {
-    expect(slots.map((s) => s.layer.id)).toEqual(['crystals', 'boat', 'cave-fish', 'stalagmites', 'flowstone']);
-    for (const s of slots) {
-      const { id, type } = s.layer;
-      expect(s.what.length, id).toBeGreaterThan(40);
-      expect(s.lookFor.length, id).toBeGreaterThan(40);
-      expect(s.search.length, id).toBeGreaterThan(0);
-      expect(LAYERS.some((l) => l.id === id)).toBe(false);
-      expect((s.layer.params as { src: string }).src).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
-      if (type === 'echoFigures') expect(() => figureParams(s.layer.params as unknown as Parameters<typeof figureParams>[0]), id).not.toThrow();
-      for (const [path, value] of Object.entries(s.change)) {
-        const [layer, key] = path.split('.') as [string, string];
-        const l = LAYERS.find((x) => x.id === layer)!;
-        const c = FACTORIES.get(l.type)!;
-        expect((c.schema.parse({ ...l.params, [key]: value }) as Record<string, unknown>)[key], path).toBe(value);
-      }
-    }
   });
 });

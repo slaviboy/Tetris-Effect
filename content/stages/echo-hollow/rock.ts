@@ -150,7 +150,7 @@ export const fullness = (wanted: number, given: number): number => Math.max(0.8,
 
 /** Light as it is up to full, and beyond that ever less of what is more, to `much` over it at the most. */
 export const heldLight = (light: number, much: number): number => Math.min(1, light) + much * (1 - Math.exp(-Math.max(0, light - 1) / much));
-const held = (light: F, much: number): F => cast<F>(light.min(1).add(exp(light.sub(1).max(0).div(-much)).oneMinus().mul(much)));
+export const held = (light: F, much: number): F => cast<F>(light.min(1).add(exp(light.sub(1).max(0).div(-much)).oneMinus().mul(much)));
 
 /** The water on the rock (`seepAt` in seep.ts), 0..1, at a place on rock whose normal's y is `level`. */
 function seeping(real: V3, level: F, time: F, s: SeepShape): F {

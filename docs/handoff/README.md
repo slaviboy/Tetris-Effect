@@ -19,7 +19,7 @@ So the order was: **1. code and unit tests of everything, 2. the test phase, 3. 
 | Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **done**: seven models from six downloads (the rice planters were given up: no suitable free model) |
 | Ink and Water | [ink-and-water](ink-and-water.md) | **done**: six models |
 | Night Train | [night-train](night-train.md) | **done**: five models |
-| Echo Hollow | [echo-hollow](echo-hollow.md) | 5 |
+| Echo Hollow | [echo-hollow](echo-hollow.md) | **done**: five models |
 | Star Atlas | [star-atlas](star-atlas.md) | 4 |
 | Event Horizon | [event-horizon](event-horizon.md) | 4 |
 | Painted Springs | [painted-springs](painted-springs.md) | 3 |
