@@ -3,7 +3,7 @@ import { cameraPosition, clamp, exp, float, int, max, mix, normalize, pow, sin, 
 import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { BREAK_UP, FALL_BOUNDS, FALL_POWER, glowLight, planBreakUp, type BreakUp } from './breakup';
 import { cometFrame } from './comet';
-import { cast, fullLight, giants, put3, put4, tint, vec, type F, type V3, type V4 } from './shared';
+import { WAVE_OVER, cast, fullLight, fullness, giants, put3, put4, tint, vec, type F, type V3, type V4 } from './shared';
 import { DEG, direction, smooth } from './valley';
 
 const pair = (a: number, b: number) => z.tuple([z.number(), z.number()]).default([a, b]);
@@ -42,8 +42,8 @@ const schema = z.object({
   colors: z.object({ head: zColor.default('#fff4dc'), hot: zColor.default('#ffb978'), cold: zColor.default('#9a86b8'), lit: zColor.default('#ffe6c4') }).prefault({}),
   /** What comes away from the comet's head besides: a few crumbs with a thread of dust behind each, and sparks; dots in all, how far they get (degrees), their light, seconds until they are gone. */
   parting: z.object({ dots: z.number().int().min(0).max(1000).default(230), pieces: z.number().int().min(0).max(12).default(3), reach: z.number().min(0).default(3.4), light: z.number().min(0).default(1.4), seconds: z.number().positive().default(5.5) }).prefault({}),
-  /** Light on the horizon where they went down (its colour is the sky layer's `fire`), at night and, times that, by full day; its height (degrees) and half width (degrees). */
-  glow: z.object({ light: z.number().min(0).default(0.7), day: z.number().min(0).default(2.1), height: z.number().positive().default(2.6), width: z.number().positive().default(10) }).prefault({}),
+  /** Light behind the mountains where they went down (its colours are the sky layer's `fire` and `smoulder`), at night and, times that, by full day; its height and half width (degrees): it has to reach over the volcanoes, or it is not seen. */
+  glow: z.object({ light: z.number().min(0).default(0.8), day: z.number().min(0).default(1.8), height: z.number().positive().default(6), width: z.number().positive().default(12) }).prefault({}),
   /** The wave through the ground, 0..1, and how much the view trembles as it arrives. */
   wave: z.object({ strength: z.number().min(0).max(1.5).default(1), shake: z.number().min(0).max(1).default(0.16) }).prefault({}),
   /** Loudness of the far rumble that comes with it. */
@@ -90,6 +90,7 @@ export const fragments: ComponentFactory<Params> = {
     const HEAD = 9;
     const CRUMBS = 26;
     const trail = Math.max(24, scaledCount(p.trail.dots, ctx.quality.detail, ctx.quality.particles));
+    const larger = fullness(trail / p.trail.dots);
     const sparks = p.parting.dots > 0 ? scaledCount(p.parting.dots, ctx.quality.detail, ctx.quality.particles) : 0;
     const each = HEAD + CRUMBS + trail;
     const n = SLOTS * each + BANKS * sparks;
@@ -103,7 +104,7 @@ export const fragments: ComponentFactory<Params> = {
       for (let j = 0; j < each; j++, k++) {
         const kind = j < HEAD ? 0 : j < HEAD + CRUMBS ? 1 : 2;
         put3(home, k, s, kind, 0);
-        size[k] = kind === 0 ? 8.4 - 0.62 * j : kind === 1 ? 2.8 + 1.7 * rand() : 2.4 + 2.3 * rand() * rand();
+        size[k] = kind === 0 ? 8.4 - 0.62 * j : kind === 1 ? 2.8 + 1.7 * rand() : (2.4 + 2.3 * rand() * rand()) * larger;
         // Share of the way at which a trail's dot was left behind; how far a crumb lags.
         put4(extra, k, kind === 2 ? (j - HEAD - CRUMBS + rand()) / trail : rand(), gauss(), gauss(), rand());
         put4(extraB, k, 0.5 + 0.7 * rand(), rand() * 6.28, 0.6 + 0.8 * rand(), 0);
@@ -243,7 +244,18 @@ export const fragments: ComponentFactory<Params> = {
       }
       if (bank === 0) u.sparks.value.set(now + 0.12, 1, u.sparks.value.z, u.sparks.value.w);
       else u.sparks.value.set(u.sparks.value.x, u.sparks.value.y, now + 0.12, 1);
-      g.u.wave.value.set(now + plan.wave.at, plan.wave.strength * p.wave.strength, plan.wave.arrives - plan.wave.at, 0);
+      next = { at: now + plan.wave.at, strength: plan.wave.strength * p.wave.strength, seconds: plan.wave.arrives - plan.wave.at };
+      send();
+    };
+    /** The wave that is still to come: one that is under way runs to its end before the next one leaves. */
+    let next: { at: number; strength: number; seconds: number } | null = null;
+    const send = (): void => {
+      if (!next) return;
+      const wave = g.u.wave.value;
+      const under = now > wave.x && now < wave.x + WAVE_OVER * wave.z;
+      if (under) return;
+      wave.set(Math.max(next.at, now), next.strength, next.seconds, 0);
+      next = null;
     };
     const shootingStar = (): void => {
       if (frameUniforms.worldEvents.value <= 0) return;
@@ -261,10 +273,13 @@ export const fragments: ComponentFactory<Params> = {
       reactive: { brightness: u.brightness },
       update(f) {
         now = f.time;
-        // The light on the horizon, left and right, from whatever is under way.
+        send();
+        // The light on the horizon, left and right, from whatever is under way: of two the stronger,
+        // somewhere between their places, nearer to the brighter one.
         for (let s = 0; s < 2; s++) {
           let light = 0;
           let bearing = 0;
+          let sum = 0;
           for (let i = 0; i < banks.length; i++) {
             const bank = banks[i] as (typeof banks)[number];
             if (!bank.plan) continue;
@@ -272,14 +287,13 @@ export const fragments: ComponentFactory<Params> = {
               const glow = bank.plan.glows[j] as BreakUp['glows'][number];
               if (glow.side !== (s === 0 ? -1 : 1)) continue;
               const v = glowLight(now - bank.start - glow.at, glow.rise, glow.fall) * glow.strength;
-              if (v > light) {
-                light = v;
-                bearing = glow.azimuth;
-              }
+              light = Math.max(light, v);
+              bearing += v * glow.azimuth;
+              sum += v;
             }
           }
           const at = g.glowValues[s] as Vector4;
-          if (light > 0) at.x = bearing * DEG;
+          if (sum > 0) at.x = (bearing / sum) * DEG;
           at.y = light * p.glow.light * (1 + (p.glow.day - 1) * (f.game.daylight ?? 1)) * (0.5 + 0.5 * frameUniforms.flashLimit.value);
           at.z = p.glow.width * DEG;
           at.w = p.glow.height;

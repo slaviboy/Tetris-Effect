@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { asin, atan, attribute, cameraPosition, dot, exp, float, floor, fract, int, length, max, mix, mx_noise_float, normalWorld, normalize, positionWorld, reflect, smoothstep, step, uniformArray, vec3, vec4 } from 'three/tsl';
-import { Noise2, clearFront, floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
-import { calmSlope, cast, firstLight, fullLight, giants, groundWave, keepDark, ringSlope, riverShore, skyColour, sq, throughAir, throughTheNight, tint, wholeSky, type F, type Giants, type V2, type V3 } from './shared';
+import { Noise2, floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { calmSlope, cast, firstLight, frontLight, fullLight, giants, groundWave, keepDark, ringSlope, riverShore, skyColour, sq, throughAir, throughTheNight, tint, wholeSky, type F, type Giants, type V2, type V3 } from './shared';
 import { DEFAULT_LAND, DEFAULT_RIVER, DEFAULT_VOLCANOES, DEG, EYE, createValley, direction, spotAt, type Valley } from './valley';
 
 const lit = (color: string, strength: number) => z.object({ color: zColor.default(color), strength: z.number().min(0).default(strength) }).prefault({});
@@ -62,9 +62,9 @@ const schema = z.object({
       rings: z.object({ tilt: z.number().min(0).default(0.34), light: z.number().min(0).default(0.3), color: zColor.default('#bfe0e8') }).prefault({}),
     })
     .prefault({}),
-  /** Light a passing clear front leaves on the meadow, and the wave through the ground after a QUAD. */
-  clearWave: z.object({ color: zColor.default('#d2e6a0'), sheen: z.number().min(0).default(0.1) }).prefault({}),
-  groundWave: z.object({ color: zColor.default('#f0e6b4'), light: z.number().min(0).default(0.15) }).prefault({}),
+  /** Light a clear leaves on the ground between the ferns as it passes, at night and by day, and the wave through the ground after a QUAD. */
+  clearWave: z.object({ night: zColor.default('#7fe6cc'), day: zColor.default('#e6e27a'), sheen: z.number().min(0).default(0.1) }).prefault({}),
+  groundWave: z.object({ color: zColor.default('#ffd49a'), light: z.number().min(0).default(0.14) }).prefault({}),
   /** By day: how much of what the picture's tone curve takes from dark colours is given back (0..1), so that shaded ground stays green. */
   keepDark: z.number().min(0).max(1).default(0.85),
 });
@@ -182,6 +182,9 @@ interface Levels {
   readonly rings: F;
 }
 
+/** Share of the light after a QUAD that is seen in the air before the mountains: it stands behind them. */
+const BEFORE = 0.05;
+
 /** What the two materials share: the way to the point, the haze at its distance, the sky it fades into. */
 function air(g: Giants): { wp: V3; dist: F; view: V3; clear: F; far: V3; haze: V3 } {
   const wp = cast<V3>(positionWorld);
@@ -190,7 +193,7 @@ function air(g: Giants): { wp: V3; dist: F; view: V3; clear: F; far: V3; haze: V
   const view = cast<V3>(away.div(dist));
   const level = cast<V3>(normalize(vec3(view.x, 0.02, view.z)));
   const clear = throughAir(g, dist);
-  const far = skyColour(g, level);
+  const far = skyColour(g, level, BEFORE);
   // Little air has the colour of the whole sky, much of it that of the horizon behind.
   return { wp, dist, view, clear, far, haze: cast<V3>(mix(wholeSky(g), far, smoothstep(0.02, 0.5, float(1).sub(clear)))) };
 }
@@ -234,12 +237,16 @@ function landMaterial(ctx: EnvironmentContext, p: Params, g: Giants, u: Levels):
 
   c = cast<V3>(mix(haze, c, clear));
   const level = tufts.mul(0.8).add(1).mul(float(1).sub(smoothstep(0.06, 0.4, mountain)));
-  c = cast<V3>(c.add(tint(p.clearWave.color).mul(clearFront(wp).mul(u.sheen).mul(p.clearWave.sheen).mul(clear).mul(level))));
+  const passing = frontLight(wp, time);
+  c = cast<V3>(c.add(mix(tint(p.clearWave.night), tint(p.clearWave.day, 2.2), first).mul(passing.mul(u.sheen).mul(p.clearWave.sheen).mul(clear).mul(level))));
   // The wave after a QUAD: the plants bow and show their pale sides, a band of light that comes in from the horizon.
-  c = cast<V3>(c.add(tint(p.groundWave.color).mul(groundWave(g, cast<F>(length(wp.xz.sub(cameraPosition.xz))), time).mul(p.groundWave.light).mul(level).mul(mix(float(0.35), float(1), first)))));
+  const wave = groundWave(g, cast<F>(length(wp.xz.sub(cameraPosition.xz))), time);
+  c = cast<V3>(c.add(tint(p.groundWave.color).mul(wave.mul(p.groundWave.light).mul(level).mul(mix(float(0.45), float(1), first)))));
+  // What is lit up keeps its colour at night as well.
+  const kept = max(first.mul(p.keepDark), max(passing, wave).min(1));
 
   const m = new MeshBasicNodeMaterial();
-  m.colorNode = vec4(throughTheNight(g, keepDark(c, cast<F>(first.mul(p.keepDark)))), 1);
+  m.colorNode = vec4(throughTheNight(g, keepDark(c, cast<F>(kept))), 1);
   m.opacityNode = reveal(u.presence, 900);
   m.alphaTest = 0.5;
   m.fog = false;

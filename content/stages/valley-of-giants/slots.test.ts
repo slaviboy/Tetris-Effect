@@ -13,7 +13,7 @@ import stage from './stage.json';
  */
 type Vec = readonly number[];
 interface Instance { position: Vec; scale: number; snapToGround?: boolean; pass?: boolean; walk?: { to: Vec; via: Vec[]; closed: boolean; smooth: boolean; speed: number; phase: number; ease?: number; stroll: number; fade?: number; stops?: { at: number; for: number; clip: string }[] } }
-interface Slot { what: string; lookFor: string; search: string[]; layer: { id: string; type: string; params: { src: string; render: string; reveal?: { from: number; to: number }; particles: { seed: number; glow?: Record<string, unknown> }; instances: Instance[] } }; events: { layer: string; action: string }[] }
+interface Slot { what: string; lookFor: string; search: string[]; layer: { id: string; type: string; params: { src: string; render: string; reveal?: { from: number; to: number }; particles: { count: number; seed: number; glow?: Record<string, unknown> }; instances: Instance[] } }; events: { layer: string; action: string }[] }
 const coming = slots as unknown as Slot[];
 const slot = (id: string): Slot['layer'] => coming.find((s) => s.layer.id === id)!.layer;
 
@@ -42,6 +42,12 @@ describe('the models that are to come', () => {
     const ids = new Set<string>(stage.environment.layers.map((l) => l.id));
     for (const s of coming) expect(ids.has(s.layer.id)).toBe(false);
     for (const e of [...living.events, ...stage.events]) expect(ids.has(e.layer)).toBe(true);
+  });
+
+  it('bring no more dots than the world has room for', () => {
+    const dots = coming.reduce((sum, s) => sum + s.layer.params.particles.count * s.layer.params.instances.length, 0);
+    expect(dots).toBeLessThan(110_000);
+    expect(dots).toBeGreaterThan(60_000);
   });
 
   it('walk where the ground answers: every herd with a model has its own numbers', () => {

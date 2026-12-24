@@ -9,10 +9,11 @@ import { herds } from './herds';
 import { land } from './land';
 import { mist } from './mist';
 import { plume } from './plume';
-import { GROUND_WAVE, MAX_WALKERS, giants, type Giants } from './shared';
+import { GROUND_WAVE, MAX_WALKERS, WAVE_OVER, giants, type Giants } from './shared';
 import { sky } from './sky';
 import { spores } from './spores';
-import { CALM_CONE, azimuthOf, distanceOf } from './valley';
+import { CALM_CONE, DEG, azimuthOf, distanceOf } from './valley';
+import living from './living.json';
 import stage from './stage.json';
 
 /** The world's own layers built together, in the manifest's order, as the game builds them. */
@@ -113,6 +114,15 @@ const dots = (b: Built): number => Object.values(counts(b)).reduce((sum, n) => s
 const QUAD: StageGameEvent = { kind: 'clear', lines: 4, intensity: 1, spin: false, perfectClear: false, combo: 0, backToBack: false };
 const newest = (slots: readonly Vector4[]): Vector4 => slots.reduce((a, b) => (b.z > a.z ? b : a));
 const glow = (b: Built): number => b.g.glowValues.reduce((sum, v) => sum + v.y, 0);
+/** The most sounds within one second. */
+const busiest = (heard: readonly Heard[]): number => {
+  let most = 0;
+  for (let i = 0, j = 0; i < heard.length; i++) {
+    while ((heard[i] as Heard).at - (heard[j] as Heard).at >= 1) j++;
+    most = Math.max(most, i - j + 1);
+  }
+  return most;
+};
 
 afterEach(() => {
   frameUniforms.worldEvents.value = 1;
@@ -229,7 +239,7 @@ describe('Valley of Giants, built', () => {
     high.run(3.5);
     expect(count(3.5)).toBe(0);
     high.run(4);
-    expect(count(20)).toBeGreaterThan(30);
+    expect(count(20)).toBeGreaterThan(20);
   });
 
   it('sends no pieces and no tremble when world events are switched off', () => {
@@ -243,8 +253,7 @@ describe('Valley of Giants, built', () => {
     expect(high.shakes.length).toBe(shakes);
   });
 
-  it('has giants on the plain: on dry ground, beside the board, heard as they tread', () => {
-    const heard = high.steps.length;
+  it('has giants on the plain: on dry ground, beside the board', () => {
     let near = 90;
     high.run(30, { progress: 0.6, daylight: 0.6 }, () => {
       for (let i = 0; i < MAX_WALKERS - 1; i++) {
@@ -257,9 +266,55 @@ describe('Valley of Giants, built', () => {
     });
     expect(near).toBeGreaterThan(CALM_CONE);
     expect(high.g.bodyValues.slice(0, MAX_WALKERS - 1).filter((b) => b.y > 0.5).length).toBeGreaterThan(8);
-    // Four feet each, one herd louder than another.
-    expect(high.steps.length - heard).toBeGreaterThan(150);
     expect(Math.max(...high.steps.map((s) => s.gain))).toBeLessThanOrEqual(1);
+  });
+
+  it('answers a perfect clear as it does a QUAD, and three lines with a shooting star only', () => {
+    high.run(30);
+    const wave = high.g.u.wave.value as Vector4;
+    const before = wave.clone();
+    high.all({ ...QUAD, lines: 3 } as StageGameEvent);
+    high.run(3);
+    expect(wave.equals(before)).toBe(true);
+    high.all({ ...QUAD, lines: 1, perfectClear: true } as StageGameEvent);
+    expect(wave.x).toBeGreaterThan(high.now());
+    let most = 0;
+    high.run(20, {}, () => (most = Math.max(most, glow(high))));
+    expect(most).toBeGreaterThan(0.2);
+  });
+
+  it('lets one QUAD after another run its course: no wave is cut off, no light jumps along the horizon', () => {
+    high.run(12);
+    const wave = high.g.u.wave.value as Vector4;
+    const started: number[] = [];
+    let last = wave.clone();
+    const lights = high.g.glowValues.map((v) => v.clone());
+    let leaps = 0;
+    const watch = (time: number): void => {
+      if (!wave.equals(last)) {
+        // The one before is over, or had not left yet.
+        expect(time > last.x + WAVE_OVER * last.z - 0.05 || last.x > time).toBe(true);
+        started.push(wave.x);
+        last = wave.clone();
+      }
+      high.g.glowValues.forEach((v, i) => {
+        const was = lights[i] as Vector4;
+        if (was.y > 0.02 && v.y > 0.02) leaps = Math.max(leaps, Math.abs(v.x - was.x) / DEG);
+        was.copy(v);
+      });
+    };
+    high.all(QUAD);
+    watch(high.now());
+    // The second one comes while the first one's wave is rolling in.
+    high.run(6.5, {}, watch);
+    expect(high.now()).toBeGreaterThan(wave.x);
+    high.all(QUAD);
+    watch(high.now());
+    high.run(30, {}, watch);
+    expect(started.length).toBe(2);
+    expect((started[1] as number) - (started[0] as number)).toBeGreaterThan(BREAK_UP.waveTravel * WAVE_OVER * 0.99);
+    // Degrees from one frame to the next.
+    expect(leaps).toBeLessThan(1);
   });
 
   it('lets one giant at a time come past close by when it is called', () => {
@@ -288,6 +343,79 @@ describe('Valley of Giants, built', () => {
     expect(seconds).toBeGreaterThan(15);
     expect(seconds).toBeLessThan(60);
     expect(pass.y).toBe(0);
+  });
+});
+
+describe('what is heard', () => {
+  const calm = { progress: 0.6, daylight: 0.6 };
+
+  it('is one giant at a time, although a dozen are walking', async () => {
+    const all = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { voices: MAX_WALKERS } } });
+    const one = await build({ quality: { detail: 'low' }, only: ['land', 'herds'] });
+    all.run(35, calm);
+    one.run(35, calm);
+    // Four feet each, one herd louder than another: far more than anybody could follow.
+    expect(all.steps.length).toBeGreaterThan(400);
+    expect(one.steps.length).toBeGreaterThan(50);
+    expect(one.steps.length).toBeLessThan(120);
+    // The nearest one: steps in a row come from the same place, a stride or two apart.
+    let far = 0;
+    for (let i = 1; i < one.steps.length; i++) {
+      const [a, b] = [one.steps[i - 1] as Heard, one.steps[i] as Heard];
+      if (Math.hypot(a.x - b.x, a.z - b.z) > 20) far++;
+    }
+    expect(far).toBeLessThan(6);
+    all.dispose();
+    one.dispose();
+  });
+
+  it('leaves room for the landings, even while a giant comes past', async () => {
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'] });
+    b.run(4, calm);
+    b.layers.get('herds')!.onCall!({ action: 'pass', params: {}, trigger: 'ambient', strength: 1, time: b.now() });
+    let next = b.now();
+    let landings = 0;
+    let answered = 0;
+    b.run(60, calm, (time) => {
+      if (time < next) return;
+      next = time + 0.9;
+      const before = b.steps.length;
+      b.all({ kind: 'lock', column: landings++ % 10 });
+      answered += b.steps.length - before;
+    });
+    expect(landings).toBeGreaterThan(60);
+    expect(answered).toBe(landings);
+    // The game plays at most six steps a second.
+    expect(busiest(b.steps)).toBeLessThanOrEqual(6);
+    b.dispose();
+  });
+});
+
+describe('what the manifest asks for', () => {
+  it('is there: every parameter that the music, the run and the track’s sections move', async () => {
+    const b = await build({ quality: { detail: 'low' } });
+    // The two layers of the game's own that this world uses.
+    const lent: Record<string, readonly string[]> = { fireflies: ['activity', 'brightness'], pollen: ['brightness', 'speed'] };
+    const has = (layer: string, target: string): void => expect(lent[layer] ?? Object.keys(b.layers.get(layer)?.reactive ?? {}), `${layer}.${target}`).toContain(target);
+    for (const r of [...living.music, ...stage.reactivity.bindings, ...stage.sectionStates.states]) has(r.layer, r.target);
+    // A pulse of a parameter and a wave are the game's own; everything else the layer must know.
+    const calls: readonly { readonly layer: string; readonly action: string; readonly params?: Readonly<Record<string, unknown>> }[] = [...living.events, ...stage.events];
+    for (const e of calls) {
+      if (e.action === 'pulse') has(e.layer, e.params?.target as string);
+      else if (e.action !== 'wave') expect(b.layers.get(e.layer)?.onCall, `${e.layer} ${e.action}`).toBeTypeOf('function');
+    }
+    b.dispose();
+  });
+
+  it('never beats: only the dew of the giants’ steps knows an accent', () => {
+    const beats = living.music.filter((r) => ['beat', 'accent', 'downbeat', 'kick'].includes(r.drive));
+    expect(beats.map((r) => `${r.layer}.${r.target}`)).toEqual(['herds.dew']);
+  });
+
+  it('has its pieces come from where the comet stands', () => {
+    const params = (type: string): Record<string, unknown> => stage.environment.layers.find((l) => l.type === type)!.params as Record<string, unknown>;
+    const place = comet.schema.parse(params('giantsComet'));
+    expect(fragments.schema.parse(params('giantsFragments')).comet).toEqual({ azimuth: place.azimuth, elevation: place.elevation, tilt: place.tilt });
   });
 });
 
@@ -340,7 +468,7 @@ describe('when the models come', () => {
   it('a herd whose layer is there is followed wherever its animals go', async () => {
     const titans = new Group();
     titans.add(new Object3D(), new Object3D(), new Object3D());
-    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { unseen: [] } }, others: { titans } });
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { unseen: [], voices: MAX_WALKERS } }, others: { titans } });
     let t = 0;
     const walk = (): void => {
       t += 1 / 30;

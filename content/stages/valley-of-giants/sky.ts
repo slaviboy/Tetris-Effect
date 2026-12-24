@@ -14,8 +14,8 @@ const schema = z.object({
   /**
    * The light before the sun, low over the mountains: its colour early and late, its bearing (degrees
    * from the middle of the board), how wide and how high it reaches (degrees), its strength. `calm`:
-   * the share of the day's brightness kept back behind the board. `fire`: the light on the horizon
-   * after a QUAD.
+   * the share of the day's brightness kept back behind the board. `fire` and `smoulder`: the light
+   * behind the mountains after a QUAD, close to where the pieces went down and further away.
    */
   dawn: z
     .object({
@@ -27,6 +27,7 @@ const schema = z.object({
       strength: z.number().min(0).default(0.55),
       calm: z.number().min(0).max(0.8).default(0.34),
       fire: zColor.default('#ffa868'),
+      smoulder: zColor.default('#d8503c'),
     })
     .prefault({}),
   /** Thin long clouds low in the sky, which take the dawn's colours from below: how much of it they cover, between which heights (degrees), how fast they drift. */
@@ -140,6 +141,7 @@ function setAir(g: Giants, p: Params): void {
   a.early.value.copy(rgb(d.early));
   a.late.value.copy(rgb(d.late));
   a.fire.value.copy(rgb(d.fire));
+  a.smoulder.value.copy(rgb(d.smoulder));
   a.bearing.value = d.bearing * DEG;
   a.spread.value = d.spread * DEG;
   a.height.value = d.height;

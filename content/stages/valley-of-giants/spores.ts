@@ -1,7 +1,7 @@
-import { cameraPosition, exp, float, length, log, max, mix, sin, smoothstep, step, vec3 } from 'three/tsl';
+import { cameraPosition, exp, float, length, log, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
 import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { bent } from './ferns';
-import { cast, giants, groundWave, put3, put4, sq, tint, type F, type Giants, type Tip, type V2, type V3 } from './shared';
+import { cast, fullness, giants, groundWave, put3, put4, sq, tint, type F, type Giants, type Tip, type V2, type V3 } from './shared';
 import { WIND, azimuthOf, distanceOf, ramp, spotAt, type Valley } from './valley';
 
 const schema = z.object({
@@ -15,7 +15,7 @@ const schema = z.object({
   day: z.object({ color: zColor.default('#fff1c4'), light: z.number().min(0).default(0.42) }).prefault({}),
   dew: z.number().min(0).default(2.3),
   /** What a clear front does: how high it lifts them (units, a clear of full strength), after how many seconds they are highest, how much brighter they are up there. */
-  rise: z.object({ height: z.number().min(0).default(6.5), seconds: z.number().positive().default(1.5), light: z.number().min(0).default(1.9) }).prefault({}),
+  rise: z.object({ height: z.number().min(0).default(6.5), seconds: z.number().positive().default(1.5), light: z.number().min(0).default(3.4) }).prefault({}),
   /** What the wave after a QUAD does to them, as a share of what a clear front of full strength does. */
   thrown: z.number().min(0).default(0.9),
   /** How far the wind carries them while they are up (units). */
@@ -60,7 +60,8 @@ function risen(home: V3, time: F, seconds: number): F {
     const t = max(time.sub(slot.x).sub(x.div(shape.z)).div(seconds), 0);
     // A small clear's front dies away before it is far out.
     const reaches = float(1).sub(smoothstep(slot.z.mul(0.55), slot.z, x));
-    sum = cast<F>(sum.add(t.mul(t).mul(exp(t.mul(-2).add(2))).mul(slot.y).mul(reaches)));
+    // A small one lifts them less, but no one can miss it.
+    sum = cast<F>(sum.add(t.mul(t).mul(exp(t.mul(-2).add(2))).mul(pow(max(slot.y, 1e-6), 0.6)).mul(reaches)));
   }
   return cast<F>(sum.min(1.35).mul(frameUniforms.waveMotion));
 }
@@ -135,11 +136,12 @@ export const spores: ComponentFactory<Params> = {
     const day = cast<F>(g.air.day);
     const much = (count: number): number => scaledCount(count, ctx.quality.detail, ctx.quality.particles);
     const laid = laySpores(p, g.tips, g.valley, much(p.count), much(p.glints.count), p.seed);
+    const larger = fullness(much(p.count) / p.count);
     const u = { brightness: floatUniform(1), dew: floatUniform(1), rise: floatUniform(1), glints: floatUniform(1) };
     const lifted = (home: V3): F => risen(home, time, p.rise.seconds);
     const cloud = dotCloud({
       positions: laid.home,
-      sizes: laid.size,
+      sizes: laid.size.map((size) => size * larger),
       extra: laid.a,
       extraB: laid.b,
       seed: p.seed,
@@ -173,6 +175,8 @@ export const spores: ComponentFactory<Params> = {
         const glint = mix(tint(p.glints.night.color, p.glints.night.light), tint(p.glints.day.color, p.glints.day.light).mul(toward), day).mul(crest).mul(u.glints);
         return cast<V3>(mix(glint, spore, step(-0.5, dot.extra.x)).mul(dot.extraB.w).mul(u.brightness));
       },
+      // Up in the air they are seen one by one.
+      scale: (dot) => cast<F>(lifted(dot.home).mul(step(-0.5, dot.extra.x)).min(1).mul(0.7).add(1)),
       renderOrder: 1.8,
       name: 'spores:particles',
     });

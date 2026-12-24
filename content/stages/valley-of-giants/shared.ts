@@ -1,7 +1,7 @@
 import { Color, Vector3, Vector4, type Node } from 'three/webgpu';
-import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, max, min, mix, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { currents, DAYLIGHT, environmentUniforms, floatUniform, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
-import { EYE, NARROWS, WANDER, WIND, createValley, type RiverParams, type Valley } from './valley';
+import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, log, max, min, mix, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { currents, DAYLIGHT, environmentUniforms, floatUniform, frameUniforms, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { EYE, NARROWS, WANDER, WIND, createValley, ramp, type RiverParams, type Valley } from './valley';
 
 /**
  * What the parts of the valley share within one built world: the valley itself (the land layer sets
@@ -29,6 +29,9 @@ export function rgb(hex: string, scale = 1): Vector3 {
 }
 export const tint = (hex: string, scale = 1) => uniform(rgb(hex, scale));
 export const vec = (v: Vector3): V3 => cast<V3>(vec3(v.x, v.y, v.z));
+
+/** Fewer dots are drawn larger and more are drawn finer, so that a meadow stays a meadow at every quality: what a dot's size is multiplied by when `share` of the dots are there. */
+export const fullness = (share: number): number => Math.min(1.5, Math.max(0.8, Math.pow(Math.max(share, 0.01), -0.42)));
 
 type FloatU = ReturnType<typeof floatUniform>;
 type ColorU = ReturnType<typeof tint>;
@@ -63,8 +66,9 @@ export interface Air {
   readonly strength: FloatU;
   /** Share of the day's brightness taken away behind the board, so that the blocks stand out. */
   readonly calm: FloatU;
-  /** The light on the horizon after a QUAD. */
+  /** The light on the horizon after a QUAD: where it is strongest, and what is left of it higher up. */
   readonly fire: ColorU;
+  readonly smoulder: ColorU;
   /** Share of the light lost to the air per unit, and up to about where the air is still clear (units; the land's layer sets both). */
   readonly haze: FloatU;
   readonly clear: FloatU;
@@ -118,7 +122,6 @@ export interface Giants {
   readonly walkerValues: Vector4[];
   readonly bodyValues: Vector4[];
   readonly glowValues: Vector4[];
-  nextStep: number;
   nextRing: number;
 }
 
@@ -153,6 +156,7 @@ export function giants(ctx: EnvironmentContext): Giants {
         strength: floatUniform(0.6),
         calm: floatUniform(0.3),
         fire: tint('#ffb070'),
+        smoulder: tint('#d8503c'),
         haze: floatUniform(0.0016),
         clear: floatUniform(90),
       },
@@ -169,7 +173,6 @@ export function giants(ctx: EnvironmentContext): Giants {
       walkerValues,
       bodyValues,
       glowValues,
-      nextStep: 0,
       nextRing: 0,
     };
     store.set(ctx.ground, g);
@@ -198,10 +201,25 @@ export function walkersAt(g: Giants, x: number, z: number, near: number): number
   return Math.min(first, last);
 }
 
-/** A heavy step near the player: the ferns around it answer. */
-export function addStep(g: Giants, x: number, z: number, time: number, weight: number): void {
-  (g.stepValues[g.nextStep] as Vector4).set(x, z, time, weight);
-  g.nextStep = (g.nextStep + 1) % NEAR_STEPS;
+/**
+ * A heavy step near the player: the ferns around it answer. It takes the place of the step that is
+ * felt least by now, and when even that one is felt more than the new one, nothing: a fern that
+ * still swings must not stop from one frame to the next.
+ */
+export function addStep(g: Giants, x: number, z: number, time: number, weight: number): boolean {
+  let least = Infinity;
+  let place = 0;
+  for (let i = 0; i < NEAR_STEPS; i++) {
+    const s = g.stepValues[i] as Vector4;
+    const felt = s.w * Math.exp(-Math.max(0, time - s.z) / SWING.fade);
+    if (felt < least) {
+      least = felt;
+      place = i;
+    }
+  }
+  if (least > weight * 0.3) return false;
+  (g.stepValues[place] as Vector4).set(x, z, time, weight);
+  return true;
 }
 
 /** Rings on the river, from the point of the water nearest to (x, z); nothing when that is further than `within`. */
@@ -277,9 +295,11 @@ export function wholeSky(g: Giants): V3 {
 
 /**
  * The clear sky's colour in the unit direction `d`, as it is to look in the picture. The dome draws
- * it, the land fades into it with distance and the river mirrors it, so they always agree.
+ * it, the land fades into it with distance and the river mirrors it, so they always agree. `fire`:
+ * how much is seen of the light after a QUAD. It stands behind the mountains, so the air in front of
+ * them has little of it, and they are dark against it.
  */
-export function skyColour(g: Giants, d: V3): V3 {
+export function skyColour(g: Giants, d: V3, fire = 1): V3 {
   const a = g.air;
   const up = cast<F>(asin(clamp(d.y, -1, 1)).max(0).mul(180 / Math.PI));
   const bearing = cast<F>(atan(d.x, d.z.negate()));
@@ -297,8 +317,10 @@ export function skyColour(g: Giants, d: V3): V3 {
   c = cast<V3>(c.mul(float(1).sub(behind.mul(a.calm).mul(first))));
   for (let i = 0; i < 2; i++) {
     const glow = g.u.glows.element(int(i));
-    const o = bearing.sub(glow.x).div(glow.z);
-    c = cast<V3>(c.add(a.fire.mul(exp(o.mul(o).negate()).mul(exp(up.div(glow.w).negate())).mul(glow.y))));
+    const o = sq(bearing.sub(glow.x).div(glow.z));
+    const heart = exp(o.negate()).mul(exp(up.div(glow.w).negate()));
+    const about = exp(o.mul(-0.28)).mul(exp(up.div(glow.w.mul(-1.9)))).mul(0.36);
+    c = cast<V3>(c.add(a.fire.mul(heart).add(a.smoulder.mul(about)).mul(glow.y.mul(fire))));
   }
   return c;
 }
@@ -400,6 +422,36 @@ export function waterNod(g: Giants, d: V3, time: F, ripple: F, rings: F): F {
 // ------------------------------------------------------------------------------------------------
 // What passes over the plain
 
+/**
+ * The light of a clear in the meadow: it comes with the host's front (`clearFront`), but stays in
+ * the leaves for a while when the front has passed, and a small clear is seen as well as a large
+ * one: it only reaches less far. Seconds before the front in which the light rises, seconds in which
+ * it fades behind it, and the power that lifts the small ones.
+ */
+export const PASSING = { lead: 0.15, after: 0.8, lift: 0.45 } as const;
+
+/** That light at a place `x` of the way out (0 the board .. 1 the horizon, evenly on the screen), `age` seconds after a clear. */
+export function passingLight(x: number, age: number, strength: number, reach: number, travel: number): number {
+  if (strength <= 0) return 0;
+  const since = age - x * travel;
+  const band = since > 0 ? Math.exp(-since / PASSING.after) : Math.exp(-((since / PASSING.lead) ** 2));
+  return band * Math.pow(strength, PASSING.lift) * (1 - ramp(reach * 0.7, reach * 1.1, x));
+}
+
+/** The same in the shader, summed over the fronts under way; as much of it as the player's settings leave. */
+export function frontLight(at: V3, time: F): F {
+  const shape = frameUniforms.waveShape;
+  const x = cast<F>(log(max(length(at.sub(frameUniforms.waveOrigin)), shape.x).div(shape.x)).mul(shape.y));
+  let sum = cast<F>(float(0));
+  for (const slot of [frameUniforms.wave0, frameUniforms.wave1, frameUniforms.wave2, frameUniforms.wave3]) {
+    const since = time.sub(slot.x).sub(x.div(shape.z));
+    const band = mix(exp(max(since, 0).div(-PASSING.after)), exp(sq(since.min(0).div(PASSING.lead)).negate()), step(since, 0));
+    const reaches = float(1).sub(smoothstep(slot.z.mul(0.7), slot.z.mul(1.1).add(1e-4), x));
+    sum = cast<F>(sum.add(band.mul(pow(max(slot.y, 1e-6), PASSING.lift)).mul(reaches).mul(step(1e-3, slot.y))));
+  }
+  return cast<F>(sum.min(1.4).mul(frameUniforms.waveLight));
+}
+
 /** A stem pushed aside swings out and settles: how fast it swings (radians a second) and how soon it is still (s). */
 export const SWING = { rate: 4.6, fade: 0.62, gain: 1.55, spread: 24 } as const;
 
@@ -422,6 +474,30 @@ export function stepLean(g: Giants, p: V2, time: F): V2 {
     sum = cast<V2>(sum.add(to.div(d).mul(lean).mul(exp(q.mul(q).negate())).mul(s.w)));
   }
   return sum;
+}
+
+/** The tremor of a heavy step in the leaves: how fast it runs out and how far (units), how wide it is, how soon it is gone (s). */
+export const TREMOR = { rate: 2.3, reach: 11, width: 1.5, life: 0.6 } as const;
+
+/** Light of that tremor `d` units from a step of weight 1, `age` seconds after it: the dew shaken off the leaves, first where the foot came down, then in a soft ring that runs out and is gone. */
+export function tremorLight(d: number, age: number): number {
+  if (age <= 0) return 0;
+  const front = (1 - Math.exp(-age * TREMOR.rate)) * TREMOR.reach;
+  const ring = Math.exp(-(((d - front) / (TREMOR.width + front * 0.12)) ** 2));
+  return ring * Math.exp(-age / TREMOR.life) * ramp(0, 0.09, age);
+}
+
+/** The same in the shader, of the last heavy steps. */
+export function tremor(g: Giants, p: V2, time: F): F {
+  let sum = cast<F>(float(0));
+  for (let i = 0; i < NEAR_STEPS; i++) {
+    const s = g.u.steps.element(int(i));
+    const age = time.sub(s.z).max(0);
+    const front = float(1).sub(exp(age.mul(-TREMOR.rate))).mul(s.w.mul(0.45).add(0.55)).mul(TREMOR.reach);
+    const ring = exp(sq(length(p.sub(s.xy)).sub(front).div(front.mul(0.12).add(TREMOR.width))).negate());
+    sum = cast<F>(sum.add(ring.mul(exp(age.div(-TREMOR.life))).mul(smoothstep(0, 0.09, age)).mul(s.w)));
+  }
+  return cast<F>(sum.min(1.3));
 }
 
 /** What a passing giant does to the air and the plants around it at a point. */
@@ -467,6 +543,8 @@ export function parted(g: Giants, p: V2, time: F, first: Node<'int'>, count: num
 
 /** The wave through the ground comes from this far away to this near (units from the eye). */
 export const GROUND_WAVE = { from: 620, to: 26 } as const;
+/** It is all over after this many times the seconds it takes to the player. */
+export const WAVE_OVER = 1.9;
 
 /**
  * The wave after a QUAD at a point `d` units from the player: 0 before it comes, 1 as it passes,
@@ -482,7 +560,7 @@ export function groundWave(g: Giants, d: F, time: F): F {
   const ahead = exp(sq(past.div(0.045)).negate());
   const behind = exp(past.max(0).div(-0.17));
   const front = mix(ahead, behind, step(0, past));
-  return cast<F>(front.mul(w.y).mul(step(0, share)).mul(smoothstep(1.9, 1.3, share)));
+  return cast<F>(front.mul(w.y).mul(step(0, share)).mul(smoothstep(WAVE_OVER, 1.3, share)));
 }
 
 /** The meadow's own wind: slow swells that travel over it the way the wind blows, with eddies in them. About 1 at most. */

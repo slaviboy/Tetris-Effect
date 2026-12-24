@@ -1,6 +1,6 @@
 import { cos, exp, float, fract, mix, pow, sin, smoothstep, vec3 } from 'three/tsl';
 import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { cast, firstLight, fullLight, giants, put3, put4, tint, type F, type V3 } from './shared';
+import { cast, firstLight, fullLight, fullness, giants, put3, put4, tint, type F, type V3 } from './shared';
 import { WIND, spotAt } from './valley';
 
 const schema = z.object({
@@ -51,7 +51,7 @@ export const plume: ComponentFactory<Params> = {
       const r = Math.pow(rand(), 0.42) * b.wide;
       const flat = Math.sqrt(1 - u * u);
       put3(home, i, Math.cos(around) * flat * r, u * r, Math.sin(around) * flat * r);
-      size[i] = p.size * (0.7 + 0.9 * rand() * rand());
+      size[i] = p.size * (0.7 + 0.9 * rand() * rand()) * fullness(n / p.count);
       put4(extra, i, b.phase + 0.006 * (rand() - 0.5), b.side, b.light * (0.5 + 0.7 * rand()) * (0.72 + 0.28 * u), rand());
       put4(extraB, i, rand() * 6.28, 0, 0, 0);
     }

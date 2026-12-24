@@ -40,10 +40,24 @@ describe('the ferns', () => {
       const x = laid.b[i * 4]!;
       const z = laid.b[i * 4 + 1]!;
       expect(valley.shore(x, z)).toBeGreaterThan(0.3);
-      // The plant's foot; its longest fronds reach a little further in.
-      const near = distanceOf(x, z) < 60;
-      expect(Math.abs(azimuthOf(x, z))).toBeGreaterThan(near ? 12 : 11);
     }
+  });
+
+  it('are low and stay in the shade where the board stands, with nothing bright on them', () => {
+    let low = 0;
+    for (let i = 0; i < laid.count; i++) {
+      const [x, z] = [laid.b[i * 4]!, laid.b[i * 4 + 1]!];
+      // The plant's foot; its longest fronds reach a little further in.
+      if (Math.abs(azimuthOf(x, z)) > (distanceOf(x, z) < 60 ? 12 : 11)) continue;
+      low++;
+      expect(laid.home[i * 3 + 1]! - valley.height(x, z)).toBeLessThan(2.3);
+      expect(laid.a[i * 4 + 1]!).toBeLessThan(0.7);
+      expect(laid.b[i * 4 + 3]!).toBe(0);
+    }
+    // A cover, not a second meadow.
+    expect(low).toBeGreaterThan(2000);
+    expect(low).toBeLessThan(6000);
+    for (const t of laid.tips) expect(Math.abs(azimuthOf(...t.foot))).toBeGreaterThan(11);
   });
 
   it('stand on the ground: the foot low, the tips free', () => {

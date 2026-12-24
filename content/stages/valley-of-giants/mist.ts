@@ -1,6 +1,6 @@
 import { cameraPosition, float, fract, int, length, max, mix, pow, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
-import { ASKED, cast, firstLight, fullLight, giants, groundWave, parted, put3, put4, riverCentre, riverHalf, tint, walkersAt, type F, type Track, type V2, type V3 } from './shared';
+import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { ASKED, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, parted, put3, put4, riverCentre, riverHalf, tint, walkersAt, type F, type Track, type V2, type V3 } from './shared';
 import { EYE, WIND, azimuthOf, smooth, spotAt, type Valley } from './valley';
 
 const schema = z.object({
@@ -175,7 +175,9 @@ export const mist: ComponentFactory<Params> = {
     const time = cast<F>(ctx.uniforms.time);
     const day = cast<F>(g.air.day);
     const river = g.valley.river;
-    const laid = layMist(p, g.valley, g.tracks, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles), p.seed, (x, zz) => walkersAt(g, x, zz, 60));
+    const count = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles);
+    const laid = layMist(p, g.valley, g.tracks, count, p.seed, (x, zz) => walkersAt(g, x, zz, 60));
+    const larger = fullness(count / p.count);
     const calm = ctx.quality.reducedMotion ? 0.45 : 1;
     const u = { density: floatUniform(1), glow: floatUniform(1), stir: floatUniform(1), drift: floatUniform(1), lift: floatUniform(1), clock: floatUniform(0), flow: floatUniform(0) };
     const clock = cast<F>(u.clock);
@@ -192,7 +194,7 @@ export const mist: ComponentFactory<Params> = {
 
     const cloud = dotCloud({
       positions: laid.home,
-      sizes: laid.size,
+      sizes: laid.size.map((size) => size * larger),
       extra: laid.a,
       extraB: laid.b,
       seed: p.seed,
@@ -235,7 +237,7 @@ export const mist: ComponentFactory<Params> = {
         const rim = way.body.mul(float(1).sub(way.body)).mul(4).mul(p.parted.edge).add(way.wake.mul(p.parted.wake));
         // Along the paths it only shows what it is there for when somebody walks through it.
         const quiet = mix(float(1), float(p.parted.still), dot.extraB.w);
-        const front = clearFront(rest(dot)).mul(p.clearWave.light);
+        const front = frontLight(rest(dot), time).mul(p.clearWave.light);
         const rolled = groundWave(g, cast<F>(length(vec2(rest(dot).x, rest(dot).z).sub(cameraPosition.xz))), time).mul(p.roll.light);
         const gone = float(1).sub(smoothstep(float(1).sub(p.lift.gone).sub(0.12), float(1).sub(p.lift.gone).add(0.12), dot.extraB.z).mul(full));
         const bearing = at.x.div(cameraPosition.z.sub(at.z).max(1));

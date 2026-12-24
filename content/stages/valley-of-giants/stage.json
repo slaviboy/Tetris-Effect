@@ -37,7 +37,7 @@
     "palette": { "I": "#c4dc58", "O": "#d2e060", "T": "#c2d64e", "S": "#ccdc5a", "Z": "#bed24a", "J": "#c6d850", "L": "#cede5c" }
   },
   "requires": { "sdk": "^1.10.0" },
-  "clearWave": { "far": 1000, "travel": 3.8 },
+  "clearWave": { "near": 10, "far": 1000, "travel": 3.2 },
   "sectionStates": {
     "fade": 5,
     "states": [
@@ -286,6 +286,8 @@
         "releaseMs": 6000
       },
       { "layer": "mist", "target": "glow", "feature": "game.clearWave", "amount": 0.35, "category": "lighting", "attackMs": 400, "releaseMs": 3000 },
+      { "layer": "fireflies", "target": "activity", "feature": "game.clearWave", "amount": 1.2, "category": "particles", "attackMs": 300, "releaseMs": 3000 },
+      { "layer": "fireflies", "target": "brightness", "feature": "game.clearWave", "amount": 0.9, "category": "particles", "attackMs": 300, "releaseMs": 3000 },
       { "layer": "ferns", "target": "wind", "feature": "game.danger", "amount": 0.7, "attackMs": 1500, "releaseMs": 4000 },
       { "layer": "mist", "target": "stir", "feature": "game.danger", "amount": 0.6, "attackMs": 1500, "releaseMs": 4000 }
     ]

@@ -2,7 +2,7 @@ import { Group, Vector3 } from 'three/webgpu';
 import { cameraPosition, exp, float, fract, max, mix, normalize, pow, sin, smoothstep, step, tan, uniform } from 'three/tsl';
 import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { AGE_POWER, GrowthClock, ION_RAYS, ION_WAVES, growthOf, layDust, type Growth } from './cometPhysics';
-import { cast, fullLight, giants, onWater, put3, put4, rgb, sq, vec, waterNod, type F, type V3 } from './shared';
+import { cast, fullLight, fullness, giants, onWater, put3, put4, rgb, sq, vec, waterNod, type F, type V3 } from './shared';
 import { DEG, direction } from './valley';
 
 const schema = z.object({
@@ -27,7 +27,7 @@ const schema = z.object({
    */
   dust: z
     .object({
-      count: z.number().int().min(100).max(80_000).default(25_500),
+      count: z.number().int().min(100).max(80_000).default(22_400),
       reach: z.number().positive().default(10.5),
       curl: z.number().min(0).max(4).default(2.5),
       beta: z.tuple([z.number().positive(), z.number().positive()]).default([0.09, 5]),
@@ -142,6 +142,7 @@ export const comet: ComponentFactory<Params> = {
     // ---- Dust and coma ----
     const dust = layDust({ count: scaledCount(p.dust.count, ctx.quality.detail, ctx.quality.particles), striae: p.dust.striae, coma: p.coma.share, beta: p.dust.beta, spread: p.dust.spread, haze: p.dust.haze }, rand);
     const again = Math.round(dust.count * p.mirror.dots);
+    const larger = fullness(dust.count / p.dust.count);
     const all = dust.count + again;
     const home = new Float32Array(all * 3);
     const sizes = new Float32Array(all);
@@ -155,7 +156,7 @@ export const comet: ComponentFactory<Params> = {
       const water = i >= dust.count;
       put3(home, i, water ? 1 : 0, 0, 0);
       // On the water a grain is a thing nearby: a twentieth of a unit there is what two units are in the sky.
-      sizes[i] = (dust.size[water ? i - dust.count : i] as number) * (water ? 0.024 * p.dust.size : p.dust.size);
+      sizes[i] = (dust.size[water ? i - dust.count : i] as number) * (water ? 0.024 * p.dust.size : p.dust.size) * larger;
     }
     const lifeOf = (dot: DotNodes): { coma: F; life: F; phase: F; age: F } => {
       const coma = cast<F>(step(dot.extraB.z, 0));
@@ -248,7 +249,7 @@ export const comet: ComponentFactory<Params> = {
       const ray = ION_RAYS.find((r) => (pick -= r.light) < 0) ?? (ION_RAYS[0] as (typeof ION_RAYS)[number]);
       const own = rand();
       put3(ionHome, k, 0, 0, 0);
-      ionSize[k] = 1.3 + 1.5 * own * own;
+      ionSize[k] = (1.3 + 1.5 * own * own) * larger;
       put4(ionA, k, rand(), ray.angle, rand(), 0.55 + 0.45 * ray.light);
       put4(ionB, k, gauss(), own, 0, 0);
       k++;
@@ -338,7 +339,7 @@ export const comet: ComponentFactory<Params> = {
         u.swell.value = swell;
       },
       onGameEvent(e) {
-        if (e.kind === 'clear' && e.lines >= 4) pending = 1;
+        if (e.kind === 'clear' && (e.lines >= 4 || e.perfectClear)) pending = 1;
       },
       onCall(call) {
         if (call.action !== 'burst') return;

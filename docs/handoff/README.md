@@ -16,7 +16,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 
 | World | Folder and handoff | State |
 |---|---|---|
-| Valley of Giants | [valley-of-giants](valley-of-giants.md) | complete and valid (123 tests). Next: most of the giants' steps, and the answer to a landing, are not heard; the day, WebGL 2, 16:9, reduced motion and low detail still to be looked at; insects do not answer a clear |
+| Valley of Giants | [valley-of-giants](valley-of-giants.md) | **finished** (147 tests, both backends, all settings, slots written). Test phase only |
 | Sundog Coast | [sundog-coast](sundog-coast.md) | complete and valid (141 tests). Next: a small clear is hardly seen; the whale's flukes are a flat black shape by day; several states never looked at; parameters still to be written into the manifest |
 | Star Atlas | [star-atlas](star-atlas.md) | **finished** (154 tests, both backends, all settings, slots written). Test phase only |
 | Event Horizon | [event-horizon](event-horizon.md) | **finished** (108 tests, both backends, all settings, slots written). Test phase only |

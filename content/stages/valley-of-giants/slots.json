@@ -15,9 +15,9 @@
         "particles": {
           "style": "glowEdges",
           "blend": "normal",
-          "count": 10000,
+          "count": 7000,
           "even": true,
-          "size": 0.3,
+          "size": 0.348,
           "brightness": 1.1,
           "tint": "#e6e0d2",
           "colorMix": 0.08,
@@ -140,9 +140,9 @@
         "particles": {
           "style": "glowEdges",
           "blend": "normal",
-          "count": 6500,
+          "count": 4000,
           "even": true,
-          "size": 0.17,
+          "size": 0.208,
           "brightness": 1.1,
           "tint": "#efe2cc",
           "colorMix": 0.08,
@@ -296,9 +296,9 @@
         "particles": {
           "style": "glowEdges",
           "blend": "normal",
-          "count": 16000,
+          "count": 12000,
           "even": true,
-          "size": 0.12,
+          "size": 0.135,
           "brightness": 1.1,
           "tint": "#e8dcc6",
           "colorMix": 0.08,
@@ -333,7 +333,15 @@
             "brightness": 1
           }
         },
-        "pass": { "duration": 10, "distance": [15, 115], "height": -0.3, "margin": 0.14, "direction": "in", "side": "alternate", "ground": true },
+        "pass": {
+          "duration": 10,
+          "distance": [15, 115],
+          "height": -0.3,
+          "margin": 0.14,
+          "direction": "in",
+          "side": "alternate",
+          "ground": true
+        },
         "instances": [{ "position": [-90, 0, -90], "scale": 12, "pass": true }]
       },
       "bind": [
@@ -361,7 +369,7 @@
         "weight": 2,
         "params": {}
       },
-      { "layer": "hunter", "on": "combo>=4", "action": "pass", "quantize": "bar", "cooldown": 45, "params": {  } }
+      { "layer": "hunter", "on": "combo>=4", "action": "pass", "quantize": "bar", "cooldown": 45, "params": {} }
     ]
   },
   {
@@ -380,9 +388,9 @@
         "particles": {
           "style": "glowEdges",
           "blend": "normal",
-          "count": 9000,
+          "count": 6000,
           "even": true,
-          "size": 0.085,
+          "size": 0.101,
           "brightness": 1.1,
           "tint": "#ece0c8",
           "colorMix": 0.08,
@@ -490,9 +498,9 @@
         "particles": {
           "style": "glowEdges",
           "blend": "normal",
-          "count": 3000,
+          "count": 1500,
           "even": true,
-          "size": 0.26,
+          "size": 0.348,
           "brightness": 1.1,
           "tint": "#efe4d4",
           "colorMix": 0.08,
@@ -535,7 +543,14 @@
             "snapToGround": false,
             "walk": {
               "to": [-91.3, 39.5, -212.9],
-              "via": [[-91.3, 44.5, -128], [-121, 42, -110.4], [-150.7, 39.5, -128], [-163, 42, -170.4], [-150.7, 44.5, -212.9], [-121, 42, -230.4]],
+              "via": [
+                [-91.3, 44.5, -128],
+                [-121, 42, -110.4],
+                [-150.7, 39.5, -128],
+                [-163, 42, -170.4],
+                [-150.7, 44.5, -212.9],
+                [-121, 42, -230.4]
+              ],
               "closed": true,
               "smooth": true,
               "speed": 13,
@@ -620,9 +635,9 @@
         "particles": {
           "style": "surface",
           "blend": "normal",
-          "count": 5000,
+          "count": 2500,
           "even": true,
-          "size": 0.14,
+          "size": 0.187,
           "brightness": 1,
           "tint": "#dfeec0",
           "colorMix": 0.1,
@@ -649,7 +664,17 @@
           { "position": [59.4, 0, -28.4], "yaw": 170, "scale": 7 }
         ]
       },
-      "bind": []
+      "bind": [
+        {
+          "feature": "game.night",
+          "mode": "mul",
+          "curve": "linear",
+          "attackMs": 400,
+          "releaseMs": 400,
+          "target": "brightness",
+          "amount": 4.5
+        }
+      ]
     },
     "events": []
   },
@@ -668,9 +693,9 @@
         "particles": {
           "style": "surface",
           "blend": "normal",
-          "count": 3500,
+          "count": 1500,
           "even": true,
-          "size": 0.075,
+          "size": 0.107,
           "brightness": 1,
           "tint": "#dcf0b4",
           "colorMix": 0.15,
@@ -695,7 +720,17 @@
           { "position": [14.8, 0, -2.9], "yaw": 260, "scale": 2.4 }
         ]
       },
-      "bind": []
+      "bind": [
+        {
+          "feature": "game.night",
+          "mode": "mul",
+          "curve": "linear",
+          "attackMs": 400,
+          "releaseMs": 400,
+          "target": "brightness",
+          "amount": 4.5
+        }
+      ]
     },
     "events": []
   }

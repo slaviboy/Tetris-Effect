@@ -1,6 +1,6 @@
 import { cameraPosition, float, int, length, max, mix, normalize, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { ASKED, cast, firstLight, fullLight, giants, groundWave, meadowWind, parted, put3, put4, stepLean, throughAir, throughTheNight, tint, walkersAt, type F, type Giants, type Sway, type Tip, type V2, type V3 } from './shared';
+import { clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { ASKED, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, meadowWind, parted, put3, put4, stepLean, throughAir, throughTheNight, tint, tremor, walkersAt, type F, type Giants, type Sway, type Tip, type V2, type V3 } from './shared';
 import { distanceOf, ramp, spotAt, type Valley } from './valley';
 
 const pair = z.tuple([z.number(), z.number()]);
@@ -54,6 +54,21 @@ const schema = z.object({
       size: pair.default([0.14, 0.115]),
     })
     .prefault({}),
+  /** Low young ferns where the board stands: the middle is left open for it, but it is no lawn. With the same fields, and how much of the light they get down there (share): they must never compete with the blocks. */
+  carpet: z
+    .object({
+      count: z.number().int().min(0).max(1000).default(118),
+      frond: pair.default([1.3, 2.3]),
+      fronds: pair.default([4, 6]),
+      azimuth: pair.default([0, 14]),
+      distance: pair.default([33, 104]),
+      stem: z.number().int().min(1).max(40).default(2),
+      leaflets: z.number().int().min(1).max(40).default(3),
+      dots: z.number().int().min(1).max(10).default(1),
+      size: pair.default([0.115, 0.095]),
+      shade: z.number().min(0).max(1).default(0.62),
+    })
+    .prefault({}),
   /** Horsetails: jointed stems with whorls of thin branches, in groups near the water; their height (units). */
   horsetails: z.object({ count: z.number().int().min(0).max(80).default(24), height: pair.default([3.2, 5.8]) }).prefault({}),
   /** Colours in the shade below and at the tips, at night, at first light and in the full morning, as the picture shows them. */
@@ -77,8 +92,10 @@ const schema = z.object({
     .prefault({}),
   /** How much more of the haze lies over them than over the ground they stand on (a power of what comes through). */
   haze: z.number().min(0).default(1.35),
-  /** Light the tips take from a passing clear front. */
-  clearWave: z.object({ color: zColor.default('#eef6c4'), lighten: z.number().min(0).max(1).default(0.62) }).prefault({}),
+  /** What a clear lights up as it passes: the leaves' colour then at night and by day, and how much of it they take. */
+  clearWave: z.object({ night: zColor.default('#96ffd2'), day: zColor.default('#fff2a0'), lighten: z.number().min(0).max(1).default(0.85) }).prefault({}),
+  /** What a heavy step shakes off them, a soft ring of light that runs out from the foot: how much of the edge's colour the leaves take. */
+  tremor: z.number().min(0).max(1).default(0.8),
   seed: z.number().int().default(23),
 });
 type Params = z.infer<typeof schema>;
@@ -116,7 +133,7 @@ interface Dot {
  * droops at its tip; its leaflets stand off it in pairs, longest a third of the way up, each a
  * short row of dots. Nothing here is a mesh or a silhouette, only points along those arcs.
  */
-export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails'>, valley: Valley, seed: number, amount: number, asks: (x: number, z: number) => number): FernLayout {
+export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'carpet' | 'horsetails'>, valley: Valley, seed: number, amount: number, asks: (x: number, z: number) => number): FernLayout {
   const rand = seeded(seed * 5171);
   const between = (r: readonly [number, number]): number => r[0] + (r[1] - r[0]) * rand();
   const dots: Dot[] = [];
@@ -125,7 +142,8 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
   // Fewer dots: some fewer plants, each with some fewer dots.
   const thin = Math.sqrt(Math.max(0.05, amount));
 
-  const frond = (fx: number, fy: number, fz: number, heading: number, long: number, rise: number, kind: Params['near'], big: number, walker: number, shade: number): void => {
+  /** `open`: its tips stand free, where light catches them and spores rest. */
+  const frond = (fx: number, fy: number, fz: number, heading: number, long: number, rise: number, kind: Params['near'], big: number, walker: number, shade: number, open: boolean): void => {
     const stem = Math.max(1, Math.round(kind.stem * thin));
     const pairs = Math.max(1, Math.round(kind.leaflets * thin));
     const across = 0.21 + 0.05 * rand();
@@ -152,7 +170,7 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
       const zz = fz + hz * out + hx * side;
       // Far out one dot is a whole frond, and its shaded side is hidden behind the lit ones.
       const tone = own + (1 - own) * 0.75 * ramp(70, 210, distanceOf(x, zz));
-      dots.push({ x, y: fy + up, z: zz, size: wide * big, free: Math.pow(s, 1.35), tone: Math.min(1, Math.max(0, tone * shade)), phase, fx, fz, reach: long, rim, asks: walker, far: distanceOf(x, zz) });
+      dots.push({ x, y: fy + up, z: zz, size: wide * big, free: Math.pow(s, 1.35), tone: Math.min(1, Math.max(0, tone * shade)), phase, fx, fz, reach: long, rim: open ? rim : 0, asks: walker, far: distanceOf(x, zz) });
     };
     for (let i = 0; i < stem; i++) {
       const s = (i + 0.4) / stem;
@@ -178,7 +196,7 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
     }
     const [out, up] = at(1);
     put(out, up, 0, size[1], 1, 1, 1);
-    tips.push({ x: fx + hx * out, y: fy + up, z: fz + hz * out, foot: [fx, fz], reach: long, asks: walker, phase });
+    if (open) tips.push({ x: fx + hx * out, y: fy + up, z: fz + hz * out, foot: [fx, fz], reach: long, asks: walker, phase });
   };
 
   const place = (range: Params['near'], away: number, near: boolean): readonly [number, number] | null => {
@@ -200,7 +218,7 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
     return null;
   };
 
-  const fern = (x: number, zz: number, range: Params['near'], big: number): void => {
+  const fern = (x: number, zz: number, range: Params['near'], big: number, shade = 1): void => {
     const walker = asks(x, zz);
     const y = valley.height(x, zz) - 0.12;
     const age = 0.72 + 0.28 * rand();
@@ -210,7 +228,7 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
       const heading = turn + ((i + 0.6 * (rand() - 0.5)) / fronds) * Math.PI * 2;
       // The inner fronds stand, the outer ones lie over.
       const rise = i % 3 === 0 ? 0.75 + 0.25 * rand() : 0.12 + 0.5 * rand();
-      frond(x, y, zz, heading, between(range.frond) * age, rise, range, big, walker, 0.72 + 0.38 * rand());
+      frond(x, y, zz, heading, between(range.frond) * age, rise, range, big, walker, (0.72 + 0.38 * rand()) * shade, shade === 1);
     }
     plants++;
   };
@@ -271,6 +289,11 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'horsetails
     tips.push({ x: x + Math.cos(lean) * bow, y: y + tall + 0.12, z: zz + Math.sin(lean) * bow, foot: [x, zz], reach: tall * 0.7, asks: walker, phase });
   }
 
+  for (let i = 0; i < Math.round(p.carpet.count * thin); i++) {
+    const at = place(p.carpet, 1.4, false);
+    if (at) fern(at[0], at[1], p.carpet, 1, p.carpet.shade);
+  }
+
   // Laid over one another from the far ones to the near ones.
   dots.sort((p1, p2) => p2.far - p1.far);
   const n = dots.length;
@@ -315,6 +338,7 @@ export const ferns: ComponentFactory<Params> = {
     const time = cast<F>(ctx.uniforms.time);
     const amount = scaledCount(1000, ctx.quality.detail, ctx.quality.particles) / 1000;
     const laid = layFerns(p, g.valley, p.seed, amount, (x, zz) => walkersAt(g, x, zz, 62));
+    const larger = fullness(amount);
     g.tips = laid.tips;
     const calm = ctx.quality.reducedMotion ? 0.4 : 1;
     const u = { wind: floatUniform(1), light: floatUniform(1), lighten: floatUniform(1) };
@@ -322,7 +346,7 @@ export const ferns: ComponentFactory<Params> = {
     g.sway = s;
     const cloud = dotCloud({
       positions: laid.home,
-      sizes: laid.size,
+      sizes: laid.size.map((size) => size * larger),
       extra: laid.a,
       extraB: laid.b,
       seed: p.seed,
@@ -344,7 +368,10 @@ export const ferns: ComponentFactory<Params> = {
         const gust = length(meadowWind(cast<V2>(dot.extraB.xy), time)).mul(u.wind).mul(p.gusts);
         const bowed = groundWave(g, cast<F>(length(dot.extraB.xy.sub(cameraPosition.xz))), time).mul(p.bowed);
         c = cast<V3>(c.mul(moved.mul(0.6).add(gust.add(bowed).mul(tone)).add(0.8)).mul(u.light));
-        c = cast<V3>(mix(c, tint(p.clearWave.color).mul(mix(float(0.4), float(0.95), first)), clearFront(dot.home).mul(p.clearWave.lighten).mul(u.lighten).mul(tone.mul(tone)).min(0.85)));
+        const shaken = tremor(g, cast<V2>(dot.home.xz), time).mul(p.tremor);
+        const passing = frontLight(dot.home, time).mul(p.clearWave.lighten).mul(u.lighten);
+        const lit = mix(tint(p.clearWave.night, 0.8), tint(p.clearWave.day, 1.15), first);
+        c = cast<V3>(mix(c, lit, max(passing, shaken).mul(tone.mul(0.75).add(0.25)).min(0.92)));
         // Into the haze of the plain.
         const dist = length(at.sub(cameraPosition));
         const air = mix(mix(g.air.night.low, g.air.rose.low, first), g.air.gold.low, full);

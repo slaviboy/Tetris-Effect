@@ -3,7 +3,7 @@ import { exp, float, int, mix, sin, smoothstep, sqrt, step, uniformArray, vec3 }
 import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { cometGrowth } from './cometPhysics';
 import { FEET, Followed, Treads, Walk, type Gait, type WalkPlan } from './gait';
-import { MAX_WALKERS, addRing, addStep, cast, giants, put3, put4, tint, type F, type V3, type V4 } from './shared';
+import { MAX_WALKERS, addRing, addStep, cast, fullness, giants, put3, put4, tint, type F, type V3, type V4 } from './shared';
 import { EYE, WIND, ramp, smooth, spotAt } from './valley';
 
 const gaitSchema = z.object({
@@ -100,7 +100,7 @@ const schema = z.object({
       pull: z.number().positive().default(19),
       night: zColor.default('#c4f6e6'),
       day: zColor.default('#fff0cc'),
-      brightness: z.number().min(0).default(1.9),
+      brightness: z.number().min(0).default(2.6),
       byDay: z.number().min(0).default(1.4),
     })
     .prefault({}),
@@ -120,7 +120,7 @@ const schema = z.object({
       distance: z.tuple([z.number(), z.number()]).default([37, 47]),
       weight: z.number().min(0).max(2).default(1),
       reach: z.number().positive().default(3.8),
-      size: z.number().positive().default(0.15),
+      size: z.number().positive().default(0.18),
       shake: z.number().min(0).max(1).default(0.13),
       sound: z.number().min(0).max(1).default(0.45),
       rest: z.number().min(0).default(0.3),
@@ -130,6 +130,12 @@ const schema = z.object({
   rings: z.object({ rest: z.number().min(0).default(0.42), alone: z.tuple([z.number().positive(), z.number().positive()]).default([2.2, 5.5]), strength: z.number().min(0).default(0.4) }).prefault({}),
   /** Steps nearer than this move the ferns (units from the player). */
   nearby: z.number().positive().default(74),
+  /**
+   * How many of the giants are heard at a time: the nearest that walk. The engine plays six steps a
+   * second at most, first come, first served; all fourteen would ask for more than twenty, and the
+   * answer to a landing would be lost among them. Of one alone the four beats can be told, too.
+   */
+  voices: z.number().int().min(0).max(MAX_WALKERS).default(1),
   seed: z.number().int().default(17),
 });
 type Params = z.infer<typeof schema>;
@@ -192,6 +198,7 @@ export const herds: ComponentFactory<Params> = {
 
     // ---- The dew ----
     const each = Math.max(12, scaledCount(p.dew.dots, ctx.quality.detail, ctx.quality.particles));
+    const larger = fullness(each / p.dew.dots);
     // A step close by is seen dot by dot: it gets more of them.
     const breathing = p.breath.dots > 0 ? Math.max(8, scaledCount(p.breath.dots, ctx.quality.detail, ctx.quality.particles)) : 0;
     const dotsOf = (slot: number): number => (slot >= treadSlots ? breathing : slot < animals.length * FEET.length ? each : Math.round(each * p.dew.close));
@@ -209,7 +216,7 @@ export const herds: ComponentFactory<Params> = {
           const turn = rand() * Math.PI * 2;
           const off = Math.sqrt(rand());
           put3(home, k, s, 1, 0);
-          size[k] = 0.6 + 0.8 * rand() * rand();
+          size[k] = (0.6 + 0.8 * rand() * rand()) * larger;
           put4(extra, k, 0.35 + 0.65 * rand(), (rand() - 0.5) * 2, Math.cos(turn) * off, Math.sin(turn) * off);
           put4(extraB, k, 0, EXHALE * rand(), rand() * 6.28, 0.5 + 0.7 * rand());
         }
@@ -220,7 +227,7 @@ export const herds: ComponentFactory<Params> = {
         // Three in four make the ring itself, the others hang over the print: spores, slow to sink.
         const spore = rand() < 0.26;
         put3(home, k, s, 0, 0);
-        size[k] = (0.55 + 0.75 * rand() * rand()) * (spore ? 0.85 : 1);
+        size[k] = (0.55 + 0.75 * rand() * rand()) * (spore ? 0.85 : 1) * larger;
         put4(extra, k, spore ? 0.1 + 0.75 * rand() : 0.86 + 0.16 * rand(), spore ? 0.7 + 0.9 * rand() : 0.45 + 0.75 * rand() * rand(), Math.cos(angle), Math.sin(angle));
         put4(extraB, k, spore ? 1 : 0, 0.06 * rand(), rand() * 6.28, 0.65 + 0.6 * rand());
       }
@@ -316,6 +323,18 @@ export const herds: ComponentFactory<Params> = {
       if (when - lastRing > p.rings.rest && addRing(g, x, zz, when, Math.min(1, weight))) lastRing = when;
       return y;
     };
+    /** Who is heard just now, and how far away each is that walks (nearer than it is while it is heard, so that two do not take turns step by step). */
+    const heard = new Uint8Array(animals.length);
+    const away = new Float64Array(animals.length);
+    const listen = (voices: number): void => {
+      for (let w = 0; w < heard.length; w++) if (heard[w]) away[w] = (away[w] as number) * 0.8;
+      for (let w = 0; w < heard.length; w++) {
+        const own = away[w] as number;
+        let nearer = 0;
+        for (let v = 0; v < heard.length; v++) if ((away[v] as number) < own || (away[v] === own && v < w)) nearer++;
+        heard[w] = own < Infinity && nearer < voices ? 1 : 0;
+      }
+    };
     const walkers = animals.map(({ herd, animal, i }, w) => {
       /** How much of it has come into the valley; seconds it has been held up, how much it is held now (0..1), and how soon it halts after the others. */
       const there = { share: herd.from[1] <= 0 ? 1 : 0, held: 0, halt: 0, late: 1.3 * rand() };
@@ -324,7 +343,7 @@ export const herds: ComponentFactory<Params> = {
         const felt = weight * shown * there.share;
         if (felt < 0.04) return;
         const y = print(w * FEET.length + foot, x, zz, when + there.held, felt, herd.dew);
-        ctx.sounds.emit('footstep', x, y, zz, herd.sound * felt);
+        if (heard[w]) ctx.sounds.emit('footstep', x, y, zz, herd.sound * felt);
       };
       return { herd, animal, i, treads: new Treads(new Walk(planOf(herd, i)), gaitOf(herd, i), tread), followed: new Followed(gaitOf(herd, i), tread), there, open: p.unseen.includes(herd.id) ? 1 : 0.35 };
     });
@@ -435,8 +454,12 @@ export const herds: ComponentFactory<Params> = {
           const half = herd.body.length * animal.size;
           (g.walkerValues[w] as Vector4).set(place.x, place.z, place.hx * half, place.hz * half);
           (g.bodyValues[w] as Vector4).set(herd.body.radius * animal.size, there.share * shown * open, 0, 0);
-          breathe(w, herd, animal.size, place.x, place.z, place.hx, place.hz, pace, there.share * shown);
+          // A breath without a head it could come from is only hinted at.
+          breathe(w, herd, animal.size, place.x, place.z, place.hx, place.hz, pace, there.share * shown * (open === 1 ? 0.5 : 1));
+          away[w] = pace > 0.2 && there.share * shown > 0.2 ? Math.hypot(place.x - EYE.x, place.z - EYE.z) : Infinity;
         }
+        // Whoever comes past close by is heard before the herds.
+        listen(Math.max(0, p.voices - (passed.y > 0.05 ? 1 : 0)));
         if (!Number.isNaN(started)) {
           const one = passers[turn] as (typeof passers)[number];
           const t = f.time - started;
