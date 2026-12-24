@@ -14,7 +14,7 @@ Prismfall is played locally on the owner's PC and laptop. **Nothing is deployed,
 - **Real access control or nothing.** Remote access must sit behind server-side authentication: an identity-aware gateway, a private network or client certificates.
   - An unguessable or "secret" URL is **not** security: URLs leak through history, logs, screenshots and link previews.
   - A password screen in the page is **not** security: the files are downloaded before the check runs, and the check can be skipped.
-- **The repository stays private.** Its one remote, `origin`, is the private GitHub repository `slaviboy/Prismfall`: a backup, and the way the laptop gets the code. Never make it public, and do not add other remotes.
+- **The repository stays private.** Its one remote, `origin`, is the private GitHub repository `slaviboy/Tetris-Effect`: a backup, and the way the laptop gets the code. Never make it public, and do not add other remotes.
 - **No automatic publishing.** No deploy script or hosting configuration runs on its own. `.github/workflows/deploy.yml` is prepared but dormant (see [GitHub Pages](#github-pages-prepared-not-enabled)). Every step below is manual and deliberate.
 - **No analytics or external calls.**
   - The game loads only its own files: models, music, workers and fonts all come from the game's own origin. Fonts are bundled through `@fontsource`.
@@ -49,16 +49,16 @@ The dev server (5173) and the preview server (4173) both bind to `localhost` onl
 
 ## On another PC (the laptop)
 
-The private GitHub repository `slaviboy/Prismfall` holds the full history. Any PC signed in to that GitHub account can clone it and play exactly as on the main PC, on its own localhost:
+The private GitHub repository `slaviboy/Tetris-Effect` holds the full history. Any PC signed in to that GitHub account can clone it and play exactly as on the main PC, on its own localhost:
 
 1. Install [Node.js](https://nodejs.org/) 22 or newer (the main PC runs 26) and Git. The GitHub CLI (`gh`) is the easiest way to sign in: `gh auth login`.
 2. Clone it (about 670 MB):
 
    ```sh
-   gh repo clone slaviboy/Prismfall
+   gh repo clone slaviboy/Tetris-Effect
    ```
 
-   or `git clone https://github.com/slaviboy/Prismfall.git`, signing in when Git asks.
+   or `git clone https://github.com/slaviboy/Tetris-Effect.git`, signing in when Git asks.
 3. Double-click `Play.cmd` in the clone. The first run installs the dependencies and builds the game.
 4. To update later: `git pull`, then `Play.cmd --rebuild`.
 
@@ -103,7 +103,7 @@ Run with the box unticked, it is a clean-machine check that the pushed code inst
    - the Barad-dûr tower in The Warden's Spire.
 3. Every other entry in [ASSET_LICENSES.md](ASSET_LICENSES.md) is checked for terms that rule out public redistribution.
 4. Settings → Pages → Source: **GitHub Actions**.
-5. Actions → Deploy to GitHub Pages → Run workflow, with **deploy** ticked. The site is then at `https://slaviboy.github.io/Prismfall/`. `base: './'` already makes the build work from that subpath.
+5. Actions → Deploy to GitHub Pages → Run workflow, with **deploy** ticked. The site is then at `https://slaviboy.github.io/Tetris-Effect/`. `base: './'` already makes the build work from that subpath.
 
 To deploy on every push instead, as the other projects do, add the commented `push` trigger at the top of the workflow.
 

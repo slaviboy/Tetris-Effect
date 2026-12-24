@@ -96,7 +96,7 @@ npm run build              # content validation + typecheck + vite build → dis
 
 ## Git
 
-- **One private remote.** `origin` is the private GitHub repository `slaviboy/Prismfall`, the backup and the way the laptop gets the code. Push `main` (and any new tags) after each commit. Never make it public, never add another remote.
+- **One private remote.** `origin` is the private GitHub repository `slaviboy/Tetris-Effect`, the backup and the way the laptop gets the code. Push `main` (and any new tags) after each commit. Never make it public, never add another remote.
 - Commit after each coherent, tested unit of work, never with failing typecheck or tests.
 - End every commit message with the Co-Authored-By line used in `git log`. Currently: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
