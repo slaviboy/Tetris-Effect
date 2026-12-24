@@ -62,7 +62,7 @@ All three ports use `strictPort`. If a port is taken, the server refuses to star
 | `preview` | Serves `dist/` on http://localhost:4173. |
 | `perf` | Performance matrix (`scripts/perf.ts`): plays Zen with the AI across resolutions, presets, backends and stages, and writes `perf-results/perf-*.json`. Needs a test build. See [PERFORMANCE.md](PERFORMANCE.md). |
 | `assets:blender` | Runs the Blender generators headless and optimises the GLBs into `content/` (meshopt geometry, WebP textures). Needs Blender 5.2. |
-| `content:thumbnails` | Renders each world's menu view into `content/stages/<id>/previews/thumb.jpg`. |
+| `content:thumbnails` | Photographs each world as it looks in play for the menus, into `content/stages/<id>/previews/`. Run it again when a world's look changes. |
 | `content:shots` | Captures acceptance screenshots of every world (default output `docs/acceptance/`). |
 | `audio:encode` | Encodes WAV masters from `assets/audio/` into Ogg Opus in `content/stages/<id>/music/`. Needs ffmpeg. |
 
