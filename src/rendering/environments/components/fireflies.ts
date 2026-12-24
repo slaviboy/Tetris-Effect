@@ -316,7 +316,8 @@ export const firefliesComponent: ComponentFactory<Params> = {
 
     const r = length(uv().sub(0.5).mul(2));
     const core = exp(r.div(vCore).pow(2).mul(-2.2));
-    const halo = exp(r.div(vHalo).pow(2).mul(-3));
+    // Run out before the sprite ends: what is left of the halo there would draw its square in the dark.
+    const halo = exp(r.div(vHalo).pow(2).mul(-3)).mul(float(1).sub(smoothstep(0.5, 1, r)));
     // A lens disc: nearly flat with a soft edge (no bright rim, which reads as a bubble).
     const rc = r.div(vCoc);
     const disc = smoothstep(1, 0.62, rc);
