@@ -1489,13 +1489,14 @@ kbd {
   justify-content: flex-end;
   padding: 0 var(--gutter) clamp(40px, 9vh, 110px);
   pointer-events: none;
-  /* Soft corner vignette for legibility over any world (no hard-edged box). */
-  background: radial-gradient(ellipse 62% 58% at 100% 100%, rgba(var(--night-rgb), 0.82) 0%, rgba(var(--night-rgb), 0.45) 45%, transparent 78%);
+  /* Soft corner vignette for legibility over any world, the brightest too (no hard-edged box). */
+  background: radial-gradient(ellipse 100% 68% at 100% 100%, rgba(var(--night-rgb), 0.86) 0%, rgba(var(--night-rgb), 0.66) 44%, rgba(var(--night-rgb), 0.28) 70%, transparent 95%);
 }
 
 .world-details {
   max-width: 54ch;
   text-align: right;
+  text-shadow: 0 1px 3px rgba(var(--night-rgb), 0.8), 0 0 16px rgba(var(--night-rgb), 0.7);
 }
 
 /* The still picture behind the menus (WorldBackdrop): each new one fades in over the last, and the
@@ -1560,6 +1561,10 @@ kbd {
   font-size: 16px;
   line-height: 1.5;
   color: var(--haze);
+}
+
+.world-details-desc {
+  color: rgba(238, 240, 255, 0.84);
 }
 
 /* World card on the mode setup screen. */
