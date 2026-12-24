@@ -67,7 +67,7 @@ Everything of it is built but the giants' bodies: those are models, and wait in 
 | Layer | Model | uid |
 |---|---|---|
 | `titans` (3) | "Animated Argentinosaurus (Free)", AneesAnimates | `e5f130a58bb04eb18520bc25f9f01576` |
-| `horned` (5) | "Triceratop", kenchoo. Not known whether it has a walk; without one take another | `4425e68c2d8648e79159dc00ddeddf77` |
+| `horned` (5) | "Triceratops", martinmor: a sculpt that only stands; `bake-clips.ts` gives it a skeleton and a walk. (The first pick, by kenchoo, was rebuilt from a game: do not use it) | `cc4445c4efe1409fbdafc8dd539c6e1b` |
 | `hunter` | "Tyrannosaurus rex – Animated", animalanimator | `3f39bdd3b5ee4e9494700c6addf51c23` |
 | `armoured` (2) | "Animated Sauropelta (Free)", AneesAnimates | `c6373f12f3954facb8d5fe48055c9161` |
 | `flyers` (3) | "Male Pteranodon - Natural Locomotion Rig", animalanimator | `cfc9ae11a807447dbcaece3753ded59f` |

@@ -105,11 +105,13 @@ When such a file is added to `assets/external/<name>/`, the integration path alr
 
 ### Sketchfab models
 
-Sketchfab hosts realistic rigged animals under CC BY, but downloads need a free account. With the owner's personal API token (Sketchfab, Settings, Password & API) in `SKETCHFAB_TOKEN`, `scripts/fetch-sketchfab.ts` downloads through Sketchfab's official download API:
+Sketchfab hosts realistic rigged animals under CC BY, but downloads need a free account. With the owner's personal API token (Sketchfab, Settings, Password & API), `scripts/fetch-sketchfab.ts` downloads through Sketchfab's official download API:
 
 ```sh
-SKETCHFAB_TOKEN=... node scripts/fetch-sketchfab.ts <uid> <name>
+node scripts/fetch-sketchfab.ts <uid> <name>
 ```
+
+The script reads the token from `SKETCHFAB_TOKEN`: the environment variable, or a line `SKETCHFAB_TOKEN=...` in the project's `.env.local`, which git ignores. It is set up on the owner's PC in both places; on another PC, write that file again by hand. **Never print the token, and never write it into a tracked file, a commit message or a document.** Who has it can download in the owner's name: if it ever leaks, make a new one on the same Sketchfab page, and the old one stops working.
 
 - It refuses licences other than CC0, CC BY and CC BY-SA.
 - It records the author, page, licence and file MD5 in `assets/external/sketchfab/<name>/source.json`.
@@ -118,7 +120,14 @@ SKETCHFAB_TOKEN=... node scripts/fetch-sketchfab.ts <uid> <name>
 - `--max-triangles <n>` (default 60,000) simplifies heavier models with meshoptimizer: first with open borders locked (collapsing along an open UV seam smears the texture), then with them free, and, for scans whose split normals block the simplifier, without normals (welded, then smooth normals rebuilt). `--max-texture <px>` caps the WebP textures (default 1024).
 - `--clips a,b,...` keeps only the named clips (rigs that ship a library of a hundred), `--drop-tracks <node>` removes every clip's tracks on a node (a stray root key that turns the model over in one clip), and `--rest-pose <clip>` makes that clip's first frame the nodes' own pose (rigs exported in a stray pose).
 
-The token is sent only to api.sketchfab.com and never stored.
+The token is sent only to api.sketchfab.com.
+
+**A licence on a page does not make a model clean: read what the page says before importing it.** Uploaders put CC BY on models taken from games, films and shops. The first Triceratops picked for Valley of Giants turned out to be rebuilt from *Jurassic World Evolution*, and was thrown away; its page said so in one line. A second had to the triangle the face count of a broadcaster's own model.
+
+- Good signs: the author says how they made it, shows it elsewhere under the same name, and has other work of the same hand.
+- Bad signs: the name of a game, a film or a shop in the title, the tags or the text; an uploader with hundreds of models in every style; no word on where it comes from.
+- A model rebuilt from somebody else's CC BY model is fine, but both are credited.
+- A clean model without a skeleton is better than a rigged one of unclear origin: `scripts/bake-clips.ts` gives a sculpt a skeleton, a walk and something to do when it halts.
 
 The `model` component's `walk` option moves an instance along a path, facing the way it goes, following the ground, and assembling from or dispersing into its particles at the ends. With `render: "particles"` and the model's walk clip, this gives a herd or caravan drawn entirely from particles on the animals' real surfaces.
 
@@ -141,7 +150,7 @@ Coral Shallows was built on 2026-12-22 without a reef. A trial reef from the pro
 | sea fans | [Fan Coral Med](https://sketchfab.com/3d-models/f438cf7717284f9ea70b8fbff89dc836) | Valery.Li | CC BY | 105k | `f438cf7717284f9ea70b8fbff89dc836` |
 | reef fish, swimming (1 clip; optional) | [Animated Swimming Tropical Fish School Loop](https://sketchfab.com/3d-models/62ccf83b35c744d7b5ffb7be80d4ea99) | LasquetiSpice | CC BY | 8.9k | `62ccf83b35c744d7b5ffb7be80d4ea99` |
 
-To bring one in: on its page choose Download 3D Model, format glTF, and save the archive into `assets/external/sketchfab/` under the name Sketchfab gives it; then `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` (or the same without `--zip` and with `SKETCHFAB_TOKEN` set). The heavy ones need `--max-triangles`.
+To bring one in: on its page choose Download 3D Model, format glTF, and save the archive into `assets/external/sketchfab/` under the name Sketchfab gives it; then `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` (or the same without `--zip`: with the token the script downloads the model itself). The heavy ones need `--max-triangles`.
 
 Mirror Flats and Golden Steppe need none: their creatures are models the project already had, and Golden Steppe's grass is the `grass` layer (a shader-drawn field, not a model).
 
@@ -180,7 +189,7 @@ The owner then asked for the models new worlds would need. Three worlds were pro
 | Valley of dinosaurs | passing predator | [Tyrannosaurus rex – Animated](https://sketchfab.com/3d-models/3f39bdd3b5ee4e9494700c6addf51c23) | animalanimator | CC BY | 38k | `3f39bdd3b5ee4e9494700c6addf51c23` |
 | Valley of dinosaurs | flyers | [Male Pteranodon - Natural Locomotion Rig](https://sketchfab.com/3d-models/cfc9ae11a807447dbcaece3753ded59f) | animalanimator | CC BY | 70k | `cfc9ae11a807447dbcaece3753ded59f` |
 | Valley of dinosaurs | giants in the distance | [Animated Argentinosaurus (Free)](https://sketchfab.com/3d-models/e5f130a58bb04eb18520bc25f9f01576) | AneesAnimates | CC BY | 80k | `e5f130a58bb04eb18520bc25f9f01576` |
-| Valley of dinosaurs | herd | [Triceratop](https://sketchfab.com/3d-models/4425e68c2d8648e79159dc00ddeddf77) | kenchoo | CC BY | 17k | `4425e68c2d8648e79159dc00ddeddf77` |
+| Valley of dinosaurs | herd (a sculpt; in place of a first pick that came from a game) | [Triceratops](https://sketchfab.com/3d-models/triceratops-cc4445c4efe1409fbdafc8dd539c6e1b) | martinmor | CC BY | 18k | `cc4445c4efe1409fbdafc8dd539c6e1b` |
 | Valley of dinosaurs | armoured grazer | [Animated Sauropelta (Free)](https://sketchfab.com/3d-models/c6373f12f3954facb8d5fe48055c9161) | AneesAnimates | CC BY | 83k | `c6373f12f3954facb8d5fe48055c9161` |
 | Valley of dinosaurs | plants | [Tropical Plants Pack M02P](https://sketchfab.com/3d-models/2f093afb792742438f0f7ba7eaab90f0) | mozzarellaARC | CC BY | 47k | `2f093afb792742438f0f7ba7eaab90f0` |
 | Valley of dinosaurs | ferns (scan) | [fern grass 02](https://sketchfab.com/3d-models/93d1f6a261e24b8394d0ea41cf985ef9) | POLYSCAN3D | CC BY | 2k | `93d1f6a261e24b8394d0ea41cf985ef9` |

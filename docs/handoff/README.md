@@ -8,7 +8,7 @@ For whoever continues. Read this first, then the file of the world you are worki
 
 And later: one agent at a time; finish all levels, then say when they are ready.
 
-So the order was: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 and 2 are done. **Only 3 is left, and it begins with the owner's downloads.**
+So the order was: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 and 2 are done. **Only 3 is left.** All 48 models are downloaded; they are being put in, one world at a time.
 
 ## Where everything stands
 
@@ -31,8 +31,8 @@ Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their s
 
 ## What is left: the models
 
-1. **The owner downloads them.** The exact list, with link, author, licence and purpose, is in [REAL_ASSET_PIPELINE.md](../../REAL_ASSET_PIPELINE.md) under "Wanted for the ten new worlds" (35) and in the table above it (the 13 dinosaur and Antarctic rows). Each as glTF, into `assets/external/sketchfab/`, under the name Sketchfab gives it. Or the owner sets a free Sketchfab token in the environment variable `SKETCHFAB_TOKEN`, and the script downloads by itself. The token is never written into a file or a chat.
-2. **Import:** `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>` writes `content/shared/creatures/<name>.glb` and records the source; `--max-triangles`, `--max-texture` and `--clips` keep it small. Look at the printed clip names and the size: both are unknown until then.
+1. **They are downloaded** (24 December 2026, with the owner's Sketchfab token): each lies on the owner's PC as `assets/external/sketchfab/<name>/<name>.gltf.zip`, unpacked beside it in `gltf/`; git keeps only its `source.json`. The list, with link, author, licence and purpose, is in [REAL_ASSET_PIPELINE.md](../../REAL_ASSET_PIPELINE.md) under "Wanted for the ten new worlds" (35) and in the table above it (the 13 dinosaur and Antarctic rows). Another one is fetched with `node scripts/fetch-sketchfab.ts <uid> <name>`; where the token is kept stands there too.
+2. **Import:** `node scripts/fetch-sketchfab.ts <uid> <name> --zip assets/external/sketchfab/<name>/<name>.gltf.zip` writes `content/shared/creatures/<name>.glb` and records the source; `--max-triangles`, `--max-texture` and `--clips` keep it small. Look at the printed clip names and the size: both are unknown until then.
 3. **Place it:** the world's `slots.json` holds a finished layer for each model (and the call-ins it adds). Set its `src`, its real clip names and its scale (the scales there are for a model one metre tall), and move it into `stage.json`. The entry leaves `slots.json`. Some places have a counterpart in the world's own code that has to know the model is there (Valley of Giants: take the herd's id off `unseen`): the entry says so.
 4. **Look at it moving**, at night and by day, in the game's own camera: `node scripts/view-world.ts <world> close --layer <id> --centre`, then `night dawn day`. `node scripts/inspect-world.ts --stage <id> --strides` prints whether legs race or drag. A creature is judged from the strip, never from the code.
 5. **Record it:** a row in [ASSET_LICENSES.md](../../ASSET_LICENSES.md) and the entry in the world's `assets.json`, the world's pictures again (`npm run content:thumbnails -- --stages <id>`), `node scripts/protectedPlayfield.ts --update`, its handoff file, and the numbers in PERFORMANCE.md if it is heavy.

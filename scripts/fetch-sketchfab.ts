@@ -1,13 +1,13 @@
 /**
  * Downloads a Sketchfab model through Sketchfab's official download API and prepares it for the
  * game. Sketchfab requires a (free) account for downloads, so this needs the owner's personal API
- * token in the SKETCHFAB_TOKEN environment variable (Sketchfab > Settings > Password & API). The
- * token is only sent to api.sketchfab.com and is never written anywhere.
+ * token (Sketchfab > Settings > Password & API): SKETCHFAB_TOKEN, as an environment variable or in
+ * the git-ignored .env.local of the project folder. The token is only sent to api.sketchfab.com.
  *
  * Only models whose licence allows use in the game are accepted: CC0, CC BY or CC BY-SA (the
  * attribution is recorded; NonCommercial and NoDerivatives licences are refused).
  *
- *   SKETCHFAB_TOKEN=... node scripts/fetch-sketchfab.ts <uid> <name> [--max-texture 1024] [--max-triangles 60000] [--clips <a,b,...>] [--drop-tracks <node,...>] [--rest-pose <clip>]
+ *   node scripts/fetch-sketchfab.ts <uid> <name> [--max-texture 1024] [--max-triangles 60000] [--clips <a,b,...>] [--drop-tracks <node,...>] [--rest-pose <clip>]
  *   node scripts/fetch-sketchfab.ts <uid> <name> --zip <downloaded glTF zip> [--source-only]
  *
  * With --zip, a glTF archive the owner downloaded from the model's page is used instead of the API
@@ -39,6 +39,8 @@ import { flatten, join as joinPrimitives, prune, simplify, weld } from '@gltf-tr
 import { MeshoptSimplifier } from 'meshoptimizer';
 
 const ROOT = resolve(import.meta.dirname, '..');
+const PRIVATE_ENV = join(ROOT, '.env.local');
+if (!process.env.SKETCHFAB_TOKEN && existsSync(PRIVATE_ENV)) process.loadEnvFile(PRIVATE_ENV);
 const API = 'https://api.sketchfab.com/v3';
 const GLTF_TRANSFORM = join(ROOT, 'node_modules/@gltf-transform/cli/bin/cli.js');
 const ALLOWED = ['cc0', 'by', 'by-sa'];
@@ -49,7 +51,7 @@ const opt = (flag: string, def: string): string => {
   return i >= 0 ? (process.argv[i + 1] ?? def) : def;
 };
 if (!uid || !name || !/^[a-z0-9-]+$/.test(name)) {
-  console.error('usage: SKETCHFAB_TOKEN=... node scripts/fetch-sketchfab.ts <uid> <name: a-z0-9-> [--max-texture 1024]');
+  console.error('usage: node scripts/fetch-sketchfab.ts <uid> <name: a-z0-9-> [--max-texture 1024]');
   process.exit(2);
 }
 
@@ -78,7 +80,7 @@ if (localZip) {
   zip = readFileSync(localZip);
 } else {
   const token = process.env.SKETCHFAB_TOKEN;
-  if (!token) throw new Error('set SKETCHFAB_TOKEN to your Sketchfab API token (Settings > Password & API), or pass --zip with a glTF archive downloaded from the model page; downloads need a free account');
+  if (!token) throw new Error('set SKETCHFAB_TOKEN to your Sketchfab API token (Settings > Password & API), in the environment or in .env.local, or pass --zip with a glTF archive downloaded from the model page; downloads need a free account');
   const res = await fetch(`${API}/models/${uid}/download`, { headers: { Authorization: `Token ${token}` } });
   if (!res.ok) throw new Error(`download request failed: ${res.status} ${res.statusText}`);
   const links = (await res.json()) as { gltf?: { url: string; size: number } };
