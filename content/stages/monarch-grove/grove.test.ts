@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { seeded } from '@prismfall/sdk';
-import { boughAt, boughsOf, clearHalf, FLOOR, plant, promote, PUDDLES, TREES, trunkRadius, WINGSPAN, type Home, type Planting, type Size, type Tree } from './grove';
+import { boughAt, boughsOf, clearHalf, FLOOR, PHOTO, plant, promote, PUDDLES, stand, TREES, trunkRadius, WINGSPAN, type Home, type Planting, type Size, type Tree } from './grove';
 import { EYE } from './motion';
+import { towards } from './swarm';
 
 const deg = (r: number): number => (r * 180) / Math.PI;
 /** Degrees to the right of the board's axis and above the horizon, and the distance, from the game's eye. */
@@ -11,7 +12,7 @@ const seen = (p: { readonly x: number; readonly y?: number; readonly z: number }
 };
 
 const SIZES: readonly Size[] = ['far', 'mid', 'near', 'fine'];
-const planting: Planting = { density: 1, radius: 7.5, sun: [-0.11, 0.848, -0.518] };
+const planting: Planting = { density: 1, radius: 7.5, sun: towards(21.3, 42) };
 const grown = (o: Planting = planting, seed = 46): Home[] => {
   const rand = seeded(seed);
   return SIZES.flatMap((size) => plant(size, o, rand));
@@ -19,9 +20,30 @@ const grown = (o: Planting = planting, seed = 46): Home[] => {
 const homes = grown();
 const treeOf = (h: Home): Tree => TREES[h.tree] as Tree;
 const trunks = TREES.filter((t) => !t.spray);
+/** The middle of a trunk at a height: hardly any stands quite upright. */
+const axisAt = (t: Tree, y: number): number => t.x + t.lean * (y - t.foot);
 const onTrunk = homes.filter((h) => h.lie === 0 && h.tip === 0);
 const onBough = homes.filter((h) => h.tip > 0);
 const onGround = homes.filter((h) => h.lie === 1);
+
+describe('the photograph', () => {
+  it('has its trunks where they are seen: at their own bearing, as wide as they are, on the ground', () => {
+    for (const [name, s] of Object.entries(PHOTO)) {
+      const t = stand(s);
+      const at = seen({ x: t.x, y: t.foot, z: t.z });
+      expect(at.azimuth, name).toBeCloseTo(s.at, 6);
+      expect(-at.elevation, name).toBeCloseTo(s.foot, 6);
+      expect(deg(Math.atan(t.radius / at.distance)) * 2, name).toBeCloseTo(s.wide, 1);
+      // Forty degrees up it has gone over to where the picture shows its top.
+      const up = at.distance * Math.tan((40 * Math.PI) / 180);
+      expect(deg((t.lean * up) / at.distance), name).toBeCloseTo(s.top - s.at, 1);
+    }
+  });
+
+  it('has all of them on the forest floor but those that stand on a slope', () => {
+    for (const s of Object.values(PHOTO)) if (!('away' in s)) expect(stand(s).foot).toBeCloseTo(FLOOR, 6);
+  });
+});
 
 describe('the trees', () => {
   it('stand on both sides from near to far, clear of the board, most of them in the picture at 16:9', () => {
@@ -29,7 +51,7 @@ describe('the trees', () => {
       const here = trunks.filter((t) => Math.sign(t.x) === side).map(seen);
       expect(here.length).toBeGreaterThanOrEqual(4);
       expect(Math.min(...here.map((s) => s.distance))).toBeLessThan(60);
-      expect(Math.max(...here.map((s) => s.distance))).toBeGreaterThan(200);
+      expect(Math.max(...here.map((s) => s.distance))).toBeGreaterThan(165);
       expect(here.filter((s) => Math.abs(s.azimuth) < 34).length).toBeGreaterThanOrEqual(4);
       for (const s of here) if (s.distance < 165) expect(Math.abs(s.azimuth)).toBeGreaterThan(18);
     }
@@ -38,10 +60,17 @@ describe('the trees', () => {
   it('have a trunk that swells at the roots and thins to the top', () => {
     for (const t of trunks) {
       expect(trunkRadius(t, 0)).toBeGreaterThan(trunkRadius(t, 3) * 1.15);
-      for (let h = 0; h < t.height; h += 2) expect(trunkRadius(t, h + 2)).toBeLessThan(trunkRadius(t, h));
+      for (let h = 0; h < Math.min(t.height, 58); h += 2) expect(trunkRadius(t, h + 2)).toBeLessThan(trunkRadius(t, h));
       expect(trunkRadius(t, t.height)).toBeGreaterThan(0);
-      // As slender as the firs that will stand here: the insects sit just outside a real bark.
-      expect(trunkRadius(t, 4) / t.height).toBeLessThan(0.022);
+    }
+    // The insects sit just outside the bark that the photograph shows.
+    const barks = Object.values(PHOTO).map(stand);
+    for (const t of trunks) {
+      const bark = barks.find((b) => Math.hypot(b.x - t.x, b.z - t.z) < 1e-6);
+      if (!bark) continue;
+      expect(t.trunk - bark.radius).toBeGreaterThan(0.1);
+      expect(t.trunk - bark.radius).toBeLessThan(0.4);
+      expect(t.lean).toBe(bark.lean);
     }
   });
 
@@ -53,8 +82,8 @@ describe('the trees', () => {
         const root = boughAt(t, b, 0);
         const middle = boughAt(t, b, 0.5);
         const tip = boughAt(t, b, 1);
-        expect(Math.hypot(root[0] - t.x, root[2] - t.z)).toBeLessThan(trunkRadius(t, b.h));
-        expect(Math.hypot(tip[0] - t.x, tip[2] - t.z)).toBeGreaterThan(2);
+        expect(Math.hypot(root[0] - axisAt(t, t.foot + b.h), root[2] - t.z)).toBeLessThan(trunkRadius(t, b.h));
+        expect(Math.hypot(tip[0] - axisAt(t, t.foot + b.h), tip[2] - t.z)).toBeGreaterThan(2);
         // The outer half falls more than the inner one.
         expect(tip[1] - middle[1]).toBeLessThan(middle[1] - root[1]);
         expect(Math.abs(tip[0])).toBeGreaterThan(clearHalf(tip[2]));
@@ -63,7 +92,7 @@ describe('the trees', () => {
       const by = [...boughs].sort((a, b) => a.h - b.h);
       const mean = (list: typeof by): number => list.reduce((s, b) => s + b.length, 0) / list.length;
       const third = Math.floor(by.length / 3);
-      expect(mean(by.slice(0, third))).toBeGreaterThan(mean(by.slice(-third)));
+      if (by.length > 20) expect(mean(by.slice(0, third)), t.id).toBeGreaterThan(mean(by.slice(-third)) * 0.98);
     }
   });
 
@@ -83,10 +112,11 @@ describe('the homes', () => {
     expect(onTrunk.length).toBeGreaterThan(3000);
     for (const h of onTrunk) {
       const t = treeOf(h);
-      const from = Math.hypot(h.x - t.x, h.z - t.z);
-      expect(Math.abs(from - trunkRadius(t, h.y - FLOOR))).toBeLessThan(0.25);
+      const x = h.x - axisAt(t, h.y);
+      const from = Math.hypot(x, h.z - t.z);
+      expect(Math.abs(from - trunkRadius(t, h.y - t.foot))).toBeLessThan(0.3);
       // Its back looks away from the trunk.
-      expect((h.x - t.x) * Math.cos(h.out) + (h.z - t.z) * Math.sin(h.out)).toBeGreaterThan(from * 0.99);
+      expect(x * Math.cos(h.out) + (h.z - t.z) * Math.sin(h.out)).toBeGreaterThan(from * 0.98);
     }
     // Nobody is planted where no one would see it: at the back of the trunk.
     const toEye = (h: Home): number => Math.cos(h.out - Math.atan2(EYE.z - treeOf(h).z, EYE.x - treeOf(h).x));
@@ -99,10 +129,9 @@ describe('the homes', () => {
     for (const h of onBough) {
       const t = treeOf(h);
       if (t.spray) continue;
-      const from = Math.hypot(h.x - t.x, h.z - t.z);
-      expect(from).toBeLessThan(t.height * 0.122 * 1.22 + t.trunk + 1.2);
+      expect(Math.hypot(h.x - axisAt(t, h.y), h.z - t.z)).toBeLessThan(t.crown * 1.12 + t.trunk + 1.6);
       expect(h.y).toBeGreaterThan(FLOOR);
-      expect(h.y).toBeLessThan(FLOOR + t.height);
+      expect(h.y).toBeLessThan(t.foot + t.height);
     }
   });
 

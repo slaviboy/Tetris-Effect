@@ -212,7 +212,7 @@ export interface Insect {
   readonly join: Val;
   readonly joinStream: Val;
   readonly roams: Val;
-  /** How much further from the eye than the path itself it follows them: the coarser its dots, the further. */
+  /** How much further from the eye than the path itself it follows them: those that live far off stay further off. */
   readonly deep: Val;
   /** How open its place is to the light. */
   readonly shade: Val;
@@ -694,21 +694,18 @@ export function wingAngle(i: Insect, g: Grove, h: Habits, open: Val, tremble: Va
   return aloft.smoothstep(0, 0.22).mix(rest, flight);
 }
 
-/** A dot of the wing in the insect's own axes (right, back, head) in wingspans, its wing raised by `angle`. */
-export function wingPoint(side: Val, u: Val, v: Val, w: Val, hinge: number, angle: Val): Vec {
-  const c = angle.cos();
-  const s = angle.sin();
-  const body = side.abs().oneMinus();
-  return {
-    x: body.mix(side.mul(u.mul(c).sub(w.mul(s)).add(hinge)), u),
-    y: body.mix(u.mul(s).add(w.mul(c)), w),
-    z: v,
-  };
+/**
+ * A point of the wing in the insect's own axes (right, back, head) in wingspans, its wing raised by
+ * `angle`: `u` out from the hinge, `v` along the body. On the other side of the hinge (`u` below 0)
+ * is half of the body, which so hangs below the wings when they are folded.
+ */
+export function wingPoint(side: Val, u: Val, v: Val, hinge: number, angle: Val): Vec {
+  return { x: side.mul(u.mul(angle.cos()).add(hinge)), y: u.mul(angle.sin()), z: v };
 }
 
 /** The way that wing's upper face looks, in the same axes. */
 export function wingFace(side: Val, angle: Val): Vec {
-  return { x: side.mul(angle.sin()).negate(), y: side.abs().mix(1, angle.cos()), z: side.mul(0) };
+  return { x: side.mul(angle.sin()).negate(), y: angle.cos(), z: side.mul(0) };
 }
 
 /** From the insect's axes to the world. */

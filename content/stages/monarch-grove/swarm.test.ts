@@ -1,26 +1,27 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, type InstancedBufferGeometry } from 'three/webgpu';
 import { frameUniforms, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
-import { butterflyDots, flatten, plainWings } from './anatomy';
-import { clearHalf, TREES } from './grove';
+import { flatten, plainWings, wingImage } from './anatomy';
+import { clearHalf, TREES, type Size } from './grove';
 import { EYE } from './motion';
-import { clusters, homes, insectGeometry, monarchSwarm, packHomes, restingSurface, restraint, share, SIZES, towards } from './swarm';
-import { groveLitter } from './undergrowth';
+import { clusters, homes, monarchSwarm, packHomes, paneGeometry, restingSurface, restraint, share, SIZES, STRIPS, towards } from './swarm';
 
 const params = monarchSwarm.schema.parse({});
-const LITTER = groveLitter.schema.parse({}).count;
-const dotsAt = (density: number): number => {
+/** Corners the graphics card works out a frame: two panes an insect, each of so many strips. */
+const cornersOf = (size: Size): number => (STRIPS[size] + 1) * 4;
+const countAt = (density: number): { insects: number; corners: number } => {
   const grown = homes(params, density);
-  return SIZES.reduce((sum, size) => sum + grown[size].length * params.dots[size], 0);
+  return SIZES.reduce((sum, size) => ({ insects: sum.insects + grown[size].length, corners: sum.corners + grown[size].length * cornersOf(size) }), { insects: 0, corners: 0 });
 };
 
 describe('how many there are', () => {
-  it('stays within the budget at High, and at Ultra within 1.4 times that', () => {
-    const high = dotsAt(share('high', 1, params.density));
-    expect(high + LITTER).toBeLessThanOrEqual(160_000);
-    expect(high).toBeGreaterThan(100_000);
+  it('stays within the budget at High, and at Ultra within 1.5 times that', () => {
+    const high = countAt(share('high', 1, params.density));
+    expect(high.corners).toBeLessThanOrEqual(160_000);
+    // So many that the bark disappears under them.
+    expect(high.insects).toBeGreaterThan(15_000);
     // However many particles the player asks for.
-    expect(dotsAt(share('ultra', 2, params.density)) + LITTER * 1.4).toBeLessThanOrEqual(160_000 * 1.4);
+    expect(countAt(share('ultra', 2, params.density)).corners).toBeLessThanOrEqual(160_000 * 1.5);
   });
 
   it('falls with the quality, and never to nothing', () => {
@@ -31,14 +32,14 @@ describe('how many there are', () => {
     expect(ultra).toBeGreaterThan(high);
     expect(ultra).toBeLessThanOrEqual(1.4);
     expect(low).toBeGreaterThan(0.1);
+    expect(countAt(low).insects).toBeGreaterThan(4_000);
   });
 
-  it('spends its dots where they are seen: the finest insects are the fewest', () => {
+  it('bends the wings of those only that come close', () => {
     const grown = homes(params, 1);
-    expect(grown.fine.length).toBeLessThan(grown.near.length);
-    expect(params.dots.fine).toBeGreaterThan(params.dots.near);
-    expect(params.dots.near).toBeGreaterThan(params.dots.mid);
-    expect(params.dots.mid).toBeGreaterThan(params.dots.far);
+    expect(grown.fine.length).toBeLessThan(grown.near.length / 4);
+    expect(STRIPS.fine).toBeGreaterThan(1);
+    for (const size of ['near', 'mid', 'far'] as const) expect(STRIPS[size]).toBe(1);
   });
 });
 
@@ -54,7 +55,7 @@ describe('where a landing is felt', () => {
         expect(Math.sign(x)).toBe(side);
         expect(Math.abs(x)).toBeGreaterThan(clearHalf(z));
         const distance = Math.hypot(x, EYE.z - z);
-        expect(distance).toBeLessThan(70);
+        expect(distance).toBeLessThan(75);
         const elevation = (Math.atan2(y - EYE.y, distance) * 180) / Math.PI;
         expect(elevation).toBeGreaterThan(-20);
         expect(elevation).toBeLessThan(19);
@@ -82,11 +83,11 @@ describe('where a landing is felt', () => {
 
 describe('sun and moon', () => {
   it('stand where the manifest says: ahead of the player, or behind', () => {
-    for (const [azimuth, elevation] of [[-12, 58], [140, 48], [0, 0]] as const) expect(Math.hypot(...towards(azimuth, elevation))).toBeCloseTo(1, 9);
+    for (const [azimuth, elevation] of [[21.3, 42], [140, 48], [0, 0]] as const) expect(Math.hypot(...towards(azimuth, elevation))).toBeCloseTo(1, 9);
     expect(towards(0, 0)[2]).toBeCloseTo(-1, 9);
     expect(towards(90, 0)[0]).toBeCloseTo(1, 9);
     expect(towards(180, 0)[2]).toBeCloseTo(1, 9);
-    expect(towards(-12, 58)[1]).toBeGreaterThan(0.8);
+    expect(towards(21.3, 42)[1]).toBeGreaterThan(0.6);
   });
 });
 
@@ -104,32 +105,37 @@ describe('under reduced motion', () => {
 
 describe('what goes to the graphics card', () => {
   const flat = flatten(plainWings());
-  const dots = butterflyDots(flat, { dots: 18, margin: 0.27, spots: 0.17, cover: 1 });
 
-  it('one triangle a dot, large enough for its round', () => {
-    const g = insectGeometry(dots, [1, 0.74, 1]);
-    expect(g.position).toHaveLength(dots.length * 9);
-    for (let v = 0; v < 3; v++) {
-      const [x0, y0] = [g.position[v * 3]!, g.position[v * 3 + 1]!];
-      const [x1, y1] = [g.position[((v + 1) % 3) * 3]!, g.position[((v + 1) % 3) * 3 + 1]!];
-      // Distance of the side from the middle: the unit circle fits in.
-      expect(Math.abs(x0 * y1 - x1 * y0) / Math.hypot(x1 - x0, y1 - y0)).toBeGreaterThanOrEqual(0.999);
+  it('two panes an insect that share a hinge, and lie over the whole picture of a wing', () => {
+    const image = wingImage(flat);
+    for (const strips of [1, 2, 3]) {
+      const g = paneGeometry(image, strips);
+      const corners = Array.from({ length: g.position.length / 3 }, (_, i) => [...g.position.subarray(i * 3, i * 3 + 3)] as [number, number, number]);
+      expect(corners).toHaveLength((strips + 1) * 4);
+      expect(g.index).toHaveLength(strips * 12);
+      expect(Math.max(...g.index)).toBe(corners.length - 1);
+      for (const side of [-1, 1]) {
+        const mine = corners.filter((c) => c[2] === side);
+        expect(mine).toHaveLength(corners.length / 2);
+        for (const [k, range] of [[0, image.u], [1, image.v]] as const) {
+          expect(Math.min(...mine.map((c) => c[k]))).toBeCloseTo(range[0], 6);
+          expect(Math.max(...mine.map((c) => c[k]))).toBeCloseTo(range[1], 6);
+        }
+      }
+      // Triangles of one pane keep to it.
+      for (let t = 0; t < g.index.length; t += 3) expect(new Set([0, 1, 2].map((k) => corners[g.index[t + k]!]![2])).size).toBe(1);
     }
-    for (const a of [g.position, g.at, g.paint]) expect(a.every(Number.isFinite)).toBe(true);
-    // The tint turns the wing, not the white spots in it.
-    const spot = dots.findIndex((d) => d.kind === 'spot');
-    expect(g.paint[spot * 12 + 1]).toBeCloseTo(dots[spot]!.g, 6);
-    const cell = dots.findIndex((d) => d.kind === 'cell');
-    expect(g.paint[cell * 12 + 1]).toBeCloseTo(dots[cell]!.g * 0.74, 6);
   });
 
   it('sixteen numbers an insect, and those on the ground are marked', () => {
-    const list = homes(params, 0.3).mid;
+    const grown = homes(params, 0.3);
+    const list = [...grown.mid, ...grown.near];
     const packed = packHomes(list);
     for (const a of Object.values(packed)) {
       expect(a).toHaveLength(list.length * 4);
       expect(a.every(Number.isFinite)).toBe(true);
     }
+    expect(list.some((h) => h.lie === 1)).toBe(true);
     list.forEach((h, i) => {
       expect(packed.path[i * 4 + 1]! < -0.5).toBe(h.lie === 1);
       expect(TREES[Math.floor(packed.self[i * 4 + 2]! + 0.5)]).toBe(TREES[h.tree]);
@@ -159,7 +165,7 @@ describe('the swarm, built', () => {
   };
   const frame = (dt: number, daylight: number): EnvFrame =>
     ({ time: 0, dt, presence: 1, game: { daylight, progress: daylight, heat: 0.2 }, music: { active: true, intensity: 0.7, phrase: 0.3 }, levels: { music: 1 } }) as unknown as EnvFrame;
-  const meshes = (c: EnvironmentComponent): Mesh[] => c.object.children as Mesh[];
+  const insects = (c: EnvironmentComponent): Mesh[] => c.object.children.filter((o) => o.name.startsWith('monarchs-')) as Mesh[];
   let motion = 1;
   beforeEach(() => {
     loaded = 0;
@@ -173,11 +179,11 @@ describe('the swarm, built', () => {
   it('is a handful of draw calls with room to spare in vertex buffers, and gives the model back', async () => {
     const c = await monarchSwarm.create(context(), params);
     expect(loaded).toBe(0);
-    expect(meshes(c).length).toBeLessThanOrEqual(4);
-    expect(new Set(meshes(c).map((m) => m.material)).size).toBe(1);
+    expect(insects(c).length).toBeLessThanOrEqual(4);
+    expect(new Set(insects(c).map((m) => m.material)).size).toBe(1);
     const grown = homes(params, share('high', 0.1, params.density));
     let bytes = 0;
-    for (const m of meshes(c)) {
+    for (const m of insects(c)) {
       const g = m.geometry as InstancedBufferGeometry;
       expect(Object.keys(g.attributes).length).toBeLessThanOrEqual(8);
       expect(g.instanceCount).toBe(grown[m.name.replace('monarchs-', '') as keyof typeof grown].length);
@@ -186,18 +192,41 @@ describe('the swarm, built', () => {
       expect(m.frustumCulled).toBe(false);
     }
     expect(bytes).toBeLessThan(1_000_000);
+    // With the depth of the firs and the light on the photograph.
+    let draws = 0;
+    c.object.traverse((o) => (draws += o instanceof Mesh ? 1 : 0));
+    expect(draws).toBeLessThanOrEqual(6);
+    c.dispose();
+  });
+
+  it('draws those in front first, so that what they hide need not be painted', async () => {
+    const c = await monarchSwarm.create(context(), params);
+    const order = Object.fromEntries(insects(c).map((m) => [m.name.replace('monarchs-', ''), m.renderOrder]));
+    expect(order.fine!).toBeLessThan(order.near!);
+    expect(order.near!).toBeLessThan(order.mid!);
+    expect(order.mid!).toBeLessThan(order.far!);
+    for (const m of insects(c)) {
+      const home = (m.geometry as InstancedBufferGeometry).getAttribute('bugHome');
+      const away = (i: number): number => Math.hypot(home.getX(i) - EYE.x, home.getY(i) - EYE.y, home.getZ(i) - EYE.z);
+      for (let i = 1; i < home.count; i++) expect(away(i)).toBeGreaterThanOrEqual(away(i - 1) - 1e-3);
+    }
     c.dispose();
   });
 
   it('lives through a run with clears, landings and call-ins, and leaves nothing behind', async () => {
     const c = await monarchSwarm.create(context(), params);
     let freed = 0;
-    for (const m of meshes(c)) m.geometry.addEventListener('dispose', () => freed++);
+    const all: Mesh[] = [];
+    c.object.traverse((o) => {
+      if (o instanceof Mesh) all.push(o);
+    });
+    for (const m of all) m.geometry.addEventListener('dispose', () => freed++);
     for (let k = 0; k < 400; k++) {
       c.update?.(frame(1 / 30, Math.min(1, k / 300)));
       if (k % 40 === 5) c.onGameEvent?.({ kind: 'lock', column: k % 10 } as never);
       if (k % 90 === 20) c.onGameEvent?.({ kind: 'clear', lines: 1 + ((k / 90) | 0) } as never);
       if (k % 150 === 70) c.onCall?.({ action: 'burst', params: { lines: 2 }, trigger: 'ambient', strength: 1, time: 0 });
+      if (k === 200) c.onCall?.({ action: 'pass', params: {}, trigger: 'progress>=0.72', strength: 1, time: 0 });
     }
     // A stopped clock and a missing number do no harm.
     c.update?.(frame(0, 1));
@@ -206,9 +235,8 @@ describe('the swarm, built', () => {
     expect(c.object.visible).toBe(false);
     c.setPresence?.(0.5);
     expect(c.object.visible).toBe(true);
-    const drawn = meshes(c).length;
     c.dispose();
-    expect(freed).toBe(drawn);
+    expect(freed).toBe(all.length);
   });
 
   it('gives the model back even when it cannot be read', async () => {

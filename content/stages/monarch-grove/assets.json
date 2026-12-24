@@ -5,21 +5,21 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "SDK module: registers the monarchs, the litter on the floor and the mist"
+      "purpose": "SDK module: registers the monarchs and the mist"
     },
     {
       "path": "anatomy.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "one butterfly as 6 to 40 dots, taken off the shared fluttering-butterfly.glb (see ASSET_LICENSES.md) when the world loads"
+      "purpose": "the picture of a wing, painted from the shared fluttering-butterfly.glb (see ASSET_LICENSES.md) when the world loads"
     },
     {
       "path": "grove.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "the trees as functions (trunks, boughs, garlands) and the homes of the insects on them"
+      "purpose": "the trunks of the photographed wood as places in the world, the garlands on them and the homes of the insects"
     },
     {
       "path": "motion.ts",
@@ -50,11 +50,32 @@
       "purpose": "the component that draws the monarchs"
     },
     {
-      "path": "undergrowth.ts",
+      "path": "wood.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "needles and moss on the forest floor in dots, and the mist over it"
+      "purpose": "the depth of the photographed firs, and the light of a clear and of the first sun on the photograph"
+    },
+    {
+      "path": "mist.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the mist on the ground"
+    },
+    {
+      "path": "textures/forest_slope_band.webp",
+      "license": "CC0 1.0",
+      "author": "Andreas Mischok",
+      "source": "https://polyhaven.com/a/forest_slope",
+      "purpose": "the wood all around the player"
+    },
+    {
+      "path": "textures/forest_slope_detail.webp",
+      "license": "CC0 1.0",
+      "author": "Andreas Mischok",
+      "source": "https://polyhaven.com/a/forest_slope",
+      "purpose": "the part of it that the camera sees, in high resolution"
     },
     {
       "path": "music/main.ts",

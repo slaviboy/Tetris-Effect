@@ -1,14 +1,14 @@
 /**
- * One monarch as a handful of dots (pure TypeScript, unit-tested).
+ * One monarch's wing as a small picture (pure TypeScript, unit-tested).
  *
- * The dots come off the project's real butterfly (`fluttering-butterfly.glb`, which is a monarch):
- * thousands of points of its surface, as `sampleModelDots` returns them, with its two wings raised
- * in a V about the body. This file finds the hinge they turn about, lays both wings flat, and picks
- * the few dots that say "monarch" at the size they will be seen: the orange cells, the black margin,
- * the white spots in it, and the dark body. The swarm's shader then turns the flat wings about the
- * hinge again, to whatever angle each insect holds them at.
+ * The picture comes off the project's real butterfly (`fluttering-butterfly.glb`, which is a
+ * monarch): many thousand points of its surface, as `sampleModelDots` returns them, with its two
+ * wings raised in a V about the body. This file finds the hinge they turn about, lays both wings
+ * flat and paints them, one on top of the other, into one picture: orange cells between black veins,
+ * the black margin with its white spots, and along the inner edge half of the dark body. The swarm
+ * draws every insect as two such panes on one hinge, and sets the picture in dots.
  *
- * Both wings are the same dots mirrored, so an insect is symmetrical by construction.
+ * Both wings are the same picture mirrored, so an insect is symmetrical by construction.
  */
 
 /** Points off a model's surface (what `sampleModelDots` returns, or a test's own). */
@@ -17,27 +17,6 @@ export interface SurfaceDots {
   readonly positions: Float32Array;
   /** Linear RGB. */
   readonly colors: Float32Array;
-}
-
-export type DotKind = 'cell' | 'margin' | 'spot' | 'body';
-
-/** A dot of the butterfly, in wingspans: the flat-spread insect is one unit across. */
-export interface WingDot {
-  /** -1 and 1 the two wings, 0 the body (which the hinge does not turn). */
-  readonly side: -1 | 0 | 1;
-  /** Distance out from the hinge along the wing (body: across it, signed). */
-  readonly u: number;
-  /** Along the body: towards the head is positive. */
-  readonly v: number;
-  /** Off the wing's plane, towards its upper face (body: height above the hinge). */
-  readonly w: number;
-  readonly r: number;
-  readonly g: number;
-  readonly b: number;
-  readonly size: number;
-  readonly kind: DotKind;
-  /** 0 at the hinge .. 1 at the outer margin: how much of the warm glow it carries. */
-  readonly edge: number;
 }
 
 /** The surface with both wings folded onto one flat half (the body kept apart). */
@@ -148,84 +127,6 @@ function coveredArea(points: readonly FlatPoint[]): number {
   return seen.size * cell * cell;
 }
 
-const kindOf = (p: FlatPoint): DotKind => {
-  const least = Math.min(p.r, p.g, p.b);
-  if (least > 0.3) return 'spot';
-  return p.r > 0.22 && p.b < p.r * 0.5 ? 'cell' : 'margin';
-};
-
-export interface ButterflyOptions {
-  /** Dots of the whole insect, body included. */
-  readonly dots: number;
-  /** Shares of a wing's dots that are the black margin and the white spots in it. */
-  readonly margin: number;
-  readonly spots: number;
-  /** Share of the wing the dots cover together: 1 = no gaps to speak of. */
-  readonly cover: number;
-}
-
-/** Spreads `n` picks over the candidates, each as far as it can be from those before it (blue noise). */
-function spread(from: readonly FlatPoint[], n: number, taken: readonly FlatPoint[], start: number): FlatPoint[] {
-  const out: FlatPoint[] = [];
-  if (from.length === 0 || n <= 0) return out;
-  const gap = new Float64Array(from.length).fill(Infinity);
-  const touch = (q: FlatPoint, own: boolean): void => {
-    for (let i = 0; i < from.length; i++) {
-      const p = from[i] as FlatPoint;
-      const d = (p.u - q.u) ** 2 + (p.v - q.v) ** 2;
-      // Dots of another kind count for less: a spot may sit close to the cell beside it.
-      gap[i] = Math.min(gap[i] as number, own ? d : d * 2.6 + 1e-4);
-    }
-  };
-  for (const q of taken) touch(q, false);
-  if (taken.length === 0) {
-    const first = from[start % from.length] as FlatPoint;
-    out.push(first);
-    touch(first, true);
-  }
-  while (out.length < n) {
-    let best = 0;
-    for (let i = 1; i < from.length; i++) if ((gap[i] as number) > (gap[best] as number)) best = i;
-    const q = from[best] as FlatPoint;
-    out.push(q);
-    touch(q, true);
-  }
-  return out;
-}
-
-/**
- * Moves each pick to the middle of the patch of wing it stands for and gives it that patch's mean
- * colour (a few rounds of Lloyd's), so that the dots share the wing evenly between them.
- */
-function settle(from: readonly FlatPoint[], picks: readonly FlatPoint[], rounds: number): FlatPoint[] {
-  let now = [...picks];
-  for (let round = 0; round < rounds && now.length > 0; round++) {
-    const sum = now.map(() => ({ u: 0, v: 0, w: 0, r: 0, g: 0, b: 0, n: 0 }));
-    for (const p of from) {
-      let best = 0;
-      let least = Infinity;
-      for (let i = 0; i < now.length; i++) {
-        const q = now[i] as FlatPoint;
-        const d = (p.u - q.u) ** 2 + (p.v - q.v) ** 2;
-        if (d < least) {
-          least = d;
-          best = i;
-        }
-      }
-      const s = sum[best]!;
-      s.u += p.u;
-      s.v += p.v;
-      s.w += p.w;
-      s.r += p.r;
-      s.g += p.g;
-      s.b += p.b;
-      s.n++;
-    }
-    now = sum.map((s, i) => (s.n > 0 ? { u: s.u / s.n, v: s.v / s.n, w: s.w / s.n, r: s.r / s.n, g: s.g / s.n, b: s.b / s.n } : (now[i] as FlatPoint)));
-  }
-  return now;
-}
-
 /**
  * A plain stand-in for when the model cannot be read: two ovals of dots a side, orange with a dark
  * rim, so that the grove still stands. Also what a test uses that has no model.
@@ -247,43 +148,139 @@ export function plainWings(count = 1600): SurfaceDots {
   return { count, positions, colors };
 }
 
-/** Picks the dots of one butterfly off its flattened surface. */
-export function butterflyDots(flat: FlatButterfly, o: ButterflyOptions): WingDot[] {
-  const out: WingDot[] = [];
-  if (flat.wing.length === 0) return out;
-  // Two dots for the body when there are dots to spare, one otherwise.
-  const bodies = o.dots >= 16 ? 2 + (o.dots % 2) : 1 + ((o.dots + 1) % 2);
-  const side = Math.max(1, Math.floor((o.dots - bodies) / 2));
-  const spots = side >= 4 ? Math.max(1, Math.round(side * o.spots)) : 0;
-  const margin = side >= 3 ? Math.max(1, Math.round(side * o.margin)) : 0;
-  const cells = Math.max(1, side - spots - margin);
-  const of = { cell: [] as FlatPoint[], margin: [] as FlatPoint[], spot: [] as FlatPoint[], body: [] as FlatPoint[] };
-  for (const p of flat.wing) of[kindOf(p)].push(p);
-  const all = flat.wing;
-  const from = (kind: readonly FlatPoint[]): readonly FlatPoint[] => (kind.length > 0 ? kind : all);
-  // The dark that matters is the rim: the veins between the cells are thinner than a dot. The tips
-  // are dark too, whatever orange streaks they hold: that is what makes the outline a monarch's.
-  const rim = of.margin.filter((p) => p.u > flat.reach * 0.42);
-  const inside = of.cell.filter((p) => p.u < flat.reach * 0.8);
-  const pick = (pool: readonly FlatPoint[], n: number, taken: readonly FlatPoint[]): FlatPoint[] => settle(pool, spread(pool, n, taken, Math.floor(pool.length * 0.37)), 6);
-  const inner = pick(from(inside), cells, []);
-  const dark = pick(from(rim), margin, inner);
-  const white = pick(from(of.spot), spots, [...inner, ...dark]);
-  const own = Math.sqrt((4 * flat.area * o.cover) / (Math.PI * side));
-  const add = (picks: readonly FlatPoint[], kind: 'cell' | 'margin' | 'spot', size: number): void => {
-    for (const q of picks) {
-      for (const s of [-1, 1] as const) out.push({ side: s, u: q.u, v: q.v, w: q.w * 0.6, r: q.r, g: q.g, b: q.b, size, kind, edge: kind === 'cell' ? Math.min(1, q.u / flat.reach) * 0.35 : 1 });
-    }
+/** The picture of a wing and its half of the body: what the swarm's shader reads. */
+export interface WingImage {
+  readonly width: number;
+  readonly height: number;
+  /** Red, green, blue (sRGB) and coverage, a byte each; rows run from the tail to the head. */
+  readonly data: Uint8Array;
+  /** Where it lies, in wingspans: out from the hinge (the body is on the other side of it) and along the body. */
+  readonly u: readonly [number, number];
+  readonly v: readonly [number, number];
+}
+
+const srgb = (v: number): number => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+
+/** Half-width of the body (1 = the thorax) at `t` along it, tail to head: abdomen, waist, thorax, head. */
+const figure = (t: number): number => {
+  const part = (at: number, half: number, wide: number): number => {
+    const d = (t - at) / half;
+    return Math.abs(d) < 1 ? wide * Math.sqrt(1 - d * d) : 0;
   };
-  add(inner, 'cell', own * 1.08);
-  // The rim is narrow and the spots in it are small: large dark dots would read as holes.
-  add(dark, 'margin', own * 0.72);
-  add(white, 'spot', own * 0.5);
-  const v0 = flat.body.length > 0 ? Math.min(...flat.body.map((p) => p.v)) : -0.3;
-  const v1 = flat.body.length > 0 ? Math.max(...flat.body.map((p) => p.v)) : 0.2;
-  for (let i = 0; i < bodies; i++) {
-    const t = bodies === 1 ? 0.6 : 0.24 + (0.56 * i) / (bodies - 1);
-    out.push({ side: 0, u: 0, v: v0 + (v1 - v0) * t, w: -0.01, r: 0.03, g: 0.024, b: 0.022, size: own * (i === bodies - 1 ? 0.85 : 0.7), kind: 'body', edge: 0 });
+  return Math.max(part(0.27, 0.27, 0.72), part(0.68, 0.19, 1), part(0.92, 0.08, 0.7));
+};
+
+/** The body's colour (linear): black fur with a little brown in it. */
+const FUR = [0.022, 0.018, 0.016] as const;
+
+/**
+ * Paints the flattened wing and its half of the body. `tint` multiplies the orange of the scan
+ * (linear), to push it a little to the red or back; black and white stay as they are.
+ */
+export function wingImage(flat: FlatButterfly, tint: readonly [number, number, number] = [1, 1, 1], width = 112): WingImage {
+  if (flat.wing.length === 0) return { width: 4, height: 4, data: new Uint8Array(64), u: [0, 1], v: [0, 1] };
+  // The wing's own length along the body: an antenna that lies in the wing's plane reaches further.
+  let v0 = Infinity;
+  let v1 = -Infinity;
+  for (const p of flat.wing) {
+    if (p.u < flat.reach * 0.25) continue;
+    v0 = Math.min(v0, p.v);
+    v1 = Math.max(v1, p.v);
   }
-  return out;
+  // A texel of air all around, so that the outline is never cut by the picture's edge.
+  const cell = (flat.hinge + flat.reach) / (width - 2);
+  const u: readonly [number, number] = [-flat.hinge, -flat.hinge + cell * width];
+  const height = Math.ceil((v1 - v0) / cell) + 4;
+  const v: readonly [number, number] = [(v0 + v1) / 2 - (height / 2) * cell, (v0 + v1) / 2 + (height / 2) * cell];
+  const n = width * height;
+  const light = new Float64Array(n * 3);
+  const weight = new Float64Array(n);
+  for (const p of flat.wing) {
+    const x = (p.u - u[0]) / cell - 0.5;
+    const y = (p.v - v[0]) / cell - 0.5;
+    const [i, j] = [Math.floor(x), Math.floor(y)];
+    for (let k = 0; k < 4; k++) {
+      const [a, b] = [i + (k & 1), j + (k >> 1)];
+      if (a < 0 || b < 0 || a >= width || b >= height) continue;
+      const w = (k & 1 ? x - i : 1 - (x - i)) * (k >> 1 ? y - j : 1 - (y - j));
+      const at = b * width + a;
+      weight[at] = weight[at]! + w;
+      light[at * 3] = light[at * 3]! + w * p.r;
+      light[at * 3 + 1] = light[at * 3 + 1]! + w * p.g;
+      light[at * 3 + 2] = light[at * 3 + 2]! + w * p.b;
+    }
+  }
+  // The points lie evenly, so that a texel well inside holds about this many: half of it is the edge.
+  const full = flat.wing.length / Math.max(1, flat.area / (cell * cell));
+  const near = (i: number, j: number, f: (at: number) => number): number => {
+    let sum = 0;
+    for (let b = Math.max(0, j - 1); b <= Math.min(height - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(width - 1, i + 1); a++) sum += f(b * width + a);
+    return sum;
+  };
+  const colour = new Float64Array(n * 3);
+  let known = new Uint8Array(n);
+  const cover = new Float64Array(n);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) {
+      const at = j * width + i;
+      cover[at] = Math.min(1, near(i, j, (k) => weight[k]!) / (9 * full * 0.8));
+      if (weight[at]! < full * 0.08) continue;
+      known[at] = 1;
+      const c = [0, 1, 2].map((k) => light[at * 3 + k]! / weight[at]!) as [number, number, number];
+      // Orange is what is much redder than it is blue; the tint leaves black and white alone.
+      const orange = Math.min(1, Math.max(0, (c[0] - c[2] * 1.5) / Math.max(1e-4, c[0]) / 0.5));
+      for (const k of [0, 1, 2] as const) colour[at * 3 + k] = c[k] * (1 + (tint[k] - 1) * orange);
+    }
+  }
+  // One wing in one piece: what is not joined to its middle (an antenna, a foot) is left out, and
+  // what the hinge's own width hides between wing and body is filled.
+  const middle = [flat.wing.reduce((sum, q) => sum + q.u, 0) / flat.wing.length, flat.wing.reduce((sum, q) => sum + q.v, 0) / flat.wing.length] as const;
+  const joined = new Uint8Array(n);
+  const open = [Math.floor((middle[1] - v[0]) / cell) * width + Math.floor((middle[0] - u[0]) / cell)];
+  while (open.length > 0) {
+    const at = open.pop()!;
+    if (at < 0 || at >= n || joined[at] || cover[at]! < 0.45) continue;
+    joined[at] = 1;
+    const i = at % width;
+    if (i > 0) open.push(at - 1);
+    if (i < width - 1) open.push(at + 1);
+    open.push(at - width, at + width);
+  }
+  const root = Math.round(flat.hinge / cell);
+  for (let j = 0; j < height; j++) {
+    for (let i = 0; i < width; i++) if (near(i, j, (k) => joined[k]!) === 0) cover[j * width + i] = 0;
+    const first = [0, 1, 2, 3, 4].find((d) => joined[j * width + root + d]);
+    for (let d = 0; d < (first ?? 0); d++) cover[j * width + root + d] = 1;
+  }
+  // The colours go on beyond the outline, so that a picture made smaller has no dark seam there.
+  for (let round = 0; round < Math.max(width, height) && known.some((k) => k === 0); round++) {
+    const next = known.slice();
+    for (let j = 0; j < height; j++) {
+      for (let i = 0; i < width; i++) {
+        const at = j * width + i;
+        if (known[at]) continue;
+        const count = near(i, j, (k) => known[k]!);
+        if (count === 0) continue;
+        for (const c of [0, 1, 2]) colour[at * 3 + c] = near(i, j, (k) => known[k]! * colour[k * 3 + c]!) / count;
+        next[at] = 1;
+      }
+    }
+    known = next;
+  }
+  // Half of the body along the inner edge: on the other side of the hinge, so it stays below folded wings.
+  const b0 = flat.body.length > 0 ? Math.min(...flat.body.map((p) => p.v)) : -0.24;
+  const b1 = flat.body.length > 0 ? Math.max(...flat.body.map((p) => p.v)) : 0.16;
+  const data = new Uint8Array(n * 4);
+  for (let j = 0; j < height; j++) {
+    const half = figure((v[0] + (j + 0.5) * cell - b0) / Math.max(1e-6, b1 - b0)) * flat.hinge * 1.15;
+    for (let i = 0; i < width; i++) {
+      const at = j * width + i;
+      const out = (i + 0.5) * cell;
+      const body = Math.min(1, Math.max(0, (half - out) / cell + 0.5));
+      for (const c of [0, 1, 2] as const) data[at * 4 + c] = Math.round(255 * srgb(Math.min(1, colour[at * 3 + c]! * (1 - body) + FUR[c] * body)));
+      const wing = out < flat.hinge ? 0 : cover[at]!;
+      data[at * 4 + 3] = Math.round(255 * Math.max(body, wing));
+    }
+  }
+  return { width, height, data, u, v };
 }

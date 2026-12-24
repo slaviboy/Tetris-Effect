@@ -1,6 +1,7 @@
 /**
  * The light on a monarch's wings (pure TypeScript, unit-tested; the same lines run in the shader,
- * see `motion.ts`).
+ * see `motion.ts`). What falls on a wing is worked out once a corner (`fallOn`), what its picture
+ * makes of it once a pixel (`wingLight`, `edgeLight`).
  *
  * A wing is a thin stained pane with two faces. The upper one is orange, the under side a pale tan,
  * which is why a sleeping cluster looks like dead leaves and a waking one like fire. Sun on the far
@@ -52,12 +53,8 @@ export interface Lamps {
   readonly dawn: number;
 }
 
-/** One dot of a wing, and what falls on it. */
+/** A wing as it stands in the light. */
 export interface Pane {
-  /** Its colour on the upper side. */
-  readonly paint: Vec;
-  /** 0 inside the wing .. 1 at its margin. */
-  readonly edge: Val;
   /** The way the upper face looks, and the way to the eye (unit vectors, the world's axes). */
   readonly face: Vec;
   readonly eye: Vec;
@@ -69,9 +66,26 @@ export interface Pane {
   readonly open: Val;
   /** The run's daylight, 0..1. */
   readonly day: Val;
-  /** Strength of the glow and of all light (1 = as set). */
+  /** Strength of the glow (1 = as set). */
   readonly glow: Val;
-  readonly bright: Val;
+}
+
+/** What falls on a wing, whatever is painted on it. */
+export interface Fall {
+  /** 1 where its upper side is seen, 0 where the under side is. */
+  readonly upper: Val;
+  /** 1 where the sun is on the side that is seen, 0 where it shines through. */
+  readonly near: Val;
+  /** The sun on it, the light of its surroundings, and the moon. */
+  readonly direct: Val;
+  readonly about: Val;
+  readonly moon: Val;
+  /** 1 turned up to the open sky, 0 down to the ground. */
+  readonly high: Val;
+  /** How far the sun has come to it. */
+  readonly sun: Val;
+  /** Its own warm glow. */
+  readonly warm: Val;
 }
 
 /** The brightest a sunlit wing gets, and where it begins to be held back: above it the picture's tone curve would bleach orange to salmon. */
@@ -87,48 +101,68 @@ function held(v: Vec): Vec {
 
 const facing = (a: Vec, b: Rgb): Val => a.x.mul(b[0]).add(a.y.mul(b[1])).add(a.z.mul(b[2]));
 
-/** Linear light the dot throws back or lets through, as the material is to be given it. */
-export function wingLight(p: Pane, l: Lamps): Vec {
+/** What falls on a wing: the same for the whole of it. */
+export function fallOn(p: Pane, l: Lamps): Fall {
   const seen = p.face.x.mul(p.eye.x).add(p.face.y.mul(p.eye.y)).add(p.face.z.mul(p.eye.z));
   const upper = seen.smoothstep(-0.06, 0.06);
-  const luma = p.paint.x.mul(0.2126).add(p.paint.y.mul(0.7152)).add(p.paint.z.mul(0.0722));
+  const toSun = facing(p.face, l.sunAt);
+  const night = p.day.oneMinus().mul(0.85).add(0.15);
+  const moonlit = facing(p.face, l.moonAt).abs().mul(0.7).add(0.3).mul(p.shade.mul(0.75).add(0.25));
+  return {
+    upper,
+    near: toSun.mul(seen).smoothstep(-0.02, 0.02),
+    // Spread wings catch more of it than folded ones: a wave of openings is a wave of light.
+    direct: toSun.abs().mul(0.8).add(0.2).mul(p.open.mul(0.55).add(0.72)).mul(p.sun).mul(p.shade.smoothstep(0.12, 0.9)),
+    about: p.shade.mul(0.6).add(0.4).mul(p.day.max(p.sun.mul(0.6))),
+    moon: moonlit.mul(p.sun.mul(0.75).oneMinus()).mul(p.day.oneMinus()),
+    // A face turned up sees the sky, one turned down sees the others about it.
+    high: p.face.y.mul(upper.mul(2).sub(1)).mul(0.5).add(0.5),
+    sun: p.sun,
+    warm: p.open.mul(0.88).add(0.12).mul(night).mul(p.sun.mul(-0.8).add(1)).mul(p.glow),
+  };
+}
+
+/** Linear light that paint of this colour throws back or lets through, as the material is to be given it. */
+export function wingLight(paint: Vec, f: Fall, day: Val, bright: Val, l: Lamps): Vec {
+  const luma = paint.x.mul(0.2126).add(paint.y.mul(0.7152)).add(paint.z.mul(0.0722));
   // The under side keeps the pattern's light and dark, under a pale skin of its own.
   const pattern = luma.mul(1.9).add(0.05).min(1).mul(l.underShare);
-  const own = each((c) => upper.mix(part(p.paint, c).mul(1 - l.underShare).add(pattern.mul(l.under[c])), part(p.paint, c)));
+  const own = each((c) => f.upper.mix(part(paint, c).mul(1 - l.underShare).add(pattern.mul(l.under[c])), part(paint, c)));
   // Before the sun has come to a tree it is grey, whatever the hour: most of the colour is in the light.
   const grey = own.x.mul(0.3).add(own.y.mul(0.5)).add(own.z.mul(0.2));
-  const colour = p.sun.mul(1 - l.asleep).add(l.asleep);
+  const colour = f.sun.mul(1 - l.asleep).add(l.asleep);
   const skin = each((c) => colour.mix(grey.mul(l.dim[c]), part(own, c)));
-
-  const toSun = facing(p.face, l.sunAt);
-  const near = toSun.mul(seen).smoothstep(-0.02, 0.02);
-  // Spread wings catch more of it than folded ones: a wave of openings is a wave of light.
-  const direct = toSun.abs().mul(0.8).add(0.2).mul(p.open.mul(0.55).add(0.72)).mul(p.sun).mul(p.shade.smoothstep(0.3, 0.95));
-  const moonlit = facing(p.face, l.moonAt).abs().mul(0.7).add(0.3).mul(p.shade.mul(0.75).add(0.25));
-  // A face turned up sees the sky, one turned down sees the others about it.
-  const high = p.face.y.mul(upper.mul(2).sub(1)).mul(0.5).add(0.5);
-  const about = p.shade.mul(0.6).add(0.4).mul(p.day.max(p.sun.mul(0.6)));
   // By the moon the eye sees shapes, hardly colours: a little of the orange stays.
-  const pale = grey.mul(0.72);
-  const moonShare = moonlit.mul(p.sun.mul(0.75).oneMinus()).mul(p.day.oneMinus());
+  const pale = grey.min(0.4).mul(0.72);
   const sunlit = each((c) => {
     const back = part(skin, c).mul(l.sun[c]);
     // Through the pane: its own colour twice over.
-    const through = part(p.paint, c).mul(part(p.paint, c).mul(0.55).add(0.45)).mul(l.sun[c] * l.through);
-    const shadow = part(skin, c).mul(high.mix(l.floor[c], l.sky[c])).mul(about);
-    return near.mix(through, back).mul(direct).add(shadow);
+    const through = part(paint, c).mul(part(paint, c).mul(0.55).add(0.45)).mul(l.sun[c] * l.through);
+    const shadow = part(skin, c).mul(f.high.mix(l.floor[c], l.sky[c])).mul(f.about);
+    return f.near.mix(through, back).mul(f.direct).add(shadow);
   });
   const kept = held(sunlit);
-  const first = p.day.mix(l.dawn, 1);
+  const first = day.mix(l.dawn, 1);
   return each((c) => {
-    const moon = pale.add(part(own, c).mul(0.28)).mul(l.moon[c]).mul(moonShare);
-    return part(kept, c).mul(first).add(moon).mul(undone(p.day, c)).mul(p.bright);
+    const moon = pale.add(part(own, c).mul(0.12)).mul(l.moon[c]).mul(f.moon);
+    return part(kept, c).mul(first).add(moon).mul(undone(day, c)).mul(bright);
   });
 }
 
-/** The faint warm light along the wing edges: the grove's own light at night, next to nothing in the sun. */
-export function edgeLight(p: Pane, l: Lamps): Vec {
-  const night = p.day.oneMinus().mul(0.85).add(0.15);
-  const warm = p.edge.mul(p.edge).mul(p.open.mul(0.8).add(0.2)).mul(night).mul(p.sun.mul(-0.8).add(1)).mul(p.glow).mul(p.bright);
-  return each((c) => warm.mul(l.glow[c]).mul(undone(p.day, c)));
+/**
+ * How much of the glow paint of this colour carries, `inside` of the wing's outline (0 at its very
+ * edge .. 1): the white spots in the margin are its lamps, the outline a fine line of light, and the
+ * orange cells an ember. The black of the veins carries none.
+ */
+export function glowing(paint: Vec, inside: Val): Val {
+  const least = paint.x.min(paint.y).min(paint.z);
+  const spot = least.smoothstep(0.1, 0.42);
+  const ember = paint.x.sub(paint.z.mul(2)).max(0).mul(0.4);
+  return spot.max(inside.smoothstep(0.1, 0.8).oneMinus().mul(0.7)).max(ember);
+}
+
+/** The faint warm light on a wing's edge: the grove's own light at night, next to nothing in the sun. */
+export function edgeLight(edge: Val, f: Fall, day: Val, bright: Val, l: Lamps): Vec {
+  const warm = edge.mul(edge).mul(f.warm).mul(bright);
+  return each((c) => warm.mul(l.glow[c]).mul(undone(day, c)));
 }

@@ -140,7 +140,7 @@ describe('by day', () => {
 
 describe('when the sun comes down a tree', () => {
   it('it touches the crown first and the foot last, and each insect a little apart from its neighbour', () => {
-    const tree = near.filter((h) => TREES[h.tree]!.id === 'left-near').sort((a, b) => a.wake - b.wake);
+    const tree = near.filter((h) => TREES[h.tree]!.id === 'left-gate').sort((a, b) => a.wake - b.wake);
     const since = (h: Home): number => num(sinceTouched(insect(h, { lift: 6 }), H));
     const mean = (list: readonly Home[]): number => list.reduce((s, h) => s + since(h), 0) / list.length;
     const tenth = Math.floor(tree.length / 10);
@@ -154,7 +154,7 @@ describe('when the sun comes down a tree', () => {
   });
 
   it('a share of the tree lifts off behind the light, from the top downwards, and settles again', () => {
-    const list = some(near.filter((h) => TREES[h.tree]!.id === 'right-near'), 130);
+    const list = some(near.filter((h) => TREES[h.tree]!.id === 'right-gate'), 130);
     let lifted = 0;
     let early = 0;
     for (const h of list) {
@@ -229,7 +229,7 @@ describe('when a clear passes', () => {
 describe('when a piece lands', () => {
   const [x, y, z] = clusters([...grown.near, ...grown.fine])[0][0]!;
   const at = vec(x, y, z);
-  const around = near.filter((h) => TREES[h.tree]!.id === 'left-near').map((h) => ({ h, far: Math.hypot(h.x - x, h.y - y, h.z - z) }));
+  const around = near.filter((h) => TREES[h.tree]!.id === 'left-gate').map((h) => ({ h, far: Math.hypot(h.x - x, h.y - y, h.z - z) }));
   const close = around.filter((x) => x.far < 3).map((x) => x.h);
   const away = around.filter((x) => x.far > H.lockReach + 1).map((x) => x.h);
   const locks = [{ at, start: n(100) }];
@@ -422,8 +422,12 @@ describe('the wings', () => {
     // On the way up and in they always beat.
     const rising = Array.from({ length: 100 }, (_, k) => angle({ aloft: 0.4, t: 50 + k / 100 }));
     expect(Math.max(...rising) - Math.min(...rising)).toBeGreaterThan(1.4);
-    const lag = Array.from({ length: 200 }, (_, k) => k / 1000).find((d) => Math.abs(angle({ aloft: 0.4, outer: 1, t: 50 + d }) - angle({ aloft: 0.4, outer: 0, t: 50 })) < 0.05);
-    expect(lag).toBeGreaterThan(0.005);
+    // Where it is quickest, the tip passes the root's place a hundredth of a second and more after it.
+    const pace = (t: number): number => Math.abs(angle({ aloft: 0.4, t: t + 0.001 }) - angle({ aloft: 0.4, t }));
+    const quick = Array.from({ length: 200 }, (_, k) => 50 + k / 1000).reduce((best, t) => (pace(t) > pace(best) ? t : best));
+    const lag = Array.from({ length: 200 }, (_, k) => k / 1000).find((d) => Math.abs(angle({ aloft: 0.4, outer: 1, t: quick + d }) - angle({ aloft: 0.4, outer: 0, t: quick })) < 0.05);
+    expect(lag).toBeGreaterThan(0.01);
+    expect(lag).toBeLessThan(0.05);
   });
 
   it('go from rest into the beat without a jump', () => {

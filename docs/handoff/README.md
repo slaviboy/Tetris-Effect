@@ -25,7 +25,7 @@ All ten agents stopped on 24 December 2026, just after midnight. The whole proje
 | Painted Springs | [painted-springs](painted-springs.md) | complete and valid (184 tests), stands without models. Next: look at clears and QUAD by night, which nobody has seen; block hue |
 | Night Train | [night-train](night-train.md) | **finished** (146 tests, slots written). Test phase only |
 | Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **finished** (141 tests, both backends, all settings). Left for the test phase: the real game with its track, GPU time, the thumbnail |
-| Monarch Grove | [monarch-grove](monarch-grove.md) | complete and valid (148 tests). **By day the weakest of the ten to the eye:** the floor reads as water and the clusters as autumn leaves. Next: the floor, then the strips of its motion, WebGL 2 and the settings, never looked at |
+| Monarch Grove | [monarch-grove](monarch-grove.md) | **finished** (171 tests, both backends, all settings, slots written); now stands in a photographed fir wood. Test phase only |
 
 The ten tracks are finished as code and not yet measured or heard: [music.md](music.md). What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).
 

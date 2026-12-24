@@ -44,7 +44,7 @@ describe('the sun in the grove', () => {
     const d = made();
     live(d, 1, { daylight: 0 });
     live(d, TEMPER.wakeSeconds / 2, { daylight: 0.07 });
-    const i = TREES.findIndex((t) => t.id === 'left-back');
+    const i = TREES.findIndex((t) => t.id === 'left-deep');
     expect(d.trees[i]!.front).toBeCloseTo(0.5, 1);
     expect(d.trees[i]!.lift).toBeCloseTo(TEMPER.wakeSeconds / 2, 1);
     live(d, TEMPER.wakeSeconds, { daylight: 0.07 });
