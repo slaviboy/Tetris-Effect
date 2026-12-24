@@ -1,0 +1,50 @@
+import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { DEFAULT_LAND } from './landShape';
+import stage from './stage.json';
+import { inPicture, seenAt, Terraces } from './terraces';
+
+// A tool, not a test: finds room for the ibises, whose clip walks a little round of its own. Every foot
+// has to come down in the water of one step, in the picture and in sight, clear of the buffalo and of
+// the other birds. It looks around the places they have now, so it is needed again only if the land
+// changes. How to use it:
+//   1. copy this file to content/stages/monsoon-terraces/ibis-places.test.ts
+//   2. cd "D:/Projects/Web/TetrisEffect" && npx vitest run content/stages/monsoon-terraces/ibis-places.test.ts
+//   3. put the places from ibises.txt beside this file into stage.json (layer `ibises`), and delete the copy
+//      (`node:fs` fails the typecheck; this project's Vitest prints no console.log)
+type Inst = { position: number[]; scale: number; walk?: { to: number[]; via: number[][] } };
+const layers = stage.environment.layers as unknown as { id: string; params: { instances: Inst[] } }[];
+const of = (id: string): Inst[] => layers.find((l) => l.id === id)!.params.instances;
+/** Where the feet come down over the round, in the bird's own units (x left, z ahead): the same as in animals.test.ts. */
+const FEET = [[0.58, -0.18], [0.47, 0.03], [0.54, 0.54], [0.48, 0.99], [0.53, 1.32], [0.25, 1.4], [-0.01, 1.49], [-0.32, 1.12], [-0.57, 0.83], [-0.49, 0.4], [-0.57, 0.17], [-0.54, -0.25], [-0.34, -0.71], [-0.2, -1.08], [0.37, -1.08], [0.71, -0.78], [0.49, -0.35], [0, 0.2]] as const;
+it('finds water for the ibises', () => {
+  const land = new Terraces(DEFAULT_LAND);
+  const level = (x: number, z: number): number => land.step(land.smooth(x, z));
+  const buffalo = of('buffalo').flatMap((i) => [i.position, i.walk!.to, ...i.walk!.via]);
+  const taken: { x: number; z: number }[] = [];
+  const out: string[] = [];
+  for (const [n, bird] of of('ibises').entries()) {
+    const [cx, , cz] = bird.position as [number, number, number];
+    let best: { x: number; z: number; yaw: number; cost: number } | null = null;
+    for (let dx = -9; dx <= 9; dx += 0.3) for (let dz = -9; dz <= 9; dz += 0.3) {
+      const [x, z, far] = [cx + dx, cz + dz, Math.hypot(dx, dz)];
+      if (far > 9 || land.ground(x, z) !== 'water') continue;
+      const [k, y, side] = [level(x, z), land.height(x, z), Math.abs(seenAt(x, 0, z).azimuth)];
+      if (side < 21.5 || side > 34 || inPicture(y, z) < -0.93 || !land.inSight(x, y + 0.7, z)) continue;
+      if (taken.some((t) => Math.hypot(t.x - x, t.z - z) < 5) || buffalo.some((b) => Math.hypot(b[0]! - x, b[2]! - z) < 5.5)) continue;
+      for (let yaw = 0; yaw < 360; yaw += 15) {
+        const [c, s] = [Math.cos((yaw * Math.PI) / 180), Math.sin((yaw * Math.PI) / 180)];
+        const wet = (px: number, pz: number): boolean => land.ground(px, pz) === 'water' && level(px, pz) === k;
+        const feet = FEET.map(([fx, fz]) => [x + (fx * c + fz * s) * bird.scale, z + (fz * c - fx * s) * bird.scale] as const);
+        if (!feet.every(([px, pz]) => wet(px, pz))) continue;
+        // Room to the bank: a little step to each side of every foot.
+        const air = feet.reduce((sum, [px, pz]) => sum + Number(wet(px + 0.35, pz)) + Number(wet(px - 0.35, pz)) + Number(wet(px, pz + 0.35)) + Number(wet(px, pz - 0.35)), 0);
+        const cost = far - air / 18;
+        if (!best || cost < best.cost) best = { x, z, yaw, cost };
+      }
+    }
+    if (best) taken.push(best);
+    out.push(best ? `${n}: position [${best.x.toFixed(2)}, -0.12, ${best.z.toFixed(2)}], yaw ${best.yaw}, scale ${bird.scale}` : `${n}: no room`);
+  }
+  writeFileSync('docs/handoff/monsoon-terraces/ibises.txt', out.join('\n'));
+}, 120_000);

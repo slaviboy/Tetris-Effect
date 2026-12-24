@@ -1,0 +1,25 @@
+{
+  "uid": "07dde3ea7d9048588d3c4edfd37ac20d",
+  "name": "Flying Seagull",
+  "page": "https://sketchfab.com/3d-models/flying-seagull-07dde3ea7d9048588d3c4edfd37ac20d",
+  "author": {
+    "name": "The lighthouse keeper",
+    "username": "geminga",
+    "profile": "https://sketchfab.com/geminga"
+  },
+  "licence": "CC Attribution-ShareAlike",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "\"Flying Seagull\" by The lighthouse keeper (https://sketchfab.com/3d-models/flying-seagull-07dde3ea7d9048588d3c4edfd37ac20d), CC Attribution-ShareAlike",
+  "downloaded": "2026-12-24",
+  "faces": 1182,
+  "vertices": 775,
+  "animations": 3,
+  "files": [
+    {
+      "path": "snow-petrel.gltf.zip",
+      "md5": "a9db5a4ea8ec9070af01a00c23198c28",
+      "size": 151795,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

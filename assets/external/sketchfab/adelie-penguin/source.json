@@ -1,0 +1,25 @@
+{
+  "uid": "09178de5f7634a7d904716bd14ac1be0",
+  "name": "Walking Adelie Penguin",
+  "page": "https://sketchfab.com/3d-models/walking-adelie-penguin-09178de5f7634a7d904716bd14ac1be0",
+  "author": {
+    "name": "heydotory",
+    "username": "heydotory",
+    "profile": "https://sketchfab.com/heydotory"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Walking Adelie Penguin\" by heydotory (https://sketchfab.com/3d-models/walking-adelie-penguin-09178de5f7634a7d904716bd14ac1be0), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 15724,
+  "vertices": 7954,
+  "animations": 1,
+  "files": [
+    {
+      "path": "adelie-penguin.gltf.zip",
+      "md5": "3115fc5925034f5bd02906b169fbe13f",
+      "size": 4010528,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

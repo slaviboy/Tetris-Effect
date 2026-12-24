@@ -1,0 +1,25 @@
+{
+  "uid": "26e787f2ff2e4c0fb004c3b0210805a3",
+  "name": "Coconut Palm",
+  "page": "https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3",
+  "author": {
+    "name": "evolveduk",
+    "username": "evolveduk",
+    "profile": "https://sketchfab.com/evolveduk"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Coconut Palm\" by evolveduk (https://sketchfab.com/3d-models/coconut-palm-26e787f2ff2e4c0fb004c3b0210805a3), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 7432,
+  "vertices": 4058,
+  "animations": 0,
+  "files": [
+    {
+      "path": "coconut-palm.gltf.zip",
+      "md5": "9c2a6f0ca636597b149068390345e1ab",
+      "size": 11674672,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

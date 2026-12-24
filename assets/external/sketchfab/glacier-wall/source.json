@@ -1,0 +1,25 @@
+{
+  "uid": "5e85cea18e0d453d878ce089da4b0a92",
+  "name": "Svalbard Ausfonna Glacier Wall",
+  "page": "https://sketchfab.com/3d-models/svalbard-ausfonna-glacier-wall-5e85cea18e0d453d878ce089da4b0a92",
+  "author": {
+    "name": "Sircher",
+    "username": "Sircher",
+    "profile": "https://sketchfab.com/Sircher"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Svalbard Ausfonna Glacier Wall\" by Sircher (https://sketchfab.com/3d-models/svalbard-ausfonna-glacier-wall-5e85cea18e0d453d878ce089da4b0a92), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 285994,
+  "vertices": 143799,
+  "animations": 0,
+  "files": [
+    {
+      "path": "glacier-wall.gltf.zip",
+      "md5": "e3fd03eb2f8a191778ee5d09e58199c2",
+      "size": 19139445,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

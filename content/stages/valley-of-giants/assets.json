@@ -106,6 +106,62 @@
       "purpose": "component: spores, dew and glints on the river"
     },
     {
+      "path": "../../shared/creatures/argentinosaurus.glb",
+      "license": "CC BY 4.0",
+      "author": "Anees Animates",
+      "source": "https://sketchfab.com/3d-models/animated-argentinosaurus-free-e5f130a58bb04eb18520bc25f9f01576",
+      "purpose": "the titans, in dots"
+    },
+    {
+      "path": "../../shared/creatures/triceratops.glb",
+      "license": "CC BY 4.0",
+      "author": "martinmor",
+      "source": "https://sketchfab.com/3d-models/triceratops-cc4445c4efe1409fbdafc8dd539c6e1b",
+      "purpose": "the horned herd, in dots"
+    },
+    {
+      "path": "../../shared/creatures/maiasaura.glb",
+      "license": "CC BY 4.0",
+      "author": "Dino Dan",
+      "source": "https://sketchfab.com/3d-models/maiasaura-with-rig-3da9f211ae304bd0afd1d15a290eabbd",
+      "purpose": "the duckbills, in dots"
+    },
+    {
+      "path": "../../shared/creatures/sauropelta.glb",
+      "license": "CC BY 4.0",
+      "author": "Anees Animates",
+      "source": "https://sketchfab.com/3d-models/animated-sauropelta-free-c6373f12f3954facb8d5fe48055c9161",
+      "purpose": "the armoured pair, in dots"
+    },
+    {
+      "path": "../../shared/creatures/tyrannosaurus.glb",
+      "license": "CC BY 4.0",
+      "author": "Animal Animator",
+      "source": "https://sketchfab.com/3d-models/tyrannosaurus-rex-animated-3f39bdd3b5ee4e9494700c6addf51c23",
+      "purpose": "the hunter, in dots"
+    },
+    {
+      "path": "../../shared/creatures/pteranodon.glb",
+      "license": "CC BY 4.0",
+      "author": "Animal Animator",
+      "source": "https://sketchfab.com/3d-models/male-pteranodon-natural-locomotion-rig-cfc9ae11a807447dbcaece3753ded59f",
+      "purpose": "the flyers, in dots"
+    },
+    {
+      "path": "../../shared/creatures/tropical-plants.glb",
+      "license": "CC BY 4.0",
+      "author": "MozzarellaARC",
+      "source": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+      "purpose": "palms, broad-leaved plants and tree ferns, in dots"
+    },
+    {
+      "path": "../../shared/creatures/fern-scan.glb",
+      "license": "CC BY 4.0",
+      "author": "POLYSCAN",
+      "source": "https://sketchfab.com/3d-models/fern-grass-02-93d1f6a261e24b8394d0ea41cf985ef9",
+      "purpose": "the ferns nearest to the player, in dots"
+    },
+    {
       "path": "music/main.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",

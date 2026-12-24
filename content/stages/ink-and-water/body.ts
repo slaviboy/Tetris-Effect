@@ -40,11 +40,18 @@ export interface BodyNodes {
   readonly night: F;
 }
 
-/**
- * `white` 0 black .. 1 white, `rim` 1 where the surface turns away from the eye, `blank` 1 for a dot
- * of the ground, `shown` 0..1, `lit` how far the surface turns to the light from above (-1..1).
- */
-export function bodyNodes(s: Sheet, at: V3, white: F, rim: F, blank: F, shown: F, p: BodyInk, glow: F, lit: F = as<F>(float(0.4)), lag = 0.02): BodyNodes {
+/** What is known of a place on a body. */
+export interface BodyPlace {
+  /** 0 black .. 1 white, and how far it is painted in cinnabar instead. */
+  readonly white: F;
+  readonly red?: F;
+  /** 1 where the surface turns away from the eye, and how far it turns to the light from above (-1..1). */
+  readonly rim: F;
+  readonly lit?: F;
+}
+
+/** The paints of a place on a body, by day and by night: the same whether dots carry them or a brush lays them on. */
+function paintsAt(s: Sheet, at: V3, { white, red, rim, lit = as<F>(float(0.4)) }: BodyPlace, p: BodyInk, glow: F, lag: number) {
   const view = viewOf(at);
   const field = fieldAt(s, view.az, view.el);
   const turn = turnNodes(s, as<F>(field.x), lag);
@@ -55,19 +62,30 @@ export function bodyNodes(s: Sheet, at: V3, white: F, rim: F, blank: F, shown: F
   // The white side of it: greyer below and where it turns away, as a painter rounds a body.
   const round = lit.mul(0.5).add(0.5).clamp(0, 1).mul(0.34).add(0.7).mul(float(1).sub(rim.mul(0.3)));
   const shell = mix(s.tones.far, s.tones.white, round.clamp(0, 1));
-  const day = mix(ink, shell, white).mul(turn.ink).mul(float(1).sub(valley.mul(0.8)));
+  const plain = mix(ink, shell, white);
+  const day = (red ? mix(plain, s.tones.sun.mul(round), red) : plain).mul(turn.ink).mul(float(1).sub(valley.mul(0.8)));
   // At night the ground keeps a breath of moonlight, so that a body is one shape and not a cloud of sparks.
   const moonlit = mix(s.tones.distant, s.tones.moonlit, 0.4).mul(white.mul(0.62).add(0.015)).mul(round).mul(p.glow).mul(glow).mul(turn.night);
-  const tone = asPaint(as<V3>(mix(day, day.mul(0.9).add(moonlit), blank)));
-  const cover = mix(float(p.ink), float(p.wash), white).mul(turn.ink).mul(air.mul(0.5).add(0.5));
   const shine = white.mul(0.95).add(0.05).mul(round).mul(rim.mul(0.15).add(0.85)).mul(p.glow).mul(glow).mul(turn.night.max(valley.mul(0.5))).mul(air.mul(0.5).add(0.5));
-  const hides = max(turn.night, turn.ink).mul(p.solid);
+  return { day: as<V3>(day), moonlit: as<V3>(moonlit), shine: as<F>(shine), turn, air, hides: as<F>(max(turn.night, turn.ink).mul(p.solid)) };
+}
+
+/** The paint of one dot of a body. `blank` is 1 for a dot of the ground, `shown` 0..1. */
+export function bodyNodes(s: Sheet, at: V3, place: BodyPlace, blank: F, shown: F, p: BodyInk, glow: F, lag = 0.02): BodyNodes {
+  const { day, moonlit, shine, turn, air, hides } = paintsAt(s, at, place, p, glow, lag);
+  const cover = mix(float(p.ink), float(p.wash), place.white).mul(turn.ink).mul(air.mul(0.5).add(0.5));
   return {
-    tone,
+    tone: asPaint(as<V3>(mix(day, day.mul(0.9).add(moonlit), blank))),
     cover: as<F>(mix(cover, hides, blank).mul(shown).clamp(0, 1)),
     shine: as<F>(shine.mul(float(1).sub(blank)).mul(shown).div(GLOW).clamp(0, 1)),
     night: turn.night,
   };
+}
+
+/** The paint of a surface laid on with a brush: how far it hides what is behind it, and its light, as it is to be seen. */
+export function surfaceNodes(s: Sheet, at: V3, place: BodyPlace, shown: F, p: BodyInk, glow: F, lag = 0.02): { cover: F; color: V3; night: F } {
+  const { day, moonlit, shine, turn, hides } = paintsAt(s, at, place, p, glow, lag);
+  return { cover: as<F>(hides.mul(shown).clamp(0, 1)), color: as<V3>(day.add(moonlit).add(s.tones.moonlit.mul(shine))), night: turn.night };
 }
 
 /** Its colour, for normal blending: ink and light at the opacity both need together (`bodyOpacity`). */

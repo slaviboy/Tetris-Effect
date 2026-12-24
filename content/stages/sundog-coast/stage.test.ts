@@ -18,7 +18,9 @@ import { whale } from './whale';
 
 const FACTORIES = new Map(([sky, ice, display, dust, smoke, spindrift, puffs, whale] as unknown as ComponentFactory[]).map((c) => [c.type, c]));
 type Layer = { id: string; type: string; params: Record<string, unknown> };
-const LAYERS = stage.environment.layers as unknown as Layer[];
+const ALL = stage.environment.layers as unknown as Layer[];
+/** This world's own; the animals and the tall ice are the engine's models (animals.test.ts). */
+const LAYERS = ALL.filter((l) => l.type !== 'model');
 const QUAD = { kind: 'clear', lines: 4, intensity: 1, spin: false, perfectClear: false, combo: 0, backToBack: false } as const;
 
 interface Built {
@@ -208,7 +210,7 @@ describe('Sundog Coast, built', () => {
   it('has every value that the music, the run and the track’s sections move', () => {
     const targets = (id: string): string[] => Object.keys(high.layers.get(id)?.reactive ?? {});
     const wanted: { layer: string; target: string }[] = [...living.music, ...stage.reactivity.bindings, ...stage.sectionStates.states];
-    for (const e of living.events as { layer: string; action: string; params?: { target?: string } }[]) if (e.action === 'pulse') wanted.push({ layer: e.layer, target: e.params!.target! });
+    for (const e of living.events as { layer: string; action: string; params?: { target?: string } }[]) if (e.action === 'pulse' && high.layers.has(e.layer)) wanted.push({ layer: e.layer, target: e.params!.target! });
     expect(wanted.length).toBeGreaterThan(25);
     for (const { layer, target } of wanted) expect(targets(layer), `${layer}.${target}`).toContain(target);
     for (const name of Object.keys(living.classes)) expect(targets(name.split('.')[0]!), name).toContain(name.split('.')[1]);
@@ -307,12 +309,12 @@ describe('its manifest', () => {
     expect(living.music.length).toBeGreaterThanOrEqual(10);
     expect(living.music.length).toBeLessThanOrEqual(20);
     expect(living.events.length).toBeGreaterThanOrEqual(4);
-    // Four to eight of them by the music or by themselves; the clears' own come on top.
-    expect(living.events.filter((e) => !e.on.startsWith('clear')).length).toBeLessThanOrEqual(8);
+    // Four to nine of them by the music or by themselves; the clears' own come on top.
+    expect(living.events.filter((e) => !e.on.startsWith('clear')).length).toBeLessThanOrEqual(9);
     expect(living.description.length).toBeGreaterThan(40);
     const onBeat = living.music.filter((r) => ['beat', 'accent', 'downbeat'].includes(r.drive));
     expect(onBeat.map((r) => r.layer)).toEqual(['dust']);
-    for (const r of [...living.music, ...living.events]) if (r.layer !== '*') expect(LAYERS.some((l) => l.id === r.layer), r.layer).toBe(true);
+    for (const r of [...living.music, ...living.events]) if (r.layer !== '*') expect(ALL.some((l) => l.id === r.layer), r.layer).toBe(true);
   });
 
   it('lets the whale be a rare guest', () => {

@@ -1,29 +1,24 @@
 import { describe, expect, it } from 'vitest';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three/webgpu';
 import { BLANK, drawingOrder } from './body';
+import { layParts } from './brush';
 import { landAt, placeCards, skylineAt } from './cards';
 import { inkCranes } from './cranes';
 import { inkFigures } from './figures';
 import { inkMountains } from './mountains';
-import { DEG, seenAt, WATER } from './sheet';
-import slots from './slots.json';
+import { DEG, EYE, seenAt, WATER } from './sheet';
+import living from './living.json';
 import stage from './stage.json';
-import { alongWay, evenWay, headway, layFigure, type Point, type Runner } from './way';
+import { alongWay, evenWay, headway, lanternDots, layFigure, paintsFor, PLAIN, type Point, type Runner } from './way';
 
 interface Layer {
   id: string;
   type: string;
   params: Record<string, unknown>;
 }
-interface Slot {
-  what: string;
-  lookFor: string;
-  search: string[];
-  layer: Layer;
-  events: { layer: string; on: string; action: string }[];
-}
 const layers = (stage as unknown as { environment: { layers: Layer[] } }).environment.layers;
-const places = slots as unknown as Slot[];
-const figures = places.map((s) => ({ id: s.layer.id, p: inkFigures.schema.parse(s.layer.params) }));
+const placed = layers.filter((l) => l.type === 'inkFigures');
+const figures = placed.map((l) => ({ id: l.id, p: inkFigures.schema.parse(l.params) }));
 const land = inkMountains.schema.parse(layers.find((l) => l.id === 'mountains')!.params);
 const cards = placeCards(land.cards);
 const length = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -97,26 +92,92 @@ describe('a model made ready to be painted', () => {
     expect(laid.place[7]).toBeCloseTo(1, 5);
     expect(laid.place[10]).toBeCloseTo(0, 5);
   });
+
+  it('is painted in shell white, ink and cinnabar: a koi in all three, a brown hull in ink alone', () => {
+    const koi = { ...PLAIN, red: 1 };
+    expect(paintsFor(koi, 0.8, 0.78, 0.72)).toEqual({ white: 1, red: 0 });
+    expect(paintsFor(koi, 0.6, 0.09, 0.03)).toEqual({ white: 0, red: 1 });
+    expect(paintsFor(koi, 0.02, 0.02, 0.02)).toEqual({ white: 0, red: 0 });
+    // Without `red` the same patch is only a light grey, and old wood is never red.
+    expect(paintsFor(PLAIN, 0.6, 0.09, 0.03)).toMatchObject({ red: 0 });
+    expect(paintsFor(koi, 0.21, 0.15, 0.1).red).toBe(0);
+    expect(paintsFor({ ...PLAIN, levels: [0.12, 0.9] }, 0.21, 0.15, 0.1).white).toBeLessThan(0.05);
+  });
+
+  it('is given its shades by its shape where it has no skin: ink above, white below, red on the crest alone', () => {
+    // A body ten long along z: its back, its belly, the crest on its back, a claw beside it; nose and tail give it its length.
+    const at = [[0, 0.2, 5], [0, -0.2, 5], [0, 0.5, 5], [0.5, -0.3, 5], [0, 0, 0], [0, 0, 10]];
+    const to = [[0, 1, 0], [0, -1, 0], [1, 0, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1]];
+    const sculpt = { count: 6, positions: new Float32Array(at.flat()), normals: new Float32Array(to.flat()), colors: new Float32Array(18).fill(0.75) };
+    const laid = layFigure(sculpt, [0, 0, 0], false, { ...PLAIN, red: 1, carve: 0.0265 });
+    expect([...laid.white.slice(0, 4)]).toEqual([0, 1, 1, 1]);
+    expect([...laid.red.slice(0, 4)]).toEqual([0, 0, 1, 0]);
+  });
+
+  it('hangs a lantern on a pole where the model has none', () => {
+    const laid = lanternDots(200, [0, 1.3, -3], 0.15, 0.2, [0, 0.5, -2.8]);
+    const at = Array.from({ length: 200 }, (_, i) => [...laid.place.slice(i * 3, i * 3 + 3)] as [number, number, number]);
+    const paper = at.filter((_, i) => laid.white[i] === 1);
+    expect(paper).toHaveLength(150);
+    for (const [x, y, z] of paper) expect(((x / 0.15) ** 2 + ((y - 1.3) / 0.2) ** 2 + ((z + 3) / 0.15) ** 2)).toBeCloseTo(1, 4);
+    const pole = at.filter((_, i) => laid.white[i] === 0);
+    expect(Math.min(...pole.map((q) => q[1]))).toBeCloseTo(0.5, 1);
+    // It ends above the lantern, which hangs from it.
+    expect(Math.max(...pole.map((q) => q[1]))).toBeGreaterThan(1.5);
+  });
 });
 
-describe('the places kept for models', () => {
-  it('are complete: what, what to look for, three searches, a layer of this world, its call-ins', () => {
-    expect(places.length).toBeGreaterThanOrEqual(3);
-    expect(places.length).toBeLessThanOrEqual(7);
-    const ids = new Set(layers.map((l) => l.id));
-    for (const s of places) {
-      expect(s.what.length).toBeGreaterThan(80);
-      expect(s.lookFor).toMatch(/CC0/);
-      expect(s.search).toHaveLength(3);
-      expect(s.layer.type).toBe('inkFigures');
-      expect(s.layer.params.src).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
-      expect(ids.has(s.layer.id)).toBe(false);
-      ids.add(s.layer.id);
+describe('a model made ready for the brush', () => {
+  const parts = (): ReturnType<typeof layParts> => {
+    const root = new Group();
+    // A hull along x with a mast on it, off the origin and twice as large as its file says.
+    const hull = new Mesh(new BoxGeometry(4, 1, 1), new MeshStandardMaterial({ color: '#808080' }));
+    const mast = new Mesh(new PlaneGeometry(0.2, 3), new MeshStandardMaterial());
+    mast.position.set(1, 2, 0);
+    root.add(hull, mast);
+    root.position.set(7, 3, -2);
+    root.scale.setScalar(2);
+    return layParts(root, [0, 90, 0]);
+  };
+
+  it('is one figure: one high with its foot on the ground, all its parts where they belong, turned together', () => {
+    const [hull, mast] = parts();
+    hull!.geometry.computeBoundingBox();
+    mast!.geometry.computeBoundingBox();
+    const [h, m] = [hull!.geometry.boundingBox!, mast!.geometry.boundingBox!];
+    // Hull from -0.5 to 0.5, mast from 0.5 to 3.5: four high in the file.
+    expect([h.min.y, h.max.y, m.min.y, m.max.y].map((v) => Math.round(v * 1e4) / 1e4 + 0)).toEqual([0, 0.25, 0.25, 1]);
+    // What looked along x now looks along -z: the mast stands towards the bow.
+    expect((m.min.z + m.max.z) / 2).toBeCloseTo(-0.25, 4);
+    expect(h.max.z - h.min.z).toBeCloseTo(1, 4);
+    const { normal } = hull!.geometry.attributes;
+    for (let i = 0; i < normal!.count; i++) expect(Math.hypot(normal!.getX(i), normal!.getY(i), normal!.getZ(i))).toBeCloseTo(1, 4);
+  });
+
+  it('keeps its triangles and colours, and shares nothing with the file it came from', () => {
+    const [hull] = parts();
+    expect(hull!.geometry.index!.count / 3).toBe(12);
+    expect(hull!.map).toBeNull();
+    expect(hull!.color[0]).toBeCloseTo(0.2159, 3);
+    expect(hull!.geometry.getAttribute('uv').count).toBe(hull!.geometry.getAttribute('position').count);
+  });
+});
+
+describe('the figures of this world', () => {
+  it('are koi, a boat, a pine, a pagoda, bamboo and a dragon: what lives in dots, what stands laid on with a brush', () => {
+    expect(placed.map((l) => l.id)).toEqual(['koi', 'boat', 'pine', 'pavilion', 'bamboo', 'dragon']);
+    for (const { id, params } of placed) {
+      expect(params.src, id).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
       // Nothing is misspelt: every number given is one the component knows.
-      const known = inkFigures.schema.parse(s.layer.params) as unknown as Record<string, unknown>;
-      for (const key of Object.keys(s.layer.params)) expect(known, s.layer.id).toHaveProperty(key);
-      for (const e of s.events) expect(e).toMatchObject({ layer: s.layer.id, action: 'pass' });
+      const known = inkFigures.schema.parse(params) as unknown as Record<string, unknown>;
+      for (const key of Object.keys(params)) expect(known, id).toHaveProperty(key);
+      expect(known.drawn, id).toBe(params.way ? 'dots' : 'brush');
     }
+    // The dragon only comes when it is called: by the drop, by the rarest of clears, and at the end of a run.
+    const calls = living.events.filter((e) => placed.some((l) => l.id === e.layer));
+    for (const e of calls) expect(e).toMatchObject({ layer: 'dragon', action: 'pass' });
+    expect(calls.map((e) => e.on)).toEqual(['music:drop', 'perfect', 'progress>=0.9', 'combo>=7']);
+    expect(figures.find((f) => f.id === 'dragon')!.p.way!.every).toEqual([0, 0]);
   });
 
   it('stand on the lake or on a ridge that can be seen, beside the board and inside a wide picture', () => {
@@ -129,13 +190,17 @@ describe('the places kept for models', () => {
         const { y, card } = landAt(cards, position[0], position[2]);
         if (p.mirror > 0) {
           expect(card, id).toBeNull();
-          expect(position[1], id).toBe(0);
+          // It draws water, but floats.
+          expect(position[1] / size, id).toBeLessThanOrEqual(0);
+          expect(position[1] / size, id).toBeGreaterThan(-0.35);
           continue;
         }
         if (seen.distance < 40) {
           // The bamboo grows from below the picture: its foot is out of sight, its crown is not.
           expect(seenAt(position[0], WATER + position[1], position[2]).el, id).toBeLessThan(-20);
           expect(seenAt(position[0], WATER + position[1] + size, position[2]).el, id).toBeGreaterThan(5);
+          // And it stands behind the plane the blocks fly out on, but never close to the lens.
+          expect(EYE.z - position[2], id).toBeGreaterThan(9);
           continue;
         }
         expect(card, id).not.toBeNull();
@@ -178,8 +243,8 @@ describe('the places kept for models', () => {
     const count = (id: string, key = 'count'): number => layers.find((l) => l.id === id)!.params[key] as number;
     const cranes = inkCranes.schema.parse(layers.find((l) => l.id === 'cranes')!.params);
     const own = land.moss.count + land.stars.count + land.runs.count + count('lake') + count('blooms') * count('blooms', 'blooms') + cranes.count * 16;
-    const coming = figures.reduce((sum, { p }) => sum + p.count * (p.way ? p.way.figures : p.stand.length * (p.mirror > 0 ? 1.5 : 1)), 0);
+    const theirs = figures.reduce((sum, { p }) => sum + (p.drawn === 'brush' ? (p.lamp?.lantern?.dots ?? 0) : p.count) * (p.way ? p.way.figures : p.stand.length * (p.mirror > 0 ? 1.5 : 1)), 0);
     expect(own).toBeLessThanOrEqual(130_000);
-    expect(own + coming).toBeLessThanOrEqual(160_000);
+    expect(own + theirs).toBeLessThanOrEqual(160_000);
   });
 });

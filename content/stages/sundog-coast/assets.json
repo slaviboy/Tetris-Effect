@@ -5,7 +5,7 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "SDK module: registers the eight layers of the world"
+      "purpose": "SDK module: registers the eight layers of its own that the world has"
     },
     {
       "path": "optics.ts",
@@ -125,6 +125,69 @@
       "author": "Prismfall",
       "source": "authored; the body is content/shared/creatures/humpback-whale.glb (see ASSET_LICENSES.md)",
       "purpose": "a humpback that comes up in a lead to breathe"
+    },
+    {
+      "path": "../../shared/creatures/adelie-penguin.glb",
+      "license": "CC BY 4.0",
+      "author": "heydotory",
+      "source": "https://sketchfab.com/3d-models/walking-adelie-penguin-09178de5f7634a7d904716bd14ac1be0",
+      "purpose": "the penguins, in dots"
+    },
+    {
+      "path": "../../shared/creatures/seal.glb",
+      "license": "CC BY 4.0",
+      "author": "igor-lir",
+      "source": "https://sketchfab.com/3d-models/aniamted-seal-28d9c15e455b4bbca3843ca1a3629b76",
+      "purpose": "the seals, in dots"
+    },
+    {
+      "path": "../../shared/creatures/emperor-penguin-chick.glb",
+      "license": "CC BY 4.0",
+      "author": "heydotory",
+      "source": "https://sketchfab.com/3d-models/walking-emperor-penguin-chick-8985393a97944658bbf5dbc50856194a",
+      "purpose": "the chicks, in dots"
+    },
+    {
+      "path": "../../shared/creatures/snow-petrel.glb",
+      "license": "CC BY-SA 4.0",
+      "author": "The lighthouse keeper",
+      "source": "https://sketchfab.com/3d-models/flying-seagull-07dde3ea7d9048588d3c4edfd37ac20d",
+      "purpose": "the snow petrels, in dots"
+    },
+    {
+      "path": "../../shared/creatures/glacier-wall.glb",
+      "license": "CC BY 4.0",
+      "author": "Sircher",
+      "source": "https://sketchfab.com/3d-models/svalbard-ausfonna-glacier-wall-5e85cea18e0d453d878ce089da4b0a92",
+      "purpose": "the front of the ice shelf"
+    },
+    {
+      "path": "../../shared/creatures/iceberg.glb",
+      "license": "CC BY 4.0",
+      "author": "Svenja",
+      "source": "https://sketchfab.com/3d-models/ice-glacier-933b3c2ee51c48bb958d06655d1ff8bd",
+      "purpose": "the icebergs with an arch"
+    },
+    {
+      "path": "../../shared/creatures/iceberg-table.glb",
+      "license": "CC BY 4.0",
+      "author": "Svenja",
+      "source": "https://sketchfab.com/3d-models/ice-glacier-933b3c2ee51c48bb958d06655d1ff8bd",
+      "purpose": "the flat icebergs"
+    },
+    {
+      "path": "../../shared/creatures/ice-tower.glb",
+      "license": "CC BY 4.0",
+      "author": "Katie Alois",
+      "source": "https://sketchfab.com/3d-models/ice-castles-ny-ice-formations-293eff95dafc409f8d203374e0ff45be",
+      "purpose": "the ice towers"
+    },
+    {
+      "path": "../../shared/creatures/ice-dome.glb",
+      "license": "CC BY 4.0",
+      "author": "Katie Alois",
+      "source": "https://sketchfab.com/3d-models/ice-castles-ny-ice-formations-293eff95dafc409f8d203374e0ff45be",
+      "purpose": "the ice dome"
     },
     {
       "path": "music/main.ts",

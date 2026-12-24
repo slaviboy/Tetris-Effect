@@ -1,0 +1,25 @@
+{
+  "uid": "fa05f2a6596041938152a84a956212e0",
+  "name": "Chinese Dragon",
+  "page": "https://sketchfab.com/3d-models/chinese-dragon-fa05f2a6596041938152a84a956212e0",
+  "author": {
+    "name": "youmeowmeow",
+    "username": "youmeowmeow",
+    "profile": "https://sketchfab.com/youmeowmeow"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Chinese Dragon\" by youmeowmeow (https://sketchfab.com/3d-models/chinese-dragon-fa05f2a6596041938152a84a956212e0), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 136722,
+  "vertices": 70370,
+  "animations": 0,
+  "files": [
+    {
+      "path": "long-dragon.gltf.zip",
+      "md5": "d00ea713b4d7a91cd2c578dfdb0f05fe",
+      "size": 1926667,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -2,17 +2,9 @@
 
 `content/stages/monsoon-terraces/`, order 26, blocks emerald (`#3ddc84`), track "Water Steps" (`music/main.ts`, 140 BPM, finished: leave `music/` and `music.test.ts` as they are).
 
-**State (24 December 2026):** complete, with its own tests (141 in 12 files), looked at by night, at dawn and by day, at a clear and at a QUAD, on WebGPU and WebGL 2, with reduced motion, at low detail, at Ultra and at 16:9, and in the real game with its track; measured and photographed for the menus. Only the models are missing. `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
+**Finished, with its models in** (24 December 2026). `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
 
 What is the same for all ten worlds is in [making-a-world.md](making-a-world.md). The direction for this one stands word for word at the end of this file.
-
-## Checks
-
-| Check | Result |
-|---|---|
-| `node scripts/check-world.ts monsoon-terraces` (24 December, 00:40) | tests, types and lint pass |
-| Viewer, WebGPU and WebGL 2 | no error, no warning; 42 or 43 draw calls with the board |
-| `slots.json` against this world's land (`slots.test.ts`) | all places fit |
 
 ## What the player sees
 
@@ -22,6 +14,7 @@ What is the same for all ten worlds is in [making-a-world.md](making-a-world.md)
 - **Lock:** one large drop falls for 0.55 s into open water on that side (further out for a column near the edge), throws a crown, and its rings run to the banks. A hard drop is a little stronger.
 - **Clear:** the engine's front ruffles rice, water and mist outward. After 0.35 s water comes over the banks, first near eye level, then step after step downhill: to 0.44, 0.3, 0.16 and 0 of the stair for one to four lines (0 is its foot; four lines take about 5 s).
 - **QUAD or perfect clear:** the rain stops within a second. By day a dusk falls, so that lanterns can be seen at all. From 0.4 to 8.4 s about 600 lanterns light from the lowest step to the highest on both hills, each with its reflection; a third of them rise a little and settle again. They stay 3.4 s, go out over 5 s, and the rain returns over 7 s. A second QUAD keeps them 6 s longer (28 s at most) and sends more up.
+- **Life:** a water buffalo and her calf wade in the bare field on the right, a second cow far up on the left. They graze with their muzzles at the water, lift their heads, take a few slow steps and graze again. Seven white ibises walk about in the shallows left and right, stop, probe the mud and preen. Three lines or more, or the music's break, send them off: for 24 s six of them are seen on the wing over the left hill. Behind them stand palms, bamboo and a house on stilts whose window and door are lit all night.
 - **By itself:** a gust crosses the valley every 24 to 46 s; fireflies and mist swell now and then; water runs over the top banks when a musical phrase begins; in the outro a fifth of the lanterns are set out.
 - **Menus:** the valley in full daylight, as at 0.6 of a run: a quarter of the rain, four fields in five planted, the first steam.
 
@@ -30,17 +23,15 @@ What is the same for all ten worlds is in [making-a-world.md](making-a-world.md)
 - `weather` stands before `land`; `feast.dusk` (6 s) is a parameter; the same water is never hit twice running.
 - **The hour is `hourNow`,** the light the run has earned without the lift a clear gives the night for a second. With the lift a QUAD at night let a moment of violet dawn into the sky. Only `written()` reads the host's own daylight, because it has to undo the host's grade.
 - **`written()` is right at every hour** (within 9 %): before, bright things were up to half too dark between night and day. The dawn's colours were deepened after that, or it would have turned pastel.
-- The valley has no level floor any more (`land.shape.valley.floor` [0, 0], `wander` 18), so it no longer looks like a basin in the menus; the places in `slots.json` were moved with it.
+- The valley has no level floor any more (`land.shape.valley.floor` [0, 0], `wander` 18), so it no longer looks like a basin in the menus; the places of the models were moved with it.
 - Broader and longer rays by day, warmer sun, fresher rice, more light in the drops where the moon does not reach.
 - Fireflies and lanterns are not drawn while none is lit: 12 draw calls by night, 11 by day.
-
-## What is left
-
-**The models** (`slots.json`). After any change to `land.shape`: make the same change in `landShape.ts`, run the layout tool (see "Places for models"), and correct the ways in `slots.json` and `rice.fallow` (`slots.test.ts` says which no longer fit).
 
 ## What it costs
 
 2.4 ms of GPU time at 2560×1080 Ultra (302 frames a second; 145 at 4K), of which the mist takes 1.0, land and water 0.4, sky, rays, rice, rain, glints and falling water 0.1 to 0.2 each. As first built it took 8.2 ms: sky, mirrors and mist asked three.js's noise function more than twenty times for every pixel. All noise is `bakedNoise` now, and the sky is drawn after the land (`domeMesh.renderOrder` in `sky.ts`). If more has to be saved: fewer and smaller `mist.veil` first, then `octaves: 3` in `water.ts` to 2, then one of the two `RING_LAYERS`.
+
+**After any change to `land.shape`:** make the same change in `landShape.ts`, run the two layout tools (see "The models in it"), and correct the places of the models and `rice.fallow` (`animals.test.ts` says which no longer fit).
 
 ## Files
 
@@ -81,6 +72,8 @@ What is the same for all ten worlds is in [making-a-world.md](making-a-world.md)
 
 About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no draw call is left.** The numbers were counted by calling the placing functions, before `fallow` took out a few hundred blades; spill, rain and lanterns are partly reckoned.
 
+**With its models** about 27,000 dots more (the buffalo and the birds). The viewer's totals with board and blocks: 207 to 263 draw calls, 0.98 to 1.25 million triangles, 2.6 to 4.5 ms of work a frame, on both backends and at Low; frame rates with the models were not measured yet.
+
 ## Decisions, and why
 
 - **One smooth hillside, read in steps.** Mesh, water, rice, banks, lanterns and spills ask the same function, so edges are contour lines that cannot cross and everything stands where it should.
@@ -89,7 +82,7 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 - **Colours are written as the screen should show them.** `written()` turns them round against the night grade of the host, which cannot be switched off. Its numbers come from the SDK's `DAYLIGHT`.
 - **The storm cloud and `calm` keep the middle dark,** because blocks and rice are both green. The cloud gives that dark a reason.
 - **A QUAD by day makes its own dusk,** or lanterns on silver water would not be seen.
-- **People are never drawn,** only what they carry, until there are models.
+- **People are never drawn,** only what they carry. Planters in the fields were planned as models; no free one is rice farmers and not taken from a game.
 
 ## Tried, and given up
 
@@ -106,8 +99,8 @@ About 121,000 dots and 12 draw calls of its own, of 160,000 and 12 allowed: **no
 - `land.water.rings`, `RING` and `RING_LAYERS`: `rain.ts` draws the drops that make these rings.
 - `weather.drop`, `.spill`, `.feast`: read by water, earth, spill, rain and lanterns, all built after `weather`. `GUST` (`director.ts`): `gustNode`.
 - Lengths of shader arrays: `LAMPS` 12 (`walkers.each` × 2), `DROPS` 6, `SPILLS` 3.
-- `land.shape` in the manifest = the defaults in `landShape.ts`. On it depend `rice.fallow` and every place in `slots.json`.
-- Moon (-27°, 12.4° high) and sun (31°, 8.2°): `rays.sun`, and `light` in the slots. `sky.mist.density` 0.0027: `haze` in the slots.
+- `land.shape` in the manifest = the defaults in `landShape.ts`. On it depend `rice.fallow` and the place of every model.
+- Moon (-27°, 12.4° high) and sun (31°, 8.2°): `rays.sun`, and `light` of the models. `sky.mist.density` 0.0027: `haze` of the models.
 - `HOURS`, `WATER_LEAD`, `DUSK`, `HALO`, `CLOUD_LIGHT`, `NIGHT` in `light.ts` serve TypeScript and shaders alike. The lines marked "Mirrored in" are written twice: change both.
 - **Music.** `sectionStates` sets the rain by the names of the track's sections: "before the rain" 0.5, "the top terrace" 0.8, "the rain thickens" and "water steps" 1.35, "the rain stops" 0.05, "light on the water" 0.25, "emerald", "and silver" and "lanterns along the bank" 0.5; "one step down, in the rain" is left at 1. The lanterns of the outro burn 13 s, its eight bars last 13.7 s.
 
@@ -137,32 +130,40 @@ All in `stage.json` unless another file is named.
 - Calmer: `weather.rain.run`, `weather.wind`, and `every` in `living.json`. Slower: `mist.life`, `lanterns.walk.speed`, `weather.spill.pace`.
 - QUAD: `weather.feast` (times), `lanterns.feast` (count, light), `lanterns.rising` (share, height).
 
-## Places for models (`slots.json`)
+## The models in it
 
-Seven layers, ready to paste into `stage.json` with their events (into `living.json`), most important first. Looks, search phrases and clips to look for are in the file. File names, clip names (Walk, Graze, Idle, Preen, Fly, Planting) and scales are placeholders: scales are for a model one metre tall, at 1.9 units to the metre.
+Listed in ASSET_LICENSES.md with their authors. A metre is 1.9 units here.
 
-| Id | What it does |
-|---|---|
-| `buffalo` | a cow with her calf in the bare field on the right, 73 to 77 units away, a second cow far up on the left; they graze for half a minute, take a few steps, graze again |
-| `egrets` | seven white egrets in shallow water, by day; three lines or the music's break send them off for 27 s |
-| `egrets-flying` | the same birds, six on a round over the left hill for 24 s when the others have gone |
-| `planters` | four people in conical hats who plant backwards along the rows on the right, by day; at a QUAD they stand and look |
-| `stilt-house` | on the broad step at [-73.8, -92.7], one window lit all night |
-| `palms` | six near the viewer at the edges of the picture, three far up |
-| `bamboo` | seven clumps in the middle distance and higher |
+| Layer | Model | What was done to it |
+|---|---|---|
+| `buffalo` (3) | water buffalo | a still sculpt, grazing, made by its author with the generator Meshy. `bake-clips.ts` gives it a skeleton, a walk of its own length of step (`Walk`), grazing (`Graze`) and a look about (`LookUp`) |
+| `ibises` (7) | Ibis Anim_ Textured | its one clip is a whole small round, there and back, with halts: no `walk`, only room. The clip lacked its last step and was closed |
+| `ibises-flying` (6) | stork | the bundle it carries left out, its wings painted white; looks along -z (`yaw` 180); it beats once in nine seconds of its clip, so the clip runs ten times as fast |
+| `stilt-house` (1) | Stilt house in DenHung | a pane set into one window and one into the door, material `window`, which is lit |
+| `palms` (5), `palms-leaning` (4) | Coconut Palm | two palms in one file, parted. The leaning one leans along its own -x: out over the water |
+| `bamboo` (7) | Bamboo | thinned from 177,000 triangles to 30,000 |
 
-- The first four are drawn in dots: 20 figures, about 30,500 dots and 22,000 more of their glow, three draw calls each. Measure after putting them in.
-- The second cow (left, level 17) walks in planted rice. If that looks wrong, give `rice.fallow` a third entry `[-44.4, -73.6, 9]` (x, z, radius).
-- **Room, measured:** cow and calf never come nearer than 1.5 units, the planters 0.6 and 1.3. The cow's way lies 1.3 units from the bank, but the ends of her body touch it when she turns; the egrets' ways are close to their banks as well. The palm at [44.9, -39.8] stands near a level that lanterns walk along: check that.
-- **The layout tool** behind these ways is `docs/handoff/monsoon-terraces/ways.test.ts.txt`; its head says how to run it (four seconds, last run 23:56). It is needed only when the land or a place changes. It reads `landShape.ts`, not `stage.json`.
+The commands that made the files:
 
-## Text to paste
-
-ASSET_LICENSES.md (the row of the track is there already; the files are listed one by one in the world's `assets.json`):
-
+```sh
+F="node scripts/fetch-sketchfab.ts"
+$F 5a4c3796ea7e46ed8df88c60bddde1db water-buffalo --max-texture 1024 --stand
+node scripts/bake-clips.ts water-buffalo
+$F ea7fbc7a164045f6a47031f9677bc596 white-ibis --max-texture 512 --max-triangles 9000
+node scripts/bake-clips.ts white-ibis
+$F 224ec84e92424611a1ba9178b663be0b stork --max-texture 512 --without qq2lambert6 --paint "qq2lambert4=#f4f6f8"
+node scripts/bake-clips.ts stork
+$F 73b917a1b8564feaad1583dfe263c40b stilt-house --max-texture 1024 --pane "-25.4,33.2,17.4,-20.3,44.2,17.6;-2.3,27.3,17.4,4.9,44.2,17.6"
+$F b2e6f889630e4ab593376a151836a3e1 bamboo-clump --max-texture 1024 --max-triangles 30000
+$F 26e787f2ff2e4c0fb004c3b0210805a3 coconut-palm --max-texture 512 --nearest "0.5,5,0;-1.8,4.1,-0.1" --as coconut-palm-tall
+$F 26e787f2ff2e4c0fb004c3b0210805a3 coconut-palm --max-texture 512 --nearest "-1.8,4.1,-0.1;0.5,5,0" --as coconut-palm-leaning
 ```
-| `content/stages/monsoon-terraces/stage.json`, `stage.ts` and its modules, `living.json`, `slots.json`, `assets.json` | Monsoon Terraces manifest and SDK module: the hillsides and their stair of flooded steps, sky, weather, rice, mist, falling water, lanterns and fireflies, all authored; no external files | Original work for Prismfall |
-```
+
+- **Water:** the buffalo's feet stand 0.35 units under the water of their step, the calf's 0.25, so that the muzzle of a grazing head touches it. The ibises stand 0.12 deep.
+- **Room, measured:** cow and calf never come nearer than 1.5 units. The cow's way lies 1.3 units from the bank, but the ends of her body reach over it when she turns.
+- **Places** were found with two tools, `ways.test.ts.txt` (the buffalo, the trees) and `ibis-places.test.ts.txt` in [monsoon-terraces/](monsoon-terraces/); the head of each says how to run it. They are needed only when the land changes. `animals.test.ts` holds the result against the land.
+
+## For the documents
 
 Its line for a table of worlds: *Monsoon Terraces. Flooded rice terraces climb both sides of the board like a stairway of mirrors, at planting time, in the rains. New in it: steps cut along the contours of one hillside, each mirroring the real sky; a dawn that enters the water from below; fields planted as the run goes on; clears that spill from step to step; a QUAD that lights hundreds of lanterns from the lowest step to the highest.*
 

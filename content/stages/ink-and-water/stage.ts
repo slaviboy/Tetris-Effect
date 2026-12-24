@@ -12,9 +12,9 @@ import { inkWater } from './water';
  * mineral colours are laid, azurite, malachite and ochre, and the moon's disc becomes a cinnabar sun.
  * Behind the board a pool of the night stays, so the blocks always stand on the dark. The mountains
  * are painted from real cliffs and stand in a lake into which drops of ink fall and unfold; moss
- * along their crests, the water that runs down them and the cranes are dots. Everything goes through
- * the public SDK; sheet.ts holds what the layers share. `inkFigures` is not in the manifest yet: it
- * paints the models still to come (slots.json) in the same ink.
+ * along their crests, the water that runs down them, the cranes, the koi and the dragon are dots;
+ * the boat, the pine, the pagoda and the bamboo are laid on with a brush (`inkFigures`). Everything
+ * goes through the public SDK; sheet.ts holds what the layers share.
  */
 export default defineStage({
   sdkVersion: '1.10.0',

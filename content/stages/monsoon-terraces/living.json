@@ -29,6 +29,12 @@
     { "layer": "glints", "on": "music:peak", "action": "pulse", "quantize": "beat", "cooldown": 18, "params": { "target": "sparkle", "amount": 0.7, "attack": 0.8, "hold": 2.5, "release": 5 } },
     { "layer": "fireflies", "on": "ambient", "every": [20, 42], "action": "pulse", "quantize": "bar", "cooldown": 14, "when": { "calm": true }, "params": { "target": "light", "amount": 0.8, "attack": 2, "hold": 4, "release": 5 } },
     { "layer": "mist", "on": "ambient", "every": [38, 75], "action": "pulse", "quantize": "bar", "cooldown": 25, "params": { "target": "light", "amount": 0.45, "attack": 5, "hold": 6, "release": 9 } },
-    { "layer": "rays", "on": "clear>=4", "action": "pulse", "quantize": "none", "cooldown": 10, "params": { "target": "intensity", "amount": -0.8, "attack": 2, "hold": 9, "release": 5 } }
+    { "layer": "rays", "on": "clear>=4", "action": "pulse", "quantize": "none", "cooldown": 10, "params": { "target": "intensity", "amount": -0.8, "attack": 2, "hold": 9, "release": 5 } },
+    { "layer": "buffalo", "on": "ambient", "every": [35, 80], "action": "clip", "quantize": "bar", "cooldown": 20, "params": { "clip": "LookUp", "instances": "random", "fade": 0.6, "halt": true } },
+    { "layer": "buffalo", "on": "clear>=2", "action": "clip", "quantize": "beat", "cooldown": 16, "params": { "clip": "LookUp", "instances": [0], "fade": 0.5, "halt": true } },
+    { "layer": "ibises", "on": "clear>=3", "action": "hide", "quantize": "none", "cooldown": 34, "params": { "seconds": 0.8, "hold": 27 } },
+    { "layer": "ibises", "on": "section:break", "action": "hide", "quantize": "none", "cooldown": 34, "params": { "seconds": 0.8, "hold": 27 } },
+    { "layer": "ibises-flying", "on": "clear>=3", "action": "reveal", "quantize": "none", "cooldown": 34, "params": { "hold": 24 } },
+    { "layer": "ibises-flying", "on": "section:break", "action": "reveal", "quantize": "none", "cooldown": 34, "params": { "hold": 24 } }
   ]
 }

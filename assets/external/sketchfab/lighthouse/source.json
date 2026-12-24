@@ -1,0 +1,25 @@
+{
+  "uid": "f4c4bc0bdfe14e35bc08e6221a35802e",
+  "name": "Phare de Ouistreham LOWPOLY",
+  "page": "https://sketchfab.com/3d-models/phare-de-ouistreham-lowpoly-f4c4bc0bdfe14e35bc08e6221a35802e",
+  "author": {
+    "name": "Vlasov Daniil",
+    "username": "dan741vlasov",
+    "profile": "https://sketchfab.com/dan741vlasov"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Phare de Ouistreham LOWPOLY\" by Vlasov Daniil (https://sketchfab.com/3d-models/phare-de-ouistreham-lowpoly-f4c4bc0bdfe14e35bc08e6221a35802e), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 826,
+  "vertices": 459,
+  "animations": 0,
+  "files": [
+    {
+      "path": "lighthouse.gltf.zip",
+      "md5": "29a0003dc5f99489bf46bf4f67ee839b",
+      "size": 3301566,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -9,6 +9,8 @@ import { smooth } from './valley';
  * - `Walk` follows a path exactly as the engine's `model` layer walks an instance along one (the
  *   same curve through the same points, the same cruising speed, phase, stops and strolling, the
  *   same clock), so a herd given to a `model` layer with these numbers covers this very ground.
+ * - Where a model shows the animal and its foot bones are known, the ground answers those (`Planted`),
+ *   and the sums below are only what it falls back on.
  * - The feet follow the walk of every heavy four-footed animal: a lateral sequence, left hind, left
  *   fore, right hind, right fore, evenly spaced, three feet on the ground most of the time. The hind
  *   foot comes down close behind the print the fore foot of its side has just left. That rule is
@@ -386,6 +388,56 @@ export class Treads {
     }
     this.before = time;
     this.covered = s.covered;
+  }
+}
+
+/**
+ * The real feet of an animal that is seen: told where each of them is, frame by frame, it reports a
+ * foot at the moment it comes to rest. A foot that swings overtakes its animal, one that carries does
+ * not move at all, whatever the model's clip, its pace or the slope: so a print is made where a foot
+ * is, and none is missing. While the animal stands nothing is told: a foot that hangs in the air then
+ * comes down when it goes on.
+ */
+export class Planted {
+  private readonly at: Float64Array;
+  private readonly swinging: Uint8Array;
+  private readonly onTread: OnTread;
+  private before = Number.NaN;
+
+  /** `feet`: how many it has. */
+  constructor(feet: number, onTread: OnTread) {
+    this.at = new Float64Array(feet * 2);
+    this.swinging = new Uint8Array(feet);
+    this.onTread = onTread;
+  }
+
+  /** It is out of sight: whoever comes next starts afresh. */
+  lose(): void {
+    this.before = Number.NaN;
+  }
+
+  /** `feet`: x and z of each foot in turn; `pace`: how fast the animal itself has gone since the last frame (units a second). */
+  update(feet: ArrayLike<number>, pace: number, time: number): void {
+    const dt = time - this.before;
+    if (dt === 0) return;
+    // On the first frame, and after the clock has jumped, the feet simply stand where they are.
+    const first = !(dt > 0 && dt < 0.5);
+    for (let i = 0; i < this.swinging.length; i++) {
+      const x = feet[i * 2] as number;
+      const z = feet[i * 2 + 1] as number;
+      if (first) this.swinging[i] = 0;
+      else if (pace > 0.05) {
+        const speed = Math.hypot(x - (this.at[i * 2] as number), z - (this.at[i * 2 + 1] as number)) / dt;
+        if (speed > 0.7 * pace) this.swinging[i] = 1;
+        else if (this.swinging[i] === 1 && speed < 0.35 * pace) {
+          this.swinging[i] = 0;
+          this.onTread(i, x, z, time, 1);
+        }
+      }
+      this.at[i * 2] = x;
+      this.at[i * 2 + 1] = z;
+    }
+    this.before = time;
   }
 }
 

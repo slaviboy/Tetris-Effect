@@ -1,13 +1,13 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { abs, cameraPosition, cos, dot, exp, float, floor, fract, length, log2, max, mix, normalize, positionGeometry, pow, screenCoordinate, sin, smoothstep, sqrt, step, varying, vec3, vec4 } from 'three/tsl';
 import { clearFront, clearFrontMotion, dotCloud, environmentUniforms, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { EDGE, GORGE, ICE, LAND_FAR, LEDGE, MARGIN, PERIOD, PIXEL, RIVER, VIEW, mixOf, regionAtNumber, rowsAt, shares, swellAt, toContour, toCrack, toRow, wallAway } from './country';
+import { EDGE, GORGE, ICE, LAND_FAR, LEDGE, MARGIN, PERIOD, PIXEL, RIVER, VIEW, mixOf, regionAtNumber, onDam, rowsAt, shares, swellAt, toContour, toCrack, toRow, wallAway } from './country';
 import { hash2, lerp, type Real } from './maths';
 import { as, asMeant, asShown, calm, groundNode, heightNode, inSight, lineOf, mapReader, node, paint, placeAt, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type Line, type V3 } from './shared';
 
 const schema = z.object({
   /** Dots of the land at High detail. */
-  dots: z.number().int().min(100).max(200_000).default(90_800),
+  dots: z.number().int().min(100).max(200_000).default(89_600),
   /** The distance from the eye at which they lie thickest: nearer by they are few and large, beyond it the land is seen more and more edge on. */
   thickest: z.number().min(40).max(400).default(110),
   /**
@@ -194,7 +194,9 @@ function groundMesh(line: Line, p: Params, presence: F, columns: number, rows: n
   const ha = heightNode(line, s, as<F>(a.add(e)), region).sub(h).div(e);
   const w = shares(real(region)).map((r) => node(r));
   const time = as<F>(frameUniforms.time);
-  const sea = as<F>(w[5]!.mul(smoothstep(6, 34, a)));
+  // The dam under the far track is stone, not water.
+  const dam = node(onDam(real(a)));
+  const sea = as<F>(w[5]!.mul(smoothstep(6, 34, a)).mul(float(1).sub(dam)));
   const swell = swellAt(real(s), real(a), real(time));
   const calmSea = smoothstep(620, 190, d);
   // A little under the dots: between two of its own corners it would cover those that lie in a hollow.
@@ -202,7 +204,7 @@ function groundMesh(line: Line, p: Params, presence: F, columns: number, rows: n
   const at = as<V3>(vec3(x, y, a.negate()));
 
   const n = as<V3>(normalize(vec3(hs.negate(), 1, ha)));
-  const snow = u.color.land.mul(onSnow(n, as<V3>(u.lamp)).mul(1.5).add(0.35)).mul(p.ground);
+  const snow = u.color.land.mul(onSnow(n, as<V3>(u.lamp)).mul(1.5).add(0.35)).mul(p.ground).mul(mix(float(1), float(0.5), dam.mul(w[5]!)));
   // Ice and water hold little light of their own and give back the sky near the horizon, most of it under the sun.
   const eye = normalize(cameraPosition.sub(at));
   const graze = pow(float(1).sub(max(eye.y, 0)), 5);
@@ -357,7 +359,7 @@ export const landLayer: ComponentFactory<Params> = {
         // Where they are too few to cover a face or a wall they are drawn larger.
         const scale = as<F>(max(kept, climbs).mul(d0.div(home.add(VIEW))).mul(smoothstep(120, 260, d0).mul(smoothstep(0.35, 0.9, steep)).mul(p.boulders).add(1)));
         // Open water moves; a crest gathers its dots.
-        const open = as<F>(kind[5]!.mul(smoothstep(8, 30, a1)));
+        const open = as<F>(kind[5]!.mul(smoothstep(8, 30, a1)).mul(float(1).sub(node(onDam(real(a1))))));
         const swell = swellAt(real(s1), real(a1), real(time));
         const rides = as<F>(open.mul(smoothstep(620, 190, d0)));
         slope = { hs: as<F>(mix(hs, node(swell.hs), open)), ha: as<F>(mix(ha, node(swell.ha), open)) };
@@ -399,7 +401,7 @@ export const landLayer: ComponentFactory<Params> = {
         const lake = mix(snow.mul(patch).mul(0.62), ice, onIce);
 
         // The sea: dark in the troughs, paler along the crests, foam where it meets the beach.
-        const open = smoothstep(10, 26, a);
+        const open = smoothstep(10, 26, a).mul(float(1).sub(node(onDam(real(a)))));
         const foam = smoothstep(30, 21, a).mul(smoothstep(12, 19, a)).mul(sin(a.mul(0.9).add(time.mul(0.7)).add(node(wide.hills).mul(5))).mul(0.5).add(0.5));
         const sea = u.color.water.mul(crest.mul(0.55).add(0.95)).mul(1.35).add(u.color.middle.mul(smoothstep(0.1, 1.1, crest)).mul(0.5)).add(u.color.snow.mul(foam).mul(0.35));
         const coast = mix(snow.mul(patch).mul(0.6), sea, open);

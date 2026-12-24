@@ -1,10 +1,10 @@
-import { Vector4 } from 'three/webgpu';
+import { Vector3, Vector4, type Object3D } from 'three/webgpu';
 import { exp, float, int, mix, sin, smoothstep, sqrt, step, uniformArray, vec3 } from 'three/tsl';
 import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
 import { cometGrowth } from './cometPhysics';
-import { FEET, Followed, Treads, Walk, type Gait, type WalkPlan } from './gait';
+import { FEET, Followed, Planted, Treads, Walk, type Gait, type OnTread, type WalkPlan } from './gait';
 import { MAX_WALKERS, addRing, addStep, cast, fullness, giants, put3, put4, tint, type F, type V3, type V4 } from './shared';
-import { EYE, WIND, ramp, smooth, spotAt } from './valley';
+import { EYE, WIND, ramp, spotAt } from './valley';
 
 const gaitSchema = z.object({
   /** Four legs or a hunter's two. */
@@ -24,6 +24,8 @@ const stopsSchema = z.array(z.object({ at: z.number().min(0).max(1), for: z.numb
 /** What an animal is to the ground it walks on. */
 const treadSchema = z.object({
   gait: gaitSchema,
+  /** The bones of its feet, in the model that shows it (left hind, left fore, right hind, right fore; a hunter's left and right): the ground then answers where and when those really come down, and the gait is only what stands in for them. */
+  feet: z.array(z.string().min(1)).max(4).default([]),
   /** The room its body takes: half its length, how far it reaches to either side, height of the back. */
   body: z.object({ length: z.number().positive(), radius: z.number().positive(), height: z.number().positive() }),
   /** How heavily it treads (1: a grown giant), and how loud its steps are. */
@@ -31,9 +33,9 @@ const treadSchema = z.object({
   sound: z.number().min(0).max(1).default(0.3),
   /** The ring of dew each foot throws: how far it spreads and the size of its dots. */
   dew: z.object({ reach: z.number().positive().default(3.4), size: z.number().positive().default(0.2) }).prefault({}),
-  /** Its breath, white in the cool air: seconds between two, how high its head is and how far ahead of its middle, how far the breath reaches and the size of its dots (units), its light; and how high it holds its head while it stands (share: a grazing animal breathes low over the ground). */
+  /** Its breath, white in the cool air: seconds between two, how high its head is and how far ahead of its middle, how far the breath reaches and the size of its dots (units), its light; and how high it holds its head while it stands (share: a grazing animal breathes low over the ground). `from`: the bone of its mouth in the model that shows it; `height` and `ahead` are then counted from there, wherever the head is just now. */
   breath: z
-    .object({ every: z.number().positive().default(5), height: z.number().default(6), ahead: z.number().default(8), reach: z.number().positive().default(4), size: z.number().positive().default(0.3), light: z.number().min(0).default(1), standing: z.number().min(0).max(1).default(0.35) })
+    .object({ every: z.number().positive().default(5), height: z.number().default(6), ahead: z.number().default(8), reach: z.number().positive().default(4), size: z.number().positive().default(0.3), light: z.number().min(0).default(1), standing: z.number().min(0).max(1).default(0.35), from: z.string().optional() })
     .optional(),
 });
 
@@ -65,23 +67,18 @@ const herdSchema = treadSchema.extend({
 export type Herd = z.infer<typeof herdSchema>;
 
 const schema = z.object({
-  herds: z.array(herdSchema).max(6).default([]),
   /**
-   * The herds that have no model: what they walk through opens as wide as their bodies, and that is
-   * how they are felt. Take a herd off this list when a `model` layer shows it: its steps, its dew
-   * and its rings stay, the mist only stirs around it. Give that layer the herd's id and its
-   * instances the herd's numbers: from then on the feet come down under the layer's own animals, one
-   * instance for each, wherever a call-in may have stopped them.
+   * A herd is shown by the `model` layer of its name, whose instances walk by the herd's numbers, one
+   * for each animal. The feet come down under that layer's own animals, wherever a call-in may have
+   * stopped them; only until its model is loaded does the herd here walk on its own.
    */
-  unseen: z.array(z.string()).default([]),
+  herds: z.array(herdSchema).max(6).default([]),
   /** After a QUAD, while the pieces fall, the giants stand still for about so many seconds, each in its own time (0: they walk on). */
   hush: z.number().min(0).default(7),
-  /** Single giants that come past close by, one for each `pass` call in turn: open paths beside the board. */
-  passing: z.array(herdSchema).max(4).default([]),
   /**
-   * Once a `model` layer sends a giant past by its own `pass` calls: that layer's id and what its
-   * animal is to the ground. It takes the place of `passing`: its feet come down under it, and mist
-   * and ferns open around it.
+   * The one that comes past close by, which a `model` layer sends by its own `pass` calls: that
+   * layer's id, and what its animal is to the ground. Its feet come down under it, the view trembles
+   * with them, and mist and ferns open around it.
    */
   follow: treadSchema.extend({ layer: z.string().min(1) }).optional(),
   /**
@@ -157,24 +154,88 @@ export const gaitOf = (h: Herd, i: number): Gait => {
   return { legs: h.gait.legs, stride: h.gait.stride * size, gauge: h.gait.gauge * size, behind: h.gait.behind * size, laps: h.gait.laps, duty: h.gait.duty };
 };
 
+/** The feet and the mouth of an animal whose model is there. */
+class Body {
+  readonly planted: Planted;
+  private readonly names: readonly string[];
+  private readonly mouthName: string | undefined;
+  private readonly places: Float64Array;
+  private readonly at = new Vector3();
+  private model: Object3D | null = null;
+  private feet: readonly Object3D[] = [];
+  private mouthBone: Object3D | null = null;
+
+  constructor(o: Pick<z.infer<typeof treadSchema>, 'feet' | 'breath'>, onTread: OnTread) {
+    this.names = o.feet;
+    this.mouthName = o.breath?.from;
+    this.places = new Float64Array(o.feet.length * 2);
+    this.planted = new Planted(o.feet.length, onTread);
+  }
+
+  /** Takes this model for its own (its bones are looked up once): whether it has all the feet. */
+  is(model: Object3D): boolean {
+    if (this.model !== model) {
+      this.model = model;
+      this.feet = this.names.flatMap((name) => model.getObjectByName(name) ?? []);
+      this.mouthBone = (this.mouthName && model.getObjectByName(this.mouthName)) || null;
+      this.planted.lose();
+    }
+    return this.feet.length > 0 && this.feet.length === this.names.length;
+  }
+
+  tread(pace: number, time: number): void {
+    this.feet.forEach((bone, i) => {
+      bone.getWorldPosition(this.at);
+      this.places[i * 2] = this.at.x;
+      this.places[i * 2 + 1] = this.at.z;
+    });
+    this.planted.update(this.places, pace, time);
+  }
+
+  /** Where its breath comes from just now. */
+  mouth(): Vector3 | null {
+    return this.mouthBone?.getWorldPosition(this.at) ?? null;
+  }
+}
+
 /** Places for the answers to landings, and for the one that passes close by. */
 const ANSWERS = 5;
 const PASSING = FEET.length;
 /** Breaths of one animal that may hang in the air at once, and seconds one takes to leave it. */
 const BREATHS = 2;
 const EXHALE = 1.1;
+/** How far mist and ferns open around an animal (1: as wide as its body): they stir about its legs, and it can be seen. */
+const STIR = 0.35;
 
 /**
- * The giants, felt and not seen: they walk real paths at real gaits (gait.ts), and wherever a foot
+ * Whose print or breath goes where among the dots: four prints for every animal, those of the answers
+ * to landings and of the one that comes past; after them the breaths, that one's last.
+ */
+export function placesOf(animals: number): { readonly count: number; readonly firstBreath: number; foot(who: number, foot: number): number; answer(k: number): number; passer(foot: number): number; breath(who: number, turn: number): number } {
+  const answers = animals * FEET.length;
+  const firstBreath = answers + ANSWERS + PASSING;
+  return {
+    count: firstBreath + (animals + 1) * BREATHS,
+    firstBreath,
+    foot: (who, foot) => who * FEET.length + foot,
+    answer: (k) => answers + (k % ANSWERS),
+    passer: (foot) => answers + ANSWERS + foot,
+    breath: (who, turn) => firstBreath + who * BREATHS + (turn % BREATHS),
+  };
+}
+
+/**
+ * The giants as the ground knows them: they walk real paths at real gaits (gait.ts), and wherever a foot
  * comes down it throws a crown of dew and spores, parts the ferns, puts rings into the river and is
  * heard; their breath hangs white in the cool air, high over the ferns where no mist would be. When
- * the comet breaks they stand still, and go on when it is over. Where their bodies are is written into the shared state, for the mist and the ferns to open
- * around them. Put this layer after the land and before the ferns and the mist.
+ * the comet breaks they stand still, and go on when it is over. Where their bodies are is written
+ * into the shared state, for the mist and the ferns to open around them. Put this layer after the
+ * land and before the ferns, the mist and the `model` layers that show the herds.
  */
 export const herds: ComponentFactory<Params> = {
   type: 'giantsHerds',
   version: 1,
-  description: 'Herds of unseen giants on real paths at real gaits: their breath hangs in the cool air, every footfall throws a crown of dew in dots, moves ferns, mist and river, and is heard; a landing piece is one heavy step near the player.',
+  description: 'What herds of giants are to the ground they walk on, on real paths at real gaits: their breath hangs in the cool air, every footfall throws a crown of dew in dots, moves ferns, mist and river, and is heard; a landing piece is one heavy step near the player.',
   schema,
   create(ctx, p) {
     const g = giants(ctx);
@@ -184,9 +245,8 @@ export const herds: ComponentFactory<Params> = {
     const animals = p.herds.flatMap((herd) => herd.animals.map((animal, i) => ({ herd, animal, i }))).slice(0, MAX_WALKERS - 1);
 
     // ---- Where the last prints are ----
-    const treadSlots = animals.length * FEET.length + ANSWERS + PASSING;
-    // After the prints the breaths, two for each animal and two for the one that comes past.
-    const slots = treadSlots + (animals.length + 1) * BREATHS;
+    const places = placesOf(animals.length);
+    const slots = places.count;
     const prints = Array.from({ length: slots }, () => new Vector4(0, -100, 0, -1000));
     const kinds = Array.from({ length: slots }, () => new Vector4(0, 1, 0.1, 1));
     const printU = cast<{ element(i: unknown): V4 }>(uniformArray(prints, 'vec4'));
@@ -201,7 +261,7 @@ export const herds: ComponentFactory<Params> = {
     const larger = fullness(each / p.dew.dots);
     // A step close by is seen dot by dot: it gets more of them.
     const breathing = p.breath.dots > 0 ? Math.max(8, scaledCount(p.breath.dots, ctx.quality.detail, ctx.quality.particles)) : 0;
-    const dotsOf = (slot: number): number => (slot >= treadSlots ? breathing : slot < animals.length * FEET.length ? each : Math.round(each * p.dew.close));
+    const dotsOf = (slot: number): number => (slot >= places.firstBreath ? breathing : slot < places.answer(0) ? each : Math.round(each * p.dew.close));
     let n = 0;
     for (let s = 0; s < slots; s++) n += dotsOf(s);
     const home = new Float32Array(n * 3);
@@ -210,7 +270,7 @@ export const herds: ComponentFactory<Params> = {
     const extraB = new Float32Array(n * 4);
     for (let s = 0, k = 0; s < slots; s++) {
       const dots = dotsOf(s);
-      if (s >= treadSlots) {
+      if (s >= places.firstBreath) {
         for (let j = 0; j < dots; j++, k++) {
           // How far along the jet, its place across it, how long after the first of the breath it leaves.
           const turn = rand() * Math.PI * 2;
@@ -296,18 +356,18 @@ export const herds: ComponentFactory<Params> = {
 
     /** Whoever breathes: when it does next, and into which of its two places. */
     const lungs = Array.from({ length: animals.length + 1 }, () => ({ next: 1 + 4 * rand(), turn: 0 }));
-    const breathe = (who: number, o: { readonly breath?: z.infer<typeof treadSchema>['breath'] }, size: number, x: number, zz: number, hx: number, hz: number, pace: number, there: number): void => {
+    const breathe = (who: number, o: { readonly breath?: z.infer<typeof treadSchema>['breath'] }, size: number, x: number, zz: number, hx: number, hz: number, pace: number, there: number, body: Body | null = null): void => {
       const lung = lungs[who] as (typeof lungs)[number];
       if (!o.breath || breathing === 0 || now < lung.next) return;
       const { every, height, ahead, reach, size: wide, light, standing } = o.breath;
       lung.next = now + every * (0.8 + 0.4 * rand());
       if (there < 0.05) return;
-      const slot = treadSlots + who * BREATHS + lung.turn;
-      lung.turn = (lung.turn + 1) % BREATHS;
-      const px = x + hx * ahead * size;
-      const pz = zz + hz * ahead * size;
-      const high = height * size * (standing + (1 - standing) * Math.min(1, pace / 2));
-      (prints[slot] as Vector4).set(px, Math.max(valley.height(px, pz), valley.river.level) + high, pz, now);
+      const slot = places.breath(who, lung.turn++);
+      const mouth = body?.mouth() ?? null;
+      const px = (mouth ? mouth.x : x) + hx * ahead * size;
+      const pz = (mouth ? mouth.z : zz) + hz * ahead * size;
+      const high = mouth ? mouth.y + height * size : Math.max(valley.height(px, pz), valley.river.level) + height * size * (standing + (1 - standing) * Math.min(1, pace / 2));
+      (prints[slot] as Vector4).set(px, high, pz, now);
       (kinds[slot] as Vector4).set(light * there, reach * (0.7 + 0.3 * size), wide, p.breath.life);
       (ways[slot] as Vector4).set(hx * pace, hz * pace, hx, hz);
     };
@@ -338,14 +398,16 @@ export const herds: ComponentFactory<Params> = {
     const walkers = animals.map(({ herd, animal, i }, w) => {
       /** How much of it has come into the valley; seconds it has been held up, how much it is held now (0..1), and how soon it halts after the others. */
       const there = { share: herd.from[1] <= 0 ? 1 : 0, held: 0, halt: 0, late: 1.3 * rand() };
+      /** Whether its own feet tell where it treads. */
+      const seen = { planted: false };
       const weight = herd.weight * Math.min(1, animal.size * animal.size);
       const tread = (foot: number, x: number, zz: number, when: number, shown: number): void => {
         const felt = weight * shown * there.share;
         if (felt < 0.04) return;
-        const y = print(w * FEET.length + foot, x, zz, when + there.held, felt, herd.dew);
+        const y = print(places.foot(w, foot), x, zz, when + there.held, felt, herd.dew);
         if (heard[w]) ctx.sounds.emit('footstep', x, y, zz, herd.sound * felt);
       };
-      return { herd, animal, i, treads: new Treads(new Walk(planOf(herd, i)), gaitOf(herd, i), tread), followed: new Followed(gaitOf(herd, i), tread), there, open: p.unseen.includes(herd.id) ? 1 : 0.35 };
+      return { herd, animal, i, treads: new Treads(new Walk(planOf(herd, i)), gaitOf(herd, i), tread), followed: new Followed(gaitOf(herd, i), (...step) => !seen.planted && tread(...step)), body: new Body(herd, tread), seen, there };
     });
     /** Until when they stand and look up (from a QUAD), and since when. */
     const hush = { from: -1000, to: -1000 };
@@ -368,28 +430,16 @@ export const herds: ComponentFactory<Params> = {
       const strength = p.step.shake * (1 - ramp(34, 90, Math.hypot(x - EYE.x, zz - EYE.z))) * felt * frameUniforms.worldEvents.value;
       if (strength > 0.02) ctx.shakeWorld?.(strength, 0.5);
     };
-    const passSlot = slots - PASSING;
-    let started = Number.NaN;
-    let turn = 0;
-    const passers = p.passing.map((herd) => {
-      const walk = new Walk(planOf(herd, 0));
-      const treads = new Treads(walk, gaitOf(herd, 0), (foot, x, zz, when, shown) => {
-        const felt = herd.weight * shown;
-        if (felt < 0.05) return;
-        const y = print(passSlot + foot, x, zz, started + when, felt, herd.dew);
-        ctx.sounds.emit('footstep', x, y, zz, herd.sound * felt);
-        tremble(x, zz, felt);
-      });
-      return { herd, treads };
-    });
     const { follow } = p;
-    const followed = follow
-      ? new Followed(follow.gait, (foot, x, zz, when) => {
-          const y = print(passSlot + foot, x, zz, when, follow.weight, follow.dew);
-          ctx.sounds.emit('footstep', x, y, zz, follow.sound * follow.weight);
-          tremble(x, zz, follow.weight);
-        })
-      : null;
+    const hunt = follow && ((): { readonly followed: Followed; readonly body: Body; readonly seen: { planted: boolean } } => {
+      const seen = { planted: false };
+      const tread: OnTread = (foot, x, zz, when) => {
+        const y = print(places.passer(foot), x, zz, when, follow.weight, follow.dew);
+        ctx.sounds.emit('footstep', x, y, zz, follow.sound * follow.weight);
+        tremble(x, zz, follow.weight);
+      };
+      return { followed: new Followed(follow.gait, (...step) => !seen.planted && tread(...step)), body: new Body(follow, tread), seen };
+    })();
     const passed = g.bodyValues[MAX_WALKERS - 1] as Vector4;
     const passAt = g.walkerValues[MAX_WALKERS - 1] as Vector4;
 
@@ -408,8 +458,7 @@ export const herds: ComponentFactory<Params> = {
       const at = spotAt(side * (a0 + (a1 - a0) * Math.min(1, 0.7 * off + 0.35 * rand())), d0 + (d1 - d0) * rand());
       // Pieces that rain down make lighter steps than one that is set down with care.
       const weight = p.step.weight * (0.62 + 0.38 * Math.min(1, since / 1.1)) * (0.8 + 0.2 * Math.min(1, rows / 14));
-      const y = print(animals.length * FEET.length + answer, at.x, at.z, now, weight, p.step);
-      answer = (answer + 1) % ANSWERS;
+      const y = print(places.answer(answer++), at.x, at.z, now, weight, p.step);
       if (p.step.sound > 0) ctx.sounds.emit('footstep', at.x, y, at.z, p.step.sound * weight);
       const strength = p.step.shake * weight * frameUniforms.worldEvents.value;
       if (strength > 0.02) ctx.shakeWorld?.(strength, 0.45);
@@ -424,7 +473,7 @@ export const herds: ComponentFactory<Params> = {
         const dt = Math.min(0.25, f.dt);
         const come = cometGrowth(f.game.progress, f.game.daylight ?? 1, 1);
         for (let w = 0; w < walkers.length; w++) {
-          const { herd, animal, i, treads, followed: seen, there, open } = walkers[w] as (typeof walkers)[number];
+          const { herd, animal, i, treads, followed, body, seen, there } = walkers[w] as (typeof walkers)[number];
           const goal = herd.from[1] <= 0 ? 1 : ramp(herd.from[0], Math.max(herd.from[0] + 1e-3, herd.from[1]), come);
           there.share += (goal - there.share) * (1 - Math.exp(-dt / 2.5));
           const model = ctx.layer?.(herd.id)?.children[i];
@@ -433,14 +482,17 @@ export const herds: ComponentFactory<Params> = {
           let pace = 0;
           if (model) {
             // A layer shows it: where its model is, there it treads.
-            ({ place } = seen);
+            ({ place } = followed);
             const { x, z: zz } = place;
             there.held = 0;
+            seen.planted = body.is(model);
             if (model.visible) {
-              seen.update(model.position.x, model.position.z, f.time);
+              followed.update(model.position.x, model.position.z, f.time);
               pace = Math.min(12, Math.hypot(place.x - x, place.z - zz) / Math.max(1e-3, dt));
+              if (seen.planted) body.tread(pace, f.time);
             } else {
-              seen.lose();
+              followed.lose();
+              body.planted.lose();
               shown = 0;
             }
           } else {
@@ -453,40 +505,28 @@ export const herds: ComponentFactory<Params> = {
           }
           const half = herd.body.length * animal.size;
           (g.walkerValues[w] as Vector4).set(place.x, place.z, place.hx * half, place.hz * half);
-          (g.bodyValues[w] as Vector4).set(herd.body.radius * animal.size, there.share * shown * open, 0, 0);
-          // A breath without a head it could come from is only hinted at.
-          breathe(w, herd, animal.size, place.x, place.z, place.hx, place.hz, pace, there.share * shown * (open === 1 ? 0.5 : 1));
+          (g.bodyValues[w] as Vector4).set(herd.body.radius * animal.size, there.share * shown * STIR, 0, 0);
+          breathe(w, herd, animal.size, place.x, place.z, place.hx, place.hz, pace, there.share * shown, model ? body : null);
           away[w] = pace > 0.2 && there.share * shown > 0.2 ? Math.hypot(place.x - EYE.x, place.z - EYE.z) : Infinity;
         }
         // Whoever comes past close by is heard before the herds.
         listen(Math.max(0, p.voices - (passed.y > 0.05 ? 1 : 0)));
-        if (!Number.isNaN(started)) {
-          const one = passers[turn] as (typeof passers)[number];
-          const t = f.time - started;
-          if (t >= one.treads.walk.cycle || t < 0) {
-            started = Number.NaN;
-            turn = (turn + 1) % passers.length;
-            passed.y = 0;
-          } else {
-            one.treads.update(t);
-            const { place, state } = one.treads;
-            const half = one.herd.body.length;
-            passAt.set(place.x, place.z, place.hx * half, place.hz * half);
-            passed.set(one.herd.body.radius, smooth(state.shown), 0, 0);
-            breathe(animals.length, one.herd, 1, place.x, place.z, place.hx, place.hz, state.pace * one.herd.speed, state.shown);
-          }
-        }
-        if (follow && followed) {
+        if (follow && hunt) {
           // The model layer hides whoever is not on the way past.
+          const { followed, body, seen } = hunt;
           const animal = ctx.layer?.(follow.layer)?.children.find((o) => o.visible);
           if (animal) {
-            followed.update(animal.position.x, animal.position.z, f.time);
             const { place } = followed;
+            const { x, z: zz } = place;
+            followed.update(animal.position.x, animal.position.z, f.time);
+            seen.planted = body.is(animal);
+            if (seen.planted) body.tread(Math.min(30, Math.hypot(place.x - x, place.z - zz) / Math.max(1e-3, dt)), f.time);
             passAt.set(place.x, place.z, place.hx * follow.body.length, place.hz * follow.body.length);
             passed.set(follow.body.radius, Math.min(1, passed.y + dt / 0.6), 0, 0);
-            breathe(animals.length, follow, 1, place.x, place.z, place.hx, place.hz, 6, 1);
+            breathe(animals.length, follow, 1, place.x, place.z, place.hx, place.hz, 6, 1, body);
           } else {
             followed.lose();
+            body.planted.lose();
             passed.y = Math.max(0, passed.y - dt / 0.6);
           }
         }
@@ -515,11 +555,6 @@ export const herds: ComponentFactory<Params> = {
           if (now > hush.to) hush.from = now + 0.6;
           hush.to = now + 0.6 + p.hush;
         }
-      },
-      onCall(call) {
-        // One at a time: a giant takes its while to come past.
-        if (call.action !== 'pass' || follow || passers.length === 0 || !Number.isNaN(started)) return;
-        started = now;
       },
       setPresence(v) {
         cloud.setPresence(v);

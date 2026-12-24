@@ -1,0 +1,25 @@
+{
+  "uid": "93d1f6a261e24b8394d0ea41cf985ef9",
+  "name": "fern grass 02",
+  "page": "https://sketchfab.com/3d-models/fern-grass-02-93d1f6a261e24b8394d0ea41cf985ef9",
+  "author": {
+    "name": "POLYSCAN",
+    "username": "POLYSCAN3D",
+    "profile": "https://sketchfab.com/POLYSCAN3D"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"fern grass 02\" by POLYSCAN (https://sketchfab.com/3d-models/fern-grass-02-93d1f6a261e24b8394d0ea41cf985ef9), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 2128,
+  "vertices": 1824,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fern-scan.gltf.zip",
+      "md5": "2c1379b359bbf9a512e5b34d7b0aa7de",
+      "size": 462025,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

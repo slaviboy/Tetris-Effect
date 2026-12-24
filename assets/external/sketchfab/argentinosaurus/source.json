@@ -1,0 +1,25 @@
+{
+  "uid": "e5f130a58bb04eb18520bc25f9f01576",
+  "name": "Animated Argentinosaurus (Free)",
+  "page": "https://sketchfab.com/3d-models/animated-argentinosaurus-free-e5f130a58bb04eb18520bc25f9f01576",
+  "author": {
+    "name": "Anees Animates",
+    "username": "AneesAnimates",
+    "profile": "https://sketchfab.com/AneesAnimates"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Animated Argentinosaurus (Free)\" by Anees Animates (https://sketchfab.com/3d-models/animated-argentinosaurus-free-e5f130a58bb04eb18520bc25f9f01576), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 79520,
+  "vertices": 39836,
+  "animations": 1,
+  "files": [
+    {
+      "path": "argentinosaurus.gltf.zip",
+      "md5": "b485f99bb57e107403ca201d82c28ee1",
+      "size": 18598039,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

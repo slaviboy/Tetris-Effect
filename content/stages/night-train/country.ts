@@ -141,6 +141,9 @@ const above = (x: Real, edge: number): Real => x.sub(edge).mul(1e4).max(0).min(1
 /** A level bed cut into the land for the far track. */
 const bedded = (y: Real, a: Real, region: number): Real => blend(y, FAR_TRACK.bed[region]!, ramp(a.sub(FAR_TRACK.away[region]!).abs(), 9, 4));
 
+/** How much of a place is the dam that carries the far track across the bay (there the bed rises out of the sea): 1 on it, 0 in the water. */
+export const onDam = (a: Real): Real => ramp(a.sub(FAR_TRACK.away[5]).abs(), 8, 5);
+
 /** The relief at half its size: hillocks, the wandering of the shores, and the net of cracks in the ice. */
 const closer = (s: Real, a: Real, tile: TileReader): TileSample => tile(s.mul(2).add(331), a.mul(2).add(97));
 

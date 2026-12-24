@@ -1,0 +1,25 @@
+{
+  "uid": "3e1b80c3653f43349252aab3b4fb1d86",
+  "name": "Koi Fish",
+  "page": "https://sketchfab.com/3d-models/koi-fish-3e1b80c3653f43349252aab3b4fb1d86",
+  "author": {
+    "name": "SDPM Esare",
+    "username": "sdpm",
+    "profile": "https://sketchfab.com/sdpm"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Koi Fish\" by SDPM Esare (https://sketchfab.com/3d-models/koi-fish-3e1b80c3653f43349252aab3b4fb1d86), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 17993,
+  "vertices": 9205,
+  "animations": 0,
+  "files": [
+    {
+      "path": "koi-kohaku.gltf.zip",
+      "md5": "9836ae3c2728753d26c91ff6b118d42e",
+      "size": 5357581,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "5a4c3796ea7e46ed8df88c60bddde1db",
+  "name": "water buffalo",
+  "page": "https://sketchfab.com/3d-models/water-buffalo-5a4c3796ea7e46ed8df88c60bddde1db",
+  "author": {
+    "name": "noguyin",
+    "username": "noguyin",
+    "profile": "https://sketchfab.com/noguyin"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"water buffalo\" by noguyin (https://sketchfab.com/3d-models/water-buffalo-5a4c3796ea7e46ed8df88c60bddde1db), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 19659,
+  "vertices": 9829,
+  "animations": 0,
+  "files": [
+    {
+      "path": "water-buffalo.gltf.zip",
+      "md5": "33be0acd09fba06281cfa296ad17a499",
+      "size": 6677920,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

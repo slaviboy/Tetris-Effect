@@ -1,0 +1,25 @@
+{
+  "uid": "cc4445c4efe1409fbdafc8dd539c6e1b",
+  "name": "Triceratops",
+  "page": "https://sketchfab.com/3d-models/triceratops-cc4445c4efe1409fbdafc8dd539c6e1b",
+  "author": {
+    "name": "martinmor",
+    "username": "martinmor",
+    "profile": "https://sketchfab.com/martinmor"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Triceratops\" by martinmor (https://sketchfab.com/3d-models/triceratops-cc4445c4efe1409fbdafc8dd539c6e1b), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 18136,
+  "vertices": 9138,
+  "animations": 0,
+  "files": [
+    {
+      "path": "triceratops.gltf.zip",
+      "md5": "b9e46fead9e7807986a945950fba89ae",
+      "size": 47997707,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

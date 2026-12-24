@@ -1,0 +1,25 @@
+{
+  "uid": "73b917a1b8564feaad1583dfe263c40b",
+  "name": "Stilt house in DenHung (CanTho - VietNam)",
+  "page": "https://sketchfab.com/3d-models/stilt-house-in-denhung-cantho-vietnam-73b917a1b8564feaad1583dfe263c40b",
+  "author": {
+    "name": "Wang Sh D",
+    "username": "WandShD",
+    "profile": "https://sketchfab.com/WandShD"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Stilt house in DenHung (CanTho - VietNam)\" by Wang Sh D (https://sketchfab.com/3d-models/stilt-house-in-denhung-cantho-vietnam-73b917a1b8564feaad1583dfe263c40b), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 6600,
+  "vertices": 5889,
+  "animations": 0,
+  "files": [
+    {
+      "path": "stilt-house.gltf.zip",
+      "md5": "2e721c625729bd9cf1481aa9720d2fe6",
+      "size": 12103209,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

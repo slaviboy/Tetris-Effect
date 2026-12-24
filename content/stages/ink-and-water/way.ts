@@ -90,10 +90,34 @@ export interface Laid {
   readonly count: number;
   readonly place: Float32Array;
   readonly normal: Float32Array;
-  /** 0 black .. 1 white. */
+  /** 0 black .. 1 white, and how far it is painted in cinnabar instead. */
   readonly white: Float32Array;
+  readonly red: Float32Array;
   /** Share of the way from its head, which looks along -z, to its tail. */
   readonly along: Float32Array;
+}
+
+/** What a painter in ink makes of a model's colours. */
+export interface Tones {
+  /** The luminances (linear) between which its colours turn from ink into white. */
+  readonly levels: readonly [number, number];
+  /** How far what is red on the model is painted in cinnabar (0..1). */
+  readonly red: number;
+  /**
+   * For a sculpt without a skin: its back is ink and its belly white, and white is also what stands
+   * out from its middle line by more than this share of its length (horns, a beard, claws). The crest
+   * on the middle of its back is as red as `red` says by day, and silver by night.
+   */
+  readonly carve?: number | undefined;
+}
+export const PLAIN: Tones = { levels: [0.06, 0.4], red: 0 };
+/** Share of its red that a colour's other two lack: from which it counts as red, and from which it is all red. */
+export const REDNESS = [0.42, 0.66] as const;
+
+/** The paints for one colour of the model (linear RGB). `brush.ts` does the same for a surface. */
+export function paintsFor(t: Tones, r: number, g: number, b: number): { white: number; red: number } {
+  const red = t.red * smooth(REDNESS[0], REDNESS[1], (r - Math.max(g, b)) / Math.max(1e-4, r));
+  return { white: smooth(t.levels[0], t.levels[1], r * 0.2126 + g * 0.7152 + b * 0.0722) * (1 - red), red };
 }
 
 /**
@@ -101,11 +125,12 @@ export interface Laid {
  * the ground and measured by its height; one that goes a way is centred on its spine and measured
  * by its length.
  */
-export function layFigure(dots: { readonly count: number; readonly positions: Float32Array; readonly normals: Float32Array; readonly colors: Float32Array }, turn: Point, stands: boolean): Laid {
+export function layFigure(dots: { readonly count: number; readonly positions: Float32Array; readonly normals: Float32Array; readonly colors: Float32Array }, turn: Point, stands: boolean, tones: Tones = PLAIN): Laid {
   const n = dots.count;
   const place = new Float32Array(n * 3);
   const normal = new Float32Array(n * 3);
   const white = new Float32Array(n);
+  const red = new Float32Array(n);
   const along = new Float32Array(n);
   const [ax, ay, az] = each((c) => (turn[c]! * Math.PI) / 180);
   const put = (from: Float32Array, to: Float32Array, i: number): void => {
@@ -126,16 +151,25 @@ export function layFigure(dots: { readonly count: number; readonly positions: Fl
       low[c] = Math.min(low[c]!, place[i * 3 + c]!);
       high[c] = Math.max(high[c]!, place[i * 3 + c]!);
     }
-    white[i] = smooth(0.06, 0.4, dots.colors[i * 3]! * 0.2126 + dots.colors[i * 3 + 1]! * 0.7152 + dots.colors[i * 3 + 2]! * 0.0722);
+    const paints = paintsFor(tones, dots.colors[i * 3]!, dots.colors[i * 3 + 1]!, dots.colors[i * 3 + 2]!);
+    white[i] = paints.white;
+    red[i] = paints.red;
   }
   const long = Math.max(1e-6, high[2]! - low[2]!);
   const size = stands ? Math.max(1e-6, high[1]! - low[1]!) : long;
   const middle = each((c) => (stands && c === 1 ? low[1]! : (low[c]! + high[c]!) / 2));
   for (let i = 0; i < n; i++) {
     along[i] = Math.min(1, Math.max(0, (place[i * 3 + 2]! - low[2]!) / long));
+    // Its middle line is where the import laid it: the model's own z axis.
+    if (tones.carve !== undefined) {
+      const [x, y] = [place[i * 3]! / long / tones.carve, place[i * 3 + 1]! / long / tones.carve];
+      const out = smooth(1, 1.4, Math.hypot(x, y));
+      white[i] = Math.max(smooth(0.45, -0.5, normal[i * 3 + 1]!), out);
+      red[i] = tones.red * smooth(1, 1.25, y) * smooth(0.65, 0.4, Math.abs(x));
+    }
     for (let c = 0; c < 3; c++) place[i * 3 + c] = (place[i * 3 + c]! - middle[c]!) / size;
   }
-  return { count: n, place, normal, white, along };
+  return { count: n, place, normal, white, red, along };
 }
 
 /** One body under way: when it set out, when the next one may, and how it differs from the others. */
@@ -162,3 +196,31 @@ export function headway(r: Runner, now: number, seconds: number, points: number,
 
 /** A lamp's light `d` away from it (in figure heights): all of it at the flame, none at `radius`. */
 export const lampLight = (d: F, radius: number): F => as<F>(float(1).sub(clamp(d.div(radius), 0, 1)).pow(1.6));
+
+/**
+ * A lantern for a figure that has none: `count` dots over an egg of the given half width and height
+ * around `at` (figure heights), white as paper, a quarter of them in ink on the pole from `foot` it hangs on.
+ */
+export function lanternDots(count: number, at: Point, wide: number, high: number, foot: Point): Laid {
+  const place = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
+  const white = new Float32Array(count);
+  const paper = Math.ceil(count * 0.75);
+  for (let i = 0; i < count; i++) {
+    if (i >= paper) {
+      const f = (i - paper + 0.5) / (count - paper);
+      normal.set([0, 1, 0], i * 3);
+      place.set(each((c) => foot[c]! + (at[c]! + (c === 1 ? high * 1.25 : 0) - foot[c]!) * f), i * 3);
+      continue;
+    }
+    // Evenly round the egg: a turn of the golden angle from one to the next, from the top down.
+    const y = 1 - (2 * (i + 0.5)) / paper;
+    const round = Math.sqrt(1 - y * y);
+    const turn = i * 2.399963;
+    const n: Point = [Math.cos(turn) * round, y, Math.sin(turn) * round];
+    normal.set(n, i * 3);
+    place.set([at[0] + n[0] * wide, at[1] + n[1] * high, at[2] + n[2] * wide], i * 3);
+    white[i] = 1;
+  }
+  return { count, place, normal, white, red: new Float32Array(count), along: new Float32Array(count) };
+}

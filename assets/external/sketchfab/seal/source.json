@@ -1,0 +1,25 @@
+{
+  "uid": "28d9c15e455b4bbca3843ca1a3629b76",
+  "name": "Aniamted Seal",
+  "page": "https://sketchfab.com/3d-models/aniamted-seal-28d9c15e455b4bbca3843ca1a3629b76",
+  "author": {
+    "name": "igor-lir",
+    "username": "igor-lir",
+    "profile": "https://sketchfab.com/igor-lir"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Aniamted Seal\" by igor-lir (https://sketchfab.com/3d-models/aniamted-seal-28d9c15e455b4bbca3843ca1a3629b76), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 12280,
+  "vertices": 6294,
+  "animations": 1,
+  "files": [
+    {
+      "path": "seal.gltf.zip",
+      "md5": "f6d7dc96a8ffb25da56c8da40577a91a",
+      "size": 7292690,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -5,7 +5,7 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "manifest: the silk, the mountains and where each stands, lake, drops of ink, cranes"
+      "purpose": "manifest: the silk, the mountains and where each stands, lake, drops of ink, cranes, and the figures"
     },
     {
       "path": "living.json",
@@ -13,13 +13,6 @@
       "author": "Prismfall",
       "source": "authored",
       "purpose": "what of the world hears which part of the music"
-    },
-    {
-      "path": "slots.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
-      "source": "authored",
-      "purpose": "the models still to come: koi, boat, old pine, pavilion, bamboo, dragon"
     },
     {
       "path": "stage.ts",
@@ -145,14 +138,63 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "ways through the picture for figures that swim or fly"
+      "purpose": "ways through the picture for figures that swim or fly, and a model's shades turned into this world's paints"
     },
     {
       "path": "figures.ts",
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "any model painted in this world's dots, for the models of slots.json"
+      "purpose": "any model painted in this world's ink: in dots, or as a surface laid on with a brush"
+    },
+    {
+      "path": "brush.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "a model's own surface laid on with a brush, for what is known by its outline"
+    },
+    {
+      "path": "../../shared/creatures/koi-kohaku.glb",
+      "license": "CC BY 4.0",
+      "author": "SDPM Esare",
+      "source": "https://sketchfab.com/3d-models/koi-fish-3e1b80c3653f43349252aab3b4fb1d86",
+      "purpose": "the koi, in dots"
+    },
+    {
+      "path": "../../shared/creatures/river-boat.glb",
+      "license": "CC BY 4.0",
+      "author": "jojo_kyduyen",
+      "source": "https://sketchfab.com/3d-models/viet-boat-0c84f61608354ea6bf5606b4490aa057",
+      "purpose": "the boat in the moon's road"
+    },
+    {
+      "path": "../../shared/creatures/old-pine.glb",
+      "license": "CC BY 4.0",
+      "author": "lannoo.niels",
+      "source": "https://sketchfab.com/3d-models/pine-bonsai-tree-526fa2b9bc344bfdb663d0a16e308b8a",
+      "purpose": "the old pine"
+    },
+    {
+      "path": "../../shared/creatures/pagoda.glb",
+      "license": "CC BY 4.0",
+      "author": "Akihiko Tarutani",
+      "source": "https://sketchfab.com/3d-models/zentsuji-gojyunotoufive-storied-pagoda-a56954aeb62f43d1a323ffb8c373cece",
+      "purpose": "the pagoda"
+    },
+    {
+      "path": "../../shared/creatures/leaning-bamboo.glb",
+      "license": "CC BY-SA 4.0",
+      "author": "1-3D.com",
+      "source": "https://sketchfab.com/3d-models/bamboo-420d5be345904567a51466259c9476a2",
+      "purpose": "the bamboo"
+    },
+    {
+      "path": "../../shared/creatures/long-dragon.glb",
+      "license": "CC BY 4.0",
+      "author": "youmeowmeow",
+      "source": "https://sketchfab.com/3d-models/chinese-dragon-fa05f2a6596041938152a84a956212e0",
+      "purpose": "the dragon, in dots"
     },
     {
       "path": "music/main.ts",

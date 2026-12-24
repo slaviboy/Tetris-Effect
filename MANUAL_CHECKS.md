@@ -146,15 +146,15 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
 
   | World | Through the run | On a QUAD |
   |---|---|---|
-  | Valley of Giants | The comet is larger every time you look; footfalls shake dew, ferns, mist and river, and nothing is seen that makes them (the dinosaurs are models) | Pieces break off the comet, the sky lights up behind the volcanoes, a wave comes in through the ground |
-  | Sundog Coast | Rings, arcs and false suns of flashing ice crystals around a moon that becomes the sun | The whole display appears, one arc after another, and the whale comes up |
+  | Valley of Giants | The comet is larger every time you look; giants graze on both sides from the first second (points of light at night, their own colours by day), more herds come in through the run, and their footfalls shake dew, ferns, mist and river | Pieces break off the comet and the giants look up at it, the sky lights up behind the volcanoes, a wave comes in through the ground |
+  | Sundog Coast | Rings, arcs and false suns of flashing ice crystals around a moon that becomes the sun; penguins in single file on the right, seals at the water's edge, icebergs behind | The whole display appears, one arc after another, and the whale comes up |
   | Star Atlas | A pen draws the constellations, and beasts rise out of them in gold dust | A beast gallops beside the board, a stride to every beat |
   | Event Horizon | The disc goes from ember through violet to blue-white; the middle stays black | A star is torn apart around the hole |
   | Echo Hollow | Every landing and every clear sends light through the cave, near rock first | The whole cavern, near to far, then a stream of bats on both sides |
-  | Ink and Water | Silver on indigo, then ink on gold, then colours and a red sun; ink unfolds in the lake | Six cranes rise past the moon |
+  | Ink and Water | Silver on indigo, then ink on gold, then colours and a red sun; ink unfolds in the lake; koi swim in it, a boat carries a lantern, a red pagoda is painted on the ridge | Six cranes rise past the moon; the dragon comes when the music drops, for a perfect clear and near the end |
   | Painted Springs | White-gold heat by night, the rings of the springs in their true colours by day | The grand geyser |
-  | Night Train | Fields, villages, a frozen lake, a pass, a gorge, and by morning the sea; nothing pops up | A tunnel |
-  | Monsoon Terraces | Rain, mirrors of the sky on every step, lanterns along the banks | The rain stops and lanterns light from the lowest step to the highest |
+  | Night Train | Fields, villages with a chapel, a frozen lake, a pass, a gorge, and by morning the sea; firs under snow and now and then a lit station go by, nothing pops up. After a clear a steam train passes: black engine, red wheels, lit coaches under its steam | A tunnel |
+  | Monsoon Terraces | Rain, mirrors of the sky on every step, lanterns along the banks; a buffalo with her calf wading on the right, ibises on the left, a house on stilts with a lit window behind them | The rain stops and lanterns light from the lowest step to the highest; the ibises fly up and come back |
   | Monarch Grove | The sun reaches tree after tree, and the butterflies on it wake | A river of butterflies passes on each side and returns over the crowns |
 - [ ] **Music reactivity:** bass, treble and beats produce distinguishable, intentional responses, never random flashing. Quiet passages still look alive. Reactivity presets and the strength sliders change the response live.
 - [ ] **Reduced motion and Reduce flashing:** camera motion and shake stop, transitions thin out, and no bright full-screen flashes remain.

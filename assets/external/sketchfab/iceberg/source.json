@@ -1,0 +1,25 @@
+{
+  "uid": "933b3c2ee51c48bb958d06655d1ff8bd",
+  "name": "Ice Glacier",
+  "page": "https://sketchfab.com/3d-models/ice-glacier-933b3c2ee51c48bb958d06655d1ff8bd",
+  "author": {
+    "name": "Svenja",
+    "username": "gwenchana3",
+    "profile": "https://sketchfab.com/gwenchana3"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Ice Glacier\" by Svenja (https://sketchfab.com/3d-models/ice-glacier-933b3c2ee51c48bb958d06655d1ff8bd), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 5362,
+  "vertices": 2695,
+  "animations": 0,
+  "files": [
+    {
+      "path": "iceberg.gltf.zip",
+      "md5": "7744cd71f639f2ddffe25dfaee582ac1",
+      "size": 8836206,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

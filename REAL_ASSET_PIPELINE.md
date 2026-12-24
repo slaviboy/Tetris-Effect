@@ -122,8 +122,9 @@ The script reads the token from `SKETCHFAB_TOKEN`: the environment variable, or 
 
 The token is sent only to api.sketchfab.com.
 
-**A licence on a page does not make a model clean: read what the page says before importing it.** Uploaders put CC BY on models taken from games, films and shops. The first Triceratops picked for Valley of Giants turned out to be rebuilt from *Jurassic World Evolution*, and was thrown away; its page said so in one line. A second had to the triangle the face count of a broadcaster's own model.
+**A licence on a page does not make a model clean: read what the page says before importing it.** Uploaders put CC BY on models taken from games, films and shops. The first Triceratops picked for Valley of Giants turned out to be rebuilt from *Jurassic World Evolution*, and was thrown away; its page said so in one line. A second had to the triangle the face count of a broadcaster's own model. The first pagoda for Ink and Water had a silent page, but the other uploads of its author were buildings of an online game, with the game's file names.
 
+- **Look at what else its author uploaded, and at the names inside the file** (`source.json` links the author; bones, meshes, materials and textures keep the names they were made with). A set of parts numbered as a studio numbers them, or a rig with a studio's names, belongs to somebody else; `Bone.001`, `pCylinder4` and `lambert1` are one person at a desk; `tripo_mat_…` is a model generator (allowed, and said in ASSET_LICENSES.md).
 - Good signs: the author says how they made it, shows it elsewhere under the same name, and has other work of the same hand.
 - Bad signs: the name of a game, a film or a shop in the title, the tags or the text; an uploader with hundreds of models in every style; no word on where it comes from.
 - A model rebuilt from somebody else's CC BY model is fine, but both are credited.
@@ -175,7 +176,7 @@ Three more would add to it and are optional (picked from thumbnails and listed l
 
 ### Wanted for three new worlds (2026-12-22)
 
-The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences. The owner downloaded the seven savanna models on 2026-12-23 and the world was built from them (Savanna Dawn, below); the dinosaur and Antarctic rows are still open, not downloaded or opened. Their two worlds, Valley of Giants and Sundog Coast, were built on 2026-12-24 with places kept free for them.
+The owner then asked for the models new worlds would need. Three worlds were proposed, with these models, all within the 500,000-face limit and again picked from thumbnails and listed licences. The owner downloaded the seven savanna models on 2026-12-23 and the world was built from them (Savanna Dawn, below); the dinosaur and Antarctic rows were downloaded on 2026-12-24. Their two worlds, Valley of Giants and Sundog Coast, were built on that day with places kept free for them, and have them now.
 
 | World | For | Model | Author | Licence | Faces | UID |
 |---|---|---|---|---|---|---|
@@ -188,8 +189,9 @@ The owner then asked for the models new worlds would need. Three worlds were pro
 | Savanna at sundown | landmark tree | [Realistic HD African continental baobab (1/20)](https://sketchfab.com/3d-models/d42e970e89ce43f9b06cfef4d466eb7f) | PlantCatalog | CC BY | 40k | `d42e970e89ce43f9b06cfef4d466eb7f` |
 | Valley of dinosaurs | passing predator | [Tyrannosaurus rex – Animated](https://sketchfab.com/3d-models/3f39bdd3b5ee4e9494700c6addf51c23) | animalanimator | CC BY | 38k | `3f39bdd3b5ee4e9494700c6addf51c23` |
 | Valley of dinosaurs | flyers | [Male Pteranodon - Natural Locomotion Rig](https://sketchfab.com/3d-models/cfc9ae11a807447dbcaece3753ded59f) | animalanimator | CC BY | 70k | `cfc9ae11a807447dbcaece3753ded59f` |
-| Valley of dinosaurs | giants in the distance | [Animated Argentinosaurus (Free)](https://sketchfab.com/3d-models/e5f130a58bb04eb18520bc25f9f01576) | AneesAnimates | CC BY | 80k | `e5f130a58bb04eb18520bc25f9f01576` |
+| Valley of dinosaurs | giants in the distance (a mesh from the generator Tripo, as the name of its material says; rig and walk are its author's) | [Animated Argentinosaurus (Free)](https://sketchfab.com/3d-models/e5f130a58bb04eb18520bc25f9f01576) | AneesAnimates | CC BY | 80k | `e5f130a58bb04eb18520bc25f9f01576` |
 | Valley of dinosaurs | herd (a sculpt; in place of a first pick that came from a game) | [Triceratops](https://sketchfab.com/3d-models/triceratops-cc4445c4efe1409fbdafc8dd539c6e1b) | martinmor | CC BY | 18k | `cc4445c4efe1409fbdafc8dd539c6e1b` |
+| Valley of dinosaurs | duckbills (has a rig, no clips: they are baked) | [Maiasaura With Rig](https://sketchfab.com/3d-models/maiasaura-with-rig-3da9f211ae304bd0afd1d15a290eabbd) | DinoDanDragonMan | CC BY | 18k | `3da9f211ae304bd0afd1d15a290eabbd` |
 | Valley of dinosaurs | armoured grazer | [Animated Sauropelta (Free)](https://sketchfab.com/3d-models/c6373f12f3954facb8d5fe48055c9161) | AneesAnimates | CC BY | 83k | `c6373f12f3954facb8d5fe48055c9161` |
 | Valley of dinosaurs | plants | [Tropical Plants Pack M02P](https://sketchfab.com/3d-models/2f093afb792742438f0f7ba7eaab90f0) | mozzarellaARC | CC BY | 47k | `2f093afb792742438f0f7ba7eaab90f0` |
 | Valley of dinosaurs | ferns (scan) | [fern grass 02](https://sketchfab.com/3d-models/93d1f6a261e24b8394d0ea41cf985ef9) | POLYSCAN3D | CC BY | 2k | `93d1f6a261e24b8394d0ea41cf985ef9` |
@@ -202,14 +204,14 @@ The owner then asked for the models new worlds would need. Three worlds were pro
 
 ### Wanted for the ten new worlds (2026-12-24)
 
-All ten worlds of December 2026 run without these models. Each has places kept free for them, described in its `slots.json` (what it is, where it stands, what the file has to have, and the finished layer to paste into `stage.json`). Valley of Giants and Sundog Coast take the dinosaur and Antarctic rows of the table above, thirteen models; the 35 here are new, so 48 downloads fill every place but one. **Bold** rows are the ones a world gains most from. Valley of Giants comes first of all: until its dinosaurs are there, it is a valley without giants.
+All ten worlds of December 2026 run without these models. All are downloaded and are put in one world at a time (Valley of Giants, Sundog Coast, Monsoon Terraces, Ink and Water and Night Train are done; where the others stand is in docs/handoff/README.md). A world whose turn has not come has places kept free for them, described in its `slots.json` (what it is, where it stands, what the file has to have, and the finished layer to paste into `stage.json`). Valley of Giants and Sundog Coast take the dinosaur and Antarctic rows of the table above, thirteen models; the 35 here are new, so 48 downloads fill every place but one. **Bold** rows are the ones a world gains most from.
 
-Picked from Sketchfab's public search by picture, licence, face count and description; nothing has been downloaded or opened yet, so clip names and proportions are still unknown. Left out on purpose: anything that comes from a game or a film, and models whose author has tagged them `noai`.
+Picked from Sketchfab's public search by picture, licence, face count and description; each one's page is read and its file opened when its world's turn comes, and one that turns out to be doubtful is replaced. Left out on purpose: anything that comes from a game or a film, and models whose author has tagged them `noai`.
 
 | World | For | Model | Author | Licence | Faces | UID |
 |---|---|---|---|---|---|---|
 | Sundog Coast | snow petrels, flying (3 clips) | [Flying Seagull](https://sketchfab.com/3d-models/07dde3ea7d9048588d3c4edfd37ac20d) | The lighthouse keeper | CC BY-SA | 1k | `07dde3ea7d9048588d3c4edfd37ac20d` |
-| Monsoon Terraces | **water buffalo and calf** (1 clip) | [Water Buffalo](https://sketchfab.com/3d-models/124c4dec50a144489158eda878017f8c) | kenchoo | CC BY | 30k | `124c4dec50a144489158eda878017f8c` |
+| Monsoon Terraces | **water buffalo and calf** (a still sculpt its author made with the generator Meshy; its bones, walk and rests come from `scripts/bake-clips.ts`) | [water buffalo](https://sketchfab.com/3d-models/5a4c3796ea7e46ed8df88c60bddde1db) | noguyin | CC BY | 20k | `5a4c3796ea7e46ed8df88c60bddde1db` |
 | Monsoon Terraces | **white wading birds** (1 clip) | [Ibis Anim_ Textured](https://sketchfab.com/3d-models/ea7fbc7a164045f6a47031f9677bc596) | ben.mazza | CC BY | 30k | `ea7fbc7a164045f6a47031f9677bc596` |
 | Monsoon Terraces | the same birds flying (1 clip) | [stork](https://sketchfab.com/3d-models/224ec84e92424611a1ba9178b663be0b) | chernyi.r | CC BY | 6k | `224ec84e92424611a1ba9178b663be0b` |
 | Monsoon Terraces | house on stilts | [Stilt house in DenHung (CanTho - VietNam)](https://sketchfab.com/3d-models/73b917a1b8564feaad1583dfe263c40b) | Wang Sh D | CC BY | 7k | `73b917a1b8564feaad1583dfe263c40b` |
@@ -234,15 +236,15 @@ Picked from Sketchfab's public search by picture, licence, face count and descri
 | Event Horizon | pieces of a station | [SpaceShips Junk Yard ASSET (part2)](https://sketchfab.com/3d-models/f8fc1c20073448ccb4803335703c9129) | SebastianSosnowski | CC BY | 54k | `f8fc1c20073448ccb4803335703c9129` |
 | Event Horizon | split asteroid | [Toutatis asteroid - potential Earth`s impactor](https://sketchfab.com/3d-models/5446cb4764674e49a5e4eda95ed497dc) | SebastianSosnowski | CC BY | 11k | `5446cb4764674e49a5e4eda95ed497dc` |
 | Monarch Grove | **monarchs close by** (7 clips) | [Monarch Butterfly (Danaus plexippus) - Animated](https://sketchfab.com/3d-models/9682aebc9f93491b9cf1d0b2f021a87f) | Animal Animator | CC BY | 36k | `9682aebc9f93491b9cf1d0b2f021a87f` |
-| Painted Springs | **bison herd** (1 clip) | [Animated Free Bison](https://sketchfab.com/3d-models/be2dcd97db1c4b9c91a7728d9bc89925) | Anees Animates | CC BY | 61k | `be2dcd97db1c4b9c91a7728d9bc89925` |
+| Painted Springs | **bison herd** (1 clip; its mesh too is from the generator Tripo) | [Animated Free Bison](https://sketchfab.com/3d-models/be2dcd97db1c4b9c91a7728d9bc89925) | Anees Animates | CC BY | 61k | `be2dcd97db1c4b9c91a7728d9bc89925` |
 | Painted Springs | heron (no clips: it will stand) | [Great blue heron Чапля північна](https://sketchfab.com/3d-models/52cffc22bf2441468739ac3ba6d599aa) | Fayer Wildlife 3D | CC BY | 37k | `52cffc22bf2441468739ac3ba6d599aa` |
 | Painted Springs | dead pines | [Mid Poly Dead Pine Tree](https://sketchfab.com/3d-models/84b73e8b6efb4ca7b47409c89689927a) | sujirour | CC BY | 6k | `84b73e8b6efb4ca7b47409c89689927a` |
-| Ink and Water | **koi** | [Koi fish](https://sketchfab.com/3d-models/602b3cbfc4014fc3b890936c019ffb6f) | amalie.kma | CC BY | 10k | `602b3cbfc4014fc3b890936c019ffb6f` |
-| Ink and Water | fishing boat | [Fishing boat](https://sketchfab.com/3d-models/f4b38ccf5ffb46018aa7931c0e106654) | Pabooklas | CC BY | 7k | `f4b38ccf5ffb46018aa7931c0e106654` |
-| Ink and Water | **old pine** | [pine](https://sketchfab.com/3d-models/4f322c60a8074877879f1dcf5b1ca134) | local.yany | CC BY | 136k | `4f322c60a8074877879f1dcf5b1ca134` |
-| Ink and Water | pavilion (a pagoda) | [Chinese storehouse](https://sketchfab.com/3d-models/caa4a09b78c344f5a568ce667eccef4c) | Rulik006 | CC BY | 13k | `caa4a09b78c344f5a568ce667eccef4c` |
-| Ink and Water | bamboo stems | [Bamboo](https://sketchfab.com/3d-models/420d5be345904567a51466259c9476a2) | 1-3D.com | CC BY-SA | 57k | `420d5be345904567a51466259c9476a2` |
-| Ink and Water | **dragon** | [Day 8 - Air Snake](https://sketchfab.com/3d-models/5169d45c530844bead43fc8562457c1f) | Ida Faber | CC BY | 251k | `5169d45c530844bead43fc8562457c1f` |
+| Ink and Water | **koi** (a white and red one, laid out straight) | [Koi Fish](https://sketchfab.com/3d-models/3e1b80c3653f43349252aab3b4fb1d86) | SDPM Esare | CC BY | 18k | `3e1b80c3653f43349252aab3b4fb1d86` |
+| Ink and Water | fishing boat | [Viet Boat](https://sketchfab.com/3d-models/0c84f61608354ea6bf5606b4490aa057) | jojo_kyduyen | CC BY | 4k | `0c84f61608354ea6bf5606b4490aa057` |
+| Ink and Water | **old pine** (a bonsai, without its pot) | [Pine bonsai tree](https://sketchfab.com/3d-models/526fa2b9bc344bfdb663d0a16e308b8a) | lannoo.niels | CC BY | 107k | `526fa2b9bc344bfdb663d0a16e308b8a` |
+| Ink and Water | pagoda (that of Zentsuji, built in 1884) | [Zentsuji Gojyunotou (Five Storied Pagoda)](https://sketchfab.com/3d-models/a56954aeb62f43d1a323ffb8c373cece) | Akihiko Tarutani | CC BY | 591k | `a56954aeb62f43d1a323ffb8c373cece` |
+| Ink and Water | bamboo stems (three of its ten) | [Bamboo](https://sketchfab.com/3d-models/420d5be345904567a51466259c9476a2) | 1-3D.com | CC BY-SA | 57k | `420d5be345904567a51466259c9476a2` |
+| Ink and Water | **dragon** (a bare sculpt; its colours are the world's) | [Chinese Dragon](https://sketchfab.com/3d-models/fa05f2a6596041938152a84a956212e0) | youmeowmeow | CC BY | 137k | `fa05f2a6596041938152a84a956212e0` |
 
 The rice planters of Monsoon Terraces have no good free model (a person in a conical hat who bends down to plant); their place stays empty.
 

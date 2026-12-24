@@ -335,7 +335,7 @@
         "id": "land",
         "type": "nightTrainLand",
         "params": {
-          "dots": 90800,
+          "dots": 89600,
           "thickest": 110,
           "spacing": [
             5.2,
@@ -376,6 +376,7 @@
           "pools": 0.045,
           "smoke": 0.2,
           "cones": 0.62,
+          "church": 0,
           "reflections": 0.7,
           "late": 0.62,
           "wake": 0.12,
@@ -403,6 +404,10 @@
             8,
             12
           ],
+          "engine": 24,
+          "cab": 13.85,
+          "chimney": [2.4, 4.7],
+          "steam": 0.8,
           "speed": 23,
           "brightness": 1.15
         }
@@ -426,6 +431,99 @@
           "spindrift": 3400,
           "brightness": 1.1,
           "fall": 2.7
+        }
+      },
+      {
+        "id": "engine",
+        "type": "nightTrainScenery",
+        "params": {
+          "src": "/content/shared/creatures/steam-locomotive.glb",
+          "at": "express",
+          "height": [4.6, 4.6],
+          "yaw": [180, 180],
+          "shift": 11.8,
+          "dots": 1500,
+          "own": 0.85,
+          "edge": 1.2,
+          "solid": 1.7,
+          "brightness": 2.2
+        }
+      },
+      {
+        "id": "firs",
+        "type": "nightTrainScenery",
+        "params": {
+          "src": "/content/shared/creatures/snow-fir.glb",
+          "at": "land",
+          "height": [9, 17],
+          "away": [26, 46],
+          "spacing": 16,
+          "regions": [0.2, 0.45, 0.1, 0.75, 0.4, 0],
+          "tint": "#c4d8ff",
+          "solid": 1.4,
+          "dots": 700,
+          "dotSize": 0.19,
+          "brightness": 2.8
+        }
+      },
+      {
+        "id": "church",
+        "type": "nightTrainScenery",
+        "params": {
+          "src": "/content/shared/creatures/village-church.glb",
+          "at": "church",
+          "height": [13.7, 13.7],
+          "yaw": [-30, 30],
+          "dots": 1000,
+          "dotSize": 0.4,
+          "solid": 1.4,
+          "lamps": [
+            { "box": [0.004, 0.193, 0.409, 0.032, 0.241, 0.409], "dots": 4 },
+            { "box": [0.041, 0.193, 0.409, 0.069, 0.241, 0.409], "dots": 4 },
+            { "box": [0.157, 0.182, -0.015, 0.157, 0.234, 0.015], "dots": 4 },
+            { "box": [-0.088, 0.182, 0.058, -0.088, 0.234, 0.088], "dots": 4 },
+            { "box": [-0.015, 0.504, -0.248, 0.088, 0.562, -0.248], "dots": 10, "light": 1.35 }
+          ]
+        }
+      },
+      {
+        "id": "station",
+        "type": "nightTrainScenery",
+        "params": {
+          "src": "/content/shared/creatures/small-station.glb",
+          "at": "land",
+          "height": [9.5, 9.5],
+          "away": [24, 24],
+          "spacing": 900,
+          "regions": [0.4, 0.8, 0, 0.3, 0, 0],
+          "yaw": [86, 94],
+          "dots": 1700,
+          "dotSize": 0.17,
+          "solid": 1.4,
+          "brightness": 2.4,
+          "lamps": [
+            { "box": [-0.653, 0.136, -1.042, -0.653, 0.346, -0.94], "dots": 28 },
+            { "box": [-0.653, 0.136, -0.815, -0.653, 0.346, -0.718], "dots": 28 },
+            { "box": [-0.653, 0.136, -0.592, -0.653, 0.346, -0.495], "dots": 28 },
+            { "box": [-0.457, 0.269, -0.211, -0.457, 0.346, -0.087], "dots": 14 },
+            { "box": [-0.457, 0.502, -0.192, -0.457, 0.658, -0.1], "dots": 20, "light": 0.8 },
+            { "box": [-0.462, 0.775, -0.189, -0.462, 0.857, -0.106], "dots": 16, "color": "#fff0cc", "light": 1.7 }
+          ]
+        }
+      },
+      {
+        "id": "lighthouse-tower",
+        "type": "nightTrainScenery",
+        "params": {
+          "src": "/content/shared/creatures/lighthouse.glb",
+          "at": "lighthouse",
+          "height": [40, 40],
+          "yaw": [0, 0],
+          "lift": -35,
+          "dots": 1500,
+          "dotSize": 1,
+          "own": 0.6,
+          "solid": 2.4
         }
       },
       {

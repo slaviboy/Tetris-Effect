@@ -355,7 +355,7 @@ describe('what the player sees of it', () => {
     const white = uniform(1);
     const [rim, blank, shown] = [0, 0, 1].map((v) => as<F>(uniform(v)));
     const inks = { ink: 0.95, wash: 0.9, glow: 0.7, solid: 0.96 };
-    const n = bodyNodes(s, as<V3>(at), as<F>(white), rim!, blank!, shown!, inks, as<F>(uniform(1)));
+    const n = bodyNodes(s, as<V3>(at), { white: as<F>(white), rim: rim! }, blank!, shown!, inks, as<F>(uniform(1)));
     const [color, cover] = [bodyLight(s, n), bodyOpacity(n)];
     const look = (w: number): { light: number; cover: number } => {
       white.value = w;

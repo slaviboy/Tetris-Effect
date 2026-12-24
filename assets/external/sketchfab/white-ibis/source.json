@@ -1,0 +1,25 @@
+{
+  "uid": "ea7fbc7a164045f6a47031f9677bc596",
+  "name": "Ibis Anim_ Textured",
+  "page": "https://sketchfab.com/3d-models/ibis-anim--textured-ea7fbc7a164045f6a47031f9677bc596",
+  "author": {
+    "name": "ben.mazza",
+    "username": "ben.mazza",
+    "profile": "https://sketchfab.com/ben.mazza"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Ibis Anim_ Textured\" by ben.mazza (https://sketchfab.com/3d-models/ibis-anim--textured-ea7fbc7a164045f6a47031f9677bc596), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 29542,
+  "vertices": 14835,
+  "animations": 1,
+  "files": [
+    {
+      "path": "white-ibis.gltf.zip",
+      "md5": "760fb81c6d47331d035bdd8458d33345",
+      "size": 23024488,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

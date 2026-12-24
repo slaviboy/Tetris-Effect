@@ -1,0 +1,25 @@
+{
+  "uid": "0c84f61608354ea6bf5606b4490aa057",
+  "name": "Viet Boat",
+  "page": "https://sketchfab.com/3d-models/viet-boat-0c84f61608354ea6bf5606b4490aa057",
+  "author": {
+    "name": "jojo_kyduyen",
+    "username": "jojo_kyduyen",
+    "profile": "https://sketchfab.com/jojo_kyduyen"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Viet Boat\" by jojo_kyduyen (https://sketchfab.com/3d-models/viet-boat-0c84f61608354ea6bf5606b4490aa057), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 3594,
+  "vertices": 1840,
+  "animations": 0,
+  "files": [
+    {
+      "path": "river-boat.gltf.zip",
+      "md5": "f7477c1502e044887da07bbbf31bb9f6",
+      "size": 3765242,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FEET, Followed, Treads, Walk, feetOf, footAt, footfalls, printMoment, printPlace, strollPace, strolled, trunkLength, type FootState, type Footfall, type PathPoint, type WalkState } from './gait';
+import { FEET, Followed, Planted, Treads, Walk, feetOf, footAt, footfalls, printMoment, printPlace, strollPace, strolled, trunkLength, type FootState, type Footfall, type PathPoint, type WalkState } from './gait';
 import { gaitOf, herds, planOf } from './herds';
 import stage from './stage.json';
 import { CALM_CONE, azimuthOf, createValley, distanceOf } from './valley';
 
 const layer = stage.environment.layers.find((l) => l.type === 'giantsHerds');
 const params = herds.schema.parse(layer?.params);
-const walking = params.herds.flatMap((herd) => herd.animals.map((_, i) => ({ name: `${herd.id} ${i + 1}`, herd, walk: new Walk(planOf(herd, i)), gait: gaitOf(herd, i) })));
-const passing = params.passing.map((herd) => ({ name: herd.id, herd, walk: new Walk(planOf(herd, 0)), gait: gaitOf(herd, 0) }));
-const everyone = [...walking, ...passing];
+const walking = params.herds.flatMap((herd) => herd.animals.map((_, i) => ({ name: `${herd.id} ${i + 1}`, herd, speed: herd.speed, stroll: herd.stroll, walk: new Walk(planOf(herd, i)), gait: gaitOf(herd, i) })));
+/** The hunter is sent past by its model's layer; here it goes such a way on its own two feet. */
+const hunter = { name: 'the hunter', speed: 8, stroll: 0, walk: new Walk({ position: [-70, 0, -90], via: [], to: [-20, 0, 60], closed: false, smooth: false, speed: 8, phase: 0, fade: 0.05, stops: [], ease: 1 }), gait: params.follow!.gait };
+const everyone = [...walking, hunter];
 const onFour = everyone.filter((w) => w.gait.legs !== 2);
 
 const newState = (): WalkState => ({ covered: 0, distance: 0, pace: 0, round: 0, shown: 0 });
@@ -78,9 +79,9 @@ describe('the footfalls of the herds', () => {
   it('hold: a planted foot does not slide, and a swinging one never jumps', () => {
     const foot = newFoot();
     const state = newState();
-    for (const { name, herd, walk, gait } of everyone) {
+    for (const { name, speed, stroll, walk, gait } of everyone) {
       const dt = 1 / 60;
-      const fastest = (herd.speed * (1 + herd.stroll) * 1.9) / (1 - gait.duty);
+      const fastest = (speed * (1 + stroll) * 1.9) / (1 - gait.duty);
       const before = FEET.map(() => ({ x: Number.NaN, z: Number.NaN, planted: false }));
       // Over the end of a round as well.
       const from = Math.max(0, walk.cycle * (1 - walk.plan.phase) - 12);
@@ -103,7 +104,7 @@ describe('the footfalls of the herds', () => {
   });
 
   it('are what the world hears of, whatever the frame rate', () => {
-    for (const { name, walk, gait } of [walking[0]!, walking[4]!, walking[9]!, passing[0]!]) {
+    for (const { name, walk, gait } of [walking[0]!, walking[4]!, walking[9]!, hunter]) {
       const told: Footfall[] = [];
       const treads = new Treads(walk, gait, (foot, x, z, time, shown) => told.push({ foot, x, z, time, shown, n: 0 }));
       const from = 3;
@@ -126,7 +127,7 @@ describe('the footfalls of the herds', () => {
   });
 
   it('fall under an animal that something else moves, too', () => {
-    const gait = passing[0]!.gait;
+    const { gait } = hunter;
     const told: Footfall[] = [];
     const feet = new Followed(gait, (foot, x, z, time, shown) => told.push({ foot, x, z, time, shown, n: 0 }));
     // A model that goes straight past at 14 units a second.
@@ -145,6 +146,57 @@ describe('the footfalls of the herds', () => {
     feet.update(40, 10, 7);
     feet.update(40, 10.1, 7.02);
     expect(told.length).toBe(before);
+  });
+
+  it('are those of its real feet, once a model shows them, at any frame rate', () => {
+    for (const { name, walk, gait } of walking.slice(0, 6)) {
+      const feet = feetOf(gait);
+      const from = 3;
+      const to = 24;
+      const due = footfalls(walk, gait, from + 0.1, to - 0.6);
+      expect(due.length, name).toBeGreaterThan(8);
+      for (const rate of [30, 60, 144]) {
+        const told: Footfall[] = [];
+        const real = new Planted(feet.length, (foot, x, z, time, shown) => told.push({ foot, x, z, time, shown, n: 0 }));
+        const state = newState();
+        const places = new Float64Array(feet.length * 2);
+        const one = newFoot();
+        let before = walk.at(from - 1 / rate, state).covered;
+        for (let t = from; t < to; t += 1 / rate) {
+          const { covered } = walk.at(t, state);
+          feet.forEach((foot, i) => {
+            footAt(walk, gait, foot, covered, one);
+            places.set([one.x, one.z], i * 2);
+          });
+          real.update(places, (covered - before) * rate, t);
+          before = covered;
+        }
+        // The foot slows down as it lands: it is taken for down a little before it is, or a frame or two
+        // after. In ground covered, for an animal that is coming to a halt sets it down ever more slowly.
+        const covered = (time: number): number => walk.at(time, state).covered;
+        const same = (t: Footfall, d: Footfall): boolean => t.foot === d.foot && Math.abs(covered(t.time) - covered(d.time)) < 0.08 * gait.stride + (2 * walk.plan.speed) / rate;
+        for (const d of due) {
+          const met = told.filter((t) => same(t, d));
+          expect(met, `${name}, foot ${d.foot} at ${d.time.toFixed(2)}, ${rate} frames`).toHaveLength(1);
+          expect(Math.hypot(met[0]!.x - d.x, met[0]!.z - d.z), name).toBeLessThan(0.12 * gait.stride);
+        }
+        // And nothing else is taken for a step, not even a foot in the air while its animal halts.
+        // (One that is down as good as wholly when the animal halts is due only after the halt.)
+        const all = footfalls(walk, gait, from, to + 20);
+        for (const t of told) expect(all.some((d) => same(t, d)), `${name}, foot ${t.foot} at ${t.time.toFixed(2)}, ${rate} frames`).toBe(true);
+      }
+    }
+  });
+
+  it('do not come from a model that is set down somewhere else, or that stands', () => {
+    let told = 0;
+    const real = new Planted(2, () => told++);
+    for (let t = 0; t < 2; t += 1 / 60) real.update([4, 5, 6, 7], 0, t);
+    // Half a minute later it is on the other side of the plain.
+    for (let t = 32; t < 34; t += 1 / 60) real.update([-40, 5, -42, 7], 0, t);
+    real.lose();
+    for (let t = 34; t < 35; t += 1 / 60) real.update([80, 5, 82, 7], 0, t);
+    expect(told).toBe(0);
   });
 
   it('do not rain down when the clock jumps', () => {
@@ -178,10 +230,10 @@ describe('the herds', () => {
   const of = (id: string) => params.herds.find((h) => h.id === id)!;
 
   it('walk as their weight allows', () => {
-    // About two units to the metre out there: 1.2 to 1.5 metres a second for forty tonnes.
+    // About two units to the metre out there. The tracks of the largest tell of a metre a second, seldom of more.
     const metre = 2;
     const giant = of('titans');
-    expect(giant.speed / metre).toBeGreaterThan(1.2);
+    expect(giant.speed / metre).toBeGreaterThan(0.9);
     expect(giant.speed / metre).toBeLessThan(1.5);
     // Its trunk spans almost two strides, a duckbill's not one.
     expect(trunkLength(gaitOf(giant, 0)) / giant.gait.stride).toBeGreaterThan(1.5);
@@ -253,30 +305,5 @@ describe('the herds', () => {
         expect(valley.shore(at.x, at.z), `${name} at ${d.toFixed(0)}`).toBeGreaterThan(1);
       }
     }
-  });
-
-  it('who comes past close by goes round the board, one on each side', () => {
-    const at = newPoint();
-    const sides = passing.map(({ name, walk }) => {
-      let nearest = Infinity;
-      let side = 0;
-      for (let d = 0; d <= walk.length; d += 1) {
-        walk.place(d, at);
-        if (at.z > 29) continue;
-        expect(Math.abs(azimuthOf(at.x, at.z)), `${name} at ${d.toFixed(0)}`).toBeGreaterThan(CALM_CONE);
-        nearest = Math.min(nearest, distanceOf(at.x, at.z));
-        side = Math.sign(at.x);
-      }
-      expect(nearest, name).toBeLessThan(45);
-      expect(nearest, name).toBeGreaterThan(20);
-      return side;
-    });
-    expect([...sides].sort()).toEqual([-1, 1]);
-  });
-
-  it('are named when they have no model, so that each can be taken off that list', () => {
-    const ids = params.herds.map((h) => h.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const id of params.unseen) expect(ids).toContain(id);
   });
 });

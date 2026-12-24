@@ -5,7 +5,7 @@ import { BREAK_UP } from './breakup';
 import { comet } from './comet';
 import { ferns } from './ferns';
 import { fragments } from './fragments';
-import { herds } from './herds';
+import { herds, placesOf } from './herds';
 import { land } from './land';
 import { mist } from './mist';
 import { plume } from './plume';
@@ -228,17 +228,19 @@ describe('Valley of Giants, built', () => {
   });
 
   it('holds its breath meanwhile: nobody walks while the pieces fall, and then they go on', () => {
-    high.run(4);
+    // By day, when all the herds have come: somebody is always walking then.
+    const day = { progress: 0.6, daylight: 0.6 };
+    high.run(15, day);
     const count = (seconds: number): number => {
       const heard = high.steps.length;
-      high.run(seconds);
+      high.run(seconds, day);
       return high.steps.length - heard;
     };
     expect(count(4)).toBeGreaterThan(5);
     high.all(QUAD);
-    high.run(3.5);
+    high.run(3.5, day);
     expect(count(3.5)).toBe(0);
-    high.run(4);
+    high.run(4, day);
     expect(count(20)).toBeGreaterThan(20);
   });
 
@@ -265,7 +267,8 @@ describe('Valley of Giants, built', () => {
       }
     });
     expect(near).toBeGreaterThan(CALM_CONE);
-    expect(high.g.bodyValues.slice(0, MAX_WALKERS - 1).filter((b) => b.y > 0.5).length).toBeGreaterThan(8);
+    // The mist stirs around them, and does not open as wide as their bodies: they are to be seen, not guessed.
+    expect(high.g.bodyValues.slice(0, MAX_WALKERS - 1).filter((b) => b.y > 0.3 && b.y < 0.5).length).toBeGreaterThan(8);
     expect(Math.max(...high.steps.map((s) => s.gain))).toBeLessThanOrEqual(1);
   });
 
@@ -316,34 +319,6 @@ describe('Valley of Giants, built', () => {
     // Degrees from one frame to the next.
     expect(leaps).toBeLessThan(1);
   });
-
-  it('lets one giant at a time come past close by when it is called', () => {
-    const pass = high.g.bodyValues[MAX_WALKERS - 1]!;
-    const call = (): void => high.layers.get('herds')!.onCall!({ action: 'pass', params: {}, trigger: 'ambient', strength: 1, time: high.now() });
-    expect(pass.y).toBe(0);
-    call();
-    let nearest = Infinity;
-    let axis = 90;
-    let seconds = 0;
-    let asked = false;
-    high.run(75, {}, () => {
-      if (pass.y <= 0.02) return;
-      seconds += 1 / 30;
-      const w = high.g.walkerValues[MAX_WALKERS - 1]!;
-      nearest = Math.min(nearest, distanceOf(w.x, w.y));
-      axis = Math.min(axis, Math.abs(azimuthOf(w.x, w.y)));
-      // A second call while it is on its way is not heard.
-      if (seconds > 5 && !asked) {
-        asked = true;
-        call();
-      }
-    });
-    expect(nearest).toBeLessThan(45);
-    expect(axis).toBeGreaterThan(CALM_CONE);
-    expect(seconds).toBeGreaterThan(15);
-    expect(seconds).toBeLessThan(60);
-    expect(pass.y).toBe(0);
-  });
 });
 
 describe('what is heard', () => {
@@ -369,14 +344,19 @@ describe('what is heard', () => {
     one.dispose();
   });
 
-  it('leaves room for the landings, even while a giant comes past', async () => {
-    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'] });
+  it('leaves room for the landings, even while the hunter comes past', async () => {
+    const [layer, hunter] = [new Group(), new Object3D()];
+    layer.add(hunter);
+    hunter.visible = false;
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], others: { hunter: layer } });
     b.run(4, calm);
-    b.layers.get('herds')!.onCall!({ action: 'pass', params: {}, trigger: 'ambient', strength: 1, time: b.now() });
     let next = b.now();
     let landings = 0;
     let answered = 0;
+    const from = b.now();
     b.run(60, calm, (time) => {
+      hunter.visible = time - from < 25;
+      hunter.position.set(-95 + 5 * (time - from), -12, -90 + 7.5 * (time - from));
       if (time < next) return;
       next = time + 0.9;
       const before = b.steps.length;
@@ -394,13 +374,15 @@ describe('what is heard', () => {
 describe('what the manifest asks for', () => {
   it('is there: every parameter that the music, the run and the track’s sections move', async () => {
     const b = await build({ quality: { detail: 'low' } });
-    // The two layers of the game's own that this world uses.
+    // The two layers of the game's own that this world uses. Its models are the game's as well: worlds.test.ts builds those.
     const lent: Record<string, readonly string[]> = { fireflies: ['activity', 'brightness'], pollen: ['brightness', 'speed'] };
+    const models = new Set<string>(stage.environment.layers.filter((l) => l.type === 'model').map((l) => l.id));
     const has = (layer: string, target: string): void => expect(lent[layer] ?? Object.keys(b.layers.get(layer)?.reactive ?? {}), `${layer}.${target}`).toContain(target);
     for (const r of [...living.music, ...stage.reactivity.bindings, ...stage.sectionStates.states]) has(r.layer, r.target);
     // A pulse of a parameter and a wave are the game's own; everything else the layer must know.
     const calls: readonly { readonly layer: string; readonly action: string; readonly params?: Readonly<Record<string, unknown>> }[] = [...living.events, ...stage.events];
     for (const e of calls) {
+      if (models.has(e.layer)) continue;
       if (e.action === 'pulse') has(e.layer, e.params?.target as string);
       else if (e.action !== 'wave') expect(b.layers.get(e.layer)?.onCall, `${e.layer} ${e.action}`).toBeTypeOf('function');
     }
@@ -441,34 +423,47 @@ describe('at other settings', () => {
   });
 
   it('works without a sun, a river of its own or any herd', async () => {
-    const bare = await build({ quality: { detail: 'low' }, only: ['land', 'herds', 'ferns', 'mist', 'spores'], params: { herds: { herds: [], unseen: [], passing: [] } } });
+    const bare = await build({ quality: { detail: 'low' }, only: ['land', 'herds', 'ferns', 'mist', 'spores'], params: { herds: { herds: [] } } });
     bare.run(2);
     bare.all({ kind: 'lock' });
     bare.all(QUAD);
-    bare.layers.get('herds')!.onCall!({ action: 'pass', params: {}, trigger: 'ambient', strength: 1, time: bare.now() });
     bare.run(1);
     expect(bare.steps.length).toBe(1);
     bare.dispose();
   });
 });
 
-describe('when the models come', () => {
-  it('a herd that is seen only stirs the mist around it; unseen it opens it as wide as its body', async () => {
-    const mine = stage.environment.layers.find((l) => l.id === 'herds')!.params as { unseen: string[] };
-    const some = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { unseen: mine.unseen.filter((id) => id !== 'titans') } } });
+describe('the models and the ground', () => {
+  it('until a herd’s model is there, it walks on its own all the same', async () => {
+    const some = await build({ quality: { detail: 'low' }, only: ['land', 'herds'] });
     some.run(1);
     expect(some.g.bodyValues[0]!.y).toBeCloseTo(0.35, 2);
     const heard = some.steps.length;
-    // Longer than they ever stand still: they are heard as before and throw their dew.
-    some.run(25);
+    // Longer than they ever stand still.
+    some.run(40);
     expect(some.steps.length).toBeGreaterThan(heard + 20);
     some.dispose();
+  });
+
+  it('every print and every breath has a place of its own', () => {
+    for (const animals of [0, 3, MAX_WALKERS - 1]) {
+      const places = placesOf(animals);
+      const prints = [...Array.from({ length: animals }, (_, w) => [0, 1, 2, 3].map((foot) => places.foot(w, foot))).flat(), ...[0, 1, 2, 3, 4].map((k) => places.answer(k)), ...[0, 1, 2, 3].map((foot) => places.passer(foot))];
+      const breaths = Array.from({ length: animals + 1 }, (_, who) => [places.breath(who, 0), places.breath(who, 1)]).flat();
+      // The hunter's dew once went where the breaths hang.
+      for (const at of prints) expect(at).toBeLessThan(places.firstBreath);
+      for (const at of breaths) expect(at).toBeGreaterThanOrEqual(places.firstBreath);
+      expect([...prints, ...breaths].sort((a, b) => a - b)).toEqual(Array.from({ length: places.count }, (_, i) => i));
+      // The sixth landing takes the first one's place again, and the third breath too.
+      expect(places.answer(5)).toBe(places.answer(0));
+      expect(places.breath(animals, 2)).toBe(places.breath(animals, 0));
+    }
   });
 
   it('a herd whose layer is there is followed wherever its animals go', async () => {
     const titans = new Group();
     titans.add(new Object3D(), new Object3D(), new Object3D());
-    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { unseen: [], voices: MAX_WALKERS } }, others: { titans } });
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { voices: MAX_WALKERS } }, others: { titans } });
     let t = 0;
     const walk = (): void => {
       t += 1 / 30;
@@ -494,6 +489,45 @@ describe('when the models come', () => {
     b.dispose();
   });
 
+  it('its own feet tell where it treads, and its own mouth where it breathes', async () => {
+    const horned = new Group();
+    const animal = new Object3D();
+    const names = ['lh', 'lf', 'rh', 'rf'];
+    animal.add(...names.map((name) => Object.assign(new Object3D(), { name })), Object.assign(new Object3D(), { name: 'mouth' }));
+    horned.add(animal);
+    const mine = stage.environment.layers.find((l) => l.id === 'herds')!.params as { herds: { id: string; animals: object[]; breath: object }[] };
+    const herd = mine.herds.find((h) => h.id === 'horned')!;
+    const one = { ...herd, from: [0, 0], animals: [herd.animals[0]], feet: names, breath: { ...herd.breath, every: 1, from: 'mouth' } };
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { herds: [one], voices: MAX_WALKERS } }, others: { horned } });
+    const [lh, lf, rh, rf, mouth] = animal.children as [Object3D, Object3D, Object3D, Object3D, Object3D];
+    mouth.position.set(0.4, 3.3, 6);
+    // It goes along +z at 3 units a second. Each foot takes its turn: a second in the air of every four.
+    let t = 0;
+    const prints: { x: number; z: number; at: number }[] = [];
+    const start = b.now();
+    const walk = (): void => {
+      t += 1 / 30;
+      animal.position.set(-60, -12, -80 + 3 * t);
+      [lh, lf, rh, rf].forEach((foot, i) => {
+        const turn = t - i;
+        const n = Math.floor(turn / 4);
+        const u = turn - n * 4;
+        const at = (m: number): number => -80 + 12 * m + 3 * i;
+        const s = Math.max(0, u - 3);
+        const x = i < 2 ? 1.3 : -1.3;
+        foot.position.set(x, 0, at(n) + 12 * s * s * (3 - 2 * s) - animal.position.z);
+        if (u < 1 / 30) prints.push({ x: -60 + x, z: at(n), at: start + t });
+      });
+    };
+    b.run(16, {}, walk);
+    const same = (s: Heard, q: (typeof prints)[number]): boolean => Math.abs(s.at - q.at) < 0.25 && Math.hypot(q.x - s.x, q.z - s.z) < 0.6;
+    const inside = <T extends { readonly at: number }>(all: readonly T[]): T[] => all.filter((o) => o.at > start + 1.5 && o.at < start + 15.5);
+    expect(inside(prints).length).toBeGreaterThan(12);
+    for (const q of inside(prints)) expect(b.steps.filter((s) => same(s, q))).toHaveLength(1);
+    for (const s of inside(b.steps)) expect(prints.some((q) => same(s, q))).toBe(true);
+    b.dispose();
+  });
+
   it('the feet come down under the animal that another layer sends past', async () => {
     const hunters = new Group();
     const [waiting, running] = [new Object3D(), new Object3D()];
@@ -501,7 +535,7 @@ describe('when the models come', () => {
     running.visible = false;
     hunters.add(waiting, running);
     const follow = { layer: 'hunter', gait: { legs: 2, stride: 9.2, gauge: 1.5, duty: 0.6 }, body: { length: 8, radius: 3.2, height: 11 }, weight: 1.1, sound: 0.6 };
-    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { herds: [], unseen: [], follow } }, others: { hunter: hunters } });
+    const b = await build({ quality: { detail: 'low' }, only: ['land', 'herds'], params: { herds: { herds: [], follow } }, others: { hunter: hunters } });
     const pass = b.g.bodyValues[MAX_WALKERS - 1]!;
     b.run(1);
     expect(pass.y).toBe(0);
@@ -519,10 +553,6 @@ describe('when the models come', () => {
     expect(Math.hypot(last.x - running.position.x, last.z - running.position.z)).toBeLessThan(9);
     running.visible = false;
     b.run(1.5);
-    expect(pass.y).toBe(0);
-    // The home-grown passers stay away then.
-    b.layers.get('herds')!.onCall!({ action: 'pass', params: {}, trigger: 'ambient', strength: 1, time: b.now() });
-    b.run(8);
     expect(pass.y).toBe(0);
     b.dispose();
   });

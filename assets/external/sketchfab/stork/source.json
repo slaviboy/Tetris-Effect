@@ -1,0 +1,25 @@
+{
+  "uid": "224ec84e92424611a1ba9178b663be0b",
+  "name": "stork",
+  "page": "https://sketchfab.com/3d-models/stork-224ec84e92424611a1ba9178b663be0b",
+  "author": {
+    "name": "chernyi.r",
+    "username": "chernyi.r",
+    "profile": "https://sketchfab.com/chernyi.r"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"stork\" by chernyi.r (https://sketchfab.com/3d-models/stork-224ec84e92424611a1ba9178b663be0b), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 6180,
+  "vertices": 3105,
+  "animations": 1,
+  "files": [
+    {
+      "path": "stork.gltf.zip",
+      "md5": "7d69ff3313da3932f542aae3e51e9cca",
+      "size": 23979946,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

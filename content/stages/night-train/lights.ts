@@ -4,7 +4,7 @@ import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, fram
 import { VIEW, shares, swellAt } from './country';
 import { clamp01, follow, hash2, lerp, mod, num, type Num } from './maths';
 import { BOATS, DEEPEST, FARM, MOST_HOUSES, RINK, Settlements, VILLAGE, mostInView, type Settlement } from './settlements';
-import { as, calm, heightNode, inSight, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
+import { as, calm, heightNode, inSight, lampsByDay, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
 const schema = z.object({
   /** Times the light of everything people have lit. */
@@ -24,6 +24,8 @@ const schema = z.object({
   smoke: z.number().min(0).default(0.2),
   /** Snow falling through the light of the street lamps. */
   cones: z.number().min(0).default(0.62),
+  /** The windows and the belfry of a village's church, when no model brings its own (see `scenery.ts`). */
+  church: z.number().min(0).default(0),
   /** Light given back by ice and water. */
   reflections: z.number().min(0).default(0.7),
   /** Share of the lit windows that have gone out by the time the train is in the mountains. */
@@ -312,7 +314,7 @@ export const lightsLayer: ComponentFactory<Params> = {
         const mainColor = as<V3>(mix(houseColor.mul(homes.add(rink)).add(tint.boats.mul(boats)), tint.lantern.mul(1.2), redder));
         const sourceExists = step(i, count.sub(0.5)).max(float(1).sub(rink));
         const smokeThick = smoothstep(0, 0.1, rise).mul(float(1).sub(rise)).mul(exists).mul(p.smoke);
-        const churchLight = as<F>(isChurch.mul(B.w).mul(mix(float(1.05), float(1.35), belfry)));
+        const churchLight = as<F>(isChurch.mul(B.w).mul(mix(float(1.05), float(1.35), belfry)).mul(p.church));
         const shine = as<F>(
           main
             .mul(isWindow)
@@ -345,7 +347,7 @@ export const lightsLayer: ComponentFactory<Params> = {
       },
       light: (_dt, at) => {
         // Lamps pale as the morning comes; smoke does not.
-        const day = mix(float(1), float(0.4), smoothstep(0.55, 1, u.hour));
+        const day = lampsByDay(u.hour);
         const answer = clearFront(at).mul(0.9).add(1);
         const music = environmentUniforms.music.body.mul(0.16).add(0.95);
         return as<V3>(found.color.mul(found.shine).mul(day).mul(answer).mul(music).mul(calm(at, p.calm)).mul(u.gain));

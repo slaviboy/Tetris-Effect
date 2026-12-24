@@ -14,11 +14,11 @@ So the order was: **1. code and unit tests of everything, 2. the test phase, 3. 
 
 | World | Its handoff file | Places kept for models |
 |---|---|---|
-| Valley of Giants | [valley-of-giants](valley-of-giants.md) | 7, and it needs them most: a valley of dinosaurs without dinosaurs |
-| Sundog Coast | [sundog-coast](sundog-coast.md) | 7 |
-| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | 7 (one, the rice planters, has no suitable free model) |
-| Ink and Water | [ink-and-water](ink-and-water.md) | 6 |
-| Night Train | [night-train](night-train.md) | 5 |
+| Valley of Giants | [valley-of-giants](valley-of-giants.md) | **done**: eight models, 14 walking giants |
+| Sundog Coast | [sundog-coast](sundog-coast.md) | **done**: nine models from seven downloads |
+| Monsoon Terraces | [monsoon-terraces](monsoon-terraces.md) | **done**: seven models from six downloads (the rice planters were given up: no suitable free model) |
+| Ink and Water | [ink-and-water](ink-and-water.md) | **done**: six models |
+| Night Train | [night-train](night-train.md) | **done**: five models |
 | Echo Hollow | [echo-hollow](echo-hollow.md) | 5 |
 | Star Atlas | [star-atlas](star-atlas.md) | 4 |
 | Event Horizon | [event-horizon](event-horizon.md) | 4 |
@@ -33,10 +33,11 @@ Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their s
 
 1. **They are downloaded** (24 December 2026, with the owner's Sketchfab token): each lies on the owner's PC as `assets/external/sketchfab/<name>/<name>.gltf.zip`, unpacked beside it in `gltf/`; git keeps only its `source.json`. The list, with link, author, licence and purpose, is in [REAL_ASSET_PIPELINE.md](../../REAL_ASSET_PIPELINE.md) under "Wanted for the ten new worlds" (35) and in the table above it (the 13 dinosaur and Antarctic rows). Another one is fetched with `node scripts/fetch-sketchfab.ts <uid> <name>`; where the token is kept stands there too.
 2. **Import:** `node scripts/fetch-sketchfab.ts <uid> <name> --zip assets/external/sketchfab/<name>/<name>.gltf.zip` writes `content/shared/creatures/<name>.glb` and records the source; `--max-triangles`, `--max-texture` and `--clips` keep it small. Look at the printed clip names and the size: both are unknown until then.
-3. **Place it:** the world's `slots.json` holds a finished layer for each model (and the call-ins it adds). Set its `src`, its real clip names and its scale (the scales there are for a model one metre tall), and move it into `stage.json`. The entry leaves `slots.json`. Some places have a counterpart in the world's own code that has to know the model is there (Valley of Giants: take the herd's id off `unseen`): the entry says so.
-4. **Look at it moving**, at night and by day, in the game's own camera: `node scripts/view-world.ts <world> close --layer <id> --centre`, then `night dawn day`. `node scripts/inspect-world.ts --stage <id> --strides` prints whether legs race or drag. A creature is judged from the strip, never from the code.
-5. **Record it:** a row in [ASSET_LICENSES.md](../../ASSET_LICENSES.md) and the entry in the world's `assets.json`, the world's pictures again (`npm run content:thumbnails -- --stages <id>`), `node scripts/protectedPlayfield.ts --update`, its handoff file, and the numbers in PERFORMANCE.md if it is heavy.
-6. **When every place is filled or given up:** move `making-a-world.md` to `docs/`, link it from CONTENT_GUIDE.md and delete this folder.
+3. **Read the model's page before importing** if that has not been done: a CC BY label does not make a model taken from a game clean.
+4. **Place it:** the world's `slots.json` holds a finished layer for each model (and the call-ins it adds). Set its `src`, its real clip names and its scale (the scales there are for a model one metre tall), and move it into `stage.json`. The entry leaves `slots.json`. Some places have a counterpart in the world's own code that has to know the model is there: the entry says so. An animal without a walk gets one from `scripts/bake-clips.ts` (and, if it is only a sculpt, its bones from `scripts/skeleton.ts`).
+5. **Look at it moving**, at night and by day, in the game's own camera: `node scripts/view-world.ts <world> close --layer <id> --centre`, then `night dawn day`. `node scripts/inspect-world.ts --stage <id> --strides` prints whether legs race or drag. A creature is judged from the strip, never from the code.
+6. **Record it:** a row in [ASSET_LICENSES.md](../../ASSET_LICENSES.md) and the entry in the world's `assets.json`, the world's pictures again (`npm run content:thumbnails -- --stages <id>`), `node scripts/protectedPlayfield.ts --update`, its handoff file, and the numbers in PERFORMANCE.md if it is heavy.
+7. **When every place is filled or given up:** move `making-a-world.md` to `docs/`, link it from CONTENT_GUIDE.md and delete this folder.
 
 ## Learnt in the test phase
 

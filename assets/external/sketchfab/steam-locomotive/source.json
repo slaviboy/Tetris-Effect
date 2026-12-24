@@ -1,0 +1,25 @@
+{
+  "uid": "cdf7e415aa75441897c0b5dfb384302f",
+  "name": "BR 01 german steam locomotive",
+  "page": "https://sketchfab.com/3d-models/br-01-german-steam-locomotive-cdf7e415aa75441897c0b5dfb384302f",
+  "author": {
+    "name": "Tom Zimmermann",
+    "username": "tomm8",
+    "profile": "https://sketchfab.com/tomm8"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"BR 01 german steam locomotive\" by Tom Zimmermann (https://sketchfab.com/3d-models/br-01-german-steam-locomotive-cdf7e415aa75441897c0b5dfb384302f), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 122145,
+  "vertices": 69513,
+  "animations": 0,
+  "files": [
+    {
+      "path": "steam-locomotive.gltf.zip",
+      "md5": "f5d3b28778b9293a954ba9cd211e9527",
+      "size": 117253154,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

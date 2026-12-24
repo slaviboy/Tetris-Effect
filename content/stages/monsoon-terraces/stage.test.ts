@@ -310,7 +310,9 @@ describe('its manifest', () => {
     expect(living.music.length).toBeGreaterThanOrEqual(10);
     expect(living.music.length).toBeLessThanOrEqual(20);
     expect(living.events.length).toBeGreaterThanOrEqual(4);
-    expect(living.events.length).toBeLessThanOrEqual(8);
+    // Eight of the world's own at most; the calls of its animals come on top.
+    const alive = new Set(layers.filter((l) => l.type === 'model').map((l) => l.id));
+    expect(living.events.filter((e) => !alive.has(e.layer)).length).toBeLessThanOrEqual(8);
     const onBeat = living.music.filter((r) => ['beat', 'accent', 'downbeat'].includes(r.drive));
     expect(onBeat.map((r) => `${r.layer}.${r.target}`)).toEqual(['lanterns.light']);
     expect(onBeat.every((r) => r.amount <= 0.15)).toBe(true);

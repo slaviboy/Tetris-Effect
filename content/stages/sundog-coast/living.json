@@ -45,6 +45,9 @@
     { "layer": "spindrift", "on": "music:build", "action": "pulse", "quantize": "bar", "cooldown": 24, "params": { "target": "brightness", "amount": 0.5, "attack": 4, "hold": 3, "release": 6 } },
     { "layer": "*", "on": "music:drop", "action": "wave", "quantize": "beat", "cooldown": 30, "params": { "strength": 0.45 } },
     { "layer": "whale", "on": "ambient", "every": [75, 150], "action": "burst", "quantize": "none", "cooldown": 45 },
-    { "layer": "whale", "on": "clear>=4", "action": "burst", "quantize": "none", "cooldown": 20, "params": { "wait": 4.5 } }
+    { "layer": "whale", "on": "clear>=4", "action": "burst", "quantize": "none", "cooldown": 20, "params": { "wait": 4.5 } },
+    { "layer": "adelies", "on": "clear>=2", "action": "pulse", "quantize": "none", "cooldown": 8, "params": { "target": "glow", "amount": 0.6, "attack": 1.2, "hold": 2, "release": 5 } },
+    { "layer": "seals", "on": "clear>=3", "action": "pulse", "quantize": "none", "cooldown": 8, "params": { "target": "glow", "amount": 0.6, "attack": 1.2, "hold": 2, "release": 5 } },
+    { "layer": "petrels", "on": "ambient", "every": [70, 140], "action": "pass", "quantize": "none", "cooldown": 40, "vary": 0.2 }
   ]
 }

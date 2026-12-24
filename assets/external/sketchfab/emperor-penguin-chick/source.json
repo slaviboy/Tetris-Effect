@@ -1,0 +1,25 @@
+{
+  "uid": "8985393a97944658bbf5dbc50856194a",
+  "name": "Walking Emperor Penguin Chick",
+  "page": "https://sketchfab.com/3d-models/walking-emperor-penguin-chick-8985393a97944658bbf5dbc50856194a",
+  "author": {
+    "name": "heydotory",
+    "username": "heydotory",
+    "profile": "https://sketchfab.com/heydotory"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Walking Emperor Penguin Chick\" by heydotory (https://sketchfab.com/3d-models/walking-emperor-penguin-chick-8985393a97944658bbf5dbc50856194a), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 14832,
+  "vertices": 7438,
+  "animations": 1,
+  "files": [
+    {
+      "path": "emperor-penguin-chick.gltf.zip",
+      "md5": "2da2adca7f5c013c9f7cc85c1aa593e6",
+      "size": 6461658,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

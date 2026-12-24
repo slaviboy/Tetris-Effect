@@ -168,7 +168,7 @@ export function layMist(p: Pick<Params, 'shares' | 'height' | 'banks' | 'size' |
 export const mist: ComponentFactory<Params> = {
   type: 'giantsMist',
   version: 1,
-  description: 'Ground mist in dots over river and meadow: it drifts and billows, opens around the unseen giants and closes in eddies behind them, rolls under the clear fronts and lifts with the morning.',
+  description: 'Ground mist in dots over river and meadow: it drifts and billows, opens around the giants and closes in eddies behind them, rolls under the clear fronts and lifts with the morning.',
   schema,
   create(ctx, p) {
     const g = giants(ctx);

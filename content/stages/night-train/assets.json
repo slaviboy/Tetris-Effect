@@ -110,7 +110,7 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "layer nightTrainExpress: a passing train as its light"
+      "purpose": "passing trains: lit windows, lamps, steam, the snow they throw up and their reflection"
     },
     {
       "path": "tunnelRun.ts",
@@ -138,7 +138,42 @@
       "license": "Original work for Prismfall",
       "author": "Prismfall",
       "source": "authored",
-      "purpose": "layer nightTrainScenery: models as dots that belong to the land (for the slots)"
+      "purpose": "models as part of the country: dots on their skin, their lit windows, and where each stands (beside the line, at the head of a train, in a village, on the headland)"
+    },
+    {
+      "path": "../../shared/creatures/steam-locomotive.glb",
+      "license": "CC BY 4.0",
+      "author": "Tom Zimmermann",
+      "source": "https://sketchfab.com/3d-models/br-01-german-steam-locomotive-cdf7e415aa75441897c0b5dfb384302f",
+      "purpose": "the engine"
+    },
+    {
+      "path": "../../shared/creatures/snow-fir.glb",
+      "license": "CC BY 4.0",
+      "author": "sixonetwo",
+      "source": "https://sketchfab.com/3d-models/snow-pine-tree-and-bush-pack-lowpoly-7afc4ca23dd84adea90dc0ba8506c500",
+      "purpose": "the firs under snow"
+    },
+    {
+      "path": "../../shared/creatures/village-church.glb",
+      "license": "CC BY 4.0",
+      "author": "andrea.notarstefano",
+      "source": "https://sketchfab.com/3d-models/karelian-orthodox-chapel-0dbc0ad6c0e5447cb817711f2167f76f",
+      "purpose": "the churches"
+    },
+    {
+      "path": "../../shared/creatures/small-station.glb",
+      "license": "CC BY 4.0",
+      "author": "Balaclava3DStudio",
+      "source": "https://sketchfab.com/3d-models/train-station-nieborowice-poland-a8c64b5719564007838493cf12960f31",
+      "purpose": "the country station"
+    },
+    {
+      "path": "../../shared/creatures/lighthouse.glb",
+      "license": "CC BY 4.0",
+      "author": "Vlasov Daniil",
+      "source": "https://sketchfab.com/3d-models/phare-de-ouistreham-lowpoly-f4c4bc0bdfe14e35bc08e6221a35802e",
+      "purpose": "the tower of the lighthouse"
     },
     {
       "path": "music/main.ts",
@@ -146,6 +181,20 @@
       "author": "Prismfall",
       "source": "authored",
       "purpose": "composition \"Sleeper to the Coast\""
+    },
+    {
+      "path": "bodies.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the dark surface under the dots of a model, lit by the world's moon, and the dark of a coach between its lit windows"
+    },
+    {
+      "path": "stage.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "manifest: the journey, the sky, the land, its lights, the passing trains, and the five models"
     }
   ]
 }

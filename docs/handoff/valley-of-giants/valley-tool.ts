@@ -5,10 +5,10 @@
  *     dots and draw calls of every part of the world, at each quality preset
  *   node --no-warnings docs/handoff/valley-of-giants/valley-tool.ts herds
  *     each path: length, seconds for a round, footfalls a second, nearest bearing to the board, room to
- *     the river; who comes nearest to whom within a quarter of an hour; the room round each plant of slots.json
+ *     the river; who comes nearest to whom within a quarter of an hour; the room round each plant
  *   node --no-warnings docs/handoff/valley-of-giants/valley-tool.ts herds --write
  *     after a herd has been changed in stage.json: works out anew where its followers halt, so that the
- *     herd rests together, and copies the herd's numbers into the layer of the same id in slots.json
+ *     herd rests together, and copies the herd's numbers into the model layer of the same id
  *
  * stage.json is the source; this only reads the world's own modules, transpiled as they are loaded
  * (Node cannot strip some of the engine's TypeScript by itself). It needs nothing but the repository.
@@ -58,6 +58,12 @@ function pretty(value: unknown, depth = 0): string {
 }
 
 interface Layer { id: string; type: string; params: Record<string, unknown> }
+/** The model layer that shows a herd. */
+interface Shown {
+  particles: { seed: number };
+  reveal?: Record<string, number>;
+  instances: { position: number[]; scale: number; walk: { stops?: { clip: string }[] } }[];
+}
 const stage = read('stage.json') as { environment: { layers: Layer[] } };
 const [what = '', ...flags] = process.argv.slice(2);
 
@@ -122,44 +128,41 @@ async function paths(write: boolean): Promise<void> {
       const first = raw.animals[0]?.phase ?? 0;
       for (const animal of raw.animals) animal.stops = raw.stops.map((s) => ({ ...s, at: round(s.at + ((animal.phase - first) * walk.cycle * parsed.speed) / walk.length, 4) }));
     }
-    writeFileSync(new URL('stage.json', WORLD), `${pretty(stage)}\n`);
-    const slots = read('slots.json');
     for (const herd of herds.schema.parse(layer.params).herds) {
-      const model = slots.find((s: { layer: Layer }) => s.layer.id === herd.id)?.layer.params;
+      const model = stage.environment.layers.find((l) => l.type === 'model' && l.id === herd.id)?.params as Shown | undefined;
       if (!model) continue;
-      if (model.instances.length !== herd.animals.length) throw new Error(`${herd.id}: slots.json needs one instance for each of its ${herd.animals.length} animals`);
+      if (model.instances.length !== herd.animals.length) throw new Error(`${herd.id}: its model layer needs one instance for each of its ${herd.animals.length} animals`);
       model.particles.seed = herd.seed;
-      if (herd.from[1] > 0) Object.assign(model.reveal, { from: herd.from[0], to: herd.from[1] });
-      const tall = model.instances[0].scale / herd.animals[0].size;
-      model.instances.forEach((one: { position: number[]; scale: number; walk: { stops?: { clip: string }[] } }, i: number) => {
+      if (herd.from[1] > 0) model.reveal = { ...model.reveal, from: herd.from[0], to: herd.from[1] };
+      const tall = (model.instances[0] as Shown['instances'][number]).scale / herd.animals[0].size;
+      model.instances.forEach((one, i) => {
         const plan = planOf(herd, i);
         const clip = one.walk.stops?.[0]?.clip ?? 'Idle';
         one.position = plan.position;
         one.scale = round(tall * herd.animals[i].size, 2);
-        Object.assign(one.walk, { to: plan.to, via: plan.via, closed: plan.closed, smooth: plan.smooth, speed: plan.speed, phase: plan.phase, stops: plan.stops.map((s: { at: number; for: number }) => ({ at: s.at, for: s.for, clip })), ease: plan.ease, stroll: plan.stroll });
+        Object.assign(one.walk, { to: plan.to, via: plan.via, closed: plan.closed, smooth: plan.smooth, speed: plan.speed, phase: plan.phase, stops: plan.stops.map((s: { at: number; for: number }) => ({ at: s.at, for: s.for, clip })), ease: plan.ease, stroll: plan.stroll, ...(plan.closed ? {} : { fade: plan.fade }) });
       });
     }
-    writeFileSync(new URL('slots.json', WORLD), `${pretty(slots)}\n`);
-    console.log('written: stage.json (where the followers halt), slots.json (the herds’ paths and paces)\n');
+    writeFileSync(new URL('stage.json', WORLD), `${pretty(stage)}\n`);
+    console.log('written: where the followers halt, and the herds’ paths and paces in their model layers\n');
   }
 
   const params = herds.schema.parse(layer.params);
   const valley = createValley();
   const point = { x: 0, z: 0, hx: 0, hz: 1 };
   const along = (walk: { length: number; place(d: number, out: typeof point): typeof point }) => Array.from({ length: Math.ceil(walk.length) }, (_, d) => ({ ...walk.place(d, point) }));
-  const all = [...params.herds, ...params.passing].flatMap((herd) => herd.animals.map((animal: { size: number }, i: number) => {
+  const walkers = params.herds.flatMap((herd: { id: string; animals: { size: number }[]; body: { length: number; radius: number } }) => herd.animals.map((animal, i) => {
     const walk = new Walk(planOf(herd, i));
-    return { name: `${herd.id} ${i + 1}`, herd, i, walk, comesPast: params.passing.includes(herd), half: herd.body.length * animal.size, wide: herd.body.radius * animal.size, line: along(walk) };
+    return { name: `${herd.id} ${i + 1}`, herd, i, walk, half: herd.body.length * animal.size, wide: herd.body.radius * animal.size, line: along(walk) };
   }));
-  for (const herd of [...params.herds, ...params.passing]) {
-    const mine = all.filter((a) => a.herd === herd);
+  for (const herd of params.herds) {
+    const mine = walkers.filter((a: { herd: object }) => a.herd === herd);
     const seen = mine.flatMap((a) => a.line).filter((p) => p.z < 29);
     const steps = mine.reduce((sum, a) => sum + footfalls(a.walk, gaitOf(herd, a.i), 20, 80).length, 0) / 60;
     console.log(`${herd.id}: ${mine[0]?.walk.length.toFixed(0)} units, a round in ${mine[0]?.walk.cycle.toFixed(0)} s, ${steps.toFixed(1)} footfalls a second, nearest bearing ${Math.min(...seen.map((p) => Math.abs(azimuthOf(p.x, p.z)))).toFixed(1)} degrees, nearest to the water ${Math.min(...seen.map((p) => valley.shore(p.x, p.z))).toFixed(1)}`);
   }
 
   // Air between two bodies: each is a line as long as the animal, as wide as 0.7 of its radius.
-  const walkers = all.filter((a) => !a.comesPast);
   const state = { covered: 0, distance: 0, pace: 0, round: 0, shown: 0 };
   const nearest = new Map<string, { gap: number; at: number }>();
   const LINE = [-1, -0.5, 0, 0.5, 1];
@@ -181,11 +184,26 @@ async function paths(write: boolean): Promise<void> {
   console.log('\nnearest to one another in a quarter of an hour (units of air between them):');
   for (const [pair, { gap, at }] of [...nearest].sort((a, b) => a[1].gap - b[1].gap).slice(0, 8)) console.log(`  ${pair}: ${gap.toFixed(1)} after ${at} s`);
 
-  console.log('\nplants of slots.json: bearing, units to the water, units to the nearest animal’s side:');
-  for (const id of ['plants', 'fern-scans']) for (const { position } of read('slots.json').find((s: { layer: Layer }) => s.layer.id === id)?.layer.params.instances ?? []) {
-    const [x, , z] = position;
-    const room = all.map((a) => ({ name: a.herd.id, d: Math.min(...a.line.map((p) => Math.hypot(p.x - x, p.z - z))) - a.wide })).sort((a, b) => a.d - b.d)[0]!;
-    console.log(`  ${id} at ${x}, ${z}: ${azimuthOf(x, z).toFixed(0)} degrees, water ${valley.shore(x, z).toFixed(1)}, ${room.name} ${room.d.toFixed(1)}`);
+  // The one that is sent past: its way, against everybody else's.
+  const way = (stage.environment.layers.find((l) => l.id === params.follow?.layer)?.params as { pass?: { way?: [number, number, number][] } } | undefined)?.pass?.way;
+  const passing = way ? along(new Walk({ position: way[0]!, via: way.slice(1, -1), to: way[way.length - 1]!, closed: false, smooth: true, speed: 1, phase: 0, fade: 0, stops: [], ease: 0 })) : [];
+  if (params.follow && passing.length > 0) {
+    const { radius } = params.follow.body;
+    console.log(`\nthe one that comes past: ${passing.length} units, nearest bearing ${Math.min(...passing.filter((p) => p.z < 24).map((p) => Math.abs(azimuthOf(p.x, p.z)))).toFixed(1)} degrees, nearest to the water ${Math.min(...passing.map((p) => valley.shore(p.x, p.z))).toFixed(1)}; units of air to the paths of`);
+    for (const w of walkers) {
+      const room = passing.map((p) => ({ p, d: Math.min(...w.line.map((q: { x: number; z: number }) => Math.hypot(p.x - q.x, p.z - q.z))) - radius - w.wide })).sort((a, b) => a.d - b.d)[0]!;
+      console.log(`  ${w.name}: ${room.d.toFixed(1)} at ${room.p.x.toFixed(0)}, ${room.p.z.toFixed(0)}`);
+    }
+  }
+
+  console.log('\nplants: bearing, units to the water, units to the nearest animal’s side, and to the side of the one that comes past:');
+  for (const { id, type, params: shown } of stage.environment.layers) {
+    if (type !== 'model' || !['palms', 'broad-leaves', 'tree-ferns', 'fern-scans'].includes(id)) continue;
+    for (const { position } of (shown as unknown as Shown).instances) {
+      const [x, , z] = position as [number, number, number];
+      const room = walkers.map((a: { herd: { id: string }; line: { x: number; z: number }[]; wide: number }) => ({ name: a.herd.id, d: Math.min(...a.line.map((p) => Math.hypot(p.x - x, p.z - z))) - a.wide })).sort((a: { d: number }, b: { d: number }) => a.d - b.d)[0]!;
+      console.log(`  ${id} at ${x}, ${z}: ${azimuthOf(x, z).toFixed(0)} degrees, water ${valley.shore(x, z).toFixed(1)}, ${room.name} ${room.d.toFixed(1)}${passing.length > 0 ? `, ${(Math.min(...passing.map((p) => Math.hypot(p.x - x, p.z - z))) - params.follow.body.radius).toFixed(1)}` : ''}`);
+    }
   }
 }
 

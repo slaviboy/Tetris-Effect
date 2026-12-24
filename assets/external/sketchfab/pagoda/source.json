@@ -1,0 +1,25 @@
+{
+  "uid": "a56954aeb62f43d1a323ffb8c373cece",
+  "name": "Zentsuji Gojyunotou(Five Storied Pagoda )",
+  "page": "https://sketchfab.com/3d-models/zentsuji-gojyunotoufive-storied-pagoda-a56954aeb62f43d1a323ffb8c373cece",
+  "author": {
+    "name": "Akihiko Tarutani",
+    "username": "akihiko_tarutani",
+    "profile": "https://sketchfab.com/akihiko_tarutani"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Zentsuji Gojyunotou(Five Storied Pagoda )\" by Akihiko Tarutani (https://sketchfab.com/3d-models/zentsuji-gojyunotoufive-storied-pagoda-a56954aeb62f43d1a323ffb8c373cece), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 590796,
+  "vertices": 687819,
+  "animations": 0,
+  "files": [
+    {
+      "path": "pagoda.gltf.zip",
+      "md5": "36a017900a7c53a6ceacaa73143a1ee2",
+      "size": 19302281,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

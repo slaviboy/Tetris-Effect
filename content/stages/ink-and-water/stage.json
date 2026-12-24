@@ -75,7 +75,145 @@
         "type": "inkPlumes",
         "params": { "blooms": 12, "kept": 7, "count": 2500, "az": [27.5, 35.5], "distance": [57, 74] }
       },
-      { "id": "cranes", "type": "inkCranes", "params": {} }
+      { "id": "cranes", "type": "inkCranes", "params": {} },
+      {
+        "id": "koi",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/koi-kohaku.glb",
+          "turn": [0, 0, 0],
+          "count": 1600,
+          "dot": 0.014,
+          "ink": 0.8,
+          "wash": 0.75,
+          "glow": 0.5,
+          "solid": 0.9,
+          "mist": 0.4,
+          "way": {
+            "lines": [
+              [[56.6, -12.5, -25.6], [38.4, -12.4, -19], [25.9, -12.3, -12.9], [18.7, -12.4, -6.6], [16, -12.6, 2.1], [16, -13, 10.5]],
+              [[-32.6, -12.9, -2.8], [-27, -12.4, -7.5], [-25.3, -12.3, -15.6], [-27.6, -12.4, -26.8], [-38.5, -12.5, -39.1], [-60.1, -12.6, -50.2]]
+            ],
+            "size": 5.6,
+            "figures": 5,
+            "seconds": 46,
+            "every": [3, 12],
+            "aside": 1.6,
+            "above": 0.25,
+            "wave": [0.05, 0.85, 0.75],
+            "upward": 0,
+            "head": 0.14,
+            "fade": 0.12
+          },
+          "seed": 3,
+          "red": 1
+        }
+      },
+      {
+        "id": "boat",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/river-boat.glb",
+          "drawn": "brush",
+          "turn": [0, 90, 0],
+          "glow": 0.62,
+          "mist": 0.15,
+          "stand": [{ "position": [25.5, -0.4, -29], "size": 2, "yaw": 70 }],
+          "mirror": 0.75,
+          "rock": [2, 6.8],
+          "lamp": {
+            "at": [0, 1.32, -3.05],
+            "radius": 1.8,
+            "color": "#ffd79a",
+            "light": 2.6,
+            "lantern": { "dots": 240, "wide": 0.15, "high": 0.2, "foot": [0, 0.55, -2.8] }
+          },
+          "seed": 5,
+          "levels": [0.12, 0.9],
+          "dot": 0.05,
+          "solid": 1
+        }
+      },
+      {
+        "id": "pine",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/old-pine.glb",
+          "drawn": "brush",
+          "turn": [0, 0, 0],
+          "glow": 0.66,
+          "mist": 0.2,
+          "stand": [{ "position": [-49.1, -0.7, -75.7], "size": 10.5, "yaw": 0 }],
+          "sway": 0.012,
+          "seed": 7,
+          "arrive": 0.44,
+          "levels": [0.05, 0.9],
+          "solid": 1
+        }
+      },
+      {
+        "id": "pavilion",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/pagoda.glb",
+          "drawn": "brush",
+          "turn": [0, 0, 0],
+          "glow": 0.7,
+          "mist": 1,
+          "stand": [{ "position": [75.1, -0.3, -121.5], "size": 18, "yaw": 24 }],
+          "arrive": 0.34,
+          "seed": 9,
+          "levels": [0.12, 0.75],
+          "red": 1,
+          "solid": 1
+        }
+      },
+      {
+        "id": "bamboo",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/leaning-bamboo.glb",
+          "drawn": "brush",
+          "turn": [0, 0, 0],
+          "glow": 0.6,
+          "mist": 0,
+          "stand": [{ "position": [-9.9, 5, 18.9], "size": 13, "yaw": 97 }, { "position": [12, 3.4, 16.5], "size": 11.5, "yaw": -80 }],
+          "sway": 0.045,
+          "seed": 11,
+          "levels": [0.12, 1.2],
+          "solid": 1
+        }
+      },
+      {
+        "id": "dragon",
+        "type": "inkFigures",
+        "params": {
+          "src": "/content/shared/creatures/long-dragon.glb",
+          "turn": [0, 0, 0],
+          "count": 16000,
+          "dot": 0.0031,
+          "ink": 1,
+          "wash": 0.75,
+          "glow": 0.85,
+          "mist": 0.6,
+          "way": {
+            "lines": [
+              [[-105.7, -0.1, -60.8], [-98.4, 11.6, -82.2], [-84.4, 6, -99], [-71, 17, -117.9], [-69.6, 38.1, -137.1], [-91, 55, -151.6], [-110.2, 36.5, -152.4], [-123.1, 44.6, -141.6], [-125.6, 65.4, -129.8], [-136.7, 89.7, -101]]
+            ],
+            "size": 74,
+            "figures": 1,
+            "seconds": 17,
+            "every": [0, 0],
+            "wave": [0.045, 1.6, 0.5],
+            "upward": 0.55,
+            "head": 0.3,
+            "fade": 0.1
+          },
+          "seed": 13,
+          "carve": 0.0265,
+          "red": 1
+        }
+      }
     ]
   },
   "effects": {

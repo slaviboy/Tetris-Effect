@@ -2,13 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { CatmullRomCurve3, Vector3 } from 'three/webgpu';
 import { ICE_DEFAULTS, IceField } from './iceField';
 import { EYE, azimuthOf, inPicture, openness, type Vec } from './optics';
-import slots from './slots.json';
 import stage from './stage.json';
 
-/**
- * The places kept for the models that are still to come (slots.json), worked out against this
- * world's own ice: a model needs nothing but its file, its size and its clip names when it arrives.
- */
+/** The animals and the tall ice, which are models, against the ice, the water and the light they were laid out for. */
 type Place = readonly number[];
 interface Walk {
   to: Place;
@@ -28,15 +24,17 @@ interface Instance {
   snapToGround?: boolean;
   pass?: boolean;
 }
-interface Slot {
-  what: string;
-  lookFor: string;
-  search: string[];
-  layer: { id: string; type: string; params: { src: string; render: string; instances: Instance[]; reveal?: { from: number; to: number }; particles: { count: number; size: number; even?: boolean; jitter: number } }; bind: { target: string; feature: string }[] };
-  events: { layer: string; on: string }[];
+interface Layer {
+  id: string;
+  type: string;
+  params: { src: string; render: string; instances: Instance[]; reveal?: { from: number; to: number }; particles: { count: number; size: number; even?: boolean; jitter: number; style: string } };
+  bind: { target: string; feature: string }[];
 }
-const coming = slots as unknown as Slot[];
-const slot = (id: string): Slot['layer'] => coming.find((s) => s.layer.id === id)!.layer;
+const models = (stage.environment.layers as unknown as Layer[]).filter((l) => l.type === 'model');
+const layer = (id: string): Layer => models.find((l) => l.id === id)!;
+/** How tall each one is in its file (the seal as it lies); a scale of 1 is this many units in the world. */
+const TALL: Readonly<Record<string, number>> = { adelies: 0.716, chicks: 0.848, seals: 2.4, petrels: 1.13, glacier: 10.2, icebergs: 11.2, 'table-bergs': 5.1, 'ice-towers': 1.64, 'ice-domes': 1.6 };
+const SOLID = ['glacier', 'icebergs', 'table-bergs', 'ice-towers', 'ice-domes'];
 const field = new IceField();
 const base = ICE_DEFAULTS.base;
 
@@ -115,74 +113,59 @@ class Walker {
     return out.lerpVectors(this.points[lo]!, this.points[lo + 1]!, (distance - this.far[lo]!) / (this.far[lo + 1]! - this.far[lo]!));
   }
 }
-const walkers = (layer: Slot['layer'], draw = 0): Walker[] => layer.params.instances.filter((i) => i.walk).map((inst, i) => new Walker(inst, ((i * 2.399 + draw * 1.7) % 6.28) + draw));
+const walkers = (l: Layer, draw = 0): Walker[] => l.params.instances.filter((i) => i.walk).map((inst, i) => new Walker(inst, ((i * 2.399 + draw * 1.7) % 6.28) + draw));
 const [a, b] = [new Vector3(), new Vector3()];
 
-describe('the places kept for models', () => {
-  it('say what each is, what to look for and how to find it', () => {
-    expect(coming.length).toBeGreaterThanOrEqual(3);
-    expect(coming.length).toBeLessThanOrEqual(7);
-    const here = new Set(stage.environment.layers.map((l) => l.id));
-    const ids = coming.map((s) => s.layer.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const s of coming) {
-      expect(s.what.length).toBeGreaterThan(80);
-      expect(s.lookFor).toMatch(/faces/);
-      // Picked already, with its licence and where it lies; or still to be found.
-      expect(s.lookFor).toMatch(/CC BY,.*https:\/\/sketchfab\.com\/3d-models\/[0-9a-f]{32}|Not picked yet/);
-      expect(s.search.length).toBe(3);
-      expect(s.layer.type).toBe('model');
-      expect(here.has(s.layer.id)).toBe(false);
-      expect(s.layer.params.src).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
-      for (const e of s.events) expect(e.layer).toBe(s.layer.id);
-    }
+describe('the models of this world', () => {
+  it('are measured, and drawn in dots when they live', () => {
+    expect(models.map((l) => l.id).sort()).toEqual(Object.keys(TALL).sort());
+    for (const l of models) expect(l.params.render === 'particles', l.id).toBe(!SOLID.includes(l.id));
   });
 
-  it('draw the animals in dots two to four pixels wide where one sees them best', () => {
-    for (const s of coming) {
-      const { params } = s.layer;
+  it('have dots two to four pixels wide where one sees them best', () => {
+    for (const l of models) {
+      const { params } = l;
       expect(params.particles.jitter).toBe(0);
       if (params.render !== 'particles') continue;
       const places = params.instances.filter((i) => !i.pass).flatMap((i) => [i.position, ...(i.walk ? [...i.walk.via, i.walk.to] : [])]);
       const pixels = places.map((p) => (params.particles.size / Math.hypot(away(p), base - EYE[1])) * 1410);
-      expect(Math.max(...pixels), s.layer.id).toBeGreaterThan(1.8);
-      expect(Math.max(...pixels), s.layer.id).toBeLessThan(4);
-      // By night they glow, by day they stand in their own colours.
-      expect(s.layer.bind.some((x) => x.feature === 'game.daylight' && x.target === 'glow'), s.layer.id).toBe(true);
+      expect(Math.max(...pixels), l.id).toBeGreaterThan(1.8);
+      expect(Math.max(...pixels), l.id).toBeLessThan(4);
+      // By night they glow, by day they stand in their own colours; the glow is what a clear lights up.
+      expect(params.particles.style, l.id).toBe('glowEdges');
+      expect(l.bind.some((x) => x.feature === 'game.daylight' && x.target === 'glow'), l.id).toBe(true);
     }
   });
 
   it('ask for few dots beside the world’s own, and for a little more light on the ice by night', () => {
-    expect(coming.reduce((n, s) => n + s.layer.params.particles.count * s.layer.params.instances.length, 0)).toBeLessThanOrEqual(110_000);
+    expect(models.reduce((n, l) => n + l.params.particles.count * l.params.instances.length, 0)).toBeLessThanOrEqual(110_000);
     // Solid ice stands dark against a moonlit sky; the glitter on it has to say what it is.
-    const solid = coming.filter((s) => s.layer.params.render !== 'particles');
-    expect(solid.map((s) => s.layer.id)).toEqual(['glacier', 'icebergs', 'ice-towers']);
-    for (const s of solid) expect(s.layer.bind.some((x) => x.feature === 'game.night' && x.target === 'brightness'), s.layer.id).toBe(true);
+    for (const id of SOLID) expect(layer(id).bind.some((x) => x.feature === 'game.night' && x.target === 'brightness'), id).toBe(true);
   });
 
   it('stay beside the board and in the picture', () => {
-    for (const s of coming)
-      for (const i of s.layer.params.instances) {
+    for (const l of models)
+      for (const i of l.params.instances) {
         if (i.pass) continue;
         const [x, y, z] = i.position as [number, number, number];
         const v = seen(x, i.snapToGround === false ? y : base + 1, z);
-        expect(openness(v), `${s.layer.id} at ${x}, ${z}`).toBeGreaterThan(0.55);
-        expect(inPicture(v, 2560 / 1080), `${s.layer.id} at ${x}, ${z}`).toBe(true);
+        expect(openness(v), `${l.id} at ${x}, ${z}`).toBeGreaterThan(0.55);
+        expect(inPicture(v, 2560 / 1080), `${l.id} at ${x}, ${z}`).toBe(true);
       }
   });
 });
 
 describe('those that walk', () => {
-  const columns = [slot('adelies'), slot('chicks')];
+  const columns = [layer('adelies'), layer('chicks')];
 
   it('stay on the ice, off the water and beside the board', () => {
-    for (const layer of columns)
-      for (const w of walkers(layer)) {
+    for (const l of columns)
+      for (const w of walkers(l)) {
         expect(w.roomAtSeam).toBe(true);
         for (let t = 0; t < w.cycle; t += 0.5) {
           w.at(t, a);
-          expect(field.lead(a.x, a.z), `${layer.id} at ${a.x.toFixed(1)}, ${a.z.toFixed(1)}`).toBeGreaterThan(0.5);
-          expect(openness(seen(a.x, base + 1, a.z)), layer.id).toBeGreaterThan(0.55);
+          expect(field.lead(a.x, a.z), `${l.id} at ${a.x.toFixed(1)}, ${a.z.toFixed(1)}`).toBeGreaterThan(0.5);
+          expect(openness(seen(a.x, base + 1, a.z)), l.id).toBeGreaterThan(0.55);
           // Nothing to climb but wind-carved snow: a step rises less than half its length.
           w.at(t + 0.5, b);
           const step = Math.hypot(b.x - a.x, b.z - a.z);
@@ -192,8 +175,8 @@ describe('those that walk', () => {
   });
 
   it('keep company for hours: one round takes each of a column the same time', () => {
-    for (const layer of columns) {
-      const all = walkers(layer);
+    for (const l of columns) {
+      const all = walkers(l);
       const file = all.filter((w) => Math.abs(w.round - all[0]!.round) < 1e-6);
       expect(file.length).toBeGreaterThanOrEqual(6);
       const rounds = (3 * 3600) / file[0]!.cycle;
@@ -202,19 +185,19 @@ describe('those that walk', () => {
   });
 
   it('never walk into one another', () => {
-    for (const layer of columns)
+    for (const l of columns)
       for (const draw of [0, 1, 2]) {
-        const all = walkers(layer, draw);
-        // A penguin is two fifths as thick as it is tall.
-        const room = 0.4 * Math.max(...layer.params.instances.map((i) => i.scale));
+        const all = walkers(l, draw);
+        // A penguin is, without its tail, two fifths as thick as it is tall.
+        const room = 0.4 * TALL[l.id]! * Math.max(...l.params.instances.map((i) => i.scale));
         let least = Infinity;
         for (let t = 0; t < 400; t += 0.5) for (let i = 0; i < all.length; i++) for (let k = i + 1; k < all.length; k++) least = Math.min(least, all[i]!.at(t, a).distanceTo(all[k]!.at(t, b)));
-        expect(least, layer.id).toBeGreaterThan(room);
+        expect(least, l.id).toBeGreaterThan(room);
       }
   });
 
   it('walk most of the time and halt together, but not to the second', () => {
-    const file = walkers(slot('adelies')).slice(0, 11);
+    const file = walkers(layer('adelies')).slice(0, 11);
     let walking = 0;
     let some = 0;
     for (let t = 0; t < 400; t += 0.5) {
@@ -230,7 +213,7 @@ describe('those that walk', () => {
 
 describe('those that lie, stand or fly', () => {
   it('has the seals at the edge of the water, on the ice', () => {
-    for (const { position: p } of slot('seals').params.instances) {
+    for (const { position: p } of layer('seals').params.instances) {
       const lead = field.lead(p[0]!, p[2]!);
       expect(lead, `seal at ${p[0]}, ${p[2]}`).toBeGreaterThan(0.6);
       expect(lead, `seal at ${p[0]}, ${p[2]}`).toBeLessThan(4.5);
@@ -238,15 +221,15 @@ describe('those that lie, stand or fly', () => {
   });
 
   it('leaves the penguins their way', () => {
-    const file = walkers(slot('adelies'));
-    for (const { position: p } of slot('seals').params.instances) for (const w of file) for (let t = 0; t < w.cycle; t += 1) expect(w.at(t, a).distanceTo(b.set(p[0]!, 0, p[2]!))).toBeGreaterThan(5);
+    const file = walkers(layer('adelies'));
+    for (const { position: p } of layer('seals').params.instances) for (const w of file) for (let t = 0; t < w.cycle; t += 1) expect(w.at(t, a).distanceTo(b.set(p[0]!, 0, p[2]!))).toBeGreaterThan(5);
   });
 
   it('keeps the tall ice far out and its peaks below the sundogs', () => {
-    for (const id of ['glacier', 'icebergs', 'ice-towers'])
-      for (const { position: p, scale } of slot(id).params.instances) {
-        expect(away(p), id).toBeGreaterThan(id === 'ice-towers' ? 100 : 200);
-        const v = seen(p[0]!, base + scale, p[2]!);
+    for (const id of SOLID)
+      for (const { position: p, scale } of layer(id).params.instances) {
+        expect(away(p), id).toBeGreaterThan(id.startsWith('ice-') ? 100 : 180);
+        const v = seen(p[0]!, base + p[1]! + scale * TALL[id]!, p[2]!);
         expect(Math.abs(azimuthOf(v)), id).toBeGreaterThan(24);
         // The parhelic circle stands at the light's own height, three to five degrees up.
         expect((Math.asin(v[1]) * 180) / Math.PI, id).toBeLessThan(6);
@@ -254,9 +237,9 @@ describe('those that lie, stand or fly', () => {
   });
 
   it('flies the petrels over the leads, clear of ice and board, smoothly round and round', () => {
-    const { instances } = slot('petrels').params;
+    const { instances } = layer('petrels').params;
     expect(instances.filter((i) => i.pass).length).toBe(1);
-    for (const w of walkers(slot('petrels'))) {
+    for (const w of walkers(layer('petrels'))) {
       let before = w.at(0, a).clone();
       let heading: number | null = null;
       for (let t = 0.1; t < w.cycle + 1; t += 0.1) {

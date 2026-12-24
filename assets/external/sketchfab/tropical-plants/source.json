@@ -1,0 +1,25 @@
+{
+  "uid": "2f093afb792742438f0f7ba7eaab90f0",
+  "name": "Tropical Plants Pack M02P",
+  "page": "https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0",
+  "author": {
+    "name": "MozzarellaARC",
+    "username": "mozzarellaARC",
+    "profile": "https://sketchfab.com/mozzarellaARC"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Tropical Plants Pack M02P\" by MozzarellaARC (https://sketchfab.com/3d-models/tropical-plants-pack-m02p-2f093afb792742438f0f7ba7eaab90f0), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 46575,
+  "vertices": 23397,
+  "animations": 0,
+  "files": [
+    {
+      "path": "tropical-plants.gltf.zip",
+      "md5": "a692cc60f748d92428f2daaec7c4bbea",
+      "size": 25313590,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

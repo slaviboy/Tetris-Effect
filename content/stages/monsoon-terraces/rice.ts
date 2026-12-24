@@ -15,7 +15,7 @@ export const riceSchema = z.object({
   /** Between which distances it is set out, and the height of a plant. */
   reach: pair(36, 150),
   height: pair(0.4, 0.62),
-  /** Open water that nobody plants, each [x, z, radius] on the one step that lies there: the wallow of the buffalo and the pond under the stilt house (slots.json). */
+  /** Open water that nobody plants, each [x, z, radius] on the one step that lies there: the wallow of the buffalo and the pond under the stilt house. */
   fallow: z.array(z.tuple([z.number(), z.number(), z.number().positive()])).max(12).default([[30.6, -33.8, 9], [-73.8, -92.7, 7]]),
   /** Grass on the banks: tufts at High detail, how far apart, between which distances, its height, and how much wider than the rice. */
   grass: z

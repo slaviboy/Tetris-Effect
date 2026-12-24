@@ -1,0 +1,25 @@
+{
+  "uid": "3da9f211ae304bd0afd1d15a290eabbd",
+  "name": "Maiasaura With Rig",
+  "page": "https://sketchfab.com/3d-models/maiasaura-with-rig-3da9f211ae304bd0afd1d15a290eabbd",
+  "author": {
+    "name": "Dino Dan",
+    "username": "DinoDanDragonMan",
+    "profile": "https://sketchfab.com/DinoDanDragonMan"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Maiasaura With Rig\" by Dino Dan (https://sketchfab.com/3d-models/maiasaura-with-rig-3da9f211ae304bd0afd1d15a290eabbd), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 17948,
+  "vertices": 9068,
+  "animations": 0,
+  "files": [
+    {
+      "path": "maiasaura.gltf.zip",
+      "md5": "bce825d8f43aa375fffae219c3fd72f4",
+      "size": 14148439,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

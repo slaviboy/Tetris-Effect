@@ -1,0 +1,25 @@
+{
+  "uid": "b2e6f889630e4ab593376a151836a3e1",
+  "name": "Bamboo",
+  "page": "https://sketchfab.com/3d-models/bamboo-b2e6f889630e4ab593376a151836a3e1",
+  "author": {
+    "name": "arthur",
+    "username": "Arthur_mf",
+    "profile": "https://sketchfab.com/Arthur_mf"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Bamboo\" by arthur (https://sketchfab.com/3d-models/bamboo-b2e6f889630e4ab593376a151836a3e1), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 177282,
+  "vertices": 122923,
+  "animations": 0,
+  "files": [
+    {
+      "path": "bamboo-clump.gltf.zip",
+      "md5": "8dac6e9a8cccd3c4702ac5c4523fcea0",
+      "size": 26043888,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

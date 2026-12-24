@@ -1,0 +1,25 @@
+{
+  "uid": "0dbc0ad6c0e5447cb817711f2167f76f",
+  "name": "Karelian Orthodox Chapel",
+  "page": "https://sketchfab.com/3d-models/karelian-orthodox-chapel-0dbc0ad6c0e5447cb817711f2167f76f",
+  "author": {
+    "name": "andrea.notarstefano",
+    "username": "andrea.notarstefano",
+    "profile": "https://sketchfab.com/andrea.notarstefano"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Karelian Orthodox Chapel\" by andrea.notarstefano (https://sketchfab.com/3d-models/karelian-orthodox-chapel-0dbc0ad6c0e5447cb817711f2167f76f), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 56184,
+  "vertices": 55163,
+  "animations": 0,
+  "files": [
+    {
+      "path": "village-church.gltf.zip",
+      "md5": "f54a50f914156d90ed00cb72ef9e8b89",
+      "size": 19923742,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

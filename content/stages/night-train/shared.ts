@@ -377,6 +377,9 @@ export function calm(at: V3, inside: number | F, from = 0.21, to = 0.37): F {
   return as<F>(mix(float(inside as number), float(1), smoothstep(from, to, angle)));
 }
 
+/** What is left of the light of lamps and windows at an hour: they pale as the morning comes. */
+export const lampsByDay = (hour: F): F => as<F>(mix(float(1), float(0.4), smoothstep(0.55, 1, hour)));
+
 /** A colour of the manifest as it is written, for the shaders (the SDK's own `linear` comes out darker). */
 export function paint(hex: string): V3 {
   const c = new Color(hex);

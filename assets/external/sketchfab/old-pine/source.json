@@ -1,0 +1,25 @@
+{
+  "uid": "526fa2b9bc344bfdb663d0a16e308b8a",
+  "name": "Pine bonsai tree",
+  "page": "https://sketchfab.com/3d-models/pine-bonsai-tree-526fa2b9bc344bfdb663d0a16e308b8a",
+  "author": {
+    "name": "lannoo.niels",
+    "username": "lannoo.niels",
+    "profile": "https://sketchfab.com/lannoo.niels"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Pine bonsai tree\" by lannoo.niels (https://sketchfab.com/3d-models/pine-bonsai-tree-526fa2b9bc344bfdb663d0a16e308b8a), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 107305,
+  "vertices": 71144,
+  "animations": 0,
+  "files": [
+    {
+      "path": "old-pine.gltf.zip",
+      "md5": "762197c355ae65701abd1e5ad2cd2430",
+      "size": 9637480,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

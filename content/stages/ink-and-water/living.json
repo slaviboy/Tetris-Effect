@@ -71,7 +71,9 @@
     { "layer": "lake", "target": "glow", "drive": "release", "amount": 0.35, "role": "section" },
     { "layer": "blooms", "target": "glow", "drive": "swell", "amount": 0.35, "role": "large" },
     { "layer": "blooms", "target": "flow", "drive": "motion", "amount": 0.35, "role": "mid" },
-    { "layer": "cranes", "target": "glow", "drive": "energy", "amount": 0.2, "role": "mid" }
+    { "layer": "cranes", "target": "glow", "drive": "energy", "amount": 0.2, "role": "mid" },
+    { "layer": "koi", "target": "glow", "drive": "body", "amount": 0.25, "role": "large" },
+    { "layer": "koi", "target": "pace", "drive": "motion", "amount": 0.35, "role": "mid", "note": "they swim faster while the strings are plucked" }
   ],
   "events": [
     {
@@ -140,6 +142,10 @@
       "quantize": "beat",
       "cooldown": 8
     },
-    { "layer": "cranes", "on": "progress>=0.5", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 30 }
+    { "layer": "cranes", "on": "progress>=0.5", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 30 },
+    { "layer": "dragon", "on": "music:drop", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 120 },
+    { "layer": "dragon", "on": "perfect", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 60 },
+    { "layer": "dragon", "on": "progress>=0.9", "action": "pass", "params": {}, "quantize": "phrase", "cooldown": 60 },
+    { "layer": "dragon", "on": "combo>=7", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 90 }
   ]
 }

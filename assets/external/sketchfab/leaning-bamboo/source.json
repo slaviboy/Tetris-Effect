@@ -1,0 +1,25 @@
+{
+  "uid": "420d5be345904567a51466259c9476a2",
+  "name": "Bamboo",
+  "page": "https://sketchfab.com/3d-models/bamboo-420d5be345904567a51466259c9476a2",
+  "author": {
+    "name": "1-3D.com",
+    "username": "1-3D.com",
+    "profile": "https://sketchfab.com/1-3D.com"
+  },
+  "licence": "CC Attribution-ShareAlike",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "\"Bamboo\" by 1-3D.com (https://sketchfab.com/3d-models/bamboo-420d5be345904567a51466259c9476a2), CC Attribution-ShareAlike",
+  "downloaded": "2026-12-24",
+  "faces": 56684,
+  "vertices": 38345,
+  "animations": 0,
+  "files": [
+    {
+      "path": "leaning-bamboo.gltf.zip",
+      "md5": "d7f02875ec8fcf06226bb86a728bb80f",
+      "size": 1565485,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

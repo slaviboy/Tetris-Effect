@@ -1,26 +1,31 @@
-import { Vector4, type Object3D } from 'three/webgpu';
-import { abs, cameraPosition, dot, exp, float, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
+import { Group, Vector4, type Object3D } from 'three/webgpu';
+import { abs, cameraPosition, dot, exp, float, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, varying, vec3 } from 'three/tsl';
 import { colorUniform, currents, dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
-import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder } from './body';
+import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder, surfaceNodes } from './body';
+import { brushFigures, layParts, type BrushDot, type BrushPart } from './brush';
 import { as, closeSheet, GLOW, grainAt, mistNode, OPEN_MIST, openSheet, paintedBy, tickSheet, viewOf, WATER, type F, type V3, type V4 } from './sheet';
-import { evenWay, frameNode, headway, lampLight, layFigure, wayNode, type Laid, type Runner } from './way';
+import { evenWay, frameNode, headway, lampLight, lanternDots, layFigure, wayNode, type Laid, type Runner, type Tones } from './way';
 
 /**
  * Ink and Water: any model painted in this world's own ink.
  *
  * The built-in `model` layer draws a body in dots of its own light, which would stay the same while
  * the picture around it turns from silver to gold. Here a model's dots are painted as the cranes
- * are: silver by night, shell white and ink by day, each when the wet front reaches it, and lost in
- * the same mist as the ridge it stands on. A figure either **stands** (a boat, a pavilion, a pine: with its
- * reflection in the lake, rocking or swaying a little, with a lamp if it has one) or goes a **way**
- * (a fish under the surface, a dragon through the mist): then its body bends along the way, and a
- * wave runs through it from the head to the tail. The model needs no skeleton, only a straight pose.
+ * are: silver by night, shell white, ink and cinnabar by day, each when the wet front reaches it,
+ * and lost in the same mist as the ridge it stands on. A figure either **stands** (a boat, a pagoda,
+ * a pine: with its reflection in the lake, rocking or swaying a little, with a lamp if it has one)
+ * or goes a **way** (a fish under the surface, a dragon through the mist): then its body bends along
+ * the way, and a wave runs through it from the head to the tail. The model needs no skeleton, only a
+ * straight pose. What lives is drawn in dots; what is known by its outline and stands (leaves,
+ * roofs, a hull) can be laid on with a `brush` instead (brush.ts).
  */
 
 const schema = z.object({
   src: z.string(),
   /** Turns the model (degrees about x, then y, then z) upright and, if it goes a way, to look along -z. */
   turn: zVec3.default([0, 0, 0]),
+  /** `dots`: points on its surface; `brush`: the surface itself, painted (only for figures that stand). */
+  drawn: z.enum(['dots', 'brush']).default('dots'),
   /** Dots of one figure at High detail, and a dot's diameter against the figure's size. */
   count: z.number().int().min(20).max(30_000).default(3000),
   dot: z.number().positive().default(0.011),
@@ -29,18 +34,31 @@ const schema = z.object({
   wash: z.number().min(0).max(1).default(0.75),
   glow: z.number().min(0).default(0.7),
   solid: z.number().min(0).max(1).default(0.9),
+  /** The luminances (linear) between which the model's colours turn from ink into white, and how far its reds are painted in cinnabar. */
+  levels: z.tuple([z.number().min(0), z.number().positive()]).default([0.06, 0.4]),
+  red: z.number().min(0).max(1).default(0),
+  /** For a sculpt without a skin: ink on its back, white below and on all that stands out from its middle line by more than this share of its length. */
+  carve: z.number().positive().max(0.5).optional(),
   /** How far mist covers it (0: never). */
   mist: z.number().min(0).max(1).default(1),
   /** Figures that stand: where (y is above the lake, or above the ridge there), how high, how turned (degrees). */
   stand: z.array(z.object({ position: zVec3, size: z.number().positive(), yaw: z.number().default(0) })).max(12).default([]),
-  /** Strength of their reflection (0: they do not stand at the water). */
+  /** Strength of their reflection (0: they do not stand at the water). What of them lies under the water is not seen: a boat takes a `position` below 0. */
   mirror: z.number().min(0).max(1).default(0),
   /** Rocking on the water: degrees, and the seconds of one roll. */
   rock: z.tuple([z.number().min(0), z.number().positive()]).default([0, 6]),
   /** How far the air moves its top (share of its height); its foot stays where it is. */
   sway: z.number().min(0).max(0.5).default(0),
-  /** A lamp on it: where (figure heights from the middle of its foot), how far its light reaches, its colour and its light at night. */
-  lamp: z.object({ at: zVec3, radius: z.number().positive().default(0.35), color: zColor.default('#ffc98a'), light: z.number().min(0).default(2.4) }).optional(),
+  /** A lamp on it: where (figure heights from the middle of its foot), how far its light reaches, its colour and its light at night; and the lantern itself, if the model has none: how many dots, half its width and height, and the foot of the pole it hangs on. */
+  lamp: z
+    .object({
+      at: zVec3,
+      radius: z.number().positive().default(0.35),
+      color: zColor.default('#ffc98a'),
+      light: z.number().min(0).default(2.4),
+      lantern: z.object({ dots: z.number().int().min(0).max(600).default(120), wide: z.number().positive().default(0.08), high: z.number().positive().default(0.11), foot: zVec3 }).optional(),
+    })
+    .optional(),
   /** Progress of the run at which it is painted, from its foot upwards (0: there from the start). */
   arrive: z.number().min(0).max(1).default(0),
   /** Figures that go a way through the picture. */
@@ -84,11 +102,20 @@ export const inkFigures: ComponentFactory<Params> = {
     const s = openSheet(ctx);
     const { way } = p;
     const calm = ctx.quality.reducedMotion ? 0.35 : 1;
+    const tones: Tones = { levels: p.levels, red: p.red, carve: p.carve };
     let laid: Laid | null = null;
+    let parts: BrushPart[] = [];
     try {
       const gltf = await ctx.assets.loadGLTF(p.src);
-      laid = layFigure(sampleModelDots(gltf.scene as Object3D, Math.max(16, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles)), p.seed), p.turn, !way);
-      ctx.assets.release(p.src);
+      if (p.drawn === 'brush' && !way) {
+        // Its textures are painted from: the file stays open. The dots are its lantern, if it has one.
+        parts = layParts(gltf.scene as Object3D, p.turn);
+        const lantern = p.lamp?.lantern;
+        if (lantern) laid = lanternDots(lantern.dots, p.lamp!.at, lantern.wide, lantern.high, lantern.foot);
+      } else {
+        laid = layFigure(sampleModelDots(gltf.scene as Object3D, Math.max(16, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles)), p.seed), p.turn, !way, tones);
+        ctx.assets.release(p.src);
+      }
     } catch (err) {
       console.warn(`[ink-and-water] "${p.src}" is not painted:`, String(err));
     }
@@ -109,7 +136,7 @@ export const inkFigures: ComponentFactory<Params> = {
       positions.set(laid.place.subarray(from * 3, from * 3 + 3), i * 3);
       normals.set(laid.normal.subarray(from * 3, from * 3 + 3), i * 3);
       extra.set([Math.floor(i / per), laid.white[from]!, laid.along[from]!, ((from * 0.7549) % 1) * 0.6 + 0.7], i * 4);
-      extraB.set([mirrored ? 1 : 0, k < blank ? 1 : 0], i * 4);
+      extraB.set([mirrored ? 1 : 0, k < blank ? 1 : 0, laid.red[from]!], i * 4);
     }
     const table = (): Vector4[] => Array.from({ length: Math.max(1, figures) }, () => new Vector4());
     // One that stands: its foot and its height. One under way: how far its head is, how far aside and above it keeps.
@@ -129,57 +156,81 @@ export const inkFigures: ComponentFactory<Params> = {
     const pace = floatUniform(1);
     const beat = uniform(0);
 
+    /** A place on a body: on its surface in the figure's own space, whose it is, how far from its head, and 1 for its likeness in the lake. */
+    interface Spot {
+      readonly home: V3;
+      readonly normal: V3;
+      readonly figure: F;
+      readonly share: F;
+      readonly mirrored: F;
+    }
+    /** What the corners of a triangle hand on to the surface between them; a dot keeps it for itself. */
+    type Carry = (v: V3) => V3;
+
     /** Where a dot of a body under way is: on the way, as far behind the head as it is in the body. */
-    const going = (d: DotNodes, a: V4, b: V4) => {
+    const going = (d: Spot, a: V4, b: V4) => {
       const w = way!;
-      const share = d.extra.z;
+      const { share } = d;
       const { at: line, to } = wayNode(uWay, as<F>(b.y), stops, as<F>(a.x.sub(share.mul(b.x))));
       const { along, side, up } = frameNode(to);
       const reach = mix(float(w.head), float(1), share.mul(share)).mul(w.wave[0] * w.size * calm);
       const swing = sin(share.mul(w.wave[1]).sub(beat).mul(Math.PI * 2).add(b.z)).mul(reach);
-      const at = line.add(side.mul(d.home.x.mul(w.size).add(a.y).add(swing.mul(1 - w.upward)))).add(up.mul(d.home.y.mul(w.size).add(a.z).add(swing.mul(w.upward))));
-      const normal = side.mul(d.color.x).add(up.mul(d.color.y)).sub(along.mul(d.color.z));
-      return { at: as<V3>(at), real: as<V3>(at), normal: as<V3>(normal), size: float(w.size) as F, kept: as<F>(b.w) };
+      const at = as<V3>(line.add(side.mul(d.home.x.mul(w.size).add(a.y).add(swing.mul(1 - w.upward)))).add(up.mul(d.home.y.mul(w.size).add(a.z).add(swing.mul(w.upward)))));
+      const normal = side.mul(d.normal.x).add(up.mul(d.normal.y)).sub(along.mul(d.normal.z));
+      return { position: at, at, real: at, normal: as<V3>(normal), size: float(w.size) as F, kept: as<F>(b.w) };
     };
-    /** Where a dot of a body that stands is, rocked and moved by the air; or its likeness in the lake. */
-    const standing = (d: DotNodes, a: V4, b: V4) => {
+    /** Where a place of a body that stands is, rocked and moved by the air; or its likeness in the lake. */
+    const standing = (d: Spot, a: V4, b: V4, carry: Carry) => {
       const roll = sin(frameUniforms.time.mul((Math.PI * 2) / p.rock[1]).add(b.z)).mul((p.rock[0] * Math.PI * calm) / 180);
       const turn = (v: V3): V3 => as<V3>(vec3(v.x.mul(b.y).add(v.z.mul(b.x)), v.y, v.z.mul(b.y).sub(v.x.mul(b.x))));
       const local = turn(as<V3>(vec3(d.home.x.sub(d.home.y.mul(roll)), d.home.y.add(d.home.x.mul(roll)), d.home.z)));
       const air = currents(as<V3>(local.mul(2.2).add(a.xyz)), as<F>(s.u.flowClock.mul(0.8))).mul(d.home.y.max(0).pow(1.6).mul(p.sway * calm));
-      const real = a.xyz.add(local.add(air).mul(a.w));
-      const under = d.extraB.x;
-      const view = viewOf(as<V3>(real));
-      const wave = sin(view.el.mul(7).add(s.u.waterClock.mul(1.3))).mul(a.w).mul(0.02 * calm);
-      const at = vec3(real.x.add(wave.mul(under)), mix(real.y, float(WATER * 2).sub(real.y), under), real.z);
-      const broken = grainAt(s, as<F>(view.az.div(23)), as<F>(d.home.y.mul(0.7).add(s.u.waterClock.mul(0.03)))).w;
+      const there = as<V3>(a.xyz.add(local.add(air).mul(a.w)));
+      const under = d.mirrored;
+      const wave = sin(viewOf(there).el.mul(7).add(s.u.waterClock.mul(1.3))).mul(a.w).mul(0.02 * calm);
+      const position = as<V3>(vec3(there.x.add(wave.mul(under)), mix(there.y, float(WATER * 2).sub(there.y), under), there.z));
+      const real = carry(there);
+      const broken = grainAt(s, as<F>(viewOf(real).az.div(23)), as<F>(d.home.y.mul(0.7).add(s.u.waterClock.mul(0.03)))).w;
+      // A hull draws water: what lies under the surface shows neither itself nor its likeness.
+      const over = p.mirror > 0 ? smoothstep(WATER - 0.02, WATER + 0.06, real.y) : float(1);
       const mirrored = exp(d.home.y.mul(-1.3)).mul(p.mirror).mul(smoothstep(0.3, 0.66, broken));
-      // It is painted from the foot upwards.
-      const painted = smoothstep(d.home.y.mul(0.8), d.home.y.mul(0.8).add(0.2), b.w);
-      return { at: as<V3>(at), real: as<V3>(real), normal: turn(d.color), size: as<F>(a.w), kept: as<F>(painted.mul(mix(float(1), mirrored, under))) };
+      // It is painted from the foot upwards; a lamp may hang higher than its top.
+      const from = d.home.y.clamp(0, 1).mul(0.8);
+      const painted = smoothstep(from, from.add(0.2), b.w);
+      return { position, at: carry(position), real, normal: carry(turn(d.normal)), size: as<F>(a.w), kept: as<F>(painted.mul(over).mul(mix(float(1), mirrored, under))) };
     };
-    const nodes = (d: DotNodes) => {
-      const f = int(d.extra.x.add(0.5));
-      const m = (way ? going : standing)(d, as<V4>(uWhere.element(f)), as<V4>(uHow.element(f)));
+    /** Where a place on a body is, how it is turned to the eye, and how much of it the mist leaves. */
+    const seat = (d: Spot, carry: Carry) => {
+      const f = int(d.figure.add(0.5));
+      const [a, b, v] = [as<V4>(uWhere.element(f)), as<V4>(uHow.element(f)), as<V4>(uVeil.element(f))];
+      const m = way ? going(d, a, b) : standing(d, a, b, carry);
       const normal = normalize(m.normal.add(vec3(0, 1e-5, 0)));
       const facing = abs(dot(normal, normalize(cameraPosition.sub(m.at))));
-      const rim = as<F>(smoothstep(0.5, 0.08, facing));
-      const v = as<V4>(uVeil.element(f));
       const view = viewOf(m.real);
       const clear = float(1).sub(mistNode(s, view.az, view.el, as<F>(view.el.sub(v.y).div(v.z.max(0.05))), as<F>(v.x)).mul(p.mist));
-      const shown = as<F>(m.kept.mul(clear));
-      const inks = bodyNodes(s, m.at, as<F>(d.extra.y), rim, as<F>(d.extraB.y), shown, p, as<F>(glow), as<F>(normal.y));
-      if (!p.lamp || !lamp) return { ...m, rim, shown, inks, pale: s.tones.moonlit };
-      // By day the lamp is out; at night it is the warmest thing in the picture, and small.
-      const lit = lampLight(as<F>(length(d.home.sub(vec3(...p.lamp.at)))), p.lamp.radius).mul(p.lamp.light).mul(inks.night).mul(shown).mul(float(1).sub(d.extraB.y)).div(GLOW);
-      const warm = lamp.div(max(lamp.x, max(lamp.y, lamp.z)));
+      return { ...m, rim: as<F>(smoothstep(0.5, 0.08, facing)), lit: as<F>(normal.y), shown: as<F>(m.kept.mul(clear)) };
+    };
+    // By day the lamp is out; at night it is the warmest thing in the picture, and small.
+    const warm = lamp ? as<V3>(lamp.div(max(lamp.x, max(lamp.y, lamp.z)))) : null;
+    const lampOn = (home: V3, night: F): F => as<F>(lampLight(as<F>(length(home.sub(vec3(...p.lamp!.at)))), p.lamp!.radius).mul(p.lamp!.light).mul(night));
+
+    const nodes = (d: DotNodes) => {
+      const m = seat({ home: d.home, normal: d.color, figure: d.extra.x, share: d.extra.z, mirrored: d.extraB.x }, (v) => v);
+      const inks = bodyNodes(s, m.at, { white: as<F>(d.extra.y), red: as<F>(d.extraB.z), rim: m.rim, lit: m.lit }, as<F>(d.extraB.y), m.shown, p, as<F>(glow));
+      if (!warm) return { ...m, inks, pale: s.tones.moonlit };
+      const lit = lampOn(d.home, inks.night).mul(d.extra.y.mul(0.8).add(0.2)).mul(m.shown).mul(float(1).sub(d.extraB.y)).div(GLOW);
       const shine = as<F>(inks.shine.add(lit).clamp(0, 1));
-      return { ...m, rim, shown, inks: { ...inks, shine }, pale: as<V3>(mix(s.tones.moonlit, warm, lit.div(max(inks.shine.add(lit), 1e-4)))) };
+      return { ...m, inks: { ...inks, shine }, pale: as<V3>(mix(s.tones.moonlit, warm, lit.div(max(inks.shine.add(lit), 1e-4)))) };
     };
     let last: { d: DotNodes; n: ReturnType<typeof nodes> } | null = null;
     const of = (d: DotNodes) => {
       if (last?.d !== d) last = { d, n: nodes(d) };
       return last.n;
+    };
+    const painted = (d: BrushDot) => {
+      const m = seat({ home: d.home, normal: d.normal, figure: as<F>(d.who.x), share: as<F>(float(0)), mirrored: as<F>(d.who.y) }, (v) => as<V3>(varying(v)));
+      const { cover, color, night } = surfaceNodes(s, m.at, { white: d.white, red: d.red, rim: m.rim, lit: m.lit }, m.shown, p, as<F>(glow));
+      return { position: m.position, cover, color: warm ? as<V3>(color.add(warm.mul(lampOn(d.home, night).mul(d.white.mul(0.7).add(0.3))))) : color };
     };
     // What swims lies under the strokes that are painted on the lake.
     const sunk = way ? way.lines.every((l) => l.every((q) => q[1] < WATER)) : false;
@@ -194,7 +245,7 @@ export const inkFigures: ComponentFactory<Params> = {
       minPixels: 1.1,
       haze: { color: '#000000', density: 1e-6 },
       name: 'ink:figures',
-      renderOrder: sunk ? -17 : -14,
+      renderOrder: sunk ? -17 : -13,
       position: (d) => of(d).at,
       scale: (d) => {
         const m = of(d);
@@ -203,6 +254,11 @@ export const inkFigures: ComponentFactory<Params> = {
       light: (d) => bodyLight(s, of(d).inks, of(d).pale),
       opacity: (d) => bodyOpacity(of(d).inks),
     });
+
+    const brushed = brushFigures(s, parts, figures, p.mirror > 0, tones, painted, -14);
+    const object = new Group();
+    object.name = 'ink:figures';
+    object.add(cloud.object, ...brushed.meshes);
 
     const rand = seeded(p.seed * 71 + 13);
     const spread = (reach: number): number => (rand() * 2 - 1) * reach;
@@ -233,8 +289,9 @@ export const inkFigures: ComponentFactory<Params> = {
       });
       cloud.object.visible = n > 0 && any && presence > 1e-3;
     };
-    const stand = (progress: number, light: number, dt: number): void => {
+    const stand = (progress: number, light: number, dt: number, presence: number): void => {
       const come = p.arrive <= 0 ? 1 : paintedBy(progress, light) >= p.arrive ? 1 : 0;
+      let any = false;
       p.stand.forEach((o, i) => {
         const h = how[i]!;
         if (first) {
@@ -245,10 +302,13 @@ export const inkFigures: ComponentFactory<Params> = {
           h.set(Math.sin((o.yaw * Math.PI) / 180), Math.cos((o.yaw * Math.PI) / 180), phases[i]!, come);
         }
         h.w += Math.max(-dt / 3, Math.min(dt / s.params.painting, come - h.w));
+        any = any || h.w > 0;
       });
+      cloud.object.visible = n > 0 && any && presence > 1e-3;
+      for (const m of brushed.meshes) m.visible = any && presence > 1e-3;
     };
     return {
-      object: cloud.object,
+      object,
       reactive: { glow, pace, density: cloud.reactive.density, dotSize: cloud.reactive.size },
       update(frame) {
         tickSheet(s, ctx, frame);
@@ -257,7 +317,7 @@ export const inkFigures: ComponentFactory<Params> = {
         if (way) {
           beat.value = (beat.value + dt * way.wave[2] * pace.value * calm) % 1;
           walk(way, frame.presence);
-        } else stand(frame.game.progress, frame.game.daylight ?? 1, dt);
+        } else stand(frame.game.progress, frame.game.daylight ?? 1, dt, frame.presence);
         first = false;
       },
       onCall(call) {
@@ -269,6 +329,8 @@ export const inkFigures: ComponentFactory<Params> = {
       setPresence: cloud.setPresence,
       dispose() {
         cloud.dispose();
+        brushed.dispose();
+        if (parts.length > 0) ctx.assets.release(p.src);
         closeSheet(ctx, s);
       },
     };

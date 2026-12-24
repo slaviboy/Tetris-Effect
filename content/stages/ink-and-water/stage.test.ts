@@ -8,7 +8,6 @@ import { inkMountains } from './mountains';
 import { inkPaper } from './paper';
 import { inkPlumes } from './plumes';
 import { closeSheet, GROUPS, openSheet, WATER, type Sheet } from './sheet';
-import slots from './slots.json';
 import stage from './stage.json';
 import { inkWater } from './water';
 
@@ -31,7 +30,7 @@ interface Built {
   dispose(): void;
 }
 
-async function build(quality: Partial<QualityInfo> = {}, more: readonly Layer[] = []): Promise<Built> {
+async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const files = { held: 0 };
   const ground: Built['ground'] = { height: null, water: null };
   // Something with a body and two wings in place of the models' files.
@@ -46,7 +45,7 @@ async function build(quality: Partial<QualityInfo> = {}, more: readonly Layer[] 
     ground: { height: (x: number, z: number) => ground.height?.(x, z) ?? -200, provide: (fn: Built['ground']['height']) => (ground.height = fn), surface: () => WATER, setWaterLevel: (y: number | null) => (ground.water = y) },
   } as unknown as EnvironmentContext;
   const layers = new Map<string, EnvironmentComponent>();
-  for (const l of [...LAYERS, ...more]) {
+  for (const l of LAYERS) {
     const c = FACTORIES.get(l.type)!;
     layers.set(l.id, await c.create(ctx, c.schema.parse(l.params)));
   }
@@ -111,23 +110,25 @@ describe('Ink and Water, built', () => {
   });
   afterAll(() => high.dispose());
 
-  it('has all its layers, and gives the models back when their dots are taken', () => {
-    expect([...high.layers.keys()]).toEqual(['paper', 'mountains', 'lake', 'blooms', 'cranes']);
-    expect(high.files.held).toBe(0);
+  it('has all its layers, gives the models back when their dots are taken, and keeps the four whose pictures it paints with', () => {
+    expect([...high.layers.keys()]).toEqual(['paper', 'mountains', 'lake', 'blooms', 'cranes', 'koi', 'boat', 'pine', 'pavilion', 'bamboo', 'dragon']);
+    expect(high.files.held).toBe(4);
     expect(high.ground.water).toBe(WATER);
   });
 
   it('keeps to its share of the machine at High', () => {
-    expect(drawn(high).length).toBeLessThanOrEqual(10);
+    // The stand-in for the models here has two materials: a brushed figure is four draw calls, black and light for each.
+    expect(drawn(high).length).toBeLessThanOrEqual(20);
     high.all(clear(4));
+    high.call('dragon', 'pass');
     high.run(4, DAY);
-    // With the cranes in the air and everything painted.
+    // With the cranes and the dragon in the air and everything painted.
     expect(names(high).some((n) => n.startsWith('ink:cranes'))).toBe(true);
-    expect(drawn(high).length).toBeLessThanOrEqual(14);
-    expect(dots(high)).toBeLessThanOrEqual(130_000);
-    expect(dots(high)).toBeGreaterThan(100_000);
+    expect(drawn(high).length).toBeLessThanOrEqual(33);
+    expect(dots(high)).toBeLessThanOrEqual(160_000);
+    expect(dots(high)).toBeGreaterThan(120_000);
     let points = 0;
-    for (const o of drawn(high)) if (o instanceof Mesh) points += (o.geometry.index?.count ?? 0) / 3;
+    for (const o of drawn(high)) if (o instanceof Mesh && !/figure|brushed/.test(o.name)) points += (o.geometry.index?.count ?? 0) / 3;
     expect(points).toBeLessThan(12_000);
   });
 
@@ -141,6 +142,11 @@ describe('Ink and Water, built', () => {
     lots.forEach((o, i) => expect(o.name).toBe(i % 2 === 0 ? 'ink:behind' : 'ink:mountains'));
     expect(at('ink:moss')).toBeGreaterThan(lots[lots.length - 1]!.renderOrder);
     expect(at('ink:cranes')).toBeGreaterThan(at('ink:plumes'));
+    // The figures come after the land they stand on and before what drifts in front of it; what swims lies under the lake's own strokes.
+    expect(at('ink:behind-figure')).toBeGreaterThan(at('ink:moss'));
+    expect(at('ink:brushed')).toBeGreaterThan(at('ink:behind-figure'));
+    expect(at('ink:brushed')).toBeLessThan(at('ink:plumes'));
+    expect(high.layers.get('koi')!.object.children[0]!.renderOrder).toBeLessThan(drawn(high).find((o) => o.name.startsWith('ink:lake'))!.renderOrder);
   });
 
   it('is land where the mountains stand, for whatever will be put on them', () => {
@@ -252,15 +258,15 @@ describe('a run through it', () => {
   });
 });
 
-describe('Ink and Water at other qualities, and with the models that are still to come', () => {
+describe('Ink and Water at other qualities, and its figures', () => {
   it('holds its budget at Ultra and asks for much less at Low', async () => {
     const ultra = await build({ detail: 'ultra' });
     ultra.run(0.1);
-    expect(dots(ultra)).toBeLessThanOrEqual(130_000 * 1.4);
+    expect(dots(ultra)).toBeLessThanOrEqual(160_000 * 1.4);
     ultra.dispose();
     const low = await build({ detail: 'low' });
     low.run(0.1);
-    expect(dots(low)).toBeLessThan(130_000 * 0.36);
+    expect(dots(low)).toBeLessThan(160_000 * 0.36);
     expect(dots(low)).toBeGreaterThan(20_000);
     low.dispose();
   });
@@ -278,24 +284,23 @@ describe('Ink and Water at other qualities, and with the models that are still t
     expect(calm / lively).toBeCloseTo(0.35, 2);
   });
 
-  it('takes the figures of slots.json: they stand from their moment on, and the dragon comes when it is called', async () => {
-    const more = slots.map((q) => q.layer) as unknown as Layer[];
-    const b = await build({}, more);
+  it('has its figures standing from their moment on, and the dragon comes when it is called', async () => {
+    const b = await build();
+    const shown = (id: string): boolean => drawn(b).some((o) => o.parent === b.layers.get(id)!.object);
     b.run(0.1);
-    expect(b.files.held).toBe(0);
-    const shown = (id: string): boolean => {
-      const { object } = b.layers.get(id)!;
-      return drawn(b).some((o) => o === object || o.parent === object);
-    };
-    expect(shown('dragon')).toBe(false);
-    for (const id of ['koi', 'boat', 'bamboo']) expect(shown(id), id).toBe(true);
+    // A run begins with the boat, the bamboo and the koi; the pagoda and the pine are painted on the way.
+    expect(['koi', 'boat', 'pine', 'pavilion', 'bamboo', 'dragon'].filter(shown)).toEqual(['koi', 'boat', 'bamboo']);
+    b.run(1, { progress: 0.36, daylight: 0.3 });
+    expect([shown('pavilion'), shown('pine')]).toEqual([true, false]);
+    b.run(1, { progress: 0.5, daylight: 0.8 });
+    expect(shown('pine')).toBe(true);
     b.call('dragon', 'pass');
     b.run(3);
     expect(shown('dragon')).toBe(true);
     b.run(30);
     expect(shown('dragon')).toBe(false);
-    expect(dots(b)).toBeLessThanOrEqual(160_000);
     b.dispose();
+    expect(b.files.held).toBe(0);
   });
 
   it('lets go of everything it took', async () => {
@@ -342,7 +347,7 @@ describe('its manifest', () => {
     expect(onBeat.map((r) => `${r.layer}.${r.target}`)).toEqual(['paper.ripple']);
     expect(living.music.length).toBeGreaterThanOrEqual(10);
     expect(living.music.length).toBeLessThanOrEqual(20);
-    expect(living.events.length).toBeLessThanOrEqual(9);
+    expect(living.events.filter((e) => e.layer !== 'dragon').length).toBeLessThanOrEqual(9);
     b.dispose();
   });
 });

@@ -1,0 +1,25 @@
+{
+  "uid": "293eff95dafc409f8d203374e0ff45be",
+  "name": "Ice Castles NY — Ice Formations",
+  "page": "https://sketchfab.com/3d-models/ice-castles-ny-ice-formations-293eff95dafc409f8d203374e0ff45be",
+  "author": {
+    "name": "Katie Alois",
+    "username": "kalois",
+    "profile": "https://sketchfab.com/kalois"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Ice Castles NY — Ice Formations\" by Katie Alois (https://sketchfab.com/3d-models/ice-castles-ny-ice-formations-293eff95dafc409f8d203374e0ff45be), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 335490,
+  "vertices": 199459,
+  "animations": 0,
+  "files": [
+    {
+      "path": "ice-tower.gltf.zip",
+      "md5": "fadb7319dc3d18a093b7784564693cd9",
+      "size": 55469119,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

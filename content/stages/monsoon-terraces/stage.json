@@ -286,6 +286,260 @@
           "play": 0.25,
           "seed": 11
         }
+      },
+      {
+        "id": "buffalo",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/water-buffalo.glb",
+          "render": "particles",
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
+          "instances": [
+            { "position": [32.8, -0.35, -30.5], "scale": 2.074, "walk": { "to": [31, -0.35, -29.6], "via": [[32.6, -0.35, -31.8], [32.5, -0.35, -32.8], [30.7, -0.35, -31.9], [30.9, -0.35, -30.8]], "closed": true, "smooth": true, "speed": 0.8, "phase": 0.1, "ease": 2.4, "stroll": 0.15, "tilt": false, "stops": [{ "at": 0.22, "for": 34, "clip": "Graze" }, { "at": 0.55, "for": 21, "clip": "LookUp" }, { "at": 0.86, "for": 40, "clip": "Graze" }] } },
+            { "position": [28.9, -0.25, -36.3], "scale": 1.296, "walk": { "to": [28, -0.25, -35.9], "via": [[28.3, -0.25, -36.9], [27.7, -0.25, -37.6], [27, -0.25, -37], [27.5, -0.25, -36.4]], "closed": true, "smooth": true, "speed": 0.7, "phase": 0.62, "ease": 1.4, "stroll": 0.25, "tilt": false, "stops": [{ "at": 0.3, "for": 13, "clip": "LookUp" }, { "at": 0.78, "for": 24, "clip": "Graze" }] } },
+            { "position": [-44.8, -0.35, -76.7], "scale": 2.148, "walk": { "to": [-42.1, -0.35, -75.4], "via": [[-45.4, -0.35, -74.3], [-45.8, -0.35, -71.7], [-42.8, -0.35, -71.5], [-42.6, -0.35, -73.4]], "closed": true, "smooth": true, "speed": 0.9, "phase": 0.4, "ease": 2.4, "stroll": 0.15, "tilt": false, "stops": [{ "at": 0.35, "for": 45, "clip": "Graze" }, { "at": 0.8, "for": 28, "clip": "Graze" }] } }
+          ],
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 4500,
+            "even": true,
+            "size": 0.13,
+            "brightness": 2.3,
+            "tint": "#a5988a",
+            "colorMix": 0.15,
+            "shading": 0.6,
+            "light": [0.45, 0.6, -0.65],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.08,
+            "spread": 3,
+            "wind": [1, 0.8, 0],
+            "clearWave": 0.5,
+            "seed": 3,
+            "occlude": { "fill": 0.9, "color": "#1d1b1a" },
+            "glow": {
+              "color": "#b9cdf0",
+              "textureMix": 0.25,
+              "core": 0.32,
+              "edge": 1.3,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.03,
+              "shedLife": 2.2,
+              "shedSpread": 0.7,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.8,
+              "size": 1.2,
+              "brightness": 1
+            }
+          }
+        },
+        "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -1.08, "min": 0 }]
+      },
+      {
+        "id": "ibises",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/white-ibis.glb",
+          "render": "particles",
+          "recenter": false,
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "animation": { "clip": "Take 001", "speed": 0.9, "vary": 0.14 },
+          "instances": [
+            { "position": [-42, -0.12, -34.5], "yaw": 180, "scale": 1.4 },
+            { "position": [-45.9, -0.12, -39.3], "yaw": 45, "scale": 1.3 },
+            { "position": [-45.5, -0.12, -44.5], "yaw": 0, "scale": 1.45 },
+            { "position": [-34.6, -0.12, -48.6], "yaw": 180, "scale": 1.35 },
+            { "position": [-31.95, -0.12, -35.57], "yaw": 195, "scale": 1.4 },
+            { "position": [38.2, -0.12, -44.8], "yaw": 45, "scale": 1.3 },
+            { "position": [33.8, -0.12, -40.7], "yaw": 45, "scale": 1.4 }
+          ],
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 900,
+            "even": true,
+            "size": 0.11,
+            "brightness": 1.2,
+            "tint": "#ffffff",
+            "colorMix": 0.1,
+            "shading": 0.45,
+            "light": [0.45, 0.6, -0.65],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.08,
+            "spread": 3,
+            "wind": [1, 0.8, 0],
+            "clearWave": 0.5,
+            "seed": 5,
+            "occlude": { "fill": 0.9, "color": "#b9c6cc" },
+            "glow": {
+              "color": "#dbe8ff",
+              "textureMix": 0.25,
+              "core": 0.32,
+              "edge": 1.3,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.03,
+              "shedLife": 2.2,
+              "shedSpread": 0.7,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.6,
+              "size": 1.2,
+              "brightness": 1
+            }
+          }
+        },
+        "bind": [
+          { "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 },
+          { "feature": "game.night", "mode": "mul", "curve": "linear", "attackMs": 3000, "releaseMs": 3000, "target": "visible", "amount": -1.15, "min": 0 }
+        ]
+      },
+      {
+        "id": "ibises-flying",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/stork.glb",
+          "render": "particles",
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "animation": { "clip": "Take 001", "speed": 10, "vary": 0.1 },
+          "reveal": { "from": 1, "to": 1, "unlock": 2, "hold": 24 },
+          "instances": [
+            { "position": [-71.1, -1.6, -64.9], "scale": 0.76, "snapToGround": false, "walk": { "to": [-65.4, -2.3, -77.6], "via": [[-71.4, -3.1, -48.8], [-66.2, -4.8, -35.5], [-57.5, -4.3, -30], [-48.6, -2.3, -34.4], [-42.9, -1.6, -47.1], [-42.6, -3.1, -63.2], [-47.8, -4.8, -76.5], [-56.5, -4.3, -82]], "closed": true, "smooth": true, "speed": 7, "phase": 0.02, "bank": 22 }, "yaw": 180 },
+            { "position": [-69.7, -1, -64.1], "scale": 0.72, "snapToGround": false, "walk": { "to": [-64, -1.7, -76.8], "via": [[-70, -2.5, -48], [-64.8, -4.2, -34.7], [-56.1, -3.7, -29.2], [-47.2, -1.7, -33.6], [-41.5, -1, -46.3], [-41.2, -2.5, -62.4], [-46.4, -4.2, -75.7], [-55.1, -3.7, -81.2]], "closed": true, "smooth": true, "speed": 7, "phase": 0.067, "bank": 22 }, "yaw": 180 },
+            { "position": [-72.2, -2.1, -65.5], "scale": 0.8, "snapToGround": false, "walk": { "to": [-66.5, -2.8, -78.2], "via": [[-72.5, -3.6, -49.4], [-67.3, -5.3, -36.1], [-58.6, -4.8, -30.6], [-49.7, -2.8, -35], [-44, -2.1, -47.7], [-43.7, -3.6, -63.8], [-48.9, -5.3, -77.1], [-57.6, -4.8, -82.6]], "closed": true, "smooth": true, "speed": 7, "phase": 0.114, "bank": 22 }, "yaw": 180 },
+            { "position": [-70.4, -0.7, -65.9], "scale": 0.74, "snapToGround": false, "walk": { "to": [-64.7, -1.4, -78.6], "via": [[-70.7, -2.2, -49.8], [-65.5, -3.9, -36.5], [-56.8, -3.4, -31], [-47.9, -1.4, -35.4], [-42.2, -0.7, -48.1], [-41.9, -2.2, -64.2], [-47.1, -3.9, -77.5], [-55.8, -3.4, -83]], "closed": true, "smooth": true, "speed": 7, "phase": 0.161, "bank": 22 }, "yaw": 180 },
+            { "position": [-71.7, -1.4, -63.7], "scale": 0.78, "snapToGround": false, "walk": { "to": [-66, -2.1, -76.4], "via": [[-72, -2.9, -47.6], [-66.8, -4.6, -34.3], [-58.1, -4.1, -28.8], [-49.2, -2.1, -33.2], [-43.5, -1.4, -45.9], [-43.2, -2.9, -62], [-48.4, -4.6, -75.3], [-57.1, -4.1, -80.8]], "closed": true, "smooth": true, "speed": 7, "phase": 0.208, "bank": 22 }, "yaw": 180 },
+            { "position": [-70, -2.3, -64.6], "scale": 0.72, "snapToGround": false, "walk": { "to": [-64.3, -3, -77.3], "via": [[-70.3, -3.8, -48.5], [-65.1, -5.5, -35.2], [-56.4, -5, -29.7], [-47.5, -3, -34.1], [-41.8, -2.3, -46.8], [-41.5, -3.8, -62.9], [-46.7, -5.5, -76.2], [-55.4, -5, -81.7]], "closed": true, "smooth": true, "speed": 7, "phase": 0.255, "bank": 22 }, "yaw": 180 }
+          ],
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 1200,
+            "even": true,
+            "size": 0.14,
+            "brightness": 1.2,
+            "tint": "#ffffff",
+            "colorMix": 0.1,
+            "shading": 0.45,
+            "light": [0.45, 0.6, -0.65],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.08,
+            "spread": 3,
+            "wind": [1, 0.8, 0],
+            "clearWave": 0.5,
+            "seed": 6,
+            "occlude": { "fill": 0.88, "color": "#b9c6cc" },
+            "glow": {
+              "color": "#dbe8ff",
+              "textureMix": 0.25,
+              "core": 0.32,
+              "edge": 1.3,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.03,
+              "shedLife": 2.2,
+              "shedSpread": 0.7,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.6,
+              "size": 1.2,
+              "brightness": 1,
+              "trail": { "share": 0.3, "seconds": 1.1, "spread": 0.35, "rise": 0, "threads": 80, "speed": [2, 8], "size": 0.8, "brightness": 0.6 }
+            }
+          }
+        },
+        "bind": [{ "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "glow", "amount": -0.95, "min": 0 }]
+      },
+      {
+        "id": "stilt-house",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/stilt-house.glb",
+          "render": "solid",
+          "exposure": 0.8,
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "ground": { "color": "#6f7a6c", "height": 1 },
+          "materials": [{ "match": "^window$", "preset": "emissive", "color": "#3a2412", "emissive": "#ffb45e", "emissiveIntensity": 3.4, "musicGlow": 0.1 }],
+          "instances": [{ "position": [-73.8, -0.2, -92.7], "yaw": 38, "scale": 0.11 }]
+        },
+        "bind": [
+          { "feature": "game.daylight", "mode": "mul", "curve": "linear", "attackMs": 5000, "releaseMs": 5000, "target": "emissive", "amount": -0.97, "min": 0.02 }
+        ]
+      },
+      {
+        "id": "palms",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coconut-palm-tall.glb",
+          "render": "solid",
+          "exposure": 0.7,
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "ground": { "color": "#39431f", "height": 0.25 },
+          "instances": [
+            { "position": [-42, -0.15, -19.6], "yaw": 160, "scale": 3.342 },
+            { "position": [37.5, -0.15, -19.8], "yaw": 70, "scale": 2.944 },
+            { "position": [44.9, -0.15, -39.8], "yaw": 330, "scale": 2.546 },
+            { "position": [-58.3, -0.15, -81.9], "yaw": 95, "scale": 2.705 },
+            { "position": [63.5, -0.15, -91.6], "yaw": 15, "scale": 2.864 }
+          ],
+          "recenter": false
+        }
+      },
+      {
+        "id": "palms-leaning",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/coconut-palm-leaning.glb",
+          "render": "solid",
+          "exposure": 0.7,
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "ground": { "color": "#39431f", "height": 0.25 },
+          "instances": [
+            { "position": [-38.3, -0.15, -16.5], "yaw": 165, "scale": 2.946 },
+            { "position": [-38.5, -0.15, -40], "yaw": 200, "scale": 2.636 },
+            { "position": [45.3, -0.15, -22.7], "yaw": 15, "scale": 3.101 },
+            { "position": [-63.1, -0.15, -84.8], "yaw": 150, "scale": 2.326 }
+          ],
+          "recenter": false
+        }
+      },
+      {
+        "id": "bamboo",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/bamboo-clump.glb",
+          "render": "solid",
+          "exposure": 0.7,
+          "haze": { "color": "#8ba6b5", "density": 0.0027 },
+          "ground": { "color": "#4c5a2b", "height": 1 },
+          "instances": [
+            { "position": [-65.4, -0.2, -51.5], "yaw": 30, "scale": 5.352 },
+            { "position": [-65.4, -0.2, -100.6], "yaw": 200, "scale": 4.969 },
+            { "position": [-90.8, -0.2, -98.7], "yaw": 115, "scale": 6.116 },
+            { "position": [61.6, -0.2, -61.5], "yaw": 290, "scale": 5.543 },
+            { "position": [82.7, -0.2, -66], "yaw": 75, "scale": 5.734 },
+            { "position": [64.4, -0.2, -111], "yaw": 340, "scale": 4.587 },
+            { "position": [84.2, -0.2, -112], "yaw": 150, "scale": 5.734 }
+          ]
+        }
       }
     ]
   },

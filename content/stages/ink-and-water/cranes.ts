@@ -138,7 +138,7 @@ export const inkCranes: ComponentFactory<Params> = {
     };
     const layers = (d: DotNodes) => {
       const m = of(d);
-      return bodyNodes(s, m.at, as<F>(d.extra.z), m.rim, as<F>(d.extraB.x), m.shown, p, as<F>(glow), m.lit);
+      return bodyNodes(s, m.at, { white: as<F>(d.extra.z), rim: m.rim, lit: m.lit }, as<F>(d.extraB.x), m.shown, p, as<F>(glow));
     };
     let laid: { d: DotNodes; n: ReturnType<typeof layers> } | null = null;
     const layersOf = (d: DotNodes) => {

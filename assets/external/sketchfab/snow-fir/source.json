@@ -1,0 +1,25 @@
+{
+  "uid": "7afc4ca23dd84adea90dc0ba8506c500",
+  "name": "Snow Pine Tree and Bush Pack LOWPOLY",
+  "page": "https://sketchfab.com/3d-models/snow-pine-tree-and-bush-pack-lowpoly-7afc4ca23dd84adea90dc0ba8506c500",
+  "author": {
+    "name": "sixonetwo",
+    "username": "evan4129",
+    "profile": "https://sketchfab.com/evan4129"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Snow Pine Tree and Bush Pack LOWPOLY\" by sixonetwo (https://sketchfab.com/3d-models/snow-pine-tree-and-bush-pack-lowpoly-7afc4ca23dd84adea90dc0ba8506c500), CC Attribution",
+  "downloaded": "2026-12-24",
+  "faces": 1246,
+  "vertices": 1029,
+  "animations": 0,
+  "files": [
+    {
+      "path": "snow-fir.gltf.zip",
+      "md5": "0afec24e8dfdbcfcf9f625767687aa71",
+      "size": 40463331,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

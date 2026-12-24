@@ -4,14 +4,14 @@ import { it } from 'vitest';
 import { EYE, Terraces, inPicture, onBank, seenAt } from './terraces';
 import { DEFAULT_LAND } from './landShape';
 
-// A tool, not a test: lays out the ways and places of slots.json on the steps of the land and says how
+// A tool, not a test: lays out the buffalo's ways and the places of the trees on the steps of the land and says how
 // much room they have. Needed again only if the land (`shape` of the layer `land`, landShape.ts) or a
-// place in slots.json changes. How to use it:
+// place in stage.json changes. How to use it:
 //   1. copy this file to content/stages/monsoon-terraces/ways.test.ts
 //   2. cd "D:/Projects/Web/TetrisEffect" && npx vitest run content/stages/monsoon-terraces/ways.test.ts
 //   3. read ways.txt and ways.json beside this file, and delete the copy (`node:fs` fails the typecheck)
 // ways.json: for each walker six points [x, offset from the ground, z] of a closed round. In
-// slots.json the first is `position`, the last is `walk.to`, the four between them are `walk.via`.
+// stage.json the first is `position`, the last is `walk.to`, the four between them are `walk.via`.
 // It reads DEFAULT_LAND, so a new `shape` has to be in landShape.ts as well as in stage.json.
 it('lays out ways', () => {
   const land = new Terraces(DEFAULT_LAND);

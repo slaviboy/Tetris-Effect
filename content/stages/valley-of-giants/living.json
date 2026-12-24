@@ -23,7 +23,16 @@
     { "layer": "sky", "target": "milkyWay", "drive": "calm", "amount": 0.35, "role": "section", "note": "the sky opens when the music rests" }
   ],
   "events": [
-    { "layer": "herds", "on": "ambient", "every": [50, 100], "action": "pass", "quantize": "bar", "cooldown": 45, "group": "plain", "weight": 2 },
+    { "layer": "hunter", "on": "ambient", "every": [60, 110], "action": "pass", "quantize": "bar", "cooldown": 50, "group": "plain", "weight": 2 },
+    {
+      "layer": "flyers",
+      "on": "ambient",
+      "every": [9, 20],
+      "action": "clip",
+      "quantize": "none",
+      "cooldown": 6,
+      "params": { "clip": "04_Flapping_Flight", "instances": "random", "fade": 0.9 }
+    },
     {
       "layer": "fragments",
       "on": "ambient",
