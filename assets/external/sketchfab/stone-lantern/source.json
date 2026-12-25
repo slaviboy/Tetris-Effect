@@ -1,0 +1,25 @@
+{
+  "uid": "42cf428c58b344b288680ae7efdb2274",
+  "name": "Stone Lantern from Ichigaya Kameoka Hachiman",
+  "page": "https://sketchfab.com/3d-models/stone-lantern-from-ichigaya-kameoka-hachiman-42cf428c58b344b288680ae7efdb2274",
+  "author": {
+    "name": "Reynir Virtual",
+    "username": "reynirvirtual",
+    "profile": "https://sketchfab.com/reynirvirtual"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Stone Lantern from Ichigaya Kameoka Hachiman\" by Reynir Virtual (https://sketchfab.com/3d-models/stone-lantern-from-ichigaya-kameoka-hachiman-42cf428c58b344b288680ae7efdb2274), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 30314,
+  "vertices": 15229,
+  "animations": 0,
+  "files": [
+    {
+      "path": "stone-lantern.gltf.zip",
+      "md5": "f31855f4f69bc61a070d35d79ab2964b",
+      "size": 36750236,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

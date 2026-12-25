@@ -229,6 +229,19 @@ Measured with `node scripts/perf.ts --quick --stages frozen-kingdom --settle 500
 
 About a million triangles in 51 to 61 draw calls: the scans of the ice front and the iceberg, drawn a second time in the lake. The aurora is worked out only while there is one. Not measured: the Low and Medium presets, a QUAD (the light in the ice, the aurora breaking up).
 
+## Ancient Garden, rebuilt round a scanned cherry — 2026-12-25
+
+Measured with `node scripts/perf.ts --quick --stages ancient-garden --settle 5000 --seconds 4` at `--progress 0` (night: the lanterns) and `--progress 1` (day: sun, and its spots under the tree). 4 s a cell, the AI playing Zen, uncapped, other programs building beside it. Raw data: `perf-results/perf-2026-12-25T21-12-35-103Z.json` and `perf-2026-12-25T21-14-29-111Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**. The rows of this level in the older tables are of the photograph it was before.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 224 (5.8) · 3.2 | 188 (5.9) · 4.2 | 109 (10.0) · 7.1 | 86 (16.9) · 10.3 |
+| Night | WebGL 2 | 109 (21.0) | 133 (11.8) | 95 (12.0) | 78 (20.7) |
+| Day | WebGPU | 229 (5.0) · 3.2 | 193 (5.5) · 4.3 | 110 (12.0) · 7.2 | 86 (15.6) · 10.6 |
+| Day | WebGL 2 | 182 (6.8) | 166 (6.9) | 90 (18.5) | 85 (13.1) |
+
+About 2.0 million triangles in 97 to 107 draw calls, everything drawn a second time in the pond: the tree and its 11,000 strands of blossom are most of it. Not measured: the Low and Medium presets, a QUAD (15,000 more petals for nine seconds).
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

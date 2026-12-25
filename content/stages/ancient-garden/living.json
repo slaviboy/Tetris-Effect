@@ -1,34 +1,97 @@
 {
   "schemaVersion": 1,
-  "description": "Japan wood: the bass moves the light, the mids stir the petals, the treble catches them, phrases send a breeze through the blossom and section changes shift the sun shafts.",
+  "description": "The old cherry breathes with the music: the bass is a slow light within the crown, the energy is the wind in its branches, the treble glints on the pond and in the stars, phrases send a breeze through the blossom, and strong sections let more petals fall.",
   "music": [
+    {
+      "layer": "cherry",
+      "target": "glow",
+      "drive": "swell",
+      "amount": 0.4,
+      "role": "large"
+    },
+    {
+      "layer": "cherry",
+      "target": "glow",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "cherry",
+      "target": "breeze",
+      "drive": "energy",
+      "amount": 0.35,
+      "role": "mid"
+    },
+    {
+      "layer": "cherry",
+      "target": "breeze",
+      "drive": "intensity",
+      "amount": 0.35,
+      "role": "section"
+    },
+    {
+      "layer": "banks",
+      "target": "fire",
+      "drive": "swell",
+      "amount": 0.14,
+      "role": "large"
+    },
+    {
+      "layer": "woods",
+      "target": "lit",
+      "drive": "swell",
+      "amount": 0.16,
+      "role": "large"
+    },
+    {
+      "layer": "pond",
+      "target": "sparkle",
+      "drive": "shimmer",
+      "amount": 0.7,
+      "role": "fine"
+    },
+    {
+      "layer": "pond",
+      "target": "stirred",
+      "drive": "motion",
+      "amount": 0.4,
+      "role": "mid"
+    },
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "intensity",
+      "amount": 0.18,
+      "role": "section"
+    },
     {
       "layer": "sky",
       "target": "glow",
       "drive": "body",
-      "amount": 0.112,
+      "amount": 0.08,
       "role": "large"
     },
     {
-      "layer": "sun-shafts",
-      "target": "intensity",
-      "drive": "swell",
-      "amount": 0.35,
-      "role": "large"
-    },
-    {
-      "layer": "sun-shafts",
-      "target": "intensity",
-      "drive": "motion",
-      "amount": 0.12,
-      "role": "mid"
+      "layer": "sky",
+      "target": "starlight",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine"
     },
     {
       "layer": "petals",
-      "target": "turbulence",
-      "drive": "motion",
-      "amount": 0.4,
-      "role": "mid"
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.25,
+      "role": "fine"
+    },
+    {
+      "layer": "petals",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.2,
+      "role": "section"
     },
     {
       "layer": "petals",
@@ -39,21 +102,7 @@
     },
     {
       "layer": "petals",
-      "target": "brightness",
-      "drive": "detail",
-      "amount": 0.35,
-      "role": "fine"
-    },
-    {
-      "layer": "petals",
       "target": "density",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "petals",
-      "target": "brightness",
       "drive": "intensity",
       "amount": 0.3,
       "role": "section"
@@ -65,72 +114,55 @@
       "amount": -0.35,
       "role": "section",
       "note": "fewer in calm passages"
-    },
-    {
-      "layer": "sky",
-      "target": "glow",
-      "drive": "intensity",
-      "amount": 0.2,
-      "role": "section"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "intensity",
-      "amount": 0.14,
-      "role": "section",
-      "note": "the panorama follows the sections"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "swell",
-      "amount": 0.04,
-      "role": "large"
     }
   ],
   "events": [
     {
-      "layer": "sun-shafts",
-      "on": "music:section",
-      "action": "pulse",
-      "quantize": "bar",
-      "cooldown": 30,
-      "params": {
-        "target": "intensity",
-        "amount": 0.6,
-        "attack": 3,
-        "hold": 4,
-        "release": 6
-      }
-    },
-    {
-      "layer": "petals",
+      "layer": "cherry",
       "on": "music:phrase",
       "action": "pulse",
       "quantize": "bar",
       "cooldown": 14,
       "params": {
-        "target": "turbulence",
-        "amount": 0.6,
+        "target": "breeze",
+        "amount": 0.8,
         "attack": 1.5,
         "hold": 1,
-        "release": 3
+        "release": 3.5
       },
       "chance": 0.5
     },
     {
-      "layer": "sky",
+      "layer": "petals",
       "on": "music:drop",
-      "action": "wave",
+      "action": "pulse",
       "quantize": "bar",
-      "cooldown": 45,
+      "cooldown": 40,
       "params": {
-        "strength": 0.4
+        "target": "density",
+        "amount": 0.8,
+        "attack": 1,
+        "hold": 5,
+        "release": 8
       }
     },
     {
-      "layer": "crane",
+      "layer": "banks",
+      "on": "music:accent",
+      "action": "pulse",
+      "quantize": "none",
+      "cooldown": 6,
+      "params": {
+        "target": "fire",
+        "amount": 0.35,
+        "attack": 0.06,
+        "hold": 0.1,
+        "release": 0.9
+      },
+      "chance": 0.3
+    },
+    {
+      "layer": "toki",
       "on": "ambient",
       "every": [
         45,

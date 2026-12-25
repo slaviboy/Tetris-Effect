@@ -38,11 +38,10 @@ Panorama options:
 - **`dusk`** (a sky option): darkens the photo and fades in stars as a bindable value rises. Stars are masked to the photo's sky.
 - **Detail on low settings:** the detail texture costs about 170 MB of video memory, and low detail settings skip it.
 
-In use (Alpine Horizon and Frozen Kingdom had one until December 2026; they are real land now, see CONTENT_GUIDE.md, "Real land and a still lake"):
+In use (Alpine Horizon, Frozen Kingdom and Ancient Garden had one until December 2026; the first two are real land now, see CONTENT_GUIDE.md, "Real land and a still lake", and the garden is made of scanned things):
 
 | World | Panorama | Visible elevations | Detail |
 |---|---|---|---|
-| Ancient Garden | Ninomaru Teien (Greg Zaal) | -32..40, the whole surroundings | 16k |
 | Enchanted Wilderness | Misty Pines (Greg Zaal) | -32..40, the whole surroundings | 16k |
 | Folded Sky | Montorfano (Andreas Mischok) | -32..40, the whole surroundings | 16k |
 | Dead Acre | Kloppenheim 04 (Greg Zaal), night-graded | -32..40, the whole surroundings | 16k |
@@ -255,6 +254,7 @@ Since animals and things are solid by default, some models are needed in a form 
 | `scripts/models.ts` | nothing by itself: searches, reads where a model comes from, photographs it, writes its licence row and credit | every new model |
 | `scripts/fish-model.ts <name>` | three light bodies out of a photogrammetry scan of a fish, whose many loose pieces the usual simplifier tears apart | `sardine.glb`, `lanternfish.glb`: shoals of thousands |
 | `scripts/still-model.ts <name> --triangles 4000,420` | light copies without a skeleton of an animated model | `bat-still.glb`: Echo Hollow's bats |
+| `scripts/build-cherry.ts` | Ancient Garden's old cherry out of the scan of its hillside: the tree without the ground, light, with the places its blossom hangs from (`tree`; `scripts/cherry-shape.ts` is the geometry), the strands of blossom out of a scanned twig (`blossom`), and the moss (`moss`) | `content/shared/creatures/miharu-cherry.glb`, `content/stages/ancient-garden/textures/`, `cherry-ground.json` |
 | `scripts/build-cave.ts` | the rock of Echo Hollow as one surface with its soft shadows, out of the world's own `field.ts` | `content/stages/echo-hollow/models/cave.glb` |
 | `scripts/build_carriage.py`, `scripts/build_trackside.py` (Blender) | the coach on its bogies, and the poles, lamps and rails in one file, with fewer triangles and shared textures | Night Train |
 | `scripts/bake_tree_cards.py` (Blender) | pictures of whole trees, with their normals, for trees far off | `content/shared/textures/tree-cards.webp` |

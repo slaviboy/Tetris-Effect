@@ -133,7 +133,7 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Enchanted Wilderness | Deer, forest spirit, butterflies and birds |
   | Northern Lights | Reindeer and light birds |
   | Alpine Horizon | Does along the shore, eagles and birds; a landing sends a ring over the lake, a clear a breeze; on a QUAD the clouds close and one shaft of sun walks along the range |
-  | Ancient Garden | Koi and cranes |
+  | Ancient Garden | A landing sends a ring over the pond that parts the petals on it, a clear shakes petals out of the crown; on a QUAD the whole tree leans in the wind, petals whirl round it and stream over the pond at both sides, light runs through the blossom, and a toki flies past at each side of the board |
   | Ember Core | Fire birds |
   | Future Nights | Drones |
   | Folded Sky | Paper cranes |

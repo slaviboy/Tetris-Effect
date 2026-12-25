@@ -2,13 +2,15 @@
   "schemaVersion": 1,
   "id": "ancient-garden",
   "name": "Ancient Garden",
-  "description": "A Japanese garden in late spring: bamboo fences, a rock garden and stone stairs under maples, petals drifting in the sun.",
+  "description": "A weeping cherry a thousand years old, in full blossom over a still pond. By night stone lanterns light it from below and a thin moon stands over the pagoda; then the sun comes up through the mist and through the petals.",
   "order": 25,
   "tags": [
     "garden",
     "sakura",
-    "wood",
-    "calm"
+    "pond",
+    "lanterns",
+    "calm",
+    "sunrise"
   ],
   "intensity": 0.45,
   "recommendedQuality": "high",
@@ -97,8 +99,9 @@
     }
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.13.0"
   },
+  "module": "stage.ts",
   "clearWave": {
     "far": 600,
     "travel": 3.4
@@ -112,7 +115,7 @@
         ],
         "layer": "petals",
         "target": "density",
-        "scale": 1.3,
+        "scale": 1.4,
         "anticipate": 0.5
       },
       {
@@ -120,9 +123,27 @@
           "drop"
         ],
         "layer": "petals",
-        "target": "turbulence",
-        "scale": 1.3,
+        "target": "speed",
+        "scale": 1.25,
         "anticipate": 0.4
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "cherry",
+        "target": "breeze",
+        "scale": 1.5,
+        "anticipate": 0.4
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "cherry",
+        "target": "glow",
+        "scale": 1.4,
+        "anticipate": 0.5
       },
       {
         "section": [
@@ -130,7 +151,7 @@
         ],
         "layer": "petals",
         "target": "density",
-        "scale": 0.6
+        "scale": 0.55
       },
       {
         "section": [
@@ -142,34 +163,47 @@
       },
       {
         "section": [
-          "drop"
+          "break"
         ],
-        "layer": "sun-shafts",
-        "target": "intensity",
-        "scale": 1.5,
-        "anticipate": 0.6
+        "layer": "cherry",
+        "target": "breeze",
+        "scale": 0.5
       },
       {
         "section": [
           "break",
           "intro"
         ],
-        "layer": "sun-shafts",
-        "target": "intensity",
-        "scale": 0.45
+        "layer": "cherry",
+        "target": "glow",
+        "scale": 0.6
       }
     ]
   },
   "events": [
     {
-      "layer": "crane",
+      "layer": "toki",
       "on": "clear>=4",
       "quantize": "bar",
       "cooldown": 12,
-      "action": "pass"
+      "action": "pass",
+      "params": {
+        "side": "left"
+      }
     },
     {
-      "layer": "crane",
+      "layer": "toki",
+      "on": "clear>=4",
+      "quantize": "bar",
+      "cooldown": 12,
+      "action": "pass",
+      "params": {
+        "side": "right",
+        "height": 0.55
+      }
+    },
+    {
+      "layer": "toki",
       "on": "combo>=4",
       "quantize": "bar",
       "cooldown": 20,
@@ -180,103 +214,43 @@
     "layers": [
       {
         "id": "sky",
-        "type": "sky",
-        "params": {
-          "top": "#7d9ac0",
-          "mid": "#95a084",
-          "midHeight": 0.64,
-          "horizon": "#95a084",
-          "bottom": "#3a4030",
-          "horizonGlow": 0.0,
-          "horizonWidth": 0.1,
-          "stars": 0,
-          "panorama": {
-            "src": "textures/ninomaru_teien_band.webp",
-            "elevation": [
-              -32,
-              40
-            ],
-            "offset": 0.62,
-            "exposure": 1.0,
-            "fade": 8,
-            "detail": {
-              "src": "textures/ninomaru_teien_detail.webp",
-              "uRange": [
-                0.4255,
-                0.8145
-              ]
-            }
-          }
-        },
+        "type": "gardenSky",
+        "params": {},
         "bind": []
       },
       {
-        "id": "sun-shafts",
-        "type": "beams",
-        "params": {
-          "count": 4,
-          "radius": 110,
-          "y": -20,
-          "z": -95,
-          "arc": 120,
-          "height": 200,
-          "width": 16,
-          "color": "#fff0d2",
-          "base": 0.022,
-          "pulse": 0,
-          "sequence": 4,
-          "tilt": [
-            0,
-            0,
-            -0.38
-          ],
-          "seed": 5
-        },
-        "minDetail": "medium",
+        "id": "woods",
+        "type": "gardenWoods",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "banks",
+        "type": "gardenBanks",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "cherry",
+        "type": "oldCherry",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "pond",
+        "type": "gardenPond",
+        "params": {},
         "bind": []
       },
       {
         "id": "petals",
-        "type": "particles",
-        "params": {
-          "count": 950,
-          "center": [
-            0,
-            4,
-            -40
-          ],
-          "size": [
-            170,
-            40,
-            90
-          ],
-          "color": "#ffc4d6",
-          "colorB": "#ff9ec0",
-          "minSize": 0.08,
-          "maxSize": 0.22,
-          "velocity": [
-            1.4,
-            -1.1,
-            0.3
-          ],
-          "turbulence": 1.2,
-          "twinkle": 0.15,
-          "brightness": 0.8,
-          "shape": "petal",
-          "spin": 1.6,
-          "additive": false,
-          "seed": 31,
-          "bloom": 0.2,
-          "clearWave": {
-            "brightness": 0.8,
-            "stir": 2.6
-          }
-        },
+        "type": "gardenPetals",
+        "params": {},
         "bind": [
           {
             "target": "speed",
             "feature": "overallEnergy",
-            "amount": 0.5,
+            "amount": 0.3,
             "category": "particles",
             "attackMs": 300,
             "releaseMs": 1500
@@ -284,7 +258,7 @@
           {
             "target": "density",
             "feature": "sectionIntensity",
-            "amount": 0.3,
+            "amount": 0.25,
             "category": "particles",
             "attackMs": 600,
             "releaseMs": 2000
@@ -292,84 +266,163 @@
         ]
       },
       {
-        "id": "dragonflies",
-        "type": "dragonflies",
-        "params": {
-          "count": 5,
-          "seed": 3
-        },
-        "bind": []
-      },
-      {
-        "id": "crane",
+        "id": "toki",
         "type": "model",
         "params": {
-          "src": "/content/shared/creatures/whooping-crane.glb",
-          "render": "solid",
+          "src": "/content/shared/creatures/stork.glb",
+          "render": "particles",
+          "solid": {
+            "exposure": 1.25,
+            "tint": "#ffe4e8",
+            "light": {
+              "fill": {
+                "color": "#d9dcf6",
+                "strength": 0.36
+              },
+              "rim": {
+                "color": "#ffc6c0",
+                "strength": 0.7,
+                "width": 0.42
+              },
+              "night": 2.2
+            }
+          },
+          "animation": {
+            "clip": "Take 001",
+            "speed": 9,
+            "vary": 0.12
+          },
           "instances": [
             {
               "position": [
                 0,
-                20,
+                30,
                 -200
               ],
-              "yaw": 90,
-              "scale": 2.6,
+              "yaw": 180,
+              "scale": 2.2,
               "snapToGround": false,
               "pass": true
             },
             {
               "position": [
                 0,
-                20,
+                30,
                 -200
               ],
-              "yaw": 90,
-              "scale": 2.4,
+              "yaw": 180,
+              "scale": 2.0,
+              "snapToGround": false,
+              "pass": true
+            },
+            {
+              "position": [
+                0,
+                30,
+                -200
+              ],
+              "yaw": 180,
+              "scale": 2.3,
               "snapToGround": false,
               "pass": true
             }
           ],
           "pass": {
-            "duration": 7,
+            "duration": 8,
             "distance": [
-              18,
-              32
+              27,
+              120
             ],
-            "height": 0.45,
+            "height": 0.42,
             "margin": 0.2,
             "side": "alternate",
             "direction": "in"
+          },
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 7000,
+            "even": true,
+            "size": 0.07,
+            "brightness": 1.3,
+            "tint": "#ffeef0",
+            "colorMix": 0.1,
+            "shading": 0.45,
+            "light": [
+              -0.45,
+              0.6,
+              -0.4
+            ],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.06,
+            "spread": 2,
+            "wind": [
+              -0.8,
+              0.4,
+              0
+            ],
+            "clearWave": 0.5,
+            "seed": 6,
+            "occlude": {
+              "fill": 0.86,
+              "color": "#c4b2c0"
+            },
+            "glow": {
+              "color": "#ffdfe6",
+              "textureMix": 0.25,
+              "core": 0.3,
+              "edge": 1.3,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.04,
+              "shedLife": 2,
+              "shedSpread": 0.6,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.55,
+              "size": 1.2,
+              "brightness": 1
+            }
           }
         },
-        "bind": []
+        "bind": [
+          {
+            "target": "exposure",
+            "feature": "game.night",
+            "mode": "add",
+            "curve": "linear",
+            "amount": 2.6,
+            "attackMs": 4000,
+            "releaseMs": 4000
+          }
+        ]
       }
     ]
   },
   "reactivity": {
-    "profiles": [
-      {
-        "name": "flux-turbulence",
-        "layers": [
-          "petals"
-        ]
-      },
-      {
-        "name": "clear-gust",
-        "layers": [
-          "petals"
-        ]
-      }
-    ],
     "bindings": [
       {
-        "layer": "sun-shafts",
-        "target": "intensity",
+        "layer": "cherry",
+        "target": "glow",
         "feature": "game.clearWave",
-        "amount": 1.0,
+        "amount": 0.5,
         "category": "lighting",
-        "attackMs": 600,
-        "releaseMs": 4000
+        "attackMs": 400,
+        "releaseMs": 3000
+      },
+      {
+        "layer": "banks",
+        "target": "fire",
+        "feature": "game.clearWave",
+        "amount": 0.35,
+        "category": "lighting",
+        "attackMs": 200,
+        "releaseMs": 2600
       },
       {
         "layer": "petals",
@@ -419,7 +472,13 @@
         "src": "music/maple-shade.ts",
         "bpm": 70
       },
-      {"id": "ancient-garden-rain-on-the-engawa", "title": "Rain on the Engawa", "kind": "composition", "src": "music/rain-on-the-engawa.ts", "bpm": 76}
+      {
+        "id": "ancient-garden-rain-on-the-engawa",
+        "title": "Rain on the Engawa",
+        "kind": "composition",
+        "src": "music/rain-on-the-engawa.ts",
+        "bpm": 76
+      }
     ],
     "defaultTrack": "ancient-garden-lanterns"
   },

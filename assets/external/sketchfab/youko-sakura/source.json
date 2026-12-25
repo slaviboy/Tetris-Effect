@@ -1,0 +1,25 @@
+{
+  "uid": "428f55efa9734c0b8524430bb7e4c114",
+  "name": "CC0 ヨウコウ？ Youko Sakura, Prunus ”Yoko”",
+  "page": "https://sketchfab.com/3d-models/cc0-youko-sakura-prunus-yoko-428f55efa9734c0b8524430bb7e4c114",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ヨウコウ？ Youko Sakura, Prunus ”Yoko”\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-youko-sakura-prunus-yoko-428f55efa9734c0b8524430bb7e4c114), CC0 Public Domain",
+  "downloaded": "2026-12-25",
+  "faces": 309247,
+  "vertices": 155496,
+  "animations": 0,
+  "files": [
+    {
+      "path": "youko-sakura.gltf.zip",
+      "md5": "cb33ab1a7b820cb4cc21407c273cab46",
+      "size": 42875853,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "16c01cf07d344c79bde4ac1c003001f4",
+  "name": "Taki-Sakura,Famous sakura tree(Japan)",
+  "page": "https://sketchfab.com/3d-models/taki-sakurafamous-sakura-treejapan-16c01cf07d344c79bde4ac1c003001f4",
+  "author": {
+    "name": "Fujihiko Matsumoto",
+    "username": "fujisan",
+    "profile": "https://sketchfab.com/fujisan"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Taki-Sakura,Famous sakura tree(Japan)\" by Fujihiko Matsumoto (https://sketchfab.com/3d-models/taki-sakurafamous-sakura-treejapan-16c01cf07d344c79bde4ac1c003001f4), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 576150,
+  "vertices": 397892,
+  "animations": 0,
+  "files": [
+    {
+      "path": "taki-sakura.gltf.zip",
+      "md5": "0613dfa40cf7e024cc29a67aba8ebcd9",
+      "size": 45212808,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

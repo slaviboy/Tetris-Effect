@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import garden from '../../../../content/stages/ancient-garden/stage.json';
 import { seeded } from './common';
 import {
   ABDOMEN_JOINTS,
@@ -14,11 +13,8 @@ import {
   wingOutline,
 } from './dragonflies';
 
-const shipped = () => {
-  const layer = garden.environment.layers.find((l) => l.type === 'dragonflies');
-  expect(layer).toBeDefined();
-  return dragonfliesComponent.schema.parse(layer?.params);
-};
+/** As a level has them that says no more than how many. */
+const shipped = () => dragonfliesComponent.schema.parse({ count: 5, seed: 3 });
 
 describe('dragonfly beats', () => {
   it('keep every hover point, glide, drift and dart hop outside the clear cone around the board', () => {

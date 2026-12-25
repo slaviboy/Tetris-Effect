@@ -1,0 +1,9 @@
+{
+  "name": "Ground037",
+  "title": "Ground 037",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Ground037",
+  "download": "https://ambientcg.com/get?file=Ground037_1K-JPG.zip",
+  "usedIn": "content/stages/ancient-garden/textures/moss-ground.webp (scripts/build-cherry.ts moss)"
+}

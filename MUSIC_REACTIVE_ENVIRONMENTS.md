@@ -412,29 +412,33 @@ Measured on "Trade Winds" (90 BPM, first 267 s):
 
 ## Ancient Garden (`ancient-garden`)
 
-Japan wood: the bass moves the light, the mids stir the petals, the treble catches them, phrases send a breeze through the blossom and section changes shift the sun shafts.
+The old cherry breathes with the music: the bass is a slow light within the crown, the energy is the wind in its branches, the treble glints on the pond and in the stars, phrases send a breeze through the blossom, and strong sections let more petals fall.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | sky.glow | body | ×0.112 |
-| Large (bass, slow) | sun-shafts.intensity | swell | ×0.35 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | sun-shafts.intensity | motion | ×0.12 |
-| Medium (mids) | petals.turbulence | motion | ×0.4 |
+| Large (bass, slow) | cherry.glow | swell | ×0.4 |
+| Large (bass, slow) | banks.fire | swell | ×0.14 |
+| Large (bass, slow) | woods.lit | swell | ×0.16 |
+| Large (bass, slow) | sky.glow | body | ×0.08 |
+| Medium (mids) | cherry.breeze | energy | ×0.35 |
+| Medium (mids) | pond.stirred | motion | ×0.4 |
 | Medium (mids) | petals.speed | energy | ×0.25 |
-| Fine (treble) | petals.brightness | detail | ×0.35 |
+| Fine (treble) | pond.sparkle | shimmer | ×0.7 |
+| Fine (treble) | sky.starlight | detail | ×0.3 |
+| Fine (treble) | petals.brightness | detail | ×0.25 |
+| Song structure | cherry.glow | intensity | ×0.3 |
+| Song structure | cherry.breeze | intensity | ×0.35 |
+| Song structure | sky.glow | intensity | ×0.18 |
+| Song structure | petals.brightness | intensity | ×0.2 |
 | Song structure | petals.density | intensity | ×0.3 |
-| Song structure | petals.brightness | intensity | ×0.3 |
 | Song structure | petals.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
 
 | When | What | Limits |
 |---|---|---|
-| music section | sun-shafts.intensity swells ×0.6 | cooldown 30 s |
-| music phrase | petals.turbulence swells ×0.6 | chance 0.5, cooldown 14 s |
-| music drop | a wave through the world (0.4) | cooldown 45 s |
-| every 45–90 s | crane pass | cooldown 20 s |
+| music phrase | cherry.breeze swells ×0.8 | chance 0.5, cooldown 14 s |
+| music drop | petals.density swells ×0.8 | cooldown 40 s |
+| music accent | banks.fire swells ×0.35 | chance 0.3, cooldown 6 s |
+| every 45–90 s | toki pass | cooldown 20 s |
 
 Measured on "Lanterns on Still Water" (82 BPM, first 152 s):
 

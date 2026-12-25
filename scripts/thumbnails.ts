@@ -55,8 +55,8 @@ const USUAL = { progress: 0.6, settle: 30 } as const;
 const MOMENTS: Readonly<Record<string, Moment>> = {
   // The first sun on the summits, mist on the lake, and an eagle.
   'alpine-horizon': { progress: 0.36, settle: 24, earned: true },
-  // A crane over the trees.
-  'ancient-garden': { settle: 48 },
+  // The first sun beside the pagoda, its rays in the mist, and the cherry in its light.
+  'ancient-garden': { progress: 0.37, settle: 20, earned: true },
   // The star whale above the planet.
   'celestial-drift': { settle: 73 },
   // A bolt over the loch, caught while it is bright.
