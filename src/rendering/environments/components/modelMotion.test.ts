@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AnimationClip, AnimationMixer, Bone, Group, QuaternionKeyframeTrack, Vector3, VectorKeyframeTrack } from 'three/webgpu';
-import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, strollTime, type PathPlan } from './modelMotion';
+import { RevealTracker, aheadOf, buildPath, feetSpeed, herdRounds, holdBones, inPlaceClip, lateralWaypoints, pathCycle, pathState, revealTarget, stopWeight, strollTime, type PathPlan } from './modelMotion';
 
 /** A root (scaled 0.01 and turned Z-up like many exports) with hips and two legs. */
 function rig(): { root: Group; hips: Bone } {
@@ -336,5 +336,110 @@ describe('strolling (SDK 1.10)', () => {
     let apart = 0;
     for (let t = 0; t < 60; t += 0.5) apart = Math.max(apart, Math.abs(strollTime(t, 0.3, 0.4).pace - strollTime(t, 0.3, 3.1).pace));
     expect(apart).toBeGreaterThan(0.3);
+  });
+});
+
+describe('rounds for a herd of solid bodies, whose walks end in view', () => {
+  const at = (x: number, z: number): Vector3 => new Vector3(x, 0, z);
+  const LENGTH = 6;
+  const stops = [{ at: 0.4, for: 9 }];
+  /** Three that were laid for dots: side by side, each at a pace of its own, one of them halting. */
+  const walks = [
+    { points: [at(-30, -40), at(2, -43), at(30, -44)], smooth: true, speed: 4, phase: 0.1, stops: [], ease: 1.2 },
+    { points: [at(-33, -43), at(27, -47)], smooth: false, speed: 4.6, phase: 0.12, stops, ease: 1.2 },
+    { points: [at(-28, -46), at(32, -50)], smooth: false, speed: 3.6, phase: 0.6, stops: [], ease: 1.2 },
+  ];
+  const rounds = herdRounds(walks, LENGTH);
+  const player = at(0, 31);
+  const where = (i: number, time: number): { p: Vector3; heading: Vector3; pace: number } => {
+    const r = rounds[i]!;
+    const st = aheadOf(pathState(time - r.late, r.plan), r.ahead, r.plan.length);
+    const [p, heading] = [new Vector3(), new Vector3()];
+    r.path.sample(st.distance, p, heading);
+    return { p, heading, pace: st.pace };
+  };
+
+  it('go out as they were laid, and home on the far side', () => {
+    rounds.forEach((r, i) => {
+      const p = new Vector3();
+      for (const point of walks[i]!.points) {
+        let near = Infinity;
+        for (let d = 0; d < r.path.length; d += 0.25) {
+          r.path.sample(d, p, new Vector3());
+          near = Math.min(near, p.distanceTo(point));
+        }
+        expect(near).toBeLessThan(0.6);
+      }
+      // Half way round it is on its way home, farther off than when it came by here.
+      const home = new Vector3();
+      const heading = new Vector3();
+      r.path.sample(r.path.length * 0.72, home, heading);
+      expect(heading.x).toBeLessThan(-0.9);
+      expect(home.distanceTo(player)).toBeGreaterThan(walks[i]!.points[0]!.clone().lerp(walks[i]!.points.at(-1)!, 0.5).distanceTo(player) + LENGTH);
+      expect(r.path.closed).toBe(true);
+    });
+  });
+
+  it('keep their distance however long they walk, and halt together', () => {
+    for (let t = 0; t < 1200; t += 0.5) {
+      const now = [0, 1, 2].map((i) => where(i, t));
+      for (const [a, b] of [[0, 1], [0, 2], [1, 2]] as const) expect(now[a]!.p.distanceTo(now[b]!.p)).toBeGreaterThan(LENGTH);
+      const standing = now.filter((n) => n.pace === 0).length;
+      if (standing > 0) expect(now.filter((n) => n.pace < 0.75).length).toBe(3);
+    }
+    // One takes notice a little after the other.
+    expect(new Set(rounds.map((r) => r.late)).size).toBe(3);
+  });
+
+  it('starts one that walks alone where it was laid, at its own pace', () => {
+    const [alone] = herdRounds([walks[1]!], LENGTH);
+    expect(alone!.plan.speed).toBe(4.6);
+    expect([alone!.ahead, alone!.late]).toEqual([0, 0]);
+    const [p, laid] = [new Vector3(), new Vector3()];
+    alone!.path.sample(pathState(0, alone!.plan).distance, p, new Vector3());
+    const way = buildPath(walks[1]!.points, false, false);
+    way.sample(pathState(0, { ...walks[1]!, length: way.length }).distance, laid, new Vector3());
+    expect(p.distanceTo(laid)).toBeLessThan(0.5);
+  });
+
+  it('goes home on the near side where the far one lies under water', () => {
+    const lake = (_x: number, z: number): number => (z < -50 ? 1.5 : 0);
+    const [dry] = herdRounds([walks[1]!], LENGTH, lake);
+    const p = new Vector3();
+    let [deepest, nearest] = [0, -Infinity];
+    for (let d = 0; d < dry!.path.length; d += 0.5) {
+      dry!.path.sample(d, p, new Vector3());
+      deepest = Math.max(deepest, lake(p.x, p.z));
+      nearest = Math.max(nearest, p.z);
+    }
+    expect(deepest).toBe(0);
+    expect(nearest).toBeGreaterThan(-38);
+  });
+
+  it('closes a way that all but comes back by itself, instead of leading it home beside it', () => {
+    const hairpin = { points: [at(80, -98), at(20, -92), at(-40, -70), at(-36, -45), at(40, -48)], smooth: true, speed: 4, phase: 0, stops: [], ease: 1 };
+    const [round] = herdRounds([hairpin], LENGTH);
+    const out = buildPath(hairpin.points, false, true);
+    expect(round!.path.length).toBeGreaterThan(out.length + 50);
+    expect(round!.path.length).toBeLessThan(out.length + 110);
+    // It never turns on the spot.
+    expect(1 / round!.path.maxTurn).toBeGreaterThan(6);
+  });
+
+  it('spreads more of them than the round has room for evenly around it', () => {
+    const many = herdRounds(Array.from({ length: 20 }, (_, i) => ({ points: [at(-20, -40), at(20, -40)], smooth: false, speed: 3, phase: i * 0.01, stops: [], ease: 1 })), LENGTH);
+    const places = many.map((r) => r.ahead % 1).sort((a, b) => a - b);
+    places.forEach((v, i) => i > 0 && expect(v - places[i - 1]!).toBeCloseTo(1 / 20, 6));
+  });
+
+  it('counts its laps, so that legs that follow the way do not leap where it begins anew', () => {
+    const plan = { length: 50, speed: 5, phase: 0.3, stops: [], ease: 1 };
+    let last = -Infinity;
+    for (let t = -30; t < 60; t += 0.1) {
+      const st = aheadOf(pathState(t, plan), 0.85, 50);
+      const all = st.laps * 50 + st.distance;
+      if (last > -Infinity) expect(all - last).toBeCloseTo(0.5, 6);
+      last = all;
+    }
   });
 });

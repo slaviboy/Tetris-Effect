@@ -54,9 +54,12 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 These are the owner's own wishes, gathered over 38 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
-- **Dots are the house style.** Creatures, water, weather, landforms drawn in thousands of points that move together like one living thing. The best example is the camel caravan of Moving Sands, the owner's favourite level. **Never change Moving Sands**, and leave it as it is when you change shared code.
-- **Real models, never home-made ones.** No creature, plant, rock, building or prop made out of code, not even a silhouette, and never the low-poly kit (`content/shared/flora/flora.glb`) or the layers that draw home-made things (`scatter`, `swarm`, `conifers`, `kelp`, `jellyfish`, `fishSchool`, `dragonflies`, `city`). Yours to write is what nature makes by a process: sky, light, stars, water, weather, terrain, snow, sand, smoke, grass, ink, swarms.
-- **Animals are drawn in dots**, walk like living things (they stop, look, graze, go on, nobody in step), and never come near the board.
+- **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
+- **Dots are for what nature makes out of points:** stars, snow, mist, dust, spray, sparks, fireflies; thousands of them that move together like one living thing.
+- **The land is real as well.** A photograph around the board is not a place: three levels that were little more than one are being rebuilt for that reason. Build ground, water and sky in 3D, with textures and shapes of real stone, snow and wood.
+- **Moving Sands is the owner's favourite level.** Look at its caravan for how a thing should move. Never change that level, and leave it as it is when you change shared code.
+- **Real models, never home-made ones.** No creature, plant, rock, building or prop made out of code, not even a silhouette, and never the low-poly kit (`content/shared/flora/flora.glb`) or the layers that draw home-made things (`scatter`, `swarm`, `conifers`, `kelp`, `jellyfish`, `fishSchool` without a scan in `src`, `dragonflies`, `city`). A train of home-made boxes was the owner's worst disappointment: search Sketchfab before you build, always. Yours to write is what nature makes by a process: sky, light, stars, water, weather, terrain, snow, sand, smoke, grass, ink, swarms.
+- **Animals walk like living things** (they stop, look, graze, go on, nobody in step), never through each other, and never come near the board.
 - **Night first.** Every run begins in the dark and earns its daylight. The night is a picture of its own, full of things that shine, never a dimmed day; the day must be worth earning.
 - **The board is untouchable.** Nothing on it, over it or around its blocks: no beams, rings, flares, halos or flashes. What stands behind it is always darker than the blocks.
 - **It must run fast** on the owner's machine (2560×1080 at 144 Hz) while other programs use it too.
@@ -69,7 +72,7 @@ Ask the owner before you build something large that they did not ask for, and on
 
 This is how the levels here came about. The order matters: each step is cheap to change while the next one does not exist yet.
 
-1. **One sentence.** What is this place, and why is it dark in the beginning? "The dark hour before sunrise over a sea of mist: a balloon shows itself only while its burner fires." If the sentence has no reason for the night, for the dots or for a QUAD, look for another one.
+1. **One sentence.** What is this place, and why is it dark in the beginning? "The dark hour before sunrise over a sea of mist: a balloon shows itself only while its burner fires." If the sentence has no reason for the night or for a QUAD, look for another one.
 2. **Look at the real thing.** How large is it, how does it move, what light is on it, what is its physics? Write the numbers down. The levels are convincing where they obey something real: the swell of deep water, the ring of a 22° halo, an animal's stride.
 3. **Two pictures in words**, one of the night and one of the day: what stands near, in the middle, far away; where the light comes from; which two or three hues there are. Then the block's one colour: one that no other level has beside it in the list, and that stands out against both pictures.
 4. **What moves, and what answers.** Fill in this table before you write code:
@@ -168,6 +171,8 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a scan with half a meadow around it | `--keep x0,y0,z0,x1,y1,z1`, `--drop …`, `--pale 0.08`, `--pieces 1`, `--nearest`, then `--stand` |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
+| shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |
+| shines like a mirror where it should not | `--rough "<material>=0.95"` |
 | is a building of a million tiles, only ever seen small | `--far 40000` |
 | holds two things you need | `--as <second name>` with other boxes |
 
@@ -179,7 +184,7 @@ If a model is right in shape but wrong in the way it is built, write a small scr
 
 ### 7.5 Put it into the level
 
-The built-in `model` layer does nearly everything. An animal in dots that grazes and walks on:
+The built-in `model` layer does nearly everything. An animal that grazes and walks on:
 
 ```json
 {
@@ -194,19 +199,26 @@ The built-in `model` layer does nearly everything. An animal in dots that grazes
     ],
     "animation": { "clip": "Walk" },
     "render": "particles",
-    "particles": { "count": 12000, "size": 0.075, "style": "glowEdges", "blend": "normal", "occlude": { "fill": 0.9, "color": "#1a1410" }, "crisp": 0.8, "jitter": 0 }
+    "particles": { "count": 12000, "size": 0.075, "style": "glowEdges", "blend": "normal", "occlude": { "fill": 0.9, "color": "#1a1410" }, "crisp": 0.8, "jitter": 0 },
+    "solid": { "exposure": 1.2, "light": { "fill": { "color": "#ffe0c0", "strength": 0.25 }, "rim": { "color": "#8fd0ff", "strength": 0.8, "width": 0.4 }, "day": 0.4, "night": 2 } }
   }
 }
 ```
 
-- **Dark level:** `"style": "glow"`, `"blend": "additive"`, points of light. **Bright level:** `"glowEdges"` with `occlude` and `crisp`, dabs of paint on a body that hides what is behind it, its light bound to `game.daylight`. All parameters: CONTENT_GUIDE.md, section 6.6.
-- **Solid:** `"render": "solid"`, with the level's `haze` and a soft foot in the `ground`. Good for a boat, a tree, a rock.
+- **One layer, two looks.** Written like this (`"render": "particles"`), it is the solid model for whoever has things drawn solid, which is the default, and dots for the others. `solid` sets the first look: how bright, and the light on it that no lamp gives, above all the rim that draws its outline at night. `particles` sets the second. CONTENT_GUIDE.md, sections 6.6 and 6.7.
+- **The dots, in a dark level:** `"style": "glow"`, `"blend": "additive"`, points of light. **Bright level:** `"glowEdges"` with `occlude` and `crisp`, dabs of paint on a body that hides what is behind it, its light bound to `game.daylight`. All parameters: CONTENT_GUIDE.md, section 6.6.
+- **Never dots:** `"render": "solid"`, with the level's `haze` and a soft foot in the `ground`. Good for a boat, a tree, a rock.
+- **Where a way ends in view**, the dots scatter and the solid animal turns round and walks home beside its way out; a herd goes in file. Leave it room for that on the side away from the player.
 - **Ground:** a `terrain` layer (or your own layer that calls `ctx.ground.provide(height)`) has to come before anything that stands on it.
 - **Feet must not slide.** Pick `walk.speed` so that the clip runs near its own pace: `node scripts/inspect-world.ts --stage <id> --strides` prints it. A clip that walks on the spot needs `"stride": "feet"`.
-- **Your own drawing of a model:** `ctx.assets.loadGLTF(path)` in a layer of yours (and `ctx.assets.release(path)` in `dispose`), or `sampleModelDots` for dots off its surface.
+- **One model many times** (a wood, poles along a line, a field of ferns, a shoal): `modelKinds` and `modelCopies`, `treeKinds` and `wood`, `fishBody`. CONTENT_GUIDE.md, section 9, "Copies of real models".
+- **Your own drawing of a model:** `ctx.assets.loadGLTF(path)` in a layer of yours (and `ctx.assets.release(path)` in `dispose`), or `sampleModelDots` for dots off its surface. Read `ctx.quality.objects`: `'solid'` wants the thing itself, `'dots'` may draw it in points.
+- **What a flock needs:** `node scripts/still-model.ts <name> --triangles 4000,420` makes light, still copies of an animal with a skeleton, for a swarm whose wings a shader moves; `node scripts/fish-model.ts <name>` turns the scan of a fish into three light bodies with its real skin (a scan falls apart when it is simplified).
+- **A place the camera moves through or stands in** (a cave, a tunnel, a carriage) is built once by a script, with its soft shade worked in, out of real stone or wood: [scripts/build-cave.ts](scripts/build-cave.ts), [scripts/build_carriage.py](scripts/build_carriage.py). It looks far better than anything made while the level loads, and costs nothing at run time.
 
 ```sh
 node scripts/view-world.ts <id> close --layer herd --centre          # travels beside it: judge the gait here
+node scripts/view-world.ts <id> night day --dots                     # the same in dots
 node scripts/view-world.ts <id> night dawn day                       # judge its light here, beside what stands around it
 ```
 
@@ -216,7 +228,7 @@ node scripts/view-world.ts <id> night dawn day                       # judge its
 node scripts/models.ts record <level> <name> --purpose "the balloons" --changed "its cloth laid anew"
 ```
 
-This writes three things from the `source.json`: the row in `ASSET_LICENSES.md` (a test fails without it), the entry in the level's `assets.json`, and the credit in the game's *Credits* screen, which CC BY asks for (`src/ui/menus/screens.tsx`, the one line outside `content/` that a level brings along). Commit the `source.json` as well.
+This writes three things from the `source.json`: the row in `ASSET_LICENSES.md` (a test fails without it), the entry in the level's `assets.json`, and the credit in the game's *Credits* screen, which CC BY asks for (`src/ui/menus/screens.tsx`, the one line outside `content/` that a level brings along). For an older level without an `assets.json` it adds to the credit that is there. It refuses to write a credit that would lose a name. Commit the `source.json` as well.
 
 ## 8. Writing a layer
 
@@ -295,14 +307,14 @@ node scripts/view-world.ts <id> quad --size 1920x810 --frames 6 --columns 2 --st
 node scripts/view-world.ts <id> call --call herd.clip --params '{"clip":"LookUp"}'
 ```
 
-Add `--webgl2` (the other backend), `--detail low`, `--reduced` (reduced motion), `--size 1280x720` (16:9). Without a build, without a server, about ten seconds. It prints every error and every warning of the page and how long the level took to build: **a level is not finished while it prints any.** `scripts/inspect-world.ts` is the thorough tool, with the whole game around the level.
+Add `--dots` (animals and things in dots), `--webgl2` (the other backend), `--detail low`, `--reduced` (reduced motion), `--size 1280x720` (16:9). `--step` is in seconds. Without a build, without a server, about ten seconds. It prints every error and every warning of the page and how long the level took to build: **a level is not finished while it prints any.** `scripts/inspect-world.ts` is the thorough tool, with the whole game around the level.
 
 Look for, in this order:
 
 1. What is this place? Can a stranger tell at a glance, at night *and* by day?
 2. Do the blocks stand out against what is behind them, everywhere, in every state? Is the middle calm? Does anything touch Hold, Next or the score?
 3. Is there a near, a middle and a far?
-4. Do the dots read as things, or as noise? Does anything look pasted on: too sharp, too bright, standing in the air, without a foot in the ground?
+4. Do the things look real, and do dots read as things and not as noise? Does anything look pasted on: too sharp, too bright, standing in the air, without a foot in the ground?
 5. Does the strip of the QUAD show an answer nobody could miss, without a flash? Does a landing move something?
 6. Does it move as one thing? Does anything jump, race, slide or repeat?
 7. Would anything be missed if you took it out? If not, take it out.

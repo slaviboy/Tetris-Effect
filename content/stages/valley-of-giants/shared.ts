@@ -1,6 +1,6 @@
 import { Color, Vector3, Vector4, type Node } from 'three/webgpu';
-import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, log, max, min, mix, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { currents, DAYLIGHT, environmentUniforms, floatUniform, frameUniforms, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, log, max, min, mix, normalize, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
+import { clearFrontMotion, currents, DAYLIGHT, environmentUniforms, floatUniform, frameUniforms, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
 import { EYE, NARROWS, WANDER, WIND, createValley, ramp, type RiverParams, type Valley } from './valley';
 
 /**
@@ -584,4 +584,24 @@ export function put3(into: Float32Array, i: number, x: number, y: number, z: num
   into[i * 3] = x;
   into[i * 3 + 1] = y;
   into[i * 3 + 2] = z;
+}
+
+/** Where a dot of a plant is now: bent by the wind, by steps, by whoever passes, and by the waves that cross the meadow. */
+export function bent(g: Giants, home: V3, foot: V2, free: F, reach: F, asks: F, phase: F, time: F, s: Sway): V3 {
+  const out = cast<V2>(normalize(foot.sub(cameraPosition.xz)));
+  const far = cast<F>(length(foot.sub(cameraPosition.xz)));
+  const near = parted(g, foot, time, int(asks), ASKED);
+  const lean = meadowWind(cast<V2>(foot.add(home.xz.sub(foot).mul(0.35))), time)
+    .mul(s.wind)
+    .add(stepLean(g, foot, time).mul(s.step))
+    .add(near.push.mul(s.body))
+    .add(out.mul(clearFrontMotion(home).mul(s.clear)))
+    .sub(out.mul(groundWave(g, far, time).mul(s.wave)));
+  // However hard it is pushed, a stem only bends so far.
+  const much = length(lean).add(1e-4);
+  const held = cast<V2>(lean.div(much).mul(float(1).sub(much.mul(-1.35).exp()).mul(0.9)));
+  const bend = free.mul(reach);
+  const flutter = sin(time.mul(phase.mul(0.31).add(1.7)).add(phase.mul(7)).add(home.y.mul(1.9))).mul(free.mul(0.035));
+  const down = held.x.mul(held.x).add(held.y.mul(held.y)).mul(-0.42).mul(bend);
+  return cast<V3>(home.add(vec3(held.x.mul(bend).add(flutter), down.sub(near.body.mul(bend).mul(0.35)), held.y.mul(bend).add(flutter.mul(0.6)))));
 }

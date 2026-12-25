@@ -205,6 +205,7 @@ export class RenderSystem implements GameView {
       particles: s?.graphics.particleDensity ?? 1,
       reflections: s?.graphics.reflections ?? 'low',
       reducedMotion: s ? reducedMotion(s) : false,
+      objects: s?.graphics.objects ?? 'solid',
     };
   }
 

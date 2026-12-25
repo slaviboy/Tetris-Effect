@@ -15,7 +15,7 @@
   "recommendedQuality": "high",
   "module": "stage.ts",
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.11.0"
   },
   "palette": {
     "accent": "#e8a451",
@@ -1711,6 +1711,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"clearWave": 0.4, "count": 14000, "size": 0.075, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.3, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.2, "shedLife": 2.2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.2}},
           "animation": {"clip": "Skeleton|Walk", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -1718,6 +1719,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -1727,6 +1729,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"clearWave": 0.4, "count": 14000, "size": 0.075, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.3, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.2, "shedLife": 2.2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.2}},
           "animation": {"clip": "Skeleton|Walk", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -1734,6 +1737,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -1743,6 +1747,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"count": 3500, "size": 0.22, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.3, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.25, "shedLife": 1.6, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.2}},
           "animation": {"clip": "Skeleton|Gallop", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -1750,6 +1755,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -1759,6 +1765,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {
             "clearWave": 0.4,
             "count": 14000,
@@ -1824,6 +1831,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {
             "target": "brightness",
             "feature": "game.progress",
@@ -1840,6 +1848,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {
             "clearWave": 0.4,
             "count": 14000,
@@ -1923,6 +1932,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {
             "target": "brightness",
             "feature": "game.progress",
@@ -1939,6 +1949,7 @@
         "params": {
           "src": "/content/shared/creatures/donkey.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {
             "count": 9000,
             "size": 0.075,
@@ -1983,6 +1994,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -1992,6 +2004,7 @@
         "params": {
           "src": "/content/shared/creatures/cow.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {
             "count": 9000,
             "size": 0.075,
@@ -2035,6 +2048,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -2044,6 +2058,7 @@
         "params": {
           "src": "/content/shared/creatures/akhal-teke.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"count": 16000, "size": 0.06, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "seed": 3, "colorMix": 0.15, "tint": "#c89a5a", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.3, "shedLife": 1.4, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.3}, "clearWave": 0.4},
           "animation": {"clip": "Run_Gallop", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -2052,6 +2067,7 @@
           "pass": {"duration": 6.4, "distance": [22, 30], "height": -0.25, "margin": 0.2, "side": "alternate", "direction": "in"}
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -2061,12 +2077,14 @@
         "params": {
           "src": "/content/shared/creatures/conestoga-wagon.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"count": 16000, "size": 0.11, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.15, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffe4b8", "textureMix": 0.5, "core": 0, "edge": 1.2, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.15, "flowRate": 0.1, "shed": 0.12, "shedLife": 2.2, "shedSpread": 0.6, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.18}},
           "instances": [
             {"position": [-180, 0, -32], "yaw": 0, "walk": {"to": [-140, 0, 10], "via": [[-110, 0, -30], [-66, 0, -40], [-42, 0, -45], [-30, 0, -31], [-36, 0, -12], [-80, 0, 5]], "smooth": true, "fade": 0, "tilt": true, "speed": 1.15, "phase": 0.3}, "scale": 0.0085}
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -2076,6 +2094,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"clearWave": 0.4, "count": 9000, "size": 0.1, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.3, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.2, "shedLife": 2.2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.2}},
           "animation": {"clip": "Skeleton|Walk", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -2084,6 +2103,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -2093,12 +2113,14 @@
         "params": {
           "src": "/content/shared/creatures/stagecoach.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"count": 14000, "size": 0.16, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.15, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffe4b8", "textureMix": 0.5, "core": 0, "edge": 1.2, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.15, "flowRate": 0.1, "shed": 0.12, "shedLife": 2.2, "shedSpread": 0.6, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.18}},
           "instances": [
             {"position": [230, 0, -100], "yaw": 0, "walk": {"to": [40, 0, -260], "via": [[150, 0, -115], [95, 0, -150], [60, 0, -200]], "smooth": true, "fade": 0, "tilt": true, "speed": 1.15, "phase": 0.2}, "scale": 0.009}
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },
@@ -2108,6 +2130,7 @@
         "params": {
           "src": "/content/shared/creatures/horse-saddled.glb",
           "render": "particles",
+          "solid": {"exposure": 0.6, "tint": "#ffe2c0"},
           "particles": {"clearWave": 0.4, "count": 9000, "size": 0.15, "blend": "normal", "bloom": 0, "brightness": 0.92, "shading": 0.5, "light": [0.945, 0.113, 0.307], "jitter": 0.003, "exclude": "Cornea", "seed": 3, "colorMix": 0.3, "tint": "#7a5236", "style": "glowEdges", "glow": {"color": "#ffd9a6", "textureMix": 0.5, "core": 0, "edge": 1.3, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.25, "flowRate": 0.1, "shed": 0.2, "shedLife": 2.2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.2, "size": 1.1, "brightness": 0.2}},
           "animation": {"clip": "Skeleton|Walk", "inPlace": true, "stride": "feet", "vary": 0},
           "instances": [
@@ -2116,6 +2139,7 @@
           ]
         },
         "bind": [
+          {"feature": "game.progress", "mode": "mul", "curve": "linear", "attackMs": 400, "releaseMs": 400, "target": "exposure", "amount": -0.86},
           {"target": "brightness", "feature": "game.progress", "mode": "mul", "amount": -0.97, "attackMs": 12000, "releaseMs": 6000}
         ]
       },

@@ -98,7 +98,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 1700,
@@ -433,6 +433,7 @@
         "params": {
           "src": "/content/shared/creatures/dromedary.glb",
           "render": "particles",
+          "solid": {"exposure": 0.7, "tint": "#e6ddd0", "light": {"rim": {"color": "#c8d4ff", "strength": 0.5, "width": 0.4}, "night": 1.6}, "turn": false},
           "animation": {
             "clip": "Armature|WalkCycle",
             "stride": 0.66

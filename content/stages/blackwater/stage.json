@@ -99,7 +99,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.10.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 520,
@@ -294,6 +294,7 @@
         "params": {
           "src": "/content/shared/creatures/hammerheads.glb",
           "render": "particles",
+          "solid": {"haze": {"color": "#020a1e", "density": 0.004}, "light": {"fill": {"color": "#86b4ff", "strength": 0.9}, "rim": {"color": "#8fbaff", "strength": 0.8, "width": 0.45}, "night": 1.5}},
           "animation": {
             "clip": "Take 001",
             "speed": 1.0,
@@ -393,6 +394,7 @@
         "params": {
           "src": "/content/shared/creatures/manta.glb",
           "render": "particles",
+          "solid": {"haze": {"color": "#020a1e", "density": 0.004}, "light": {"fill": {"color": "#7fe0ff", "strength": 0.8}, "rim": {"color": "#7fe6ff", "strength": 0.8, "width": 0.45}, "night": 1.5}},
           "animation": {
             "clip": "manta_new",
             "speed": 1.7,
@@ -584,6 +586,7 @@
         "params": {
           "src": "/content/shared/creatures/anglerfish.glb",
           "render": "particles",
+          "solid": {"haze": {"color": "#020a1e", "density": 0.004}, "light": {"fill": {"color": "#8fb0d0", "strength": 0.5}, "rim": {"color": "#6fd8e0", "strength": 0.4, "width": 0.5}, "night": 4.0}},
           "animation": {
             "clip": "Take 001",
             "speed": 0.6,
@@ -676,6 +679,7 @@
         "params": {
           "src": "/content/shared/creatures/great-white.glb",
           "render": "particles",
+          "solid": {"haze": {"color": "#020a1e", "density": 0.004}, "light": {"fill": {"color": "#86b4ff", "strength": 0.9}, "rim": {"color": "#8fbaff", "strength": 0.8, "width": 0.45}, "night": 1.5}},
           "animation": {
             "clip": "WS_Swim_Cruise_MouthClosed_Loop",
             "speed": 1.5,
@@ -1152,6 +1156,7 @@
         "params": {
           "src": "/content/shared/creatures/manta.glb",
           "render": "particles",
+          "solid": {"haze": {"color": "#020a1e", "density": 0.004}, "light": {"fill": {"color": "#7fe0ff", "strength": 0.8}, "rim": {"color": "#7fe6ff", "strength": 0.8, "width": 0.45}, "night": 1.5}},
           "animation": {
             "clip": "manta_new",
             "speed": 1.9,

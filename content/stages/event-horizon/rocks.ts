@@ -14,7 +14,8 @@ import { DEG, axes, fullness, holeSchema, placing, worldAt } from './view';
  * of glints on the side of the hole. The two largest drift in from outside as the run goes on.
  *
  * Each is drawn twice. Its body is the scan itself, black but for the light that grazes it; over
- * that lie the dots, sampled off the same surface. Places and turns are worked out once a frame.
+ * that lie the dots, sampled off the same surface. Who has things drawn as solid 3D models sees the
+ * scan alone, in more light. Places and turns are worked out once a frame.
  */
 const rockSchema = z.object({
   /** Which of `models` it is. */
@@ -80,6 +81,8 @@ const schema = z.object({
   between: zColor.default('#b07cff'),
   day: z.tuple([zColor, zColor]).default(['#a9c2ff', '#ffa888']),
   shade: zColor.default('#5a5f8c'),
+  /** The same rocks for a player who has things drawn as solid 3D models, without dots on them: more light on the stone itself, from less far behind, a little more on the side that is turned away, and its bumps as they are. */
+  solid: z.object({ surface: z.number().min(0), fill: z.number().min(0), behind: z.number().min(0), relief: z.number().min(0) }).default({ surface: 0.3, fill: 0.3, behind: 0.5, relief: 1.1 }),
   clearWave: z.number().min(0).default(0.9),
   bloom: z.number().min(0).max(1).default(0.15),
   seed: z.number().int().default(19),
@@ -176,7 +179,9 @@ export const horizonRocks: ComponentFactory<Params> = {
   async create(ctx, p) {
     const q = ctx.quality;
     const calmer = q.reducedMotion ? 0.33 : 1;
-    const count = p.count > 0 ? scaledCount(p.count, q.detail, Math.min(1.5, q.particles)) : 0;
+    const solid = q.objects === 'solid';
+    const { surface, fill, behind, relief } = solid ? p.solid : p;
+    const count = p.count > 0 && !solid ? scaledCount(p.count, q.detail, Math.min(1.5, q.particles)) : 0;
     const shares = shareDots(p.rocks, count);
     const wide = p.dot * fullness(p.count, count);
     const n = shares.reduce((a, b) => a + b, 0);
@@ -199,7 +204,7 @@ export const horizonRocks: ComponentFactory<Params> = {
       const side = smoothstep(-60, 60, here.x);
       const glow = mix(throughNode(nightLeft, between, dayLeft, f(u.fed)), mix(nightRight, dayRight, f(u.fed)), side);
       const strong = mix(float(p.lightNight), float(p.lightDay), f(u.fed)).mul(clearFront(here).mul(p.clearWave).add(1));
-      return glow.mul(litNode(normal, here, light, viewer, p.behind).pow(1.3)).mul(strong).add(shade.mul(p.fill)).mul(f(u.brightness)) as unknown as V3;
+      return glow.mul(litNode(normal, here, light, viewer, behind).pow(1.3)).mul(strong).add(shade.mul(fill).mul(solid ? normal.y.mul(0.35).add(0.65) : float(1))).mul(f(u.brightness)) as unknown as V3;
     };
 
     const group = new Group();
@@ -225,8 +230,8 @@ export const horizonRocks: ComponentFactory<Params> = {
       root.traverse((o) => {
         if (!(o instanceof Mesh)) return;
         const bumps = ((Array.isArray(o.material) ? o.material[0] : o.material) as Partial<MeshStandardMaterial>).normalMap as Texture | null | undefined;
-        const face = (bumps ? normalMap(texture(bumps), vec2(p.relief, p.relief)) : normalView) as unknown as V3;
-        const glow = lit(transformDirection(face, cameraWorldMatrix) as unknown as V3, positionWorld as unknown as V3).mul(p.surface).mul(f(u.presence));
+        const face = (bumps ? normalMap(texture(bumps), vec2(relief, relief)) : normalView) as unknown as V3;
+        const glow = lit(transformDirection(face, cameraWorldMatrix) as unknown as V3, positionWorld as unknown as V3).mul(surface).mul(f(u.presence));
         const material = new MeshBasicNodeMaterial();
         // Its light is added, as all light in this world is (the night dims a glow less than a wall),
         // but it goes first and leaves its depth, so everything behind the rock stays hidden.
@@ -251,7 +256,7 @@ export const horizonRocks: ComponentFactory<Params> = {
 
     const turned = (v: V3, r: V4): V3 => v.add(cross(r.xyz as unknown as V3, cross(r.xyz as unknown as V3, v).add(v.mul(r.w))).mul(2)) as unknown as V3;
     let known: { place: V4; normal: V3 } | null = null;
-    const cloud = dotCloud({
+    const cloud = solid ? null : dotCloud({
       name: 'rocks:particles',
       positions: laid.positions,
       sizes: laid.sizes,
@@ -276,7 +281,7 @@ export const horizonRocks: ComponentFactory<Params> = {
       },
       light: (d, here) => lit((known as NonNullable<typeof known>).normal, here).mul(d.extra.y) as unknown as V3,
     });
-    group.add(cloud.object);
+    if (cloud) group.add(cloud.object);
 
     // Each tumbles about one axis while that axis turns about another.
     const tumble = p.rocks.map((_, i) => ({ a: new Vector3(Math.sin(i * 2.3 + 1), 1.4, Math.cos(i * 1.7)).normalize(), b: new Vector3(Math.cos(i * 1.1), 0.3, Math.sin(i * 2.9 + 0.4)).normalize() }));
@@ -330,10 +335,10 @@ export const horizonRocks: ComponentFactory<Params> = {
         u.presence.value = v;
         // While another world fades in behind this one, a black body would cut holes in it.
         for (const b of bodies) b.mesh.visible = v > 0.5;
-        cloud.setPresence(v);
+        cloud?.setPresence(v);
       },
       dispose() {
-        cloud.dispose();
+        cloud?.dispose();
         for (const b of bodies) b.mesh.dispose();
         for (const m of materials) m.dispose();
         for (const src of loaded) ctx.assets.release(src);

@@ -29,7 +29,7 @@ import { createMusicDrive } from '../living/musicDirector';
 import { frameUniforms } from '../../shaders/uniforms';
 import { createSurfaceParticles } from '../../particles/surfaceParticles';
 import type * as SurfaceParticlesModule from '../../particles/surfaceParticles';
-import { modelComponent } from './model';
+import { asSolid, modelComponent } from './model';
 import { passWaypoints } from './modelMotion';
 
 vi.mock('../../particles/surfaceParticles', async (importOriginal) => {
@@ -77,7 +77,7 @@ function context(gltf: GLTF): EnvironmentContext {
   return {
     stageId: 'test',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false },
+    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, objects: 'dots' },
     uniforms: frameUniforms,
     assets: { url: () => null, loadGLTF: async () => gltf, release: () => undefined } as unknown as EnvironmentContext['assets'],
     bursts: {} as EnvironmentContext['bursts'],
@@ -728,5 +728,94 @@ describe('dotted creatures (SDK 1.10)', () => {
     const x = roots[0]!.position.x;
     expect(x).toBeGreaterThan(40);
     expect(values().some((v) => Math.abs(v - x * 0.1) < 1e-6)).toBe(true);
+  });
+});
+
+describe('a layer written for dots, drawn as solid models (SDK 1.11)', () => {
+  const solid: Partial<EnvironmentContext> = { quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, objects: 'solid' } };
+  const herd = { src: 'x.glb', render: 'particles', instances: [{ position: [0, 0, 0] }, { position: [6, 0, -4] }] };
+  const materials = (root: Object3D): MeshStandardMaterial[] => {
+    const found: MeshStandardMaterial[] = [];
+    root.traverse((o) => {
+      if ((o as Mesh).isMesh) found.push((o as Mesh).material as MeshStandardMaterial);
+    });
+    return found;
+  };
+
+  it('takes the look its `solid` block gives it, stands on a shadow, and stays as it is where it asks to', () => {
+    const parsed = (more: object) => modelComponent.schema.parse({ ...herd, haze: { color: '#102030', density: 0.01 }, ...more });
+    const plain = asSolid(parsed({}));
+    expect(plain).toMatchObject({ render: 'solid', shadow: { strength: 0.5, size: 1 }, haze: { color: '#102030' } });
+    const given = asSolid(parsed({ solid: { exposure: 0.4, haze: { color: '#ffffff', density: 0.02 }, shadow: { strength: 0 } } }));
+    expect(given.exposure).toBe(0.4);
+    expect(given.haze!.color).toBe('#ffffff');
+    expect(given.shadow!.strength).toBe(0);
+    expect(given.instances).toHaveLength(2);
+    const kept = parsed({ solid: { keep: true } });
+    expect(asSolid(kept)).toBe(kept);
+  });
+
+  it('draws the model itself and no dots, with all shadows in one draw call', async () => {
+    const make = vi.mocked(createSurfaceParticles);
+    make.mockClear();
+    const { component, roots } = await build(herd, creature(), solid);
+    expect(make).not.toHaveBeenCalled();
+    component.update!(frame(0.1));
+    const shadows = roots.filter((o) => o.name === 'ground-shadows');
+    expect(shadows).toHaveLength(1);
+    const animals = roots.filter((o) => o !== shadows[0]);
+    expect(animals).toHaveLength(2);
+    for (const a of animals) {
+      expect(a.visible).toBe(true);
+      for (const m of materials(a)) expect(m.opacity).toBe(1);
+    }
+    // A world that was made solid from the start gets neither unless it asks.
+    const { roots: old } = await build({ ...herd, render: 'solid' }, creature(), solid);
+    expect(old.some((o) => o.name === 'ground-shadows')).toBe(false);
+  });
+
+  it('answers to every name the dots answer to, so that a world’s bindings hold either way', async () => {
+    const layer = { ...herd, particles: { count: 200, style: 'glow', glow: { shed: 0.1, pulse: { color: '#ffffff' } } } };
+    const dots = Object.keys((await build(layer)).component.reactive!);
+    const body = (await build(layer, creature(), solid)).component.reactive!;
+    expect(Object.keys(body)).toEqual(expect.arrayContaining(dots));
+    expect(body.exposure!.value).toBe(1);
+  });
+
+  it('turns round where its way ends in view and walks home, never leaping and never fading', async () => {
+    const walk = { to: [14, 0, -30], speed: 5, fade: 0.2 };
+    const { component, roots } = await build({ ...herd, instances: [{ position: [-14, 0, -30], walk }] }, creature(), solid);
+    const last = new Vector3();
+    let [seenRight, seenHome] = [false, false];
+    for (let i = 0; i < 30 * 40; i++) {
+      component.update!(frame(i / 30, 1 / 30));
+      const at = roots[0]!.position;
+      expect(roots[0]!.visible).toBe(true);
+      if (i > 0) expect(at.distanceTo(last)).toBeLessThan((5 / 30) * 1.7);
+      last.copy(at);
+      if (at.x > 13) seenRight = true;
+      if (seenRight && at.x < -13) seenHome = true;
+    }
+    expect(seenHome).toBe(true);
+    for (const m of materials(roots[0]!)) expect(m.opacity).toBe(1);
+  });
+
+  it('fades in when the run calls it, a body and not a cloud', async () => {
+    const { component, roots } = await build({ ...herd, instances: [{ position: [0, 0, 0] }], reveal: { from: 0.5, to: 0.6 } }, creature(), solid);
+    const at = (time: number, progress: number) => component.update!({ ...frame(time, 0.1), game: { danger: 0, combo: -1, backToBack: 0, level: 1, clearPulse: 0, progress } } as EnvFrame);
+    for (let t = 0; t < 5; t += 0.1) at(t, 0.2);
+    expect(roots[0]!.visible).toBe(false);
+    let last = 0;
+    const levels = new Set<number>();
+    for (let t = 5; t < 20; t += 0.1) {
+      at(t, 0.8);
+      const now = materials(roots[0]!)[0]!.opacity;
+      expect(now).toBeGreaterThanOrEqual(last);
+      last = now;
+      levels.add(now);
+    }
+    expect(last).toBe(1);
+    expect(levels.size).toBeGreaterThan(8);
+    expect(materials(roots[0]!)[0]!.alphaHash).toBe(false);
   });
 });

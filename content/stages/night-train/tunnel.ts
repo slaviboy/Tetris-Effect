@@ -2,6 +2,7 @@ import { Group, Mesh, MeshBasicNodeMaterial, NormalBlending, PlaneGeometry } fro
 import { abs, cameraPosition, cos, exp, float, max, mix, positionWorld, sin, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 import { clearFront, dotCloud, environmentUniforms, frameUniforms, noBloom, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { EDGE, MARGIN, PERIOD } from './country';
+import { masonry } from './masonry';
 import { as, asMeant, asShown, changeCountry, highest, lineOf, paint, releaseLine, tick, type F, type V3 } from './shared';
 import { REACH, TunnelRun, lampSpacing } from './tunnelRun';
 
@@ -91,11 +92,15 @@ export const tunnelLayer: ComponentFactory<Params> = {
     const lampColor = paint(p.lamp);
     const stone = paint(p.stone);
     const { gap, count } = lampGap(p, highest(line), (g) => wallStretches(g, p.wall));
+    // Real stone and real lamps for whoever has things drawn as 3D models: then the dots are only the lamps' halos and the snow at the mouths.
+    const solid = ctx.quality.objects === 'solid';
+    /** How soft the mouth's edge is. */
+    const soft = solid ? 0.012 : p.soft;
 
     /** The wall's share at a place of the picture (the twin of `wallAt` in tunnelRun.ts); the mouth is an arch, so its edge bends back above and below. */
     const wallAt = (px: F, py: F): F => {
       const bent = px.sub(py.mul(py).mul(0.42));
-      return as<F>(smoothstep(entrance.sub(p.soft), entrance.add(p.soft), bent).mul(float(1).sub(smoothstep(exit.sub(p.soft), exit.add(p.soft), bent))));
+      return as<F>(smoothstep(entrance.sub(soft), entrance.add(soft), bent).mul(float(1).sub(smoothstep(exit.sub(soft), exit.add(soft), bent))));
     };
     /** The light of our own windows, a row of soft panes low on the wall: it stays with us while the stones run through it. */
     const panes = (wx: F, wy: F): F => as<F>(smoothstep(0.22, 0.72, cos(wx.mul((Math.PI * 2) / p.windowGap)).mul(0.5).add(0.5)).mul(smoothstep(-13.5, -10.5, wy)).mul(smoothstep(-0.5, -4.5, wy)));
@@ -117,8 +122,20 @@ export const tunnelLayer: ComponentFactory<Params> = {
     const wy = as<F>(py.mul(p.wall));
     // Lamps stand at whole steps of the wall, or halfway between them when their number is even.
     const glow = lampColor.mul(lampsAt(as<F>(wx.add(u.along).sub(count % 2 === 0 ? gap / 2 : 0)), wy).mul(0.04).mul(lampLevel).mul(p.lampLight));
+    const real = solid
+      ? await masonry(ctx, line, { gap, count, wall: p.wall, lampY: p.lampY, lamp: lampColor, lampLight: p.lampLight, windowLight: p.windowLight, offset: count % 2 === 0 ? gap / 2 : 0, level: as<F>(lampLevel), panes, wallAt })
+      : null;
+    let surface = as<V3>(stone.add(glow));
+    if (real) {
+      // The stones round a mouth stand in the light of the night outside.
+      const bent = px.sub(py.mul(py).mul(0.42));
+      const [ahead, behind] = [bent.sub(entrance).max(0), exit.sub(bent).max(0)];
+      const outside = (edge: F): F => as<F>(smoothstep(0.075, 0.06, edge).mul(smoothstep(0.008, 0.022, edge)).mul(1.5).add(exp(edge.div(-0.1)).mul(0.5)));
+      surface = as<V3>(real.color(px, py, as<V3>(u.color.snow.mul(outside(as<F>(ahead)).add(outside(as<F>(behind)))))));
+      group.add(real.group);
+    }
     const material = new MeshBasicNodeMaterial();
-    material.colorNode = vec4(asMeant(asShown(line, as<V3>(stone.add(glow).mul(quietAt(px, 0.45))))), 1);
+    material.colorNode = vec4(asMeant(asShown(line, as<V3>(surface.mul(quietAt(px, 0.45))))), 1);
     material.opacityNode = wallAt(px, py).mul(presence);
     material.transparent = true;
     material.blending = NormalBlending;
@@ -134,8 +151,8 @@ export const tunnelLayer: ComponentFactory<Params> = {
 
     // ---- The masonry, the lamps, their cable, and the snowed rim of the mouths
     const thin = Math.min(1.2, Math.max(0.4, ctx.quality.particles)) * (ctx.quality.detail === 'low' ? 0.55 : ctx.quality.detail === 'medium' ? 0.8 : 1);
-    const perLamp = Math.round(p.dots * thin);
-    const cable = Math.round(150 * thin);
+    const perLamp = solid ? 0 : Math.round(p.dots * thin);
+    const cable = solid ? 0 : Math.round(150 * thin);
     const rim = Math.round(420 * thin);
     const n = count * (perLamp + 2 + cable) + rim * 2;
     const positions = new Float32Array(n * 3);
@@ -171,7 +188,7 @@ export const tunnelLayer: ComponentFactory<Params> = {
         else if (kind < 0.88) x = (Math.round(x / 2.1 - (course % 2) * 0.5) + (course % 2) * 0.5) * 2.1 + (rnd() - 0.5) * 0.16;
         put(STONE, x, y, l, 0.11 + 0.15 * Math.pow(rnd(), 2));
       }
-      put(LAMP, 0, p.lampY, l, 0.62);
+      put(LAMP, 0, p.lampY, l, solid ? 0.01 : 0.62);
       put(HALO, 0, p.lampY, l, 7.5);
       for (let i = 0; i < cable; i++) {
         // Two cables hang from bracket to bracket, one bracket under each lamp and one between.
@@ -286,6 +303,7 @@ export const tunnelLayer: ComponentFactory<Params> = {
         shown = v;
         presence.value = v;
         cloud.setPresence(v);
+        real?.setPresence(v);
         visible();
       },
       dispose() {
@@ -293,6 +311,7 @@ export const tunnelLayer: ComponentFactory<Params> = {
         line.hidden = false;
         veil.geometry.dispose();
         material.dispose();
+        real?.dispose();
         cloud.dispose();
         releaseLine(ctx, line);
       },

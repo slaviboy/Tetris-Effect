@@ -63,12 +63,12 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'dead-acre': { settle: 66 },
   // Both arms of the foundry raised.
   'ember-foundry': { settle: 38 },
-  // Deer and fireflies.
-  'enchanted-wilderness': { settle: 42 },
+  // Deer, the bear behind them, and fireflies.
+  'enchanted-wilderness': { settle: 60 },
   // The flock whole.
   'folded-sky': { settle: 57 },
-  // The wolf among the crystals.
-  'frozen-kingdom': { settle: 40 },
+  // The wolf at the lake, among the crystals.
+  'frozen-kingdom': { settle: 32 },
   // The horses, near and far.
   'golden-steppe': { settle: 38 },
   // Dusk: the windows and the train are lit, the hills still have the sun.
@@ -79,8 +79,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'moving-sands': { settle: 46 },
   // The other express on the far shore of the lake, its engine in the moonlight.
   'night-train': { progress: 0.3, settle: 45, event: { layer: 'express', action: 'pass', params: { coaches: 8 }, before: 3.95 } },
-  // An elk at the water.
-  'northern-lights': { settle: 44 },
+  // Three elk at the water.
+  'northern-lights': { settle: 28 },
   // The walking refinery in its stride.
   'red-horizon': { settle: 63 },
   // Its whales come one after another; the last and nearest are there by now.
@@ -91,12 +91,13 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'the-veil': { progress: 0.95, settle: 103 },
   // The spider out of its gate.
   'the-web': { settle: 145 },
-  // All five herds, and the flyers over the volcano.
-  'valley-of-giants': { settle: 36 },
+  // The hunter comes out of the ferns, the giants on the far bank, the flyers over the volcano.
+  'valley-of-giants': { settle: 64 },
   // These four keep a dark space behind the board and close it only where there is no run.
   'echo-hollow': { progress: 0 },
   'ink-and-water': { progress: 0 },
-  'painted-springs': { progress: 0 },
+  // And the geyser playing, with the elk beside it.
+  'painted-springs': { progress: 0, settle: 40 },
   // With the penguins in their column.
   'sundog-coast': { progress: 0, settle: 52 },
 };

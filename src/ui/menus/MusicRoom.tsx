@@ -109,14 +109,16 @@ export function MusicRoom(): ReactNode {
         />
       }
     >
-      <ChoiceRow
-        label="Music in free play"
-        description="Marathon, Sprint, Ultra, Zen and Practice. With each world’s own music, a world’s tracks take turns: the first game there plays its main track, each later game the next one. Voyage always plays each world’s main track."
-        value={tracks.some((t) => t.id === freePlay) || freePlay === 'stage' || freePlay === 'shuffle' ? freePlay : 'stage'}
-        options={[{ value: 'stage', label: 'Each world’s own, taking turns' }, { value: 'shuffle', label: 'Shuffle all' }, ...tracks.map((t) => ({ value: t.id, label: t.title }))]}
-        onChange={(v) => updateSection('setup', { music: v })}
-        testId="music-freeplay"
-      />
+      <div className="room-choice">
+        <ChoiceRow
+          label="Music in free play"
+          description="Marathon, Sprint, Ultra, Zen and Practice. With each world’s own music, a world’s tracks take turns: the first game there plays its main track, each later game the next one. Voyage always plays each world’s main track."
+          value={tracks.some((t) => t.id === freePlay) || freePlay === 'stage' || freePlay === 'shuffle' ? freePlay : 'stage'}
+          options={[{ value: 'stage', label: 'Each world’s own, taking turns' }, { value: 'shuffle', label: 'Shuffle all' }, ...tracks.map((t) => ({ value: t.id, label: t.title }))]}
+          onChange={(v) => updateSection('setup', { music: v })}
+          testId="music-freeplay"
+        />
+      </div>
       <MenuList className="track-list">
         {tracks.map((t) => (
           <div key={t.id} className={`track-row${playing === t.id ? ' is-playing' : ''}`}>

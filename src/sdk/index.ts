@@ -48,11 +48,17 @@ export { clearFront, clearFrontMotion, clearFrontRaw } from '../rendering/shader
 // Since SDK 1.10: the worlds' dots (see "Dots" in CONTENT_GUIDE.md).
 export { dotCloud, type DotCloud, type DotCloudOptions, type DotNodes } from '../rendering/particles/dotCloud';
 export { sampleModelDots, type ModelDots } from '../rendering/particles/modelDots';
+// Since SDK 1.11: a real model standing in great numbers, the solid counterpart of `dotCloud`.
+export { modelCopies, modelKinds, disposeKinds, turned, type CopiesOptions, type CopyNodes, type CopyPlace, type CopySet, type CopyStand, type CopySurface, type KindOptions, type ModelCopies, type ModelKind } from '../rendering/environments/components/modelCopies';
+export { fishBody, fishPicture, lightOrgans, poseFish, shoalOf, swimWave, type FishBody, type FishLevel, type FishPose } from '../rendering/environments/components/fishBody';
+export { createGroundShadows, type GroundShadows, type ShadowGround } from '../rendering/environments/components/groundShadow';
+export { treeKinds, wood, TREES, FAR_TREES, type TreeKinds, type TreeName, type TreePlace, type Wood, type WoodOptions } from '../rendering/environments/components/trees';
 export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
 export { pixelSize } from '../rendering/shaders/pixels';
 export { bakedNoise, noiseAt } from '../rendering/shaders/bakedNoise';
 export { Noise2 } from '../rendering/environments/terrain/heightfield';
 export { mirrorWorldOnly } from '../rendering/environments/components/mirror';
+export { revealMask } from '../rendering/environments/components/reveal';
 export { colorUniform, floatUniform, linear, seeded, scaledCount, zColor, zVec3 } from '../rendering/environments/components/common';
 export { runRecipe, makeRecipeEffect, BASE_RECIPE, type ClearRecipe } from '../rendering/fx/lineClearEffects';
 export { resolveBlockPreset, BLOCK_PRESETS, type BlockMaterialPreset } from '../rendering/materials/blockPresets';

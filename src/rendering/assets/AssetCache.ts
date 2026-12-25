@@ -28,6 +28,30 @@ export function disposeObject(root: Object3D): void {
 }
 
 /**
+ * Makes plain glass of glass that bends what is seen through it (`KHR_materials_transmission`: a
+ * cabin's windows, a lamp's chimney, the skin over an eye). For that the renderer copies the whole
+ * picture once more in every frame, and cannot do it at all where there is no picture yet. Nobody sees
+ * the difference in a pane of a few pixels: here one simply looks through it, and it keeps its shine.
+ */
+export function plainGlass(root: Object3D): void {
+  root.traverse((obj) => {
+    if (!(obj instanceof Mesh)) return;
+    for (const material of Array.isArray(obj.material) ? obj.material : [obj.material]) {
+      const m = material as Material & { transmission?: number; transmissionMap?: Texture | null };
+      if (!m.transmission) continue;
+      // A map says which part of it is glass, and what is already see-through stays as clear as it was made.
+      if (!m.transmissionMap && !m.transparent) {
+        m.transparent = true;
+        m.depthWrite = false;
+        m.opacity *= 1 - 0.75 * m.transmission;
+      }
+      m.transmission = 0;
+      m.transmissionMap = null;
+    }
+  });
+}
+
+/**
  * Ref-counted GLB cache. Loading the same URL twice shares one parse; releasing the last
  * reference disposes all GPU resources of that asset.
  */
@@ -45,6 +69,7 @@ export class AssetCache {
           this.loader.load(
             url,
             (gltf) => {
+              plainGlass(gltf.scene);
               created.gltf = gltf;
               resolve(gltf);
             },

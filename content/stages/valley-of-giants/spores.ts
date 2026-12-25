@@ -1,7 +1,6 @@
 import { cameraPosition, exp, float, length, log, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
 import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { bent } from './ferns';
-import { cast, fullness, giants, groundWave, put3, put4, sq, tint, type F, type Giants, type Tip, type V2, type V3 } from './shared';
+import { bent, cast, fullness, giants, groundWave, put3, put4, sq, tint, type F, type Giants, type Tip, type V2, type V3 } from './shared';
 import { WIND, azimuthOf, distanceOf, ramp, spotAt, type Valley } from './valley';
 
 const schema = z.object({

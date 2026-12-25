@@ -98,7 +98,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.10.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 900,
@@ -849,6 +849,7 @@
         "params": {
           "src": "/content/shared/creatures/elephant.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -1522,6 +1523,7 @@
         "params": {
           "src": "/content/shared/creatures/giraffe.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -1696,6 +1698,7 @@
         "params": {
           "src": "/content/shared/creatures/giraffe.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -1910,6 +1913,7 @@
         "params": {
           "src": "/content/shared/creatures/zebra.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -2974,6 +2978,7 @@
         "params": {
           "src": "/content/shared/creatures/zebra.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -3080,6 +3085,7 @@
         "params": {
           "src": "/content/shared/creatures/zebra.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -3186,6 +3192,7 @@
         "params": {
           "src": "/content/shared/creatures/zebra.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -3338,6 +3345,7 @@
         "params": {
           "src": "/content/shared/creatures/rhino.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,
@@ -3498,6 +3506,7 @@
         "params": {
           "src": "/content/shared/creatures/lion.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#8ea4d8", "strength": 0.5}, "rim": {"color": "#b8ccff", "strength": 1.2, "width": 0.45}, "day": 0, "night": 2.0}},
           "haze": {
             "color": "#f8e8d4",
             "density": 0.002,

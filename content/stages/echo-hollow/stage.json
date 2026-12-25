@@ -8,7 +8,7 @@
   "module": "stage.ts",
   "intensity": 0.5,
   "recommendedQuality": "high",
-  "requires": { "sdk": "^1.10.0" },
+  "requires": { "sdk": "^1.11.0" },
   "palette": { "accent": "#d872ff", "secondary": "#5fe3d0", "highlight": "#ffb3d9", "fog": "#040208", "plate": "#050209" },
   "fog": { "color": "#040208", "density": 0.0012 },
   "backdrop": { "top": "#0a0614", "bottom": "#020104", "glow": "#2a1746" },
@@ -127,7 +127,8 @@
           "color": "#9fe4ff",
           "plain": 0.32,
           "dot": [3.9, 2.8],
-          "solid": { "color": "#6fc4ff", "light": 0.3 }
+          "solid": { "color": "#6fc4ff", "light": 0.3 },
+          "real": { "made": "crystal" }
         }
       },
       {
@@ -143,7 +144,8 @@
           "own": 0.12,
           "crease": 0.95,
           "apart": 4.6,
-          "dot": [4.6, 3]
+          "dot": [4.6, 3],
+          "real": { "light": 3.2, "hue": 0.25, "gloss": 0.5 }
         }
       },
       {
@@ -155,7 +157,8 @@
           "own": 0.12,
           "crease": 0.95,
           "apart": 4.6,
-          "dot": [4.6, 3]
+          "dot": [4.6, 3],
+          "real": { "light": 8, "hue": 0.25, "gloss": 0.6 }
         }
       },
       {
@@ -167,7 +170,8 @@
           "own": 0.35,
           "from": 0.3,
           "lamp": { "at": [0, 0.27, 0.49], "color": "#ffae57", "light": 1.6, "reach": 26, "flame": 3.2, "close": 2.2 },
-          "solid": { "color": "#a8703c", "light": 0.5 }
+          "solid": { "color": "#a8703c", "light": 0.5 },
+          "real": { "made": "wood", "light": 2, "gloss": 0.4 }
         }
       },
       {
@@ -199,6 +203,7 @@
               "pulse": { "strength": 0.9, "stroke": 1, "width": 0.16, "color": "#ffd9e8" }
             }
           },
+          "solid": { "exposure": 0.55 },
           "reveal": { "from": 0.3, "to": 0.5 }
         }
       }

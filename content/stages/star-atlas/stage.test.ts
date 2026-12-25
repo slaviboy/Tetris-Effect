@@ -60,7 +60,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ctx = {
     stageId: 'star-atlas',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     assets: { url: (p: string) => p, json: () => null, loadGLTF: () => (files.held++, Promise.resolve(file)), release: () => files.held-- },
     ground: { height: (x: number, z: number) => -13.4 + 2 * Math.sin(x * 0.05) * Math.cos(z * 0.04), provide: () => undefined, surface: () => -13.4, setWaterLevel: () => undefined },

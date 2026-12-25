@@ -16,7 +16,7 @@ import { echoGlowworms } from './worms';
  * through figures.ts.
  */
 export default defineStage({
-  sdkVersion: '1.10.0',
+  sdkVersion: '1.11.0',
   register(sdk) {
     for (const layer of [echoCave, echoLake, echoMist, echoGlowworms, echoBats, echoFigures]) sdk.components.register(layer as unknown as ComponentFactory);
   },

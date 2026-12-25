@@ -1,7 +1,8 @@
-import { Vector3, Vector4, type Object3D } from 'three/webgpu';
-import { abs, cameraPosition, clamp, cos, cross, dot, float, int, mix, normalize, sin, smoothstep, step, uniformArray, vec3 } from 'three/tsl';
+import { Group, Vector3, Vector4, type Object3D } from 'three/webgpu';
+import { abs, cameraPosition, clamp, cos, cross, dot, float, int, mix, normalize, sin, smoothstep, step, uniformArray, varying, vec3 } from 'three/tsl';
 import { dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
-import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder } from './body';
+import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder, surfaceNodes } from './body';
+import { brushFigures, layCrane, type BrushDot, type BrushPart } from './brush';
 import { layOut, shareOut, SHOULDER, WING, wingAt, type CraneDots } from './crane';
 import { behindOf, birdAt, SetPiece, type Vec } from './flight';
 import { as, closeSheet, GROUPS, openSheet, tickSheet, type F, type V3, type V4 } from './sheet';
@@ -14,9 +15,10 @@ import { as, closeSheet, GROUPS, openSheet, tickSheet, type F, type V3, type V4 
  * where it has passed a new peak is left standing (flight.ts plans it, cards.ts holds the peaks).
  * Now and then a few cranes also cross far away, by themselves.
  *
- * One crane model gives the dots; crane.ts lays it straight, and the shader beats its wings: the
- * shoulder leads, the tip follows, the wing is drawn in on the way up. By day a crane is shell white
- * with black flight feathers, by night silver (body.ts).
+ * One crane model gives the birds, their surface laid on with a brush (or its dots, as the player has
+ * objects drawn); crane.ts lays it straight, and the shader beats its wings: the shoulder leads, the
+ * tip follows, the wing is drawn in on the way up. By day a crane is shell white with black flight
+ * feathers, by night silver (body.ts).
  */
 
 const FLOCK = 6;
@@ -66,11 +68,16 @@ export const inkCranes: ComponentFactory<Params> = {
     const reduced = ctx.quality.reducedMotion;
     const each = Math.max(16, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles));
     let body: CraneDots | null = null;
+    let parts: BrushPart[] = [];
     let warning = '';
     try {
       const gltf = await ctx.assets.loadGLTF(p.src);
-      body = shareOut(layOut(sampleModelDots(gltf.scene as Object3D, each * 3, 5)), each);
-      ctx.assets.release(p.src);
+      // Painted birds keep the file open: their feathers are its picture.
+      if (ctx.quality.objects === 'solid') parts = layCrane(gltf.scene as Object3D);
+      else {
+        body = shareOut(layOut(sampleModelDots(gltf.scene as Object3D, each * 3, 5)), each);
+        ctx.assets.release(p.src);
+      }
     } catch (err) {
       warning = String(err);
     }
@@ -97,12 +104,19 @@ export const inkCranes: ComponentFactory<Params> = {
     const uPose = uniformArray(pose, 'vec4');
     const glow = floatUniform(1);
 
-    const nodes = (d: DotNodes) => {
-      const bird = int(d.extra.x.add(0.5));
+    /** A place on a bird: on its body or its wing laid flat, whose it is, which wing (0: the body). */
+    interface Spot {
+      readonly home: V3;
+      readonly normal: V3;
+      readonly bird: F;
+      readonly side: F;
+    }
+    const flown = (d: Spot, carry: (v: V3) => V3) => {
+      const bird = int(d.bird.add(0.5));
       const a = as<V4>(uPlace.element(bird));
       const f = as<V4>(uFace.element(bird));
       const w = as<V4>(uPose.element(bird));
-      const side = d.extra.y;
+      const side = d.side;
       const onWing = abs(side);
       // The wing's own bend: the turn grows evenly along it, so each place is the end of an arc.
       const out = d.home.z.mul(w.z.mul(-0.24).mul(d.home.z.div(WING)).add(1));
@@ -115,8 +129,8 @@ export const inkCranes: ComponentFactory<Params> = {
       const across = chord.mul(cos(mid)).sub(d.home.y.mul(sin(here))).add(SHOULDER);
       const back = d.home.x.add(w.z.mul(0.1).mul(share));
       const local = mix(d.home, vec3(back, lift, across.mul(side)), onWing);
-      const nWing = vec3(d.color.x, d.color.y.mul(cos(here)).add(d.color.z.mul(sin(here))), d.color.z.mul(cos(here)).sub(d.color.y.mul(sin(here))).mul(side));
-      const nLocal = mix(d.color, nWing, onWing);
+      const nWing = vec3(d.normal.x, d.normal.y.mul(cos(here)).add(d.normal.z.mul(sin(here))), d.normal.z.mul(cos(here)).sub(d.normal.y.mul(sin(here))).mul(side));
+      const nLocal = mix(d.normal, nWing, onWing);
       // The bird's axes: the way it flies, its back, its left wing; banked into the turn.
       const forward = f.xyz;
       const left0 = normalize(cross(vec3(0, 1, 0), forward));
@@ -126,11 +140,13 @@ export const inkCranes: ComponentFactory<Params> = {
       const up = up0.mul(cb).add(left0.mul(sb));
       const left = left0.mul(cb).sub(up0.mul(sb));
       const turn = (v: V3): V3 => as<V3>(forward.mul(v.x.negate()).add(up.mul(v.y)).add(left.mul(v.z)));
-      const at = as<V3>(a.xyz.add(turn(as<V3>(local)).mul(a.w)));
-      const normal = normalize(turn(as<V3>(nLocal)).add(vec3(0, 1e-5, 0)));
+      const position = as<V3>(a.xyz.add(turn(as<V3>(local)).mul(a.w)));
+      const at = carry(position);
+      const normal = normalize(carry(turn(as<V3>(nLocal))).add(vec3(0, 1e-5, 0)));
       const facing = abs(dot(normal, normalize(cameraPosition.sub(at))));
-      return { at, size: as<F>(a.w), shown: as<F>(w.w), rim: as<F>(smoothstep(0.5, 0.08, facing)), lit: as<F>(normal.y) };
+      return { position, at, size: as<F>(a.w), shown: as<F>(w.w), rim: as<F>(smoothstep(0.5, 0.08, facing)), lit: as<F>(normal.y) };
     };
+    const nodes = (d: DotNodes) => flown({ home: d.home, normal: d.color, bird: as<F>(d.extra.x), side: as<F>(d.extra.y) }, (v) => v);
     let last: { d: DotNodes; n: ReturnType<typeof nodes> } | null = null;
     const of = (d: DotNodes) => {
       if (last?.d !== d) last = { d, n: nodes(d) };
@@ -166,6 +182,16 @@ export const inkCranes: ComponentFactory<Params> = {
       opacity: (d) => bodyOpacity(layersOf(d)),
     });
     cloud.object.visible = false;
+    const painted = (d: BrushDot) => {
+      const m = flown({ home: d.home, normal: d.normal, bird: as<F>(d.who.x), side: d.along }, (v) => as<V3>(varying(v)));
+      const { cover, color } = surfaceNodes(s, m.at, { white: d.white, rim: m.rim, lit: m.lit }, m.shown, p, as<F>(glow));
+      return { position: m.position, cover, color };
+    };
+    const brushed = brushFigures(s, parts, BIRDS, false, { levels: [0.06, 0.34], red: 0 }, painted, -10);
+    for (const m of brushed.meshes) m.visible = false;
+    const object = new Group();
+    object.name = 'ink:cranes';
+    object.add(cloud.object, ...brushed.meshes);
 
     const slow = reduced ? 1.7 : 1;
     const plan = new SetPiece({ flight: p.flight * slow, strokeAfter: p.strokeAfter, stroke: p.stroke * slow, peakAfter: p.peakAfter, cooldown: p.cooldown });
@@ -218,7 +244,7 @@ export const inkCranes: ComponentFactory<Params> = {
     };
 
     return {
-      object: cloud.object,
+      object,
       reactive: { glow, density: cloud.reactive.density, dotSize: cloud.reactive.size },
       update(frame) {
         tickSheet(s, ctx, frame);
@@ -256,7 +282,8 @@ export const inkCranes: ComponentFactory<Params> = {
         if (body === 0) stroke.value.w = 0;
         const age = now - far.start;
         for (let i = 0; i < FAR; i++) any = setBird(FLOCK * 2 + i, 'away', far.side, i, age, p.away * slow, p.scale[1], age > 0 && age < p.away * slow + behindOf('away', FAR - 1) ? 1 : 0) || any;
-        cloud.object.visible = any && presence > 1e-3;
+        cloud.object.visible = n > 0 && any && presence > 1e-3;
+        for (const m of brushed.meshes) m.visible = any && presence > 1e-3;
       },
       onGameEvent(e) {
         if (e.kind === 'clear' && (e.lines >= 4 || e.perfectClear)) quad(Math.min(1, 0.8 + e.intensity * 0.2));
@@ -275,6 +302,8 @@ export const inkCranes: ComponentFactory<Params> = {
       },
       dispose() {
         cloud.dispose();
+        brushed.dispose();
+        if (parts.length > 0) ctx.assets.release(p.src);
         closeSheet(ctx, s);
       },
     };

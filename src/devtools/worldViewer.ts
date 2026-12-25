@@ -139,6 +139,7 @@ const viewer: Viewer = {
     const s = defaultSettings();
     if (o.detail) s.graphics.environmentDetail = o.detail;
     if (o.reducedMotion) s.accessibility.reducedMotion = 'on';
+    if (o.dots) s.graphics.objects = 'dots';
     s.graphics.dynamicResolution = false;
     render.applySettings(s);
     render.resize();

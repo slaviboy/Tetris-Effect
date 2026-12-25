@@ -21,6 +21,12 @@ export interface QualityInfo {
   readonly particles: number;
   readonly reflections: 'off' | 'low' | 'high' | 'ultra';
   readonly reducedMotion: boolean;
+  /**
+   * How the player wants animals and things drawn (since SDK 1.11): as solid 3D models, or in
+   * thousands of dots on the same models. What is made of points by nature (stars, snow, mist,
+   * swarms of light) is always points.
+   */
+  readonly objects: 'solid' | 'dots';
 }
 
 /** Gameplay signals environments may react to (read-only, smoothed). */

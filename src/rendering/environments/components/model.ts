@@ -1,6 +1,6 @@
-import { AnimationClip, AnimationMixer, Box3, Color, DoubleSide, Group, LoopOnce, Mesh, MeshBasicNodeMaterial, PropertyBinding, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Object3D, type Texture } from 'three/webgpu';
+import { AnimationClip, AnimationMixer, Box3, Color, CustomBlending, DoubleSide, Group, LoopOnce, Mesh, MeshBasicNodeMaterial, OneMinusSrcAlphaFactor, PropertyBinding, Quaternion, SkinnedMesh, SrcAlphaFactor, Vector3, type AnimationAction, type Bone, type Material, type Object3D, type Texture } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { cameraPosition, length, mix, mrt, normalWorld, output, positionView, positionWorld, smoothstep, texture, uniform, vec4 } from 'three/tsl';
+import { cameraPosition, diffuseColor, float, length, mix, mrt, normalView, normalWorld, output, positionView, positionViewDirection, positionWorld, smoothstep, texture, uniform, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { z } from 'zod';
 import type { CallInfo, ComponentFactory } from '../../../sdk/types';
@@ -8,10 +8,13 @@ import { alongBody } from '../../particles/bodyAxis';
 import { PosedPoints, candidatePoints, createBodyTrail, pickEmitters, swingOf, type BodyPoint, type TrailBody } from '../../particles/bodyTrail';
 import { OPAQUE, cutoutMap, lightParts, sampleModel, texelReader, type SurfaceSampleSet } from '../../particles/meshSampler';
 import { createSurfaceParticles, type GlowOptions, type SurfaceParticleOptions, type SurfaceParticles } from '../../particles/surfaceParticles';
+import { environmentUniforms } from '../../shaders/environmentUniforms';
+import { clearFront } from '../../shaders/clearFront';
+import { createGroundShadows } from './groundShadow';
 import { createRemapper, materialRuleSchema } from './materialRemap';
 import { colorUniform, floatUniform, hazeColor, seeded, zColor, zHaze, zVec3 } from './common';
 import { waveCaustics } from './waveCaustics';
-import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, strollTime, type PathPlan, type PathShape } from './modelMotion';
+import { RevealTracker, buildPath, feetSpeed, holdBones, inPlaceClip, lateralWaypoints, orderedStops, passWaypoints, pathState, stopWeight, strollTime, aheadOf, herdRounds, type HerdRound, type PathPlan, type PathShape } from './modelMotion';
 
 const zStop = z.object({
   /** Share of the path (0..1) where the walker halts. */
@@ -21,6 +24,19 @@ const zStop = z.object({
   /** Clip it plays while it stands (crossfaded in as it slows down); default: the walk pose holds. */
   clip: z.string().optional(),
 });
+
+const zGround = z.object({ color: zColor, height: z.number().positive().default(1) });
+const zWaterLight = z.object({ strength: z.number().min(0).default(0.4), scale: z.number().positive().default(0.12), speed: z.number().default(0.35), color: zColor.default('#9ff6ff') });
+const zLight = z.object({
+  /** Light from all around, on the model's own colours. */
+  fill: z.object({ color: zColor.default('#ffffff'), strength: z.number().min(0).default(0) }).prefault({}),
+  /** The bright edge of a body with a light behind and above it; `width` is how far it reaches in from the edge. */
+  rim: z.object({ color: zColor.default('#cfe6ff'), strength: z.number().min(0).default(0), width: z.number().min(0.05).max(1).default(0.35) }).prefault({}),
+  /** How much of both there is by day and at night (the host's night takes most of a surface's light away). */
+  day: z.number().min(0).default(1),
+  night: z.number().min(0).default(1),
+});
+const zShadow = z.object({ strength: z.number().min(0).max(1).default(0.5), size: z.number().positive().default(1) });
 
 const schema = z.object({
   src: z.string(),
@@ -96,13 +112,46 @@ const schema = z.object({
    * units up from the ground, into `color` (the ground's colour as it looks there, lit), so there
    * is no hard line where a rock or a coral meets sand.
    */
-  ground: z.object({ color: zColor, height: z.number().positive().default(1) }).optional(),
+  ground: zGround.optional(),
   /**
    * The light a rippling water surface throws on the solid model (since SDK 1.8): the terrain's
    * `waves` caustics on its upward faces. Give it the terrain's `scale` and `speed`.
    */
-  caustics: z.object({ strength: z.number().min(0).default(0.4), scale: z.number().positive().default(0.12), speed: z.number().default(0.35), color: zColor.default('#9ff6ff') }).optional(),
+  caustics: zWaterLight.optional(),
   castShadow: z.boolean().default(false),
+  /**
+   * Light on the solid model that the scene's lamps do not give (since SDK 1.11): a whale in the
+   * deep, where no lamp reaches, or a moonlit back. It follows the layer's `brightness`; the rim
+   * also follows its `glow`, and brightens as the clear wave passes (`particles.clearWave`).
+   */
+  light: zLight.optional(),
+  /** A soft dark patch on the ground under every instance that stands on it (since SDK 1.11): what makes a body stand and not float. */
+  shadow: zShadow.optional(),
+  /**
+   * How a layer written for dots (`render: "particles"` or `"surface"`) looks when the player has
+   * animals and things drawn as solid 3D models, which is the default (since SDK 1.11,
+   * `quality.objects`). What is given here takes the place of the layer's own value.
+   */
+  solid: z
+    .object({
+      exposure: z.number().min(0).optional(),
+      tint: zColor.optional(),
+      materials: z.array(materialRuleSchema).optional(),
+      haze: zHaze.optional(),
+      ground: zGround.optional(),
+      caustics: zWaterLight.optional(),
+      castShadow: z.boolean().optional(),
+      light: zLight.optional(),
+      shadow: zShadow.optional(),
+      /**
+       * What walks on the ground turns round where its way would end in view, and walks home beside it,
+       * where a creature made of dots scatters. Off: it fades away there.
+       */
+      turn: z.boolean().default(true),
+      /** Drawn in dots all the same: what is made of light by nature. */
+      keep: z.boolean().default(false),
+    })
+    .prefault({}),
   /**
    * Skeletal animation: a clip by name (default the first), with per-instance speed and phase
    * variation. `inPlace` removes the clip's own forward motion (root motion) so a walker can follow
@@ -346,6 +395,17 @@ const schema = z.object({
 
 type Params = z.infer<typeof schema>;
 
+/**
+ * A layer written for dots, as a solid 3D model: the same places, walks, clips and call-ins, with
+ * the look its `solid` block gives it. What stands on the ground gets a shadow unless it says otherwise.
+ */
+export function asSolid(p: Params): Params {
+  const { keep, turn: _turn, ...look } = p.solid;
+  if (keep) return p;
+  const given = Object.fromEntries(Object.entries(look).filter(([, v]) => v !== undefined));
+  return { ...p, shadow: { strength: 0.5, size: 1 }, ...given, render: 'solid' };
+}
+
 /** Dissolve curve over one cycle: solid, 3 s apart, 2.5 s scattered, 4 s back together. */
 function cycleDissolve(t: number, period: number): number {
   const apart = 3;
@@ -361,16 +421,33 @@ function cycleDissolve(t: number, period: number): number {
 
 const smooth = (x: number): number => x * x * (3 - 2 * x);
 
+/** Share of a layer's `reveal` at which its solid bodies come in, and the seconds that takes. */
+const ARRIVES = 0.3;
+const ARRIVAL_SECONDS = 2.5;
+
 /**
  * What a solid model takes from the world around it, written into its material's output (after
- * its own lighting, before the host's night grade): the water's light on its upward faces, its
- * foot fading into the ground at `groundY` (a uniform for a creature that moves over uneven
- * ground), and the world's own haze in place of the scene fog.
+ * its own lighting, before the host's night grade): the light no lamp of the scene gives it, the
+ * water's light on its upward faces, its foot fading into the ground at `groundY` (a uniform for a
+ * creature that moves over uneven ground), and the world's own haze in place of the scene fog.
  * Works on the classic materials a loaded model keeps: the renderer copies `outputNode` across.
  */
-function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics'>, time: Node<'float'>, groundY: number | ReturnType<typeof floatUniform>): void {
-  if (!p.haze && !p.ground && !p.caustics) return;
+function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics' | 'light'>, time: Node<'float'>, groundY: number | ReturnType<typeof floatUniform>, shine?: Shine): void {
+  const light = shine && p.light && (p.light.fill.strength > 0 || p.light.rim.strength > 0) ? p.light : null;
+  if (!p.haze && !p.ground && !p.caustics && !shine) return;
   let rgb = output.rgb as unknown as Node<'vec3'>;
+  if (shine) rgb = rgb.mul(shine.exposure) as unknown as Node<'vec3'>;
+  if (light && shine) {
+    // From above more than from below, as light falls in air and in water.
+    const above = normalWorld.y.mul(0.5).add(0.5);
+    const hour = mix(float(light.night), float(light.day), environmentUniforms.daylight).mul(shine.level);
+    if (light.fill.strength > 0) rgb = rgb.add(diffuseColor.rgb.mul(colorUniform(light.fill.color)).mul(above.mul(0.7).add(0.3)).mul(hour).mul(light.fill.strength)) as unknown as Node<'vec3'>;
+    if (light.rim.strength > 0) {
+      const edge = smoothstep(1 - light.rim.width, 1, normalView.dot(positionViewDirection).abs().oneMinus());
+      const wave = shine.wave > 0 ? float(1).add(clearFront().mul(shine.wave)) : float(1);
+      rgb = rgb.add(colorUniform(light.rim.color).mul(edge.mul(edge)).mul(above).mul(hour).mul(shine.glow).mul(wave).mul(light.rim.strength)) as unknown as Node<'vec3'>;
+    }
+  }
   if (p.caustics) {
     const lines = waveCaustics(positionWorld as unknown as Node<'vec3'>, time, p.caustics.scale, p.caustics.speed);
     // Light from above: none on faces that look down, and it thins out with distance as on the ground.
@@ -389,10 +466,19 @@ function dress(material: Material, p: Pick<Params, 'haze' | 'ground' | 'caustics
   }
   m.outputNode = vec4(rgb, output.a);
 }
+/** What turns a solid model's own light (`light`) up and down: the layer's brightness, its glow, and the clear wave. */
+interface Shine {
+  /** All of the light on it (bindable `exposure`): a world with a time of day of its own dims its animals with it. */
+  readonly exposure: ReturnType<typeof floatUniform>;
+  readonly level: ReturnType<typeof floatUniform>;
+  readonly glow: ReturnType<typeof floatUniform>;
+  readonly wave: number;
+}
 const mod = (x: number, m: number): number => ((x % m) + m) % m;
 const UP = new Vector3(0, 1, 0);
 const SIDE = new Vector3(1, 0, 0);
 const AHEAD = new Vector3(0, 0, 1);
+const AHEAD_OF = new Vector3();
 
 /** Bounds of a model in its current pose: with its bones moved, and its shape changed by its morph targets. */
 function poseBox(scene: Object3D): Box3 {
@@ -420,18 +506,27 @@ export const modelComponent: ComponentFactory<Params> = {
   version: 1,
   description: 'Places a GLB model with its own materials, skeletal animation and surface particles (solid, surface, particles, dissolve); instances can walk paths.',
   schema,
-  async create(ctx, p) {
+  async create(ctx, authored) {
+    const dotted = authored.render === 'particles' || authored.render === 'surface';
+    const p = dotted && ctx.quality.objects === 'solid' ? asSolid(authored) : authored;
     const gltf = await ctx.assets.loadGLTF(p.src);
     const group = new Group();
     const presence = floatUniform(1);
     const lit = floatUniform(1);
     const remapper = createRemapper(p.materials, { time: ctx.uniforms.time, presence, music: floatUniform(0), emissive: lit }, false);
     const fading: Material[] = [];
+    /** A solid body that comes and goes is blended with what is behind it while it does; a dithered one would be a cloud of dots. */
+    const blends = p.render === 'solid' && (dotted || !!p.reveal || p.instances.some((i) => i.pass || (i.walk && !i.walk.closed && i.walk.fade > 0)));
+    /** Cut-out materials (leaves, feathers): the share of the card's own alpha that is there, to fade with the rest. */
+    const edges = new Map<Material, number>();
     interface Walker {
       root: Group;
       path: PathShape;
       plan: PathPlan;
       stops: { at: number; for: number; clip?: string }[];
+      /** For one of a herd that walks by one clock: how far ahead of it, and how much later it does what the others do (see `HerdRound`). */
+      ahead: number;
+      late: number;
       fade: number;
       heading: number;
       lift: number;
@@ -486,10 +581,16 @@ export const modelComponent: ComponentFactory<Params> = {
       heading: number;
       snap: boolean;
       lift: number;
+      /** What it covers of the ground (world units), for its shadow. */
+      print: { width: number; length: number };
+      /** How far it is off the ground (a leap). */
+      above: number;
       /** The height of the ground under it, for what fades its feet into it (null when it stands still). */
       footing: ReturnType<typeof floatUniform> | null;
       /** Shown share 0..1 (it fades towards its target at `fadeRate` per second). */
       fade: number;
+      /** How much of it is there after everything that hides it (0..1), as `apply` last set it. */
+      shown: number;
       fadeRate: number;
       /** A show or hide call's override of the bindable visible share, until `overrideUntil`. */
       override: number | null;
@@ -509,6 +610,9 @@ export const modelComponent: ComponentFactory<Params> = {
     const brightnessOf = new Map<SurfaceParticles, number>();
     /** The light alone (the points laid over a painted body, and the trails), apart from the body's own dots. */
     const glowLevel = floatUniform(1);
+    /** A solid model's own light: its layer's brightness relative to what the world asked for, and a call-in's flare. */
+    const shine: Shine = { exposure: floatUniform(1), level: floatUniform(1), glow: glowLevel, wave: p.particles.clearWave };
+    const shines = p.render === 'solid' && (dotted || !!p.light);
     const overlays = new Set<SurfaceParticles>();
     const rand = seeded(p.particles.seed * 6151);
     // Its own stream for what came later (trails, pulses, strolls): everything older keeps its numbers.
@@ -640,6 +744,18 @@ export const modelComponent: ComponentFactory<Params> = {
       return out;
     };
 
+    // Solid walkers whose way ends in view turn round there, the whole herd together (see `herdRounds`).
+    const rounds = new Map<Params['instances'][number], HerdRound>();
+    const homeward = dotted && p.render === 'solid' && p.solid.turn ? p.instances.filter((i) => i.walk && !i.pass && !i.walk.closed && i.walk.fade > 0 && i.snapToGround) : [];
+    const wayOf = (i: Params['instances'][number]): Vector3[] => [new Vector3(...i.position), ...i.walk!.via.map((v) => new Vector3(...v)), new Vector3(...i.walk!.to)];
+    const layRounds = (length: number): void => {
+      if (homeward.length === 0 || rounds.size > 0) return;
+      const laid = herdRounds(homeward.map((i) => ({ ...i.walk!, points: wayOf(i) })), length, (x, z) => ctx.ground.surface(x, z) - ctx.ground.height(x, z));
+      homeward.forEach((inst, i) => rounds.set(inst, laid[i]!));
+    };
+    /** Where they halt, and what they do there: a herd on rounds halts together, as the one with the most halts was laid. */
+    const herdStops = homeward.reduce((most, i) => (i.walk!.stops.length > most.length ? i.walk!.stops : most), [] as NonNullable<Params['instances'][number]['walk']>['stops']);
+
     for (const inst of p.instances) {
       const scene = cloneSkinned(gltf.scene) as Object3D;
       if (p.include) {
@@ -672,6 +788,7 @@ export const modelComponent: ComponentFactory<Params> = {
       // The ground its feet fade into: under a walker it changes with every step.
       const groundLevel = root.position.y - (inst.snapToGround ? y : 0);
       const footing = p.ground && (inst.walk || inst.pass) ? floatUniform(groundLevel) : null;
+      const print = { width: size.x * inst.scale, length: size.z * inst.scale };
       root.rotation.y = (inst.yaw * Math.PI) / 180;
       root.scale.setScalar(inst.scale);
       if (inst.spin !== 0) {
@@ -686,13 +803,20 @@ export const modelComponent: ComponentFactory<Params> = {
         const convert = (m: Material): Material => {
           // A per-instance copy that can fade (dithered alpha keeps depth sorting intact).
           const out = remapper.remap(m, false).clone();
-          out.alphaHash = true;
+          if (blends && !m.transparent) {
+            out.blending = CustomBlending;
+            out.blendSrc = SrcAlphaFactor;
+            out.blendDst = OneMinusSrcAlphaFactor;
+            if (m.alphaTest > 0) edges.set(out, m.alphaTest);
+            // After everything else that is solid: it may be seen through it.
+            o.renderOrder = 1;
+          } else out.alphaHash = true;
           const c = (out as Material & { color?: Color }).color;
           if (c instanceof Color) {
             c.multiplyScalar(p.exposure);
             if (p.tint) c.multiply(new Color(p.tint));
           }
-          dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel);
+          dress(out, p, ctx.uniforms.time as unknown as Node<'float'>, footing ?? groundLevel, shines ? shine : undefined);
           fading.push(out);
           instanceMaterials.push(out);
           cutouts.set(out, cutoutMap(m));
@@ -715,8 +839,8 @@ export const modelComponent: ComponentFactory<Params> = {
         walkAction.play();
         mixers.push(mixer);
       }
-      const stops = inst.walk ? orderedStops(inst.walk.stops) : [];
-      for (const stop of stops) {
+      const laidStops = inst.walk ? orderedStops(homeward.includes(inst) ? herdStops : inst.walk.stops) : [];
+      for (const stop of laidStops) {
         const clip = named(stop.clip);
         if (!clip || stopActions.has(clip.name)) continue;
         mixer ??= new AnimationMixer(scene);
@@ -826,7 +950,9 @@ export const modelComponent: ComponentFactory<Params> = {
       }
       if (inst.walk && !inst.pass) {
         const wk = inst.walk;
-        const path = buildPath([new Vector3(x, y, zPos), ...wk.via.map((v) => new Vector3(...v)), new Vector3(...wk.to)], wk.closed, wk.smooth);
+        layRounds(Math.max(size.x, size.z) * largest);
+        const round = rounds.get(inst);
+        const path = round ? round.path : buildPath(wayOf(inst), wk.closed, wk.smooth);
         const heading = headingOf(inst);
         // The model's own forward axis in its space, and its extent along it.
         const fx = Math.abs(Math.sin(-heading));
@@ -834,9 +960,11 @@ export const modelComponent: ComponentFactory<Params> = {
         walkers.push({
           root,
           path,
-          plan: { length: path.length, speed: wk.speed, phase: wk.phase, stops, ease: wk.ease },
-          stops,
-          fade: wk.closed ? 0 : wk.fade,
+          plan: round ? round.plan : { length: path.length, speed: wk.speed, phase: wk.phase, stops: laidStops, ease: wk.ease },
+          stops: laidStops,
+          ahead: round?.ahead ?? 0,
+          late: round?.late ?? 0,
+          fade: wk.closed || round ? 0 : wk.fade,
           heading,
           lift: y,
           footing,
@@ -897,8 +1025,11 @@ export const modelComponent: ComponentFactory<Params> = {
         heading: headingOf(inst),
         snap: inst.snapToGround,
         lift: y,
+        print,
+        above: 0,
         footing,
         fade: inst.pass ? 0 : 1,
+        shown: inst.pass ? 0 : 1,
         fadeRate: 1,
         override: null,
         overrideUntil: 0,
@@ -908,6 +1039,18 @@ export const modelComponent: ComponentFactory<Params> = {
         run: null,
       });
     }
+
+    // What stands on the ground takes light from it: a soft shadow under each, in one draw call.
+    const standing = p.render === 'solid' && p.shadow && p.shadow.strength > 0 ? insts.filter((i) => i.snap) : [];
+    const shadows = standing.length > 0 ? createGroundShadows(ctx.ground, standing.map((i) => i.print), { strength: p.shadow!.strength, size: p.shadow!.size, haze: p.haze?.density ?? 0 }) : null;
+    if (shadows) group.add(shadows.object);
+    const layShadows = (): void => {
+      standing.forEach((it, i) => {
+        const { x, y, z } = it.root.position;
+        const turned = AHEAD_OF.copy(AHEAD).applyQuaternion(it.root.quaternion);
+        shadows!.place(i, x, y - it.lift - it.above, z, Math.atan2(turned.x, turned.z), it.shown, it.above + Math.max(0, it.lift));
+      });
+    };
 
     // Trails of all instances in one cloud (see bodyTrail).
     const trailColor = new Color(trailSpec?.color ?? g.color).convertSRGBToLinear();
@@ -956,11 +1099,13 @@ export const modelComponent: ComponentFactory<Params> = {
     let revealLevel = reveal.level;
     let breath = 0;
     let sparkle = 0;
+    /** A solid body does not gather out of dots: once the run has called it in, it fades in within a few seconds. */
+    let come = revealLevel > ARRIVES ? 1 : 0;
     const apply = (shared: number): void => {
       const dissolve = Math.max(shared, 1 - revealLevel);
       const arrived = presenceValue * smooth(Math.min(1, revealLevel * 4));
-      const solid = p.render === 'dissolve' ? 1 - smooth(Math.min(1, dissolve * 1.4)) : 1;
       const lift = 1 + shimmer;
+      shine.level.value = (particleBrightness.value / Math.max(1e-3, p.particles.brightness)) * lift;
       for (const it of insts) {
         // Hidden instances (show/hide, the visible share, passes) break into their particles and fade.
         const f = it.fade;
@@ -975,9 +1120,14 @@ export const modelComponent: ComponentFactory<Params> = {
           if (p.reveal || it.passer || f < 1) for (const o of s.objects) o.visible = shown > 1e-3;
           s.uniforms.brightness.value = particleBrightness.value * (brightnessOf.get(s) ?? 1) * lift * (overlays.has(s) ? glowLevel.value : 1);
         }
-        const own = it.walker || away > 0 ? 1 - smooth(Math.min(1, d * 1.4)) : solid;
-        for (const m of it.materials) m.opacity = own * presenceValue;
-        it.root.visible = f > 1e-3;
+        const own = p.render === 'solid' ? come * (1 - smooth(Math.min(1, Math.max(it.walker?.apart ?? 0, away) * 1.4))) : 1 - smooth(Math.min(1, d * 1.4));
+        for (const m of it.materials) {
+          m.opacity = own * presenceValue;
+          const edge = edges.get(m);
+          if (edge !== undefined) m.alphaTest = edge * Math.max(0.02, m.opacity);
+        }
+        it.shown = own * presenceValue;
+        it.root.visible = f > 1e-3 && (p.render !== 'solid' || own > 1e-3);
       }
       // The bodies under the dots go before their dots scatter: a hole in the air would hide them.
       if (occlude)
@@ -1008,9 +1158,9 @@ export const modelComponent: ComponentFactory<Params> = {
       for (const w of walkers) {
         // Held up by a call-in (it slows to a stand and starts again), and on its own wandering pace.
         w.held += dt * w.halt;
-        const own = strollTime(time - w.held, w.stroll, w.mood);
+        const own = strollTime(time - w.held - w.late, w.stroll, w.mood);
         const go = (1 - w.halt) * own.pace;
-        const st = pathState(own.time, w.plan);
+        const st = aheadOf(pathState(own.time, w.plan), w.ahead, w.plan.length);
         w.path.sample(st.distance, point, tangent);
         const ground = w.snap ? ctx.ground.height(point.x, point.z) + w.lift : point.y;
         w.root.position.set(point.x, ground, point.z);
@@ -1046,7 +1196,8 @@ export const modelComponent: ComponentFactory<Params> = {
         }
         if (w.walkAction) {
           w.walkAction.setEffectiveWeight(1 - weight);
-          if (stride > 0) w.walkAction.time = mod(st.distance / (stride * w.scale) + w.clipOffset, w.walkAction.getClip().duration);
+          // The laps count as well: the legs must not leap where a round begins anew.
+          if (stride > 0) w.walkAction.time = mod((st.laps * w.plan.length + st.distance) / (stride * w.scale) + w.clipOffset, w.walkAction.getClip().duration);
           else w.walkAction.timeScale = w.walkRate * st.pace * go;
         }
       }
@@ -1170,6 +1321,7 @@ export const modelComponent: ComponentFactory<Params> = {
         const rise = r.arc > 0 ? (leap(Math.min(1, t + 0.002)) - leap(Math.max(0, t - 0.002))) / (0.004 * r.path.length) : 0;
         const under = r.ground ? ctx.ground.height(point.x, point.z) : point.y;
         it.root.position.set(point.x, under + (r.ground ? it.lift : 0) + leap(t), point.z);
+        it.above = leap(t);
         if (it.footing) it.footing.value = under;
         const yaw = Math.atan2(tangent.x, tangent.z);
         const pitch = r.ground ? 0 : Math.atan2(tangent.y + rise, Math.hypot(tangent.x, tangent.z));
@@ -1237,6 +1389,7 @@ export const modelComponent: ComponentFactory<Params> = {
     for (const m of mixers) m.update(0);
     flexAt(0);
     apply(0);
+    if (shadows) layShadows();
     // Read-only handle for review tools: how the walk clip is paced against the ground.
     group.userData.model = {
       src: p.src,
@@ -1255,11 +1408,14 @@ export const modelComponent: ComponentFactory<Params> = {
       object: group,
       reactive: {
         brightness: particleBrightness,
+        // Since SDK 1.11: the light on a solid body (nothing to see on dots).
+        ...(dotted || p.light ? { exposure: shine.exposure } : {}),
         pace,
         visible: visibleShare,
         // Since SDK 1.10: the light of a painted body (`glowEdges`) and of its bands, on their own.
-        ...(overlays.size > 0 ? { glow: glowLevel } : {}),
-        ...(glows && g.pulse ? { pulse: pulseLevel } : {}),
+        // A solid body answers to the same names, with its rim of light, so that a world's bindings hold either way.
+        ...(overlays.size > 0 || (dotted && p.render === 'solid') || (p.light?.rim.strength ?? 0) > 0 ? { glow: glowLevel } : {}),
+        ...(g.pulse && p.particles.style !== 'surface' && (glows || dotted) ? { pulse: pulseLevel } : {}),
         // And the light of what `materials` makes shine: a lamp behind a window, lit at night only.
         ...(p.materials.length > 0 ? { emissive: lit } : {}),
       },
@@ -1301,11 +1457,13 @@ export const modelComponent: ComponentFactory<Params> = {
           });
         }
         revealLevel = reveal.update(frame.time, frame.game?.progress ?? 0, frame.dt);
+        come = Math.min(1, Math.max(0, come + (revealLevel > ARRIVES ? frame.dt : -frame.dt) / ARRIVAL_SECONDS));
         for (const s of spinners) s.obj.rotateOnAxis(s.axis, s.speed * frame.dt);
         burst = Math.max(0, burst - frame.dt / 6);
         let dissolve = 0;
         if (p.render === 'dissolve') dissolve = Math.max(cycleDissolve(frame.time, p.dissolve.period), burst > 0 ? Math.min(1, burst * 3) : 0);
         apply(dissolve);
+        if (shadows) layShadows();
         trail?.update(frame.time);
       },
       onGameEvent(e) {
@@ -1323,6 +1481,7 @@ export const modelComponent: ComponentFactory<Params> = {
       },
       dispose() {
         trail?.dispose();
+        shadows?.dispose();
         for (const b of bodies) for (const m of b?.materials ?? []) m.dispose();
         for (const s of particleSets) s.dispose();
         for (const m of fading) m.dispose();

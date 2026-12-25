@@ -1,7 +1,8 @@
-import { Vector4 } from 'three/webgpu';
+import { Group, Vector4 } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, floor, fract, int, max, mix, normalize, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
 import { clearFront, dotCloud, environmentUniforms, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { PERIOD, VIEW, shares } from './country';
+import { glassHeight, lineside } from './lineside';
 import { clamp01, follow, hash2 } from './maths';
 import { as, calm, heightNode, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
@@ -27,6 +28,8 @@ const schema = z.object({
   puffFor: z.number().positive().default(1.9),
   /** What is left of the light straight behind the board. */
   calm: z.number().min(0).max(1).default(0.14),
+  /** While things are drawn as 3D models: how tall the telegraph poles are, how far their wires hang through, and times the size of the lamps. */
+  real: z.object({ pole: z.number().positive().default(13.2), sag: z.number().min(0).default(1.7), lamp: z.number().positive().default(1.5) }).prefault({}),
 });
 type Params = z.infer<typeof schema>;
 
@@ -125,9 +128,12 @@ export const tracksideLayer: ComponentFactory<Params> = {
   async create(ctx, p) {
     const line = await lineOf(ctx);
     const { u } = line;
+    // Real poles, posts and lamps for whoever has things drawn as 3D models: then the dots are only the lamps' light and the snow.
+    const solid = ctx.quality.objects === 'solid';
+    const lampHeight = solid ? glassHeight(p.real.lamp) : p.lampHeight;
     const density = Math.min(1.3, Math.max(0.35, ctx.quality.particles)) * (ctx.quality.detail === 'low' ? 0.6 : 1);
     const perWire = Math.round(p.frost * density);
-    const n = p.wires.length * (perWire + 9) + 12 * 13 + Math.round(620 * density) + LAMPS * (4 + GRAINS + FLAKES) + PUFFS * PUFF_DOTS;
+    const n = (solid ? 0 : p.wires.length * (perWire + 9) + 12 * 13 + Math.round(620 * density)) + LAMPS * ((solid ? 3 : 4) + GRAINS + FLAKES) + PUFFS * PUFF_DOTS;
     const positions = new Float32Array(n * 3);
     const sizes = new Float32Array(n);
     const extra = new Float32Array(n * 4);
@@ -141,16 +147,16 @@ export const tracksideLayer: ComponentFactory<Params> = {
       extraB.set([rnd(), rnd(), rnd(), rnd()], at * 4);
       at++;
     };
-    p.wires.forEach((y, w) => {
+    if (!solid) p.wires.forEach((y, w) => {
       const away = WIRE_AWAY + (w % 2) * 0.9;
       for (let i = 0; i < perWire; i++) put(WIRE, [(i + rnd()) / perWire, y, away], 0.066 + 0.07 * rnd() * rnd(), w);
       // Glass insulators, where a wire is held.
       for (let k = 0; k < 9; k++) put(INSULATOR, [(Math.floor(k / 3) + 0.5) / 3, y + 0.05 + (k % 3) * 0.09, away], 0.1, w);
     });
-    for (let post = 0; post < 12; post++) for (let k = 0; k < 13; k++) put(POST, [(post + 0.5) / 12, k < 9 ? k / 9 : 1 + (k - 9) * 0.03, FENCE_AWAY], k < 9 ? 0.095 : 0.12, post);
-    for (let i = 0; i < Math.round(620 * density); i++) put(POST, [rnd(), i % 2 ? 0.42 : 0.82, FENCE_AWAY], 0.05, -1);
+    if (!solid) for (let post = 0; post < 12; post++) for (let k = 0; k < 13; k++) put(POST, [(post + 0.5) / 12, k < 9 ? k / 9 : 1 + (k - 9) * 0.03, FENCE_AWAY], k < 9 ? 0.095 : 0.12, post);
+    if (!solid) for (let i = 0; i < Math.round(620 * density); i++) put(POST, [rnd(), i % 2 ? 0.42 : 0.82, FENCE_AWAY], 0.05, -1);
     for (let l = 0; l < LAMPS; l++) {
-      put(LENS, [0, 0, 0], 0.5, l);
+      if (!solid) put(LENS, [0, 0, 0], 0.5, l);
       put(HALO, [0, 0, 0], 3.6, l);
       // Its light on the snow: two flat, soft pools (`home.y`: how far they are drawn out along the line) and the grains that glitter in them.
       put(SHINE, [0, 3.4, 0.4], 1.5, l);
@@ -237,7 +243,7 @@ export const tracksideLayer: ComponentFactory<Params> = {
         const postY = dt.home.y.mul(own.mul(0.7).add(1.7)).add(0.1).sub(float(1).sub(single).mul(fract(s.div(POST_GAP)).mul(float(1).sub(fract(s.div(POST_GAP)))).mul(0.5)));
         const lean = own.sub(0.5).mul(0.34).mul(dt.home.y).mul(single);
 
-        const lampY = as<F>(ground.add(p.lampHeight));
+        const lampY = as<F>(ground.add(lampHeight));
         const drop = fract(dt.home.y.add(time.mul(0.16)));
         const throwUp = life.mul(float(2).sub(life)).mul(dt.home.y).mul(p.puffHeight).mul(P.z);
         const y = as<F>(
@@ -297,7 +303,26 @@ export const tracksideLayer: ComponentFactory<Params> = {
       stretch: () => found.stretch,
     });
 
-    const sight = inSight(line, cloud.object);
+    const group = new Group();
+    group.name = 'night-train:trackside';
+    const things = solid
+      ? await lineside(ctx, line, {
+          wireAway: WIRE_AWAY,
+          fenceAway: FENCE_AWAY,
+          lampAway: LAMP_AWAY,
+          lamps: LAMPS,
+          lampStretch: LAMP_STRETCH,
+          pole: p.real.pole,
+          sag: p.real.sag,
+          wireLight: p.wireLight,
+          lamp: p.real.lamp,
+          calm: p.calm,
+          glass: (which) => as<V3>(mix(glass, amber, is(which, 2)).mul(dot(glow, chosen(which)).mul(p.wake).add(p.rest)).mul(1.1)),
+        })
+      : null;
+    if (things) group.add(things.group);
+    group.add(cloud.object);
+    const sight = inSight(line, group);
     const glows = new LampGlow();
     let next = 0;
     let lastHard = -9;
@@ -308,7 +333,7 @@ export const tracksideLayer: ComponentFactory<Params> = {
     };
 
     return {
-      object: cloud.object,
+      object: group,
       reactive: { ...cloud.reactive },
       update(frame) {
         tick(line, frame);
@@ -338,9 +363,11 @@ export const tracksideLayer: ComponentFactory<Params> = {
       },
       setPresence(v) {
         cloud.setPresence(v);
+        things?.setPresence(v);
         sight.setPresence(v);
       },
       dispose() {
+        things?.dispose();
         cloud.dispose();
         releaseLine(ctx, line);
       },

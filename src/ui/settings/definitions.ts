@@ -226,6 +226,7 @@ export const GRAPHICS_TAB: TabDef = {
     { kind: 'slider', section: 'graphics', key: 'motionBlur', label: 'Motion blur', description: 'Blurs the world behind the playfield as the camera and creatures move. Never applied to the playfield, and off while reduced motion is on.', min: 0, max: 1, step: 0.05, format: (v) => (v === 0 ? 'Off' : percent(v)), when: (s) => s.graphics.postProcessing },
     { kind: 'toggle', section: 'graphics', key: 'screenSpaceEffects', label: 'Screen-space effects', description: 'Shockwave distortion and light streaks on big clears.' },
     { kind: 'group', label: 'World' },
+    { kind: 'choice', section: 'graphics', key: 'objects', label: 'Animals and objects', description: 'Solid 3D models, or the same models drawn in thousands of dots. Stars, snow and mist are always dots.', options: [{ value: 'solid', label: '3D models' }, { value: 'dots', label: 'Dots' }] },
     { kind: 'slider', section: 'graphics', key: 'particleDensity', label: 'Particle density', min: 0, max: 2, step: 0.05, format: percent },
     { kind: 'choice', section: 'graphics', key: 'environmentDetail', label: 'Environment detail', options: [{ value: 'low', label: 'Low' }, { value: 'medium', label: 'Medium' }, { value: 'high', label: 'High' }, { value: 'ultra', label: 'Ultra' }] },
     { kind: 'group', label: 'Renderer' },

@@ -36,7 +36,7 @@
     "overrides": { "hueDrift": 8 },
     "palette": { "I": "#c4dc58", "O": "#d2e060", "T": "#c2d64e", "S": "#ccdc5a", "Z": "#bed24a", "J": "#c6d850", "L": "#cede5c" }
   },
-  "requires": { "sdk": "^1.10.0" },
+  "requires": { "sdk": "^1.11.0" },
   "clearWave": { "near": 10, "far": 1000, "travel": 3.2 },
   "sectionStates": {
     "fade": 5,
@@ -217,6 +217,7 @@
         "params": {
           "src": "/content/shared/creatures/argentinosaurus.glb",
           "render": "particles",
+          "solid": {"exposure": 1.35, "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "ground": { "color": "#1d3a20", "height": 2.6 },
           "animation": { "clip": "Armature|ArmatureAction", "speed": 1, "vary": 0, "stride": "feet" },
@@ -327,6 +328,7 @@
         "params": {
           "src": "/content/shared/creatures/triceratops.glb",
           "render": "particles",
+          "solid": {"exposure": 3.0, "tint": "#ffe6c4", "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "ground": { "color": "#1d3a20", "height": 1.5 },
           "animation": { "clip": "Walk", "speed": 1, "vary": 0, "stride": 1.2353 },
@@ -468,6 +470,7 @@
         "params": {
           "src": "/content/shared/creatures/maiasaura.glb",
           "render": "particles",
+          "solid": {"exposure": 1.0, "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "ground": { "color": "#1d3a20", "height": 1.5 },
           "animation": { "clip": "Walk", "speed": 1, "vary": 0, "stride": 1.2609 },
@@ -598,6 +601,7 @@
         "params": {
           "src": "/content/shared/creatures/sauropelta.glb",
           "render": "particles",
+          "solid": {"exposure": 1.5, "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "ground": { "color": "#1d3a20", "height": 0.9 },
           "animation": { "clip": "Armature|ArmatureAction", "speed": 1, "vary": 0, "stride": "feet" },
@@ -694,6 +698,7 @@
         "params": {
           "src": "/content/shared/creatures/tyrannosaurus.glb",
           "render": "particles",
+          "solid": {"exposure": 1.35, "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "ground": { "color": "#1d3a20", "height": 1.6 },
           "animation": { "clip": "02_Walk", "speed": 1, "vary": 0, "stride": "feet" },
@@ -768,6 +773,7 @@
         "params": {
           "src": "/content/shared/creatures/pteranodon.glb",
           "render": "particles",
+          "solid": {"exposure": 1.35, "light": {"fill": {"color": "#ffe0c0", "strength": 0.25}, "rim": {"color": "#7fe6d8", "strength": 0.9, "width": 0.45}, "day": 0.35, "night": 2.2}},
           "haze": { "color": "#c79a90", "density": 0.0021, "night": "#1f97ad" },
           "animation": { "clip": "05_Soaring_Glide", "speed": 1, "vary": 0.2 },
           "particles": {

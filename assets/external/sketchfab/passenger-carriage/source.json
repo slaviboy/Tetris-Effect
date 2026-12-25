@@ -1,0 +1,25 @@
+{
+  "uid": "1ec9ef29c1604487a2f498df7e744c88",
+  "name": "Passenger Car(Rail)",
+  "page": "https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88",
+  "author": {
+    "name": "Lyskilde",
+    "username": "longtail",
+    "profile": "https://sketchfab.com/longtail"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Passenger Car(Rail)\" by Lyskilde (https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 16033,
+  "vertices": 9109,
+  "animations": 0,
+  "files": [
+    {
+      "path": "passenger-carriage.gltf.zip",
+      "md5": "0be02fa8287e038c22c27156f4ed9533",
+      "size": 25995537,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

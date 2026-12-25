@@ -2,8 +2,9 @@ import { Group, Mesh, Vector4, type Material } from 'three/webgpu';
 import { abs, exp, float, floor, fract, instanceIndex, int, max, mix, normalGeometry, positionGeometry, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { behind, bodyMaterial, bodyMesh, coachBody } from './bodies';
+import { CARRIAGE, carriages, windowLight, windowsAlong } from './carriage';
 import { FAR_TRACK, VIEW, farTrack, shares } from './country';
-import { hash2, smooth } from './maths';
+import { smooth } from './maths';
 import { as, calm, inSight, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 import { Traffic, coachesFor } from './traffic';
 
@@ -75,13 +76,17 @@ export const expressLayer: ComponentFactory<Params> = {
   async create(ctx, p) {
     const line = await lineOf(ctx);
     const { u } = line;
-    const traffic = new Traffic({ coach: COACH, engine: p.engine, speed: p.speed * (ctx.quality.reducedMotion ? 0.3 : 1), coaches: p.coaches, longest: p.longest });
+    // Real carriages for whoever has things drawn as 3D models: then the dots are only their light, the steam and the snow they stir.
+    const solid = ctx.quality.objects === 'solid';
+    const pitch = solid ? CARRIAGE.pitch : COACH;
+    const traffic = new Traffic({ coach: pitch, engine: p.engine, speed: p.speed * (ctx.quality.reducedMotion ? 0.3 : 1), coaches: p.coaches, longest: p.longest });
     line.traffic = traffic;
     const thin = Math.min(1, Math.max(0.4, ctx.quality.particles)) * (ctx.quality.detail === 'low' ? 0.6 : 1);
     const beamDots = Math.round(ENGINE_DOTS.beam * thin);
     const plumeDots = Math.round(ENGINE_DOTS.plume * thin);
     const steamDots = p.steam > 0 ? Math.round(ENGINE_DOTS.steam * thin) : 0;
-    const perCoach = Object.values(COACH_DOTS).reduce((a, b) => a + b, 0);
+    const windows = solid ? windowsAlong() : Array.from({ length: WINDOWS }, (_, w) => ((w + 0.8) * COACH_BODY) / (WINDOWS + 0.6));
+    const perCoach = solid ? windows.length * 6 + COACH_DOTS.pool + COACH_DOTS.wake : Object.values(COACH_DOTS).reduce((a, b) => a + b, 0);
     const n = 2 * (p.longest * perCoach + ENGINE_DOTS.lamp + beamDots + plumeDots + steamDots);
     const positions = new Float32Array(n * 3);
     const sizes = new Float32Array(n);
@@ -97,21 +102,22 @@ export const expressLayer: ComponentFactory<Params> = {
       extraB.set([rnd(), rnd(), rnd(), rnd()], at * 4);
       at++;
     };
-    const pitch = COACH_BODY / (WINDOWS + 0.6);
     for (let train = 0; train < 2; train++) {
       for (let c = 0; c < p.longest; c++) {
-        for (let w = 0; w < WINDOWS; w++) {
+        for (let w = 0; w < windows.length; w++) {
           for (let k = 0; k < 6; k++) {
             // Two across and three high, close enough to run together into one pane.
-            const x = (w + 0.8) * pitch + ((k % 2) - 0.5) * 0.5;
+            const x = windows[w]! + ((k % 2) - 0.5) * 0.5;
             const y = 2.2 + Math.floor(k / 2) * 0.36;
-            put(train, PANE, c, w, x, y, WALL, 0.6);
+            if (!solid) put(train, PANE, c, w, x, y, WALL, 0.6);
             put(train, MIRROR, c, w, x, y, 0, 0.5);
           }
         }
-        put(train, DOOR, c, 0, 0.35, 2.7, WALL, 0.36);
-        put(train, DOOR, c, 1, COACH_BODY - 0.35, 2.7, WALL, 0.36);
-        for (let i = 0; i < COACH_DOTS.roof; i++) {
+        if (!solid) {
+          put(train, DOOR, c, 0, 0.35, 2.7, WALL, 0.36);
+          put(train, DOOR, c, 1, COACH_BODY - 0.35, 2.7, WALL, 0.36);
+        }
+        for (let i = 0; i < (solid ? 0 : COACH_DOTS.roof); i++) {
           const t = (i + rnd()) / COACH_DOTS.roof;
           put(train, ROOF, c, i, t * COACH_BODY, 4.25 - 0.5 * Math.pow(Math.abs(t * 2 - 1), 12), 0, 0.12 + rnd() * 0.08);
         }
@@ -186,7 +192,7 @@ export const expressLayer: ComponentFactory<Params> = {
         const open = sqrt(old).mul(3.4).add(0.5).mul(dt.extraB.w.mul(0.3).add(0.85));
         const x = as<F>(
           R.x
-            .add(coach.mul(COACH).add(p.engine).add(dt.home.x).mul(inCoach))
+            .add(coach.mul(pitch).add(p.engine).add(dt.home.x).mul(inCoach))
             .add(dt.home.x.mul(lamp))
             .sub(ahead.mul(beam))
             .add(seconds.mul(over).sub(thrown.mul(dt.extraB.y).mul(7)).mul(plume))
@@ -219,14 +225,7 @@ export const expressLayer: ComponentFactory<Params> = {
         const { at: below, wet, near: closer } = mirrored(line, body, smear, w[5]!);
         const at = as<V3>(mix(body, below, mirror));
 
-        // Which windows are lit: every coach is a seating car, a sleeper with its blinds down, or the dining car.
-        const number = R.z;
-        const sort = node(hash2(real(as<F>(number.mul(7).add(coach))), real(float(11))));
-        const chance = node(hash2(real(as<F>(coach.mul(13).add(item))), real(as<F>(number.add(5)))));
-        const sleeper = step(0.72, sort);
-        const dining = step(0.56, sort).mul(float(1).sub(sleeper));
-        const lit = step(chance, mix(mix(float(0.86), float(0.42), sleeper), float(1), dining));
-        const light = lit.mul(mix(mix(chance.mul(0.45).add(0.7), float(0.5), sleeper), float(1.12), dining));
+        const { light, dining } = windowLight(as<F>(R.z), coach, item);
         const lower = step(dt.home.y, 2.3);
         const table = dining.mul(lower).mul(step(abs(fract(item.mul(0.5)).sub(0.5)), 0.26));
         const paneColor = as<V3>(mix(glass, tables.mul(1.15), table));
@@ -247,7 +246,7 @@ export const expressLayer: ComponentFactory<Params> = {
               .mul(inCoach)
               .add(vec3(1, 0.93, 0.8).mul(lamp.mul(step(item, 2.5)).mul(1.9).add(beam.mul(near).mul(p.beam).mul(1.2)))).add(glass.mul(lamp.mul(step(2.5, item))).mul(sin(time.mul(7.3)).mul(sin(time.mul(4.1))).mul(0.18).add(0.9)))
               .add(mix(u.color.snow, glass, exp(seconds.mul(-1.1)).mul(0.55)).mul(plume.mul(cloudLife).mul(p.plume)))
-              .add(mix(mix(u.color.snow, vec3(1, 1, 1).mul(u.color.snow.y), 0.4), glass, exp(gone.mul(-3)).mul(0.6)).mul(steam.mul(steamLife).mul(p.steam)))
+              .add(mix(mix(u.color.snow, vec3(1, 1, 1).mul(u.color.snow.y), 0.4), glass, exp(gone.mul(-3)).mul(0.6)).mul(steam.mul(steamLife).mul(solid ? p.steam * 1.9 : p.steam)))
               .mul(R.w),
           ),
           size: as<F>(float(1).add(age.mul(plume).mul(2.2)).add(old.mul(steam).mul(1.5)).mul(mix(float(1), closer, mirror))),
@@ -264,7 +263,9 @@ export const expressLayer: ComponentFactory<Params> = {
     // The coaches themselves: the dark between the lit windows.
     const group = new Group();
     const presence = floatUniform(1);
-    const body = p.solid > 0 ? coachBody(COACH_BODY) : null;
+    const real3d = solid && p.solid > 0 ? await carriages(ctx, line, { runs: runNode, trains: runs.length, longest: p.longest, engine: p.engine, windows: glass, tables, calm: p.calm, passing: as<F>(passing), presence: as<F>(presence) }) : null;
+    if (real3d) group.add(real3d.group);
+    const body = p.solid > 0 && !solid ? coachBody(COACH_BODY) : null;
     if (body) {
       const place = as<F>(float(instanceIndex));
       const train = floor(place.div(p.longest));
@@ -325,6 +326,7 @@ export const expressLayer: ComponentFactory<Params> = {
       },
       dispose() {
         line.traffic = null;
+        real3d?.dispose();
         for (const m of group.children) {
           if (!(m instanceof Mesh)) continue;
           m.geometry.dispose();

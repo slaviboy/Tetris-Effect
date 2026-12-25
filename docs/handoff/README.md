@@ -29,6 +29,8 @@ All ten are playable, tested, measured, photographed for the menus, licensed and
 
 Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their stripes, Blackwater's own water, lanterns and bait ball, the great white of The Abyss turned round. The other worlds are as they were: the old and the new build were photographed beside each other on both backends, world by world, and compared pixel by pixel (Red Horizon on WebGPU only; its machines never stand the same way twice).
 
+Since 25 December 2026 (SDK 1.11) animals and things are **solid 3D models by default** in every world, at the owner's request; dots are a choice in the settings ("Animals and objects"). What the files of this folder say about dots describes that other look. How the solid one is made: [CONTENT_GUIDE.md](../../CONTENT_GUIDE.md), section 6.7.
+
 ## What is left: the models
 
 1. **They are downloaded** (24 December 2026, with the owner's Sketchfab token): each lies on the owner's PC as `assets/external/sketchfab/<name>/<name>.gltf.zip`, unpacked beside it in `gltf/`; git keeps only its `source.json`. The list, with link, author, licence and purpose, is in [REAL_ASSET_PIPELINE.md](../../REAL_ASSET_PIPELINE.md) under "Wanted for the ten new worlds" (35) and in the table above it (the 13 dinosaur and Antarctic rows). Another one is fetched with `node scripts/fetch-sketchfab.ts <uid> <name>`; where the token is kept stands there too.

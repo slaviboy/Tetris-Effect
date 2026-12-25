@@ -41,7 +41,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ctx = {
     stageId: 'sundog-coast',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     assets: { url: (p: string) => p, json: () => null, loadGLTF: () => (loaded++, Promise.resolve({ scene: model, animations: [] })), release: () => loaded-- },
     ground: { height: (x: number, z: number) => height?.(x, z) ?? -14, provide: (fn: typeof height) => (height = fn), surface: () => -14, setWaterLevel: () => undefined },
@@ -322,4 +322,23 @@ describe('its manifest', () => {
     expect(visits.length).toBe(1);
     expect((visits[0] as { every: number[] }).every[0]).toBeGreaterThanOrEqual(60);
   });
+});
+
+describe('Sundog Coast with a solid whale', () => {
+  it('shows a skin that carries its own light, and only drops as dots', async () => {
+    const [solid, dotted] = [await build({ objects: 'solid' }), await build()];
+    const breath = (b: Built): number => {
+      b.layers.get('whale')!.onCall?.({ action: 'burst', params: {}, trigger: 'ambient', strength: 1, time: 0 });
+      b.run(1);
+      expect(b.layers.get('whale')!.object.visible).toBe(true);
+      const names = drawn(b).map((o) => o.name);
+      expect(names).toEqual(expect.arrayContaining(['sundog:whale', 'sundog:whale:skin', 'sundog:whale:particles']));
+      return (drawn(b).find((o) => o.name === 'sundog:whale:particles') as Sprite).count;
+    };
+    const [drops, all] = [breath(solid), breath(dotted)];
+    expect(drops).toBeGreaterThan(500);
+    expect(drops).toBeLessThan(all * 0.7);
+    solid.dispose();
+    dotted.dispose();
+  }, 60_000);
 });

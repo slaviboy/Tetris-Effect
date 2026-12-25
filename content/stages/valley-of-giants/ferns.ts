@@ -1,7 +1,8 @@
-import { cameraPosition, float, int, length, max, mix, normalize, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { ASKED, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, meadowWind, parted, put3, put4, stepLean, throughAir, throughTheNight, tint, tremor, walkersAt, type F, type Giants, type Sway, type Tip, type V2, type V3 } from './shared';
+import { cameraPosition, float, length, max, mix, smoothstep, vec2 } from 'three/tsl';
+import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { bent, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, meadowWind, put3, put4, throughAir, throughTheNight, tint, tremor, walkersAt, type F, type Sway, type Tip, type V2, type V3 } from './shared';
 import { distanceOf, ramp, spotAt, type Valley } from './valley';
+import { fernPlants, plantSchema } from './fernPlants';
 
 const pair = z.tuple([z.number(), z.number()]);
 const leaf = (base: string, tip: string) => z.object({ base: zColor.default(base), tip: zColor.default(tip) }).prefault({});
@@ -96,6 +97,8 @@ const schema = z.object({
   clearWave: z.object({ night: zColor.default('#96ffd2'), day: zColor.default('#fff2a0'), lighten: z.number().min(0).max(1).default(0.85) }).prefault({}),
   /** What a heavy step shakes off them, a soft ring of light that runs out from the foot: how much of the edge's colour the leaves take. */
   tremor: z.number().min(0).max(1).default(0.8),
+  /** The same meadow as real plants, while the player has objects drawn as 3D models. */
+  plants: plantSchema.prefault({}),
   seed: z.number().int().default(23),
 });
 type Params = z.infer<typeof schema>;
@@ -307,26 +310,6 @@ export function layFerns(p: Pick<Params, 'near' | 'middle' | 'far' | 'carpet' | 
   return out;
 }
 
-/** Where a dot of a plant is now: bent by the wind, by steps, by whoever passes, and by the waves that cross the meadow. */
-export function bent(g: Giants, home: V3, foot: V2, free: F, reach: F, asks: F, phase: F, time: F, s: Sway): V3 {
-  const out = cast<V2>(normalize(foot.sub(cameraPosition.xz)));
-  const far = cast<F>(length(foot.sub(cameraPosition.xz)));
-  const near = parted(g, foot, time, int(asks), ASKED);
-  const lean = meadowWind(cast<V2>(foot.add(home.xz.sub(foot).mul(0.35))), time)
-    .mul(s.wind)
-    .add(stepLean(g, foot, time).mul(s.step))
-    .add(near.push.mul(s.body))
-    .add(out.mul(clearFrontMotion(home).mul(s.clear)))
-    .sub(out.mul(groundWave(g, far, time).mul(s.wave)));
-  // However hard it is pushed, a stem only bends so far.
-  const much = length(lean).add(1e-4);
-  const held = cast<V2>(lean.div(much).mul(float(1).sub(much.mul(-1.35).exp()).mul(0.9)));
-  const bend = free.mul(reach);
-  const flutter = sin(time.mul(phase.mul(0.31).add(1.7)).add(phase.mul(7)).add(home.y.mul(1.9))).mul(free.mul(0.035));
-  const down = held.x.mul(held.x).add(held.y.mul(held.y)).mul(-0.42).mul(bend);
-  return cast<V3>(home.add(vec3(held.x.mul(bend).add(flutter), down.sub(near.body.mul(bend).mul(0.35)), held.y.mul(bend).add(flutter.mul(0.6)))));
-}
-
 /** The meadow in the foreground: ferns and horsetails as dots along their arcs, bent by wind, steps and waves. */
 export const ferns: ComponentFactory<Params> = {
   type: 'giantsFerns',
@@ -334,6 +317,7 @@ export const ferns: ComponentFactory<Params> = {
   description: 'Ferns and horsetails as dots along their fronds: they sway, swing aside where a giant treads or passes, bow to the wave after a QUAD, and their tips lighten as a clear front goes through.',
   schema,
   create(ctx, p) {
+    if (ctx.quality.objects === 'solid') return fernPlants(ctx, p);
     const g = giants(ctx);
     const time = cast<F>(ctx.uniforms.time);
     const amount = scaledCount(1000, ctx.quality.detail, ctx.quality.particles) / 1000;

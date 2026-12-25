@@ -8,8 +8,8 @@ import { stageManifestSchema } from '../../stages/schema';
 import type { RenderSystem } from '../renderer/RenderSystem';
 import { EnvironmentHost } from './EnvironmentHost';
 
-const HIGH: QualityInfo = { detail: 'high', particles: 1, reflections: 'low', reducedMotion: false };
-const ULTRA: QualityInfo = { detail: 'ultra', particles: 1.5, reflections: 'high', reducedMotion: false };
+const HIGH: QualityInfo = { detail: 'high', particles: 1, reflections: 'low', reducedMotion: false, objects: 'dots' };
+const ULTRA: QualityInfo = { detail: 'ultra', particles: 1.5, reflections: 'high', reducedMotion: false, objects: 'dots' };
 
 /** Lets a build wait until the test says so. */
 let gate: Promise<void> = Promise.resolve();

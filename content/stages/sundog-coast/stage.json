@@ -53,7 +53,7 @@
       "L": "#56bbff"
     }
   },
-  "requires": { "sdk": "^1.10.0" },
+  "requires": { "sdk": "^1.11.0" },
   "clearWave": { "near": 10, "far": 900, "travel": 3.2 },
   "sectionStates": {
     "fade": 5,
@@ -284,6 +284,7 @@
         "params": {
           "src": "/content/shared/creatures/adelie-penguin.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#a9c4ff", "strength": 0.5}, "rim": {"color": "#cfe0ff", "strength": 0.5, "width": 0.45}, "day": 0.3, "night": 2.0}},
           "animation": { "inPlace": true, "stride": "feet", "vary": 0 },
           "haze": { "color": "#8d84a6", "density": 0.0024 },
           "ground": { "color": "#8fa3cf", "height": 0.4 },
@@ -350,6 +351,7 @@
         "params": {
           "src": "/content/shared/creatures/seal.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#a9c4ff", "strength": 0.5}, "rim": {"color": "#cfe0ff", "strength": 0.5, "width": 0.45}, "day": 0.3, "night": 2.0}},
           "animation": { "speed": 0.8, "vary": 0.25 },
           "haze": { "color": "#8d84a6", "density": 0.0024 },
           "ground": { "color": "#8fa3cf", "height": 0.35 },
@@ -407,6 +409,7 @@
         "params": {
           "src": "/content/shared/creatures/emperor-penguin-chick.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#a9c4ff", "strength": 0.5}, "rim": {"color": "#cfe0ff", "strength": 0.5, "width": 0.45}, "day": 0.3, "night": 2.0}},
           "animation": { "inPlace": true, "stride": "feet", "vary": 0 },
           "haze": { "color": "#8d84a6", "density": 0.0024 },
           "ground": { "color": "#8fa3cf", "height": 0.4 },
@@ -467,6 +470,7 @@
         "params": {
           "src": "/content/shared/creatures/snow-petrel.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#a9c4ff", "strength": 0.5}, "rim": {"color": "#cfe0ff", "strength": 0.5, "width": 0.45}, "day": 0.3, "night": 2.0}},
           "animation": { "speed": 1, "vary": 0.15 },
           "haze": { "color": "#8d84a6", "density": 0.0024 },
           "reveal": { "from": 0.24, "to": 0.32 },

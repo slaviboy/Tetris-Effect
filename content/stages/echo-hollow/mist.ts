@@ -90,7 +90,7 @@ export const echoMist: ComponentFactory<Params> = {
   async create(ctx: EnvironmentContext, p) {
     const h = await hollow(ctx);
     const wisps = scaledCount(p.veil.count, ctx.quality.detail, Math.min(1.5, ctx.quality.particles));
-    const { place, sizes, extra } = await inSlices(mistPoints(h.cave, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles) + wisps, wisps, p));
+    const { place, sizes, extra } = await inSlices(mistPoints(h.cave, (h.solid ? 0 : scaledCount(p.count, ctx.quality.detail, ctx.quality.particles)) + wisps, wisps, p));
     /** The banks' own clock: `pace` can change without anything jumping. */
     const clock = floatUniform(0);
     const u = { glow: floatUniform(1), thickness: floatUniform(1), pace: { value: p.pace }, stir: floatUniform(1) };

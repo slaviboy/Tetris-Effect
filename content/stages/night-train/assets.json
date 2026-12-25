@@ -195,6 +195,118 @@
       "author": "Prismfall",
       "source": "authored",
       "purpose": "manifest: the journey, the sky, the land, its lights, the passing trains, and the five models"
+    },
+    {
+      "path": "../../shared/creatures/night-carriage.glb",
+      "license": "CC BY 4.0",
+      "author": "Lyskilde, Wallenstain",
+      "source": "https://sketchfab.com/3d-models/passenger-carrail-1ec9ef29c1604487a2f498df7e744c88, https://sketchfab.com/3d-models/railway-carriage-327a137b219d4a0b917a31f8aced79b5",
+      "purpose": "every carriage of our train and of the express"
+    },
+    {
+      "path": "../../shared/creatures/night-trackside.glb",
+      "license": "CC BY 4.0",
+      "author": "Mark Peters, Mad_Lobster_Workshop, LOLIPOP",
+      "source": "https://sketchfab.com/3d-models/utility-pole-2048px2-dbb782fcb99b4b4395ffc44b0bca7e92, https://sketchfab.com/3d-models/early-1900s-railroad-oil-lamps-62f6c24afc4d438fa0742fe0294bee87, https://sketchfab.com/3d-models/old-wooden-hut-gamereadylods-parts-2be5e8063ebb43b7a1271f5896001597",
+      "purpose": "telegraph poles, signal and street lamps, fence posts"
+    },
+    {
+      "path": "../../shared/creatures/russian-cabin.glb",
+      "license": "CC BY 4.0",
+      "author": "Mad_Lobster_Workshop",
+      "source": "https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991",
+      "purpose": "the houses of the villages near the line"
+    },
+    {
+      "path": "../../shared/creatures/russian-cabin-far.glb",
+      "license": "CC BY 4.0",
+      "author": "Mad_Lobster_Workshop",
+      "source": "https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991",
+      "purpose": "the same houses far off"
+    },
+    {
+      "path": "../../shared/creatures/fishing-boat.glb",
+      "license": "CC BY 4.0",
+      "author": "masterjack20",
+      "source": "https://sketchfab.com/3d-models/fishing-boat-649c006b72e748bf84e7cda011faaff2",
+      "purpose": "the fleet on the sea"
+    },
+    {
+      "path": "../../shared/creatures/mountain-firs.glb",
+      "license": "CC BY 4.0",
+      "author": "LOLIPOP",
+      "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7",
+      "purpose": "the woods"
+    },
+    {
+      "path": "landMesh.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the ground of the country as a surface: its grid, and how light falls on it"
+    },
+    {
+      "path": "landSurface.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the country as a solid surface in snow: fields, lake, sea, rock"
+    },
+    {
+      "path": "forest.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the woods as real trees"
+    },
+    {
+      "path": "houses.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the houses of the villages as solid models"
+    },
+    {
+      "path": "carriage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the carriages of passing trains as solid models"
+    },
+    {
+      "path": "lineside.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "telegraph poles, fence and signal lamps as solid models"
+    },
+    {
+      "path": "masonry.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the tunnel's wall as dressed granite"
+    },
+    {
+      "path": "textures/tunnel_diff.webp",
+      "license": "CC0 1.0",
+      "author": "Rico Cilliers, Charlotte Baglioni, Dario Barresi",
+      "source": "https://polyhaven.com/a/japanese_stone_wall",
+      "purpose": "the tunnel's granite"
+    },
+    {
+      "path": "textures/tunnel_nor.webp",
+      "license": "CC0 1.0",
+      "author": "Rico Cilliers, Charlotte Baglioni, Dario Barresi",
+      "source": "https://polyhaven.com/a/japanese_stone_wall",
+      "purpose": "the tunnel's granite"
+    },
+    {
+      "path": "../../shared/textures/tree-cards.webp",
+      "license": "CC BY 4.0",
+      "author": "LOLIPOP, Georgeous",
+      "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7, https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944, https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca",
+      "purpose": "the far woods"
     }
   ]
 }

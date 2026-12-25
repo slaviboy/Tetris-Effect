@@ -6,7 +6,8 @@ import living from './living.json';
 import { echoBats } from './bats';
 import { PULSE_SLOTS } from './echo';
 import { EYE } from './field';
-import { echoFigures, figureParams, type Place } from './figures';
+import { echoFigures, figureParams } from './figures';
+import type { Place } from './placing';
 import { LEFT, RIGHT } from './flight';
 import { echoLake } from './lake';
 import { echoMist } from './mist';
@@ -46,7 +47,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ctx = {
     stageId: 'echo-hollow',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     assets: { url: (p: string) => p, json: () => null, loadGLTF: () => (ground.held++, Promise.resolve({ scene: model, animations: [] })), release: () => ground.held-- },
     ground: { height: (x: number, z: number) => ground.height?.(x, z) ?? -14, provide: (fn: typeof ground.height) => (ground.height = fn), surface: () => ground.water ?? -14, setWaterLevel: (y: number | null) => (ground.water = y) },

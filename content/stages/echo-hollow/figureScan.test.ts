@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Matrix4, Mesh, SphereGeometry, Vector3, type BufferGeometry } from 'three/webgpu';
 import { EYE } from './field';
-import { bodyOf, figureParams, standing } from './figures';
+import { bodyOf, figureParams } from './figures';
+import { standing } from './placing';
 import { noPoints, surveyFigure, UNCOVERED, type FigureOptions, type FigurePoints, type Uncovered } from './figureScan';
 
 /** Real models in points: rows over their faces, closer points along their edges, nothing where one cannot see. */

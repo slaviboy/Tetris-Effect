@@ -372,6 +372,25 @@ kbd {
   display: block;
 }
 
+/* The Music Room's one choice: its words have the full width under it, and they stay, so that the
+   list below never moves away under the mouse. */
+.room-choice .setting-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+}
+
+.room-choice .setting-text {
+  display: contents;
+}
+
+.room-choice .setting-desc {
+  display: block;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  max-width: none;
+}
+
 .settings-group {
   margin: 22px 0 4px;
   font-family: var(--font-display);

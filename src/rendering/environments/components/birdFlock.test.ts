@@ -248,7 +248,7 @@ describe('murmuration call-ins', () => {
   const context = (reducedMotion = false): EnvironmentContext => ({
     stageId: 'test',
     scene: new Scene(),
-    quality: { detail: 'low', particles: 0.2, reflections: 'off', reducedMotion },
+    quality: { detail: 'low', particles: 0.2, reflections: 'off', reducedMotion, objects: 'dots' },
     uniforms: frameUniforms,
     assets: {} as EnvironmentContext['assets'],
     bursts: {} as EnvironmentContext['bursts'],

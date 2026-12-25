@@ -3,6 +3,7 @@ import { cameraPosition, cos, exp, float, floor, fract, int, max, mix, sin, smoo
 import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { VIEW, shares, swellAt } from './country';
 import { clamp01, follow, hash2, lerp, mod, num, type Num } from './maths';
+import { BOAT, CHIMNEY, HOUSE_LENGTH, LAMP_HEIGHT } from './houses';
 import { BOATS, DEEPEST, FARM, MOST_HOUSES, RINK, Settlements, VILLAGE, mostInView, type Settlement } from './settlements';
 import { as, calm, heightNode, inSight, lampsByDay, lineOf, mirrored, node, paint, real, regionNode, releaseLine, tick, type F, type V3, type V4 } from './shared';
 
@@ -124,6 +125,8 @@ export const lightsLayer: ComponentFactory<Params> = {
   async create(ctx, p) {
     const line = await lineOf(ctx);
     const { u } = line;
+    // Real houses have windows of their own (houses.ts): then only their light on ice and water is drawn here, and the smoke over their chimneys.
+    const solid = ctx.quality.objects === 'solid';
     const places = mostInView();
     const settlements = new Settlements(places, (s, a) => (line.read(num(s), num(a)).hills as Num).value);
     line.settlements = settlements;
@@ -232,10 +235,14 @@ export const lightsLayer: ComponentFactory<Params> = {
         const rinkY = ring.mul(1.5).add(skates.mul(1.05)).add(strung.mul(float(4.3).sub(along.mul(float(1).sub(along)).mul(5.2))));
 
         // Boats ride the swell: one light at the masthead, one low over the net.
-        const boatX = hx;
-        const boatA = ha.mul(1.5);
         const low = step(0.5, pane);
-        const boatY = mix(float(3.1), float(1.1), low);
+        // On a real boat, or on the lamp post beside a hole in the ice, they burn where their lamps are (houses.ts).
+        const atSea = solid ? as<F>(node(shares(real(regionNode(line, as<F>(A.x), as<F>(A.y.add(VIEW)))))[5]!).round()) : as<F>(float(1));
+        const heading = as<F>(r2.sub(0.5).mul(0.8).add(step(0.5, r3).mul(Math.PI)));
+        const out = solid ? mix(float(BOAT.mast[0]), float(BOAT.deck[0]), low).mul(BOAT.length).mul(atSea) : float(0);
+        const boatX = hx.add(cos(heading).mul(out));
+        const boatA = ha.mul(1.5).add(sin(heading).mul(out));
+        const boatY = solid ? mix(float(LAMP_HEIGHT), mix(float(BOAT.mast[1]), float(BOAT.deck[1]), low).mul(BOAT.length), atSea) : mix(float(3.1), float(1.1), low);
 
         const px = as<F>(windowX.mul(homes).add(rinkX.mul(rink)).add(boatX.mul(boats)));
         const pa = as<F>(windowA.mul(homes).add(rinkA.mul(rink)).add(boatA.mul(boats)));
@@ -253,6 +260,12 @@ export const lightsLayer: ComponentFactory<Params> = {
         const around = dt.extraB.z.mul(Math.PI * 2);
         const spread = fall.mul(1.15).add(0.1).mul(sqrt(dt.extraB.y));
         const rise = fract(dt.extraB.x.add(time.mul(0.034)));
+        // Where a real house has its chimney (the twin of its turn in houses.ts).
+        const faces = as<F>(r1.sub(0.5).mul(0.9).add(step(0.66, r3).mul(Math.PI / 2)).add(step(0.5, r2).mul(Math.PI)));
+        const grown = r3.mul(0.2).add(0.92).mul(solid ? HOUSE_LENGTH : 0);
+        const chimneyX = cos(faces).mul(CHIMNEY[0]).add(sin(faces).mul(CHIMNEY[2])).mul(grown).mul(isSmoke);
+        const chimneyA = sin(faces).mul(CHIMNEY[0]).sub(cos(faces).mul(CHIMNEY[2])).mul(grown).mul(isSmoke);
+        const chimneyY = solid ? grown.mul(CHIMNEY[1]) : float(1.9);
         const lancet = i.mod(5).sub(2);
         const belfry = step(9.5, i);
         const churchX = seed.sub(0.5).mul(radius).mul(0.7).add(mix(lancet.mul(0.78), i.sub(11).mul(0.36), belfry));
@@ -261,14 +274,14 @@ export const lightsLayer: ComponentFactory<Params> = {
           px
             .mul(isWindow)
             .add(lampX.add(cos(around).mul(spread).mul(isFlake)).mul(isLamp.add(isFlake).add(underLamp)))
-            .add(hx.add(rise.mul(rise).mul(4.6).mul(isSmoke)).mul(byHouse))
+            .add(hx.add(chimneyX).add(rise.mul(rise).mul(4.6).mul(isSmoke)).mul(byHouse))
             .add(churchX.mul(isChurch)),
         );
         const da = as<F>(
           pa
             .mul(isWindow)
             .add(lampA.add(sin(around).mul(spread).mul(isFlake)).mul(isLamp.add(isFlake).add(underLamp)))
-            .add(ha.mul(byHouse))
+            .add(ha.add(chimneyA).mul(byHouse))
             .add(deep.mul(0.86).mul(isChurch)),
         );
         const dy = as<F>(
@@ -277,7 +290,7 @@ export const lightsLayer: ComponentFactory<Params> = {
             .add(isLamp.mul(2.7))
             .add(isFlake.mul(float(2.55).sub(fall.mul(2.5))))
             .add(isPool.mul(0.2))
-            .add(isSmoke.mul(rise.mul(8.5).add(1.9)))
+            .add(isSmoke.mul(rise.mul(8.5).add(chimneyY)))
             .add(churchY.mul(isChurch)),
         );
 
@@ -305,15 +318,16 @@ export const lightsLayer: ComponentFactory<Params> = {
         const lit = step(awake, B.z.mul(fract(r4.mul(13)).mul(0.95).add(0.5))).mul(front).mul(smoothstep(late.sub(0.015), late.add(0.015), bed2)).mul(awake.mul(1.1).add(0.6));
         const exists = step(house.add(0.5), houses);
         const flicker = sin(time.mul(bed2.mul(1.6).add(0.5)).add(awake.mul(40))).mul(0.07).add(0.95);
-        const houseLight = exists.mul(lit).mul(flicker).mul(homes);
-        const mast = step(pane, 1.5).mul(exists).mul(mix(float(1.3), float(0.7), low)).mul(boats);
+        const houseLight = exists.mul(lit).mul(flicker).mul(homes).mul(solid ? mirror : float(1));
+        const mast = step(pane, 1.5).mul(exists).mul(mix(float(1.3), float(0.7).mul(atSea), low)).mul(boats);
         const rinkLight = rink.mul(ring.mul(1.15).add(skates.mul(0.9)).add(strung.mul(0.62)));
         const main = as<F>(houseLight.add(mast).add(rinkLight));
         const redder = rink.mul(max(ring.mul(is(as<F>(n.mod(4)), 0)), strung.mul(is(as<F>(n.mod(3)), 0))));
         const houseColor = as<V3>(tint.windows.mul(dt.color));
         const mainColor = as<V3>(mix(houseColor.mul(homes.add(rink)).add(tint.boats.mul(boats)), tint.lantern.mul(1.2), redder));
         const sourceExists = step(i, count.sub(0.5)).max(float(1).sub(rink));
-        const smokeThick = smoothstep(0, 0.1, rise).mul(float(1).sub(rise)).mul(exists).mul(p.smoke);
+        // Over a real chimney it is a soft plume, not a string of points.
+        const smokeThick = smoothstep(0, 0.1, rise).mul(float(1).sub(rise)).mul(exists).mul(p.smoke).mul(solid ? 0.17 : 1);
         const churchLight = as<F>(isChurch.mul(B.w).mul(mix(float(1.05), float(1.35), belfry)).mul(p.church));
         const shine = as<F>(
           main
@@ -338,7 +352,7 @@ export const lightsLayer: ComponentFactory<Params> = {
           shine,
           color,
           // Far away a window is less than a pixel: drawn larger there, a street of them runs together into a string of light.
-          size: as<F>(float(1).add(rise.mul(2.2).mul(isSmoke)).mul(mix(float(1), float(1.25), boats.mul(isWindow))).mul(smoothstep(90, 300, a).mul(isWindow.add(isLamp).add(isChurch)).mul(p.farther).add(1)).mul(mix(float(1), near, mirror))),
+          size: as<F>(float(1).add(rise.mul(solid ? 7 : 2.2).add(solid ? 2.6 : 0).mul(isSmoke)).mul(mix(float(1), float(1.25), boats.mul(isWindow))).mul(smoothstep(90, 300, a).mul(isWindow.add(isLamp).add(isChurch)).mul(p.farther).add(1)).mul(mix(float(1), near, mirror))),
           tall: as<F>(isWindow.mul(homes).mul(float(1).sub(mirror)).mul(0.14).add(isChurch.mul(float(1).sub(belfry)).mul(0.5)).add(mirror.mul(0.5))),
           // Light on level snow is seen as a flat ellipse.
           wide: as<F>(isPool.mul(mix(float(4.6), float(7), underLamp))),

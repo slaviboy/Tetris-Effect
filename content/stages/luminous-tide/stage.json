@@ -96,7 +96,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 1300,
@@ -223,6 +223,7 @@
           "src": "/content/shared/creatures/dolphin.glb",
           "include": "^(_rootJoint|Object_\\d+)$",
           "render": "particles",
+          "solid": {"exposure": 0.7, "light": {"fill": {"color": "#5fb8c8", "strength": 0.5}, "rim": {"color": "#7ff2e8", "strength": 1.4, "width": 0.45}, "night": 1.6}},
           "animation": {
             "clip": "Scene",
             "speed": 1.1,

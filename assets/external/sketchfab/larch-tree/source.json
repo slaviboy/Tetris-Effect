@@ -1,0 +1,25 @@
+{
+  "uid": "d027dae8c92544d79b946edcea98deca",
+  "name": "Larch tree",
+  "page": "https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca",
+  "author": {
+    "name": "Georgeous",
+    "username": "intice184",
+    "profile": "https://sketchfab.com/intice184"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Larch tree\" by Georgeous (https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 12201,
+  "vertices": 10657,
+  "animations": 0,
+  "files": [
+    {
+      "path": "larch-tree.gltf.zip",
+      "md5": "f7145524cd7438e3182655e87e65c3b3",
+      "size": 9405687,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

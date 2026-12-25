@@ -1,0 +1,25 @@
+{
+  "uid": "dbb782fcb99b4b4395ffc44b0bca7e92",
+  "name": "Utility Pole - 2048px²",
+  "page": "https://sketchfab.com/3d-models/utility-pole-2048px2-dbb782fcb99b4b4395ffc44b0bca7e92",
+  "author": {
+    "name": "Mark Peters",
+    "username": "mark-peters",
+    "profile": "https://sketchfab.com/mark-peters"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Utility Pole - 2048px²\" by Mark Peters (https://sketchfab.com/3d-models/utility-pole-2048px2-dbb782fcb99b4b4395ffc44b0bca7e92), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 17114,
+  "vertices": 8686,
+  "animations": 0,
+  "files": [
+    {
+      "path": "crossarm-pole.gltf.zip",
+      "md5": "b11988bafdd9aa328bdaa9ce8b5c45c3",
+      "size": 16260891,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

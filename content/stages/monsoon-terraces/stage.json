@@ -30,7 +30,7 @@
     "overrides": { "hueDrift": 6 },
     "palette": { "I": "#45e58c", "O": "#53e597", "T": "#33dc7b", "S": "#3de090", "Z": "#27da70", "J": "#38dc82", "L": "#4fe29c" }
   },
-  "requires": { "sdk": "^1.10.0" },
+  "requires": { "sdk": "^1.11.0" },
   "clearWave": { "near": 6, "far": 420, "travel": 3.4 },
   "environment": {
     "layers": [
@@ -293,6 +293,7 @@
         "params": {
           "src": "/content/shared/creatures/water-buffalo.glb",
           "render": "particles",
+          "solid": {"exposure": 1.6, "light": {"fill": {"color": "#bcd0e0", "strength": 0.9}, "rim": {"color": "#cfe2f0", "strength": 0.35, "width": 0.45}, "night": 1.8}},
           "haze": { "color": "#8ba6b5", "density": 0.0027 },
           "animation": { "clip": "Walk", "inPlace": true, "stride": "feet", "vary": 0 },
           "instances": [
@@ -349,6 +350,7 @@
         "params": {
           "src": "/content/shared/creatures/white-ibis.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#dbe8ff", "strength": 0.3}, "night": 1.6}},
           "recenter": false,
           "haze": { "color": "#8ba6b5", "density": 0.0027 },
           "animation": { "clip": "Take 001", "speed": 0.9, "vary": 0.14 },
@@ -413,6 +415,7 @@
         "params": {
           "src": "/content/shared/creatures/stork.glb",
           "render": "particles",
+          "solid": {"light": {"fill": {"color": "#dbe8ff", "strength": 0.3}, "night": 1.6}},
           "haze": { "color": "#8ba6b5", "density": 0.0027 },
           "animation": { "clip": "Take 001", "speed": 10, "vary": 0.1 },
           "reveal": { "from": 1, "to": 1, "unlock": 2, "hold": 24 },

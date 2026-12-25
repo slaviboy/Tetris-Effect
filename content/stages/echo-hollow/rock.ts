@@ -1,4 +1,4 @@
-import { Color } from 'three/webgpu';
+import { Color, Group, type Object3D } from 'three/webgpu';
 import { abs, clamp, exp, float, floor, fract, length, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { settled } from './colony';
@@ -8,6 +8,7 @@ import { acrossOf, survey, type Scan } from './scan';
 import { ACROSS, CHANCE, FRONT, LEVEL, OWN_WAY, SPELL, WANDER, type SeepShape } from './seep';
 import { sightOf } from './sight';
 import { cast, echoLight, hollow, HOLLOW_DEFAULTS, inSlices, lampLight, lit, other, pixelsAt, release, showSight, unmirror, water, zEcho, type EchoNodes, type F, type Hollow, type Stops, type V3 } from './shared';
+import { solidRock, zStone } from './stone';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const zPair = z.tuple([z.number(), z.number()]);
@@ -104,6 +105,8 @@ const schema = z.object({
   back: z.number().min(0).max(1).default(0.3),
   /** Colonies of glow-worms the cave holds (their light falls on the rock; the echoGlowworms layer draws them). */
   colonies: z.number().int().min(0).max(80).default(HOLLOW_DEFAULTS.colonies),
+  /** The rock as solid stone, for a player who has things drawn as 3D models. */
+  stone: zStone.default(zStone.parse({})),
 });
 type Params = z.infer<typeof schema>;
 
@@ -225,26 +228,6 @@ export const echoCave: ComponentFactory<Params> = {
     const h = await hollow(ctx, { seed: p.seed, lake: p.lake, echo: p.echo, colonies: p.colonies, colors: p.colors });
     ctx.ground.provide((x, zz) => h.cave.floor(x, zz));
     ctx.ground.setWaterLevel(p.lake);
-    const wanted = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles);
-    const scan = await inSlices(
-      survey(h.cave, {
-        count: wanted,
-        seed: p.seed,
-        side: p.picture.side,
-        down: p.picture.down,
-        up: p.picture.up,
-        calm: p.calm,
-        thin: p.calmShare,
-        deep: p.deepShare,
-        outlines: p.outlines,
-        ridges: p.ridges,
-      }),
-    );
-    // Whatever flies through the cave passes behind this rock.
-    showSight(h, sightOf(scan, p.picture));
-    const { sizes, colors, extra, extraB } = dress(scan, h, p, fullness(p.count, wanted));
-
-    const time = cast<F>(ctx.uniforms.time);
     const u = {
       memory: floatUniform(1),
       glow: floatUniform(1),
@@ -256,75 +239,7 @@ export const echoCave: ComponentFactory<Params> = {
       /** 1 where no board stands in the middle (the menus). */
       open: floatUniform(0),
     };
-    const eye = vec3(EYE.x, EYE.y, EYE.z);
-
-    let echoes: EchoNodes | null = null;
-    let wet: F | null = null;
-    const cloud = dotCloud({
-      positions: scan.place,
-      sizes,
-      colors,
-      extra,
-      extraB,
-      seed: p.seed,
-      bloom: 0.15,
-      minPixels: 1.1,
-      name: 'echo-cave:particles',
-      position: (d) => {
-        const real = unmirror(d.home, p.lake);
-        const n = cast<V3>(d.extraB.xyz);
-        echoes ??= echoLight(h, real, n);
-        const seen0 = float(1).sub(smoothstep(p.seep.seen[0], p.seep.seen[1], length(real.sub(eye))));
-        wet ??= cast<F>(seeping(real, cast<F>(n.y), cast<F>(time.mul(h.u.calmMotion)), p.seep).mul(seen0));
-        const mirrored = step(1e-4, d.extra.x);
-        // A crest shakes the points off the rock for a moment, along the way it faces.
-        const seen = vec3(n.x, mix(n.y, n.y.negate(), mirrored), n.z);
-        const shake = seen.mul(echoes.crest.min(1.4)).mul(p.push).mul(h.u.calmMotion).mul(length(d.home.sub(eye)).div(60).clamp(0.6, 2.5));
-        return cast<V3>(d.home.add(shake).add(water(h, d.home, time).mul(mirrored)));
-      },
-      scale: () => cast<F>((echoes as EchoNodes).crest.min(1.5).mul(p.swell).add((wet as F).mul(p.seep.swell)).add(1)),
-      stretch: (d) => cast<V3>(vec3(0, step(1e-4, d.extra.x).mul(d.size).mul(p.smear), 0)),
-      light: (d) => {
-        const { light } = echoes as EchoNodes;
-        const edge = d.extra.y;
-        const far = length(d.home.sub(eye));
-        const facing = cast<V3>(d.extraB.xyz);
-        const day = h.u.day;
-        const mirrored = step(1e-4, d.extra.x);
-        // The light that stays: outlines at night, all of it by day, the near cave first.
-        const reach = mix(float(p.reach[0]), float(p.reach[1]), day).mul(h.u.close.mul(-0.4).add(1));
-        const near = float(1).sub(smoothstep(reach.mul(0.45), reach, far));
-        const sharp = mix(float(p.plain), float(1), edge);
-        const night = pow(edge, 1.6).mul(p.night).mul(mix(float(0.35), float(1), near));
-        const lasting = mix(night, sharp.mul(d.extra.w).mul(p.day).mul(mix(float(0.3), float(1), near)), day);
-        // Each point breathes a little, neighbours nearly together.
-        const breath = currents(cast<V3>(d.home.div(34)), cast<F>(time.mul(0.55))).x.mul(p.breath).add(1);
-        const standing = lasting.mul(breath).mul(u.memory);
-        // Beads of water on their way down, in the rock's own colour.
-        const running = (wet as F).mul(mix(float(p.seep.light[0]), float(p.seep.light[1]), day)).mul(d.extra.w.mul(0.6).add(0.4)).mul(u.seep);
-        // What answers the sound, warm on edges that face the player.
-        const answered = light.mul(sharp.mul(0.75).add(0.25)).mul(d.extra.w.mul(0.55).add(0.5)).mul(u.answer);
-        const front = clearFront(unmirror(d.home, p.lake)).mul(p.front).mul(sharp);
-        const all = held(cast<F>(standing.add(running).add(answered.add(front).mul(u.glow))), p.hold);
-        const toEye = clamp(facing.dot(eye.sub(d.home)).div(max(far, 1)), 0, 1);
-        const warm = asVec(p.warm).mul(edge.mul(toEye).mul(p.warmth)).mul(float(1).sub(smoothstep(50, 125, far)));
-        const color = d.color.add(warm);
-        // Wet calcite: here and there a point catches something and lets it go again.
-        const chance = other(d.seed, 97.3);
-        const glint = step(chance, p.glints)
-          .mul(pow(sin(time.mul(other(d.seed, 31.7).mul(0.7).add(0.35)).add(d.seed.mul(80))).mul(0.5).add(0.5), 14))
-          .mul(p.glint)
-          .mul(edge.mul(0.7).add(0.3))
-          .mul(u.shimmer);
-        // The glow-worms' cold light on the stone they live on: it takes the place of the stone's own colour, so the two never mix to grey.
-        const lamps = d.extraB.w.mul(lit(h, cast<F>(d.extraB.w.oneMinus().mul(0.75))));
-        const cold = mix(asVec(p.wormNear), asVec(p.wormColor), smoothstep(62, 125, far));
-        const lightNow = mix(cast<V3>(color), cold, lamps.mul(0.8)).mul(all.add(glint).add(lamps.mul(p.wormLight).mul(d.extra.w.add(0.15)).mul(sharp)));
-        const middle = mix(d.extra.z, max(d.extra.z, p.openLight), u.open);
-        const lamp = lampLight(h, unmirror(d.home, p.lake), facing).mul(d.extra.w.add(0.35)).mul(sharp);
-        return cast<V3>(lightNow.add(lamp).mul(middle).mul(mix(float(1), d.extra.x, mirrored)));
-      },
-    });
+    const drawn = h.solid ? await stoneOf(ctx, h, p, u) : await pointsOf(ctx, h, p, u);
 
     let turn = 0;
     let first = true;
@@ -337,8 +252,8 @@ export const echoCave: ComponentFactory<Params> = {
       h.echo.send('small', { ...from, strength: a.strength * (1 + 0.3 * Math.min(1, rows / 18)), reach, linger: a.linger });
     };
     return {
-      object: cloud.object,
-      reactive: { ...cloud.reactive, memory: u.memory, glow: u.glow, shimmer: u.shimmer, seep: u.seep },
+      object: drawn.object,
+      reactive: { ...drawn.reactive, memory: u.memory, glow: u.glow, shimmer: u.shimmer, seep: u.seep },
       update(frame) {
         h.tick(frame);
         dropped = false;
@@ -368,16 +283,128 @@ export const echoCave: ComponentFactory<Params> = {
         const [x, y, zz] = [0, 1, 2].map((i) => (typeof from[i] === 'number' ? (from[i] as number) : 0)) as [number, number, number];
         h.echo.send('great', { x: call.params.mirror === true && turn++ % 2 ? -x : x, y, z: zz, strength: n('strength', 0.5) * Math.min(1.2, call.strength), reach: n('reach', 220), linger: n('linger', 3.5) });
       },
-      setPresence: cloud.setPresence,
+      setPresence: drawn.setPresence,
       dispose() {
         ctx.ground.provide(null);
         ctx.ground.setWaterLevel(null);
-        cloud.dispose();
+        drawn.dispose();
         release(ctx, h);
       },
     };
   },
 };
+
+/** What moves the light on the rock, whichever way it is drawn. */
+type Tune = Record<'memory' | 'glow' | 'shimmer' | 'seep' | 'answer' | 'open', ReturnType<typeof floatUniform>>;
+interface Drawn {
+  readonly object: Object3D;
+  readonly reactive: Record<string, { value: number }>;
+  setPresence(v: number): void;
+  dispose(): void;
+}
+
+/** The rock as solid stone. */
+async function stoneOf(ctx: EnvironmentContext, h: Hollow, p: Params, u: Tune): Promise<Drawn> {
+  const rock = await solidRock(ctx, h, p.stone, [p.calm[0], p.calm[1], p.calmLight], { open: cast<F>(u.open), answer: cast<F>(u.answer), glow: cast<F>(u.glow), memory: cast<F>(u.memory) });
+  const object = new Group();
+  object.name = 'echo-cave';
+  object.add(...rock.meshes);
+  return { object, reactive: {}, setPresence: rock.setPresence, dispose: rock.dispose };
+}
+
+/** The rock as a survey of it, in points of light. */
+async function pointsOf(ctx: EnvironmentContext, h: Hollow, p: Params, u: Tune): Promise<Drawn> {
+  const wanted = scaledCount(p.count, ctx.quality.detail, ctx.quality.particles);
+  const scan = await inSlices(
+    survey(h.cave, {
+      count: wanted,
+      seed: p.seed,
+      side: p.picture.side,
+      down: p.picture.down,
+      up: p.picture.up,
+      calm: p.calm,
+      thin: p.calmShare,
+      deep: p.deepShare,
+      outlines: p.outlines,
+      ridges: p.ridges,
+    }),
+  );
+  // Whatever flies through the cave passes behind this rock.
+  showSight(h, sightOf(scan, p.picture));
+  const { sizes, colors, extra, extraB } = dress(scan, h, p, fullness(p.count, wanted));
+
+  const time = cast<F>(ctx.uniforms.time);
+  const eye = vec3(EYE.x, EYE.y, EYE.z);
+
+  let echoes: EchoNodes | null = null;
+  let wet: F | null = null;
+  const cloud = dotCloud({
+    positions: scan.place,
+    sizes,
+    colors,
+    extra,
+    extraB,
+    seed: p.seed,
+    bloom: 0.15,
+    minPixels: 1.1,
+    name: 'echo-cave:particles',
+    position: (d) => {
+      const real = unmirror(d.home, p.lake);
+      const n = cast<V3>(d.extraB.xyz);
+      echoes ??= echoLight(h, real, n);
+      const seen0 = float(1).sub(smoothstep(p.seep.seen[0], p.seep.seen[1], length(real.sub(eye))));
+      wet ??= cast<F>(seeping(real, cast<F>(n.y), cast<F>(time.mul(h.u.calmMotion)), p.seep).mul(seen0));
+      const mirrored = step(1e-4, d.extra.x);
+      // A crest shakes the points off the rock for a moment, along the way it faces.
+      const seen = vec3(n.x, mix(n.y, n.y.negate(), mirrored), n.z);
+      const shake = seen.mul(echoes.crest.min(1.4)).mul(p.push).mul(h.u.calmMotion).mul(length(d.home.sub(eye)).div(60).clamp(0.6, 2.5));
+      return cast<V3>(d.home.add(shake).add(water(h, d.home, time).mul(mirrored)));
+    },
+    scale: () => cast<F>((echoes as EchoNodes).crest.min(1.5).mul(p.swell).add((wet as F).mul(p.seep.swell)).add(1)),
+    stretch: (d) => cast<V3>(vec3(0, step(1e-4, d.extra.x).mul(d.size).mul(p.smear), 0)),
+    light: (d) => {
+      const { light } = echoes as EchoNodes;
+      const edge = d.extra.y;
+      const far = length(d.home.sub(eye));
+      const facing = cast<V3>(d.extraB.xyz);
+      const day = h.u.day;
+      const mirrored = step(1e-4, d.extra.x);
+      // The light that stays: outlines at night, all of it by day, the near cave first.
+      const reach = mix(float(p.reach[0]), float(p.reach[1]), day).mul(h.u.close.mul(-0.4).add(1));
+      const near = float(1).sub(smoothstep(reach.mul(0.45), reach, far));
+      const sharp = mix(float(p.plain), float(1), edge);
+      const night = pow(edge, 1.6).mul(p.night).mul(mix(float(0.35), float(1), near));
+      const lasting = mix(night, sharp.mul(d.extra.w).mul(p.day).mul(mix(float(0.3), float(1), near)), day);
+      // Each point breathes a little, neighbours nearly together.
+      const breath = currents(cast<V3>(d.home.div(34)), cast<F>(time.mul(0.55))).x.mul(p.breath).add(1);
+      const standing = lasting.mul(breath).mul(u.memory);
+      // Beads of water on their way down, in the rock's own colour.
+      const running = (wet as F).mul(mix(float(p.seep.light[0]), float(p.seep.light[1]), day)).mul(d.extra.w.mul(0.6).add(0.4)).mul(u.seep);
+      // What answers the sound, warm on edges that face the player.
+      const answered = light.mul(sharp.mul(0.75).add(0.25)).mul(d.extra.w.mul(0.55).add(0.5)).mul(u.answer);
+      const front = clearFront(unmirror(d.home, p.lake)).mul(p.front).mul(sharp);
+      const all = held(cast<F>(standing.add(running).add(answered.add(front).mul(u.glow))), p.hold);
+      const toEye = clamp(facing.dot(eye.sub(d.home)).div(max(far, 1)), 0, 1);
+      const warm = asVec(p.warm).mul(edge.mul(toEye).mul(p.warmth)).mul(float(1).sub(smoothstep(50, 125, far)));
+      const color = d.color.add(warm);
+      // Wet calcite: here and there a point catches something and lets it go again.
+      const chance = other(d.seed, 97.3);
+      const glint = step(chance, p.glints)
+        .mul(pow(sin(time.mul(other(d.seed, 31.7).mul(0.7).add(0.35)).add(d.seed.mul(80))).mul(0.5).add(0.5), 14))
+        .mul(p.glint)
+        .mul(edge.mul(0.7).add(0.3))
+        .mul(u.shimmer);
+      // The glow-worms' cold light on the stone they live on: it takes the place of the stone's own colour, so the two never mix to grey.
+      const lamps = d.extraB.w.mul(lit(h, cast<F>(d.extraB.w.oneMinus().mul(0.75))));
+      const cold = mix(asVec(p.wormNear), asVec(p.wormColor), smoothstep(62, 125, far));
+      const lightNow = mix(cast<V3>(color), cold, lamps.mul(0.8)).mul(all.add(glint).add(lamps.mul(p.wormLight).mul(d.extra.w.add(0.15)).mul(sharp)));
+      const middle = mix(d.extra.z, max(d.extra.z, p.openLight), u.open);
+      const lamp = lampLight(h, unmirror(d.home, p.lake), facing).mul(d.extra.w.add(0.35)).mul(sharp);
+      return cast<V3>(lightNow.add(lamp).mul(middle).mul(mix(float(1), d.extra.x, mirrored)));
+    },
+  });
+  return cloud;
+}
 
 /** For the tests: the layer's parameters with their defaults. */
 export const rockParams = (given: Partial<z.input<typeof schema>> = {}): Params => schema.parse(given);

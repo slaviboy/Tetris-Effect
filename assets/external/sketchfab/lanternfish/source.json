@@ -1,0 +1,25 @@
+{
+  "uid": "3060eb2ab3724241aa0974c4f0860f2a",
+  "name": "CC0 サンゴイワシ 🐟, Neoscopelus microchir",
+  "page": "https://sketchfab.com/3d-models/cc0-neoscopelus-microchir-3060eb2ab3724241aa0974c4f0860f2a",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 サンゴイワシ 🐟, Neoscopelus microchir\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-neoscopelus-microchir-3060eb2ab3724241aa0974c4f0860f2a), CC0 Public Domain",
+  "downloaded": "2026-12-25",
+  "faces": 418757,
+  "vertices": 209507,
+  "animations": 0,
+  "files": [
+    {
+      "path": "lanternfish.gltf.zip",
+      "md5": "c262a2380050e95ec00fb4cd579fe0bf",
+      "size": 24272093,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

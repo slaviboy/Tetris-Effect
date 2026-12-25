@@ -16,15 +16,16 @@ import { evenWay, frameNode, headway, lampLight, lanternDots, layFigure, wayNode
  * a pine: with its reflection in the lake, rocking or swaying a little, with a lamp if it has one)
  * or goes a **way** (a fish under the surface, a dragon through the mist): then its body bends along
  * the way, and a wave runs through it from the head to the tail. The model needs no skeleton, only a
- * straight pose. What lives is drawn in dots; what is known by its outline and stands (leaves,
- * roofs, a hull) can be laid on with a `brush` instead (brush.ts).
+ * straight pose. What is known by its outline and stands (leaves, roofs, a hull) is laid on with a
+ * `brush` (brush.ts); so is what lives while the player has objects drawn as 3D models, and in dots
+ * otherwise.
  */
 
 const schema = z.object({
   src: z.string(),
   /** Turns the model (degrees about x, then y, then z) upright and, if it goes a way, to look along -z. */
   turn: zVec3.default([0, 0, 0]),
-  /** `dots`: points on its surface; `brush`: the surface itself, painted (only for figures that stand). */
+  /** `dots`: points on its surface; `brush`: the surface itself, painted, as every figure is while objects are drawn as 3D models. */
   drawn: z.enum(['dots', 'brush']).default('dots'),
   /** Dots of one figure at High detail, and a dot's diameter against the figure's size. */
   count: z.number().int().min(20).max(30_000).default(3000),
@@ -107,9 +108,9 @@ export const inkFigures: ComponentFactory<Params> = {
     let parts: BrushPart[] = [];
     try {
       const gltf = await ctx.assets.loadGLTF(p.src);
-      if (p.drawn === 'brush' && !way) {
+      if (p.drawn === 'brush' || ctx.quality.objects === 'solid') {
         // Its textures are painted from: the file stays open. The dots are its lantern, if it has one.
-        parts = layParts(gltf.scene as Object3D, p.turn);
+        parts = layParts(gltf.scene as Object3D, p.turn, !way, tones);
         const lantern = p.lamp?.lantern;
         if (lantern) laid = lanternDots(lantern.dots, p.lamp!.at, lantern.wide, lantern.high, lantern.foot);
       } else {
@@ -168,7 +169,7 @@ export const inkFigures: ComponentFactory<Params> = {
     type Carry = (v: V3) => V3;
 
     /** Where a dot of a body under way is: on the way, as far behind the head as it is in the body. */
-    const going = (d: Spot, a: V4, b: V4) => {
+    const going = (d: Spot, a: V4, b: V4, carry: Carry) => {
       const w = way!;
       const { share } = d;
       const { at: line, to } = wayNode(uWay, as<F>(b.y), stops, as<F>(a.x.sub(share.mul(b.x))));
@@ -177,7 +178,8 @@ export const inkFigures: ComponentFactory<Params> = {
       const swing = sin(share.mul(w.wave[1]).sub(beat).mul(Math.PI * 2).add(b.z)).mul(reach);
       const at = as<V3>(line.add(side.mul(d.home.x.mul(w.size).add(a.y).add(swing.mul(1 - w.upward)))).add(up.mul(d.home.y.mul(w.size).add(a.z).add(swing.mul(w.upward)))));
       const normal = side.mul(d.normal.x).add(up.mul(d.normal.y)).sub(along.mul(d.normal.z));
-      return { position: at, at, real: at, normal: as<V3>(normal), size: float(w.size) as F, kept: as<F>(b.w) };
+      const seen = carry(at);
+      return { position: at, at: seen, real: seen, normal: carry(as<V3>(normal)), size: float(w.size) as F, kept: as<F>(b.w) };
     };
     /** Where a place of a body that stands is, rocked and moved by the air; or its likeness in the lake. */
     const standing = (d: Spot, a: V4, b: V4, carry: Carry) => {
@@ -203,7 +205,7 @@ export const inkFigures: ComponentFactory<Params> = {
     const seat = (d: Spot, carry: Carry) => {
       const f = int(d.figure.add(0.5));
       const [a, b, v] = [as<V4>(uWhere.element(f)), as<V4>(uHow.element(f)), as<V4>(uVeil.element(f))];
-      const m = way ? going(d, a, b) : standing(d, a, b, carry);
+      const m = way ? going(d, a, b, carry) : standing(d, a, b, carry);
       const normal = normalize(m.normal.add(vec3(0, 1e-5, 0)));
       const facing = abs(dot(normal, normalize(cameraPosition.sub(m.at))));
       const view = viewOf(m.real);
@@ -228,7 +230,7 @@ export const inkFigures: ComponentFactory<Params> = {
       return last.n;
     };
     const painted = (d: BrushDot) => {
-      const m = seat({ home: d.home, normal: d.normal, figure: as<F>(d.who.x), share: as<F>(float(0)), mirrored: as<F>(d.who.y) }, (v) => as<V3>(varying(v)));
+      const m = seat({ home: d.home, normal: d.normal, figure: as<F>(d.who.x), share: d.along, mirrored: as<F>(d.who.y) }, (v) => as<V3>(varying(v)));
       const { cover, color, night } = surfaceNodes(s, m.at, { white: d.white, red: d.red, rim: m.rim, lit: m.lit }, m.shown, p, as<F>(glow));
       return { position: m.position, cover, color: warm ? as<V3>(color.add(warm.mul(lampOn(d.home, night).mul(d.white.mul(0.7).add(0.3))))) : color };
     };
@@ -255,7 +257,7 @@ export const inkFigures: ComponentFactory<Params> = {
       opacity: (d) => bodyOpacity(of(d).inks),
     });
 
-    const brushed = brushFigures(s, parts, figures, p.mirror > 0, tones, painted, -14);
+    const brushed = brushFigures(s, parts, figures, p.mirror > 0 && !way, tones, painted, sunk ? -17 : -14);
     const object = new Group();
     object.name = 'ink:figures';
     object.add(cloud.object, ...brushed.meshes);
@@ -288,6 +290,7 @@ export const inkFigures: ComponentFactory<Params> = {
         any = any || h.shown > 0;
       });
       cloud.object.visible = n > 0 && any && presence > 1e-3;
+      for (const m of brushed.meshes) m.visible = any && presence > 1e-3;
     };
     const stand = (progress: number, light: number, dt: number, presence: number): void => {
       const come = p.arrive <= 0 ? 1 : paintedBy(progress, light) >= p.arrive ? 1 : 0;

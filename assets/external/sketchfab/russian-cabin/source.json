@@ -1,0 +1,25 @@
+{
+  "uid": "63f35b42bf3f4b2cb8b15262d5d3b991",
+  "name": "Traditional Russian Cabin (Izba)",
+  "page": "https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991",
+  "author": {
+    "name": "Mad_Lobster_Workshop",
+    "username": "Mad_Lobster_Workshop",
+    "profile": "https://sketchfab.com/Mad_Lobster_Workshop"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Traditional Russian Cabin (Izba)\" by Mad_Lobster_Workshop (https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 4431,
+  "vertices": 2537,
+  "animations": 0,
+  "files": [
+    {
+      "path": "russian-cabin.gltf.zip",
+      "md5": "c70b0cde45852dcbbe22c1da0c8f5456",
+      "size": 10590148,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

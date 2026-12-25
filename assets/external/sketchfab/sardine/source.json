@@ -1,0 +1,25 @@
+{
+  "uid": "c62e1491ce5144358bacb09b9b539177",
+  "name": "CC0 マイワシ 🐟 Sardine, Sardinops melanostictus",
+  "page": "https://sketchfab.com/3d-models/cc0-sardine-sardinops-melanostictus-c62e1491ce5144358bacb09b9b539177",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 マイワシ 🐟 Sardine, Sardinops melanostictus\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-sardine-sardinops-melanostictus-c62e1491ce5144358bacb09b9b539177), CC0 Public Domain",
+  "downloaded": "2026-12-25",
+  "faces": 549301,
+  "vertices": 335922,
+  "animations": 0,
+  "files": [
+    {
+      "path": "sardine.gltf.zip",
+      "md5": "a84ff0a60ecb597ff798cb95f5e9e59d",
+      "size": 32519912,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -43,6 +43,13 @@ export interface Cuts {
   /** What is made of one of these materials goes (the bundle a stork carries), or the meshes whose name fits one with a `*` in it. */
   readonly without?: readonly string[];
   /**
+   * Materials whose cards were painted on white paper and lost the mask that cuts them out (the tufts of
+   * a wolf): the white becomes see-through.
+   */
+  readonly cards?: readonly string[];
+  /** How rough these materials are, 0..1: some downloads call a coat of fur as smooth as a mirror. */
+  readonly rough?: Readonly<Record<string, number>>;
+  /**
    * Flat panes set into it, each across the thinnest side of its box, all of a material called
    * `window`: something for a world to light in a house that has only holes in its walls.
    */
@@ -52,6 +59,21 @@ export interface Cuts {
    * building of a million tiles and rafters that is only ever seen small.
    */
   readonly far?: number;
+}
+
+/** How rough each material is, from an option: `Material=0.9,Nails=0.6`. */
+export function roughOf(text: string): Record<string, number> {
+  return Object.fromEntries(
+    text
+      .split(',')
+      .filter(Boolean)
+      .map((pair) => {
+        const at = pair.lastIndexOf('=');
+        const value = Number(pair.slice(at + 1));
+        if (at < 1 || !(value >= 0 && value <= 1)) throw new Error(`--rough takes material=0..1, not "${pair}"`);
+        return [pair.slice(0, at).trim(), value];
+      }),
+  );
 }
 
 /** Boxes from an option: six numbers each, several parted by a semicolon. */
@@ -203,6 +225,36 @@ function pane(doc: Document, box: Box, material: Material): Node {
   return doc.createNode('window').setMesh(doc.createMesh('window').addPrimitive(prim));
 }
 
+/**
+ * The picture of a card without the white paper round what is painted on it. The colour of what is
+ * painted is drawn out over its edge, or a light seam would show there from a distance.
+ */
+export async function withoutPaper(image: Uint8Array): Promise<Buffer> {
+  const { data, info } = await sharp(image).removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+  const n = info.width * info.height;
+  const alpha = new Uint8Array(n);
+  const painted = Buffer.alloc(n * 3);
+  for (let i = 0; i < n; i++) {
+    const t = Math.min(1, Math.max(0, (Math.min(data[i * 3]!, data[i * 3 + 1]!, data[i * 3 + 2]!) / 255 - 0.6) / 0.26));
+    alpha[i] = Math.round(255 * (1 - t * t * (3 - 2 * t)));
+    for (let c = 0; c < 3; c++) painted[i * 3 + c] = Math.round((data[i * 3 + c]! * alpha[i]!) / 255);
+  }
+  const raw = { width: info.width, height: info.height };
+  const spread = Math.max(1, info.width / 128);
+  const near = await sharp(painted, { raw: { ...raw, channels: 3 } }).blur(spread).raw().toBuffer();
+  const share = await sharp(alpha, { raw: { ...raw, channels: 1 } }).blur(spread).toColourspace('b-w').raw().toBuffer();
+  const out = Buffer.alloc(n * 4);
+  for (let i = 0; i < n; i++) {
+    const a = alpha[i]! / 255;
+    for (let c = 0; c < 3; c++) {
+      const around = share[i]! > 2 ? Math.min(255, (near[i * 3 + c]! * 255) / share[i]!) : 0;
+      out[i * 4 + c] = Math.round(data[i * 3 + c]! * a + around * (1 - a));
+    }
+    out[i * 4 + 3] = alpha[i]!;
+  }
+  return sharp(out, { raw: { ...raw, channels: 4 } }).png().toBuffer();
+}
+
 /** Cuts and paints a document in place; returns how many triangles it had and has. */
 export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: number; after: number }> {
   const root = doc.getRoot();
@@ -211,7 +263,7 @@ export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: num
   const ofMaterials = (names: readonly string[]): string[] => names.filter((n) => !n.includes('*'));
   const fits = (pattern: string, name: string): boolean => new RegExp(`^${pattern.split('*').map((t) => t.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(name);
   const paint = cuts.paint ?? {};
-  const names = [...Object.keys(paint), ...(cuts.without ?? [])];
+  const names = [...Object.keys(paint), ...(cuts.without ?? []), ...(cuts.cards ?? []), ...Object.keys(cuts.rough ?? {})];
   const known = new Set(root.listMaterials().map((m) => m.getName()));
   const unknown = ofMaterials(names).filter((n) => !known.has(n));
   if (unknown.length > 0) throw new Error(`no material named ${unknown.join(', ')}; there are: ${[...known].join(', ')}`);
@@ -223,6 +275,14 @@ export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: num
     return m.setBaseColorFactor([r, g, b, m.getAlpha()]).setBaseColorTexture(null);
   };
   for (const m of root.listMaterials()) if (paint[m.getName()]) colour(m, paint[m.getName()]!);
+  for (const m of root.listMaterials()) if (cuts.rough?.[m.getName()] !== undefined) m.setRoughnessFactor(cuts.rough[m.getName()]!).setMetallicRoughnessTexture(null);
+  for (const m of root.listMaterials().filter((x) => cuts.cards?.includes(x.getName()))) {
+    const picture = m.getBaseColorTexture()?.getImage();
+    if (!picture) throw new Error(`${m.getName()} has no picture to cut out`);
+    // A picture of its own: other parts of the model may wear the same one whole.
+    const cut = doc.createTexture(`${m.getName()} cut out`).setMimeType('image/png').setImage(new Uint8Array(await withoutPaper(picture)));
+    m.setBaseColorTexture(cut).setAlphaMode('MASK').setAlphaCutoff(0.5);
+  }
   const meshes = ofMeshes(cuts.without ?? []);
   const materials = ofMaterials(cuts.without ?? []);
   // One new material a colour, so that all that wears it is drawn at once.

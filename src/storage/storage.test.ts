@@ -94,6 +94,17 @@ describe('settings schema', () => {
     expect(settings.setup.music).toBe('stage');
   });
 
+  it('draws animals and things as solid models unless the player asks for dots, whatever the preset', () => {
+    expect(defaultSettings().graphics.objects).toBe('solid');
+    // An older save, one that says so, and one that says something else.
+    expect(migrateSettings({ version: 6, graphics: { preset: 'high' } }).settings.graphics.objects).toBe('solid');
+    expect(migrateSettings({ version: 7, graphics: { objects: 'dots' } }).settings.graphics.objects).toBe('dots');
+    expect(migrateSettings({ version: 7, graphics: { objects: 'cubes' } }).settings.graphics.objects).toBe('solid');
+    const dots = { ...defaultSettings().graphics, objects: 'dots' as const };
+    expect(applyPreset(dots, 'low').objects).toBe('dots');
+    expect(detectPreset(applyPreset(dots, 'ultra'))).toBe('ultra');
+  });
+
   it('detects quality presets and custom changes', () => {
     const g = applyPreset(defaultSettings().graphics, 'ultra');
     expect(detectPreset(g)).toBe('ultra');

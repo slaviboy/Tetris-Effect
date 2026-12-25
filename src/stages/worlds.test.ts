@@ -42,6 +42,8 @@ interface GlbInfo {
   readonly nodes: readonly string[];
   /** Joint names of the first skin (empty for a rigid model). */
   readonly joints: readonly string[];
+  /** What each node with a mesh is made of: its materials, and the numbers its corners carry beyond the usual ones, by the names three.js gives them. */
+  readonly meshes: ReadonlyMap<string, readonly { readonly material: string; readonly more: readonly (readonly [name: string, size: number])[] }[]>;
 }
 const glbs = new Map<string, GlbInfo>();
 /** The names inside a GLB: its header's JSON chunk only, not its megabytes. */
@@ -55,9 +57,32 @@ function readGlb(path: string): GlbInfo {
     const chunk = new Uint8Array(length);
     fs.readSync(fd, chunk, 0, length, 20);
     fs.closeSync(fd);
-    const json = JSON.parse(new TextDecoder().decode(chunk)) as { animations?: { name?: string }[]; nodes?: { name?: string }[]; skins?: { joints: number[] }[] };
+    const json = JSON.parse(new TextDecoder().decode(chunk)) as {
+      animations?: { name?: string }[];
+      nodes?: { name?: string; mesh?: number }[];
+      skins?: { joints: number[] }[];
+      meshes?: { primitives: { material?: number; attributes: Record<string, number> }[] }[];
+      materials?: { name?: string }[];
+      accessors?: { type: string }[];
+    };
     const nodes = (json.nodes ?? []).map((n) => n.name ?? '');
-    info = { clips: (json.animations ?? []).map((a, i) => a.name ?? `animation_${i}`), nodes, joints: (json.skins?.[0]?.joints ?? []).map((j) => nodes[j] ?? '') };
+    const size = (accessor: number): number => ({ SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 })[json.accessors?.[accessor]?.type ?? ''] ?? 4;
+    const meshes = new Map(
+      (json.nodes ?? []).flatMap((n) =>
+        n.mesh === undefined
+          ? []
+          : [
+              [
+                n.name ?? '',
+                (json.meshes?.[n.mesh]?.primitives ?? []).map((p) => ({
+                  material: json.materials?.[p.material ?? -1]?.name ?? '',
+                  more: Object.entries(p.attributes).flatMap(([name, at]) => (name === 'COLOR_0' ? [['color', size(at)] as const] : name.startsWith('_') ? [[name.toLowerCase(), size(at)] as const] : [])),
+                })),
+              ] as const,
+            ],
+      ),
+    );
+    info = { clips: (json.animations ?? []).map((a, i) => a.name ?? `animation_${i}`), nodes, joints: (json.skins?.[0]?.joints ?? []).map((j) => nodes[j] ?? ''), meshes };
     glbs.set(path, info);
   }
   return info;
@@ -65,7 +90,16 @@ function readGlb(path: string): GlbInfo {
 
 const contentPath = (info: StageInfo, relative: string): string => (relative.startsWith('/') ? relative : `${info.dir}/${relative.replace(/^\.\//, '')}`);
 
-/** A stand-in for a loaded model: a box a metre and a half tall with the file's own clip and node names. */
+/** A box for one part of a model, with the file's material name and with every kind of number its corners carry. */
+function part(info: GlbInfo, name: string): Mesh[] {
+  return (info.meshes.get(name) ?? [{ material: '', more: [] }]).map(({ material, more }) => {
+    const box = new BoxGeometry(0.6, 1.5, 1.8);
+    for (const [attribute, size] of more) box.setAttribute(attribute, new Float32BufferAttribute(new Float32Array(box.getAttribute('position').count * size).fill(0.5), size));
+    return new Mesh(box, Object.assign(new MeshStandardMaterial(), { name: material }));
+  });
+}
+
+/** A stand-in for a loaded model: boxes a metre and a half tall with the file's own clip, node and material names. */
 function standIn(path: string): { scene: Group; animations: AnimationClip[] } {
   const info = readGlb(path);
   const scene = new Group();
@@ -73,8 +107,9 @@ function standIn(path: string): { scene: Group; animations: AnimationClip[] } {
   const root = new Group();
   root.name = names[0] ?? 'root';
   scene.add(root);
-  const box = new BoxGeometry(0.6, 1.5, 1.8);
-  let mesh = new Mesh(box, new MeshStandardMaterial());
+  const main = names.find((n) => !info.joints.includes(n) && n !== root.name) ?? 'mesh';
+  let [mesh] = part(info, main) as [Mesh];
+  const box = mesh.geometry;
   if (info.joints.length > 0) {
     // As rigged as the file: every vertex on the first joint, the joints in a chain under it.
     const n = box.getAttribute('position').count;
@@ -86,24 +121,25 @@ function standIn(path: string): { scene: Group; animations: AnimationClip[] } {
       return b;
     });
     bones.slice(1).forEach((b) => bones[0]!.add(b));
-    const skinned = new SkinnedMesh(box, new MeshStandardMaterial());
+    const skinned = new SkinnedMesh(box, mesh.material);
     root.add(bones[0]!);
     skinned.bind(new Skeleton(bones));
     mesh = skinned;
   }
-  mesh.name = names.find((n) => !info.joints.includes(n) && n !== root.name) ?? 'mesh';
+  mesh.name = main;
   mesh.position.y = 0.75;
   root.add(mesh);
   for (const n of names.slice(1, 60)) {
     if (n === mesh.name || info.joints.includes(n)) continue;
     const child = new Group();
     child.name = n;
+    if (info.joints.length === 0 && info.meshes.has(n)) child.add(...part(info, n));
     root.add(child);
   }
   return { scene, animations: info.clips.map((name) => new AnimationClip(name, 1, [])) };
 }
 
-function context(info: StageInfo): EnvironmentContext {
+function context(info: StageInfo, objects: 'solid' | 'dots'): EnvironmentContext {
   const assets: StageAssets = {
     url: (relative) => contentPath(info, relative),
     loadGLTF: (relative) => Promise.resolve(standIn(contentPath(info, relative)) as never),
@@ -113,7 +149,7 @@ function context(info: StageInfo): EnvironmentContext {
   return {
     stageId: info.id,
     scene: new Scene(),
-    quality: { detail: 'ultra', particles: 0.1, reflections: 'off', reducedMotion: false },
+    quality: { detail: 'ultra', particles: 0.1, reflections: 'off', reducedMotion: false, objects },
     uniforms: frameUniforms,
     assets,
     bursts: { emit: () => undefined, budget: (n: number) => Math.min(n, 8), setGround: () => undefined } as unknown as EnvironmentContext['bursts'],
@@ -173,12 +209,12 @@ describe('every world, built as the game builds it', () => {
   });
 
   for (const info of stages) {
-    it(`"${info.id}" builds, answers a run and is let go`, async () => {
+    it.each(['solid', 'dots'] as const)(`"${info.id}" builds, answers a run and is let go, with its objects drawn %s`, async (objects) => {
       await loadStageModule(info);
       const m = info.manifest!;
       expect(registries.lineClearEffects.has(m.effects.lineClear.effect), `line-clear effect "${m.effects.lineClear.effect}"`).toBe(true);
       expect(registries.transitions.has(m.effects.transition.effect), `transition "${m.effects.transition.effect}"`).toBe(true);
-      const env = await StageEnvironment.build(m, context(info));
+      const env = await StageEnvironment.build(m, context(info, objects));
       expect(env.warnings.filter((w) => !BROWSER_ONLY.test(w))).toEqual([]);
 
       // A short run: night to day, a landing, a single, a QUAD, a drop in the music, danger.

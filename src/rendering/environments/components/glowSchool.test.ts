@@ -8,7 +8,7 @@ function context(): EnvironmentContext {
   return {
     stageId: 'test',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false },
+    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, objects: 'dots' },
     uniforms: frameUniforms,
     assets: {} as EnvironmentContext['assets'],
     bursts: {} as EnvironmentContext['bursts'],

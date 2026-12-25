@@ -100,7 +100,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.10.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 700,
@@ -384,6 +384,16 @@
         }
       },
       {
+        "id": "houses",
+        "type": "nightTrainHouses",
+        "params": {}
+      },
+      {
+        "id": "forest",
+        "type": "nightTrainForest",
+        "params": {}
+      },
+      {
         "id": "lighthouse",
         "type": "nightTrainLighthouse",
         "params": {
@@ -460,6 +470,7 @@
           "spacing": 16,
           "regions": [0.2, 0.45, 0.1, 0.75, 0.4, 0],
           "tint": "#c4d8ff",
+          "dotsOnly": true,
           "solid": 1.4,
           "dots": 700,
           "dotSize": 0.19,
@@ -473,6 +484,7 @@
           "src": "/content/shared/creatures/village-church.glb",
           "at": "church",
           "height": [13.7, 13.7],
+          "real": { "light": 1.35 },
           "yaw": [-30, 30],
           "dots": 1000,
           "dotSize": 0.4,

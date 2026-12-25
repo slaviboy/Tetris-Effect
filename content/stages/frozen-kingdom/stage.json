@@ -97,7 +97,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 900,
@@ -450,6 +450,7 @@
         "params": {
           "src": "/content/shared/creatures/wolf.glb",
           "render": "particles",
+          "solid": {"exposure": 1.35, "tint": "#dfe8f4", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
           "animation": {"clip": "Armature|Intimidation Walk", "stride": "feet"},
           "instances": [
             {"position": [-74, 0, -35], "scale": 0.0066, "walk": {"to": [-29, 0, -48], "via": [[-60, 0, -40], [-46, 0, -44]], "smooth": true, "speed": 2.7, "fade": 0.1, "ease": 1.4, "stops": [{"at": 0.5, "for": 4.17, "clip": "Armature|Howl"}]}}
@@ -464,6 +465,7 @@
         "params": {
           "src": "/content/shared/creatures/elk.glb",
           "render": "particles",
+          "solid": {"exposure": 0.85, "tint": "#d6e2f0", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
           "animation": {"clip": "WalkSlow", "inPlace": true},
           "instances": [
             {"position": [66, 0, -38], "scale": 2.6, "walk": {"to": [27, 0, -48], "via": [[54, 0, -41], [40, 0, -44]], "smooth": true, "speed": 2.9, "fade": 0.12, "ease": 1.4, "stops": [{"at": 0.55, "for": 9, "clip": "Stand_Eating_01"}]}},
@@ -479,6 +481,7 @@
         "params": {
           "src": "/content/shared/creatures/snowy-owl.glb",
           "render": "particles",
+          "solid": {"exposure": 0.9, "tint": "#e4ecf6", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
           "instances": [
             {
               "position": [

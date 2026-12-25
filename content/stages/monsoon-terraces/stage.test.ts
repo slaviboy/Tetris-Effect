@@ -42,7 +42,7 @@ function context(quality: Partial<QualityInfo> = {}): { ctx: EnvironmentContext;
   const ctx = {
     stageId: 'monsoon-terraces',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     ground: { height: (x: number, z: number) => height?.(x, z) ?? -14, provide: (fn: typeof height) => (height = fn), surface: () => -14, setWaterLevel: () => undefined },
     sounds: { emit: () => undefined, weather: (w: Weather) => (heard[0] = w) },

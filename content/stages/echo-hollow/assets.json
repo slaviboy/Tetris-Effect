@@ -167,6 +167,69 @@
       "author": "Prismfall",
       "source": "authored",
       "purpose": "manifest: the cave, its lake, mist, glow-worms and bats, and the five models"
+    },
+    {
+      "path": "../../shared/creatures/bat-still.glb",
+      "license": "CC BY 4.0",
+      "author": "ice9",
+      "source": "https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c",
+      "purpose": "the bats when things are drawn as solid models"
+    },
+    {
+      "path": "placing.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where a figure stands and how it rocks, for the points and the solid models alike"
+    },
+    {
+      "path": "stone.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the light and the look of solid rock in the cave"
+    },
+    {
+      "path": "surface.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the lake's surface over the solid cave"
+    },
+    {
+      "path": "solidFigures.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "crystals, dripstone and the boat as solid models"
+    },
+    {
+      "path": "solidBats.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the bats as solid models"
+    },
+    {
+      "path": "models/cave.glb",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "scripts/build-cave.ts, from field.ts",
+      "purpose": "the cave as a solid model"
+    },
+    {
+      "path": "textures/stone_diff.webp",
+      "license": "CC0 1.0",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/rock_boulder_dry",
+      "purpose": "the grain of the rock"
+    },
+    {
+      "path": "textures/stone_nor.webp",
+      "license": "CC0 1.0",
+      "author": "Dimitrios Savva, Rico Cilliers",
+      "source": "https://polyhaven.com/a/rock_boulder_dry",
+      "purpose": "the grain of the rock"
     }
   ]
 }

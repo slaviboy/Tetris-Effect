@@ -1,0 +1,25 @@
+{
+  "uid": "649c006b72e748bf84e7cda011faaff2",
+  "name": "Fishing Boat",
+  "page": "https://sketchfab.com/3d-models/fishing-boat-649c006b72e748bf84e7cda011faaff2",
+  "author": {
+    "name": "masterjack20",
+    "username": "masterjack20",
+    "profile": "https://sketchfab.com/masterjack20"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Fishing Boat\" by masterjack20 (https://sketchfab.com/3d-models/fishing-boat-649c006b72e748bf84e7cda011faaff2), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 9999,
+  "vertices": 5441,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fishing-boat.gltf.zip",
+      "md5": "4595c10d2b2e94772cc34631ba7a12c6",
+      "size": 11494974,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

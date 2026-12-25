@@ -1,6 +1,7 @@
 /**
  * The monarchs of the grove: every insect two wings on one hinge, moved in the vertex shader and
- * painted with the pattern of the project's scanned butterfly, which is set in fine dots.
+ * painted with the pattern of the project's scanned butterfly, which is set in fine dots. Who has
+ * things drawn as solid 3D models sees the scan's own picture on the wings, without the dots.
  *
  * One mesh for each of four distances (sprays in the corners, the near trees, those between them,
  * the far ones), one instance per insect, two panes each. An instance is sixteen numbers: home,
@@ -312,7 +313,7 @@ function dotAt(at: V2, pitch: F, insect: F): { centre: V2; off: F; lot: F } {
   return { centre, off: length(at.sub(centre)).div(pitch.mul(0.5)) as unknown as F, lot: lot as unknown as F };
 }
 
-function buildMaterial(p: Params, flat: FlatButterfly, image: WingImage, map: DataTexture, habits: Habits) {
+function buildMaterial(p: Params, flat: FlatButterfly, image: WingImage, map: DataTexture, habits: Habits, solid: boolean) {
   const u = {
     time: uniform(0),
     turn: uniform(0),
@@ -434,7 +435,7 @@ function buildMaterial(p: Params, flat: FlatButterfly, image: WingImage, map: Da
   const dotted = texture(map, onPicture(set.centre)).level(log2(max(pitch.mul(texels * 0.7), 1))) as unknown as V4;
   // No dots where a wing is turned so far that they would run together, nor on one of a few pixels.
   const across = max(fwidth(at.x), fwidth(at.y));
-  const fine = smoothstep(1.7, 2.7, pitch.div(max(across, 1e-5))).mul(smoothstep(0.3, 0.19, pitch));
+  const fine = solid ? float(0) : smoothstep(1.7, 2.7, pitch.div(max(across, 1e-5))).mul(smoothstep(0.3, 0.19, pitch));
   // Large and small, light and dark, as dabs of a brush are: an even grid would read as a net.
   const size = set.lot.mul(0.4).add(0.6);
   const round = smoothstep(size.sub(0.2), size.add(0.2), set.off).oneMinus();
@@ -453,7 +454,7 @@ function buildMaterial(p: Params, flat: FlatButterfly, image: WingImage, map: Da
   const shine = node(asSeen(wing, day)).mul(p.bloom).mul(b.z).add(warm.mul(tone).mul(p.glow.bloom)).mul(c.w);
 
   const material = new MeshBasicNodeMaterial();
-  material.name = 'monarchs:particles';
+  material.name = solid ? 'monarchs' : 'monarchs:particles';
   material.vertexNode = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(world, 1)));
   // The outline by the alpha test; under multisampling the edge is worked out from the same value.
   material.colorNode = vec4(colour, plain.w);
@@ -488,7 +489,7 @@ export const monarchSwarm: ComponentFactory<Params> = {
     const held = restraint(ctx.quality.reducedMotion);
     const image = wingImage(flat, p.tint);
     const map = pictureOf(image);
-    const { material, uniforms: u, trees } = buildMaterial(p, flat, image, map, habits);
+    const { material, uniforms: u, trees } = buildMaterial(p, flat, image, map, habits, ctx.quality.objects === 'solid');
     const planted = homes(p, share(ctx.quality.detail, ctx.quality.particles, p.density));
 
     const group = new Group();

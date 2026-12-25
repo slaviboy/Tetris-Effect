@@ -1,7 +1,7 @@
 import { Document } from '@gltf-transform/core';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { boxesOf, cutModel, nearestOf, paintOf, pointsOf, straightener } from './model-cuts.ts';
+import { boxesOf, cutModel, nearestOf, paintOf, pointsOf, roughOf, straightener, withoutPaper } from './model-cuts.ts';
 
 /** Squares of one unit, lying flat, each at its own place: two triangles a square. */
 function squares(places: readonly (readonly [number, number, number])[], uvs?: readonly (readonly [number, number])[]): Document {
@@ -223,5 +223,53 @@ describe('cutting a downloaded model', () => {
     expect(window.getMaterial()!.getDoubleSided()).toBe(true);
     const at = Array.from({ length: 4 }, (_, i) => window.getAttribute('POSITION')!.getElement(i, []).map((v) => Math.round(v * 1e4) / 1e4));
     expect(at).toEqual([[1, 2, 5.1], [3, 2, 5.1], [3, 6, 5.1], [1, 6, 5.1]]);
+  });
+});
+
+describe('the shine of a material', () => {
+  it('is set by name', async () => {
+    expect(roughOf('Material=0.92,Old = wood=1')).toEqual({ Material: 0.92, 'Old = wood': 1 });
+    expect(roughOf('')).toEqual({});
+    expect(() => roughOf('Material=shiny')).toThrow(/material=0..1/);
+    const doc = squares([[0, 0, 0]]);
+    const skin = doc.getRoot().listMaterials()[0]!.setRoughnessFactor(0);
+    await cutModel(doc, { rough: { skin: 0.9 } });
+    expect(skin.getRoughnessFactor()).toBeCloseTo(0.9);
+    await expect(cutModel(doc, { rough: { hide: 0.9 } })).rejects.toThrow(/no material named hide/);
+  });
+});
+
+describe('cards painted on white paper', () => {
+  /** A dark tuft in the left half of a white card. */
+  const card = async (): Promise<Uint8Array> => {
+    const [w, h] = [64, 32];
+    const data = Buffer.alloc(w * h * 3, 255);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w / 2; x++) data.set([40, 30, 20], (y * w + x) * 3);
+    return new Uint8Array(await sharp(data, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer());
+  };
+
+  it('lose the paper and keep what is painted, with its colour drawn out over the edge', async () => {
+    const { data, info } = await sharp(await withoutPaper(await card())).raw().toBuffer({ resolveWithObject: true });
+    expect(info.channels).toBe(4);
+    const at = (x: number, y: number): number[] => [...data.subarray((y * 64 + x) * 4, (y * 64 + x) * 4 + 4)];
+    expect(at(10, 16)).toEqual([40, 30, 20, 255]);
+    expect(at(50, 16)[3]).toBe(0);
+    // Just outside the edge nothing is seen, and nothing is white either.
+    const [r, g, b, a] = at(32, 16) as [number, number, number, number];
+    expect(a).toBe(0);
+    expect(Math.max(r, g, b)).toBeLessThan(80);
+  });
+
+  it('are cut out only for the materials named, which get a picture of their own', async () => {
+    const doc = squares([[0, 0, 0]]);
+    const texture = doc.createTexture('all').setMimeType('image/png').setImage(await card());
+    const skin = doc.getRoot().listMaterials()[0]!.setBaseColorTexture(texture);
+    const fur = doc.createMaterial('fur').setBaseColorTexture(texture);
+    await cutModel(doc, { cards: ['fur'] });
+    expect(fur.getAlphaMode()).toBe('MASK');
+    expect(skin.getAlphaMode()).toBe('OPAQUE');
+    expect(skin.getBaseColorTexture()).toBe(texture);
+    expect(fur.getBaseColorTexture()).not.toBe(texture);
+    await expect(cutModel(doc, { cards: ['wool'] })).rejects.toThrow(/no material named wool/);
   });
 });

@@ -1,0 +1,25 @@
+{
+  "uid": "2be5e8063ebb43b7a1271f5896001597",
+  "name": "Old wooden hut (gameready,LODs + parts)",
+  "page": "https://sketchfab.com/3d-models/old-wooden-hut-gamereadylods-parts-2be5e8063ebb43b7a1271f5896001597",
+  "author": {
+    "name": "LOLIPOP",
+    "username": "lolipop_1707",
+    "profile": "https://sketchfab.com/lolipop_1707"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Old wooden hut (gameready,LODs + parts)\" by LOLIPOP (https://sketchfab.com/3d-models/old-wooden-hut-gamereadylods-parts-2be5e8063ebb43b7a1271f5896001597), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 48147,
+  "vertices": 41775,
+  "animations": 0,
+  "files": [
+    {
+      "path": "old-wooden-hut.gltf.zip",
+      "md5": "790a162dcd90e0e018eff7c735832d56",
+      "size": 41902534,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

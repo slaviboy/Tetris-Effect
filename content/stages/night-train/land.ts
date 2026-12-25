@@ -1,8 +1,10 @@
-import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
+import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { abs, cameraPosition, cos, dot, exp, float, floor, fract, length, log2, max, mix, normalize, positionGeometry, pow, screenCoordinate, sin, smoothstep, sqrt, step, varying, vec3, vec4 } from 'three/tsl';
 import { clearFront, clearFrontMotion, dotCloud, environmentUniforms, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { EDGE, GORGE, ICE, LAND_FAR, LEDGE, MARGIN, PERIOD, PIXEL, RIVER, VIEW, mixOf, regionAtNumber, onDam, rowsAt, shares, swellAt, toContour, toCrack, toRow, wallAway } from './country';
-import { hash2, lerp, type Real } from './maths';
+import { EYE_LEVEL, glade, landGrid, onSnow } from './landMesh';
+import { countrySurface } from './landSurface';
+import { hash2, type Real } from './maths';
 import { as, asMeant, asShown, calm, groundNode, heightNode, inSight, lineOf, mapReader, node, paint, placeAt, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type Line, type V3 } from './shared';
 
 const schema = z.object({
@@ -51,59 +53,22 @@ const schema = z.object({
   lift: z.number().min(0).default(0.8),
   /** Rows and columns of the ground under the dots at High detail. */
   mesh: z.tuple([z.number().int().min(20).max(300), z.number().int().min(40).max(600)]).default([220, 320]),
+  /**
+   * The land as a surface of snow, while the player has things drawn as 3D models: the light of the
+   * snow, how deep its drifts are, how much of the furrows shows through, the grid's rows and
+   * columns, and how many of the dots are left to glitter on it (snow crystals, light on water).
+   */
+  surface: z
+    .object({
+      snow: z.number().min(0).default(1),
+      drifts: z.number().min(0).default(1),
+      furrows: z.number().min(0).max(1).default(1),
+      mesh: z.tuple([z.number().int().min(20).max(500), z.number().int().min(40).max(800)]).default([330, 460]),
+      crystals: z.number().int().min(0).max(60_000).default(15_000),
+    })
+    .prefault({}),
 });
 type Params = z.infer<typeof schema>;
-
-/** Where the ground ends, from the eye: lost in the haze, and inside the sky's dome at every angle of the picture (beyond it the sky would shine through). */
-export const HORIZON = 1200;
-
-/** Distances of the ground mesh's rows from the board plane: close together nearby, wide apart in the far hills, a few more out to the horizon. */
-export function meshRows(count: number): number[] {
-  const out: number[] = [];
-  const far = Math.max(5, Math.round(count * 0.06));
-  const near = count - far;
-  // It begins just below the picture, and behind the plane on which the tunnel's wall is drawn.
-  const d0 = VIEW + 0.75;
-  const d1 = LAND_FAR + VIEW + 20;
-  for (let i = 0; i < near; i++) {
-    const t = i / (near - 1);
-    // Halfway between even steps on the screen and even steps in the land.
-    const even = d0 * Math.pow(d1 / d0, t);
-    const land = d0 + (d1 - d0) * t;
-    out.push(lerp(even, land, 0.3) - VIEW);
-  }
-  for (let i = 1; i <= far; i++) out.push(d1 * Math.pow(HORIZON / d1, i / far) - VIEW);
-  return out;
-}
-
-/** Column width of a row: a whole share of the period, so the columns can stand still in the country. */
-export function columnWidth(d: number, columns: number): number {
-  const wide = (2 * (EDGE * d + MARGIN)) / (columns - 2);
-  return PERIOD / Math.max(1, Math.floor(PERIOD / wide));
-}
-
-/** The grid: for every corner its column (from the middle), its distance away, and its row's column width. */
-export function landGrid(rows: number, columns: number): BufferGeometry {
-  const lines = meshRows(rows);
-  const data = new Float32Array(lines.length * columns * 3);
-  lines.forEach((a, r) => {
-    const w = columnWidth(a + VIEW, columns);
-    for (let k = 0; k < columns; k++) data.set([k - (columns - 1) / 2, a, w], (r * columns + k) * 3);
-  });
-  const index = new Uint32Array((lines.length - 1) * (columns - 1) * 6);
-  let o = 0;
-  for (let r = 0; r + 1 < lines.length; r++) {
-    for (let k = 0; k + 1 < columns; k++) {
-      const i = r * columns + k;
-      index.set([i, i + 1, i + columns, i + 1, i + columns + 1, i + columns], o);
-      o += 6;
-    }
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('position', new BufferAttribute(data, 3));
-  g.setIndex(new BufferAttribute(index, 1));
-  return g;
-}
 
 export interface LandDots {
   readonly count: number;
@@ -157,26 +122,10 @@ export function packed(d: Real, rise: Real, count: number, thickest: number): Re
   return inDepth.div(wide).div(tall);
 }
 
-/** The height of the eye. */
-const EYE_LEVEL = 1.5;
 /** Plots along the gorge's wall, each of which may have a frozen fall (the period is a whole number of them). */
 const FALLS = 64;
 /** Waves of light on the falls along the line: a whole number of them a period. */
 const RUNS = (Math.PI * 2 * 2477) / PERIOD;
-
-/** Moonlight (or the morning's) on snow: soft at the edge, as light sinks into it. */
-const onSnow = (n: V3, light: V3): F => as<F>(pow(dot(n, light).add(0.22).div(1.22).clamp(0, 1), 1.35));
-
-/**
- * How much of a low light a rough level surface throws back at the eye: the share of its facets
- * tilted just so. Narrow under a low moon on ice, wide on open water.
- */
-function glade(at: V3, n: V3, light: V3, rough: number): F {
-  const eye = normalize(cameraPosition.sub(at));
-  const half = normalize(light.add(eye));
-  const lean = half.div(max(half.y, 0.05)).sub(n.div(max(n.y, 0.2)));
-  return as<F>(exp(lean.x.mul(lean.x).add(lean.z.mul(lean.z)).div(-2 * rough * rough)));
-}
 
 /** The surface under the dots: dark snow, ice and water in the hour's colours, sinking into the haze. It hides what lies behind the hills. */
 function groundMesh(line: Line, p: Params, presence: F, columns: number, rows: number): { mesh: Mesh; dispose(): void } {
@@ -269,11 +218,14 @@ export const landLayer: ComponentFactory<Params> = {
     const glitter = floatUniform(p.glitter);
     const crystals = floatUniform(p.crystals);
     const share = q.detail === 'low' ? 0.62 : q.detail === 'medium' ? 0.8 : 1;
-    const ground = groundMesh(line, p, as<F>(presence), Math.round(p.mesh[1] * share), Math.round(p.mesh[0] * share));
+    const solid = q.objects === 'solid';
+    const grid = solid ? p.surface.mesh : p.mesh;
+    const ground = (solid ? countrySurface(line, { ...p, ...p.surface }, as<F>(presence), Math.round(grid[1] * share), Math.round(grid[0] * share)) : groundMesh(line, p, as<F>(presence), Math.round(grid[1] * share), Math.round(grid[0] * share)));
     group.add(ground.mesh);
 
-    const count = scaledCount(p.dots, q.detail, q.particles);
-    const field = landDots(count, p);
+    const count = scaledCount(solid ? p.surface.crystals : p.dots, q.detail, q.particles);
+    // On a surface the dots are crystals of the snow, not its rows.
+    const field = landDots(count, solid ? { ...p, rows: 0, dotSize: p.dotSize * 0.75 } : p);
     const time = as<F>(frameUniforms.time);
     const warm = paint(p.windowColor);
     const tile = mapReader(line);

@@ -1,9 +1,9 @@
-import { Group } from 'three/webgpu';
-import { cameraPosition, cos, exp, float, fract, mix, pow, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
-import { Noise2, clearFront, dotCloud, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
+import { attribute, cameraPosition, cos, exp, float, fract, mix, positionGeometry, pow, sin, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { REGION_COUNT, SEA, regionAt, shares } from './country';
 import { follow, mod, num, smooth, type Num } from './maths';
-import { as, calm, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3 } from './shared';
+import { as, asMeant, asShown, calm, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3 } from './shared';
 
 const schema = z.object({
   /** Where it stands when the sea opens, and where it comes to rest as the line follows the bay: degrees to the left of straight ahead. */
@@ -76,6 +76,33 @@ export function headlandHeight(x: number, noise: Noise2): number {
   const rough = noise.fbm(x / 210, 3.7, 4);
   const hill = 74 * Math.exp(-((x / 230) ** 2)) + 58 * smooth(-160, -620, x) + rough * 46;
   return Math.max(4, hill) * tip * back;
+}
+
+/** The headland as one piece of land: `x` along it, height over the sea, and for each corner how near the ridge it is and how much of the light its slope gets. */
+export function headlandGrid(columns: number, rows: number, noise: Noise2): BufferGeometry {
+  const position = new Float32Array((columns + 1) * (rows + 1) * 3);
+  const about = new Float32Array((columns + 1) * (rows + 1) * 2);
+  const index: number[] = [];
+  const at = (i: number): number => -1500 + (1692 * i) / columns;
+  for (let i = 0; i <= columns; i++) {
+    const x = at(i);
+    const top = headlandHeight(x, noise);
+    const lean = (headlandHeight(x + 9, noise) - headlandHeight(x - 9, noise)) / 26;
+    for (let r = 0; r <= rows; r++) {
+      const up = r / rows;
+      const o = i * (rows + 1) + r;
+      // It begins below the sea's edge, where the haze is thickest.
+      position.set([x, r === 0 ? -34 : top * up, 0], o * 3);
+      const gullies = noise.fbm(x / 42, up * 2.2 + x / 190, 3);
+      about.set([up, Math.min(1, Math.max(0, 0.45 + lean * (0.4 + 0.6 * up) + gullies * 0.7))], o * 2);
+      if (i < columns && r < rows) index.push(o, o + rows + 1, o + 1, o + 1, o + rows + 1, o + rows + 2);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(position, 3));
+  g.setAttribute('slope', new BufferAttribute(about, 2));
+  g.setIndex(index);
+  return g;
 }
 
 const BEAM = 0;
@@ -206,7 +233,31 @@ export const lighthouseLayer: ComponentFactory<Params> = {
 
     // ---- The headland: rows of dots along its slopes, half lost in the haze
     const noise = new Noise2(17);
-    const land = Math.max(1, Math.round(scaledCount(p.headland, q.detail, Math.max(0.5, Math.min(1, q.particles)))));
+    const presence = floatUniform(1);
+    let cape: Mesh<BufferGeometry, MeshBasicNodeMaterial> | null = null;
+    if (q.objects === 'solid') {
+      // Land under snow, for whoever has things drawn as 3D models.
+      const g = headlandGrid(180, 6, noise);
+      const home = as<V3>(positionGeometry);
+      const about = varying(attribute<'vec2'>('slope', 'vec2'));
+      const foot = vec3(bearing.mul(p.away), float(SEA).sub(cameraPosition.y), -p.away);
+      const at = as<V3>(cameraPosition.add(foot.add(home).mul(near)));
+      const ridge = smoothstep(0.75, 1, about.x);
+      const body = mix(u.color.shade.mul(0.26), u.color.snow.mul(0.4), about.y.mul(0.75).add(ridge.mul(0.12)));
+      const color = mix(body, u.color.haze, mix(float(0.86), float(0.42), smoothstep(0, 0.8, about.x)));
+      const m = new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide });
+      m.positionNode = at;
+      m.colorNode = vec4(asMeant(asShown(line, as<V3>(color))), 1);
+      m.opacityNode = there.mul(presence).mul(smoothstep(0, 0.14, about.x)).mul(calm(as<V3>(varying(at)), 0.35, 0.25, 0.37));
+      m.fog = false;
+      noBloom(m);
+      cape = new Mesh(g, m);
+      cape.frustumCulled = false;
+      cape.renderOrder = -13;
+      cape.name = 'night-train:headland';
+      group.add(cape);
+    }
+    const land = cape ? 1 : Math.max(1, Math.round(scaledCount(p.headland, q.detail, Math.max(0.5, Math.min(1, q.particles)))));
     const homes = new Float32Array(land * 3);
     const spots = new Float32Array(land);
     const about = new Float32Array(land * 4);
@@ -241,7 +292,7 @@ export const lighthouseLayer: ComponentFactory<Params> = {
       },
       opacity: (dt, where) => as<F>(there.mul(smoothstep(0, 0.35, dt.extra.x).mul(0.45).add(0.5)).mul(calm(where, 0, 0.25, 0.37))),
     });
-    group.add(shore.object);
+    if (!cape) group.add(shore.object);
 
     const sight = inSight(line, group, () => there.value > 0.002);
     const beacon = { bearing: bearing.value, away: p.away, drawn: DRAWN, lamp: p.lampY, there: 0 };
@@ -273,12 +324,15 @@ export const lighthouseLayer: ComponentFactory<Params> = {
       setPresence(v) {
         light.setPresence(v);
         shore.setPresence(v);
+        presence.value = v;
         sight.setPresence(v);
       },
       dispose() {
         if (line.beacon === beacon) line.beacon = null;
         light.dispose();
         shore.dispose();
+        cape?.geometry.dispose();
+        cape?.material.dispose();
         releaseLine(ctx, line);
       },
     };

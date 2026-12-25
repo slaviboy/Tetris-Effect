@@ -4,6 +4,7 @@ import {
   abs,
   attribute,
   cameraPosition,
+  clamp,
   cos,
   cross,
   dot,
@@ -22,15 +23,17 @@ import {
   select,
   sin,
   smoothstep,
+  step,
   uniformArray,
   varyingProperty,
   vec3,
   vec4,
 } from 'three/tsl';
 import { z } from 'zod';
-import type { ComponentFactory } from '../../../sdk/types';
+import type { ComponentFactory, EnvironmentComponent, EnvironmentContext } from '../../../sdk/types';
 import { vec4At } from '../../creatures/rig';
 import { colorUniform, floatUniform, seeded, zColor, zVec3 } from './common';
+import { fishBody, fishPicture, swimWave, type FishBody } from './fishBody';
 import { revealMask } from './reveal';
 
 const schoolSchema = z.object({
@@ -51,6 +54,8 @@ const schema = z.object({
   /** Fish in total, spread over the schools by share. */
   count: z.number().int().min(1).max(800).default(260),
   schools: z.array(schoolSchema).min(1).max(4),
+  /** The scan of a real fish as `scripts/fish-model.ts` makes it (SDK 1.11): its body, its markings and its fins. */
+  src: z.string().optional(),
   /** School extent: length along the travel direction, height, width (world units). */
   shape: zVec3.default([22, 6, 12]),
   /** Fish body length range (world units). */
@@ -281,8 +286,8 @@ export function loopPoint(s: School, phaseA: number, phaseB: number, tau: number
 }
 
 /**
- * Schools of silver fish with real bodies: a lofted, laterally compressed body with a herring's side
- * profile, a forked tail, dorsal, anal, pectoral and pelvic fins. Countershaded (dark back, white
+ * Schools of silver fish with real bodies: the scan of a real fish (`src`), or a lofted, laterally
+ * compressed body with a herring's side profile, a forked tail, dorsal, anal, pectoral and pelvic fins. Countershaded (dark back, white
  * belly) with mirror-like silver flanks that reflect the dark depths or the lit surface and flash
  * when a flank turns into the light; scale patches make the flash ripple along the body.
  *
@@ -298,169 +303,181 @@ export const fishSchoolComponent: ComponentFactory<Params> = {
   description: 'Schools of silver 3D fish with countershading, flank flashes, swimming body waves and flowing turns.',
   schema,
   create(ctx, p) {
-    const detail = ctx.quality.detail === 'low' ? 0.45 : ctx.quality.detail === 'medium' ? 0.75 : 1;
-    const count = Math.max(p.schools.length, Math.round(p.count * detail));
-    const rand = seeded(p.seed * 6151 + 7);
-    const geometry = fishGeometry();
-    // Fish per school by share.
-    const totalShare = p.schools.reduce((t, s) => t + s.share, 0);
-    const schoolOf: number[] = [];
-    p.schools.forEach((s, k) => {
-      const n = k === p.schools.length - 1 ? count - schoolOf.length : Math.round((count * s.share) / totalShare);
-      for (let i = 0; i < n; i++) schoolOf.push(k);
-    });
-    // Per fish: place in the school (along, up, side in -1..1, denser towards the core), seed;
-    // length, school, beat factor, tone.
-    const a = new Float32Array(count * 4);
-    const b = new Float32Array(count * 4);
-    for (let i = 0; i < count; i++) {
-      let x: number;
-      let y: number;
-      let zz: number;
-      do {
-        x = rand() * 2 - 1;
-        y = rand() * 2 - 1;
-        zz = rand() * 2 - 1;
-      } while (x * x + y * y + zz * zz > 1);
-      // Thinner at the head and tail of the school, a little denser towards the core.
-      const core = 0.75 + 0.25 * Math.sqrt(x * x + y * y + zz * zz);
-      a.set([x * core, y * core * (1 - 0.35 * x * x), zz * core * (1 - 0.3 * x * x), rand()], i * 4);
-      b.set([p.length[0] + (p.length[1] - p.length[0]) * rand(), schoolOf[i] ?? 0, 0.9 + rand() * 0.2, rand()], i * 4);
+    const src = p.src;
+    return src ? ctx.assets.loadGLTF(src).then((gltf) => schools(ctx, p, fishBody(gltf.scene, ctx.quality.detail === 'low' ? 'far' : 'middle'), () => ctx.assets.release(src))) : schools(ctx, p, null, () => undefined);
+  },
+};
+
+function schools(ctx: EnvironmentContext, p: Params, body: FishBody | null, letGo: () => void): EnvironmentComponent {
+  const detail = ctx.quality.detail === 'low' ? 0.45 : ctx.quality.detail === 'medium' ? 0.75 : 1;
+  const count = Math.max(p.schools.length, Math.round(p.count * detail));
+  const rand = seeded(p.seed * 6151 + 7);
+  const geometry = body?.geometry ?? fishGeometry();
+  // Fish per school by share.
+  const totalShare = p.schools.reduce((t, s) => t + s.share, 0);
+  const schoolOf: number[] = [];
+  p.schools.forEach((s, k) => {
+    const n = k === p.schools.length - 1 ? count - schoolOf.length : Math.round((count * s.share) / totalShare);
+    for (let i = 0; i < n; i++) schoolOf.push(k);
+  });
+  // Per fish: place in the school (along, up, side in -1..1, denser towards the core), seed;
+  // length, school, beat factor, tone.
+  const a = new Float32Array(count * 4);
+  const b = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) {
+    let x: number;
+    let y: number;
+    let zz: number;
+    do {
+      x = rand() * 2 - 1;
+      y = rand() * 2 - 1;
+      zz = rand() * 2 - 1;
+    } while (x * x + y * y + zz * zz > 1);
+    // Thinner at the head and tail of the school, a little denser towards the core.
+    const core = 0.75 + 0.25 * Math.sqrt(x * x + y * y + zz * zz);
+    a.set([x * core, y * core * (1 - 0.35 * x * x), zz * core * (1 - 0.3 * x * x), rand()], i * 4);
+    b.set([p.length[0] + (p.length[1] - p.length[0]) * rand(), schoolOf[i] ?? 0, 0.9 + rand() * 0.2, rand()], i * 4);
+  }
+  const fa = instancedBufferAttribute<'vec4'>(new InstancedBufferAttribute(a, 4), 'vec4');
+  const fb = instancedBufferAttribute<'vec4'>(new InstancedBufferAttribute(b, 4), 'vec4');
+
+  // Per school: loop parameter, distance swum, direction, metres per radian; centre + phase A;
+  // radii + phase B.
+  const phases = p.schools.map(() => [rand() * Math.PI * 2, rand() * Math.PI * 2] as [number, number]);
+  const metresPerRadian = p.schools.map((s, k) => {
+    let sum = 0;
+    const n = 64;
+    for (let i = 0; i < n; i++) {
+      const d = loopPoint(s, phases[k]![0], phases[k]![1], (i / n) * Math.PI * 2).d;
+      sum += Math.hypot(d[0], d[1], d[2]);
     }
-    const fa = instancedBufferAttribute<'vec4'>(new InstancedBufferAttribute(a, 4), 'vec4');
-    const fb = instancedBufferAttribute<'vec4'>(new InstancedBufferAttribute(b, 4), 'vec4');
+    return sum / n;
+  });
+  const stateValues = p.schools.map((s, k) => new Vector4(s.start * Math.PI * 2, rand() * 50, s.clockwise ? -1 : 1, metresPerRadian[k]));
+  const centreValues = p.schools.map((s, k) => new Vector4(s.center[0], s.center[1], s.center[2], phases[k]![0]));
+  const radiusValues = p.schools.map((s, k) => new Vector4(s.radius[0], s.radius[1], s.radius[2], phases[k]![1]));
+  const schoolState = uniformArray(stateValues, 'vec4');
+  const schoolCentre = uniformArray(centreValues, 'vec4');
+  const schoolRadius = uniformArray(radiusValues, 'vec4');
+  const u = { presence: floatUniform(1), flash: floatUniform(p.flash), tempo: floatUniform(1) };
+  const time = ctx.uniforms.time;
+  const fishAttr = attribute<'vec4'>('fish', 'vec4');
 
-    // Per school: loop parameter, distance swum, direction, metres per radian; centre + phase A;
-    // radii + phase B.
-    const phases = p.schools.map(() => [rand() * Math.PI * 2, rand() * Math.PI * 2] as [number, number]);
-    const metresPerRadian = p.schools.map((s, k) => {
-      let sum = 0;
-      const n = 64;
-      for (let i = 0; i < n; i++) {
-        const d = loopPoint(s, phases[k]![0], phases[k]![1], (i / n) * Math.PI * 2).d;
-        sum += Math.hypot(d[0], d[1], d[2]);
-      }
-      return sum / n;
+  const vNormal = varyingProperty('vec3', 'vFishNormal');
+  const vWorld = varyingProperty('vec3', 'vFishWorld');
+  const posed = Fn(() => {
+    const t = time as unknown as F;
+    const k = fb.y.toInt();
+    const st = vec4At(schoolState, k);
+    const ce = vec4At(schoolCentre, k);
+    const ra = vec4At(schoolRadius, k);
+    const seed = fa.w;
+    const len = fb.x;
+    const dir = st.z;
+    const [shapeL, shapeH, shapeW] = p.shape;
+    // Each fish follows the loop ahead of or behind the school centre by its place in the school.
+    const tau = st.x.add(dir.mul(fa.x.mul(shapeL * 0.5).div(st.w)));
+    const loopAt = (tt: F): { p: V3; d: V3 } => ({
+      p: vec3(
+        ce.x.add(ra.x.mul(cos(tt).add(cos(tt.mul(2).add(ce.w)).mul(0.18)))),
+        ce.y.add(ra.y.mul(sin(tt.mul(2).add(ra.w)))),
+        ce.z.add(ra.z.mul(sin(tt).add(sin(tt.mul(3).add(ce.w).add(ra.w)).mul(0.12)))),
+      ) as V3,
+      d: vec3(
+        ra.x.mul(sin(tt).negate().sub(sin(tt.mul(2).add(ce.w)).mul(0.36))),
+        ra.y.mul(2).mul(cos(tt.mul(2).add(ra.w))),
+        ra.z.mul(cos(tt).add(cos(tt.mul(3).add(ce.w).add(ra.w)).mul(0.36))),
+      ) as V3,
     });
-    const stateValues = p.schools.map((s, k) => new Vector4(s.start * Math.PI * 2, rand() * 50, s.clockwise ? -1 : 1, metresPerRadian[k]));
-    const centreValues = p.schools.map((s, k) => new Vector4(s.center[0], s.center[1], s.center[2], phases[k]![0]));
-    const radiusValues = p.schools.map((s, k) => new Vector4(s.radius[0], s.radius[1], s.radius[2], phases[k]![1]));
-    const schoolState = uniformArray(stateValues, 'vec4');
-    const schoolCentre = uniformArray(centreValues, 'vec4');
-    const schoolRadius = uniformArray(radiusValues, 'vec4');
-    const u = { presence: floatUniform(1), flash: floatUniform(p.flash), tempo: floatUniform(1) };
-    const time = ctx.uniforms.time;
-    const fishAttr = attribute<'vec4'>('fish', 'vec4');
-
-    const vNormal = varyingProperty('vec3', 'vFishNormal');
-    const vWorld = varyingProperty('vec3', 'vFishWorld');
-    const posed = Fn(() => {
-      const t = time as unknown as F;
-      const k = fb.y.toInt();
-      const st = vec4At(schoolState, k);
-      const ce = vec4At(schoolCentre, k);
-      const ra = vec4At(schoolRadius, k);
-      const seed = fa.w;
-      const len = fb.x;
-      const dir = st.z;
-      const [shapeL, shapeH, shapeW] = p.shape;
-      // Each fish follows the loop ahead of or behind the school centre by its place in the school.
-      const tau = st.x.add(dir.mul(fa.x.mul(shapeL * 0.5).div(st.w)));
-      const loopAt = (tt: F): { p: V3; d: V3 } => ({
-        p: vec3(
-          ce.x.add(ra.x.mul(cos(tt).add(cos(tt.mul(2).add(ce.w)).mul(0.18)))),
-          ce.y.add(ra.y.mul(sin(tt.mul(2).add(ra.w)))),
-          ce.z.add(ra.z.mul(sin(tt).add(sin(tt.mul(3).add(ce.w).add(ra.w)).mul(0.12)))),
-        ) as V3,
-        d: vec3(
-          ra.x.mul(sin(tt).negate().sub(sin(tt.mul(2).add(ce.w)).mul(0.36))),
-          ra.y.mul(2).mul(cos(tt.mul(2).add(ra.w))),
-          ra.z.mul(cos(tt).add(cos(tt.mul(3).add(ce.w).add(ra.w)).mul(0.36))),
-        ) as V3,
-      });
-      const here = loopAt(tau as F);
-      const ahead = loopAt(tau.add(dir.mul(0.06)) as F);
-      const fwd0 = normalize(here.d.mul(dir));
-      const fwd1 = normalize(ahead.d.mul(dir));
-      // Signed turn rate → bank into the turn.
-      const turn = cross(fwd0, fwd1).y.div(st.w.mul(0.06));
-      const up = vec3(0, 1, 0);
-      const side0 = normalize(cross(fwd0, up));
-      const up0 = cross(side0, fwd0);
-      // The school breathes and each fish weaves a little around its slot.
-      const breathe = sin(t.mul(0.19).add(fa.x.mul(2.1)).add(fb.y.mul(1.7))).mul(0.12).add(1);
-      const weave = vec3(sin(t.mul(0.37).add(seed.mul(31))), sin(t.mul(0.29).add(seed.mul(17))), sin(t.mul(0.33).add(seed.mul(47)))).mul(len.mul(0.35));
-      const centre = here.p
-        .add(side0.mul(fa.z.mul(shapeW * 0.5).mul(breathe)))
-        .add(up0.mul(fa.y.mul(shapeH * 0.5).mul(breathe)))
-        .add(weave);
-      // Heading: the loop direction with a small individual yaw wobble.
-      const wobble = sin(t.mul(0.53).add(seed.mul(9))).mul(0.12).add(sin(t.mul(1.3).add(seed.mul(23))).mul(0.04));
-      const fwd = normalize(fwd0.add(side0.mul(wobble)));
-      const roll = max(float(-0.6), turn.mul(-p.bank).mul(st.w).min(0.6)).add(sin(t.mul(0.7).add(seed.mul(5))).mul(0.06));
-      const right0 = normalize(cross(fwd, up));
-      const upF0 = cross(right0, fwd);
-      const right = right0.mul(cos(roll)).add(upF0.mul(sin(roll)));
-      const upF = upF0.mul(cos(roll)).sub(right0.mul(sin(roll)));
-      // Swimming wave: amplitude grows towards the tail; phase advances with distance swum.
-      const g = positionGeometry;
-      const along = fishAttr.x;
-      const part = fishAttr.y;
-      const beatPhase = st.y.mul(p.beat * Math.PI * 2).div(len).mul(fb.z).add(seed.mul(Math.PI * 2));
-      const k2 = Math.PI * 2 * 0.95;
-      const wave = along.mul(k2).sub(beatPhase);
-      const ampMax = 0.075;
-      const amp = along.mul(along).mul(ampMax * 0.9).add(ampMax * 0.12);
-      const tailFlex = select(part.equal(1), along.sub(0.84).max(0).mul(0.6), float(0));
-      const sway = amp.mul(sin(wave)).add(tailFlex.mul(cos(wave)));
-      const slope = along.mul(ampMax * 1.8).mul(sin(wave)).add(amp.mul(k2).mul(cos(wave)));
-      const local = vec3(g.x.add(sway), g.y, g.z);
-      const n0 = normalGeometry;
-      const localN = normalize(vec3(n0.x, n0.y, n0.z.sub(slope.mul(n0.x))));
-      // Fish space (x right, y up, z back) → world.
-      const toWorld = (v: V3): V3 => right.mul(v.x).add(upF.mul(v.y)).sub(fwd.mul(v.z)) as V3;
-      const world = centre.add(toWorld(local.mul(len) as V3)) as V3;
-      vNormal.assign(toWorld(localN as V3));
-      vWorld.assign(world);
-      return world;
-    })();
-
-    // ---- Shading: countershading, downwelling light, silver mirror, flash, scale patches. ----
+    const here = loopAt(tau as F);
+    const ahead = loopAt(tau.add(dir.mul(0.06)) as F);
+    const fwd0 = normalize(here.d.mul(dir));
+    const fwd1 = normalize(ahead.d.mul(dir));
+    // Signed turn rate → bank into the turn.
+    const turn = cross(fwd0, fwd1).y.div(st.w.mul(0.06));
+    const up = vec3(0, 1, 0);
+    const side0 = normalize(cross(fwd0, up));
+    const up0 = cross(side0, fwd0);
+    // The school breathes and each fish weaves a little around its slot.
+    const breathe = sin(t.mul(0.19).add(fa.x.mul(2.1)).add(fb.y.mul(1.7))).mul(0.12).add(1);
+    const weave = vec3(sin(t.mul(0.37).add(seed.mul(31))), sin(t.mul(0.29).add(seed.mul(17))), sin(t.mul(0.33).add(seed.mul(47)))).mul(len.mul(0.35));
+    const centre = here.p
+      .add(side0.mul(fa.z.mul(shapeW * 0.5).mul(breathe)))
+      .add(up0.mul(fa.y.mul(shapeH * 0.5).mul(breathe)))
+      .add(weave);
+    // Heading: the loop direction with a small individual yaw wobble.
+    const wobble = sin(t.mul(0.53).add(seed.mul(9))).mul(0.12).add(sin(t.mul(1.3).add(seed.mul(23))).mul(0.04));
+    const fwd = normalize(fwd0.add(side0.mul(wobble)));
+    const roll = max(float(-0.6), turn.mul(-p.bank).mul(st.w).min(0.6)).add(sin(t.mul(0.7).add(seed.mul(5))).mul(0.06));
+    const right0 = normalize(cross(fwd, up));
+    const upF0 = cross(right0, fwd);
+    const right = right0.mul(cos(roll)).add(upF0.mul(sin(roll)));
+    const upF = upF0.mul(cos(roll)).sub(right0.mul(sin(roll)));
+    // Swimming wave: amplitude grows towards the tail; phase advances with distance swum.
+    const g = positionGeometry;
     const along = fishAttr.x;
     const part = fishAttr.y;
-    const nLocal = normalGeometry;
-    const seed = fa.w;
-    const view = normalize(cameraPosition.sub(vWorld));
-    const n1 = normalize(vNormal);
-    const n = select(dot(n1, view).lessThan(0), n1.negate(), n1);
-    const isBody = part.lessThan(0.5);
-    // Countershading by height on the body: a dark back above a fairly sharp line, silver flanks,
-    // a white belly (normals tilt up quickly on a deep, narrow body, so height reads truer).
-    const height = fishAttr.z;
-    const bodyMask = select(isBody, float(1), float(0));
-    const dorsal = smoothstep(0.42, 0.72, height).mul(bodyMask);
-    const belly = smoothstep(-0.35, -0.8, height).mul(bodyMask);
-    const albedo = mix(mix(colorUniform(p.flank), colorUniform(p.back), dorsal), colorUniform(p.belly), belly).mul(fb.w.mul(0.2).add(0.9));
-    // Fins: thin and dusky (a hint of the back colour), no mirror.
-    const finTone = mix(colorUniform(p.back), colorUniform(p.flank), 0.55).mul(0.75);
-    const hemi = mix(float(0.3), float(1), n.y.mul(0.5).add(0.5));
-    const diffuse = select(isBody, albedo, finTone).mul(hemi).mul(p.light);
-    // Silver flanks mirror the water: dark depths below the horizon, the lit surface above. Scale
-    // patches tilt the mirror a little, so reflections break up and ripple along a bending body.
-    const silver = float(1).sub(dorsal.mul(0.85)).mul(select(isBody, float(1), float(0.15)));
-    const patches = mx_noise_vec3(vec3(along.mul(9), height.mul(3), seed.mul(17))).mul(p.shimmer * 0.5);
-    const ns = normalize(n.add(patches));
-    const r = reflect(view.negate(), ns);
-    const env = mix(colorUniform(p.deep), colorUniform(p.surface), smoothstep(-0.6, 0.85, r.y));
-    const ndv = abs(dot(n, view));
-    const mirror = env.mul(silver).mul(float(1).sub(ndv).mul(0.35).add(0.65));
-    // Flash: a flank turned to send the light (from above, over the viewer's shoulder) back to the
-    // viewer. Broadside fish catch it along the upper flank; turning away kills it, so a turning
-    // school flashes in a wave.
-    const lightDir = normalize(vec3(0.1, 0.8, 0.6));
-    const half = normalize(view.add(lightDir));
-    const glint = max(dot(ns, half), 0).pow(16);
-    const flash = colorUniform(p.flashColor).mul(glint.mul(u.flash).mul(silver));
+    const beatPhase = st.y.mul(p.beat * Math.PI * 2).div(len).mul(fb.z).add(seed.mul(Math.PI * 2));
+    const { sway, slope } = swimWave(along as F, select(part.equal(1), float(1), float(0)) as F, beatPhase as F);
+    const local = vec3(g.x.add(sway), g.y, g.z);
+    const n0 = normalGeometry;
+    const localN = normalize(vec3(n0.x, n0.y, n0.z.sub(slope.mul(n0.x))));
+    // Fish space (x right, y up, z back) → world.
+    const toWorld = (v: V3): V3 => right.mul(v.x).add(upF.mul(v.y)).sub(fwd.mul(v.z)) as V3;
+    const world = centre.add(toWorld(local.mul(len) as V3)) as V3;
+    vNormal.assign(toWorld(localN as V3));
+    vWorld.assign(world);
+    return world;
+  })();
+
+  // ---- Shading: countershading, downwelling light, silver mirror, flash, scale patches. ----
+  const along = fishAttr.x;
+  const part = fishAttr.y;
+  const nLocal = normalGeometry;
+  const seed = fa.w;
+  const view = normalize(cameraPosition.sub(vWorld));
+  const n1 = normalize(vNormal);
+  const n = select(dot(n1, view).lessThan(0), n1.negate(), n1);
+  const isBody = part.lessThan(0.5);
+  // Countershading by height on the body: a dark back above a fairly sharp line, silver flanks,
+  // a white belly (normals tilt up quickly on a deep, narrow body, so height reads truer).
+  const height = fishAttr.z;
+  const bodyMask = select(isBody, float(1), float(0));
+  const dorsal = smoothstep(0.42, 0.72, height).mul(bodyMask);
+  const belly = smoothstep(-0.35, -0.8, height).mul(bodyMask);
+  const albedo = mix(mix(colorUniform(p.flank), colorUniform(p.back), dorsal), colorUniform(p.belly), belly).mul(fb.w.mul(0.2).add(0.9));
+  // Fins: thin and dusky (a hint of the back colour), no mirror.
+  const finTone = mix(colorUniform(p.back), colorUniform(p.flank), 0.55).mul(0.75);
+  const hemi = mix(float(0.3), float(1), n.y.mul(0.5).add(0.5));
+  const diffuse = select(isBody, albedo, finTone).mul(hemi).mul(p.light);
+  // Silver flanks mirror the water: dark depths below the horizon, the lit surface above. Scale
+  // patches tilt the mirror a little, so reflections break up and ripple along a bending body.
+  const silver = float(1).sub(dorsal.mul(0.85)).mul(select(isBody, float(1), float(0.15)));
+  const patches = mx_noise_vec3(vec3(along.mul(9), height.mul(3), seed.mul(17))).mul(p.shimmer * 0.5);
+  const ns = normalize(n.add(patches));
+  const r = reflect(view.negate(), ns);
+  const env = mix(colorUniform(p.deep), colorUniform(p.surface), smoothstep(-0.6, 0.85, r.y));
+  const ndv = abs(dot(n, view));
+  const mirror = env.mul(silver).mul(float(1).sub(ndv).mul(0.35).add(0.65));
+  // Flash: a flank turned to send the light (from above, over the viewer's shoulder) back to the
+  // viewer. Broadside fish catch it along the upper flank; turning away kills it, so a turning
+  // school flashes in a wave.
+  const lightDir = normalize(vec3(0.1, 0.8, 0.6));
+  const half = normalize(view.add(lightDir));
+  const glint = max(dot(ns, half), 0).pow(16);
+  const flash = colorUniform(p.flashColor).mul(glint.mul(u.flash).mul(silver));
+  const material = new MeshBasicNodeMaterial();
+  material.positionNode = posed;
+  material.alphaTest = 0.5;
+  material.side = DoubleSide;
+  if (body) {
+    // Its markings, its eye and the rays of its fins are those of the scan, whose own light is left out.
+    const own = fishPicture(body.map);
+    const marks = clamp(dot(own.color, vec3(0.3, 0.55, 0.15)).div(0.3), 0.12, 1.5);
+    material.colorNode = vec4(diffuse.add(mirror).mul(marks).add(flash.mul(smoothstep(0.25, 0.8, marks))), 1);
+    material.opacityNode = revealMask(u.presence).mul(step(0.5, own.there));
+    material.mrtNode = mrt({ emissive: vec4(flash.mul(smoothstep(0.25, 0.8, marks)).mul(p.bloom), 1) });
+  } else {
     // A row of faint dark spots on the upper flank (sardine-like) and the eye.
     const g = positionGeometry;
     const spotUV = vec3(fract(along.mul(24)).sub(0.5).mul(2), height.sub(0.36).mul(8), 0);
@@ -471,41 +488,38 @@ export const fishSchoolComponent: ComponentFactory<Params> = {
     const markings = float(1).sub(spots).mul(float(1).sub(eye.mul(0.8)));
     const iris = colorUniform(p.flashColor).mul(eye.sub(pupil).max(0).mul(0.12));
     const shaded = diffuse.add(mirror).mul(markings).add(flash.mul(float(1).sub(eye))).add(iris);
-    const material = new MeshBasicNodeMaterial();
-    material.positionNode = posed;
     material.colorNode = vec4(shaded, 1);
     material.opacityNode = revealMask(u.presence);
-    material.alphaTest = 0.5;
-    material.side = DoubleSide;
     material.mrtNode = mrt({ emissive: vec4(flash.mul(p.bloom), 1) });
-    const mesh = new Mesh(geometry, material);
-    mesh.count = count;
-    mesh.frustumCulled = false;
+  }
+  const mesh = new Mesh(geometry, material);
+  mesh.count = count;
+  mesh.frustumCulled = false;
 
-    const reduced = ctx.quality.reducedMotion;
-    const dLoop = (k: number, tau: number): number => {
-      const d = loopPoint(p.schools[k]!, phases[k]![0], phases[k]![1], tau).d;
-      return Math.hypot(d[0], d[1], d[2]);
-    };
-    return {
-      object: mesh,
-      reactive: { flash: u.flash, tempo: u.tempo },
-      update(frame) {
-        const dt = Math.min(0.1, frame.dt) * (reduced ? 0.5 : 1) * u.tempo.value;
-        p.schools.forEach((s, k) => {
-          const st = stateValues[k]!;
-          // Constant swimming speed along the loop.
-          st.x += (st.z * dt * s.speed) / Math.max(1e-3, dLoop(k, st.x));
-          st.y += dt * s.speed;
-        });
-      },
-      setPresence(v) {
-        u.presence.value = v;
-      },
-      dispose() {
-        geometry.dispose();
-        material.dispose();
-      },
-    };
-  },
-};
+  const reduced = ctx.quality.reducedMotion;
+  const dLoop = (k: number, tau: number): number => {
+    const d = loopPoint(p.schools[k]!, phases[k]![0], phases[k]![1], tau).d;
+    return Math.hypot(d[0], d[1], d[2]);
+  };
+  return {
+    object: mesh,
+    reactive: { flash: u.flash, tempo: u.tempo },
+    update(frame) {
+      const dt = Math.min(0.1, frame.dt) * (reduced ? 0.5 : 1) * u.tempo.value;
+      p.schools.forEach((s, k) => {
+        const st = stateValues[k]!;
+        // Constant swimming speed along the loop.
+        st.x += (st.z * dt * s.speed) / Math.max(1e-3, dLoop(k, st.x));
+        st.y += dt * s.speed;
+      });
+    },
+    setPresence(v) {
+      u.presence.value = v;
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      letGo();
+    },
+  };
+}

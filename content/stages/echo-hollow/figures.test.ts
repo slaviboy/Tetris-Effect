@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, BufferGeometry, Group, Mesh, SkinnedMesh, SphereGeometry, Vector3 } from 'three/webgpu';
 import { Cave, EYE } from './field';
-import { bodyOf, figureParams, footOf, paintOf, rocking, standing, type Place } from './figures';
+import { bodyOf, figureParams, paintOf } from './figures';
+import { footOf, rocking, standing, type Place } from './placing';
 import stage from './stage.json';
 
 /** The places of the real models: how a model is stood there, and what is taken from its file. */

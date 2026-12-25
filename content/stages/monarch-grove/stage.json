@@ -39,7 +39,7 @@
     "overrides": { "hueDrift": 3.5 },
     "palette": { "I": "#ffa628", "O": "#ffb038", "T": "#ff9c1e", "S": "#ffaa2e", "Z": "#ff9618", "J": "#ffa024", "L": "#ffb440" }
   },
-  "requires": { "sdk": "^1.10.0" },
+  "requires": { "sdk": "^1.11.0" },
   "clearWave": { "near": 9, "far": 500, "travel": 2.8 },
   "sectionStates": {
     "fade": 5,

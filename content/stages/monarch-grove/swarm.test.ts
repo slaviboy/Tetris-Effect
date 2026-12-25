@@ -158,7 +158,7 @@ describe('the swarm, built', () => {
     const model = new Group();
     model.add(new Mesh(new BoxGeometry(2, 1, 1), new MeshStandardMaterial()));
     return {
-      quality: { detail: 'high', particles: 0.1, reflections: 'off', reducedMotion: false, ...quality },
+      quality: { detail: 'high', particles: 0.1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
       assets: { loadGLTF: () => (loaded++, Promise.resolve({ scene: model, animations: [] })), release: () => loaded-- },
       ground: { height: () => -12.5 },
     } as unknown as EnvironmentContext;

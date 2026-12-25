@@ -84,8 +84,8 @@ describe('stage manager requests', () => {
   });
 });
 
-const HIGH: QualityInfo = { detail: 'high', particles: 1, reflections: 'low', reducedMotion: false };
-const ULTRA: QualityInfo = { detail: 'ultra', particles: 1.5, reflections: 'high', reducedMotion: false };
+const HIGH: QualityInfo = { detail: 'high', particles: 1, reflections: 'low', reducedMotion: false, objects: 'dots' };
+const ULTRA: QualityInfo = { detail: 'ultra', particles: 1.5, reflections: 'high', reducedMotion: false, objects: 'dots' };
 
 interface FakeWorld {
   readonly id: string;

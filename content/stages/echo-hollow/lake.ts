@@ -1,10 +1,11 @@
-import { Color, type Node } from 'three/webgpu';
+import { Color, Group, type Node } from 'three/webgpu';
 import { cos, exp, float, int, length, max, mix, pow, sin, smoothstep, sqrt, step, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { DRIP_SLOTS, dripSites, DripClock, type DripShape } from './drips';
-import { landingFrom } from './echo';
+import { answering, landingFrom } from './echo';
 import { EYE, type Cave, type Hit } from './field';
 import { cast, echoLight, hollow, inSlices, other, pixelsAt, release, RIPPLE, seenFrom, slope, type F, type Hollow, type V2, type V3, type V4 } from './shared';
+import { lakeSheet } from './surface';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
@@ -109,8 +110,9 @@ export const echoLake: ComponentFactory<Params> = {
     const shape: DripShape = { swell: p.swell, gravity: p.gravity, spread: RIPPLE.speed, rings: p.rings };
     const clock = new DripClock(dripSites(cave, p.sites, rand), shape, lake, p.every, rand);
 
-    const water = await inSlices(waterPoints(cave, scaledCount(p.glints, ctx.quality.detail, ctx.quality.particles), p));
-    const ringDots = Math.max(24, scaledCount(p.ringDots, ctx.quality.detail, Math.min(1.5, Math.max(0.5, ctx.quality.particles))));
+    // On solid water the glints and the rings are its own (surface.ts): only the drops themselves are points.
+    const water = await inSlices(waterPoints(cave, h.solid ? 0 : scaledCount(p.glints, ctx.quality.detail, ctx.quality.particles), p));
+    const ringDots = h.solid ? 0 : Math.max(24, scaledCount(p.ringDots, ctx.quality.detail, Math.min(1.5, Math.max(0.5, ctx.quality.particles))));
     const place = [...water.place];
     const sizes: number[] = water.far.map((far) => pixelsAt(p.dot * (0.65 + 0.7 * rand()), far));
     // Kind, slot, then: angle and lag of a ring's point; lag of a drop's; heading and speed of a splash's.
@@ -230,14 +232,21 @@ export const echoLake: ComponentFactory<Params> = {
       h.echo.send('own', { x: d.x, y: lake + 0.5, z: d.z, strength: p.echo.strength * d.strength, reach: p.echo.reach, linger: p.echo.linger });
     };
     let turn = 0;
+    const answer = floatUniform(1);
+    const sheet = h.solid ? lakeSheet(ctx, h, { glint: cast<F>(u.glint), answer: cast<F>(answer), calm: [p.calm[0], p.calm[1], p.calmLight] }) : null;
+    const object = new Group();
+    object.name = 'echo-lake';
+    if (sheet) object.add(sheet.mesh);
+    object.add(cloud.object);
     return {
-      object: cloud.object,
+      object,
       reactive: { ...cloud.reactive, glint: u.glint, ripple: u.ripple, ring: u.ring },
       update(frame) {
         h.tick(frame);
         // Calm world events make it drip half as often, none leaves the lake still.
         clock.update(Math.min(0.1, Math.max(0, frame.dt)), ctx.uniforms.worldEvents.value * frame.levels.events, landed);
         h.showDrips(clock.drips);
+        answer.value = answering(ctx.uniforms.effectsIntensity.value, ctx.uniforms.flashLimit.value);
       },
       onGameEvent(e) {
         if (e.kind !== 'hardDrop' || p.landing <= 0) return;
@@ -250,8 +259,12 @@ export const echoLake: ComponentFactory<Params> = {
         const n = typeof call.params.count === 'number' ? Math.max(1, Math.min(4, Math.round(call.params.count))) : 2;
         for (let i = 0; i < n; i++) clock.let(0.8);
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud.setPresence(v);
+        sheet?.setPresence(v);
+      },
       dispose() {
+        sheet?.dispose();
         cloud.dispose();
         release(ctx, h);
       },

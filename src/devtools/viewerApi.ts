@@ -32,7 +32,7 @@ export interface Viewer {
   camera(close: CloseUp | null): void;
   /** Where one object of a layer stands and how large its body is now (its skinned vertices), world units. */
   where(layer: string, child: number): { at: number[]; min: number[]; max: number[] } | null;
-  open(id: string, options: { webgl2: boolean; detail?: 'low' | 'medium' | 'high' | 'ultra'; reducedMotion?: boolean }): Promise<{ backend: string; warnings: string[]; layers: number; buildMs: number }>;
+  open(id: string, options: { webgl2: boolean; detail?: 'low' | 'medium' | 'high' | 'ultra'; reducedMotion?: boolean; dots?: boolean }): Promise<{ backend: string; warnings: string[]; layers: number; buildMs: number }>;
   set(state: ViewerState): void;
   /** Lets `seconds` pass at `hz` frames a second. */
   advance(seconds: number, hz?: number): Promise<void>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry } from 'three/webgpu';
 import { BLANK, drawingOrder } from './body';
-import { layParts } from './brush';
+import { layCrane, layParts } from './brush';
 import { landAt, placeCards, skylineAt } from './cards';
 import { inkCranes } from './cranes';
 import { inkFigures } from './figures';
@@ -160,6 +160,48 @@ describe('a model made ready for the brush', () => {
     expect(hull!.map).toBeNull();
     expect(hull!.color[0]).toBeCloseTo(0.2159, 3);
     expect(hull!.geometry.getAttribute('uv').count).toBe(hull!.geometry.getAttribute('position').count);
+  });
+});
+
+describe('what lives, made ready for the brush', () => {
+  it('is laid along its way: one long and centred on its spine, every corner knowing how far from the head it is', () => {
+    const root = new Group();
+    // Ten long along z, its head at the far end of the file's own axis.
+    root.add(new Mesh(new BoxGeometry(1, 2, 10, 1, 1, 10), new MeshStandardMaterial()));
+    root.position.set(3, 8, 1);
+    const [body] = layParts(root, [0, 0, 0], false);
+    const { position, along } = body!.geometry.attributes;
+    body!.geometry.computeBoundingBox();
+    const box = body!.geometry.boundingBox!;
+    expect(Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z)).toBeCloseTo(1, 1);
+    const [far, near] = [[0, 0], [0, 0]] as [number[], number[]];
+    for (let i = 0; i < position!.count; i++) {
+      expect(along!.getX(i)).toBeGreaterThanOrEqual(0);
+      expect(along!.getX(i)).toBeLessThanOrEqual(1);
+      const to = along!.getX(i) > 0.9 ? far : along!.getX(i) < 0.1 ? near : null;
+      if (to) [to[0], to[1]] = [to[0]! + position!.getZ(i), to[1]! + 1];
+    }
+    // Head and tail are at its two ends.
+    expect(Math.abs(far[0]! / far[1]! - near[0]! / near[1]!)).toBeGreaterThan(0.8);
+  });
+
+  it('is a crane with its wings known: left, right, and a body between them', () => {
+    const root = new Group();
+    root.add(new Mesh(new BoxGeometry(0.2, 0.2, 0.9, 4, 2, 12), new MeshStandardMaterial()), new Mesh(new BoxGeometry(1.2, 0.02, 0.25, 40, 1, 4), new MeshStandardMaterial()));
+    const parts = layCrane(root);
+    expect(parts).toHaveLength(2);
+    const wings = new Set<number>();
+    for (const { geometry } of parts) {
+      const { position, normal, along } = geometry.attributes;
+      expect(along!.count).toBe(position!.count);
+      for (let i = 0; i < position!.count; i++) {
+        expect([position!.getX(i), position!.getY(i), position!.getZ(i)].every(Number.isFinite)).toBe(true);
+        expect(Math.hypot(normal!.getX(i), normal!.getY(i), normal!.getZ(i))).toBeCloseTo(1, 2);
+        wings.add(Math.sign(along!.getX(i)));
+      }
+      expect(geometry.index!.count).toBeGreaterThan(0);
+    }
+    expect([...wings].sort()).toEqual([-1, 0, 1]);
   });
 });
 

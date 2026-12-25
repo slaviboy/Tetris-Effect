@@ -1,6 +1,7 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Matrix3, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, type Material, type Object3D, type Texture } from 'three/webgpu';
-import { cameraPosition, dot, exp, float, length, mix, normalize, pow, screenCoordinate, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
+import { cameraPosition, dot, exp, float, length, mix, mrt, normalize, pow, screenCoordinate, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
 import { clearFront, noBloom } from '@prismfall/sdk';
+import { onSnow } from './landMesh';
 import { as, asMeant, asShown, calm, type F, type Line, type V3 } from './shared';
 
 /**
@@ -156,6 +157,84 @@ export function bodyMaterial(line: Line, look: BodyLook): MeshBasicNodeMaterial 
   material.fog = false;
   noBloom(material);
   return material;
+}
+
+/** How a solid thing takes the light: see `SolidLook`. */
+export interface SolidSurface {
+  /** Where a point is, and which way the surface looks there. */
+  readonly at: V3;
+  readonly normal: V3;
+  /** What its picture shows (linear). */
+  readonly own: V3;
+  /** How much of what looks up lies under snow (0..1). */
+  readonly snow?: number;
+  /** Its own light: the lit panes of a carriage. */
+  readonly glow?: V3 | null;
+  /** How much of the sky lies on it as a shine: glass, a wet boiler. */
+  readonly gloss?: number;
+  /** Times its light, and the light along the edges the moon reaches. */
+  readonly light?: number;
+  readonly edge?: number;
+  readonly air?: number;
+  readonly calm: number;
+}
+export interface SolidLook extends SolidSurface {
+  /** Where its picture is cut out: there from `cutAt` on. */
+  readonly cut?: F | null;
+  readonly cutAt?: number;
+  readonly presence: F;
+}
+
+/**
+ * What stands in the country while the player has things drawn as 3D models: a real thing in its own
+ * colours, in the light that falls on the snow around it, with snow lying where it looks up.
+ */
+export function solidMaterial(line: Line, look: SolidLook): MeshBasicNodeMaterial {
+  const at = varying(look.at) as unknown as V3;
+  const normal = varying(look.normal) as unknown as V3;
+  const material = new MeshBasicNodeMaterial();
+  material.positionNode = look.at;
+  material.colorNode = vec4(solidLight(line, { ...look, at, normal }), 1);
+  const dissolve = screenCoordinate.x.mul(0.06711056).add(screenCoordinate.y.mul(0.00583715)).fract().mul(52.9829189).fract();
+  const there = step(dissolve, look.presence.mul(1.01));
+  material.opacityNode = look.cut ? there.mul(step(look.cutAt ?? 0.4, look.cut)) : there;
+  material.alphaTest = 0.5;
+  material.side = DoubleSide;
+  material.fog = false;
+  if (look.glow) material.mrtNode = mrt({ emissive: vec4(look.glow.mul(0.4).mul(there), 1) });
+  else noBloom(material);
+  return material;
+}
+
+/** The colour of a solid thing at a point, ready for the picture. */
+export function solidLight(line: Line, look: SolidSurface): V3 {
+  const { u } = line;
+  const { at } = look;
+  const turned = normalize(look.normal);
+  const eye = normalize(cameraPosition.sub(at));
+  const n = as<V3>(turned.mul(mix(float(-1), float(1), step(0, dot(turned, eye)))));
+  const lit = onSnow(n, as<V3>(u.lamp));
+  const sky = n.y.mul(0.5).add(0.5);
+  // The light that makes snow what it is in `landSurface.ts`, and what the snow round about throws back from below.
+  const light = u.color.shade.mul(sky.mul(0.3).add(float(1).sub(sky).mul(0.13))).add(u.color.snow.mul(lit.mul(0.72)));
+  const grain = dot(look.own, vec3(0.3, 0.6, 0.1)).sub(0.1).mul(0.6);
+  const lies = smoothstep(0.38, 0.8, n.y.add(grain)).mul(look.snow ?? 0);
+  const rim = u.color.snow.mul(pow(float(1).sub(dot(n, eye).abs()), 3)).mul(smoothstep(-0.1, 0.7, n.y)).mul((look.edge ?? 0.5) * 0.3);
+  const graze = pow(float(1).sub(dot(n, eye).max(0)), 5);
+  const shine = mix(u.color.middle, u.color.horizon, graze).mul(graze.mul(0.6).add(0.06)).mul(look.gloss ?? 0);
+  const body = mix(look.own, vec3(0.86, 0.88, 0.93), lies).mul(light).add(rim).add(shine).mul(look.light ?? 1);
+  return asMeant(asShown(line, throughAir(line, at, look.glow ? as<V3>(body.add(look.glow)) : as<V3>(body), { air: look.air ?? AIR, calm: look.calm, wave: 0.35 })));
+}
+
+/** The air of the hour before a surface, the calm behind the board, and the front of a clear that runs over it. */
+export function throughAir(line: Line, at: V3, color: V3, p: { readonly air: number; readonly hazeLight?: number; readonly calm: number; readonly wave: number }): V3 {
+  const { u } = line;
+  const away = at.sub(cameraPosition);
+  const thin = length(away).mul(p.air);
+  const clear = exp(thin.mul(thin).negate());
+  const sunFacing = dot(normalize(vec3(away.x, 0, away.z)), normalize(vec3(u.sun.x, 0, u.sun.z))).max(0);
+  const haze = mix(u.color.haze, u.color.glow, pow(sunFacing, 7).mul(0.38)).mul(p.hazeLight ?? 1);
+  return as<V3>(mix(haze, color, clear).mul(calm(at, as<F>(float((p.calm + 1) / 2)))).mul(clearFront(at).mul(p.wave).add(1)));
 }
 
 /** `count` of them, each put in its place by the material's own position. */

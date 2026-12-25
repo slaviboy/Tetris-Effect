@@ -29,7 +29,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ctx = {
     stageId: 'painted-springs',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     // No pictures here: the layers take a plain point instead.
     assets: { url: () => null },

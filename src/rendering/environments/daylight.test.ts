@@ -66,6 +66,17 @@ describe('daylight: every run begins at night', () => {
     expect(late.outputNode).not.toBeNull();
   });
 
+  it('leaves alone what works out its own night', () => {
+    const root = new Group();
+    const own = new MeshBasicNodeMaterial();
+    own.userData.ownNight = true;
+    const other = new MeshBasicNodeMaterial();
+    root.add(new Mesh(new BoxGeometry(), own), new Mesh(new BoxGeometry(), other));
+    expect(installDaylight(root)).toBe(1);
+    expect(own.outputNode).toBeNull();
+    expect(other.outputNode).not.toBeNull();
+  });
+
   it('never grades twice: a copy of a graded material already carries its night', () => {
     const root = new Group();
     const a = new MeshStandardNodeMaterial();

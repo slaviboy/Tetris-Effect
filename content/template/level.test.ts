@@ -19,7 +19,7 @@ function build(quality: Partial<QualityInfo> = {}) {
   const ctx = {
     stageId: stage.id,
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'solid', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
   } as unknown as EnvironmentContext;
   const layer = fieldLayer.create(ctx, params) as Exclude<ReturnType<typeof fieldLayer.create>, Promise<unknown>>;

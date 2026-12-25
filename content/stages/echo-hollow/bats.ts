@@ -1,15 +1,18 @@
-import { Color, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
+import { Color, Group, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { abs, clamp, cos, cross, float, floor, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
 import { currents, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
 import { EYE } from './field';
 import { huntAt, huntingWay, LANE_POINTS, laneOf, LANES, LEFT, MOUTHS, RIGHT, STREAM, StreamClock, type Hunt, type P3 } from './flight';
 import { cast, echoLight, hollow, other, release, returned, seenFrom, water, type F, type V3, type V4 } from './shared';
+import { batBody, solidBats } from './solidBats';
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 
 const schema = z.object({
   /** The bat (its pose at rest, wings spread, is what the points are taken from). */
   src: z.string().default('/content/shared/creatures/bat.glb'),
+  /** The same bat as a still model in two sizes (`scripts/still-model.ts`), for a player who has things drawn as solid 3D models; it looks along +x. How bright its fur and wings are taken, and the light that shines through its wings. */
+  still: z.object({ src: z.string(), light: z.number().min(0).max(10), through: z.number().min(0).max(10) }).default({ src: '/content/shared/creatures/bat-still.glb', light: 4, through: 2 }),
   /** Bats in the great stream at High detail, and points in each. */
   stream: z.number().int().min(0).max(1200).default(240),
   streamDots: z.number().int().min(6).max(400).default(72),
@@ -147,18 +150,19 @@ export const echoBats: ComponentFactory<Params> = {
   schema,
   async create(ctx: EnvironmentContext, p) {
     const h = await hollow(ctx);
-    const gltf = await ctx.assets.loadGLTF(p.src);
-    let shapeSmall: Float32Array;
-    let shapeLarge: Float32Array;
+    const file = h.solid ? p.still.src : p.src;
+    const gltf = await ctx.assets.loadGLTF(file);
+    let shapeSmall: Float32Array = new Float32Array(0);
+    let shapeLarge: Float32Array = new Float32Array(0);
     const reduced = ctx.quality.reducedMotion;
     const detail = ctx.quality.detail;
     const hunters = p.hunters;
-    try {
+    const solid = h.solid ? { near: batBody(gltf.scene, 'near'), far: batBody(gltf.scene, 'middle') } : null;
+    if (!solid) {
       const ahead = facingOf(gltf.scene);
       shapeSmall = batShape(sampleModelDots(gltf.scene, p.streamDots, p.seed), ahead);
       shapeLarge = trailed(batShape(sampleModelDots(gltf.scene, Math.max(24, scaledCount(p.hunterDots, detail, 1)), p.seed + 1), ahead), p.trail.share, seeded(p.seed * 29 + 1));
-    } finally {
-      ctx.assets.release(p.src);
+      ctx.assets.release(file);
     }
     const small = shapeSmall.length / 3;
     const large = shapeLarge.length / 3;
@@ -170,6 +174,8 @@ export const echoBats: ComponentFactory<Params> = {
     /** Its points grow smaller towards the tips of its wings; those of a trail stay fine. */
     const taper = (side: number, ahead: number): number => (ahead < TRAIL_AT * 0.75 ? 0.85 : 1.25 - 0.6 * Math.abs(side));
     const rand = seeded(p.seed * 613 + 9);
+    /** Every bat by itself, and the same for its image in the lake: what the solid ones are placed by. */
+    const each: { extra: number[]; extraB: number[] } = { extra: [], extraB: [] };
     const place = new Float32Array(Math.max(1, n) * 3);
     const sizes = new Float32Array(Math.max(1, n));
     // Lane (or -1 - hunter), when it leaves (0..1 of the pour), its place in the lane to the side and up.
@@ -186,6 +192,9 @@ export const echoBats: ComponentFactory<Params> = {
       const speed = 0.9 + 0.2 * rand();
       const beat = 0.85 + 0.3 * rand();
       const own = rand();
+      const where = [lane, leaves, Math.cos(angle) * off, Math.sin(angle) * off * 0.8];
+      each.extra.push(...where, ...where);
+      each.extraB.push(speed, beat, half, own, -speed, beat, half, own);
       for (let k = 0; k < small + smallImage; k++, at++) {
         const i = k < small ? k : k - small;
         place.set([shapeSmall[i * 3]!, shapeSmall[i * 3 + 1]!, shapeSmall[i * 3 + 2]!], at * 3);
@@ -285,7 +294,39 @@ export const echoBats: ComponentFactory<Params> = {
       return known;
     };
 
-    const cloud = dotCloud({
+    /** Where a place on a bat (its right, up and ahead, in half spans) is in the world at a moment `late` ago, and in the lake for an image. */
+    const flown = (home: V3, e: V4, eb: V4, late: F): V3 => {
+      const f = flying(e, eb, late);
+      const half = eb.z;
+      // Everything as it was when this point was shed.
+      const then = time.sub(late.mul(p.trail.seconds));
+      // It rolls as it hunts, now on one wing and now on the other: seen from the side, that is what shows them.
+      const level = normalize(cross(f.way, vec3(0, 1, 0)));
+      const over = cross(level, f.way);
+      const roll = sin(then.mul(1.9).mul(eb.y).add(eb.w.mul(37))).mul(p.roll);
+      const right = level.mul(cos(roll)).add(over.mul(sin(roll)));
+      const up = over.mul(cos(roll)).sub(level.mul(sin(roll)));
+      // The wings beat about the shoulder; the tips lag, so the wing bends as it is drawn through the air.
+      const side = home.x;
+      const out = abs(side);
+      const phase = then.mul(Math.PI * 2 * p.beats).mul(eb.y).add(eb.w.mul(51)).sub(out.mul(1.1));
+      const beat = sin(phase);
+      const rising = cos(phase);
+      const angle = beat.mul(p.swing).add(0.12).mul(smoothstep(0.08, 0.5, out).mul(0.55).add(0.45));
+      // Drawn in on the way up, spread and reaching forward on the way down.
+      const wing = side.mul(cos(angle)).mul(rising.max(0).mul(p.fold).mul(smoothstep(0.2, 1, out)).oneMinus());
+      const along = home.z.mul(step(TRAIL_AT * 0.75, home.z));
+      // Nose up: from in front the skin of the wings is seen, not their edge alone.
+      const lift = home.y.mul(Math.cos(p.pitch)).add(along.mul(Math.sin(p.pitch))).add(out.mul(sin(angle))).sub(beat.mul(0.1));
+      const ahead = along.mul(Math.cos(p.pitch)).sub(home.y.mul(Math.sin(p.pitch))).sub(rising.mul(p.sweep).mul(out.mul(out)));
+      const real = f.body.add(right.mul(wing).add(up.mul(lift)).add(f.way.mul(ahead)).mul(half));
+      // Its image hangs as far under the lake as it flies over it.
+      const under = cast<V3>(vec3(real.x, float(2 * h.options.lake).sub(real.y), real.z));
+      return cast<V3>(mix(real, under.add(water(h, under, time)), step(eb.x, 0)));
+    };
+
+    // Points or solid bats, never both: where a bat flies is worked out for one of them only (`known`).
+    const cloud = solid ? null : dotCloud({
       positions: place.subarray(0, Math.max(0, n) * 3),
       sizes: sizes.subarray(0, Math.max(0, n)),
       extra,
@@ -296,36 +337,7 @@ export const echoBats: ComponentFactory<Params> = {
       maxPixels: p.largest,
       near: [9, 20],
       name: 'echo-bats:particles',
-      position: (d) => {
-        const late = lateness(d.home);
-        const f = flying(d.extra, d.extraB, late);
-        const half = d.extraB.z;
-        // Everything as it was when this point was shed.
-        const then = time.sub(late.mul(p.trail.seconds));
-        // It rolls as it hunts, now on one wing and now on the other: seen from the side, that is what shows them.
-        const level = normalize(cross(f.way, vec3(0, 1, 0)));
-        const over = cross(level, f.way);
-        const roll = sin(then.mul(1.9).mul(d.extraB.y).add(d.extraB.w.mul(37))).mul(p.roll);
-        const right = level.mul(cos(roll)).add(over.mul(sin(roll)));
-        const up = over.mul(cos(roll)).sub(level.mul(sin(roll)));
-        // The wings beat about the shoulder; the tips lag, so the wing bends as it is drawn through the air.
-        const side = d.home.x;
-        const out = abs(side);
-        const phase = then.mul(Math.PI * 2 * p.beats).mul(d.extraB.y).add(d.extraB.w.mul(51)).sub(out.mul(1.1));
-        const beat = sin(phase);
-        const rising = cos(phase);
-        const angle = beat.mul(p.swing).add(0.12).mul(smoothstep(0.08, 0.5, out).mul(0.55).add(0.45));
-        // Drawn in on the way up, spread and reaching forward on the way down.
-        const wing = side.mul(cos(angle)).mul(rising.max(0).mul(p.fold).mul(smoothstep(0.2, 1, out)).oneMinus());
-        const along = d.home.z.mul(step(TRAIL_AT * 0.75, d.home.z));
-        // Nose up: from in front the skin of the wings is seen, not their edge alone.
-        const lift = d.home.y.mul(Math.cos(p.pitch)).add(along.mul(Math.sin(p.pitch))).add(out.mul(sin(angle))).sub(beat.mul(0.1));
-        const ahead = along.mul(Math.cos(p.pitch)).sub(d.home.y.mul(Math.sin(p.pitch))).sub(rising.mul(p.sweep).mul(out.mul(out)));
-        const real = f.body.add(right.mul(wing).add(up.mul(lift)).add(f.way.mul(ahead)).mul(half));
-        // Its image hangs as far under the lake as it flies over it.
-        const under = cast<V3>(vec3(real.x, float(2 * h.options.lake).sub(real.y), real.z));
-        return cast<V3>(mix(real, under.add(water(h, under, time)), step(d.extraB.x, 0)));
-      },
+      position: (d) => flown(d.home, d.extra, d.extraB, lateness(d.home)),
       scale: (d, seenAt) => {
         const late = lateness(d.home);
         return cast<F>(step(0.02, flying(d.extra, d.extraB, late).shown).mul(late.mul(-0.45).add(1)).mul(seenFrom(h, seenAt)));
@@ -354,6 +366,28 @@ export const echoBats: ComponentFactory<Params> = {
         return cast<V3>(color.mul(calls.mul(p.call).add(p.glow).mul(dusk).add(light.mul(p.echo))).mul(own).mul(calm).mul(f.shown).mul(image).mul(u.glow));
       },
     });
+
+    const wings = solid
+      ? solidBats(ctx, h, {
+          near: solid.near,
+          far: solid.far,
+          stream: each,
+          alone: {
+            extra: Array.from({ length: hunters }, (_, b) => [-1 - b, 0, 0, 0, -1 - b, 0, 0, 0]).flat(),
+            extraB: Array.from({ length: hunters }, (_, b) => [1, 1, p.hunterSpan / 2, b * 0.37 + 0.1, -1, 1, p.hunterSpan / 2, b * 0.37 + 0.1]).flat(),
+          },
+          at: (home, e, eb) => flown(home, e, eb, cast<F>(float(0))),
+          flying: (e, eb) => flying(e, eb, cast<F>(float(0))),
+          light: p.still.light,
+          through: p.still.through,
+          dusk: p.dusk,
+          glow: cast<F>(u.glow),
+        })
+      : null;
+    const object = new Group();
+    object.name = 'echo-bats';
+    if (wings) object.add(...wings.meshes);
+    if (cloud) object.add(cloud.object);
 
     const flock: Hunter[] = Array.from({ length: hunters }, () => ({ way: null, s: 0, speed: 1, sinceCall: 0 }));
     const pos: P3 = { x: 0, y: 0, z: 0 };
@@ -392,8 +426,8 @@ export const echoBats: ComponentFactory<Params> = {
       },
     };
     return {
-      object: cloud.object,
-      reactive: { ...cloud.reactive, glow: u.glow },
+      object,
+      reactive: { ...cloud?.reactive, glow: u.glow },
       update(frame) {
         h.tick(frame);
         const dt = Math.min(0.1, Math.max(0, frame.dt));
@@ -446,10 +480,15 @@ export const echoBats: ComponentFactory<Params> = {
           stream.call(waits[galleryOf(stream.waves + 1)]!, Math.min(1, Math.max(0.4, info.strength)) * (events < 1 ? 0.5 : 1));
         }
       },
-      setPresence: cloud.setPresence,
+      setPresence(v) {
+        cloud?.setPresence(v);
+        wings?.setPresence(v);
+      },
       dispose() {
         h.bats = null;
-        cloud.dispose();
+        cloud?.dispose();
+        wings?.dispose();
+        if (solid) ctx.assets.release(file);
         release(ctx, h);
       },
     };

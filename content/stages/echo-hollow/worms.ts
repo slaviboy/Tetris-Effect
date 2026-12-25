@@ -1,7 +1,8 @@
 import { Color } from 'three/webgpu';
-import { cos, dot, float, mix, sin, step, vec3 } from 'three/tsl';
+import { cos, dot, float, length, mix, normalize, sin, step, vec3 } from 'three/tsl';
 import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
 import { settle } from './colony';
+import { EYE } from './field';
 import { acrossOf } from './scan';
 import { cast, echoLight, hollow, inSlices, lit, other, pixelsAt, release, unmirror, water, type F, type V3 } from './shared';
 
@@ -66,6 +67,7 @@ export const echoGlowworms: ComponentFactory<Params> = {
       extraB.set([all.mirror[i]!, besideBoard(acrossOf(all.place[i * 3]!, all.place[i * 3 + 2]!), p.calmLight), 0, 0], i * 4);
     }
     const time = cast<F>(ctx.uniforms.time);
+    const eye = vec3(EYE.x, EYE.y, EYE.z);
     const u = { glow: floatUniform(1), wave: floatUniform(p.wave), sway: floatUniform(p.sway), twinkle: floatUniform(0.14) };
     const green = new Color(p.green);
     const blue = new Color(p.blue);
@@ -85,7 +87,9 @@ export const echoGlowworms: ComponentFactory<Params> = {
         const reach = d.extra.w.mul(1 / Math.max(0.1, p.thread));
         const air = currents(cast<V3>(vec3(d.home.x, 0, d.home.z).div(13)), cast<F>(time.mul(0.8)));
         const swing = vec3(air.x, 0, air.z).mul(reach.mul(reach).mul(u.sway)).mul(h.u.calmMotion);
-        return cast<V3>(d.home.add(swing).add(water(h, d.home, time).mul(d.extraB.x)));
+        // On solid rock they sit a little proud of it, or it would hide half of them.
+        const proud = h.solid ? normalize(eye.sub(d.home)).mul(length(eye.sub(d.home)).mul(0.012)) : vec3(0, 0, 0);
+        return cast<V3>(d.home.add(swing).add(water(h, d.home, time).mul(d.extraB.x)).add(proud));
       },
       light: (d) => {
         const real = unmirror(d.home, h.options.lake);

@@ -17,7 +17,9 @@ import { environmentUniforms } from '../shaders/environmentUniforms';
  *
  * The grade is applied to every material of a world's layers, after their own lighting and fog,
  * node materials and the classic ones a model brings with it alike; the board, its blocks and the
- * effects on it are not part of a world and are never touched.
+ * effects on it are not part of a world and are never touched. A material that works out its own
+ * night (`environmentUniforms.daylight` in its colour) says so with `userData.ownNight = true` and is
+ * left as it is.
  */
 export const DAYLIGHT = {
   /** Share of a bright surface's light left at full night. */
@@ -108,6 +110,7 @@ export function installDaylight(root: Object3D): number {
       const m = material as Gradable;
       if (!m.isMaterial || graded.has(m)) continue;
       graded.add(m);
+      if (m.userData.ownNight === true) continue;
       const own = m.outputNode ?? null;
       if (own && grades.has(own)) continue;
       const src = (own ?? output) as unknown as Node<'vec4'>;

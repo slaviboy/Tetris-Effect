@@ -1,0 +1,25 @@
+{
+  "uid": "7a5db417827244d98827459bce0cc944",
+  "name": "Spruce tree",
+  "page": "https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944",
+  "author": {
+    "name": "Georgeous",
+    "username": "intice184",
+    "profile": "https://sketchfab.com/intice184"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Spruce tree\" by Georgeous (https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 10387,
+  "vertices": 8760,
+  "animations": 0,
+  "files": [
+    {
+      "path": "spruce-tree.gltf.zip",
+      "md5": "a4efca053cbc4b4b905665b6a083aaa6",
+      "size": 11155905,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

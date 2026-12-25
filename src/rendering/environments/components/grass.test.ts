@@ -11,7 +11,7 @@ function context(detail: 'low' | 'high', reducedMotion = false): EnvironmentCont
   return {
     stageId: 'test',
     scene: new Scene(),
-    quality: { detail, particles: 1, reflections: 'off', reducedMotion },
+    quality: { detail, particles: 1, reflections: 'off', reducedMotion, objects: 'dots' },
     uniforms: frameUniforms,
     assets: {} as EnvironmentContext['assets'],
     bursts: {} as EnvironmentContext['bursts'],

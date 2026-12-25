@@ -1,0 +1,25 @@
+{
+  "uid": "327a137b219d4a0b917a31f8aced79b5",
+  "name": "Railway Carriage",
+  "page": "https://sketchfab.com/3d-models/railway-carriage-327a137b219d4a0b917a31f8aced79b5",
+  "author": {
+    "name": "Wallenstain",
+    "username": "Wallenstain",
+    "profile": "https://sketchfab.com/Wallenstain"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Railway Carriage\" by Wallenstain (https://sketchfab.com/3d-models/railway-carriage-327a137b219d4a0b917a31f8aced79b5), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 11288,
+  "vertices": 5904,
+  "animations": 0,
+  "files": [
+    {
+      "path": "carriage-bogie.gltf.zip",
+      "md5": "de8a1ef4a5b23e88792fcc8271658845",
+      "size": 8313173,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

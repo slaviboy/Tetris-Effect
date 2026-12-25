@@ -3,7 +3,7 @@
  * audio, a build or a dev server (about ten seconds; `inspect-world.ts` is the thorough tool).
  *
  *   node scripts/view-world.ts <world> [shots...] [--out <dir>] [--size 1280x540] [--webgl2]
- *                              [--detail low|medium|high|ultra] [--reduced] [--settle 8]
+ *                              [--detail low|medium|high|ultra] [--reduced] [--dots] [--settle 8]
  *
  * Shots (default: night day): `menu` the world alone in full light; `night` a run's first seconds
  * with a stack; `dawn` a third of the way; `day` near its end; `lock`, `clear`, `quad` a strip of
@@ -17,6 +17,8 @@
  *   --call <layer>.<action> [--params '{"clip":"LookUp"}'] calls something in before the first frame.
  * `call` is a strip in the game's own camera from the moment something is called in, a second apart:
  *   call --call hunter.pass [--progress 0.6].
+ * Animals and things are solid 3D models, as the player sees them; `--dots` draws them in dots (the
+ * setting "Animals and objects").
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
  * with `--size 1920x810 --frames 6 --columns 2`.
  *
@@ -130,7 +132,7 @@ try {
   page.on('requestfailed', (r) => note(`request failed: ${r.url()}`));
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForFunction(() => !!(window as unknown as Win).viewer, null, { timeout: 20_000 });
-  const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined }] as const);
+  const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined, dots: flag('dots') !== undefined }] as const);
   console.log(`${world}: ${opened.layers} layers on ${opened.backend}, built in ${opened.buildMs} ms${opened.warnings.length ? `\n  ${opened.warnings.join('\n  ')}` : ''}`);
   const set = (s: ViewerState): Promise<void> => page.evaluate((v) => (window as unknown as Win).viewer.set(v), s);
   const advance = (seconds: number, hz = 30): Promise<void> => page.evaluate(([s, h]) => (window as unknown as Win).viewer.advance(s, h), [seconds, hz] as const);

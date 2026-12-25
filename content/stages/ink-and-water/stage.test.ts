@@ -38,7 +38,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   scene.add(new Mesh(new BoxGeometry(0.9, 0.2, 0.15, 4, 2, 2), new MeshStandardMaterial()), new Mesh(new BoxGeometry(0.2, 0.02, 1.2, 2, 1, 6), new MeshStandardMaterial()));
   const ctx = {
     stageId: 'ink-and-water',
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     // No picture here: the mountains take a plain point instead.
     assets: { url: () => null, json: () => null, loadGLTF: () => (files.held++, Promise.resolve({ scene, animations: [] })), release: () => files.held-- },

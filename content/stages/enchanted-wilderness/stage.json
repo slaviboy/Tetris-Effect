@@ -13,7 +13,7 @@
   "intensity": 0.48,
   "recommendedQuality": "high",
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.11.0"
   },
   "palette": {
     "accent": "#9dff7a",
@@ -181,6 +181,7 @@
         "params": {
           "src": "/content/shared/creatures/red-deer.glb",
           "render": "particles",
+          "solid": {"exposure": 0.8, "tint": "#e6e0d4", "light": {"rim": {"color": "#bcd4e6", "strength": 0.35, "width": 0.4}, "night": 2.2}},
           "animation": {
             "clip": "GltfAnimation 0",
             "speed": 1,
@@ -261,13 +262,14 @@
         "params": {
           "src": "/content/shared/creatures/bear.glb",
           "render": "particles",
+          "solid": {"exposure": 0.8, "tint": "#e6e0d4", "light": {"rim": {"color": "#bcd4e6", "strength": 0.35, "width": 0.4}, "night": 2.2}},
           "animation": {
             "clip": "WalkSlow",
             "inPlace": true,
             "vary": 0
           },
           "instances": [
-            {"position": [-92, -16.9, -88], "scale": 3.2, "snapToGround": false, "walk": {"via": [[-80, -16.9, -82], [-70, -16.9, -80]], "to": [-58, -16.9, -80], "smooth": true, "speed": 1.4, "fade": 0.15, "stops": [{"at": 0.5, "for": 9, "clip": "Stand_Eating_01"}]}}
+            {"position": [-92, -26.6, -88], "scale": 3.2, "snapToGround": false, "walk": {"via": [[-80, -25.8, -82], [-70, -25.4, -80]], "to": [-58, -25, -80], "smooth": true, "speed": 1.4, "fade": 0.15, "stops": [{"at": 0.5, "for": 9, "clip": "Stand_Eating_01"}]}}
           ],
           "particles": {
             "count": 10000,
@@ -313,6 +315,7 @@
         "params": {
           "src": "/content/shared/creatures/snowy-owl.glb",
           "render": "particles",
+          "solid": {"exposure": 0.85},
           "instances": [
             {"position": [-30, 6, -40], "scale": 2.6, "snapToGround": false, "pass": true}
           ],

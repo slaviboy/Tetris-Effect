@@ -35,7 +35,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   const ctx = {
     stageId: 'event-horizon',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     assets: { url: (p: string) => p, json: () => null, loadGLTF: () => (files.held++, Promise.resolve({ scene, animations: [] })), release: () => files.held-- },
     ground: { height: () => -20, provide: () => undefined, surface: () => -20, setWaterLevel: () => undefined },
@@ -307,4 +307,20 @@ describe('the list of models', () => {
       }
     }
   });
+});
+
+describe('Event Horizon with solid rocks', () => {
+  it('shows the scans alone, in the same places, with no dots on them', async () => {
+    const [solid, dotted] = [await build({ objects: 'solid' }), await build()];
+    for (const b of [solid, dotted]) b.run(2);
+    const [stones, cloud] = [solid, dotted].map((b) => drawn(b, 'rocks'));
+    expect(stones!.length).toBeGreaterThan(0);
+    expect(stones!.every((o) => o instanceof InstancedMesh)).toBe(true);
+    expect(cloud!.some((o) => o instanceof Sprite)).toBe(true);
+    const [a, z] = [rocksOf(solid), rocksOf(dotted)];
+    expect(a).toHaveLength(z.length);
+    a.forEach((p, i) => expect(p.distanceTo(z[i]!)).toBeLessThan(1e-3));
+    solid.dispose();
+    dotted.dispose();
+  }, 60_000);
 });

@@ -248,11 +248,24 @@ Second choices, only if one above disappoints: buffalo [Water Buffalo](https://s
 
 Download each as glTF into `assets/external/sketchfab/` under the name Sketchfab gives it; the import is the same as for the earlier ones (`fetch-sketchfab.ts … --zip`), with `--max-triangles` for the heavy ones (flowstone, dragon, bamboo clumps, old pine, locomotive).
 
+### Models made out of downloads (2026-12-25)
+
+Since animals and things are solid by default, some models are needed in a form no download has. Each is made by a script out of the original, so that it can be made again:
+
+| Script | Makes | Used for |
+|---|---|---|
+| `scripts/models.ts` | nothing by itself: searches, reads where a model comes from, photographs it, writes its licence row and credit | every new model |
+| `scripts/fish-model.ts <name>` | three light bodies out of a photogrammetry scan of a fish, whose many loose pieces the usual simplifier tears apart | `sardine.glb`, `lanternfish.glb`: shoals of thousands |
+| `scripts/still-model.ts <name> --triangles 4000,420` | light copies without a skeleton of an animated model | `bat-still.glb`: Echo Hollow's bats |
+| `scripts/build-cave.ts` | the rock of Echo Hollow as one surface with its soft shadows, out of the world's own `field.ts` | `content/stages/echo-hollow/models/cave.glb` |
+| `scripts/build_carriage.py`, `scripts/build_trackside.py` (Blender) | the coach on its bogies, and the poles, lamps and rails in one file, with fewer triangles and shared textures | Night Train |
+| `scripts/bake_tree_cards.py` (Blender) | pictures of whole trees, with their normals, for trees far off | `content/shared/textures/tree-cards.webp` |
+
 ### Savanna Dawn: built from the owner's seven downloads (2026-12-23)
 
 All seven savanna models in the table above were downloaded by the owner as glTF archives and imported with `node scripts/fetch-sketchfab.ts <uid> <name> --zip <archive>`; every archive's `license.txt` names CC-BY-4.0. Nothing else was added to the world but one model the project already had (the eagle).
 
-The table tells how the world was first built. Since 2026-12-24 every animal in it is drawn in dots, walks, halts and grazes on a round of its own, and there are six elephants (FEATURES.md, note 25).
+The table tells how the world was first built. Since 2026-12-24 every animal in it walks, halts and grazes on a round of its own, and there are six elephants (FEATURES.md, note 25). They are solid models by default, and drawn in dots for who chooses that (the setting "Animals and objects", 2026-12-25).
 
 | In the world | Model | File | Triangles | Clips used |
 |---|---|---|---|---|

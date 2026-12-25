@@ -55,7 +55,7 @@ async function build(o: Options = {}): Promise<Built> {
   const ctx = {
     stageId: 'valley-of-giants',
     scene: new Scene(),
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...o.quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...o.quality },
     uniforms: frameUniforms,
     ground: { height: (x: number, z: number) => height?.(x, z) ?? -14, provide: (fn: typeof height) => (height = fn), surface: () => -14, setWaterLevel: (y: number | null) => (water = y) },
     sounds: {

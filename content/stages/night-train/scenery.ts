@@ -1,7 +1,7 @@
-import { AnimationMixer, Group, Vector4, type AnimationClip, type Object3D } from 'three/webgpu';
-import { cameraPosition, cos, dot, exp, float, floor, instanceIndex, int, mix, normalGeometry, normalize, positionGeometry, pow, sin, smoothstep, sqrt, step, texture, uniformArray, uv, vec3 } from 'three/tsl';
+import { AnimationMixer, BoxGeometry, BufferAttribute, BufferGeometry, Group, Vector4, type AnimationClip, type Material, type Object3D } from 'three/webgpu';
+import { attribute, cameraPosition, cos, dot, exp, float, floor, instanceIndex, int, mix, normalGeometry, normalize, positionGeometry, pow, sin, smoothstep, sqrt, step, texture, uniformArray, uv, varying, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
-import { behind, bodyMaterial, bodyMesh, plain, unitSurfaces, type Surface } from './bodies';
+import { behind, bodyMaterial, bodyMesh, plain, solidMaterial, unitSurfaces, type Surface } from './bodies';
 import { EDGE, FAR_TRACK, MARGIN, PERIOD, REGION_COUNT, SEA, VIEW, farTrack, shares } from './country';
 import { hash2 } from './maths';
 import { VILLAGE } from './settlements';
@@ -46,6 +46,11 @@ const schema = z.object({
    */
   solid: z.number().min(0).max(4).default(1),
   /**
+   * As a real thing, while the player has things drawn as 3D models: how much snow lies on it, times
+   * its light, how much of the sky shines on it, and a cast over its own colours (`tint` is the dots').
+   */
+  real: z.object({ snow: z.number().min(0).max(1).default(0.85), light: z.number().min(0).default(1), gloss: z.number().min(0).max(1).default(0.1), tint: zColor.default('#ffffff') }).prefault({}),
+  /**
    * Its own lights: the lit panes of a station, the lantern in a belfry. They shine to all sides and
    * pale in the morning as those of the villages do. `box` is where one is on the model, in heights
    * of the model from the middle of its foot; its dots are spread over the two longer sides.
@@ -61,6 +66,8 @@ const schema = z.object({
     )
     .max(8)
     .default([]),
+  /** Only while things are drawn in dots: something better stands there otherwise. */
+  dotsOnly: z.boolean().default(false),
   /** An animated one breathes between two moments of a clip, `seconds` for a turn, each in its own time. */
   poses: z.object({ clip: z.string(), times: z.tuple([z.number().min(0), z.number().min(0)]), seconds: z.number().positive().default(9) }).optional(),
   calm: z.number().min(0).max(1).default(0.12),
@@ -112,12 +119,26 @@ interface Placed {
 }
 
 /** The surfaces under the dots of all of them, a mesh for each material. */
-function bodyMeshes(line: Line, p: Params, surfaces: readonly Surface[], count: number, placed: (i: F) => Placed, presence: F): { group: Group; dispose(): void } {
+function bodyMeshes(line: Line, p: Params, surfaces: readonly Surface[], count: number, placed: (i: F) => Placed, presence: F, solid: boolean): { group: Group; dispose(): void } {
   const group = new Group();
   const materials = surfaces.map(({ geometry, map, color, cut }) => {
     const { put, around, there } = placed(as<F>(float(instanceIndex)));
     const paper = map ? as<V4>(texture(map, uv())) : null;
-    const material = bodyMaterial(line, {
+    // Over the open sea the morning is clear: a white tower is seen for miles.
+    const air = p.at === 'lighthouse' ? { air: 0.0005 } : {};
+    const material = solid ? solidMaterial(line, {
+      at: put(as<V3>((positionGeometry as unknown as V3).mul(there))),
+      normal: around(normalGeometry as unknown as V3),
+      own: as<V3>((paper ? paper.rgb.mul(plain(color)) : plain(color)).mul(paint(p.real.tint))),
+      cut: paper && cut ? as<F>(paper.a) : null,
+      snow: p.real.snow,
+      light: p.real.light,
+      gloss: p.real.gloss,
+      edge: p.edge,
+      ...air,
+      calm: p.calm,
+      presence,
+    }) : bodyMaterial(line, {
       at: behind(put(as<V3>((positionGeometry as unknown as V3).mul(there))), p.dotSize * 1.4),
       normal: around(normalGeometry as unknown as V3),
       own: as<V3>((paper ? paper.rgb.mul(plain(color)) : plain(color)).mul(paint(p.tint))),
@@ -125,8 +146,7 @@ function bodyMeshes(line: Line, p: Params, surfaces: readonly Surface[], count: 
       cut: paper && cut ? as<F>(paper.a) : null,
       solid: p.solid,
       edge: p.edge,
-      // Over the open sea the morning is clear: a white tower is seen for miles.
-      ...(p.at === 'lighthouse' ? { air: 0.0005 } : {}),
+      ...air,
       calm: p.calm,
       presence,
     });
@@ -140,6 +160,42 @@ function bodyMeshes(line: Line, p: Params, surfaces: readonly Surface[], count: 
       for (const m of materials) m.dispose();
     },
   };
+}
+
+/**
+ * Its own lights as lit panes, for whoever has things drawn as 3D models: a thin box for each of
+ * them, just out of the wall it is in. `pane` is where on the pane a corner is (0..1 across and up),
+ * how many times as wide as high it is, and the number of the light.
+ */
+export function panesOf(lamps: Params['lamps']): BufferGeometry | null {
+  if (lamps.length === 0) return null;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const pane: number[] = [];
+  const index: number[] = [];
+  lamps.forEach((l, k) => {
+    const lo = [0, 1, 2].map((c) => Math.min(l.box[c]!, l.box[c + 3]!));
+    const size = [0, 1, 2].map((c) => Math.max(0.012, Math.abs(l.box[c + 3]! - l.box[c]!)));
+    const mid = [0, 1, 2].map((c) => (l.box[c]! + l.box[c + 3]!) / 2);
+    const across = size[0]! > size[2]! ? 0 : 2;
+    const g = new BoxGeometry(size[0], size[1], size[2]);
+    const [p, n] = [g.getAttribute('position'), g.getAttribute('normal')];
+    const from = positions.length / 3;
+    for (let i = 0; i < p.count; i++) {
+      const at = [p.getX(i) + mid[0]!, p.getY(i) + mid[1]!, p.getZ(i) + mid[2]!];
+      positions.push(...at);
+      normals.push(n.getX(i), n.getY(i), n.getZ(i));
+      pane.push((at[across]! - lo[across]!) / size[across]!, (at[1]! - lo[1]!) / size[1]!, size[across]! / size[1]!, k);
+    }
+    for (let i = 0; i < g.index!.count; i++) index.push(from + g.index!.getX(i));
+    g.dispose();
+  });
+  const out = new BufferGeometry();
+  out.setAttribute('position', new BufferAttribute(Float32Array.from(positions), 3));
+  out.setAttribute('normal', new BufferAttribute(Float32Array.from(normals), 3));
+  out.setAttribute('pane', new BufferAttribute(Float32Array.from(pane), 4));
+  out.setIndex(index);
+  return out;
 }
 
 /** The dots of its own lights: where they are (heights of the model), and the number of the light each belongs to, counted from 1. */
@@ -183,17 +239,22 @@ export const sceneryLayer: ComponentFactory<Params> = {
     const line = await lineOf(ctx);
     const { u } = line;
     const q = ctx.quality;
+    if (p.dotsOnly && q.objects === 'solid') return { object: new Group(), reactive: {}, dispose: () => releaseLine(ctx, line) };
+    // As a real thing it is its own surface, and only its lamps are points of light.
+    const solid = q.objects === 'solid' && p.solid > 0;
     const each = Math.max(40, scaledCount(p.dots, q.detail, Math.min(1.2, q.particles)));
     const gltf = await ctx.assets.loadGLTF(p.src);
     const body = unitDots(gltf.scene, gltf.animations, each, p);
-    const own = lampDots(p.lamps, p.seed);
+    const own = lampDots(solid ? [] : p.lamps, p.seed);
+    const lit = solid ? panesOf(p.lamps) : null;
+    const skin = solid ? { count: 0, first: [], second: [], normals: [], colors: [] } : body;
     const model = {
-      count: body.count + own.count,
-      first: Float32Array.from([...body.first, ...own.positions]),
-      second: Float32Array.from([...body.second, ...own.positions]),
-      normals: Float32Array.from([...body.normals, ...new Float32Array(own.count * 3)]),
-      colors: Float32Array.from([...body.colors, ...new Float32Array(own.count * 3)]),
-      lamp: Float32Array.from([...new Float32Array(body.count), ...own.lamp]),
+      count: skin.count + own.count,
+      first: Float32Array.from([...skin.first, ...own.positions]),
+      second: Float32Array.from([...skin.second, ...own.positions]),
+      normals: Float32Array.from([...skin.normals, ...new Float32Array(own.count * 3)]),
+      colors: Float32Array.from([...skin.colors, ...new Float32Array(own.count * 3)]),
+      lamp: Float32Array.from([...new Float32Array(skin.count), ...own.lamp]),
     };
     const onLand = p.at === 'land';
     const places = onLand ? standing(p) : { count: GUESTS[p.at as keyof typeof GUESTS], gap: 1, cells: 1 };
@@ -275,8 +336,20 @@ export const sceneryLayer: ComponentFactory<Params> = {
       return { put, around, there, own };
     };
     const presence = floatUniform(1);
-    const under = p.solid > 0 && !p.poses ? bodyMeshes(line, p, unitSurfaces(gltf.scene, body, p.include), places.count, placed, as<F>(presence)) : null;
-    const cloud = dotCloud({
+    const under = p.solid > 0 && (solid || !p.poses) ? bodyMeshes(line, p, unitSurfaces(gltf.scene, body, p.include), places.count, placed, as<F>(presence), solid) : null;
+    // Its lit windows: a warm room behind small panes in dark bars.
+    const glazing = lit ? (() => {
+      const { put, around, there } = placed(as<F>(float(instanceIndex)));
+      const P = as<V4>(varying(attribute<'vec4'>('pane', 'vec4')));
+      const bars = (at: F, many: F): F => as<F>(smoothstep(0.045, 0.075, at.mul(many).fract().sub(0.5).abs().sub(0.5).abs().div(many)));
+      const [wide, high] = [P.z.mul(3).round().max(1).add(step(P.z, 0.5)), float(1).div(P.z.min(1)).round().clamp(2, 4)];
+      const glass = bars(as<F>(P.x), as<F>(wide)).mul(bars(as<F>(P.y), as<F>(high)));
+      const color = p.lamps.reduce<V3>((sum, l, k) => as<V3>(sum.add(paint(l.color).mul(l.light).mul(step(P.w.sub(k).abs(), 0.5)))), as<V3>(vec3(0, 0, 0)));
+      const room = P.y.mul(0.45).add(0.72).mul(P.x.sub(0.5).abs().mul(-0.5).add(1.1));
+      const material = solidMaterial(line, { at: put(as<V3>((positionGeometry as unknown as V3).mul(there))), normal: around(normalGeometry as unknown as V3), own: as<V3>(vec3(0.02, 0.018, 0.016)), glow: as<V3>(color.mul(vec3(1, 0.84, 0.62)).mul(room).mul(glass).mul(0.86).mul(lampsByDay(u.hour))), calm: p.calm, presence: as<F>(presence) });
+      return bodyMesh(lit, material, places.count, `${p.at}:windows`);
+    })() : null;
+    const cloud = n === 0 ? null : dotCloud({
       positions,
       sizes: p.dotSize,
       colors,
@@ -315,16 +388,17 @@ export const sceneryLayer: ComponentFactory<Params> = {
       },
       scale: (dt) => as<F>(found.there.mul(sqrt(dt.seed).mul(0.5).add(0.7))),
     });
-    cloud.reactive.brightness.value = p.brightness;
+    if (cloud) cloud.reactive.brightness.value = p.brightness;
     const group = new Group();
     if (under) group.add(under.group);
-    group.add(cloud.object);
+    if (glazing) group.add(glazing);
+    if (cloud) group.add(cloud.object);
     // An engine without a train, a church without its village and a tower without its lamp are not drawn at all.
     const sight = inSight(line, group, () => onLand || guests.some((g) => g.z > 0));
 
     return {
       object: group,
-      reactive: { ...cloud.reactive },
+      reactive: { ...cloud?.reactive },
       update(frame) {
         tick(line, frame);
         if (p.at === 'express') {
@@ -351,12 +425,14 @@ export const sceneryLayer: ComponentFactory<Params> = {
       },
       setPresence(v) {
         presence.value = v;
-        cloud.setPresence(v);
+        cloud?.setPresence(v);
         sight.setPresence(v);
       },
       dispose() {
         under?.dispose();
-        cloud.dispose();
+        glazing?.geometry.dispose();
+        (glazing?.material as Material | undefined)?.dispose();
+        cloud?.dispose();
         ctx.assets.release(p.src);
         releaseLine(ctx, line);
       },

@@ -49,6 +49,8 @@ const schema = z.object({
       body: z.number().min(0).default(0.6),
     })
     .prefault({}),
+  /** The same for a player who has things drawn as solid 3D models: there are no dots on it then, and the skin is as dark as a humpback's. */
+  solid: z.object({ sky: z.number().min(0), arcs: z.number().min(0), light: z.number().min(0), form: z.number().min(0), body: z.number().min(0) }).default({ sky: 0.42, arcs: 0.4, light: 0.5, form: 0.62, body: 1 }),
   /**
    * The breath: its height and half width at the top (world units), the seconds it blows for, the
    * life of a drop (s), how fast the wind takes it (world units a second) and how far to the side
@@ -171,7 +173,8 @@ const RIPPLE = 3;
  * The body is the shared humpback model, bent and moved by the pure functions `breathAt` and
  * `bodyAt` (motion.ts) instead of its swimming clip, which has no breath in it; the shader does the
  * same from four numbers a frame. It comes on call (`burst`, after `wait` seconds) and is drawn only
- * while it is there.
+ * while it is there. In dots it has some of its light from the points on its skin; drawn as a solid
+ * model the skin carries all of it.
  */
 export const whale: ComponentFactory<Params> = {
   type: 'sundogWhale',
@@ -183,11 +186,14 @@ export const whale: ComponentFactory<Params> = {
     const field = iceOf(s);
     const base = field.o.base;
     const scaled = (n: number): number => scaledCount(n, ctx.quality.detail, ctx.quality.particles);
-    const counts = [scaled(p.skin), scaled(p.breath), scaled(p.drips), scaled(p.wake)] as const;
+    const solid = ctx.quality.objects === 'solid';
+    const gloss = solid ? p.solid : p.gloss;
+    // A solid whale is its skin alone; its breath, the water off its flukes and the ripples are drops and stay so.
+    const counts = [solid ? 0 : scaled(p.skin), scaled(p.breath), scaled(p.drips), scaled(p.wake)] as const;
 
     // ---- The model: dots on its surface and the surface itself, in body lengths. Its picture stays in use.
     const gltf = await ctx.assets.loadGLTF(p.src);
-    const taken = sampleModelDots(gltf.scene, Math.ceil(counts[SKIN] * 2.4) + 200, p.seed);
+    const taken = sampleModelDots(gltf.scene, Math.ceil(Math.max(counts[SKIN], counts[DRIP]) * 2.4) + 200, p.seed);
     const surface = surfaceOf(gltf.scene);
     const frame = frameOf(surface.positions);
     const points = intoBody(taken.positions, frame);
@@ -320,10 +326,10 @@ export const whale: ComponentFactory<Params> = {
         // Nearly black as it is, it would be a hole in the water: the eye is used to the dark.
         falls
           .mul(hide.mul(1.25).add(0.2))
-          .mul(p.gloss.form)
-          .add(sky.mul(fresnel.mul(p.gloss.sky)))
-          .add(softNode(v, s).mul(fresnel.mul(p.gloss.arcs)))
-          .add(cast<V3>(s.u.light).mul(shine.mul(fresnel.add(0.02)).mul(p.gloss.light)))
+          .mul(gloss.form)
+          .add(sky.mul(fresnel.mul(gloss.sky)))
+          .add(softNode(v, s).mul(fresnel.mul(gloss.arcs)))
+          .add(cast<V3>(s.u.light).mul(shine.mul(fresnel.add(0.02)).mul(gloss.light)))
           .mul(film),
       );
     };
@@ -436,7 +442,7 @@ export const whale: ComponentFactory<Params> = {
       wetSkin(cast<V3>(positionWorld), faces, hide, cast<V3>(varying(home)))
         .mul(clearFront(positionWorld).mul(0.6).add(1))
         .mul(nightUndone())
-        .mul(presence.mul(p.gloss.body)),
+        .mul(presence.mul(gloss.body)),
       1,
     );
     skinMaterial.transparent = true;

@@ -194,14 +194,36 @@ export const skyLayer: ComponentFactory<Params> = {
         .add(lining.mul(nearSun).mul(0.5)),
     );
     sky = as<V3>(sky.add(cloudLight.mul(veil)));
-    // The moon lights the air around it; its face itself is dots over a faint disc.
+    // The moon lights the air around it. Its face is dots over a faint disc, or a real one with its plains, rays and craters.
+    const solid = ctx.quality.objects === 'solid';
     const toMoon = dot(dir, u.moon).max(0);
     const air = pow(toMoon, 900).mul(0.16).add(pow(toMoon, 130).mul(0.05)).mul(u.moonlight);
     const face0 = moonPlane(skyDirection(line.weather.moon[0], line.weather.moon[1]));
     const onFace = as<V3>(dir.div(toMoon.max(0.2)).sub(u.moon));
-    const fromCentre = length(vec2(dot(onFace, vec3(face0.away.x, face0.away.y, face0.away.z)).div(face0.narrow), dot(onFace, vec3(face0.across.x, face0.across.y, face0.across.z)))).div(Math.tan((p.moonRadius * Math.PI) / 180));
-    const disc = float(1).sub(smoothstep(0.97, 1.0, fromCentre)).mul(step(0.5, toMoon)).mul(0.035).mul(u.moonlight);
-    sky = as<V3>(sky.add(vec3(0.55, 0.7, 1).mul(air)).add(vec3(0.42, 0.56, 0.86).mul(disc)));
+    const wideMoon = Math.tan((p.moonRadius * Math.PI) / 180);
+    const [awayFrom, acrossIt] = [dot(onFace, vec3(face0.away.x, face0.away.y, face0.away.z)).div(face0.narrow * wideMoon), dot(onFace, vec3(face0.across.x, face0.across.y, face0.across.z)).div(wideMoon)];
+    const fromCentre = length(vec2(awayFrom, acrossIt));
+    const edgeOf = float(1).sub(smoothstep(0.975, 1.0, fromCentre)).mul(step(0.5, toMoon)).mul(u.moonlight);
+    sky = as<V3>(sky.add(vec3(0.55, 0.7, 1).mul(air)).add(solid ? vec3(0, 0, 0) : vec3(0.42, 0.56, 0.86).mul(edgeOf.mul(0.035))));
+    if (solid) {
+      // Upright, as it stands over the fields: x to the right, y up.
+      const m = skyDirection(line.weather.moon[0], line.weather.moon[1]);
+      const right = new Vector3(0, 1, 0).cross(m).normalize().negate();
+      const upwards = m.clone().cross(right).normalize().negate();
+      const part = (v: Vector3): F => as<F>(awayFrom.mul(v.dot(face0.away)).add(acrossIt.mul(v.dot(face0.across))));
+      const [mx, my] = [part(right), part(upwards)];
+      const plains = MARIA.reduce<F>((most, [x, y, w, k]) => as<F>(max(most, exp(mx.sub(x).mul(mx.sub(x)).add(my.sub(y).mul(my.sub(y))).div(-w * w)).mul(k))), as<F>(float(0)));
+      const rock = (k: number, dx: number): V4 => as<V4>(texture(line.map, vec2(mx.mul(k).add(dx), my.mul(k).add(dx * 0.7))).level(float(0)));
+      const fine = rock(0.31, 0.2).x.mul(0.5).add(rock(0.83, 0.55).w.mul(0.35)).add(rock(1.9, 0.1).x.mul(0.2));
+      // The rays of the young crater in the south.
+      const [rx, ry] = [mx.add(0.13), my.add(0.68)];
+      const rays = pow(sin(as<F>(rx.atan(ry)).mul(7).add(fine.mul(3))).abs(), 9).mul(exp(length(vec2(rx, ry)).mul(-1.9))).mul(0.32).add(exp(length(vec2(rx, ry)).mul(-13)).mul(0.5));
+      const plain = plains.add(fine.mul(0.34)).clamp(0, 1);
+      const r2 = fromCentre.mul(fromCentre);
+      const face1 = float(1).sub(plain.mul(0.62)).add(fine.mul(0.13)).add(rays).mul(float(1).sub(r2.mul(r2).mul(0.26)));
+      const tone = as<V3>(mix(vec3(...new Color(p.moonColor).toArray()), vec3(0.72, 0.76, 0.86), plain.mul(0.55)));
+      sky = as<V3>(mix(sky, tone.mul(face1).mul(p.moonBrightness * 1.75), edgeOf));
+    }
     // The sun, small and very bright once it is up, and the light around it.
     const toSun = dot(dir, u.sun).max(0);
     const risen = smoothstep(-0.12, 0.1, u.sunlight);
@@ -233,7 +255,7 @@ export const skyLayer: ComponentFactory<Params> = {
 
     // ---- Stars and the moon
     const scale = (n: number): number => scaledCount(n, ctx.quality.detail, ctx.quality.particles);
-    const field = starField({ stars: scale(p.stars), dust: scale(p.dust), moon: Math.max(300, Math.round(p.moonDots * Math.min(1, 0.4 + 0.6 * ctx.quality.particles))) }, p, line.weather.moon);
+    const field = starField({ stars: scale(p.stars), dust: scale(p.dust), moon: solid ? 0 : Math.max(300, Math.round(p.moonDots * Math.min(1, 0.4 + 0.6 * ctx.quality.particles))) }, p, line.weather.moon);
     const moonTint = new Color(p.moonColor);
     const stars = dotCloud({
       positions: field.positions,

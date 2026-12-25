@@ -238,7 +238,7 @@ export class GameShell {
     // Rebuild environments when their quality inputs change (what RenderSystem.quality gives them).
     let rebuildTimer: ReturnType<typeof setTimeout> | null = null;
     subscribeSettings(
-      (s) => `${s.graphics.environmentDetail}|${s.graphics.particleDensity}|${s.graphics.reflections}|${reducedMotion(s)}`,
+      (s) => `${s.graphics.environmentDetail}|${s.graphics.particleDensity}|${s.graphics.reflections}|${s.graphics.objects}|${reducedMotion(s)}`,
       () => {
         if (rebuildTimer) clearTimeout(rebuildTimer);
         rebuildTimer = setTimeout(() => {

@@ -23,7 +23,7 @@ async function build(quality: Partial<QualityInfo> = {}): Promise<Built> {
   let time = 50;
   const ctx = {
     stageId: 'monarch-grove',
-    quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, ...quality },
+    quality: { detail: 'high', particles: 1, objects: 'dots', reflections: 'off', reducedMotion: false, ...quality },
     uniforms: frameUniforms,
     assets: {
       loadGLTF: () => {
@@ -200,4 +200,18 @@ describe('the world', () => {
     for (const f of [pano.src, pano.detail.src, stage.thumbnail]) expect(files).toContain(f);
     expect(new Set(files).size).toBe(files.length);
   });
+});
+
+describe('Monarch Grove with solid butterflies', () => {
+  it('draws the same insects in as many draw calls, without the fine dots on their wings', async () => {
+    const [solid, dotted] = [await build({ objects: 'solid' }), await build()];
+    for (const b of [solid, dotted]) b.run(1);
+    const wings = (b: Built): Mesh[] => drawn(b).filter((o): o is Mesh => o instanceof Mesh && o.name.startsWith('monarchs-'));
+    expect(wings(solid).map((m) => m.name)).toEqual(wings(dotted).map((m) => m.name));
+    for (const m of wings(solid)) expect((m.material as { name: string }).name).toBe('monarchs');
+    for (const m of wings(dotted)) expect((m.material as { name: string }).name).toBe('monarchs:particles');
+    expect(drawn(solid)).toHaveLength(drawn(dotted).length);
+    solid.dispose();
+    dotted.dispose();
+  }, 60_000);
 });

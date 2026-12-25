@@ -1,0 +1,25 @@
+{
+  "uid": "62f6c24afc4d438fa0742fe0294bee87",
+  "name": "Early 1900s Railroad Oil Lamps",
+  "page": "https://sketchfab.com/3d-models/early-1900s-railroad-oil-lamps-62f6c24afc4d438fa0742fe0294bee87",
+  "author": {
+    "name": "Mad_Lobster_Workshop",
+    "username": "Mad_Lobster_Workshop",
+    "profile": "https://sketchfab.com/Mad_Lobster_Workshop"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Early 1900s Railroad Oil Lamps\" by Mad_Lobster_Workshop (https://sketchfab.com/3d-models/early-1900s-railroad-oil-lamps-62f6c24afc4d438fa0742fe0294bee87), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 72230,
+  "vertices": 36446,
+  "animations": 0,
+  "files": [
+    {
+      "path": "railroad-lamps.gltf.zip",
+      "md5": "e0a4d13904fce87e22e8bef5be40456b",
+      "size": 74418249,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

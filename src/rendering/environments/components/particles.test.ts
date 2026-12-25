@@ -7,7 +7,7 @@ import { particlesComponent } from './particles';
 const context = {
   stageId: 'test',
   scene: new Scene(),
-  quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false },
+  quality: { detail: 'high', particles: 1, reflections: 'off', reducedMotion: false, objects: 'dots' },
   uniforms: frameUniforms,
   assets: {},
   bursts: {},

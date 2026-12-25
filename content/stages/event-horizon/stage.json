@@ -52,7 +52,7 @@
       "L": "#9763ff"
     }
   },
-  "requires": { "sdk": "^1.10.0", "components": ["horizonSky", "horizonDisc", "horizonStar", "horizonRocks", "horizonDust"] },
+  "requires": { "sdk": "^1.11.0", "components": ["horizonSky", "horizonDisc", "horizonStar", "horizonRocks", "horizonDust"] },
   "module": "stage.ts",
   "clearWave": { "far": 900, "travel": 3.2 },
   "sectionStates": {

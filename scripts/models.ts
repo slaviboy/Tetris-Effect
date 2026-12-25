@@ -12,7 +12,7 @@
  *       [--views side,front,top] [--tile 420x300] [--node <regex>] [--out <file.jpg>]
  *       a sheet of pictures (one row a view, one column a moment of the clip), the real size, the
  *       clips and the names inside; <name> is a download in assets/external/sketchfab/
- *   node scripts/models.ts record <level> <name> --purpose "the balloons" [--file <glb name>]
+ *   node scripts/models.ts record <level> <name>[,<name> …] --purpose "the balloons" [--file <glb name>]
  *       [--changed "what was done to it"] [--used "where and how"] [--note "for the credits"]
  *       writes the row in ASSET_LICENSES.md, the entry in the level's assets.json and the credit in
  *       the game's Credits screen (CC BY asks for it) from the download's source.json
@@ -196,12 +196,19 @@ export const licenceOf = (s: Source): string => {
   return known;
 };
 
-/** The row of ASSET_LICENSES.md. */
-export function licenceRow(path: string, s: Source, triangles: number, changed: string, used: string): string {
-  const licence = licenceOf(s);
+/** The licence of something made out of several models: the one that asks the most. */
+const strictest = (all: readonly Source[]): string => ['CC BY-SA 4.0', 'CC BY 4.0', 'CC0'].find((l) => all.some((s) => licenceOf(s) === l))!;
+const authors = (all: readonly Source[]): string => [...new Set(all.filter((s) => licenceOf(s) !== 'CC0').map((s) => s.author.name))].join(', ');
+
+/** The row of ASSET_LICENSES.md, for a file made out of one model or of several. */
+export function licenceRow(path: string, from: Source | readonly Source[], triangles: number, changed: string, used: string): string {
+  const all = Array.isArray(from) ? (from as readonly Source[]) : [from as Source];
+  const licence = strictest(all);
   const n = (v: number): string => v.toLocaleString('en-US');
-  const cut = triangles < s.faces * 0.97 ? `simplified from ${n(s.faces)} to ${n(triangles)} triangles` : 'packed and optimised';
-  return `| \`${path}\` | Sketchfab "${s.name}" by ${s.author.name} (${s.page}); ${[cut, changed, used].filter(Boolean).join('; ')} | ${licence}${licence === 'CC0' ? '' : ` (attribution: ${s.author.name})`} |`;
+  const faces = all.reduce((sum, s) => sum + s.faces, 0);
+  const cut = all.length > 1 ? `parts of them, ${n(triangles)} triangles` : triangles < faces * 0.97 ? `simplified from ${n(faces)} to ${n(triangles)} triangles` : 'packed and optimised';
+  const named = all.map((s) => `"${s.name}" by ${s.author.name} (${s.page})`).join(', ');
+  return `| \`${path}\` | Sketchfab ${named}; ${[cut, changed, used].filter(Boolean).join('; ')} | ${licence}${licence === 'CC0' ? '' : ` (attribution: ${authors(all)})`} |`;
 }
 
 /** Puts a row into the table that follows `heading`, in place of an older one for the same file. */
@@ -237,6 +244,21 @@ export function putCredit(tsx: string, paragraph: string): string {
   return lines.join('\n');
 }
 
+const paragraphOf = (tsx: string, level: string): string => tsx.split('\n').find((l) => l.startsWith(`        <p>${html(level)}: `)) ?? '';
+/** A level's paragraph with more models in it. What it says already stays as it is: the older ones were written by hand. */
+export function moreCredit(tsx: string, level: string, models: readonly Source[], note: string): string {
+  const old = paragraphOf(tsx, level);
+  if (!old) return creditOf(level, models, note);
+  const added = models.filter((m) => !old.includes(m.page.replace('https://', '')));
+  if (added.length === 0) return old;
+  const more = creditOf(level, added, note);
+  return `${old.slice(0, old.lastIndexOf('.</p>'))}; ${more.slice(more.indexOf('&ldquo;'))}`;
+}
+/** The models a level's paragraph names now and would no longer: whoever made something that is used must not lose their name. */
+export function lostCredits(tsx: string, level: string, paragraph: string): string[] {
+  return [...paragraphOf(tsx, level).matchAll(/&ldquo;.*?&rdquo;/g)].map((m) => m[0]).filter((name) => !paragraph.includes(name));
+}
+
 const sourceOf = (name: string): Source => JSON.parse(readFileSync(join(DOWNLOADS, name, 'source.json'), 'utf8')) as Source;
 /** Triangles in a GLB, read from its header. */
 function trianglesOf(path: string): number {
@@ -249,29 +271,42 @@ function record(level: string, name: string, opt: (flag: string, def: string) =>
   const folder = join(ROOT, 'content/stages', level);
   const listed = join(folder, 'assets.json');
   const title = (JSON.parse(readFileSync(join(folder, 'stage.json'), 'utf8')) as { name: string }).name;
-  const source = sourceOf(name);
-  const path = `content/shared/creatures/${opt('--file', name)}.glb`;
+  const sources = name.split(',').map(sourceOf);
+  const file = opt('--file', name.split(',')[0]!);
+  const path = `content/shared/creatures/${file}.glb`;
   const purpose = opt('--purpose', '');
   if (!purpose) throw new Error('say what it is in the level: --purpose "the balloons"');
 
-  const row = licenceRow(path, source, Math.round(trianglesOf(join(ROOT, path))), opt('--changed', ''), opt('--used', `used in ${title}, ${purpose}`));
+  const row = licenceRow(path, sources, Math.round(trianglesOf(join(ROOT, path))), opt('--changed', ''), opt('--used', `used in ${title}, ${purpose}`));
   const licences = join(ROOT, 'ASSET_LICENSES.md');
-  writeFileSync(licences, putRow(readFileSync(licences, 'utf8'), '### Sketchfab models of the newer levels', row));
-
-  const assets = JSON.parse(readFileSync(listed, 'utf8')) as { files: { path: string; license: string; author: string; source: string; purpose: string }[] };
-  const entry = { path: `../../shared/creatures/${opt('--file', name)}.glb`, license: licenceOf(source), author: source.author.name, source: source.page, purpose };
-  const old = assets.files.findIndex((f) => f.path === entry.path);
-  if (old >= 0) assets.files[old] = entry;
-  else assets.files.push(entry);
-  writeFileSync(listed, `${JSON.stringify(assets, null, 2)}\n`);
-
-  // Every Sketchfab model the level lists, by the pages of the downloads.
-  const known = new Map(readdirSync(DOWNLOADS).filter((d) => existsSync(join(DOWNLOADS, d, 'source.json'))).map((d) => [sourceOf(d).page, sourceOf(d)]));
-  const models = [...new Set(assets.files.map((f) => f.source))].flatMap((page) => known.get(page) ?? []);
   const screens = join(ROOT, 'src/ui/menus/screens.tsx');
-  const credit = creditOf(title, models, opt('--note', ''));
-  writeFileSync(screens, putCredit(readFileSync(screens, 'utf8'), credit));
-  console.log(`${row}\n\n${credit.trim()}\n\nwritten: ASSET_LICENSES.md, content/stages/${level}/assets.json, src/ui/menus/screens.tsx`);
+  const tsx = readFileSync(screens, 'utf8');
+  // Everything is worked out first and written at the end: a refusal leaves no half of it behind.
+  const write: [string, string][] = [[licences, putRow(readFileSync(licences, 'utf8'), '### Sketchfab models of the newer levels', row)]];
+
+  // The older worlds have no list of their own: theirs are in ASSET_LICENSES.md alone, and their credits grow by hand.
+  const pages = sources.map((s) => s.page);
+  const hasList = existsSync(listed);
+  let credit = hasList ? '' : moreCredit(tsx, title, sources, opt('--note', ''));
+  if (hasList) {
+    const assets = JSON.parse(readFileSync(listed, 'utf8')) as { files: { path: string; license: string; author: string; source: string; purpose: string }[] };
+    const entry = { path: `../../shared/creatures/${file}.glb`, license: strictest(sources), author: [...new Set(sources.map((s) => s.author.name))].join(', '), source: pages.join(', '), purpose };
+    const old = assets.files.findIndex((f) => f.path === entry.path);
+    if (old >= 0) assets.files[old] = entry;
+    else assets.files.push(entry);
+    write.push([listed, `${JSON.stringify(assets, null, 2)}\n`]);
+    pages.splice(0, pages.length, ...assets.files.flatMap((f) => f.source.split(', ')));
+    // Every Sketchfab model of the level, by the pages of the downloads.
+    const known = new Map(readdirSync(DOWNLOADS).filter((d) => existsSync(join(DOWNLOADS, d, 'source.json'))).map((d) => [sourceOf(d).page, sourceOf(d)]));
+    const strangers = pages.filter((page) => page.includes('sketchfab.com') && !known.has(page));
+    if (strangers.length > 0) throw new Error(`no download in assets/external/sketchfab has these pages, so their authors are not known: ${strangers.join(', ')}`);
+    credit = creditOf(title, [...new Set(pages)].flatMap((page) => known.get(page) ?? []), opt('--note', ''));
+    const lost = lostCredits(tsx, title, credit);
+    if (lost.length > 0) throw new Error(`the credits of ${title} would lose ${lost.join(', ')}: list them in content/stages/${level}/assets.json, or take them out of src/ui/menus/screens.tsx if the level no longer uses them`);
+  }
+  write.push([screens, putCredit(tsx, credit)]);
+  for (const [path, text] of write) writeFileSync(path, text);
+  console.log(`${row}\n\n${credit.trim()}\n\nwritten: ASSET_LICENSES.md, ${hasList ? `content/stages/${level}/assets.json, ` : ''}src/ui/menus/screens.tsx`);
 }
 
 // ----------------------------------------------------------------

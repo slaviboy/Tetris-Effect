@@ -1,0 +1,25 @@
+{
+  "uid": "f58e8b6d733e4b0586e5b7db847b89e7",
+  "name": "Realistic fir trees pack (LODS, gameready)",
+  "page": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7",
+  "author": {
+    "name": "LOLIPOP",
+    "username": "lolipop_1707",
+    "profile": "https://sketchfab.com/lolipop_1707"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic fir trees pack (LODS, gameready)\" by LOLIPOP (https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 110986,
+  "vertices": 90600,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fir-trees-pack.gltf.zip",
+      "md5": "1d5a3e3a434626aa087d85532f4ef9dc",
+      "size": 48343263,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

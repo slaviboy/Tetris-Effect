@@ -199,6 +199,8 @@ export const settingsSchema = z.object({
       particleDensity: n(0, 2, 1),
       environmentDetail: e(['low', 'medium', 'high', 'ultra'] as const, 'high'),
       reflections: e(['off', 'low', 'high', 'ultra'] as const, 'low'),
+      /** What the worlds' animals and things are: solid 3D models, or thousands of dots on the same models. */
+      objects: e(['solid', 'dots'] as const, 'solid'),
       ambientOcclusion: b(false),
       postProcessing: b(true),
       motionBlur: n(0, 1, 0),

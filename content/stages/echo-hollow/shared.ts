@@ -26,6 +26,9 @@ export const cast = <T>(n: unknown): T => n as T;
 
 export type U1 = ReturnType<typeof floatUniform>;
 
+/** Things in the cave that can glow of themselves and light the rock round them, all together. */
+export const GLOWS = 8;
+
 /** How a pulse of sound lights the rock. */
 export const zEcho = z.object({
   /** World units a second. A QUAD's light takes `reach / speed` seconds to the far galleries. */
@@ -72,6 +75,8 @@ export const HOLLOW_DEFAULTS: HollowOptions = {
 
 export interface Hollow {
   readonly options: HollowOptions;
+  /** The player has things drawn as solid 3D models: rock, crystals, bats. What hides what is then told by the picture's own depth. */
+  readonly solid: boolean;
   readonly cave: Cave;
   readonly colonies: readonly Colony[];
   readonly echo: EchoRing;
@@ -100,7 +105,15 @@ export interface Hollow {
     readonly lamp: { value: Vector4 };
     readonly lampColor: { value: Color };
     readonly lampReach: U1;
+    /** What glows (crystals): where, and how brightly now (0: nothing there); their one colour, and how far they reach. */
+    readonly glows: ReturnType<typeof uniformArray>;
+    readonly glowColor: { value: Color };
+    readonly glowReach: U1;
   };
+  /** The numbers behind `u.glows`: whoever glows takes the next free one and writes its light. */
+  readonly glows: readonly Vector4[];
+  /** How many of them are taken. */
+  glowing: number;
   /** Advances what is shared, once a frame, whichever layer asks first. */
   tick(frame: EnvFrame): void;
   /** Copies the drops into the shaders' arrays (the lake layer owns their clock). */
@@ -142,6 +155,7 @@ async function open(ctx: EnvironmentContext, options: HollowOptions): Promise<Ho
   const b = Array.from({ length: PULSES }, () => new Vector4(0, 1, 1, 0));
   const da = Array.from({ length: DRIP_SLOTS }, () => new Vector4(0, 0, 1000, 0));
   const db = Array.from({ length: DRIP_SLOTS }, () => new Vector4(0, 0, 0, 0));
+  const glows = Array.from({ length: GLOWS }, () => new Vector4(0, 0, 0, 0));
   const u: Hollow['u'] = {
     pulseA: uniformArray(a, 'vec4'),
     pulseB: uniformArray(b, 'vec4'),
@@ -155,11 +169,17 @@ async function open(ctx: EnvironmentContext, options: HollowOptions): Promise<Ho
     lamp: uniform(new Vector4(0, 0, 0, 0)),
     lampColor: uniform(new Color('#ffb45e')),
     lampReach: floatUniform(20),
+    glows: uniformArray(glows, 'vec4'),
+    glowColor: uniform(new Color('#57b4ff')),
+    glowReach: floatUniform(24),
   };
   let last = Number.NaN;
   let begun = false;
   return {
     options,
+    solid: ctx.quality.objects === 'solid',
+    glows,
+    glowing: 0,
     cave,
     colonies: colonies(cave, options.colonies, options.seed),
     echo,
@@ -218,7 +238,7 @@ export function showSight(h: Hollow, sight: Sight): void {
 
 // ---- Shaders ------------------------------------------------------------------------------------
 
-const at4 = (array: ReturnType<typeof uniformArray>, i: number): V4 => cast<V4>((array as unknown as { element(n: Node<'int'>): unknown }).element(cast<Node<'int'>>(int(i))));
+export const at4 = (array: ReturnType<typeof uniformArray>, i: number): V4 => cast<V4>((array as unknown as { element(n: Node<'int'>): unknown }).element(cast<Node<'int'>>(int(i))));
 
 /** Where a mirrored point really is: what is seen under the lake is above it. */
 export const unmirror = (p: V3, lake: number): V3 => cast<V3>(vec3(p.x, float(lake).add(abs(p.y.sub(lake))), p.z));
@@ -228,6 +248,8 @@ export interface EchoNodes {
   readonly light: F;
   /** The crests alone: what moves the points and catches the water. */
   readonly crest: F;
+  /** Where the light comes from, every pulse by its share: as long as the light is strong when it all comes from one side. */
+  readonly way: V3;
 }
 
 /**
@@ -240,6 +262,7 @@ export function echoLight(h: Hollow, p: V3, n?: V3, rings?: { readonly light: nu
   const s = h.options.echo;
   let light: F = cast<F>(float(0));
   let crest: F = cast<F>(float(0));
+  let way: V3 = cast<V3>(vec3(0, 0, 0));
   const great = PULSE_SLOTS.great;
   for (let i = 0; i < PULSES; i++) {
     const a = at4(h.u.pulseA, i);
@@ -257,6 +280,7 @@ export function echoLight(h: Hollow, p: V3, n?: V3, rings?: { readonly light: nu
     crest = cast<F>(crest.add(own.mul(shell)));
     let sum = own.mul(shell.add(exp(t.div(-s.cool)).mul(s.ember)).add(exp(t.div(b.z.negate())).mul(s.after))).mul(faces);
     if (rings) sum = sum.add(own.mul(exp(t.div(-rings.seconds))).mul(rings.light));
+    way = cast<V3>(way.sub(v.div(d).mul(sum)));
     if (i < great) {
       // Only the great ones come back.
       const wall = min(b.y.mul(0.92), s.wall);
@@ -267,7 +291,7 @@ export function echoLight(h: Hollow, p: V3, n?: V3, rings?: { readonly light: nu
     }
     light = cast<F>(light.add(sum));
   }
-  return { light, crest };
+  return { light, crest, way };
 }
 
 /** Light of the lantern, if one burns, on rock at `p` that faces `n`: the only light here that shows a colour for what it is. */

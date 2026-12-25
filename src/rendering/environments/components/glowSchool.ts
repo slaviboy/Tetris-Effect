@@ -1,11 +1,14 @@
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
-import { attribute, cameraWorldMatrix, cos, dot, float, fract, length, max, mix, mrt, sin, smoothstep, step, uniform, vec3, vec4 } from 'three/tsl';
+import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
+import { abs, attribute, cameraPosition, cameraWorldMatrix, cos, dot, float, fract, length, max, mix, mrt, normalize, positionWorld, sin, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { z } from 'zod';
-import type { ComponentFactory } from '../../../sdk/types';
+import type { ComponentFactory, EnvironmentComponent, EnvironmentContext } from '../../../sdk/types';
+import { environmentUniforms } from '../../shaders/environmentUniforms';
 import { additiveFog, frameUniforms } from '../../shaders/uniforms';
 import { colorUniform, scaledCount, seeded, zColor, zVec3 } from './common';
+import { fishBody, fishPicture, lightOrgans, poseFish, shoalOf, type FishBody } from './fishBody';
 import { RevealTracker } from './modelMotion';
+import { revealMask } from './reveal';
 
 const TAU = Math.PI * 2;
 
@@ -55,6 +58,20 @@ const schema = z.object({
       to: z.number().min(0).max(1).default(0.1),
       unlock: z.number().min(0).max(2).default(2),
       hold: z.number().positive().default(24),
+    })
+    .optional(),
+  /**
+   * The same fish for a player who has things drawn as solid 3D models (SDK 1.11): the scan of a
+   * real one (`scripts/fish-model.ts`), dark against dark water, with two rows of light organs along
+   * its belly in the school's colours. `size` is its length against that of its streak, `light` what
+   * falls on its skin, `organs` how brightly it glows.
+   */
+  solid: z
+    .object({
+      src: z.string(),
+      size: z.number().positive().default(1.15),
+      light: z.number().min(0).default(0.7),
+      organs: z.number().min(0).default(5),
     })
     .optional(),
   seed: z.number().default(1),
@@ -111,59 +128,105 @@ export const glowSchoolComponent: ComponentFactory<Params> = {
   description: 'Glowing fish as streaks of light: a school swimming a loop or a vortex circling in the view plane; can arrive with game progress.',
   schema,
   create(ctx, p) {
-    const n = Math.max(1, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles));
-    const rand = seeded(p.seed * 977);
-    const corner = new Float32Array(n * 8);
-    const seedA = new Float32Array(n * 4);
-    const position = new Float32Array(n * 12);
-    const index = new Uint32Array(n * 6);
-    const C = [-1, -1, 1, -1, 1, 1, -1, 1];
-    for (let i = 0; i < n; i++) {
-      const s = rand();
-      for (let k = 0; k < 4; k++) {
-        corner[(i * 4 + k) * 2] = C[k * 2]!;
-        corner[(i * 4 + k) * 2 + 1] = C[k * 2 + 1]!;
-        seedA[i * 4 + k] = s;
-      }
-      index.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+    const src = ctx.quality.objects === 'solid' ? p.solid?.src : undefined;
+    return src ? ctx.assets.loadGLTF(src).then((gltf) => school(ctx, p, fishBody(gltf.scene, ctx.quality.detail === 'low' ? 'far' : 'middle'), () => ctx.assets.release(src))) : school(ctx, p, null, () => undefined);
+  },
+};
+
+/** A square for every fish, which the shader draws out into a streak. */
+function streaks(seeds: Float32Array): BufferGeometry {
+  const n = seeds.length;
+  const corner = new Float32Array(n * 8);
+  const seedA = new Float32Array(n * 4);
+  const position = new Float32Array(n * 12);
+  const index = new Uint32Array(n * 6);
+  const C = [-1, -1, 1, -1, 1, 1, -1, 1];
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 4; k++) {
+      corner[(i * 4 + k) * 2] = C[k * 2]!;
+      corner[(i * 4 + k) * 2 + 1] = C[k * 2 + 1]!;
+      seedA[i * 4 + k] = seeds[i]!;
     }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(position, 3));
-    geometry.setAttribute('corner', new BufferAttribute(corner, 2));
-    geometry.setAttribute('fseed', new BufferAttribute(seedA, 1));
-    geometry.setIndex(new BufferAttribute(index, 1));
-    const u = { presence: uniform(1), reveal: uniform(p.reveal ? 0 : 1), brightness: uniform(p.brightness) };
-    const time = ctx.uniforms.time;
-    const s1 = attribute<'float'>('fseed', 'float');
-    const s2 = fract(s1.mul(7.31).add(0.17));
-    const s3 = fract(s1.mul(13.7).add(0.41));
-    const s4 = fract(s1.mul(3.17).add(0.73));
-    const s5 = fract(s1.mul(23.3).add(0.29));
-    const m = p.motion;
-    let pos: Node<'vec3'>;
-    let dir: Node<'vec3'>;
-    if (m.kind === 'vortex') {
-      const [r0, r1] = m.radius;
-      const r = float(r0).add(s1.pow(0.7).mul(r1 - r0));
-      const w = float(m.speed).mul(float(r0).div(r).sqrt());
-      const a = s2.mul(TAU).add(time.mul(w)).add(sin(time.mul(0.13).add(s3.mul(6))).mul(0.15));
-      const breath = r.mul(sin(time.mul(0.2).add(s4.mul(6))).mul(0.05).add(1));
-      pos = vec3(cos(a).mul(breath).add(m.center[0]), sin(a).mul(breath).mul(m.squash).add(m.center[1]), s5.sub(0.5).mul(m.depth).add(m.center[2]).add(sin(time.mul(0.3).add(s1.mul(9))).mul(1.2)));
-      dir = vec3(sin(a).negate(), cos(a).mul(m.squash), 0).mul(Math.sign(m.speed) || 1);
-    } else {
-      const sign = m.clockwise ? -1 : 1;
-      const mean = (m.radius[0] + m.radius[2]) / 2;
-      const phi = time.mul((sign * m.speed) / mean).sub(s1.mul(0.35));
-      const centre = (q: Node<'float'>) => vec3(cos(q).mul(m.radius[0]).add(m.center[0]), sin(q.mul(2)).mul(m.radius[1] * 0.5).add(m.center[1]), sin(q).mul(m.radius[2]).add(m.center[2]));
-      dir = centre(phi.add(sign * 0.01)).sub(centre(phi));
-      pos = centre(phi).add(
-        vec3(
-          sin(s2.mul(TAU).add(time.mul(0.4))).mul(s3.sub(0.5).mul(2 * m.spread[0])),
-          sin(s4.mul(TAU).add(time.mul(0.33))).mul(s5.sub(0.5).mul(2 * m.spread[1])),
-          cos(s3.mul(TAU).add(time.mul(0.37))).mul(s2.sub(0.5).mul(2 * m.spread[2])),
-        ),
-      );
-    }
+    index.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(position, 3));
+  geometry.setAttribute('corner', new BufferAttribute(corner, 2));
+  geometry.setAttribute('fseed', new BufferAttribute(seedA, 1));
+  geometry.setIndex(new BufferAttribute(index, 1));
+  return geometry;
+}
+
+function school(ctx: EnvironmentContext, p: Params, body: FishBody | null, letGo: () => void): EnvironmentComponent {
+  const n = Math.max(1, scaledCount(p.count, ctx.quality.detail, ctx.quality.particles));
+  const rand = seeded(p.seed * 977);
+  const seeds = Float32Array.from({ length: n }, () => rand());
+  const geometry = body ? shoalOf(body, n, { fseed: { data: seeds, size: 1 } }) : streaks(seeds);
+  const u = { presence: uniform(1), reveal: uniform(p.reveal ? 0 : 1), brightness: uniform(p.brightness) };
+  const time = ctx.uniforms.time;
+  const s1 = attribute<'float'>('fseed', 'float');
+  const s2 = fract(s1.mul(7.31).add(0.17));
+  const s3 = fract(s1.mul(13.7).add(0.41));
+  const s4 = fract(s1.mul(3.17).add(0.73));
+  const s5 = fract(s1.mul(23.3).add(0.29));
+  const m = p.motion;
+  let pos: Node<'vec3'>;
+  let dir: Node<'vec3'>;
+  if (m.kind === 'vortex') {
+    const [r0, r1] = m.radius;
+    const r = float(r0).add(s1.pow(0.7).mul(r1 - r0));
+    const w = float(m.speed).mul(float(r0).div(r).sqrt());
+    const a = s2.mul(TAU).add(time.mul(w)).add(sin(time.mul(0.13).add(s3.mul(6))).mul(0.15));
+    const breath = r.mul(sin(time.mul(0.2).add(s4.mul(6))).mul(0.05).add(1));
+    pos = vec3(cos(a).mul(breath).add(m.center[0]), sin(a).mul(breath).mul(m.squash).add(m.center[1]), s5.sub(0.5).mul(m.depth).add(m.center[2]).add(sin(time.mul(0.3).add(s1.mul(9))).mul(1.2)));
+    dir = vec3(sin(a).negate(), cos(a).mul(m.squash), 0).mul(Math.sign(m.speed) || 1);
+  } else {
+    const sign = m.clockwise ? -1 : 1;
+    const mean = (m.radius[0] + m.radius[2]) / 2;
+    const phi = time.mul((sign * m.speed) / mean).sub(s1.mul(0.35));
+    const centre = (q: Node<'float'>) => vec3(cos(q).mul(m.radius[0]).add(m.center[0]), sin(q.mul(2)).mul(m.radius[1] * 0.5).add(m.center[1]), sin(q).mul(m.radius[2]).add(m.center[2]));
+    dir = centre(phi.add(sign * 0.01)).sub(centre(phi));
+    pos = centre(phi).add(
+      vec3(
+        sin(s2.mul(TAU).add(time.mul(0.4))).mul(s3.sub(0.5).mul(2 * m.spread[0])),
+        sin(s4.mul(TAU).add(time.mul(0.33))).mul(s5.sub(0.5).mul(2 * m.spread[1])),
+        cos(s3.mul(TAU).add(time.mul(0.37))).mul(s2.sub(0.5).mul(2 * m.spread[2])),
+      ),
+    );
+  }
+  const len = s3.mul(p.length[1] - p.length[0]).add(p.length[0]);
+  // Fish join one by one as the reveal rises (each has its own threshold), shrinking from nothing.
+  const joined = smoothstep(s4.mul(0.9), s4.mul(0.9).add(0.1), u.reveal);
+  const material = new MeshBasicNodeMaterial();
+  const tw = sin(time.mul(s2.mul(4).add(1.5)).add(s5.mul(TAU))).mul(p.twinkle * 0.5).add(1 - p.twinkle * 0.5);
+  const tint = mix(colorUniform(p.color), colorUniform(p.colorB), step(0.6, s3));
+  const breathe = frameUniforms.bass.mul(frameUniforms.reactivity).mul(0.12).add(0.94);
+  if (body && p.solid) {
+    // One that climbs or dives turns its belly to the player: that is where its lights are.
+    const pose = poseFish({
+      at: pos,
+      ahead: normalize(dir),
+      up: vec3(0, 1, -0.5),
+      length: len.mul(p.solid.size).mul(joined),
+      beat: time.mul(s3.mul(3).add(7)).add(s5.mul(TAU)),
+    });
+    material.positionNode = pose.position;
+    const own = fishPicture(body.map);
+    const facing = dot(normalize(varying(pose.normal)), normalize(cameraPosition.sub(positionWorld)));
+    const above = normalize(varying(pose.normal)).y.mul(step(0, facing).mul(2).sub(1)).mul(0.5).add(0.5);
+    // No red comes down here: of its colours only light and dark are left.
+    const marks = dot(own.color, vec3(0.2, 0.55, 0.25));
+    const rim = float(1).sub(abs(facing)).pow(3).mul(0.3);
+    const dusk = mix(float(0.55), float(1), environmentUniforms.daylight);
+    const skin = varying(tint).mul(marks.mul(above.mul(0.85).add(0.15)).add(rim)).mul(p.solid.light).mul(dusk);
+    const organs = varying(tint.mul(tw)).mul(lightOrgans()).mul(breathe).mul(p.solid.organs);
+    material.colorNode = vec4(skin.add(organs).mul(u.brightness), 1);
+    material.mrtNode = mrt({ emissive: vec4(organs.mul(u.brightness).mul(p.bloom), 1) });
+    material.opacityNode = revealMask(u.presence).mul(step(0.5, own.there));
+    material.alphaTest = 0.5;
+    material.side = DoubleSide;
+    material.userData.ownNight = true;
+  } else {
     // A streak along the motion as seen on screen.
     const cr = attribute<'vec2'>('corner', 'vec2');
     const right = cameraWorldMatrix.mul(vec4(1, 0, 0, 0)).xyz;
@@ -173,17 +236,9 @@ export const glowSchoolComponent: ComponentFactory<Params> = {
     const sl = max(length(vec3(sx, sy, 0)), 1e-4);
     const ax = right.mul(sx.div(sl)).add(up.mul(sy.div(sl)));
     const px = right.mul(sy.div(sl).negate()).add(up.mul(sx.div(sl)));
-    const len = s3.mul(p.length[1] - p.length[0]).add(p.length[0]);
-    // Fish join one by one as the reveal rises (each has its own threshold), shrinking from nothing.
-    const joined = smoothstep(s4.mul(0.9), s4.mul(0.9).add(0.1), u.reveal);
-    const offset = ax.mul(cr.x.mul(len.mul(0.5))).add(px.mul(cr.y.mul(len.mul(p.width * 0.5)))).mul(joined);
-    const material = new MeshBasicNodeMaterial();
-    material.positionNode = pos.add(offset);
+    material.positionNode = pos.add(ax.mul(cr.x.mul(len.mul(0.5))).add(px.mul(cr.y.mul(len.mul(p.width * 0.5)))).mul(joined));
     const rr = length(vec3(cr.x, cr.y, 0));
     const shape = smoothstep(1, 0, rr).pow(1.8).add(smoothstep(0.35, 0, rr).mul(0.9));
-    const tw = sin(time.mul(s2.mul(4).add(1.5)).add(s5.mul(TAU))).mul(p.twinkle * 0.5).add(1 - p.twinkle * 0.5);
-    const tint = mix(colorUniform(p.color), colorUniform(p.colorB), step(0.6, s3));
-    const breathe = frameUniforms.bass.mul(frameUniforms.reactivity).mul(0.12).add(0.94);
     const light = tint.mul(shape).mul(tw).mul(breathe).mul(u.brightness).mul(u.presence).mul(joined);
     material.colorNode = vec4(additiveFog(light), 1);
     material.blending = AdditiveBlending;
@@ -191,32 +246,33 @@ export const glowSchoolComponent: ComponentFactory<Params> = {
     material.mrtNode = mrt({ emissive: vec4(light.mul(p.bloom), 1) });
     material.transparent = true;
     material.depthWrite = false;
-    const mesh = new Mesh(geometry, material);
-    mesh.frustumCulled = false;
-    mesh.renderOrder = 2;
-    mesh.name = 'glow-school:particles';
-    const reveal = new RevealTracker(p.reveal, 3);
-    return {
-      object: mesh,
-      reactive: { brightness: u.brightness },
-      update(frame) {
-        u.reveal.value = reveal.update(frame.time, frame.game?.progress ?? 0, frame.dt);
-        mesh.visible = u.reveal.value > 1e-3 && u.presence.value > 1e-3;
-      },
-      onGameEvent(e) {
-        if (e.kind === 'clear' && (e.lines >= 4 || e.perfectClear)) reveal.bigClear();
-      },
-      // Event call-ins (since SDK 1.5): `reveal` calls the school in for `params.hold` seconds.
-      onCall(call) {
-        if (call.action === 'reveal') reveal.callIn(typeof call.params.hold === 'number' ? call.params.hold : (p.reveal?.hold ?? 0));
-      },
-      setPresence(v) {
-        u.presence.value = v;
-      },
-      dispose() {
-        geometry.dispose();
-        material.dispose();
-      },
-    };
-  },
-};
+  }
+  const mesh = new Mesh(geometry, material);
+  mesh.frustumCulled = false;
+  mesh.renderOrder = body ? 0 : 2;
+  mesh.name = body ? 'glow-school' : 'glow-school:particles';
+  const reveal = new RevealTracker(p.reveal, 3);
+  return {
+    object: mesh,
+    reactive: { brightness: u.brightness },
+    update(frame) {
+      u.reveal.value = reveal.update(frame.time, frame.game?.progress ?? 0, frame.dt);
+      mesh.visible = u.reveal.value > 1e-3 && u.presence.value > 1e-3;
+    },
+    onGameEvent(e) {
+      if (e.kind === 'clear' && (e.lines >= 4 || e.perfectClear)) reveal.bigClear();
+    },
+    // Event call-ins (since SDK 1.5): `reveal` calls the school in for `params.hold` seconds.
+    onCall(call) {
+      if (call.action === 'reveal') reveal.callIn(typeof call.params.hold === 'number' ? call.params.hold : (p.reveal?.hold ?? 0));
+    },
+    setPresence(v) {
+      u.presence.value = v;
+    },
+    dispose() {
+      geometry.dispose();
+      material.dispose();
+      letGo();
+    },
+  };
+}

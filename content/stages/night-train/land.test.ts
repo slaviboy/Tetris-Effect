@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EDGE, LAND_FAR, MARGIN, PERIOD, PIXEL, VIEW } from './country';
-import { HORIZON, columnWidth, dotPixels, landDots, landGrid, meshRows, packed } from './land';
+import { dotPixels, landDots, packed } from './land';
+import { HORIZON, columnWidth, landGrid, meshRows } from './landMesh';
 import { num, valueOf } from './maths';
 
 describe('the ground under the dots', () => {

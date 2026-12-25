@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three/webgpu';
-import { buildPath, orderedStops, pathCycle, pathState, strollTime } from '../rendering/environments/components/modelMotion';
+import { aheadOf, buildPath, herdRounds, orderedStops, pathCycle, pathState, strollTime } from '../rendering/environments/components/modelMotion';
 import savanna from '../../content/stages/savanna-dawn/stage.json';
 
 /**
@@ -33,6 +33,12 @@ const BODY: Record<string, { length: number; width: number }> = {
   'giraffe-browsing': { length: 2, width: 0.63 },
   rhino: { length: 2.65, width: 0.69 },
   lion: { length: 2.5, width: 0.7 },
+};
+
+/** The same for the models of other worlds whose herds turn round when they are drawn as solid bodies. */
+const TURNING: Record<string, { length: number; width: number }> = {
+  'elk.glb': { length: 2.27, width: 0.62 },
+  'maiasaura.glb': { length: 5.2, width: 0.82 },
 };
 
 interface Animal {
@@ -173,6 +179,57 @@ describe('Savanna Dawn: the herds', () => {
         const rate = (inst.walk!.speed / (g.stride * inst.scale)) * g.seconds;
         expect(rate, `${id} at scale ${inst.scale}`).toBeGreaterThan(0.55);
         expect(rate, `${id} at scale ${inst.scale}`).toBeLessThan(1.25);
+      }
+  });
+});
+
+describe('herds that turn round where their walk ends, drawn as solid bodies', () => {
+  const manifests = import.meta.glob<{ id: string; environment: { layers: Layer[] } }>('../../content/stages/*/stage.json', { eager: true, import: 'default' });
+  const herds = Object.values(manifests).flatMap((stage) =>
+    stage.environment.layers.flatMap((layer) => {
+      const solid = (layer.params as { solid?: { turn?: boolean; keep?: boolean } }).solid ?? {};
+      if (layer.type !== 'model' || !['particles', 'surface'].includes(layer.params.render ?? '') || solid.turn === false || solid.keep) return [];
+      const walking = (layer.params.instances ?? []).filter((i) => i.walk && !i.pass && !i.walk.closed && (i.walk as { fade?: number }).fade !== 0 && (i as { snapToGround?: boolean }).snapToGround !== false);
+      return walking.length > 1 ? [{ name: `${stage.id}/${layer.id}`, model: (layer.params as unknown as { src: string }).src.split('/').pop()!, walking }] : [];
+    }),
+  );
+
+  it('are known to this test', () => {
+    expect(herds.length).toBeGreaterThanOrEqual(3);
+    // One that is not here: measure its length and width at scale 1 (`node scripts/models.ts look <file>`).
+    for (const h of herds) expect(TURNING, h.name).toHaveProperty([h.model]);
+  });
+
+  it.each(herds.map((h) => [h.name, h] as const))('never walk through each other in twenty minutes: %s', (_name, herd) => {
+    const body = TURNING[herd.model]!;
+    const at = (v: Vec): Vector3 => new Vector3(v[0], 0, v[2]);
+    const largest = Math.max(...herd.walking.map((i) => i.scale));
+    const rounds = herdRounds(
+      herd.walking.map(({ position, walk: w }) => ({ points: [at(position), ...(w!.via ?? []).map(at), at(w!.to)], smooth: w!.smooth ?? false, speed: w!.speed, phase: w!.phase ?? 0, stops: w!.stops ?? [], ease: w!.ease ?? 1.2 })),
+      body.length * largest,
+    );
+    const p = new Vector3();
+    const heading = new Vector3();
+    const all: Animal[] = rounds.map((r, i) => {
+      const { scale, walk: w } = herd.walking[i]!;
+      const state = (t: number): ReturnType<typeof pathState> => aheadOf(pathState(strollTime(t - r.late, w!.stroll ?? 0, i * 2.4).time, r.plan), r.ahead, r.plan.length);
+      return {
+        name: `${i}`,
+        layer: herd.name,
+        length: body.length * scale,
+        width: body.width * scale,
+        pace: (t) => state(t).pace,
+        at: (t) => {
+          r.path.sample(state(t).distance, p, heading);
+          return { x: p.x, z: p.z, hx: heading.x, hz: heading.z };
+        },
+      };
+    });
+    for (let i = 0; i < all.length; i++)
+      for (let k = i + 1; k < all.length; k++) {
+        let least = Infinity;
+        for (let t = 0; t < 1200; t += 0.75) least = Math.min(least, air(all[i]!, all[k]!, t));
+        expect(least, `${i} and ${k}`).toBeGreaterThan(0.5);
       }
   });
 });

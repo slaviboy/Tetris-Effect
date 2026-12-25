@@ -6,6 +6,139 @@ import { AnimationClip, AnimationMixer, CatmullRomCurve3, Matrix3, Matrix4, Prop
  * their own clip, easing in and out), and procedural bone oscillation.
  */
 
+/** Where the player looks from: a way back is laid on the side that is farther from here. */
+const VIEWER = new Vector3(0, 0, 31);
+
+/** A walk of one of a herd, as it was laid: a way that ends somewhere, and how it is walked. */
+export interface HerdWalk extends Omit<PathPlan, 'length'> {
+  readonly points: readonly Vector3[];
+  /** Whether the points are joined in a curve. */
+  readonly smooth: boolean;
+}
+/** The same walk made a round, for good. */
+export interface HerdRound {
+  readonly path: PathShape;
+  /** The clock of the whole herd, over this round's own length: the same for all of them at any time but for `ahead`. */
+  readonly plan: PathPlan;
+  /** How far it walks ahead of that clock (share of the round, see `aheadOf`). */
+  readonly ahead: number;
+  /** Seconds it takes to notice that the others halt, or go on. */
+  readonly late: number;
+}
+
+/** The points of a way as evenly as `n` of them lie on it. */
+function evenly(path: PathShape, n: number): Vector3[] {
+  const along = new Vector3();
+  return Array.from({ length: n }, (_, k) => {
+    const p = new Vector3();
+    path.sample((k / (n - 1)) * path.length, p, along);
+    return p;
+  });
+}
+
+/**
+ * Walks that would end in plain view, made rounds: each goes out as it was laid, turns at the end,
+ * and comes home beside its way out, on the side that is farther from the player unless it would have
+ * to wade there (`wet`, how deep the water is at a place). A creature made of dots can scatter where
+ * its walk ends; a solid one has to turn round. A way that all but comes
+ * back by itself is closed instead. All of a herd make the same turn, so that they come out of it as
+ * far from each other as they went in; `gap` is the room between the ways out and the ways back.
+ * `spread` is how far apart, side by side, the outermost of them walk.
+ */
+export function outAndBack(ways: readonly PathShape[], gap: number, wet: (x: number, z: number) => number = () => 0): { rounds: Vector3[][]; spread: number } {
+  const n = 14;
+  const laid = ways.map((w) => evenly(w, n));
+  const middle = laid[0]!.map((_, k) => laid.reduce((sum, w) => sum.add(w[k]!), new Vector3()).divideScalar(laid.length));
+  const flat = (v: Vector3): Vector3 => v.setY(0).normalize();
+  const ahead = middle.map((_, k) => flat(middle[Math.min(n - 1, k + 1)]!.clone().sub(middle[Math.max(0, k - 1)]!)));
+  const start = middle[0]!;
+  const end = middle[n - 1]!;
+  // Its left or its right: the one with less water on it, and else the one that leads away from the player.
+  const heart = middle.reduce((sum, p) => sum.add(p), new Vector3()).divideScalar(n);
+  const heading = flat(end.clone().sub(start));
+  const sideOf = (t: Vector3, sign: number): Vector3 => new Vector3(-t.z * sign, 0, t.x * sign);
+  const beside = (p: Vector3, t: Vector3, sign: number): Vector3 => p.clone().addScaledVector(sideOf(t, sign), gap);
+  const wade = (sign: number): number => middle.reduce((sum, p, k) => sum + Math.max(0, wet(beside(p, ahead[k]!, sign).x, beside(p, ahead[k]!, sign).z)), 0) / n;
+  const away = (sign: number): number => beside(heart, heading, sign).distanceTo(VIEWER);
+  const drier = wade(-1) - wade(1);
+  const sign = (Math.abs(drier) > 0.05 ? drier > 0 : away(1) >= away(-1)) ? 1 : -1;
+  const across = ahead.map((t) => sideOf(t, sign));
+  const offsets = laid.map((w) => w.reduce((sum, p, k) => sum + p.clone().sub(middle[k]!).dot(across[k]!), 0) / n);
+  const spread = Math.max(...offsets) - Math.min(...offsets);
+  const comesBack = start.distanceTo(end) < 0.45 * (ways.reduce((sum, w) => sum + w.length, 0) / ways.length);
+  if (comesBack) {
+    const rounds = laid.map((way) => {
+      // Half a circle from its end to its start, out ahead of where it was going.
+      const half = way[n - 1]!.clone().sub(way[0]!).divideScalar(2);
+      const out = flat(new Vector3(-half.z, 0, half.x));
+      if (out.dot(ahead[n - 1]!) < 0) out.negate();
+      return [...way, ...[1, 2, 3].map((k) => way[0]!.clone().add(half).addScaledVector(half, Math.cos((k * Math.PI) / 4)).addScaledVector(out, half.length() * Math.sin((k * Math.PI) / 4)))];
+    });
+    return { rounds, spread };
+  }
+  const wide = gap + spread;
+  const rounds = laid.map((way) => {
+    const turn = (p: Vector3, k: number, on: 1 | -1): Vector3[] =>
+      [-1, 0, 1].map((step) => {
+        const a = (step * Math.PI) / 4;
+        return p.clone().addScaledVector(across[k]!, (wide / 2) * (1 + Math.sin(a) * on)).addScaledVector(ahead[k]!, (wide / 2) * Math.cos(a) * on);
+      });
+    return [...way, ...turn(way[n - 1]!, n - 1, 1), ...way.map((p, k) => p.clone().addScaledVector(across[k]!, wide)).reverse(), ...turn(way[0]!, 0, -1)];
+  });
+  return { rounds, spread };
+}
+
+/** Seconds the slowest of a herd takes to notice what the others do. */
+const NOTICES = 0.7;
+
+/**
+ * A herd whose walks end in plain view, walking rounds for good: in file, all by one clock, so that
+ * whoever walks behind another stays behind it however long it goes on. They keep the ways they
+ * were laid on and the distance between them, drawn apart where bodies `length` long would touch;
+ * they halt together, where the one with the most halts has them. (In dots each of them keeps a
+ * pace of its own: they pass through each other, and hardly anybody sees it.) `wet`: see `outAndBack`.
+ */
+export function herdRounds(walks: readonly HerdWalk[], length: number, wet?: (x: number, z: number) => number): HerdRound[] {
+  const ways = walks.map((w) => buildPath(w.points, false, w.smooth));
+  const { rounds, spread } = outAndBack(ways, length * 2.2, wet);
+  const paths = rounds.map((points) => buildPath(points, true, true));
+  const first = walks.reduce((best, w, i) => (w.stops.length > walks[best]!.stops.length ? i : best), 0);
+  const leader = walks[first]!;
+  const speed = walks.reduce((sum, w) => sum + w.speed, 0) / walks.length;
+  // Halts and the places they set out from were given as shares of the way out.
+  const out = ways[first]!.length / paths[first]!.length;
+  const clock = { length: paths[first]!.length, speed, stops: orderedStops(leader.stops).map((s) => ({ ...s, at: s.at * out })), ease: leader.ease };
+  const shares = walks.map((w, i) => pathState(0, { ...w, length: ways[i]!.length }).distance / paths[i]!.length);
+  // The moment of the clock at which the first of them is where it was laid.
+  let [early, late] = [0, 1];
+  for (let k = 0; k < 40; k++) {
+    const phase = (early + late) / 2;
+    if (pathState(0, { ...clock, phase }).t < shares[first]!) early = phase;
+    else late = phase;
+  }
+  const phase = (early + late) / 2;
+  const ahead = shares.map((s) => (((s - shares[first]!) % 1) + 1) % 1);
+  const file = ahead.map((_, i) => i).sort((a, b) => ahead[a]! - ahead[b]!);
+  // The last of the file is the one with the most room behind it.
+  const behind = file.map((i, k) => (k > 0 ? ahead[i]! - ahead[file[k - 1]!]! : 1 + ahead[i]! - ahead[file[file.length - 1]!]!));
+  const last = behind.indexOf(Math.max(...behind));
+  for (const i of file.splice(0, last)) {
+    ahead[i]! += 1;
+    file.push(i);
+  }
+  // Those who walk side by side on the straight are one behind the other in the turn.
+  const room = (length * 1.3 + spread + speed * NOTICES) / Math.min(...paths.map((p) => p.length));
+  file.forEach((i, k) => k > 0 && (ahead[i] = Math.max(ahead[i]!, ahead[file[k - 1]!]! + room)));
+  // More of them than the round has room for: evenly around it.
+  if (1 + ahead[file[0]!]! - ahead[file[file.length - 1]!]! < room) file.forEach((i, k) => (ahead[i] = k / file.length));
+  return paths.map((path, i) => ({
+    path,
+    plan: { ...clock, phase, length: path.length, speed: (speed * path.length) / clock.length },
+    ahead: ahead[i]!,
+    late: walks.length > 1 ? ((i * 0.618) % 1) * NOTICES : 0,
+  }));
+}
+
 export interface InPlaceClip {
   readonly clip: AnimationClip;
   /** Ground speed the clip walked at, in the root object's units per second (0 when it stood still). */
@@ -295,6 +428,8 @@ export interface PathState {
   readonly t: number;
   /** World distance covered along the path. */
   readonly distance: number;
+  /** How many times it has been round before (a whole number, below 0 before the start). */
+  readonly laps: number;
   /** Speed factor, 0 (stopped) to 1 (cruising). */
   readonly pace: number;
   /** Index (into the sorted stops) of the stop being approached, held or left; -1 when cruising far from any. */
@@ -352,6 +487,7 @@ export function pathState(time: number, plan: PathPlan): PathState {
   const segs = segments(plan, stops);
   const cycle = segs.reduce((s, g) => s + g.duration, 0) + stops.reduce((s, x) => s + x.for, 0);
   let tau = (((plan.phase * cycle + time) % cycle) + cycle) % cycle;
+  const laps = Math.round((plan.phase * cycle + time - tau) / cycle);
   const v = plan.speed;
   for (let k = 0; k < segs.length; k++) {
     const g = segs[k]!;
@@ -383,14 +519,21 @@ export function pathState(time: number, plan: PathPlan): PathState {
         stopTime = stops[k - 1]!.for + s;
       }
       const distance = g.from * plan.length + dist;
-      return { t: plan.length > 0 ? distance / plan.length : 0, distance, pace, stop, stopTime };
+      return { t: plan.length > 0 ? distance / plan.length : 0, distance, laps, pace, stop, stopTime };
     }
     tau -= g.duration;
     const st = stops[k]!;
-    if (tau < st.for) return { t: st.at, distance: st.at * plan.length, pace: 0, stop: k, stopTime: tau };
+    if (tau < st.for) return { t: st.at, distance: st.at * plan.length, laps, pace: 0, stop: k, stopTime: tau };
     tau -= st.for;
   }
-  return { t: 0, distance: 0, pace: 1, stop: -1, stopTime: 0 };
+  return { t: 0, distance: 0, laps, pace: 1, stop: -1, stopTime: 0 };
+}
+
+/** The state of one that walks a share of the round ahead of another by the same clock, on a round `length` long. */
+export function aheadOf(state: PathState, share: number, length: number): PathState {
+  const t = state.t + share;
+  const lap = Math.floor(t);
+  return { ...state, t: t - lap, distance: (t - lap) * length, laps: state.laps + lap };
 }
 
 /**

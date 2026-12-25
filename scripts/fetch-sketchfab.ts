@@ -9,7 +9,7 @@
  *
  *   node scripts/fetch-sketchfab.ts <uid> <name> [--max-texture 1024] [--max-triangles 60000] [--clips <a,b,...>] [--drop-tracks <node,...>] [--rest-pose <clip>]
  *     [--keep <box;box>] [--drop <box;box>] [--pale 0.08] [--pieces 1] [--stand] [--paint <material=#rrggbb,...>]
- *     [--nearest <point;…|point;…>] [--without <material,...>] [--pane <box;box>] [--straighten <point;point;...>] [--shorten <behind,share>] [--far <triangles>] [--as <name>]
+ *     [--nearest <point;…|point;…>] [--without <material,...>] [--cards <material,...>] [--rough <material=0..1,...>] [--pane <box;box>] [--straighten <point;point;...>] [--shorten <behind,share>] [--far <triangles>] [--as <name>]
  *   node scripts/fetch-sketchfab.ts <uid> <name> --zip <downloaded glTF zip> [--source-only]
  *
  * With --zip, a glTF archive the owner downloaded from the model's page is used instead of the API
@@ -37,7 +37,9 @@
  *    points before its bar than to those behind it (one of two trees, three canes of a thicket; without
  *    a bar the first point against the others), --stand puts the rest on the ground with its middle in
  *    the origin. --paint gives materials a colour of ours, --without leaves out what is made of them
- *    (in both a name with a * means meshes: `--paint "*Wall*=#9c3a26"`), --pane sets a flat pane of the
+ *    (in both a name with a * means meshes: `--paint "*Wall*=#9c3a26"`), --cards cuts out what is painted on
+ *    white cards when the mask is missing (tufts of fur), --rough takes the shine off a material
+ *    (a coat as smooth as a mirror), --pane sets a flat pane of the
  *    material `window` into a hole in a wall, for a world to light. --straighten lays a bent body out
  *    straight along the line through these points, from its head to its tail; --shorten then draws what
  *    lies further back than `behind` together to a share of its length. --far fuses everything smaller
@@ -55,7 +57,7 @@ import { type Document, NodeIO, Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { flatten, join as joinPrimitives, prune, simplify, weld } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { boxesOf, cutModel, nearestOf, paintOf, pointsOf, smoothNormals } from './model-cuts.ts';
+import { boxesOf, cutModel, nearestOf, paintOf, pointsOf, roughOf, smoothNormals } from './model-cuts.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const PRIVATE_ENV = join(ROOT, '.env.local');
@@ -266,8 +268,8 @@ if (keepClips.length > 0 || dropTracks.length > 0 || restPose) {
     }
   });
 }
-const cuts = { keep: boxesOf(opt('--keep', '')), drop: boxesOf(opt('--drop', '')), pale: Number(opt('--pale', '0')), pieces: Number(opt('--pieces', '0')), nearest: nearestOf(opt('--nearest', '')), straighten: pointsOf(opt('--straighten', '')), shorten: opt('--shorten', '') ? (([behind, to]) => ({ behind: behind!, to: to! }))(opt('--shorten', '').split(',').map(Number)) : undefined, stand: process.argv.includes('--stand'), paint: paintOf(opt('--paint', '')), without: list('--without'), panes: boxesOf(opt('--pane', '')), far: Number(opt('--far', '0')) };
-if (cuts.keep.length > 0 || cuts.drop.length > 0 || cuts.pale || cuts.pieces || cuts.nearest || cuts.straighten.length > 0 || cuts.shorten || cuts.stand || Object.keys(cuts.paint).length > 0 || cuts.without.length > 0 || cuts.panes.length > 0 || cuts.far) {
+const cuts = { keep: boxesOf(opt('--keep', '')), drop: boxesOf(opt('--drop', '')), pale: Number(opt('--pale', '0')), pieces: Number(opt('--pieces', '0')), nearest: nearestOf(opt('--nearest', '')), straighten: pointsOf(opt('--straighten', '')), shorten: opt('--shorten', '') ? (([behind, to]) => ({ behind: behind!, to: to! }))(opt('--shorten', '').split(',').map(Number)) : undefined, stand: process.argv.includes('--stand'), paint: paintOf(opt('--paint', '')), without: list('--without'), cards: list('--cards'), rough: roughOf(opt('--rough', '')), panes: boxesOf(opt('--pane', '')), far: Number(opt('--far', '0')) };
+if (cuts.keep.length > 0 || cuts.drop.length > 0 || cuts.pale || cuts.pieces || cuts.nearest || cuts.straighten.length > 0 || cuts.shorten || cuts.stand || Object.keys(cuts.paint).length > 0 || cuts.without.length > 0 || cuts.cards.length > 0 || Object.keys(cuts.rough).length > 0 || cuts.panes.length > 0 || cuts.far) {
   await edit(raw, async (doc) => {
     const { before, after } = await cutModel(doc, cuts);
     if (before > 0) console.log(`  cut: ${before} -> ${after} triangles`);

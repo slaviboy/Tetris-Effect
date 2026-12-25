@@ -28,7 +28,16 @@ export function pointerRecentlyMoved(windowMs = 120): boolean {
   return performance.now() - lastMove < windowMs;
 }
 
+/**
+ * True when the pointer is somewhere else than where it was last seen to move: Chrome (from 159 on)
+ * tells of an item that is entered before it tells of the move into it. A mouse event has whole
+ * pixels where a pointer event has fractions, so less than a pixel is no move.
+ */
+export function pointerJustCame(x: number, y: number): boolean {
+  return Math.abs(x - lastX) >= 1 || Math.abs(y - lastY) >= 1;
+}
+
 /** onMouseEnter handler: focus the hovered item if the player is using the mouse. */
 export function hoverFocus(e: MouseEvent<HTMLElement>): void {
-  if (pointerRecentlyMoved()) e.currentTarget.focus({ preventScroll: true });
+  if (pointerRecentlyMoved() || pointerJustCame(e.clientX, e.clientY)) e.currentTarget.focus({ preventScroll: true });
 }

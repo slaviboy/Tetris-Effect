@@ -1,13 +1,15 @@
-import { BufferGeometry, Color, DataTexture, DoubleSide, DynamicDrawUsage, Euler, Group, InstancedMesh, LinearFilter, Matrix3, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, RedFormat, SkinnedMesh, Vector3, Vector4, type BufferAttribute, type Node, type Object3D } from 'three/webgpu';
+import { BufferGeometry, Color, DataTexture, DoubleSide, Group, LinearFilter, Matrix3, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, RedFormat, SkinnedMesh, Vector3, Vector4, type BufferAttribute, type Node, type Object3D } from 'three/webgpu';
 import { abs, cross, dFdx, dFdy, dot, float, instanceIndex, int, length, mix, normalize, positionWorld, pow, sign, sin, smoothstep, step, texture, uniformArray, varying, vec2, vec3 } from 'three/tsl';
 import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zVec3, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
 import { litAt } from './colony';
 import { answering } from './echo';
-import { EYE, type Cave, type Hit } from './field';
+import { EYE, type Hit } from './field';
 import { noPoints, surveyFigure, UNCOVERED, type Body, type Uncovered } from './figureScan';
 import { colorAt, dotPixels, held, linearStops, standingLight } from './rock';
 import { acrossOf } from './scan';
+import { bodiesOf, flickering, footOf, standing, zPlace } from './placing';
 import { cast, echoLight, hollow, inSlices, lampLight, lit, pixelsAt, release, returned, unmirror, type EchoNodes, type F, type V3, type V4 } from './shared';
+import { solidFigures, zReal } from './solidFigures';
 
 /**
  * Real things in the cave: clusters of crystals, a boat, stalagmites, flowstone. They obey the law
@@ -17,21 +19,6 @@ import { cast, echoLight, hollow, inSlices, lampLight, lit, pixelsAt, release, r
  */
 
 const zHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
-
-/** A place a model stands at. */
-const zPlace = z.object({
-  /** World x and z of its foot. */
-  at: z.tuple([z.number(), z.number()]),
-  /** What it stands on: the rock, the water, or nothing (then `lift` is the height of its foot in the world). */
-  on: z.enum(['rock', 'water', 'air']).default('rock'),
-  /** How far above that its foot is (negative sinks it in). */
-  lift: z.number().default(0),
-  /** Degrees it is turned about its upright, then leans forward, then to its side. */
-  turn: zVec3.default([0, 0, 0]),
-  /** World units its longest side measures, whatever units the file is in. */
-  size: z.number().min(0.05).max(400).default(4),
-});
-export type Place = z.infer<typeof zPlace>;
 
 const PLACES_MAX = 12;
 
@@ -83,26 +70,15 @@ const schema = z.object({
     .optional(),
   /** Its image in the lake. */
   mirror: z.boolean().default(true),
+  /** How it looks as a solid model, for a player who has things drawn so. */
+  real: zReal.default(zReal.parse({})),
   seed: z.number().int().default(1),
 });
+export type FigureParams = z.infer<typeof schema>;
 type Params = z.infer<typeof schema>;
 
 /** For the tests: the layer's parameters with their defaults. */
 export const figureParams = (given: z.input<typeof schema>): Params => schema.parse(given);
-
-/** The height a place's foot is at. */
-export const footOf = (place: Place, cave: Pick<Cave, 'floor' | 'lake'>): number => (place.on === 'air' ? 0 : place.on === 'water' ? cave.lake : cave.floor(place.at[0], place.at[1])) + place.lift;
-
-/** Stands a model at a place: from its file's own space to the world, its foot down and its longest side `size` long. */
-export function standing(place: Place, foot: number, low: readonly [number, number, number], high: readonly [number, number, number]): Matrix4 {
-  const longest = Math.max(1e-6, high[0] - low[0], high[1] - low[1], high[2] - low[2]);
-  const rad = Math.PI / 180;
-  const turn = new Quaternion().setFromEuler(new Euler(place.turn[1] * rad, place.turn[0] * rad, place.turn[2] * rad, 'YXZ'));
-  const scale = place.size / longest;
-  return new Matrix4()
-    .compose(new Vector3(place.at[0], foot, place.at[1]), turn, new Vector3(scale, scale, scale))
-    .multiply(new Matrix4().makeTranslation(-(low[0] + high[0]) / 2, -low[1], -(low[2] + high[2]) / 2));
-}
 
 /** The triangles of all parts of a model in one, in its file's own space. A part without normals is one of flat faces: each looks its own way. */
 export function bodyOf(scene: Object3D): Body {
@@ -166,13 +142,6 @@ export function paintOf(dots: Pick<ModelDots, 'count' | 'positions' | 'colors' |
   };
 }
 
-/** How a floating thing lies at a moment: small turns (radians) and its rise. The shader moves its points by the same numbers. */
-export function rocking(time: number, x: number, zz: number, bob: Params['bob'], share: number): { roll: number; pitch: number; lift: number } {
-  const w = (Math.PI * 2) / bob.seconds;
-  const lean = ((bob.lean * Math.PI) / 180) * share;
-  return { roll: lean * Math.sin(w * time + x), pitch: 0.6 * lean * Math.sin(w * 0.77 * time + zz), lift: bob.height * share * Math.sin(w * 1.21 * time + 1) };
-}
-
 /** Points of the flame itself. */
 const FLAME = 14;
 /** Pixels of a 1080-line picture to one unit at the distance of one unit (`pixelsAt`). */
@@ -211,6 +180,7 @@ export const echoFigures: ComponentFactory<Params> = {
     const h = await hollow(ctx);
     const lake = h.options.lake;
     const gltf = await ctx.assets.loadGLTF(p.src);
+    if (h.solid) return solidFigures(ctx, h, p, gltf.scene);
     // Fewer points stand further apart, and are a little larger for it.
     const share = scaledCount(1000, ctx.quality.detail, ctx.quality.particles) / 1000;
     const apart = p.apart / Math.sqrt(share) / PIXEL;
@@ -406,57 +376,17 @@ export const echoFigures: ComponentFactory<Params> = {
         .mul(pastTheRock(uncovered, openings, at))
         .mul(there);
     }
-    gltf.scene.updateWorldMatrix(true, true);
-    const home = new Matrix4().copy(gltf.scene.matrixWorld).invert();
-    const parts: Mesh[] = [];
-    gltf.scene.traverse((o: Object3D) => {
-      if (o instanceof Mesh && !(o instanceof SkinnedMesh)) parts.push(o);
-    });
-    // One drawing for each part of the model, whatever the number of places, their images included.
-    const stances = stands.flatMap((stand) => (p.mirror ? [false, true] : [false]).map((image) => ({ stand, image })));
-    const floats = stands.some((s) => s.place.on === 'water');
-    const bodies = parts.map((part) => {
-      const mesh = new InstancedMesh(part.geometry, flesh, stances.length);
-      mesh.name = 'echo-figures:body';
-      mesh.frustumCulled = false;
-      if (floats) mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-      object.add(mesh);
-      return { mesh, own: new Matrix4().copy(home).multiply(part.matrixWorld) };
-    });
-    object.add(cloud.object);
-
-    const under = new Matrix4().makeTranslation(0, 2 * lake, 0).multiply(new Matrix4().makeScale(1, -1, 1));
-    const lie = new Matrix4();
+    const bodies = bodiesOf(gltf.scene, stands, { name: 'echo-figures:body', mirror: p.mirror, lake, bob: p.bob, material: () => flesh });
+    object.add(...bodies.meshes, cloud.object);
     const lampNow = new Vector3();
     let presence = 1;
-    let stood = false;
-    const now4 = new Matrix4();
     const place = (now: number): void => {
+      bodies.place(now, lively.value);
       const shown = (p.from <= 0 || litAt(h.u.growth.value, p.from) > 0.5) && presence > 0.4;
-      stances.forEach(({ stand, image }, i) => {
-        const afloat = stand.place.on === 'water';
-        // What stands on rock is put there once.
-        if (stood && !afloat) return;
-        const [x, zz] = stand.place.at;
-        const y = stand.foot;
-        const { roll, pitch, lift } = rocking(now, x, zz, p.bob, afloat ? lively.value : 0);
-        // The same small turn about its foot as the points make.
-        lie.set(1, -roll, 0, roll * y, roll, 1, -pitch, -roll * x + pitch * zz + lift, 0, pitch, 1, -pitch * y, 0, 0, 0, 1);
-        if (image) lie.premultiply(under);
-        lie.multiply(stand.to);
-        for (const b of bodies) b.mesh.setMatrixAt(i, now4.multiplyMatrices(lie, b.own));
-      });
-      for (const b of bodies) {
-        if (!stood || floats) b.mesh.instanceMatrix.needsUpdate = true;
-        b.mesh.visible = shown;
-      }
-      stood = true;
+      for (const mesh of bodies.meshes) mesh.visible = shown;
       if (!p.lamp) return;
-      const { roll, pitch, lift } = rocking(now, carrier.place.at[0], carrier.place.at[1], p.bob, carrier.place.on === 'water' ? lively.value : 0);
-      const [rx, ry, rz] = [flameAt.x - carrier.place.at[0], flameAt.y - carrier.foot, flameAt.z - carrier.place.at[1]];
-      lampNow.set(flameAt.x - roll * ry, flameAt.y + roll * rx - pitch * rz + lift, flameAt.z + pitch * ry);
-      const flicker = 1 + 0.07 * Math.sin(5.1 * now) + 0.05 * Math.sin(8.7 * now + 1);
-      h.u.lamp.value.set(lampNow.x, lampNow.y, lampNow.z, p.lamp.light * flicker * presence * (p.from > 0 ? litAt(h.u.growth.value, p.from) : 1));
+      bodies.carried(now, lively.value, flameAt, lampNow);
+      h.u.lamp.value.set(lampNow.x, lampNow.y, lampNow.z, p.lamp.light * flickering(now) * presence * (p.from > 0 ? litAt(h.u.growth.value, p.from) : 1));
     };
     if (p.lamp) {
       h.u.lampColor.value.set(p.lamp.color);
@@ -479,8 +409,7 @@ export const echoFigures: ComponentFactory<Params> = {
       dispose() {
         if (p.lamp) h.u.lamp.value.w = 0;
         cloud.dispose();
-        // The bodies share the file's own geometry.
-        for (const b of bodies) b.mesh.dispose();
+        bodies.dispose();
         flesh.dispose();
         uncovered?.dispose();
         ctx.assets.release(p.src);

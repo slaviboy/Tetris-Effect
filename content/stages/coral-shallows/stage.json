@@ -97,7 +97,7 @@
     }
   },
   "requires": {
-    "sdk": "^1.8.0"
+    "sdk": "^1.11.0"
   },
   "clearWave": {
     "far": 420,
@@ -1043,6 +1043,7 @@
         "type": "fishSchool",
         "params": {
           "count": 420,
+          "src": "/content/shared/creatures/sardine.glb",
           "schools": [
             {
               "center": [
