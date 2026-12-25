@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "id": "new-level",
+  "name": "New Level",
+  "description": "One or two sentences on what a player sees here. They stand on the level's card.",
+  "order": 1000,
+  "tags": ["starter"],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "thumbnail": "previews/thumb.jpg",
+  "requires": { "sdk": "^1.10.0" },
+  "palette": { "accent": "#3a9cff", "secondary": "#ffc27a", "highlight": "#e6f3ff", "fog": "#080f24", "plate": "#03060f" },
+  "fog": { "color": "#080f24", "density": 0.0007 },
+  "backdrop": { "top": "#081230", "bottom": "#060c1c", "glow": "#24407f" },
+  "lighting": {
+    "key": { "color": "#cddcff", "intensity": 1.2, "azimuth": -28, "elevation": 38 },
+    "rim": { "color": "#a8ccff", "intensity": 0.6 },
+    "ambient": { "sky": "#182850", "ground": "#070a14", "intensity": 0.5 },
+    "accents": [
+      { "color": "#3a9cff", "intensity": 6, "x": -9, "y": -6, "z": 6 },
+      { "color": "#ffc27a", "intensity": 5, "x": 9, "y": 8, "z": 6 }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": { "exposure": 1, "saturation": 1.06, "contrast": 1.05, "tint": [1, 1, 1], "vignette": 0.34, "bloomThreshold": 0.28, "bloomRadius": 0.55, "toneMapping": "neutral", "envIntensity": 0.25 },
+  "camera": { "pitch": 1.5, "yaw": 0, "sway": 0.3, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": { "hueDrift": 1.2 },
+    "palette": { "I": "#409fff", "O": "#4ca5ff", "T": "#2e95fb", "S": "#3a9cff", "Z": "#288ff5", "J": "#3598fd", "L": "#48a3ff" }
+  },
+  "clearWave": { "near": 6, "far": 700, "travel": 3.4 },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "sky",
+        "params": {
+          "top": "#6f94cc",
+          "mid": "#a9acd0",
+          "midHeight": 0.24,
+          "horizon": "#f0c0a4",
+          "bottom": "#46587e",
+          "horizonGlow": 0.12,
+          "horizonWidth": 0.08,
+          "stars": 0,
+          "disc": { "direction": [0.5, 0.1, -1], "color": "#ffe4b8", "size": 0.9, "halo": 7, "intensity": 2.4, "sunrise": 9 },
+          "dusk": { "top": "#34447a", "mid": "#46588e", "horizon": "#7c94c4", "exposure": 1 },
+          "clearWave": { "glow": 0.35, "stars": 0.5, "color": "#bfe0ff" }
+        },
+        "bind": [
+          { "target": "dusk", "feature": "game.night", "mode": "add", "curve": "linear", "amount": 1, "attackMs": 400, "releaseMs": 400 },
+          { "target": "stars", "feature": "game.night", "mode": "add", "curve": "linear", "amount": 6, "attackMs": 400, "releaseMs": 400 },
+          { "target": "disc", "feature": "game.night", "mode": "mul", "curve": "linear", "amount": -1, "min": 0, "attackMs": 400, "releaseMs": 400 },
+          { "target": "rise", "feature": "game.night", "mode": "mul", "curve": "linear", "amount": -1, "min": 0, "attackMs": 400, "releaseMs": 400 }
+        ]
+      },
+      { "id": "field", "type": "newLevelField", "params": {} }
+    ]
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": [
+      { "section": ["drop"], "layer": "field", "target": "brightness", "scale": 1.2, "anticipate": 0.4 },
+      { "section": ["break"], "layer": "field", "target": "swell", "scale": 0.7 }
+    ]
+  },
+  "reactivity": {
+    "bindings": [{ "layer": "field", "target": "sparkle", "feature": "game.heat", "amount": 0.8, "category": "particles", "attackMs": 1500, "releaseMs": 6000 }]
+  },
+  "effects": {
+    "lineClear": { "effect": "frostWave", "params": { "color": "mix", "brightness": 2.2 } },
+    "landing": { "shape": "star" },
+    "transition": { "effect": "stars" }
+  },
+  "music": {
+    "bpm": 92,
+    "beatsPerBar": 4,
+    "tracks": [{ "id": "new-level-main", "title": "New Level", "kind": "composition", "src": "music/main.ts" }],
+    "defaultTrack": "new-level-main"
+  },
+  "ambience": { "preset": "horizon", "level": 0.7 },
+  "sfx": { "preset": "glass", "material": "glass" }
+}

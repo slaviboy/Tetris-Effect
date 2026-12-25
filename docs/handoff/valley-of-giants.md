@@ -2,7 +2,7 @@
 
 `content/stages/valley-of-giants/`, order 38, blocks chartreuse (`#c4dc58`), track "Ferns and Thunder" (74 BPM, E flat dorian). **Finished, with its models in** (24 December 2026).
 
-`stage.json` is the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md).
+`stage.json` is the source; there is no generator. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 ## The idea it was written from
 

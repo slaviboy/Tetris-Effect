@@ -2,7 +2,7 @@
 
 `content/stages/event-horizon/`, order 32, blocks violet-indigo (`#7f62ff`), track "Slower Near the Edge" (130 BPM, F phrygian). **Finished as code** (24 December 2026, second pass): every state has been looked at on both backends, at 21:9 and 16:9, at Low and with reduced motion; its own tests, `slots.json` and `assets.json` are written. Left for the test phase: the real game with its track, GPU time, thumbnail, models.
 
-`stage.json` is the source; there is no generator. Its numbers are the defaults of the components, so most layers have empty parameters there. What is the same for every world is in [making-a-world.md](making-a-world.md).
+`stage.json` is the source; there is no generator. Its numbers are the defaults of the components, so most layers have empty parameters there. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 ## The idea it was written from
 

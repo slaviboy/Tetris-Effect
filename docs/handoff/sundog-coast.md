@@ -2,7 +2,7 @@
 
 `content/stages/sundog-coast/`, order 16, blocks glacier blue (`#4fb4ff`), track "Three Suns" (142 BPM, three beats to the bar). **Finished, with its models in** (24 December 2026).
 
-`stage.json` was written by hand and is the source; there is no generator. A layer without parameters there takes the defaults in the `schema` at the top of its module. What is the same for every world is in [making-a-world.md](making-a-world.md).
+`stage.json` was written by hand and is the source; there is no generator. A layer without parameters there takes the defaults in the `schema` at the top of its module. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 ## The idea it was written from
 

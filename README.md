@@ -158,7 +158,8 @@ Generated and ignored: `dist/`, `dist-test/`, `node_modules/`, `playwright-repor
 | [PERFORMANCE.md](PERFORMANCE.md) | Benchmark method and measured results (perf matrix and soak test) |
 | [AUDIO_ANALYSIS.md](AUDIO_ANALYSIS.md) | Music analysis engine, reactivity, acceptance corpus, dashboard |
 | [AUDIO_ASSETS.md](AUDIO_ASSETS.md) | Soundtrack, sound effects, ambience and the audio asset pipeline |
-| [CONTENT_GUIDE.md](CONTENT_GUIDE.md) | How to author worlds, components, materials and content packs |
+| [ADDING_LEVELS.md](ADDING_LEVELS.md) | How to add a level from start to finish, written for an AI: the idea, 3D models and the API key, code, music, tests, integration |
+| [CONTENT_GUIDE.md](CONTENT_GUIDE.md) | Reference for authoring worlds, components, materials and content packs |
 | [BLENDER_PIPELINE.md](BLENDER_PIPELINE.md) | Blender generators, export and optimisation settings |
 | [ASSET_LICENSES.md](ASSET_LICENSES.md) | Source and licence of every asset and dependency |
 | [REFERENCE_NOTES.md](REFERENCE_NOTES.md) | Reference investigation (brief §2) and its limitations |

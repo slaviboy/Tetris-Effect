@@ -186,9 +186,9 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name
 | `content/shared/creatures/bat.glb` | Sketchfab "Bat" by ice9 (https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c; the licence file in the download names the author Dzimge, https://sketchfab.com/Dzimge, while the page now shows ice9); simplified from 131,692 to 10,088 triangles; used in The Web, Dead Acre (passes out of the fog) and around The Warden's Spire; in Echo Hollow its shape in dots, a stream of them on QUADs | CC BY 4.0 (attribution: ice9 / Dzimge) |
 | `content/shared/creatures/crow.glb` | Sketchfab "Crow" by Alexei Ostapenko (https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2); its rest pose set to the first frame of its clip | CC BY 4.0 (attribution: Alexei Ostapenko) |
 
-### Sketchfab models of the ten new worlds
+### Sketchfab models of the newer levels
 
-Downloaded in December 2026 with the owner's Sketchfab account by `scripts/fetch-sketchfab.ts <uid> <name>` (packed to GLB, optimised with glTF-Transform: meshopt, WebP textures; `source.json` in `assets/external/sketchfab/<name>/` records the author, page, licence and archive MD5). Each model's own page was read first for where it comes from: none is taken from a game or a film.
+Every level since the ten of 24 December 2026; `scripts/models.ts record` writes the rows. Downloaded with the owner's Sketchfab account by `scripts/fetch-sketchfab.ts <uid> <name>` (packed to GLB, optimised with glTF-Transform: meshopt, WebP textures; `source.json` in `assets/external/sketchfab/<name>/` records the author, page, licence and archive MD5). Each model's own page was read first for where it comes from: none is taken from a game or a film.
 
 | File | Origin | Licence |
 |---|---|---|

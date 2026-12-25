@@ -2,7 +2,7 @@
 
 `content/stages/monarch-grove/`, order 46, blocks tangerine (`#ff9a24`), track "The Trees Are Breathing" (184 BPM, six beats a bar). **Finished as code** (24 December 2026, second pass, which changed its look from the ground up): every state has been looked at on both backends, at 21:9 and 16:9, at Low and with reduced motion; tests, `slots.json` and `assets.json` are written. Left for the test phase: the real game with its track, GPU time, thumbnail, the one model.
 
-`stage.json` is the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md).
+`stage.json` is the source; there is no generator. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 ## The idea it was written from
 

@@ -2,7 +2,7 @@
 
 `content/stages/painted-springs/`, order 37, blocks sulphur lemon (`#ffe23e`), track "Sulphur and Sky" (102 BPM, F sharp mixolydian). **Finished as code** (24 December 2026, second pass, which gave it woods, a real ground and answers that can be seen by night): every state has been looked at on both backends, at 21:9 and 16:9, at Low and with reduced motion; tests, `slots.json` and `assets.json` are written. Left for the test phase: the real game with its track, GPU time, thumbnail, the three models.
 
-`stage.json` is the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md).
+`stage.json` is the source; there is no generator. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 ## The idea it was written from
 

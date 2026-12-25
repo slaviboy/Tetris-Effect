@@ -4,7 +4,7 @@
 
 **Checks** (`node scripts/check-world.ts echo-hollow`, run after the last edit): tests ok (11 files, 150 tests), types ok, lint ok. The viewer prints no error and no warning.
 
-`stage.json` was written by hand and is the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md). One helper: `node docs/handoff/echo-hollow/places.mjs` tells whether a place in this cave can be seen and is free (how to use it is at the top of the file).
+`stage.json` was written by hand and is the source; there is no generator. What is the same for every world is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md). One helper: `node docs/handoff/echo-hollow/places.mjs` tells whether a place in this cave can be seen and is free (how to use it is at the top of the file).
 
 ## The direction it was given
 

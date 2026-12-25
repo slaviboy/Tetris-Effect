@@ -2,7 +2,7 @@
 
 `content/stages/night-train/`, order 61, blocks ruby glass (`#ff3d5a`), track "Sleeper to the Coast". **Finished, with its models in** (24 December 2026): all of the idea is drawn, both backends, 16:9, Low and Ultra have been looked at, the real game with its track as well; measured (PERFORMANCE.md, before the models) and photographed for the menus. An engine heads every train that passes, firs stand by the line, a chapel over the villages, a station goes by, a tower carries the light of the coast.
 
-`stage.json` and `living.json` are the source, no generator is needed. Read [making-a-world.md](making-a-world.md) first: the owner's wishes, the stage, the budgets. This file only says what is special here.
+`stage.json` and `living.json` are the source, no generator is needed. Read [ADDING_LEVELS.md](../../ADDING_LEVELS.md) first: the owner's wishes, the stage, the budgets. This file only says what is special here.
 
 **Checks** (`node scripts/check-world.ts night-train`, last run after the last edit): tests ok (12 files, 156 tests, of which 116 are this world's own: `journey`, `country`, `land`, `places`, `passing`, `beside`, `bodies`, `shared`, `stage`), types ok, lint ok. Nothing fails. The viewer prints no error and no warning on WebGPU and on WebGL 2.
 

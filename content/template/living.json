@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "description": "The bass breathes through the swell, the treble glints on it, a build raises it, and quiet passages belong to the stars.",
+  "classes": { "sky.disc": "none", "sky.rise": "none", "sky.dusk": "none" },
+  "music": [
+    { "layer": "field", "target": "brightness", "drive": "swell", "amount": 0.18, "role": "large" },
+    { "layer": "field", "target": "swell", "drive": "body", "amount": 0.28, "role": "large" },
+    { "layer": "field", "target": "swell", "drive": "tension", "amount": 0.5, "role": "section" },
+    { "layer": "field", "target": "brightness", "drive": "release", "amount": 0.2, "role": "section", "note": "the light stays a little after a drop" },
+    { "layer": "field", "target": "sparkle", "drive": "detail", "amount": 0.7, "role": "fine" },
+    { "layer": "field", "target": "sparkle", "drive": "accent", "amount": 0.5, "role": "beat" },
+    { "layer": "sky", "target": "stars", "drive": "shimmer", "amount": 0.35, "role": "fine" },
+    { "layer": "sky", "target": "stars", "drive": "calm", "amount": 0.3, "role": "section" }
+  ],
+  "events": [
+    { "layer": "field", "on": "ambient", "every": [18, 40], "action": "burst", "vary": 0.4 },
+    { "layer": "field", "on": "music:drop", "action": "pulse", "quantize": "bar", "cooldown": 30, "params": { "target": "brightness", "amount": 0.3, "attack": 1.2, "hold": 5, "release": 8 } },
+    { "layer": "*", "on": "music:phrase", "action": "wave", "cooldown": 40, "chance": 0.5, "when": { "minIntensity": 0.5 }, "params": { "strength": 0.3 } }
+  ]
+}

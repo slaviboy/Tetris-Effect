@@ -25,7 +25,7 @@ So the order was: **1. code and unit tests of everything, 2. the test phase, 3. 
 | Painted Springs | [painted-springs](painted-springs.md) | 3, left empty: the world is complete as it is, models only if the owner wants them |
 | Monarch Grove | [monarch-grove](monarch-grove.md) | 1, left empty: the world is complete as it is, models only if the owner wants them |
 
-All ten are playable, tested, measured, photographed for the menus, licensed and documented. The ten tracks ([music.md](music.md)) are measured and in range; nobody has listened to them yet. What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).
+All ten are playable, tested, measured, photographed for the menus, licensed and documented. The ten tracks ([music.md](music.md)) are measured and in range; nobody has listened to them yet. What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [ADDING_LEVELS.md](../../ADDING_LEVELS.md).
 
 Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their stripes, Blackwater's own water, lanterns and bait ball, the great white of The Abyss turned round. The other worlds are as they were: the old and the new build were photographed beside each other on both backends, world by world, and compared pixel by pixel (Red Horizon on WebGPU only; its machines never stand the same way twice).
 
@@ -37,7 +37,7 @@ Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their s
 4. **Place it:** the world's `slots.json` holds a finished layer for each model (and the call-ins it adds). Set its `src`, its real clip names and its scale (the scales there are for a model one metre tall), and move it into `stage.json`. The entry leaves `slots.json`. Some places have a counterpart in the world's own code that has to know the model is there: the entry says so. An animal without a walk gets one from `scripts/bake-clips.ts` (and, if it is only a sculpt, its bones from `scripts/skeleton.ts`).
 5. **Look at it moving**, at night and by day, in the game's own camera: `node scripts/view-world.ts <world> close --layer <id> --centre`, then `night dawn day`. `node scripts/inspect-world.ts --stage <id> --strides` prints whether legs race or drag. A creature is judged from the strip, never from the code.
 6. **Record it:** a row in [ASSET_LICENSES.md](../../ASSET_LICENSES.md) and the entry in the world's `assets.json`, the world's pictures again (`npm run content:thumbnails -- --stages <id>`), `node scripts/protectedPlayfield.ts --update`, its handoff file, and the numbers in PERFORMANCE.md if it is heavy.
-7. **When every place is filled or given up:** move `making-a-world.md` to `docs/`, link it from CONTENT_GUIDE.md and delete this folder.
+7. What these ten worlds were written from is part of [ADDING_LEVELS.md](../../ADDING_LEVELS.md) now, the guide for any new level.
 
 ## Learnt in the test phase
 

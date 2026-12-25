@@ -4,7 +4,7 @@
 
 **Finished, with its models in** (24 December 2026). `stage.json` is the source; there is no generator. It writes out every parameter of this world's own layers, also where it equals the default in the code (`stage.test.ts` holds the two together).
 
-What is the same for all ten worlds is in [making-a-world.md](making-a-world.md). The direction for this one stands word for word at the end of this file.
+What is the same for all ten worlds is in [ADDING_LEVELS.md](../../ADDING_LEVELS.md). The direction for this one stands word for word at the end of this file.
 
 ## What the player sees
 

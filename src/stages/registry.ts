@@ -8,11 +8,12 @@ import { satisfiesRange, type Binding, type StageManifest } from './schema';
 import { validateManifest } from './validate';
 
 // Build-time discovery: every stage folder (core and local packs) is picked up automatically.
+// content/template/ is what scripts/new-world.ts copies, never a level itself: its modules stay out of the build.
 const CORE_MANIFESTS = import.meta.glob('/content/stages/*/stage.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const PACK_STAGE_MANIFESTS = import.meta.glob('/content/packs/*/stages/*/stage.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const PACK_MANIFESTS = import.meta.glob('/content/packs/*/pack.json', { eager: true, import: 'default' }) as Record<string, unknown>;
-const STAGE_MODULES = import.meta.glob('/content/**/stage.ts') as Record<string, () => Promise<{ default: StageModule }>>;
-const MUSIC_MODULES = import.meta.glob('/content/**/music/*.ts') as Record<string, () => Promise<{ default: unknown }>>;
+const STAGE_MODULES = import.meta.glob(['/content/**/stage.ts', '!/content/template/**']) as Record<string, () => Promise<{ default: StageModule }>>;
+const MUSIC_MODULES = import.meta.glob(['/content/**/music/*.ts', '!/content/template/**']) as Record<string, () => Promise<{ default: unknown }>>;
 const ASSET_URLS = import.meta.glob('/content/**/*.{glb,gltf,png,jpg,jpeg,webp,avif,ogg,mp3,wav,flac,m4a,opus}', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const JSON_FILES = import.meta.glob('/content/**/music/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
 const PROFILES = import.meta.glob('/content/shared/reactivity/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
