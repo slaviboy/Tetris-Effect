@@ -1,0 +1,25 @@
+{
+  "uid": "e1f7e4a106f349f88a0a9cfe1c1712d9",
+  "name": "DC3 Plane Wreckage On Iceland (4)",
+  "page": "https://sketchfab.com/3d-models/dc3-plane-wreckage-on-iceland-4-e1f7e4a106f349f88a0a9cfe1c1712d9",
+  "author": {
+    "name": "AndrasKis",
+    "username": "AndrasKis",
+    "profile": "https://sketchfab.com/AndrasKis"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"DC3 Plane Wreckage On Iceland (4)\" by AndrasKis (https://sketchfab.com/3d-models/dc3-plane-wreckage-on-iceland-4-e1f7e4a106f349f88a0a9cfe1c1712d9), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 174326,
+  "vertices": 87374,
+  "animations": 0,
+  "files": [
+    {
+      "path": "dc3-wreck.gltf.zip",
+      "md5": "fc1bb19d5269bc86a6b796ae8998e650",
+      "size": 9748264,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

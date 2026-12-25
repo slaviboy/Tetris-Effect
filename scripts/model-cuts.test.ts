@@ -123,6 +123,23 @@ describe('cutting a downloaded model', () => {
     expect(reach).toEqual([[-6, 6], [0, 14], [-7, 7]]);
   });
 
+  it('lifts a thing off the ground it was scanned on, also when that ground is a slope with a hump in it, and lays the ground level', async () => {
+    // A field of squares that rises to the right and bows in the middle; on it a block of nine squares, two units high, and one of its walls down to the ground.
+    const lie = (x: number, z: number): number => 0.12 * x + 1.2 * Math.exp(-((x - 14) ** 2 + (z - 14) ** 2) / 90);
+    const field: [number, number, number][] = [];
+    for (let x = 0; x < 28; x++) for (let z = 0; z < 28; z++) field.push([x, lie(x, z), z]);
+    const block: [number, number, number][] = [];
+    for (let x = 4; x < 7; x++) for (let z = 4; z < 7; z++) block.push([x, lie(x, z) + 2, z]);
+    const doc = squares([...field, ...block]);
+    const { after } = await cutModel(doc, { lift: 1 });
+    // The parent doubles everything: the block is 4 high, the ground may keep nothing.
+    expect(after).toBe(block.length * 2);
+    for (const [, y] of corners(doc)) {
+      expect(y).toBeGreaterThan(3.2);
+      expect(y).toBeLessThan(5);
+    }
+  });
+
   it('paints and leaves out meshes by a name with a star in it, all of one colour in one material', async () => {
     const doc = tower();
     await cutModel(doc, { paint: { '*wall': '#9c3a26' }, without: ['*bell*'] });

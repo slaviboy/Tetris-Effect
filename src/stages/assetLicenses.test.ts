@@ -6,9 +6,12 @@ import { describe, expect, it } from 'vitest';
  * which keeps this test free of node:fs so it type-checks with the app's browser tsconfig.
  * The non-eager glob only lists paths; nothing is loaded.
  */
-const ASSET_PATHS = Object.keys(import.meta.glob('/content/**/*.{glb,png,webp,jpg,ogg,opus,wav,mp3}'))
+const ALL_PATHS = Object.keys(import.meta.glob('/content/**/*.{glb,png,webp,jpg,ogg,opus,wav,mp3}'))
   .map((path) => path.replace(/^\//, ''))
   .sort();
+/** `WORLD=<id>[,<id>]` limits the check to those worlds' own files and what all worlds share. */
+const only = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.WORLD?.split(',');
+const ASSET_PATHS = ALL_PATHS.filter((path) => !only || !path.startsWith('content/stages/') || only.some((id) => path.startsWith(`content/stages/${id}/`)));
 const DOCS = import.meta.glob('/ASSET_LICENSES.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 const DOC = DOCS['/ASSET_LICENSES.md'] ?? '';
 

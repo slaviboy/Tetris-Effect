@@ -8,7 +8,7 @@
  * attribution is recorded; NonCommercial and NoDerivatives licences are refused).
  *
  *   node scripts/fetch-sketchfab.ts <uid> <name> [--max-texture 1024] [--max-triangles 60000] [--clips <a,b,...>] [--drop-tracks <node,...>] [--rest-pose <clip>]
- *     [--keep <box;box>] [--drop <box;box>] [--pale 0.08] [--pieces 1] [--stand] [--paint <material=#rrggbb,...>]
+ *     [--keep <box;box>] [--drop <box;box>] [--pale 0.08] [--lift 0.3] [--pieces 1] [--stand] [--paint <material=#rrggbb,...>]
  *     [--nearest <point;…|point;…>] [--without <material,...>] [--cards <material,...>] [--rough <material=0..1,...>] [--pane <box;box>] [--straighten <point;point;...>] [--shorten <behind,share>] [--far <triangles>] [--as <name>]
  *   node scripts/fetch-sketchfab.ts <uid> <name> --zip <downloaded glTF zip> [--source-only]
  *
@@ -33,7 +33,8 @@
  *    the mesh welded and simplified, and smooth normals rebuilt.
  *    A scan often holds more than is wanted: --keep and --drop cut it with boxes (x0,y0,z0,x1,y1,z1 in
  *    the model's own space, several parted by a semicolon), --pale drops the black parts no photograph
- *    covered, --pieces keeps only the largest connected ones, --nearest those that come closer to the
+ *    covered, --lift finds the ground a scan stands on, lays it level and takes it away with all that is
+ *    lower than this over it (a wreck without its beach), --pieces keeps only the largest connected ones, --nearest those that come closer to the
  *    points before its bar than to those behind it (one of two trees, three canes of a thicket; without
  *    a bar the first point against the others), --stand puts the rest on the ground with its middle in
  *    the origin. --paint gives materials a colour of ours, --without leaves out what is made of them
@@ -268,8 +269,8 @@ if (keepClips.length > 0 || dropTracks.length > 0 || restPose) {
     }
   });
 }
-const cuts = { keep: boxesOf(opt('--keep', '')), drop: boxesOf(opt('--drop', '')), pale: Number(opt('--pale', '0')), pieces: Number(opt('--pieces', '0')), nearest: nearestOf(opt('--nearest', '')), straighten: pointsOf(opt('--straighten', '')), shorten: opt('--shorten', '') ? (([behind, to]) => ({ behind: behind!, to: to! }))(opt('--shorten', '').split(',').map(Number)) : undefined, stand: process.argv.includes('--stand'), paint: paintOf(opt('--paint', '')), without: list('--without'), cards: list('--cards'), rough: roughOf(opt('--rough', '')), panes: boxesOf(opt('--pane', '')), far: Number(opt('--far', '0')) };
-if (cuts.keep.length > 0 || cuts.drop.length > 0 || cuts.pale || cuts.pieces || cuts.nearest || cuts.straighten.length > 0 || cuts.shorten || cuts.stand || Object.keys(cuts.paint).length > 0 || cuts.without.length > 0 || cuts.cards.length > 0 || Object.keys(cuts.rough).length > 0 || cuts.panes.length > 0 || cuts.far) {
+const cuts = { keep: boxesOf(opt('--keep', '')), drop: boxesOf(opt('--drop', '')), pale: Number(opt('--pale', '0')), lift: Number(opt('--lift', '0')), pieces: Number(opt('--pieces', '0')), nearest: nearestOf(opt('--nearest', '')), straighten: pointsOf(opt('--straighten', '')), shorten: opt('--shorten', '') ? (([behind, to]) => ({ behind: behind!, to: to! }))(opt('--shorten', '').split(',').map(Number)) : undefined, stand: process.argv.includes('--stand'), paint: paintOf(opt('--paint', '')), without: list('--without'), cards: list('--cards'), rough: roughOf(opt('--rough', '')), panes: boxesOf(opt('--pane', '')), far: Number(opt('--far', '0')) };
+if (cuts.keep.length > 0 || cuts.drop.length > 0 || cuts.pale || cuts.lift || cuts.pieces || cuts.nearest || cuts.straighten.length > 0 || cuts.shorten || cuts.stand || Object.keys(cuts.paint).length > 0 || cuts.without.length > 0 || cuts.cards.length > 0 || Object.keys(cuts.rough).length > 0 || cuts.panes.length > 0 || cuts.far) {
   await edit(raw, async (doc) => {
     const { before, after } = await cutModel(doc, cuts);
     if (before > 0) console.log(`  cut: ${before} -> ${after} triangles`);

@@ -1,0 +1,25 @@
+{
+  "uid": "6371a8ec5738434cae1644b330d5798d",
+  "name": "Realistic HD Date palm (21/78)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-date-palm-2178-6371a8ec5738434cae1644b330d5798d",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Date palm (21/78)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-2178-6371a8ec5738434cae1644b330d5798d), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 552920,
+  "vertices": 378569,
+  "animations": 0,
+  "files": [
+    {
+      "path": "date-palm-leaning.gltf.zip",
+      "md5": "72711e4aca6406577b0f7584ecd9ffe1",
+      "size": 38392400,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

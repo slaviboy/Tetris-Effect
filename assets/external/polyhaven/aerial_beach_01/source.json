@@ -1,7 +1,8 @@
 {
   "id": "aerial_beach_01",
-  "kind": "texture",
   "name": "Aerial Beach 01",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
   "page": "https://polyhaven.com/a/aerial_beach_01",
   "api": {
     "info": "https://api.polyhaven.com/info/aerial_beach_01",
@@ -10,14 +11,28 @@
   "authors": {
     "Rob Tuytel": "All"
   },
-  "licence": "CC0 1.0",
-  "licenceUrl": "https://polyhaven.com/license",
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    30000,
+    30000
+  ],
+  "resolution": "2k",
+  "filesHash": "b25ab01641da8f9b025dabf1f057e0ab8d2124de",
   "files": [
     {
+      "map": "Diffuse",
+      "path": "aerial_beach_01_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_diff_2k.jpg",
+      "size": 457152,
+      "md5": "b06496ad69bc0587e03e9cbcf9a80d76"
+    },
+    {
+      "map": "nor_gl",
       "path": "aerial_beach_01_nor_gl_2k.jpg",
       "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/aerial_beach_01/aerial_beach_01_nor_gl_2k.jpg",
-      "md5": "fdf59672f1e41cd406c2107f6cea538d",
-      "size": 863847
+      "size": 863847,
+      "md5": "fdf59672f1e41cd406c2107f6cea538d"
     }
   ],
   "downloaded": "2026-11-03",

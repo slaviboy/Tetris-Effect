@@ -100,6 +100,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'painted-springs': { progress: 0, settle: 40 },
   // With the penguins in their column.
   'sundog-coast': { progress: 0, settle: 52 },
+  // A great billow of the wall curls over, lit from the side.
+  'wall-of-sand': { settle: 20 },
 };
 
 interface Page extends ClockedPage {

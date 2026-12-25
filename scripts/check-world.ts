@@ -1,7 +1,7 @@
 /**
  * Checks one world without checking the whole project: its own tests, its build as the game builds
- * it (src/stages/worlds.test.ts), the manifest checks, and the types and lint of its folder. About
- * twenty seconds.
+ * it (src/stages/worlds.test.ts), the manifest checks, its track, its licence rows, and the types and
+ * lint of its folder. About twenty seconds.
  *
  *   node scripts/check-world.ts <world> [tests] [types] [lint]   all three when none is named
  *   node scripts/check-world.ts <world> look night day quad …    pictures; the arguments of view-world.ts
@@ -81,7 +81,7 @@ const sources = readdirSync(folder, { recursive: true, encoding: 'utf8' })
 
 const parts: Record<Part, () => Promise<Result>> = {
   look: () => run('look', ['scripts/view-world.ts', id, ...want.slice(1)]),
-  tests: () => run('tests', ['node_modules/vitest/vitest.mjs', 'run', `content/stages/${id}/`, 'src/stages/worlds.test.ts', 'src/stages/content.test.ts'], { WORLD: id }),
+  tests: () => run('tests', ['node_modules/vitest/vitest.mjs', 'run', `content/stages/${id}/`, 'src/stages/worlds.test.ts', 'src/stages/content.test.ts', 'src/stages/assetLicenses.test.ts', 'src/audio/sequencer/composition.test.ts'], { WORLD: id }),
   types: () => {
     // The world alone, against the app's rules: a third of the time and memory of the whole project.
     const dir = join(ROOT, 'node_modules', '.tmp');

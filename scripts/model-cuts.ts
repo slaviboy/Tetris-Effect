@@ -19,6 +19,12 @@ export interface Cuts {
   readonly drop?: readonly Box[];
   /** Triangles whose texture is darker than this (0..1) go: the black parts a scan never saw. */
   readonly pale?: number;
+  /**
+   * The ground a scan stands on is found, laid level at a height of 0 and taken away, with all that is
+   * lower than this over it (in the model's own units): a wreck without its beach. What is cut open
+   * there belongs under the sand of the place it goes to.
+   */
+  readonly lift?: number;
   /** Only this many of the largest connected pieces stay: floating scraps go. */
   readonly pieces?: number;
   /**
@@ -255,6 +261,87 @@ export async function withoutPaper(image: Uint8Array): Promise<Buffer> {
   return sharp(out, { raw: { ...raw, channels: 4 } }).png().toBuffer();
 }
 
+/**
+ * The ground under a scan. `smooth` is its lie as a whole, a gently curved surface laid under the lowest
+ * points of a grid (what stands on the ground is far above it and has no say); `height` has the swells
+ * of the ground as well, drawn on under whatever hides it from the camera.
+ */
+export function groundUnder(clouds: readonly Float32Array[], cells = 48): { smooth(x: number, z: number): number; height(x: number, z: number): number } {
+  let [x0, x1, z0, z1] = [Infinity, -Infinity, Infinity, -Infinity];
+  for (const c of clouds)
+    for (let i = 0; i < c.length; i += 3) {
+      x0 = Math.min(x0, c[i]!);
+      x1 = Math.max(x1, c[i]!);
+      z0 = Math.min(z0, c[i + 2]!);
+      z1 = Math.max(z1, c[i + 2]!);
+    }
+  const wide = Math.max(x1 - x0, z1 - z0) || 1;
+  const step = wide / cells;
+  const n = cells + 1;
+  const low = new Float64Array(n * n).fill(Infinity);
+  for (const c of clouds)
+    for (let i = 0; i < c.length; i += 3) {
+      const at = Math.floor((c[i + 2]! - z0) / step) * n + Math.floor((c[i]! - x0) / step);
+      low[at] = Math.min(low[at]!, c[i + 1]!);
+    }
+  const terms = (x: number, z: number): number[] => {
+    const u = ((x - x0) / wide) * 2 - 1, v = ((z - z0) / wide) * 2 - 1;
+    return [1, u, v, u * u, u * v, v * v];
+  };
+  const seen = [...low.keys()].filter((k) => low[k]! < Infinity).map((k) => ({ k, t: terms(x0 + ((k % n) + 0.5) * step, z0 + (Math.floor(k / n) + 0.5) * step), y: low[k]! }));
+  let fit = [0, 0, 0, 0, 0, 0];
+  const over = (t: readonly number[]): number => t.reduce((sum, v, i) => sum + v * fit[i]!, 0);
+  // Laid again and again, each time minding less what stands above the last surface.
+  for (let round = 0, loose = wide; round < 40; round++, loose = Math.max(wide * 0.006, loose * 0.75)) {
+    const m = Array.from({ length: 6 }, (_, i) => Array.from({ length: 7 }, (_, j) => (i === j ? 1e-9 : 0)));
+    for (const { t, y } of seen) {
+      const above = round === 0 ? 0 : Math.max(0, y - over(t)) / loose;
+      const weight = 1 / (1 + above * above) ** 2;
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 6; j++) m[i]![j]! += weight * t[i]! * t[j]!;
+        m[i]![6]! += weight * t[i]! * y;
+      }
+    }
+    for (let i = 0; i < 6; i++) {
+      const best = [...m.keys()].slice(i).reduce((a, b) => (Math.abs(m[b]![i]!) > Math.abs(m[a]![i]!) ? b : a), i);
+      [m[i], m[best]] = [m[best]!, m[i]!];
+      for (let r = 0; r < 6; r++) {
+        if (r === i) continue;
+        const f = m[r]![i]! / m[i]![i]!;
+        for (let j = i; j < 7; j++) m[r]![j]! -= f * m[i]![j]!;
+      }
+    }
+    fit = m.map((row, i) => row[6]! / row[i]!);
+  }
+  const smooth = (x: number, z: number): number => over(terms(x, z));
+  // The swells: measured where the ground was seen, between them drawn smooth.
+  const swell = new Float64Array(n * n);
+  const known = new Uint8Array(n * n);
+  for (const { k, t, y } of seen) {
+    const s = y - over(t);
+    if (Math.abs(s) > wide * 0.01) continue;
+    swell[k] = s;
+    known[k] = 1;
+  }
+  for (let round = 0; round < 400; round++)
+    for (let k = 0; k < swell.length; k++) {
+      if (known[k]) continue;
+      const [i, j] = [k % n, Math.floor(k / n)];
+      const around = [i > 0 ? k - 1 : k, i < n - 1 ? k + 1 : k, j > 0 ? k - n : k, j < n - 1 ? k + n : k];
+      swell[k] = around.reduce((sum, a) => sum + swell[a]!, 0) / 4;
+    }
+  const cell = (i: number, j: number): number => swell[Math.min(n - 1, Math.max(0, j)) * n + Math.min(n - 1, Math.max(0, i))]!;
+  return {
+    smooth,
+    height(x, z) {
+      const u = (x - x0) / step - 0.5, v = (z - z0) / step - 0.5;
+      const [i, j] = [Math.floor(u), Math.floor(v)];
+      const [f, g] = [u - i, v - j];
+      return smooth(x, z) + (cell(i, j) * (1 - f) + cell(i + 1, j) * f) * (1 - g) + (cell(i, j + 1) * (1 - f) + cell(i + 1, j + 1) * f) * g;
+    },
+  };
+}
+
 /** Cuts and paints a document in place; returns how many triangles it had and has. */
 export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: number; after: number }> {
   const root = doc.getRoot();
@@ -312,7 +399,7 @@ export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: num
     for (const box of cuts.panes) scene.addChild(pane(doc, box, glass));
   }
 
-  const geometry = Boolean(cuts.keep?.length || cuts.drop?.length || cuts.pale || cuts.pieces || cuts.nearest || cuts.straighten?.length || cuts.shorten || cuts.stand);
+  const geometry = Boolean(cuts.keep?.length || cuts.drop?.length || cuts.pale || cuts.lift || cuts.pieces || cuts.nearest || cuts.straighten?.length || cuts.shorten || cuts.stand);
   const parts: Part[] = [];
   let before = 0;
   if (!geometry) return cuts.far ? fuse(doc, cuts.far) : { before, after: before };
@@ -365,6 +452,25 @@ export async function cutModel(doc: Document, cuts: Cuts): Promise<{ before: num
         const o = (py * image.width + px) * 3;
         if (Math.max(image.data[o]!, image.data[o + 1]!, image.data[o + 2]!) / 255 < cuts.pale!) keep[t] = 0;
       }
+    }
+  }
+
+  if (cuts.lift) {
+    const ground = groundUnder(parts.map((part) => part.corners));
+    const moved = new Set<unknown>();
+    for (const { prim, corners, indices, keep } of parts) {
+      for (let t = 0; t < keep.length; t++) {
+        let over = 0;
+        for (let k = 0; k < 3; k++) {
+          const i = indices[t * 3 + k]! * 3;
+          over += (corners[i + 1]! - ground.height(corners[i]!, corners[i + 2]!)) / 3;
+        }
+        if (over < cuts.lift) keep[t] = 0;
+      }
+      const position = prim.getAttribute('POSITION')!;
+      for (let i = 0; i < corners.length; i += 3) corners[i + 1]! -= ground.smooth(corners[i]!, corners[i + 2]!);
+      if (!moved.has(position)) for (let i = 0; i < position.getCount(); i++) position.setElement(i, [corners[i * 3]!, corners[i * 3 + 1]!, corners[i * 3 + 2]!]);
+      moved.add(position);
     }
   }
 

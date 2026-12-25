@@ -279,6 +279,9 @@ Diamond dust: the bass breathes in the soft light of the arcs and in the black w
 | music drop | a wave through the world (0.45) | cooldown 30 s |
 | every 75–150 s | whale burst | cooldown 45 s |
 | clear>=4 | whale burst {"wait":4.5} | cooldown 20 s |
+| clear>=2 | adelies.glow swells ×0.6 | cooldown 8 s |
+| clear>=3 | seals.glow swells ×0.6 | cooldown 8 s |
+| every 70–140 s | petrels pass | cooldown 40 s |
 
 Class overrides: `sky.display` → light, `sky.aurora` → light, `ice.water` → light, `ice.air` → light, `display.brightness` → light, `display.glitter` → particles, `display.pace` → motion, `dust.glitter` → particles, `sea-smoke.brightness` → atmosphere, `sea-smoke.height` → motion, `spindrift.speed` → motion, `spindrift.snake` → motion, `spindrift.brightness` → atmosphere.
 
@@ -480,6 +483,12 @@ Rice terraces in the rains: the bass deepens the mirrors and the rain, the mids 
 | every 20–42 s | fireflies.light swells ×0.8 | cooldown 14 s |
 | every 38–75 s | mist.light swells ×0.45 | cooldown 25 s |
 | clear>=4 | rays.intensity swells ×-0.8 | cooldown 10 s |
+| every 35–80 s | buffalo clip {"clip":"LookUp","instances":"random","fade":0.6,"halt":true} | cooldown 20 s |
+| clear>=2 | buffalo clip {"clip":"LookUp","instances":[0],"fade":0.5,"halt":true} | cooldown 16 s |
+| clear>=3 | ibises hide {"seconds":0.8,"hold":27} | cooldown 34 s |
+| section:break | ibises hide {"seconds":0.8,"hold":27} | cooldown 34 s |
+| clear>=3 | ibises-flying reveal {"hold":24} | cooldown 34 s |
+| section:break | ibises-flying reveal {"hold":24} | cooldown 34 s |
 
 Class overrides: `rays.intensity` → none, `weather.rain` → particles, `weather.open` → none, `land.mirror` → none, `sky.light` → none, `fireflies.dance` → motion.
 
@@ -552,11 +561,13 @@ Ink and Water: the long strokes of bow and flute keep the picture wet, so the si
 | Large (bass, slow) | mountains.glow | body | ×0.22 |
 | Large (bass, slow) | mountains.swell | swell | ×0.12 |
 | Large (bass, slow) | blooms.glow | swell | ×0.35 |
+| Large (bass, slow) | koi.glow | body | ×0.25 |
 | Medium (mids) | mountains.flow | motion | ×0.6 |
 | Medium (mids) | mountains.runSpeed | motion | ×0.22 |
 | Medium (mids) | lake.swell | motion | ×0.7 |
 | Medium (mids) | blooms.flow | motion | ×0.35 |
 | Medium (mids) | cranes.glow | energy | ×0.2 |
+| Medium (mids) | koi.pace | motion | ×0.35 |
 | Fine (treble) | mountains.shimmer | shimmer | ×0.8 |
 | Fine (treble) | mountains.runGlow | detail | ×0.3 |
 | Fine (treble) | lake.glint | detail | ×0.7 |
@@ -577,6 +588,10 @@ Ink and Water: the long strokes of bow and flute keep the picture wet, so the si
 | music break | paper.mistAmount swells ×0.4 | cooldown 40 s |
 | combo>=4 | blooms burst {"count":2} | cooldown 8 s |
 | progress>=0.5 | cranes pass | cooldown 30 s |
+| music drop | dragon pass | cooldown 120 s |
+| perfect | dragon pass | cooldown 60 s |
+| progress>=0.9 | dragon pass | cooldown 60 s |
+| combo>=7 | dragon pass | cooldown 90 s |
 
 Class overrides: `paper.mistAmount` → atmosphere, `mountains.swell` → none, `mountains.runSpeed` → motion, `mountains.runGlow` → light.
 
@@ -878,7 +893,8 @@ Valley of Giants: the bass breathes in the comet’s head and the glow of the mi
 
 | When | What | Limits |
 |---|---|---|
-| every 50–100 s | herds pass | group plain, cooldown 45 s |
+| every 60–110 s | hunter pass | group plain, cooldown 50 s |
+| every 9–20 s | flyers clip {"clip":"04_Flapping_Flight","instances":"random","fade":0.9} | cooldown 6 s |
 | every 28–70 s | fragments burst | group heavens, cooldown 14 s |
 | every 70–140 s | comet burst | group heavens, cooldown 40 s |
 | music drop | comet burst | cooldown 40 s |
@@ -1289,6 +1305,50 @@ Measured on "Sleeper to the Coast" (152 BPM, first 189 s):
 | the sea | drop | 0.96 | 0.56 / 0.65 | 0.54 / 0.69 | 0.54 / 0.74 | 0.78 / 0.81 | 0.00 / 0.00 | 0.00 / 0.00 | 80.7 |
 | the next night | outro | 0.32 | 0.49 / 0.63 | 0.35 / 0.57 | 0.43 / 0.62 | 0.56 / 0.77 | 0.00 / 0.00 | 0.59 / 0.70 | 104.5 |
 | **whole track** | | | 0.53 / 0.74 | 0.49 / 0.78 | 0.48 / 0.75 | 0.53 / 0.76 | 0.13 / 0.65 | 0.36 / 0.77 | 77.6 |
+
+## Wall of Sand (`wall-of-sand`)
+
+The storm breathes with the low voices: the wall swells with them, slowly, and the wind grows with the whole music. The snakes of sand run with the drum, the palms and the flying grains with the flute and the oud, the stars tremble in the treble. An accent lights the wall a little from inside, a build thickens the sand on the ground, and the drop sends a gust over the plain and wakes the lightning.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | weather.swell | swell | +0.6 |
+| Large (bass, slow) | weather.wind | intensity | ×0.14 |
+| Large (bass, slow) | wall.brightness | swell | ×0.1 |
+| Medium (mids) | weather.light | accent | ×0.4 |
+| Medium (mids) | land.snakes | body | ×0.3 |
+| Medium (mids) | sand.amount | motion | ×0.35 |
+| Medium (mids) | palms.bend | motion | ×0.16 |
+| Fine (treble) | sand.brightness | detail | ×0.3 |
+| Fine (treble) | sky.starlight | shimmer | ×0.4 |
+| Song structure | land.snakes | tension | ×0.35 |
+| Song structure | sky.exposure | calm | ×0.06 |
+| Song structure | wreck.brightness | release | ×0.1 |
+
+| When | What | Limits |
+|---|---|---|
+| every 17–36 s | weather pass | cooldown 10 s |
+| music build | weather pass | cooldown 20 s |
+| music drop | weather pass | group drop, cooldown 25 s |
+| music drop | weather burst | cooldown 40 s |
+| music peak | land.snakes swells ×0.6 | cooldown 45 s |
+
+Class overrides: `weather.wind` → motion, `weather.swell` → motion, `weather.light` → light, `land.snakes` → particles, `sand.amount` → particles, `palms.bend` → motion.
+
+Measured on "Four Winds" (118 BPM, first 274 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the horizon | intro | 0.18 | 0.38 / 0.68 | 0.64 / 0.96 | 0.58 / 0.81 | 0.22 / 0.29 | 0.00 / 0.00 | 0.82 / 0.94 | 30.9 |
+| the dunes | verse | 0.36 | 0.62 / 0.75 | 0.53 / 0.67 | 0.51 / 0.70 | 0.39 / 0.44 | 0.00 / 0.00 | 0.59 / 0.71 | 35.1 |
+| the palms | verse | 0.54 | 0.61 / 0.67 | 0.54 / 0.71 | 0.48 / 0.74 | 0.50 / 0.55 | 0.14 / 0.59 | 0.35 / 0.48 | 43.6 |
+| the light goes | build | 0.68 | 0.55 / 0.66 | 0.48 / 0.68 | 0.54 / 0.73 | 0.60 / 0.65 | 0.81 / 1.00 | 0.13 / 0.23 | 73 |
+| under the wall | drop | 0.94 | 0.62 / 0.68 | 0.54 / 0.66 | 0.52 / 0.70 | 0.76 / 0.78 | 0.00 / 0.00 | 0.00 / 0.00 | 70.3 |
+| inside | break | 0.30 | 0.25 / 0.45 | 0.40 / 0.69 | 0.43 / 0.69 | 0.41 / 0.58 | 0.27 / 0.75 | 0.65 / 0.70 | 59 |
+| it turns | build | 0.74 | 0.67 / 0.75 | 0.70 / 0.80 | 0.63 / 0.78 | 0.56 / 0.66 | 0.70 / 0.84 | 0.33 / 0.65 | 67.5 |
+| all its wind | drop | 1.00 | 0.62 / 0.73 | 0.53 / 0.64 | 0.48 / 0.68 | 0.79 / 0.82 | 0.00 / 0.00 | 0.00 / 0.00 | 73 |
+| clear air | outro | 0.22 | 0.21 / 0.43 | 0.39 / 0.61 | 0.32 / 0.64 | 0.31 / 0.56 | 0.00 / 0.00 | 0.79 / 0.93 | 4.2 |
+| **whole track** | | | 0.53 / 0.69 | 0.52 / 0.70 | 0.49 / 0.72 | 0.53 / 0.80 | 0.13 / 0.68 | 0.37 / 0.86 | 50.4 |
 
 ## Dead Acre (`dead-acre`)
 

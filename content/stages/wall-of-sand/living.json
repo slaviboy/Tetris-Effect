@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "description": "The storm breathes with the low voices: the wall swells with them, slowly, and the wind grows with the whole music. The snakes of sand run with the drum, the palms and the flying grains with the flute and the oud, the stars tremble in the treble. An accent lights the wall a little from inside, a build thickens the sand on the ground, and the drop sends a gust over the plain and wakes the lightning.",
+  "classes": {
+    "weather.wind": "motion",
+    "weather.swell": "motion",
+    "weather.light": "light",
+    "land.snakes": "particles",
+    "sand.amount": "particles",
+    "palms.bend": "motion"
+  },
+  "music": [
+    {
+      "layer": "weather",
+      "target": "swell",
+      "drive": "swell",
+      "amount": 0.6,
+      "role": "large",
+      "mode": "add",
+      "note": "the wall's crest rises and its lumps roll a little faster"
+    },
+    {
+      "layer": "weather",
+      "target": "wind",
+      "drive": "intensity",
+      "amount": 0.14,
+      "role": "large"
+    },
+    {
+      "layer": "wall",
+      "target": "brightness",
+      "drive": "swell",
+      "amount": 0.1,
+      "role": "large"
+    },
+    {
+      "layer": "weather",
+      "target": "light",
+      "drive": "accent",
+      "amount": 0.4,
+      "role": "mid",
+      "note": "only what shines at that moment shines brighter: an accent never makes a light of its own"
+    },
+    {
+      "layer": "land",
+      "target": "snakes",
+      "drive": "body",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "land",
+      "target": "snakes",
+      "drive": "tension",
+      "amount": 0.35,
+      "role": "section",
+      "note": "before a drop the sand runs in one veil"
+    },
+    {
+      "layer": "sand",
+      "target": "amount",
+      "drive": "motion",
+      "amount": 0.35,
+      "role": "mid"
+    },
+    {
+      "layer": "sand",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine"
+    },
+    {
+      "layer": "palms",
+      "target": "bend",
+      "drive": "motion",
+      "amount": 0.16,
+      "role": "mid"
+    },
+    {
+      "layer": "sky",
+      "target": "starlight",
+      "drive": "shimmer",
+      "amount": 0.4,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "exposure",
+      "drive": "calm",
+      "amount": 0.06,
+      "role": "section"
+    },
+    {
+      "layer": "wreck",
+      "target": "brightness",
+      "drive": "release",
+      "amount": 0.1,
+      "role": "section"
+    }
+  ],
+  "events": [
+    {
+      "layer": "weather",
+      "on": "ambient",
+      "every": [
+        17,
+        36
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 10,
+      "vary": 0.4,
+      "params": {}
+    },
+    {
+      "layer": "weather",
+      "on": "music:build",
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 20,
+      "params": {}
+    },
+    {
+      "layer": "weather",
+      "on": "music:drop",
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 25,
+      "group": "drop",
+      "weight": 1,
+      "params": {}
+    },
+    {
+      "layer": "weather",
+      "on": "music:drop",
+      "action": "burst",
+      "quantize": "beat",
+      "cooldown": 40,
+      "params": {}
+    },
+    {
+      "layer": "land",
+      "on": "music:peak",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 45,
+      "params": {
+        "target": "snakes",
+        "amount": 0.6,
+        "attack": 2,
+        "hold": 4,
+        "release": 7
+      }
+    }
+  ]
+}

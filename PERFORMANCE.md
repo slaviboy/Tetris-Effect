@@ -190,6 +190,19 @@ Each cell is **fps (p95 frame time in ms)**; WebGPU cells add **· GPU time in m
 - **Savanna Dawn is the one that costs the CPU:** 318 draw calls (133 to 141 before its animals were drawn in dots), because each of its 34 dotted animals is a cloud of points, a body under it that hides what is behind it, and a skeleton posed every frame; 4.4 ms of render encoding.
 - Not measured: the start of a run (night) on its own, the Low and Medium presets, the ten worlds with their models (they are not there yet; the dotted animals planned for Monsoon Terraces, Painted Springs and Valley of Giants will add draw calls of this kind).
 
+## Wall of Sand — 2026-12-25
+
+Measured with `node scripts/perf.ts --quick --stages wall-of-sand --settle 5000 --seconds 4` at the two moments that cost the most: `--progress 0.6`, the wall of dust towering over the whole width of the picture, and `--progress 0.72`, the board inside the storm. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-25T17-50-04-389Z.json` and `perf-2026-12-25T17-51-41-485Z.json` (not committed). Cells as above: **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| The wall at its highest | WebGPU | 393 (2.9) · 1.7 | 333 (3.9) · 2.2 | 185 (6.1) · 3.6 | 147 (8.0) · 5.8 |
+| The wall at its highest | WebGL 2 | 257 (4.6) | 251 (4.6) | 139 (8.4) | 132 (8.3) |
+| Inside the storm | WebGPU | 357 (3.3) · 1.7 | 346 (3.3) · 2.2 | 159 (6.7) · 4.6 | 142 (7.8) · 6.1 |
+| Inside the storm | WebGL 2 | 245 (5.0) | 226 (5.9) | 115 (11.8) | 111 (12.2) |
+
+The wall is a body of dust followed step by step in the shader; it stays cheap because the steps are long where the air is clear and end where the dust is thick. 59 to 67 draw calls. Not measured: the Low and Medium presets, the bank of dust a QUAD sends over the plain.
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

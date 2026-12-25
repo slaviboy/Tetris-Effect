@@ -12,6 +12,8 @@ perf-results/*.json
 *.blend1
 *.blend2
 .vite/
+# What scripts download and keep for the next time; they fetch it again when it is missing.
+.cache/
 *.log
 .DS_Store
 Thumbs.db

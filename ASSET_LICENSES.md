@@ -244,6 +244,9 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/sardine.glb` | Sketchfab "CC0 マイワシ 🐟 Sardine, Sardinops melanostictus" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-sardine-sardinops-melanostictus-c62e1491ce5144358bacb09b9b539177); simplified from 549,301 to 738 triangles; three light bodies made from the two sides of the scan with scripts/fish-model.ts, WebP picture; used in Blackwater for the bait ball and in Coral Shallows for the shoals | CC0 |
 | `content/shared/creatures/lanternfish.glb` | Sketchfab "CC0 サンゴイワシ 🐟, Neoscopelus microchir" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-neoscopelus-microchir-3060eb2ab3724241aa0974c4f0860f2a); simplified from 418,757 to 738 triangles; three light bodies made from the two sides of the scan with scripts/fish-model.ts, WebP picture; used in The Abyss, the glowing shoals and the vortex | CC0 |
 | `content/shared/creatures/bat-still.glb` | Sketchfab "Bat" by ice9 (https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c); simplified from 131,692 to 4,404 triangles; still copies in two sizes with scripts/still-model.ts; used in Echo Hollow, the bats when things are drawn as solid models | CC BY 4.0 (attribution: ice9) |
+| `content/shared/creatures/dc3-wreck.glb` | Sketchfab "DC3 Plane Wreckage On Iceland (4)" by AndrasKis (https://sketchfab.com/3d-models/dc3-plane-wreckage-on-iceland-4-e1f7e4a106f349f88a0a9cfe1c1712d9); simplified from 174,326 to 60,002 triangles; used in Wall of Sand, the airliner that came down in the desert | CC BY 4.0 (attribution: AndrasKis) |
+| `content/shared/creatures/date-palm-tall.glb` | Sketchfab "Realistic HD Date palm (16/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822); simplified from 166,844 to 70,692 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/shared/creatures/date-palm-leaning.glb` | Sketchfab "Realistic HD Date palm (21/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-2178-6371a8ec5738434cae1644b330d5798d); simplified from 552,920 to 71,574 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
 
 ### Sketchfab reef models used by Coral Shallows
 
@@ -434,6 +437,8 @@ Real landscape photographs used as the distant horizon of a world (the `panorama
 | `content/stages/last-frontier/textures/sandy_gravel_02_nor.webp` | Poly Haven "Sandy Gravel 02"; 1k OpenGL normal map, WebP quality 92 | CC0 1.0 |
 | `content/stages/last-frontier/textures/gravelly_sand_diff.webp` | Poly Haven texture "Gravelly Sand" (https://polyhaven.com/a/gravelly_sand) by Dario Barresi; 1k diffuse, WebP quality 88 | CC0 1.0 |
 | `content/stages/last-frontier/textures/gravelly_sand_nor.webp` | Poly Haven "Gravelly Sand"; 1k OpenGL normal map, WebP quality 92 | CC0 1.0 |
+| `content/stages/wall-of-sand/textures/aerial_beach_01_normal.webp` | Poly Haven texture "Aerial Beach 01" (https://polyhaven.com/a/aerial_beach_01) by Rob Tuytel; 2k OpenGL normal map of 30 m of wind-rippled sand, WebP quality 90 | CC0 1.0 |
+| `content/stages/wall-of-sand/textures/gravelly_sand_diff.webp` | Poly Haven texture "Gravelly Sand" (https://polyhaven.com/a/gravelly_sand) by Dario Barresi; 1k diffuse, WebP quality 88 | CC0 1.0 |
 | `content/stages/last-frontier/textures/dry_ground_rocks_diff.webp` | Poly Haven texture "Dry Ground Rocks" (https://polyhaven.com/a/dry_ground_rocks) by Rob Tuytel; 1k diffuse, WebP quality 88 | CC0 1.0 |
 | `content/stages/last-frontier/textures/dry_ground_rocks_nor.webp` | Poly Haven "Dry Ground Rocks"; 1k OpenGL normal map, WebP quality 92 | CC0 1.0 |
 | `content/stages/last-frontier/textures/rocky_trail_02_diff.webp` | Poly Haven texture "Rocky Trail 02" (https://polyhaven.com/a/rocky_trail_02) by Amal Kumar; 1k diffuse, WebP quality 88 | CC0 1.0 |
@@ -512,6 +517,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/the-veil/previews/backdrop.jpg` | wide render of the game (2560×1080, the picture behind world select), `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/tradewind-cove/previews/backdrop.jpg` | wide render of the game (2560×1080, the picture behind world select), `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/wardens-spire/previews/backdrop.jpg` | wide render of the game (2560×1080, the picture behind world select), `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/wall-of-sand/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/wall-of-sand/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -573,6 +580,7 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/red-horizon/music/ash-protocol.ts` | "Ash Protocol", authored composition (recorded in `assets.json`) | Original work for Prismfall |
 | `content/stages/the-veil/music/beyond-the-mist.ts` | "Beyond the Mist", authored composition (recorded in `assets.json`) | Original work for Prismfall |
 | `content/stages/the-veil/music/lanterns-in-the-fog.ts` | "Lanterns in the Fog", authored composition (recorded in `assets.json`) | Original work for Prismfall |
+| `content/stages/wall-of-sand/music/main.ts` | "Four Winds", authored composition | Original work for Prismfall |
 
 ## 8. Other content data and code
 
@@ -603,6 +611,7 @@ All hand-authored for Prismfall; licence "Original work for Prismfall".
 | `content/stages/night-train/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Night Train manifest and SDK module: six regions as formulas of the distance travelled, villages, wires and signals, snowfall, passing trains with their steam and their coaches, the tunnel, the light of the coast and a sky with its own hours (all computed; the engine, the firs, the chapel, the station and the lighthouse are the models listed above). |
 | `content/stages/monsoon-terraces/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Monsoon Terraces manifest and SDK module: the hillsides and their stair of flooded steps, sky, weather, rice, mist, falling water, lanterns and fireflies (all computed; its animals, trees and the house are the models listed above). |
 | `content/stages/monarch-grove/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Monarch Grove manifest and SDK module: the butterflies on the trunks of the photographed wood, their sleep, waking, flight and return, the light that runs over the photograph and the mist on its ground (all computed); the pattern of their wings comes from `fluttering-butterfly.glb`, the wood from two pictures, all listed above. |
+| `content/stages/wall-of-sand/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Wall of Sand manifest and SDK module |
 
 ## 9. Source assets that do not ship
 

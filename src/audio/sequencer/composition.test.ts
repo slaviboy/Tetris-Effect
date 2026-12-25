@@ -81,8 +81,12 @@ describe('composition DSL', () => {
   });
 });
 
+/** `WORLD=<id>[,<id>]` limits the shipped tracks to those worlds (quick checks while writing one). */
+const only = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.WORLD?.split(',');
+
+// Every file in a world's `music/` folder is a track, for the game as well: a test of one lies beside the folder.
 describe('shipped compositions', () => {
-  const entries = Object.entries(COMPOSITIONS);
+  const entries = Object.entries(COMPOSITIONS).filter(([path]) => !only || only.some((id) => path.startsWith(`/content/stages/${id}/`)));
   it('exist', () => expect(entries.length).toBeGreaterThan(0));
   for (const [path, comp] of entries) {
     it(`${path} expands into playable notes`, () => {

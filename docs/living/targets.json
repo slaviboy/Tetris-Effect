@@ -8332,5 +8332,132 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "wall-of-sand": {
+  "layers": [
+   {
+    "id": "weather",
+    "type": "sandstormWeather"
+   },
+   {
+    "id": "land",
+    "type": "sandstormLand"
+   },
+   {
+    "id": "sky",
+    "type": "sandstormSky"
+   },
+   {
+    "id": "wall",
+    "type": "sandstormWall"
+   },
+   {
+    "id": "wreck",
+    "type": "sandstormWreck"
+   },
+   {
+    "id": "palms",
+    "type": "sandstormPalms"
+   },
+   {
+    "id": "surge",
+    "type": "sandstormSurge"
+   },
+   {
+    "id": "sand",
+    "type": "sandstormSand"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "weather",
+    "type": "sandstormWeather",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "weather",
+    "type": "sandstormWeather",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "weather",
+    "type": "sandstormWeather",
+    "target": "swell",
+    "cls": "motion"
+   },
+   {
+    "layer": "land",
+    "type": "sandstormLand",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "sandstormLand",
+    "target": "snakes",
+    "cls": "particles"
+   },
+   {
+    "layer": "sky",
+    "type": "sandstormSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "sandstormSky",
+    "target": "starlight",
+    "cls": "none"
+   },
+   {
+    "layer": "wall",
+    "type": "sandstormWall",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "wreck",
+    "type": "sandstormWreck",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "palms",
+    "type": "sandstormPalms",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "palms",
+    "type": "sandstormPalms",
+    "target": "bend",
+    "cls": "motion"
+   },
+   {
+    "layer": "surge",
+    "type": "sandstormSurge",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "sand",
+    "type": "sandstormSand",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "sand",
+    "type": "sandstormSand",
+    "target": "amount",
+    "cls": "particles"
+   }
+  ],
+  "events": [
+   "combo>=3 -> weather.pass",
+   "b2b -> weather.burst"
+  ],
+  "warnings": []
  }
 }

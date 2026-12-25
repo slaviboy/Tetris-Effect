@@ -25,6 +25,7 @@ content/stages/<id>/
   <layer>.ts        one file a layer, with its parameters and their meaning
   living.json       how the level answers its music, and what happens on its own
   music/main.ts     its track: a score in code, played live by the game's synthesiser
+                    (every file in music/ is a track; its test lies beside the folder: music.test.ts)
   *.test.ts         tests of what is special to it
   previews/         thumb.jpg and backdrop.jpg, photographed from the game
   assets.json       where every file comes from
@@ -51,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 38 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 39 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -169,6 +170,7 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | brings a hundred clips | `--clips Walk,Idle,Eat` |
 | lies askew before a clip plays | `--rest-pose <clip>`, `--drop-tracks <node>` |
 | is a scan with half a meadow around it | `--keep x0,y0,z0,x1,y1,z1`, `--drop …`, `--pale 0.08`, `--pieces 1`, `--nearest`, then `--stand` |
+| is a scan of a thing that lies on its own ground | `--lift 0.3` takes away everything lower than that over the ground and lays the ground level; then `--pieces`, `--stand`, and bury the cut edge a little |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |
@@ -343,7 +345,7 @@ By itself: the level's place in every menu, the loading screen, free play, the M
 | 2 | Block colours | seven shades of one colour, a few percent of lightness apart, `litGlass`, `soft`. `overrides.hueDrift` is how far the hue wanders after clears: small near pure red, green and blue | `hueDrift.test.ts` |
 | 3 | Menu pictures | `npm run build:test`, then `npm run content:thumbnails -- --stages <id>`. They show the level 60 % into a run after 30 seconds; `--moments 20,30,40 --out <dir>` looks for a better one, `MOMENTS` in `scripts/thumbnails.ts` keeps it. Again whenever its look changes | a missing one is a warning; an old one, **no** |
 | 4 | Licences and credits | `scripts/models.ts record` for models; every other file by hand in `ASSET_LICENSES.md` and `assets.json` | `assetLicenses.test.ts` |
-| 5 | Protected playfield | `node scripts/protectedPlayfield.ts` must list only your level as new; then `--update`, and a row in [PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md) | `protectedPlayfield.test.ts` |
+| 5 | Protected playfield | `node scripts/protectedPlayfield.ts` must say "unchanged" (a new level is not a change and is not listed); then `--update` takes yours in, and it gets a row in [PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md) | `protectedPlayfield.test.ts` |
 | 6 | Music survey | `node scripts/living-survey.ts --stages <id>`, tune `living.json` against `docs/living/drives.json`, then `node scripts/living-report.ts` (writes [MUSIC_REACTIVE_ENVIRONMENTS.md](MUSIC_REACTIVE_ENVIRONMENTS.md)) | no |
 | 7 | The track | its row and the measured figures in [AUDIO_ASSETS.md](AUDIO_ASSETS.md) | partly |
 | 8 | Documents that count or name levels | the number in [README.md](README.md) and [FEATURES.md](FEATURES.md); [MANUAL_CHECKS.md](MANUAL_CHECKS.md) for what only a person can judge (its sound, its feel); [PERFORMANCE.md](PERFORMANCE.md) only with measured numbers (`npm run perf`) | no |
