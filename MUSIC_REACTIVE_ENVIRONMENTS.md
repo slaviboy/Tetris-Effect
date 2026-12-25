@@ -747,14 +747,16 @@ Measured on "Slower Near the Edge" (130 BPM, first 207 s):
 
 ## Alpine Horizon (`alpine-horizon`)
 
-Mountains: the bass lifts the sky light slowly, the mids stir the meadow pollen, the treble catches it, sections change the light and visitors come and go: an eagle, the does.
+Mountains over a lake: the bass lifts the light of the sky slowly, the mids draw a breeze over the water and stir what floats over the meadow, the treble lets the stars twinkle and catches the pollen; sections change the light, and visitors come and go: an eagle, the does.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
 | Large (bass, slow) | sky.glow | swell | ×0.14 |
 | Large (bass, slow) | sky.exposure | swell | ×0.04 |
+| Medium (mids) | lake.stirred | motion | ×0.45 |
 | Medium (mids) | pollen.turbulence | motion | ×0.35 |
 | Medium (mids) | pollen.speed | energy | ×0.2 |
+| Fine (treble) | sky.starlight | detail | ×0.3 |
 | Fine (treble) | pollen.brightness | detail | ×0.35 |
 | Song structure | pollen.density | intensity | ×0.3 |
 | Song structure | eagles.pace | intensity | ×0.2 |

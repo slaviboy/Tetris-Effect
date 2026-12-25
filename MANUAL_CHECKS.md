@@ -132,7 +132,7 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Frozen Kingdom | The ice spirits |
   | Enchanted Wilderness | Deer, forest spirit, butterflies and birds |
   | Northern Lights | Reindeer and light birds |
-  | Alpine Horizon | Chamois, eagles and birds |
+  | Alpine Horizon | Does along the shore, eagles and birds; a landing sends a ring over the lake, a clear a breeze; on a QUAD the clouds close and one shaft of sun walks along the range |
   | Ancient Garden | Koi and cranes |
   | Ember Core | Fire birds |
   | Future Nights | Drones |

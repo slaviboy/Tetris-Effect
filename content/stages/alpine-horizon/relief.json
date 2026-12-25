@@ -1,0 +1,51 @@
+{
+  "name": "jenny-lake",
+  "lat": 43.762,
+  "lon": -110.73,
+  "maps": [
+    {
+      "half": 8,
+      "res": 6
+    },
+    {
+      "half": 26,
+      "res": 26
+    },
+    {
+      "half": 90,
+      "res": 90
+    }
+  ],
+  "eye": {
+    "east": 0.93,
+    "north": 0.98,
+    "up": 16
+  },
+  "bearing": 264,
+  "water": 2068.5,
+  "picture": {
+    "width": 5120,
+    "height": 640,
+    "front": 80,
+    "share": 0.78,
+    "from": -0.016,
+    "to": 0.42
+  },
+  "lens": 1.25,
+  "sun": -128,
+  "moon": -92,
+  "near": 200,
+  "far": 90000,
+  "trees": {
+    "count": 12000,
+    "from": 215,
+    "to": 3600,
+    "line": 2950,
+    "soft": 260,
+    "size": [
+      11,
+      23
+    ],
+    "seed": 4
+  }
+}

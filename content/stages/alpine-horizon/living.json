@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "Mountains: the bass lifts the sky light slowly, the mids stir the meadow pollen, the treble catches it, sections change the light and visitors come and go: an eagle, the does.",
+  "description": "Mountains over a lake: the bass lifts the light of the sky slowly, the mids draw a breeze over the water and stir what floats over the meadow, the treble lets the stars twinkle and catches the pollen; sections change the light, and visitors come and go: an eagle, the does.",
   "music": [
     {
       "layer": "sky",
@@ -8,6 +8,22 @@
       "drive": "swell",
       "amount": 0.14,
       "role": "large"
+    },
+    {
+      "layer": "lake",
+      "target": "stirred",
+      "drive": "motion",
+      "amount": 0.45,
+      "role": "mid",
+      "note": "a breeze over the water; between two of them it lies like glass"
+    },
+    {
+      "layer": "sky",
+      "target": "starlight",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine",
+      "note": "the stars of the night, long gone by day"
     },
     {
       "layer": "pollen",
@@ -72,7 +88,7 @@
       "drive": "intensity",
       "amount": 0.14,
       "role": "section",
-      "note": "the panorama follows the sections"
+      "note": "the sky follows the sections"
     },
     {
       "layer": "sky",

@@ -1,0 +1,25 @@
+{
+  "uid": "422f42f618d342c6958b02613dc57403",
+  "name": "Grass pack (lowpoly, game-ready)",
+  "page": "https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403",
+  "author": {
+    "name": "LOLIPOP",
+    "username": "lolipop_1707",
+    "profile": "https://sketchfab.com/lolipop_1707"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Grass pack (lowpoly, game-ready)\" by LOLIPOP (https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 543,
+  "vertices": 670,
+  "animations": 0,
+  "files": [
+    {
+      "path": "grass-pack.gltf.zip",
+      "md5": "7ccf6b5c2648e3521132ef77b30ce261",
+      "size": 4571974,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

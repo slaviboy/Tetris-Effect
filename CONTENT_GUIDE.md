@@ -108,6 +108,8 @@ The SDK exports:
 | `createGroundShadows` | since 1.11, the soft dark ovals under things that stand or walk on a ground of your own: one draw call for all of them (a `model` layer has its own, see its `shadow`) |
 | `treeKinds`, `wood`, `TREES`, `FAR_TREES` | since 1.11, real trees for a slope or a valley: models near by, a lighter model further off, pictures of them far away (section 9) |
 | `fishBody`, `shoalOf`, `poseFish`, `swimWave`, `fishPicture`, `lightOrgans` | since 1.11, shoals of scanned fish (section 9) |
+| `loadRelief`, `reliefDome`, `landCover`, `landLit`, `levelCloud`, `hourColors`, `asShown` and others | since 1.12, real land out of survey heights, lit live: see "Real land and a still lake" in section 9 |
+| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it (section 9) |
 | `revealMask` | since 1.11, the dithered fade by which the built-in layers cross from one world into the next, for a solid material of your own |
 | `makeRecipeEffect`, `runRecipe`, `BASE_RECIPE`, `ClearRecipe` | line-clear particle recipes |
 | `resolveBlockPreset`, `BLOCK_PRESETS` | block surface presets |
@@ -116,7 +118,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.11.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.12.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -131,6 +133,7 @@ The SDK exports:
 | 1.9 | The run's light as a signal: `game.daylight` (0 at night, where every run begins, .. 1 by day and in the menus) and `game.night` (its opposite) are bindable features, and `GameSignals.daylight` reaches a component's frame. With them a world can have what belongs to the dark and what belongs to the day: stars, a Milky Way and fireflies that go out as the light comes up, a sun that is not there yet. The `sky` takes `disc.sunrise` (degrees the disc stands below its place while the bindable `rise` is 0) and its Milky Way's strength is bindable as `milkyWay`. Savanna Dawn uses all of it |
 | 1.10 | Dots. For components: `dotCloud` (one cloud of points, posed, lit and sized by your own shader functions), `sampleModelDots` (dots off the real surface of a model), `currents` and `currentsAt` (water and air that carry things, the same flow in a shader and on the CPU), `pixelSize`, `Noise2`, `bakedNoise` (noise that a full-screen material can afford), `mirrorWorldOnly`, `DAYLIGHT` (the numbers of the host's night) and `ctx.layer(id)` (what another layer drew). For the `model` layer (section 6.6): trails of light (`particles.glow.trail`), bands of light through a body (`glow.pulse`), a body under the dots that hides what is behind it (`occlude`), `crisp` painted dots, `even` spacing on bodies of different sizes, fewer dots on hair (`thin`), dots only on the light parts of a coat (`pattern`), finer colour reading (`texels`), walkers that `stroll`, bones held still in a clip (`animation.hold`), call-in clips a walker stops for (`halt`), and the bindable targets `glow`, `pulse` and `emissive`. For the `particles` layer: `flow`, a current that carries the whole volume. For the `terrain`: `blockShadow`. Blackwater and Savanna Dawn use most of it |
 | 1.11 | Solid models. The player chooses whether animals and things are drawn as solid 3D models (the default) or in dots, under Settings → Graphics → World; a component reads it from `ctx.quality.objects` (`'solid'` or `'dots'`). A `model` layer written for dots needs nothing for it, and takes its solid look from `solid` (section 6.7). For every solid `model`: `light` (a fill and a bright rim where no lamp of the scene reaches), `shadow` (a soft one on the ground under each) and the bindable target `exposure`. `fishSchool.src` and `glowSchool.solid`: scanned fish. For components: `modelKinds` and `modelCopies` (a real model in many places at once), `treeKinds` and `wood`, `fishBody` and its helpers, `revealMask`, and `material.userData.ownNight` for a material that works out its own night (section 9). Night Train, Echo Hollow and Valley of Giants use most of it |
+| 1.12 | Real land. `scripts/build-relief.ts` works out what is seen from one place on earth from the survey's heights, and `reliefDome` with `landCover`, `landLit`, `levelCloud` and `hourColors` lets a level paint and light it live, shadows included. `stillLake` mirrors it, clear near its shores, with rings and breezes. Alpine Horizon uses all of it (section 9, "Real land and a still lake") |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -864,6 +867,47 @@ return { object: field.object, setPresence: (v) => field.setPresence(v), dispose
 - **Fish**: `scripts/fish-model.ts` turns a scan of half a million triangles into three light bodies; `fishBody` and `shoalOf` make a shoal of it, `poseFish` puts each on its way and lets it swim.
 - **A material that works out its own night**, because its light is its own and not the scene's, sets `material.userData.ownNight = true`; the host then leaves its colour alone (section 6.1), and it mixes night and day by `environmentUniforms.daylight`.
 - **A surface you can walk through a camera's eye** (a cave, a tunnel, a carriage) is best made once, off line, with its shade worked into it: `scripts/build-cave.ts`, `scripts/build_carriage.py` and `scripts/build_trackside.py` are examples. What it is made of (rock, wood, brass) comes from real scans.
+
+### Real land and a still lake (SDK 1.12)
+
+A mountain range nobody has modelled, as it stands on earth, and no photograph of it: `scripts/build-relief.ts` follows every line of sight from one place over the heights of the U.S. Geological Survey (public domain, no key) and writes down what the ground is like where it meets it. The level paints it and lights it as the run goes: the first sun on the summits, the shadow that climbs down a face, a cloud that hides a peak.
+
+```sh
+node scripts/build-relief.ts my-level --look     # a quick shaded view, into test-results/relief/
+node scripts/build-relief.ts my-level            # the pictures, into the level's textures/ (about half a minute)
+```
+
+What it builds stands in the level's `relief.json`:
+
+| Field | Meaning |
+|---|---|
+| `lat`, `lon`, `maps` | the middle of the maps, and the maps themselves: nested squares, `half` kilometres to every side, a point every `res` metres (8 km at 6 m, 26 km at 26 m, 90 km at 90 m is a good start) |
+| `eye`, `bearing` | the viewer: kilometres east and north of that middle, metres `up` from the ground or the lake; the direction of the board in degrees from north |
+| `water` | height of the lake (metres above the sea), if there is one. Near the viewer the land comes up out of it as a shore, so that the place holds when one looks round |
+| `picture` | size; `front` degrees to each side get `share` of its width; the rises (height over distance) it goes `from` and `to`. Leave air over the summits |
+| `lens` | how much wider the view is than the eye's own: at 1.25 everything stands there a fifth smaller, as through a wider lens. Use it when a range is higher than the picture |
+| `sun`, `moon` | degrees to the right of the board from which they shine. Light from the side makes a mountain; light from behind the viewer flattens it |
+| `near`, `far`, `trees` | where the land begins and ends (metres), and how many single trees to stand on it: `from`, `to`, tree `line`, `size` |
+
+In the level's code:
+
+```ts
+const relief = await loadRelief(ctx, facts);                          // facts: textures/relief.json
+const dome = reliefDome(relief, (point, dir) => {
+  const cover = landCover(point, { rock, rockDark, scree, snow, wood, woodDark, meadow, snowline, woodline, snowSoft: 330, woodSoft: 300 });
+  const lit = landLit(point, cover, { toward: sun, degrees: sunUp, color: sunlight }, { toward: moon, degrees: moonUp, color: moonlight }, skylight);
+  return asShown(haze(lit, point));
+}, { eye: [0, 1.5, 31] });
+```
+
+- **A point knows** its `normal`, how `far` and how `high` it is, where it is (`at`), how open it lies, whether it is `wet`, and how high the land stands before the sun and the moon there: `landLit` compares that with how high they stand now, which is all a moving shadow needs.
+- **Colours by the hour**: `hourColors(table, at)` holds the light of a whole run as one table, a row a colour and a column an hour. Night, blue hour, first sun, gold, morning: five columns are enough.
+- **One night, not two**: whatever you light by the hour yourself, the copies of `modelCopies` too, needs `material.userData.ownNight = true`. Forgotten, it looks right by day and turns into dark cut-outs before a misty slope at every other hour.
+- **`asShown`** is the last thing in the shader. The host's grade makes colours darker and richer than they are written; `asShown` takes that back, so that a table of colours is what is seen. `fromShown` undoes it for what comes out of a mirror.
+- **The land is a picture on a dome**: it is right from where the viewer stands and a few steps around. What is nearer than two hundred metres (a shore, trees, animals) is real geometry in front of it, on a ground of your own (`ctx.ground.provide`).
+- **Trees**: the places in `relief-trees.json` with `treeKinds` make a forest of single trees on the slopes; they keep the direction they are seen in, whatever distance they are drawn at (`woods.ts` of Alpine Horizon).
+- **`stillLake(ctx, { y, stirred, below, over, clear })`** mirrors all of it. `stirred` is the slope of the ripples at a place (0.003 glass, 0.03 a breeze), `below` its own colour, `clear` the share of the ground that shows through near a shore. `lake.rings.send(x, z, strength)` sends a ring out: a landing does it in Alpine Horizon, and `clearFrontMotion` draws a breeze over it on a clear.
+- **Order of drawing**: land dome -10, far trees -9, lake -8, what stands before it from -7 up.
 
 ### Built-in line-clear recipes
 

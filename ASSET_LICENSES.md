@@ -247,6 +247,9 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/dc3-wreck.glb` | Sketchfab "DC3 Plane Wreckage On Iceland (4)" by AndrasKis (https://sketchfab.com/3d-models/dc3-plane-wreckage-on-iceland-4-e1f7e4a106f349f88a0a9cfe1c1712d9); simplified from 174,326 to 60,002 triangles; used in Wall of Sand, the airliner that came down in the desert | CC BY 4.0 (attribution: AndrasKis) |
 | `content/shared/creatures/date-palm-tall.glb` | Sketchfab "Realistic HD Date palm (16/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822); simplified from 166,844 to 70,692 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
 | `content/shared/creatures/date-palm-leaning.glb` | Sketchfab "Realistic HD Date palm (21/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-2178-6371a8ec5738434cae1644b330d5798d); simplified from 552,920 to 71,574 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/shared/creatures/shore-rocks.glb` | Sketchfab "Shore Rocks River Basalt PBR Scan" by Pers Scans (https://sketchfab.com/3d-models/shore-rocks-river-basalt-pbr-scan-77585c1bdcd14d8790af67ccf80e50dc); simplified from 257,098 to 32,006 triangles; copies along the water of the two points of land | CC BY 4.0 (attribution: Pers Scans) |
+| `content/shared/creatures/spruce-tree.glb` | Sketchfab "Spruce tree" by Georgeous (https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944); packed and optimised; 28 copies, 9 to 27 m tall | CC BY 4.0 (attribution: Georgeous) |
+| `content/shared/creatures/grass-pack.glb` | Sketchfab "Grass pack (lowpoly, game-ready)" by LOLIPOP (https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403); simplified from 543 to 513 triangles; copies of its six tall tufts | CC BY 4.0 (attribution: LOLIPOP) |
 
 ### Sketchfab reef models used by Coral Shallows
 
@@ -364,6 +367,17 @@ Downloaded from [Poly Haven](https://polyhaven.com) by `scripts/fetch-polyhaven.
 | `content/stages/the-veil/models/tree_stump_02.glb` | Poly Haven "Tree Stump 02" (https://polyhaven.com/a/tree_stump_02) by Rob Tuytel; decimated to 4,000 triangles, optimised | CC0 1.0 |
 | `content/stages/the-veil/models/dry_branches_medium_01.glb` | Poly Haven "Dry Branches Medium 01" (https://polyhaven.com/a/dry_branches_medium_01) by Rico Cilliers; decimated to 3,000 triangles, optimised | CC0 1.0 |
 
+### Real land, from the survey's heights (U.S. Geological Survey, public domain)
+
+What is seen from one place on earth, worked out by `scripts/build-relief.ts` from the heights of the 3D Elevation Program (https://www.usgs.gov/3d-elevation-program), data courtesy of the U.S. Geological Survey. The pictures hold no photograph and no colour: slopes, shadows and distances only; the level paints and lights them.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/alpine-horizon/textures/relief-shape.webp`, `content/stages/alpine-horizon/textures/relief.json` | The eastern front of the Teton range over Jenny Lake, Wyoming: which way the ground leans, and where land ends and sky begins (5120 x 640) | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/alpine-horizon/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/alpine-horizon/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/alpine-horizon/textures/relief-trees.json` | 12,000 places on those slopes that can bear a tree, by height, slope and hollows | Original work for Prismfall, from public-domain data (USGS) |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -372,8 +386,6 @@ Real landscape photographs used as the distant horizon of a world (the `panorama
 |---|---|---|
 | `content/stages/frozen-kingdom/textures/lago_disola_band.webp` | Poly Haven HDRI "Lago d'Isola" (https://polyhaven.com/a/lago_disola) by Andreas Mischok; tonemapped JPG (8192 x 4096) cropped to elevations -6 to +40 degrees (8192 x 1048), WebP quality 86 | CC0 1.0 |
 | `content/stages/frozen-kingdom/textures/lago_disola_detail.webp` | Poly Haven HDRI "Lago d'Isola" (https://polyhaven.com/a/lago_disola) by Andreas Mischok; 20k HDR cropped to the visible directions (8024 x 2636, elevations -6 to +40 degrees), tone curve matched to Poly Haven's tonemapped JPG, light unsharp mask, WebP quality 90 | CC0 1.0 |
-| `content/stages/alpine-horizon/textures/alps_field_band.webp` | Poly Haven HDRI "Alps Field" (https://polyhaven.com/a/alps_field) by Andreas Mischok; tonemapped JPG (8192 x 4096) cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86 | CC0 1.0 |
-| `content/stages/alpine-horizon/textures/alps_field_detail.webp` | Poly Haven HDRI "Alps Field" (https://polyhaven.com/a/alps_field) by Andreas Mischok; 20k HDR cropped to the visible directions (8024 x 4127, elevations -32 to +40 degrees), tone curve matched to Poly Haven's tonemapped JPG, light unsharp mask, WebP quality 90 | CC0 1.0 |
 | `content/stages/ancient-garden/textures/ninomaru_teien_band.webp` | Poly Haven HDRI "Ninomaru Teien" (https://polyhaven.com/a/ninomaru_teien) by Greg Zaal; tonemapped JPG (8192 x 4096) cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86 | CC0 1.0 |
 | `content/stages/ancient-garden/textures/ninomaru_teien_detail.webp` | Poly Haven HDRI "Ninomaru Teien" (https://polyhaven.com/a/ninomaru_teien) by Greg Zaal; 20k HDR cropped to the visible directions (6372 x 3276, elevations -32 to +40 degrees), tone curve matched to Poly Haven's tonemapped JPG, light unsharp mask, WebP quality 90 | CC0 1.0 |
 | `content/stages/enchanted-wilderness/textures/misty_pines_band.webp` | Poly Haven HDRI "Misty Pines" (https://polyhaven.com/a/misty_pines) by Greg Zaal; tonemapped JPG (8192 x 4096) cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86 | CC0 1.0 |
@@ -632,6 +644,7 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/eso/eso0932a/source.json` (the 29 MB `eso0932a.tif` is git-ignored and downloaded again from the URL in it) | ESO all-sky panorama download record | CC BY 4.0 (ESO/S. Brunier) |
 | `assets/external/nasa/PIA07782/PIA07782.jpg`, `metadata.json`, `source.json` | NASA Cassini Jupiter map, unmodified, with NASA's metadata and the download record | Public domain (NASA/JPL/Space Science Institute) |
 | `assets/external/usgs/na-pali/source.json` (the 96 PNG tiles, 9 MB, are git-ignored and downloaded again from the URLs in it) | Elevation tiles of the Na Pali coast, unmodified: the download record | Public domain (USGS 3DEP and SRTM, NOAA ETOPO1) |
+| `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |
 | `assets/blender/exports/scans/<id>.glb`, `<id>.preview.png`, `<id>.report.json` | `import_external.py` output before glTF-Transform: decimated GLB (git-ignored), four-view contact sheet, import report | CC0 1.0 (derived from Poly Haven scans) |
 

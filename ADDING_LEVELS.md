@@ -57,7 +57,7 @@ These are the owner's own wishes, gathered over 39 levels. They decide whether a
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
 - **Dots are for what nature makes out of points:** stars, snow, mist, dust, spray, sparks, fireflies; thousands of them that move together like one living thing.
-- **The land is real as well.** A photograph around the board is not a place: three levels that were little more than one are being rebuilt for that reason. Build ground, water and sky in 3D, with textures and shapes of real stone, snow and wood.
+- **The land is real as well.** A photograph around the board is not a place: levels that were little more than one are being rebuilt for that reason. Build ground, water and sky in 3D, with textures and shapes of real stone, snow and wood. **A real mountain range, canyon or coast** comes out of the survey's heights with one command and is lit by your level (`scripts/build-relief.ts`; CONTENT_GUIDE.md, section 9, "Real land and a still lake"); [alpine-horizon](content/stages/alpine-horizon) is the example to read.
 - **Moving Sands is the owner's favourite level.** Look at its caravan for how a thing should move. Never change that level, and leave it as it is when you change shared code.
 - **Real models, never home-made ones.** No creature, plant, rock, building or prop made out of code, not even a silhouette, and never the low-poly kit (`content/shared/flora/flora.glb`) or the layers that draw home-made things (`scatter`, `swarm`, `conifers`, `kelp`, `jellyfish`, `fishSchool` without a scan in `src`, `dragonflies`, `city`). A train of home-made boxes was the owner's worst disappointment: search Sketchfab before you build, always. Yours to write is what nature makes by a process: sky, light, stars, water, weather, terrain, snow, sand, smoke, grass, ink, swarms.
 - **Animals walk like living things** (they stop, look, graze, go on, nobody in step), never through each other, and never come near the board.
@@ -304,6 +304,7 @@ A track is a score in code: `composition({ … })` in `music/main.ts`, instrumen
 
 ```sh
 node scripts/view-world.ts <id> night dawn day drop menu             # stills
+node scripts/view-world.ts <id> hours --hours 0,0.2,0.4,1 --columns 2  # the run's light, several moments on one sheet
 node scripts/view-world.ts <id> lock clear quad drift                # strips of twelve frames
 node scripts/view-world.ts <id> quad --size 1920x810 --frames 6 --columns 2 --step 1.4
 node scripts/view-world.ts <id> call --call herd.clip --params '{"clip":"LookUp"}'

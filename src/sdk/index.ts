@@ -53,6 +53,31 @@ export { modelCopies, modelKinds, disposeKinds, turned, type CopiesOptions, type
 export { fishBody, fishPicture, lightOrgans, poseFish, shoalOf, swimWave, type FishBody, type FishLevel, type FishPose } from '../rendering/environments/components/fishBody';
 export { createGroundShadows, type GroundShadows, type ShadowGround } from '../rendering/environments/components/groundShadow';
 export { treeKinds, wood, TREES, FAR_TREES, type TreeKinds, type TreeName, type TreePlace, type Wood, type WoodOptions } from '../rendering/environments/components/trees';
+// Since SDK 1.12: real land out of survey heights, and the lake before it (CONTENT_GUIDE.md, section 9).
+export {
+  asShown,
+  fromShown,
+  hourColors,
+  landCover,
+  landLit,
+  landNoise,
+  levelCloud,
+  loadRelief,
+  overTheLand,
+  reliefDome,
+  throughHaze,
+  towards,
+  type Covered,
+  type HourColors,
+  type LandCover,
+  type LandLight,
+  type LevelCloud,
+  type Relief,
+  type ReliefDome,
+  type ReliefFacts,
+  type ReliefPoint,
+} from '../rendering/environments/components/relief';
+export { stillLake, LakeRings, type LakeOptions, type LakePoint, type StillLake } from '../rendering/environments/components/stillLake';
 export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
 export { pixelSize } from '../rendering/shaders/pixels';
 export { bakedNoise, noiseAt } from '../rendering/shaders/bakedNoise';

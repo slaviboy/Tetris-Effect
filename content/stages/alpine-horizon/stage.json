@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "alpine-horizon",
   "name": "Alpine Horizon",
-  "description": "Sunrise over a high valley. Forested slopes climb to snowy peaks, a waterfall feeds the lake, and eagles ride the morning air.",
+  "description": "The Teton range over Jenny Lake, as it really stands there. The night is full of stars, the first sun comes to the summits before it comes to you, and by day the mountains stand in the water a second time.",
   "order": 35,
   "tags": [
     "mountains",
+    "lake",
     "forest",
     "sunrise",
     "creatures"
@@ -97,8 +98,9 @@
     }
   },
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.12.0"
   },
+  "module": "stage.ts",
   "clearWave": {
     "far": 800,
     "travel": 3.4
@@ -200,38 +202,32 @@
     "layers": [
       {
         "id": "sky",
-        "type": "sky",
-        "params": {
-          "top": "#4a72aa",
-          "mid": "#83a4ce",
-          "midHeight": 0.64,
-          "horizon": "#9ab4d0",
-          "bottom": "#5a6a48",
-          "horizonGlow": 0.0,
-          "horizonWidth": 0.1,
-          "stars": 0,
-          "panorama": {
-            "src": "textures/alps_field_band.webp",
-            "elevation": [
-              -32,
-              40
-            ],
-            "offset": 0.765,
-            "exposure": 1.0,
-            "fade": 8,
-            "detail": {
-              "src": "textures/alps_field_detail.webp",
-              "uRange": [
-                0.5706,
-                0.9594
-              ]
-            }
-          },
-          "clearWave": {
-            "glow": 0.15,
-            "color": "#ffe8c4"
-          }
-        },
+        "type": "alpineSky",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "range",
+        "type": "alpineRange",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "woods",
+        "type": "alpineWoods",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "shore",
+        "type": "alpineShore",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "lake",
+        "type": "alpineLake",
+        "params": {},
         "bind": []
       },
       {
@@ -240,10 +236,211 @@
         "params": {
           "src": "/content/shared/creatures/doe.glb",
           "render": "solid",
-          "animation": {"clip": "WalkSlow", "inPlace": true, "speed": 1, "vary": 0.1},
+          "animation": {
+            "clip": "WalkSlow",
+            "inPlace": true,
+            "speed": 1,
+            "vary": 0.1
+          },
+          "exposure": 1.45,
+          "tint": "#dbe6d2",
+          "light": {
+            "fill": {
+              "color": "#d5e2f2",
+              "strength": 0.35
+            },
+            "rim": {
+              "color": "#ffe6c0",
+              "strength": 0.55,
+              "width": 0.4
+            },
+            "day": 1,
+            "night": 1.5
+          },
+          "shadow": {
+            "strength": 0.55
+          },
           "instances": [
-            {"position": [52, -14, -40], "scale": 1.5, "snapToGround": false, "walk": {"to": [30, -14, -30], "via": [[44, -14, -37], [37, -14, -33]], "smooth": true, "speed": 1.58, "fade": 0.12, "ease": 1.4, "stops": [{"at": 0.3, "for": 12, "clip": "Stand_Eating_01"}, {"at": 0.75, "for": 10, "clip": "Stand_Idle_02"}]}},
-            {"position": [56, -14, -46], "scale": 1.4, "snapToGround": false, "walk": {"to": [36, -14, -36], "via": [[49, -14, -43], [42, -14, -39]], "smooth": true, "speed": 1.48, "phase": 0.1, "fade": 0.12, "ease": 1.4, "stops": [{"at": 0.45, "for": 14, "clip": "Stand_Eating_01"}]}}
+            {
+              "position": [
+                118,
+                0,
+                -51
+              ],
+              "scale": 1.6,
+              "snapToGround": true,
+              "walk": {
+                "to": [
+                  118,
+                  0,
+                  -58
+                ],
+                "via": [
+                  [
+                    104,
+                    0,
+                    -56
+                  ],
+                  [
+                    93,
+                    0,
+                    -61
+                  ],
+                  [
+                    84,
+                    0,
+                    -68
+                  ],
+                  [
+                    78,
+                    0,
+                    -77
+                  ],
+                  [
+                    77,
+                    0,
+                    -85
+                  ],
+                  [
+                    82,
+                    0,
+                    -88
+                  ],
+                  [
+                    86,
+                    0,
+                    -84
+                  ],
+                  [
+                    87,
+                    0,
+                    -76
+                  ],
+                  [
+                    95,
+                    0,
+                    -69
+                  ],
+                  [
+                    106,
+                    0,
+                    -65
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 1.55,
+                "phase": 0.27,
+                "ease": 1.4,
+                "stops": [
+                  {
+                    "at": 0.36,
+                    "for": 13,
+                    "clip": "Stand_Eating_01"
+                  },
+                  {
+                    "at": 0.5,
+                    "for": 9,
+                    "clip": "Stand_Idle_02"
+                  },
+                  {
+                    "at": 0.66,
+                    "for": 12,
+                    "clip": "Stand_Eating_01"
+                  }
+                ]
+              }
+            },
+            {
+              "position": [
+                119.2,
+                0,
+                -49.8
+              ],
+              "scale": 1.5,
+              "snapToGround": true,
+              "walk": {
+                "to": [
+                  119.2,
+                  0,
+                  -56.8
+                ],
+                "via": [
+                  [
+                    105.2,
+                    0,
+                    -54.8
+                  ],
+                  [
+                    94.2,
+                    0,
+                    -59.8
+                  ],
+                  [
+                    85.2,
+                    0,
+                    -66.8
+                  ],
+                  [
+                    79.2,
+                    0,
+                    -75.8
+                  ],
+                  [
+                    78.2,
+                    0,
+                    -83.8
+                  ],
+                  [
+                    83.2,
+                    0,
+                    -86.8
+                  ],
+                  [
+                    87.2,
+                    0,
+                    -82.8
+                  ],
+                  [
+                    88.2,
+                    0,
+                    -74.8
+                  ],
+                  [
+                    96.2,
+                    0,
+                    -67.8
+                  ],
+                  [
+                    107.2,
+                    0,
+                    -63.8
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 1.55,
+                "phase": 0.17,
+                "ease": 1.4,
+                "stops": [
+                  {
+                    "at": 0.27,
+                    "for": 13,
+                    "clip": "Stand_Eating_01"
+                  },
+                  {
+                    "at": 0.41,
+                    "for": 9,
+                    "clip": "Stand_Idle_02"
+                  },
+                  {
+                    "at": 0.57,
+                    "for": 12,
+                    "clip": "Stand_Eating_01"
+                  }
+                ]
+              }
+            }
           ]
         },
         "bind": []
@@ -521,21 +718,21 @@
             "brightness": 2.2,
             "stir": 2.2
           },
-          "count": 1100,
+          "count": 260,
           "center": [
-            0,
-            -2,
-            -32
+            92,
+            -6,
+            -62
           ],
           "size": [
-            160,
-            30,
-            70
+            90,
+            14,
+            60
           ],
           "color": "#fff8e6",
           "colorB": "#ffe2a8",
-          "minSize": 0.06,
-          "maxSize": 0.16,
+          "minSize": 0.1,
+          "maxSize": 0.24,
           "velocity": [
             0.9,
             0.25,
@@ -617,8 +814,20 @@
         "src": "music/thermals.ts",
         "bpm": 146
       },
-      {"id": "alpine-horizon-meltwater", "title": "Meltwater", "kind": "composition", "src": "music/meltwater.ts", "bpm": 104},
-      {"id": "alpine-horizon-high-pasture", "title": "High Pasture", "kind": "composition", "src": "music/high-pasture.ts", "bpm": 132}
+      {
+        "id": "alpine-horizon-meltwater",
+        "title": "Meltwater",
+        "kind": "composition",
+        "src": "music/meltwater.ts",
+        "bpm": 104
+      },
+      {
+        "id": "alpine-horizon-high-pasture",
+        "title": "High Pasture",
+        "kind": "composition",
+        "src": "music/high-pasture.ts",
+        "bpm": 132
+      }
     ],
     "defaultTrack": "alpine-horizon-treeline"
   },

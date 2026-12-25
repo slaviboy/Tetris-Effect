@@ -34,6 +34,8 @@ interface Moment {
   readonly progress?: number;
   /** Seconds the world has been running. */
   readonly settle?: number;
+  /** In the light a run has earned by then, for a world whose best hour is an early one; without it the picture has the full day. */
+  readonly earned?: boolean;
   /** Something that only happens now and then, set off so many seconds before the picture. */
   readonly event?: (HandleEvent | LayerEvent) & { readonly before: number };
 }
@@ -51,8 +53,8 @@ interface LayerEvent {
 }
 const USUAL = { progress: 0.6, settle: 30 } as const;
 const MOMENTS: Readonly<Record<string, Moment>> = {
-  // An eagle, and both deer.
-  'alpine-horizon': { settle: 36 },
+  // The first sun on the summits, mist on the lake, and an eagle.
+  'alpine-horizon': { progress: 0.36, settle: 24, earned: true },
   // A crane over the trees.
   'ancient-garden': { settle: 48 },
   // The star whale above the planet.
@@ -112,7 +114,7 @@ interface Page extends ClockedPage {
       stageManager: { show(id: string, o: unknown): Promise<boolean> };
       renderSystem: {
         scene: { traverse(visit: (o: { userData: Record<string, Record<string, (...args: unknown[]) => void> | undefined> }) => void): void };
-        environments: { current: { layers(): { id: string; call(info: unknown): void }[] } | null };
+        environments: { playing: boolean; current: { layers(): { id: string; call(info: unknown): void }[] } | null };
       };
     };
   };
@@ -129,16 +131,18 @@ try {
     // It lives in the wide format, the one that shows most: what is out of the frame may stand still.
     const { page, live } = await openGame(browser, port, { width: 1280, height: 540 });
     await page.addStyleTag({ content: '.ui-layer { display: none !important; }' });
-    const shown = await page.evaluate(async ({ id, progress }) => {
+    const shown = await page.evaluate(async ({ id, progress, earned }) => {
       const { __PRISMFALL__: game, __seed } = window as unknown as Page;
       // Music plays in real time and calls creatures in; without it the world's own clock decides.
       game.updateSection('audio', { enabled: false, musicPreview: false });
       game.shell.previewProgress = progress;
+      // The renderer says every frame whether a run is on; here one is, though nobody plays.
+      if (earned) Object.defineProperty(game.shell.renderSystem.environments, 'playing', { get: () => true, set: () => undefined });
       __seed();
       const ok = await game.shell.stageManager.show(id, { transition: 0 });
       __seed();
       return ok;
-    }, { id, progress: Number(opt('progress', String(moment.progress))) });
+    }, { id, progress: Number(opt('progress', String(moment.progress))), earned: moment.earned === true });
     if (!shown) throw new Error(`${id} could not be shown`);
     let lived = 0;
     /** Brings the world to this second of its own time, its event set off before it. */

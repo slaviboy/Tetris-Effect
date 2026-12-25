@@ -203,6 +203,19 @@ Measured with `node scripts/perf.ts --quick --stages wall-of-sand --settle 5000 
 
 The wall is a body of dust followed step by step in the shader; it stays cheap because the steps are long where the air is clear and end where the dust is thick. 59 to 67 draw calls. Not measured: the Low and Medium presets, the bank of dust a QUAD sends over the plain.
 
+## Alpine Horizon, rebuilt as real land — 2026-12-25
+
+Measured with `node scripts/perf.ts --quick --stages alpine-horizon --settle 5000 --seconds 4` at `--progress 0.36` (first sun: mist, stars going out, the longest shaders) and `--progress 1` (day). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-25T18-39-23-035Z.json` and `perf-2026-12-25T18-41-00-343Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**. The rows of this level in the older tables are of the photograph it was before.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| First sun | WebGPU | 445 (3.2) · 1.3 | 380 (4.0) · 1.6 | 214 (5.2) · 2.8 | 224 (6.7) · 3.5 |
+| First sun | WebGL 2 | 215 (5.5) | 212 (5.5) | 172 (6.8) | 159 (6.9) |
+| Day | WebGPU | 478 (2.4) · 1.3 | 443 (2.6) · 1.6 | 221 (5.0) · 2.8 | 228 (6.5) · 3.4 |
+| Day | WebGL 2 | 239 (4.8) | 238 (5.0) | 172 (6.5) | 168 (6.5) |
+
+The mountains cost next to nothing: three small pictures, read a few times a point, however much land is in them. 12,000 trees, their mirrored twins and the near shore make 1.8 million triangles in 87 to 95 draw calls. Not measured: the Low and Medium presets, the light of a QUAD.
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

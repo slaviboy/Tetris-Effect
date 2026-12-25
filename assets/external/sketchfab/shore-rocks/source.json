@@ -1,0 +1,25 @@
+{
+  "uid": "77585c1bdcd14d8790af67ccf80e50dc",
+  "name": "Shore Rocks River Basalt PBR Scan",
+  "page": "https://sketchfab.com/3d-models/shore-rocks-river-basalt-pbr-scan-77585c1bdcd14d8790af67ccf80e50dc",
+  "author": {
+    "name": "Pers Scans",
+    "username": "perz_scans",
+    "profile": "https://sketchfab.com/perz_scans"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Shore Rocks River Basalt PBR Scan\" by Pers Scans (https://sketchfab.com/3d-models/shore-rocks-river-basalt-pbr-scan-77585c1bdcd14d8790af67ccf80e50dc), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 257098,
+  "vertices": 128993,
+  "animations": 0,
+  "files": [
+    {
+      "path": "shore-rocks.gltf.zip",
+      "md5": "74dfe574a6d1aa6ab47b4a43ddedf081",
+      "size": 163324352,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

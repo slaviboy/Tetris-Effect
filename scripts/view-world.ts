@@ -6,7 +6,8 @@
  *                              [--detail low|medium|high|ultra] [--reduced] [--dots] [--settle 8]
  *
  * Shots (default: night day): `menu` the world alone in full light; `night` a run's first seconds
- * with a stack; `dawn` a third of the way; `day` near its end; `lock`, `clear`, `quad` a strip of
+ * with a stack; `dawn` a third of the way; `day` near its end; `hours` one sheet of several moments
+ * of a run (`--hours 0,0.2,0.4,0.6,0.8,1`, with `--columns 2`); `lock`, `clear`, `quad` a strip of
  * twelve frames of the world answering a landing, a double and a QUAD; `drift` a strip of twelve
  * frames half a second apart (how things move); `drop` the world in the music's drop; `close` a
  * strip of twelve frames from a camera that travels beside one creature (judge a gait there):
@@ -37,12 +38,13 @@ import type { Viewer, ViewerState } from '../src/devtools/viewerApi.ts';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replace(/\/$/, '');
 const argv = process.argv.slice(2);
 const flag = (name: string): string | undefined => {
-  const i = argv.indexOf(`--${name}`);
+  // The last one counts, so that a script can put its own after the usual ones.
+  const i = argv.lastIndexOf(`--${name}`);
   if (i < 0) return undefined;
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -50,7 +52,7 @@ const triple = (name: string, fallback?: [number, number, number]): [number, num
 const words = argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1] ?? ''));
 const world = words[0];
 if (!world || !existsSync(`${ROOT}/content/stages/${world}/stage.json`)) {
-  console.error(world ? `no world "${world}"` : 'usage: node scripts/view-world.ts <world> [menu night dawn day lock clear quad drift drop close call]');
+  console.error(world ? `no world "${world}"` : 'usage: node scripts/view-world.ts <world> [menu night dawn day hours lock clear quad drift drop close call]');
   process.exit(2);
 }
 const shots = words.length > 1 ? words.slice(1) : ['night', 'day'];
@@ -148,9 +150,13 @@ try {
     const frames: string[] = [];
     for (let i = 0; i < count; i++) {
       await advance(step, hz);
-      frames.push((await page.screenshot({ type: 'jpeg', quality: 88 })).toString('base64'));
+      frames.push(await picture());
     }
-    const sheet = await browser.newPage({ viewport: { width: Math.round(width / 2) * columns, height: Math.round(height / 2) * Math.ceil(count / columns) } });
+    await together(name, frames);
+  };
+  const picture = async (): Promise<string> => (await page.screenshot({ type: 'jpeg', quality: 88 })).toString('base64');
+  const together = async (name: string, frames: readonly string[]): Promise<void> => {
+    const sheet = await browser.newPage({ viewport: { width: Math.round(width / 2) * columns, height: Math.round(height / 2) * Math.ceil(frames.length / columns) } });
     await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${columns},1fr);background:#000}img{width:100%;display:block}</style>${frames.map((f) => `<img src="data:image/jpeg;base64,${f}">`).join('')}`);
     await sheet.waitForTimeout(150);
     const file = `${out}/${world}-${name}.jpg`;
@@ -175,6 +181,14 @@ try {
       await set(plain[shot]);
       await advance(settle, 20);
       await save(shot);
+    } else if (shot === 'hours') {
+      const frames: string[] = [];
+      for (const progress of (flag('hours') || '0,0.2,0.4,0.6,0.8,1').split(',').map(Number)) {
+        await set({ progress, board: true, stack: 7, section: 'verse' });
+        await advance(settle, 20);
+        frames.push(await picture());
+      }
+      await together('hours', frames);
     } else if (shot === 'drift') {
       await set({ progress: 0.5, board: true, stack: 6, section: 'verse' });
       await advance(settle, 20);
