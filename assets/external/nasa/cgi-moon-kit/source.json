@@ -1,0 +1,19 @@
+{
+  "id": "cgi-moon-kit",
+  "kind": "planetary map",
+  "name": "CGI Moon Kit: the colours of the moon from the Wide Angle Camera of the Lunar Reconnaissance Orbiter",
+  "page": "https://svs.gsfc.nasa.gov/4720/",
+  "credit": "NASA's Scientific Visualization Studio (Ernie Wright)",
+  "licence": "Public domain (NASA media usage guidelines: NASA imagery is generally not subject to copyright in the United States)",
+  "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "files": [
+    {
+      "path": "lroc_color_poles_1k.jpg",
+      "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004700/a004720/lroc_color_poles_1k.jpg",
+      "md5": "e3d7cee9a3b589e67231e9b063d55ff0",
+      "size": 102374,
+      "note": "not kept here; download again from the URL"
+    }
+  ],
+  "usedIn": "content/shared/textures/full-moon.webp (scripts/build-christmas.ts moon)"
+}

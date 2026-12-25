@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "description": "Christmas: the lamps of the great tree breathe with the bass and twinkle with the treble, strong sections make the windows and the lanterns burn warmer, the wind over the snow follows the energy and its crystals glint with the highest notes. At a drop, and now and then by himself, Santa sets out for a round over the valley.",
+  "classes": {
+    "sky.starlight": "light",
+    "cottage.warmth": "light",
+    "tree.twinkle": "light",
+    "team.lantern": "light",
+    "snowfall": "particles"
+  },
+  "music": [
+    {
+      "layer": "tree",
+      "target": "lights",
+      "drive": "swell",
+      "amount": 0.34,
+      "role": "large"
+    },
+    {
+      "layer": "tree",
+      "target": "lights",
+      "drive": "intensity",
+      "amount": 0.24,
+      "role": "section"
+    },
+    {
+      "layer": "tree",
+      "target": "twinkle",
+      "drive": "shimmer",
+      "amount": 0.9,
+      "role": "fine"
+    },
+    {
+      "layer": "cottage",
+      "target": "warmth",
+      "drive": "swell",
+      "amount": 0.2,
+      "role": "large"
+    },
+    {
+      "layer": "cottage",
+      "target": "warmth",
+      "drive": "intensity",
+      "amount": 0.16,
+      "role": "section"
+    },
+    {
+      "layer": "team",
+      "target": "lantern",
+      "drive": "swell",
+      "amount": 0.18,
+      "role": "large"
+    },
+    {
+      "layer": "snow",
+      "target": "sparkle",
+      "drive": "shimmer",
+      "amount": 0.8,
+      "role": "fine"
+    },
+    {
+      "layer": "snow",
+      "target": "drift",
+      "drive": "energy",
+      "amount": 0.3,
+      "role": "mid"
+    },
+    {
+      "layer": "snow",
+      "target": "drift",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "sky",
+      "target": "starlight",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "intensity",
+      "amount": 0.18,
+      "role": "section"
+    },
+    {
+      "layer": "snowfall",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.3,
+      "role": "fine"
+    },
+    {
+      "layer": "snowfall",
+      "target": "amount",
+      "drive": "intensity",
+      "amount": 0.2,
+      "role": "section"
+    },
+    {
+      "layer": "snowfall",
+      "target": "amount",
+      "drive": "calm",
+      "amount": -0.18,
+      "role": "section",
+      "note": "fewer in calm passages"
+    }
+  ],
+  "events": [
+    {
+      "layer": "tree",
+      "on": "music:drop",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {
+        "target": "lights",
+        "amount": 0.5,
+        "attack": 1.6,
+        "hold": 5,
+        "release": 9
+      }
+    },
+    {
+      "layer": "snow",
+      "on": "music:build",
+      "action": "pulse",
+      "quantize": "bar",
+      "cooldown": 40,
+      "params": {
+        "target": "drift",
+        "amount": 0.6,
+        "attack": 4,
+        "hold": 6,
+        "release": 6
+      }
+    },
+    {
+      "layer": "snowfall",
+      "on": "music:accent",
+      "action": "pulse",
+      "quantize": "none",
+      "cooldown": 5,
+      "chance": 0.3,
+      "params": {
+        "target": "brightness",
+        "amount": 0.5,
+        "attack": 0.05,
+        "hold": 0.12,
+        "release": 0.7
+      }
+    },
+    {
+      "layer": "team",
+      "on": "music:drop",
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 60,
+      "params": {}
+    },
+    {
+      "layer": "team",
+      "on": "ambient",
+      "every": [
+        85,
+        150
+      ],
+      "action": "pass",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {}
+    }
+  ]
+}

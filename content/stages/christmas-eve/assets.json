@@ -1,0 +1,312 @@
+{
+  "files": [
+    {
+      "path": "stage.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "manifest"
+    },
+    {
+      "path": "living.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "how the level answers its music"
+    },
+    {
+      "path": "stage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "SDK module: registers the level's own layers"
+    },
+    {
+      "path": "place.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where everything stands"
+    },
+    {
+      "path": "land.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the lie of the snow, from the viewer down to the floor of the valley"
+    },
+    {
+      "path": "hours.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the light of the night and of the polar night's noon"
+    },
+    {
+      "path": "air.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the air, the lamps and the snowfall all layers share"
+    },
+    {
+      "path": "range.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the mountains: snow, bare ribs of rock and the trees at their feet"
+    },
+    {
+      "path": "sky.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "snow clouds, stars, the moon, and the earth's shadow under a belt of rose"
+    },
+    {
+      "path": "snowfield.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the snow with its tracks, shadows and lamplight"
+    },
+    {
+      "path": "plants.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where the trees of the woods stand"
+    },
+    {
+      "path": "woods.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the layer of the woods"
+    },
+    {
+      "path": "models.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "how the single models take their light"
+    },
+    {
+      "path": "cottage.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the layer of the cottage: its windows and its smoke"
+    },
+    {
+      "path": "lamps.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "where the lamps hang on the twigs of the tree"
+    },
+    {
+      "path": "tree.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the layer of the Christmas tree: lamps, baubles and star"
+    },
+    {
+      "path": "flight.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the way of Santa's sleigh"
+    },
+    {
+      "path": "poses.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "how Santa holds the reins and waves"
+    },
+    {
+      "path": "straps.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "reins and traces"
+    },
+    {
+      "path": "team.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the layer of the sleigh and its reindeer"
+    },
+    {
+      "path": "snowfall.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the layer of the falling snow"
+    },
+    {
+      "path": "relief.json",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "which land is seen, and from where"
+    },
+    {
+      "path": "carols.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "the tunes of the three carols (all in the public domain) and the tools of their settings"
+    },
+    {
+      "path": "music/main.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "composition: \"Jingle Bells\" (James Lord Pierpont, 1857), in a setting of our own"
+    },
+    {
+      "path": "music/comfort-and-joy.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "composition: \"God Rest You Merry, Gentlemen\" (English, eighteenth century or older), in a setting of our own"
+    },
+    {
+      "path": "music/silent-night.ts",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "authored",
+      "purpose": "composition: \"Silent Night\" (Franz Xaver Gruber, 1818), in a setting of our own"
+    },
+    {
+      "path": "textures/relief-shape.webp",
+      "license": "Original work for Prismfall, from public-domain data",
+      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
+      "purpose": "which way the land leans, and where it ends and the sky begins"
+    },
+    {
+      "path": "textures/relief-light.webp",
+      "license": "Original work for Prismfall, from public-domain data",
+      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
+      "purpose": "how high the land stands before the sun and before the moon, and how open it lies"
+    },
+    {
+      "path": "textures/relief-place.webp",
+      "license": "Original work for Prismfall, from public-domain data",
+      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
+      "purpose": "how far away the land is"
+    },
+    {
+      "path": "textures/relief-trees.json",
+      "license": "Original work for Prismfall, from public-domain data",
+      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
+      "purpose": "9,000 places on those slopes that can bear a tree"
+    },
+    {
+      "path": "textures/relief.json",
+      "license": "Original work for Prismfall, from public-domain data",
+      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
+      "purpose": "what the tool found out about the view"
+    },
+    {
+      "path": "textures/snow-soft.webp",
+      "license": "CC0 1.0",
+      "author": "Lennart Demes (ambientCG)",
+      "source": "https://ambientcg.com/view?id=Snow010A",
+      "purpose": "how fresh snow lies and leans (scripts/build-christmas.ts snow)"
+    },
+    {
+      "path": "cottage-ground.json",
+      "license": "CC BY 4.0",
+      "author": "CEDET-CIIRC-CVUT",
+      "source": "https://sketchfab.com/3d-models/winter-cottage-8869f2de566047a4aa1189ce1be56bd8",
+      "purpose": "heights of the ground round the cottage, from its scan"
+    },
+    {
+      "path": "previews/thumb.jpg",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "generated by npm run content:thumbnails",
+      "purpose": "the picture on the level's card"
+    },
+    {
+      "path": "previews/backdrop.jpg",
+      "license": "Original work for Prismfall",
+      "author": "Prismfall",
+      "source": "generated by npm run content:thumbnails",
+      "purpose": "the picture behind the menus"
+    },
+    {
+      "path": "../../shared/creatures/winter-cottage.glb",
+      "license": "CC BY 4.0",
+      "author": "CEDET-CIIRC-CVUT",
+      "source": "https://sketchfab.com/3d-models/winter-cottage-8869f2de566047a4aa1189ce1be56bd8",
+      "purpose": "the cottage"
+    },
+    {
+      "path": "../../shared/creatures/norway-spruce.glb",
+      "license": "CC BY 4.0",
+      "author": "PlantCatalog",
+      "source": "https://sketchfab.com/3d-models/realistic-hd-norway-spruce-243-522f917e745a4cfc89ba12e2d7c88d76",
+      "purpose": "the Christmas tree"
+    },
+    {
+      "path": "../../shared/creatures/santa-sleigh.glb",
+      "license": "CC BY 4.0",
+      "author": "Phil Gornall; andrettia",
+      "source": "https://sketchfab.com/3d-models/christmas-sleigh-52df21b7acba42b5b9ba97d2f228210a ; https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235",
+      "purpose": "the sleigh, and Santa Claus who drives it"
+    },
+    {
+      "path": "../../shared/creatures/christmas-trim.glb",
+      "license": "CC BY 4.0",
+      "author": "Criistinaa; Phil Gornall",
+      "source": "https://sketchfab.com/3d-models/christmas-star-de23837809ab4afa92e73bc3244100d4 ; https://sketchfab.com/3d-models/christmas-bauble-d7cccc81d91c41a5aa86be9a2d88ec20",
+      "purpose": "the star on the tree and the baubles in it"
+    },
+    {
+      "path": "../../shared/creatures/elk.glb",
+      "license": "CC BY 4.0",
+      "author": "WildMesh 3D",
+      "source": "https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7",
+      "purpose": "the four reindeer"
+    },
+    {
+      "path": "../../shared/creatures/mountain-firs.glb",
+      "license": "CC BY 4.0",
+      "author": "LOLIPOP",
+      "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7",
+      "purpose": "the trees of the woods"
+    },
+    {
+      "path": "../../shared/textures/tree-cards.webp",
+      "license": "CC BY 4.0",
+      "author": "LOLIPOP; Georgeous",
+      "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7 ; https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944",
+      "purpose": "the far trees"
+    },
+    {
+      "path": "../../shared/textures/tree-cards-normal.webp",
+      "license": "CC BY 4.0",
+      "author": "LOLIPOP; Georgeous",
+      "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7 ; https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944",
+      "purpose": "the far trees: which way their needles face"
+    },
+    {
+      "path": "../../shared/textures/full-moon.webp",
+      "license": "Public domain",
+      "author": "NASA's Scientific Visualization Studio",
+      "source": "https://svs.gsfc.nasa.gov/4720/",
+      "purpose": "the moon"
+    }
+  ]
+}

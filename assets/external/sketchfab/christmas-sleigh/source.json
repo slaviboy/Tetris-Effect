@@ -1,0 +1,25 @@
+{
+  "uid": "52df21b7acba42b5b9ba97d2f228210a",
+  "name": "Christmas Sleigh",
+  "page": "https://sketchfab.com/3d-models/christmas-sleigh-52df21b7acba42b5b9ba97d2f228210a",
+  "author": {
+    "name": "Phil Gornall",
+    "username": "philgornall1967",
+    "profile": "https://sketchfab.com/philgornall1967"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Christmas Sleigh\" by Phil Gornall (https://sketchfab.com/3d-models/christmas-sleigh-52df21b7acba42b5b9ba97d2f228210a), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 53502,
+  "vertices": 28844,
+  "animations": 0,
+  "files": [
+    {
+      "path": "christmas-sleigh.gltf.zip",
+      "md5": "c52baf563cb81ae34b1ff6b8c7309135",
+      "size": 34889003,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

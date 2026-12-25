@@ -1,0 +1,25 @@
+{
+  "uid": "83daad8419594199969362c5a5199235",
+  "name": "Santa Claus",
+  "page": "https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235",
+  "author": {
+    "name": "andrettia",
+    "username": "andrettia",
+    "profile": "https://sketchfab.com/andrettia"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Santa Claus\" by andrettia (https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 15804,
+  "vertices": 8496,
+  "animations": 0,
+  "files": [
+    {
+      "path": "santa-andrettia.gltf.zip",
+      "md5": "6040413b738dcae9cc70b3385ecc8fa7",
+      "size": 10323746,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

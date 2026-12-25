@@ -1,0 +1,25 @@
+{
+  "uid": "8869f2de566047a4aa1189ce1be56bd8",
+  "name": "Winter Cottage",
+  "page": "https://sketchfab.com/3d-models/winter-cottage-8869f2de566047a4aa1189ce1be56bd8",
+  "author": {
+    "name": "CEDET-CIIRC-CVUT",
+    "username": "cedet-ciirc-cvut",
+    "profile": "https://sketchfab.com/cedet-ciirc-cvut"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Winter Cottage\" by CEDET-CIIRC-CVUT (https://sketchfab.com/3d-models/winter-cottage-8869f2de566047a4aa1189ce1be56bd8), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 191780,
+  "vertices": 110595,
+  "animations": 0,
+  "files": [
+    {
+      "path": "winter-cottage.gltf.zip",
+      "md5": "f450d801b31722334aeb852e9e953c40",
+      "size": 18641370,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -57,6 +57,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'alpine-horizon': { progress: 0.36, settle: 24, earned: true },
   // The first sun beside the pagoda, its rays in the mist, and the cherry in its light.
   'ancient-garden': { progress: 0.37, settle: 20, earned: true },
+  // Santa past the star of the tree, the moon over the mountain, the cottage lit.
+  'christmas-eve': { progress: 0.4, settle: 26, earned: true, event: { layer: 'team', action: 'pass', before: 18.3 } },
   // The star whale above the planet.
   'celestial-drift': { settle: 73 },
   // A bolt over the loch, caught while it is bright.

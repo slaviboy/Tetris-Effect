@@ -1,6 +1,6 @@
 # Prismfall
 
-Prismfall is an original 3D, music-reactive falling-block puzzle game for the browser, built as a personal project to play daily on one PC. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser. There are no recorded stems and no DAW projects. The modes are **Voyage** (the campaign, which travels through the worlds mid-game), **Marathon**, **Sprint**, **Ultra**, **Zen** and **Practice**. There are 39 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
+Prismfall is an original 3D, music-reactive falling-block puzzle game for the browser, built as a personal project to play daily on one PC. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser; only Christmas Eve plays old carols, in settings of our own. There are no recorded stems and no DAW projects. The modes are **Voyage** (the campaign, which travels through the worlds mid-game), **Marathon**, **Sprint**, **Ultra**, **Zen** and **Practice**. There are 40 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
 
 Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with automatic WebGL 2 fallback, materials in TSL), Web Audio, Zustand, zod, idb (IndexedDB), Vitest and Playwright.
 
@@ -13,7 +13,8 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 | ![Moving Sands: a caravan of light under the Milky Way](docs/screenshots/moving-sands.jpg)<br>Moving Sands | ![The Abyss: jellyfish and shoals of fish in shafts of light](docs/screenshots/the-abyss.jpg)<br>The Abyss |
 | ![Northern Lights: four rows clear at once over a lake that mirrors the sky](docs/screenshots/northern-lights.jpg)<br>Northern Lights, as four rows clear | ![The Warden's Spire: the dark tower and its searching eye](docs/screenshots/wardens-spire.jpg)<br>The Warden's Spire |
 | ![The Last Frontier: a frontier town at dusk](docs/screenshots/last-frontier.jpg)<br>The Last Frontier | ![Golden Steppe: horses at full gallop in the last hour of sun](docs/screenshots/golden-steppe.jpg)<br>Golden Steppe |
-| ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | ![Choosing one of the 39 worlds](docs/screenshots/worlds.jpg)<br>Choosing one of the 39 worlds |
+| ![Frozen Kingdom: a wall of ice between the mountains, first sun](docs/screenshots/frozen-kingdom.jpg)<br>Frozen Kingdom | ![Christmas Eve: a great lit tree, a snowed-in cottage and the full moon over a white valley](docs/screenshots/christmas-eve.jpg)<br>Christmas Eve |
+| ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | ![Choosing one of the 40 worlds](docs/screenshots/worlds.jpg)<br>Choosing one of the 40 worlds |
 
 `npm run content:readme` takes them again.
 

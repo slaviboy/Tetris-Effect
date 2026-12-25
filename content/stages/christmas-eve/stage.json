@@ -1,0 +1,215 @@
+{
+  "schemaVersion": 1,
+  "id": "christmas-eve",
+  "name": "Christmas Eve",
+  "description": "A cottage deep in the snow under the Gates of the Arctic. While you play it stops snowing, the moon comes out, the great spruce lights up lamp by lamp, and somebody with a sleigh is about tonight.",
+  "order": 64,
+  "tags": [
+    "winter",
+    "snow",
+    "christmas",
+    "night",
+    "mountains"
+  ],
+  "intensity": 0.45,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "thumbnail": "previews/thumb.jpg",
+  "requires": {
+    "sdk": "^1.13.0"
+  },
+  "palette": {
+    "accent": "#f5192f",
+    "secondary": "#ffc65a",
+    "highlight": "#ffe9e4",
+    "fog": "#071022",
+    "plate": "#04070f"
+  },
+  "fog": {
+    "color": "#071022",
+    "density": 0.0007
+  },
+  "backdrop": {
+    "top": "#050b1d",
+    "bottom": "#0c1831",
+    "glow": "#2c4f97"
+  },
+  "lighting": {
+    "key": {
+      "color": "#dfe6ff",
+      "intensity": 1.2,
+      "azimuth": 25,
+      "elevation": 34
+    },
+    "rim": {
+      "color": "#ffb9a8",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#1b2b55",
+      "ground": "#0a0f1d",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#f5192f",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffc65a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "exposure": 1,
+    "saturation": 1.06,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1
+    ],
+    "vignette": 0.34,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25
+  },
+  "camera": {
+    "pitch": 1.5,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 1.2
+    },
+    "palette": {
+      "I": "#ff2438",
+      "O": "#ff3a30",
+      "T": "#f01230",
+      "S": "#f5192f",
+      "Z": "#e60f2e",
+      "J": "#f21634",
+      "L": "#ff3036"
+    }
+  },
+  "clearWave": {
+    "near": 6,
+    "far": 700,
+    "travel": 3.4
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "christmasSky",
+        "params": {}
+      },
+      {
+        "id": "range",
+        "type": "christmasRange",
+        "params": {}
+      },
+      {
+        "id": "snow",
+        "type": "christmasSnow",
+        "params": {}
+      },
+      {
+        "id": "woods",
+        "type": "christmasWoods",
+        "params": {}
+      },
+      {
+        "id": "cottage",
+        "type": "christmasCottage",
+        "params": {}
+      },
+      {
+        "id": "tree",
+        "type": "christmasTree",
+        "params": {}
+      },
+      {
+        "id": "team",
+        "type": "christmasTeam",
+        "params": {}
+      },
+      {
+        "id": "snowfall",
+        "type": "christmasSnowfall",
+        "params": {}
+      }
+    ]
+  },
+  "sectionStates": {
+    "fade": 5,
+    "states": []
+  },
+  "reactivity": {
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "frostWave",
+      "params": {
+        "color": "mix",
+        "brightness": 2.2
+      }
+    },
+    "landing": {
+      "shape": "star"
+    },
+    "transition": {
+      "effect": "stars"
+    }
+  },
+  "music": {
+    "bpm": 104,
+    "beatsPerBar": 2,
+    "tracks": [
+      {
+        "id": "christmas-eve-main",
+        "title": "One Horse Open",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "christmas-eve-comfort-and-joy",
+        "title": "Comfort and Joy",
+        "kind": "composition",
+        "src": "music/comfort-and-joy.ts",
+        "bpm": 132
+      },
+      {
+        "id": "christmas-eve-silent-night",
+        "title": "Silent Night, 1818",
+        "kind": "composition",
+        "src": "music/silent-night.ts",
+        "bpm": 84
+      }
+    ],
+    "defaultTrack": "christmas-eve-main"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.7
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "events": []
+}

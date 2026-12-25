@@ -52,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 39 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 40 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -171,6 +171,7 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | lies askew before a clip plays | `--rest-pose <clip>`, `--drop-tracks <node>` |
 | is a scan with half a meadow around it | `--keep x0,y0,z0,x1,y1,z1`, `--drop …`, `--pale 0.08`, `--pieces 1`, `--nearest`, then `--stand` |
 | is a scan of a thing that lies on its own ground | `--lift 0.3` takes away everything lower than that over the ground and lays the ground level; then `--pieces`, `--stand`, and bury the cut edge a little |
+| needs more than flags can do (a house cut out of its hillside with its yard, a figure that has to sit down, two models in one file) | a small builder of its own beside `scripts/build-christmas.ts` and `scripts/build-cherry.ts`: `scripts/scan.ts` reads the download and writes the model, your script says in plain, tested numbers what stays |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |

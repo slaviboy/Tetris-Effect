@@ -1,0 +1,15 @@
+{
+  "name": "gates-arctic-pass",
+  "title": "Elevation around 67.8, -150.88",
+  "author": "U.S. Geological Survey, 3D Elevation Program",
+  "license": "Public domain (U.S. government work)",
+  "page": "https://www.usgs.gov/3d-elevation-program",
+  "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "maps": [
+    "8 km to every side, a point every 6 m (EPSG:3857, bilinear, 32-bit metres)",
+    "26 km to every side, a point every 26 m (EPSG:3857, bilinear, 32-bit metres)",
+    "90 km to every side, a point every 90 m (EPSG:3857, bilinear, 32-bit metres)"
+  ],
+  "kept": ".cache/relief/ (git-ignored); scripts/build-relief.ts fetches it again",
+  "usedIn": "content/stages/christmas-eve/textures/relief-*.webp"
+}

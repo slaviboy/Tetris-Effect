@@ -1,0 +1,49 @@
+{
+  "name": "gates-arctic-pass",
+  "lat": 67.8,
+  "lon": -150.88,
+  "maps": [
+    {
+      "half": 8,
+      "res": 6
+    },
+    {
+      "half": 26,
+      "res": 26
+    },
+    {
+      "half": 90,
+      "res": 90
+    }
+  ],
+  "eye": {
+    "east": -1.6,
+    "north": -3,
+    "up": 18
+  },
+  "bearing": 8,
+  "picture": {
+    "width": 5120,
+    "height": 640,
+    "front": 80,
+    "share": 0.78,
+    "from": -0.042,
+    "to": 0.42
+  },
+  "sun": 165,
+  "moon": 25,
+  "near": 400,
+  "far": 90000,
+  "trees": {
+    "count": 9000,
+    "from": 430,
+    "to": 3600,
+    "line": 650,
+    "soft": 110,
+    "size": [
+      7,
+      13
+    ],
+    "seed": 25
+  }
+}

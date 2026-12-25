@@ -242,6 +242,19 @@ Measured with `node scripts/perf.ts --quick --stages ancient-garden --settle 500
 
 About 2.0 million triangles in 97 to 107 draw calls, everything drawn a second time in the pond: the tree and its 11,000 strands of blossom are most of it. Not measured: the Low and Medium presets, a QUAD (15,000 more petals for nine seconds).
 
+## Christmas Eve — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000 --seconds 4` at `--progress 0.02` (night: thick snowfall) and `--progress 0.6` (noon of the polar night: a clear sky, every lamp and the star of the tree lit). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-25T23-07-29-163Z.json` and `perf-2026-12-25T23-09-52-064Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Snowfall at night | WebGPU | 386 (3.7) · 1.6 | 340 (3.6) · 2.0 | 183 (6.2) · 3.6 | 155 (7.5) · 5.3 |
+| Snowfall at night | WebGL 2 | 251 (5.1) | 262 (4.5) | 146 (7.4) | 132 (8.5) |
+| Noon | WebGPU | 420 (2.9) · 1.5 | 356 (3.5) · 2.0 | 187 (5.9) · 3.6 | 151 (9.7) · 5.2 |
+| Noon | WebGL 2 | 178 (6.6) | 194 (6.8) | 148 (7.3) | 147 (7.6) |
+
+About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

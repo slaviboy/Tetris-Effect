@@ -1,0 +1,25 @@
+{
+  "uid": "de23837809ab4afa92e73bc3244100d4",
+  "name": "Christmas Star",
+  "page": "https://sketchfab.com/3d-models/christmas-star-de23837809ab4afa92e73bc3244100d4",
+  "author": {
+    "name": "Criistinaa",
+    "username": "Criistinaa",
+    "profile": "https://sketchfab.com/Criistinaa"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Christmas Star\" by Criistinaa (https://sketchfab.com/3d-models/christmas-star-de23837809ab4afa92e73bc3244100d4), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 2732,
+  "vertices": 1324,
+  "animations": 0,
+  "files": [
+    {
+      "path": "christmas-star.gltf.zip",
+      "md5": "99280a9fa06c6985c504c2daa451b015",
+      "size": 30408,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

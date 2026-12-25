@@ -1,0 +1,25 @@
+{
+  "uid": "d7cccc81d91c41a5aa86be9a2d88ec20",
+  "name": "Christmas Bauble",
+  "page": "https://sketchfab.com/3d-models/christmas-bauble-d7cccc81d91c41a5aa86be9a2d88ec20",
+  "author": {
+    "name": "Phil Gornall",
+    "username": "philgornall1967",
+    "profile": "https://sketchfab.com/philgornall1967"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Christmas Bauble\" by Phil Gornall (https://sketchfab.com/3d-models/christmas-bauble-d7cccc81d91c41a5aa86be9a2d88ec20), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 7290,
+  "vertices": 3835,
+  "animations": 0,
+  "files": [
+    {
+      "path": "christmas-bauble.gltf.zip",
+      "md5": "97f2dba2a16435dfc64cb340af10e17b",
+      "size": 5657903,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

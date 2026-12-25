@@ -8459,5 +8459,147 @@
    "b2b -> weather.burst"
   ],
   "warnings": []
+ },
+ "christmas-eve": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "christmasSky"
+   },
+   {
+    "id": "range",
+    "type": "christmasRange"
+   },
+   {
+    "id": "snow",
+    "type": "christmasSnow"
+   },
+   {
+    "id": "woods",
+    "type": "christmasWoods"
+   },
+   {
+    "id": "cottage",
+    "type": "christmasCottage"
+   },
+   {
+    "id": "tree",
+    "type": "christmasTree"
+   },
+   {
+    "id": "team",
+    "type": "christmasTeam"
+   },
+   {
+    "id": "snowfall",
+    "type": "christmasSnowfall"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "christmasSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "christmasSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "christmasSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "range",
+    "type": "christmasRange",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "snow",
+    "type": "christmasSnow",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "snow",
+    "type": "christmasSnow",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "snow",
+    "type": "christmasSnow",
+    "target": "drift",
+    "cls": "motion"
+   },
+   {
+    "layer": "woods",
+    "type": "christmasWoods",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "cottage",
+    "type": "christmasCottage",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "cottage",
+    "type": "christmasCottage",
+    "target": "warmth",
+    "cls": "light"
+   },
+   {
+    "layer": "tree",
+    "type": "christmasTree",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "tree",
+    "type": "christmasTree",
+    "target": "lights",
+    "cls": "light"
+   },
+   {
+    "layer": "tree",
+    "type": "christmasTree",
+    "target": "twinkle",
+    "cls": "light"
+   },
+   {
+    "layer": "team",
+    "type": "christmasTeam",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "team",
+    "type": "christmasTeam",
+    "target": "lantern",
+    "cls": "light"
+   },
+   {
+    "layer": "snowfall",
+    "type": "christmasSnowfall",
+    "target": "amount",
+    "cls": "particles"
+   },
+   {
+    "layer": "snowfall",
+    "type": "christmasSnowfall",
+    "target": "brightness",
+    "cls": "particles"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

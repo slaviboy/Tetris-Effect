@@ -31,6 +31,8 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'last-frontier': { progress: 0.5, at: 24, pieces: 20 },
   'golden-steppe': { progress: 1, at: 38, pieces: 14 },
   'wardens-spire': { progress: 0.6, at: 30, pieces: 18 },
+  'frozen-kingdom': { progress: 0.46, at: 30, pieces: 17 },
+  'christmas-eve': { progress: 0.4, at: 34, pieces: 18 },
 };
 const SIZE = { width: 1600, height: 675 };
 

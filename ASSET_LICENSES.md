@@ -134,7 +134,7 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts --zip` (pac
 
 | File | Origin | Licence |
 |---|---|---|
-| `content/shared/creatures/elk.glb` | Sketchfab "Realistic Animated Elk 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7); specular-glossiness materials converted to metal-roughness; converted to particles in Northern Lights; in Painted Springs three of them, in dots, cross the basin in the second half of a run | CC BY 4.0 (attribution: WildMesh 3D) |
+| `content/shared/creatures/elk.glb` | Sketchfab "Realistic Animated Elk 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7); specular-glossiness materials converted to metal-roughness; converted to particles in Northern Lights; in Painted Springs three of them, in dots, cross the basin in the second half of a run; in Christmas Eve four of them draw the sleigh | CC BY 4.0 (attribution: WildMesh 3D) |
 | `content/shared/creatures/dromedary.glb` | Sketchfab "Camel" by eb78 (https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5); textures capped at 1024 px; converted to particles in Moving Sands | CC BY 4.0 (attribution: eb78) |
 | `content/shared/creatures/blue-whale.glb` | Sketchfab "Blue whale" by dannzjs (https://sketchfab.com/3d-models/blue-whale-a7969d8046754fa1b90f989ef451df1c); converted to particles in The Abyss | CC BY 4.0 (attribution: dannzjs) |
 | `content/shared/creatures/humpback-whale.glb` | Sketchfab "Humpback Whale (Idle)" by Connlan_Immure (https://sketchfab.com/3d-models/humpback-whale-idle-bd64878acb0844b2be796ee91855c69e); converted to particles in The Abyss; breathes in dots in Sundog Coast; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: Connlan_Immure) |
@@ -238,7 +238,7 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/russian-cabin.glb` | Sketchfab "Traditional Russian Cabin (Izba)" by Mad_Lobster_Workshop (https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991); packed and optimised; used in Night Train, the houses of the villages near the line | CC BY 4.0 (attribution: Mad_Lobster_Workshop) |
 | `content/shared/creatures/russian-cabin-far.glb` | Sketchfab "Traditional Russian Cabin (Izba)" by Mad_Lobster_Workshop (https://sketchfab.com/3d-models/traditional-russian-cabin-izba-63f35b42bf3f4b2cb8b15262d5d3b991); simplified from 4,431 to 1,633 triangles; used in Night Train, the same houses far off | CC BY 4.0 (attribution: Mad_Lobster_Workshop) |
 | `content/shared/creatures/fishing-boat.glb` | Sketchfab "Fishing Boat" by masterjack20 (https://sketchfab.com/3d-models/fishing-boat-649c006b72e748bf84e7cda011faaff2); packed and optimised; used in Night Train, the fleet on the sea | CC BY 4.0 (attribution: masterjack20) |
-| `content/shared/creatures/mountain-firs.glb` | Sketchfab "Realistic fir trees pack (LODS, gameready)" by LOLIPOP (https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7); simplified from 110,986 to 48,258 triangles; six of its trees, each in two sizes; used in Night Train, the woods | CC BY 4.0 (attribution: LOLIPOP) |
+| `content/shared/creatures/mountain-firs.glb` | Sketchfab "Realistic fir trees pack (LODS, gameready)" by LOLIPOP (https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7); simplified from 110,986 to 48,258 triangles; six of its trees, each in two sizes; used in Night Train, the woods; in Christmas Eve under snow | CC BY 4.0 (attribution: LOLIPOP) |
 | `content/shared/textures/tree-cards.webp` | Sketchfab "Realistic fir trees pack (LODS, gameready)" by LOLIPOP (https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7), "Spruce tree" by Georgeous (https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944) and "Larch tree" by Georgeous (https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca); each tree photographed from two sides in Blender as a card for the far woods (`scripts/bake_tree_cards.py`), WebP | CC BY 4.0 (attribution: LOLIPOP, Georgeous) |
 | `content/shared/textures/tree-cards-normal.webp` | Sketchfab "Realistic fir trees pack (LODS, gameready)" by LOLIPOP (https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7), "Spruce tree" by Georgeous (https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944) and "Larch tree" by Georgeous (https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca); the same views, the way their needles face and how much of the sky they see | CC BY 4.0 (attribution: LOLIPOP, Georgeous) |
 | `content/shared/creatures/sardine.glb` | Sketchfab "CC0 マイワシ 🐟 Sardine, Sardinops melanostictus" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-sardine-sardinops-melanostictus-c62e1491ce5144358bacb09b9b539177); simplified from 549,301 to 738 triangles; three light bodies made from the two sides of the scan with scripts/fish-model.ts, WebP picture; used in Blackwater for the bait ball and in Coral Shallows for the shoals | CC0 |
@@ -255,6 +255,10 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/polar-bear.glb` | Sketchfab "Polar Bear" by cedes (https://sketchfab.com/3d-models/polar-bear-401e5a7e5ad04f498cbfe1b7054d83ec); simplified from 60,528 to 23,996 triangles; used in Frozen Kingdom, the bear and her cub | CC BY-SA 4.0 (attribution: cedes) |
 | `content/shared/creatures/miharu-cherry.glb` | Sketchfab "Taki-Sakura,Famous sakura tree(Japan)" by Fujihiko Matsumoto (https://sketchfab.com/3d-models/taki-sakurafamous-sakura-treejapan-16c01cf07d344c79bde4ac1c003001f4); the tree and the posts that carry it, cut out of the scan of its hillside with `scripts/build-cherry.ts tree`: simplified from 576,150 to 86,831 triangles, its patches packed into one picture; with 11,036 places where blossom hangs, grown on its branches by the same script; used in Ancient Garden, the old weeping cherry | CC BY 4.0 (attribution: Fujihiko Matsumoto) |
 | `content/shared/creatures/stone-lantern.glb` | Sketchfab "Stone Lantern from Ichigaya Kameoka Hachiman" by Reynir Virtual (https://sketchfab.com/3d-models/stone-lantern-from-ichigaya-kameoka-hachiman-42cf428c58b344b288680ae7efdb2274); packed and optimised, 30,314 triangles; used in Ancient Garden, three lanterns with a fire in them | CC BY 4.0 (attribution: Reynir Virtual) |
+| `content/shared/creatures/winter-cottage.glb` | Sketchfab "Winter Cottage" by CEDET-CIIRC-CVUT (https://sketchfab.com/3d-models/winter-cottage-8869f2de566047a4aa1189ce1be56bd8); cut out of the scan of its hillside with a strip of the yard (`scripts/build-christmas.ts cottage`): simplified from 191,780 to 62,163 triangles, without the small bare tree of which the scan had made lumps, its two pictures in one; the heights of the ground round it are in `content/stages/christmas-eve/cottage-ground.json`; used in Christmas Eve, with our light in its windows, our smoke over its chimney and fresh snow on its roof | CC BY 4.0 (attribution: CEDET-CIIRC-CVUT) |
+| `content/shared/creatures/norway-spruce.glb` | Sketchfab "Realistic HD Norway spruce (2/43)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-norway-spruce-243-522f917e745a4cfc89ba12e2d7c88d76); simplified from 76,941 to 62,755 triangles, without its dead wood (`scripts/build-christmas.ts tree`); used in Christmas Eve, the Christmas tree, with our snow and lamps on its twigs | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/shared/creatures/santa-sleigh.glb` | Sketchfab "Christmas Sleigh" by Phil Gornall (https://sketchfab.com/3d-models/christmas-sleigh-52df21b7acba42b5b9ba97d2f228210a) and "Santa Claus" by andrettia (https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235); the figure sat down in the sleigh and given arms that move, the paint of both in one picture, simplified from 69,306 to 31,224 triangles together (`scripts/build-christmas.ts sleigh`); used in Christmas Eve, drawn by four deer, with our reins and light | CC BY 4.0 (attribution: Phil Gornall, andrettia) |
+| `content/shared/creatures/christmas-trim.glb` | Sketchfab "Christmas Star" by Criistinaa (https://sketchfab.com/3d-models/christmas-star-de23837809ab4afa92e73bc3244100d4) and "Christmas Bauble" by Phil Gornall (https://sketchfab.com/3d-models/christmas-bauble-d7cccc81d91c41a5aa86be9a2d88ec20); their forms alone, 2,636 and 420 triangles, the level gives them their colours (`scripts/build-christmas.ts trim`); used in Christmas Eve, the star on the tree and the baubles in it | CC BY 4.0 (attribution: Criistinaa, Phil Gornall) |
 
 ### Sketchfab reef models used by Coral Shallows
 
@@ -382,19 +386,24 @@ What is seen from one place on earth, worked out by `scripts/build-relief.ts` fr
 | `content/stages/alpine-horizon/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/alpine-horizon/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/alpine-horizon/textures/relief-trees.json` | 12,000 places on those slopes that can bear a tree, by height, slope and hollows | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/christmas-eve/textures/relief-shape.webp`, `content/stages/christmas-eve/textures/relief.json` | The Gates of the Arctic in the Brooks Range, Alaska: Frigid Crags and Boreal Mountain over the North Fork of the Koyukuk, as seen from a knoll in the valley: which way the ground leans, and where land ends and sky begins (5120 x 640) | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/christmas-eve/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/christmas-eve/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/christmas-eve/textures/relief-trees.json` | 9,000 places on those slopes that can bear a tree, by height, slope and hollows | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/frozen-kingdom/textures/relief-shape.webp`, `content/stages/frozen-kingdom/textures/relief.json` | The Great Gorge of the Ruth Glacier, Alaska, as seen from the ice: which way the ground leans, and where land ends and sky begins (5120 x 640) | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/frozen-kingdom/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/frozen-kingdom/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
 
 ### Ice and snow (ambientCG, CC0)
 
-Photographed surfaces by [ambientCG](https://ambientcg.com) (Lennart Demes), made into plain numbers by `scripts/build-lake-ice.ts`: how milky the ice is, how high the snow lies and how it leans. No colour of the photographs is kept; Frozen Kingdom lights them itself. The download records are in `assets/external/ambientcg/<id>/source.json`.
+Photographed surfaces by [ambientCG](https://ambientcg.com) (Lennart Demes), made into plain numbers by `scripts/build-lake-ice.ts` and `scripts/build-christmas.ts`: how milky the ice is, how high the snow lies and how it leans. No colour of the photographs is kept; the levels light them themselves. The download records are in `assets/external/ambientcg/<id>/source.json`.
 
 | File | Origin | Licence |
 |---|---|---|
 | `content/stages/frozen-kingdom/textures/ice-clear.webp` | ambientCG "Ice 003" (https://ambientcg.com/view?id=Ice003): the cracks in clear ice, 2048 px, one channel | CC0 1.0 |
 | `content/stages/frozen-kingdom/textures/ice-milky.webp` | ambientCG "Ice 004" (https://ambientcg.com/view?id=Ice004): plates of ice that are milky with air, 2048 px, one channel | CC0 1.0 |
 | `content/stages/frozen-kingdom/textures/snow-lie.webp` | ambientCG "Snow 008 A" (https://ambientcg.com/view?id=Snow008A): slope and height of snow the wind has carved, 1024 px | CC0 1.0 |
+| `content/stages/christmas-eve/textures/snow-soft.webp` | ambientCG "Snow 010 A" (https://ambientcg.com/view?id=Snow010A): slope and height of fresh snow, 1024 px (`scripts/build-christmas.ts snow`) | CC0 1.0 |
 
 ### Blossom and moss (Ancient Garden)
 
@@ -484,14 +493,15 @@ Real landscape photographs used as the distant horizon of a world (the `panorama
 | `content/stages/last-frontier/textures/dry_ground_01_diff.webp` | Poly Haven texture "Dry Ground 01" (https://polyhaven.com/a/dry_ground_01) by Rob Tuytel; 1k diffuse, WebP quality 88 | CC0 1.0 |
 | `content/stages/last-frontier/textures/dry_ground_01_nor.webp` | Poly Haven "Dry Ground 01"; 1k OpenGL normal map, WebP quality 92 | CC0 1.0 |
 
-### Space imagery (Deep Cosmos)
+### Space imagery (Deep Cosmos, Christmas Eve)
 
-Real astronomical imagery behind Deep Cosmos, prepared with `scripts/space_assets.py` (numpy and Pillow). The original downloads and their `source.json` records are in `assets/external/eso/eso0932a/` and `assets/external/nasa/PIA07782/`.
+Real astronomical imagery behind Deep Cosmos, prepared with `scripts/space_assets.py` (numpy and Pillow). The original downloads and their `source.json` records are in `assets/external/eso/eso0932a/` and `assets/external/nasa/PIA07782/`; the moon of Christmas Eve has its record in `assets/external/nasa/cgi-moon-kit/`.
 
 | File | Origin | Licence |
 |---|---|---|
 | `content/stages/celestial-drift/textures/milky_way.webp` | "The Milky Way panorama" (https://www.eso.org/public/images/eso0932a/), credit **ESO/S. Brunier**; the 6000 x 3000 all-sky original with point stars replaced by the smoothed background (the game draws crisp stars instead), turned so the galactic centre sits up and to the right of the board with the band tilted 30 degrees, written as a 6000 x 3000 equirectangular WebP (quality 90) | CC BY 4.0 (attribution: ESO/S. Brunier) |
 | `content/stages/celestial-drift/textures/gas_giant_map.webp` | "Cassini Best Maps of Jupiter", cylindrical map PIA07782 (https://images.nasa.gov/details/PIA07782), credit **NASA/JPL/Space Science Institute**; the 3601 x 1801 map with its flat polar filler rows replaced by a smooth continuation of the last imaged latitudes, resized to 4096 x 2048 (Lanczos), WebP quality 92. Used, with a cooler grade, as the surface of the ringed giant | Public domain (NASA imagery, NASA media usage guidelines) |
+| `content/shared/textures/full-moon.webp` | "CGI Moon Kit" (https://svs.gsfc.nasa.gov/4720/), the colours of the moon from the Wide Angle Camera of the Lunar Reconnaissance Orbiter, credit **NASA's Scientific Visualization Studio**; the side that looks at the earth, laid round a ball and seen from here, 512 px (`scripts/build-christmas.ts moon`); used in Christmas Eve | Public domain (NASA imagery, NASA media usage guidelines) |
 
 The rings of the giant are not an image: their radial profile is generated in code from Saturn's published ring radii (`src/rendering/environments/components/ringProfile.ts`).
 
@@ -554,6 +564,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/wardens-spire/previews/backdrop.jpg` | wide render of the game (2560×1080, the picture behind world select), `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/wall-of-sand/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/wall-of-sand/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/christmas-eve/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/christmas-eve/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -616,6 +628,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/the-veil/music/beyond-the-mist.ts` | "Beyond the Mist", authored composition (recorded in `assets.json`) | Original work for Prismfall |
 | `content/stages/the-veil/music/lanterns-in-the-fog.ts` | "Lanterns in the Fog", authored composition (recorded in `assets.json`) | Original work for Prismfall |
 | `content/stages/wall-of-sand/music/main.ts` | "Four Winds", authored composition | Original work for Prismfall |
+| `content/stages/christmas-eve/music/main.ts` | "One Horse Open", a setting of our own of "Jingle Bells" (James Lord Pierpont, printed in Boston in 1857 as "The One Horse Open Sleigh") | Original setting for Prismfall; the tune is in the public domain |
+| `content/stages/christmas-eve/music/comfort-and-joy.ts` | "Comfort and Joy", a setting of our own of "God Rest You Merry, Gentlemen" (English, eighteenth century or older) | Original setting for Prismfall; the tune is in the public domain |
+| `content/stages/christmas-eve/music/silent-night.ts` | "Silent Night, 1818", a setting of our own of "Stille Nacht" (Franz Xaver Gruber, 1818) | Original setting for Prismfall; the tune is in the public domain |
 
 ## 8. Other content data and code
 
@@ -647,6 +662,7 @@ All hand-authored for Prismfall; licence "Original work for Prismfall".
 | `content/stages/monsoon-terraces/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Monsoon Terraces manifest and SDK module: the hillsides and their stair of flooded steps, sky, weather, rice, mist, falling water, lanterns and fireflies (all computed; its animals, trees and the house are the models listed above). |
 | `content/stages/monarch-grove/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Monarch Grove manifest and SDK module: the butterflies on the trunks of the photographed wood, their sleep, waking, flight and return, the light that runs over the photograph and the mist on its ground (all computed); the pattern of their wings comes from `fluttering-butterfly.glb`, the wood from two pictures, all listed above. |
 | `content/stages/wall-of-sand/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Wall of Sand manifest and SDK module |
+| `content/stages/christmas-eve/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `carols.ts`, `relief.json`, `assets.json` | Christmas Eve manifest and SDK module: sky, snow, light, lamps, smoke, reins and the way of the sleigh (all computed); what stands in it is listed above |
 
 ## 9. Source assets that do not ship
 
@@ -666,10 +682,12 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/scans.json`, `assets/ASSET_CATALOG.md` | photoscan pipeline manifest and third-party asset catalog | Original work for Prismfall |
 | `assets/external/eso/eso0932a/source.json` (the 29 MB `eso0932a.tif` is git-ignored and downloaded again from the URL in it) | ESO all-sky panorama download record | CC BY 4.0 (ESO/S. Brunier) |
 | `assets/external/nasa/PIA07782/PIA07782.jpg`, `metadata.json`, `source.json` | NASA Cassini Jupiter map, unmodified, with NASA's metadata and the download record | Public domain (NASA/JPL/Space Science Institute) |
+| `assets/external/nasa/cgi-moon-kit/source.json` (the picture itself, 100 KB, is not kept) | Colour map of the moon: the download record | Public domain (NASA's Scientific Visualization Studio) |
 | `assets/external/usgs/na-pali/source.json` (the 96 PNG tiles, 9 MB, are git-ignored and downloaded again from the URLs in it) | Elevation tiles of the Na Pali coast, unmodified: the download record | Public domain (USGS 3DEP and SRTM, NOAA ETOPO1) |
 | `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ruth-gorge/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Great Gorge of the Ruth Glacier, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
-| `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
+| `assets/external/usgs/gates-arctic-pass/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Gates of the Arctic, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
+| `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden and the snow of Christmas Eve; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |
 | `assets/blender/exports/scans/<id>.glb`, `<id>.preview.png`, `<id>.report.json` | `import_external.py` output before glTF-Transform: decimated GLB (git-ignored), four-view contact sheet, import report | CC0 1.0 (derived from Poly Haven scans) |
 

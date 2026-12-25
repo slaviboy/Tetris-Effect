@@ -1354,6 +1354,54 @@ Measured on "Four Winds" (118 BPM, first 274 s):
 | clear air | outro | 0.22 | 0.21 / 0.43 | 0.39 / 0.61 | 0.32 / 0.64 | 0.31 / 0.56 | 0.00 / 0.00 | 0.79 / 0.93 | 4.2 |
 | **whole track** | | | 0.53 / 0.69 | 0.52 / 0.70 | 0.49 / 0.72 | 0.53 / 0.80 | 0.13 / 0.68 | 0.37 / 0.86 | 50.4 |
 
+## Christmas Eve (`christmas-eve`)
+
+Christmas: the lamps of the great tree breathe with the bass and twinkle with the treble, strong sections make the windows and the lanterns burn warmer, the wind over the snow follows the energy and its crystals glint with the highest notes. At a drop, and now and then by himself, Santa sets out for a round over the valley.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | tree.lights | swell | ×0.34 |
+| Large (bass, slow) | cottage.warmth | swell | ×0.2 |
+| Large (bass, slow) | team.lantern | swell | ×0.18 |
+| Medium (mids) | snow.drift | energy | ×0.3 |
+| Fine (treble) | tree.twinkle | shimmer | ×0.9 |
+| Fine (treble) | snow.sparkle | shimmer | ×0.8 |
+| Fine (treble) | sky.starlight | detail | ×0.3 |
+| Fine (treble) | snowfall.brightness | detail | ×0.3 |
+| Song structure | tree.lights | intensity | ×0.24 |
+| Song structure | cottage.warmth | intensity | ×0.16 |
+| Song structure | snow.drift | intensity | ×0.3 |
+| Song structure | sky.glow | intensity | ×0.18 |
+| Song structure | snowfall.amount | intensity | ×0.2 |
+| Song structure | snowfall.amount | calm | ×-0.18 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | tree.lights swells ×0.5 | cooldown 40 s |
+| music build | snow.drift swells ×0.6 | cooldown 40 s |
+| music accent | snowfall.brightness swells ×0.5 | chance 0.3, cooldown 5 s |
+| music drop | team pass | cooldown 60 s |
+| every 85–150 s | team pass | cooldown 30 s |
+
+Class overrides: `sky.starlight` → light, `cottage.warmth` → light, `tree.twinkle` → light, `team.lantern` → light, `snowfall` → particles.
+
+Measured on "One Horse Open" (104 BPM, first 222 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| a bell in the snow | intro | 0.16 | 0.53 / 0.72 | 0.66 / 0.93 | 0.66 / 0.86 | 0.21 / 0.32 | 0.00 / 0.00 | 0.82 / 0.96 | 35.8 |
+| dashing through the snow | verse | 0.40 | 0.57 / 0.95 | 0.52 / 0.73 | 0.53 / 0.73 | 0.43 / 0.46 | 0.00 / 0.00 | 0.52 / 0.70 | 55.2 |
+| bells on bobtail ring | verse | 0.52 | 0.57 / 0.64 | 0.52 / 0.68 | 0.57 / 0.76 | 0.52 / 0.53 | 0.00 / 0.00 | 0.32 / 0.45 | 58.5 |
+| four of them | verse | 0.62 | 0.61 / 0.67 | 0.51 / 0.69 | 0.56 / 0.73 | 0.57 / 0.59 | 0.07 / 0.33 | 0.20 / 0.27 | 61.8 |
+| up the hill | build | 0.74 | 0.63 / 0.71 | 0.62 / 0.74 | 0.64 / 0.77 | 0.63 / 0.66 | 0.66 / 0.74 | 0.09 / 0.15 | 58.5 |
+| all five | drop | 0.92 | 0.60 / 0.67 | 0.51 / 0.67 | 0.57 / 0.73 | 0.74 / 0.76 | 0.00 / 0.00 | 0.00 / 0.00 | 63.4 |
+| the moon comes out | break | 0.20 | 0.46 / 0.68 | 0.45 / 0.70 | 0.40 / 0.67 | 0.36 / 0.64 | 0.00 / 0.00 | 0.70 / 0.85 | 9.8 |
+| ringing the changes | verse | 0.60 | 0.63 / 0.75 | 0.56 / 0.67 | 0.60 / 0.76 | 0.51 / 0.57 | 0.07 / 0.33 | 0.38 / 0.78 | 61.7 |
+| up and over the trees | build | 0.80 | 0.65 / 0.73 | 0.58 / 0.67 | 0.67 / 0.80 | 0.65 / 0.70 | 0.66 / 0.74 | 0.08 / 0.16 | 58.5 |
+| one horse open | drop | 1.00 | 0.60 / 0.66 | 0.53 / 0.69 | 0.55 / 0.71 | 0.78 / 0.80 | 0.00 / 0.00 | 0.00 / 0.00 | 61.8 |
+| home | outro | 0.22 | 0.43 / 0.66 | 0.43 / 0.67 | 0.38 / 0.58 | 0.39 / 0.70 | 0.00 / 0.00 | 0.68 / 0.84 | 16.2 |
+| **whole track** | | | 0.57 / 0.69 | 0.53 / 0.71 | 0.55 / 0.75 | 0.56 / 0.78 | 0.07 / 0.33 | 0.31 / 0.82 | 50.6 |
+
 ## Dead Acre (`dead-acre`)
 
 Dead Acre: the bass rolls the ground fog, the mids make the yard lamps hum brighter, sections quicken the horde, and bats come and go.

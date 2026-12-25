@@ -25,17 +25,15 @@
  *
  * The tree's own space: metres, its foot in the origin, the viewer at +z.
  */
-import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { Document, NodeIO, type Accessor } from '@gltf-transform/core';
-import { ALL_EXTENSIONS, EXTMeshoptCompression, EXTTextureWebP, KHRMeshQuantization } from '@gltf-transform/extensions';
-import { quantize, reorder } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { Document, type Accessor } from '@gltf-transform/core';
+import { EXTTextureWebP } from '@gltf-transform/extensions';
 import sharp from 'sharp';
-import { Matrix4, Quaternion, Vector3 } from 'three';
-import { along, groundUnder, heightAt, packPatches, plant, shade, standing, type HeightGrid, type Soup, type Strand } from './cherry-shape.ts';
+import { Quaternion, Vector3 } from 'three';
+import { along, groundUnder, heightAt, plant, shade, standing, type HeightGrid, type Soup, type Strand } from './cherry-shape.ts';
+import { ROOT, gather, readScan, seeded, writeModel } from './scan.ts';
 
-const ROOT = resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
 const opt = (flag: string, def: string): string => {
   const i = args.indexOf(flag);
@@ -43,7 +41,6 @@ const opt = (flag: string, def: string): string => {
 };
 const wanted = args.filter((a, i) => !a.startsWith('--') && !args[i - 1]?.startsWith('--'));
 const LOOK = opt('--look', '');
-const SCANS = join(ROOT, 'assets/external/sketchfab');
 const TREE_OUT = join(ROOT, 'content/shared/creatures/miharu-cherry.glb');
 const LEVEL = join(ROOT, 'content/stages/ancient-garden');
 
@@ -56,95 +53,6 @@ export const WATER = -3;
 export const BEND = 2;
 export const LONG = 6;
 const STRANDS = { hanging: 8200, standing: 3000 } as const;
-
-/** A generator of numbers 0..1 that always gives the same ones. */
-const seeded = (seed: number): (() => number) => {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-};
-
-// ---------------------------------------------------------------- reading a scan
-
-interface GltfJson {
-  readonly scene?: number;
-  readonly scenes: readonly { readonly nodes: readonly number[] }[];
-  readonly nodes: readonly { readonly matrix?: number[]; readonly mesh?: number; readonly children?: readonly number[] }[];
-  readonly meshes: readonly { readonly primitives: readonly { readonly attributes: Readonly<Record<string, number>>; readonly indices: number; readonly material: number }[] }[];
-  readonly materials: readonly { readonly pbrMetallicRoughness: { readonly baseColorTexture: { readonly index: number } } }[];
-  readonly textures: readonly { readonly source: number }[];
-  readonly images: readonly { readonly uri: string }[];
-  readonly accessors: readonly { readonly bufferView: number; readonly byteOffset?: number; readonly componentType: number; readonly count: number; readonly type: string }[];
-  readonly bufferViews: readonly { readonly buffer: number; readonly byteOffset?: number; readonly byteStride?: number }[];
-  readonly buffers: readonly { readonly uri: string }[];
-}
-
-/** All triangles of a scan, moved by `shift`, with the files of its pictures. */
-function readScan(name: string, shift: Vector3): { readonly soup: Soup; readonly pictures: readonly string[] } {
-  const dir = join(SCANS, name, 'gltf');
-  const json = JSON.parse(readFileSync(join(dir, 'scene.gltf'), 'utf8')) as GltfJson;
-  const buffers = json.buffers.map((b) => readFileSync(join(dir, b.uri)));
-  const SIZE: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3 };
-  const read = (i: number): Float32Array | Uint32Array => {
-    const a = json.accessors[i]!;
-    const view = json.bufferViews[a.bufferView]!;
-    const data = buffers[view.buffer]!;
-    const n = SIZE[a.type]!;
-    const bytes = a.componentType === 5123 ? 2 : 4;
-    const start = (view.byteOffset ?? 0) + (a.byteOffset ?? 0);
-    const stride = view.byteStride ?? bytes * n;
-    const out = a.componentType === 5126 ? new Float32Array(a.count * n) : new Uint32Array(a.count * n);
-    for (let k = 0; k < a.count; k++)
-      for (let c = 0; c < n; c++) {
-        const at = start + k * stride + c * bytes;
-        out[k * n + c] = a.componentType === 5126 ? data.readFloatLE(at) : bytes === 2 ? data.readUInt16LE(at) : data.readUInt32LE(at);
-      }
-    return out;
-  };
-  const parts: { position: Float32Array; normal: Float32Array; uv: Float32Array; index: Uint32Array; picture: number }[] = [];
-  const v = new Vector3();
-  const walk = (i: number, above: Matrix4): void => {
-    const node = json.nodes[i]!;
-    const m = node.matrix ? above.clone().multiply(new Matrix4().fromArray(node.matrix)) : above;
-    if (node.mesh !== undefined)
-      for (const p of json.meshes[node.mesh]!.primitives) {
-        const position = read(p.attributes.POSITION!) as Float32Array;
-        const normal = read(p.attributes.NORMAL!) as Float32Array;
-        for (let k = 0; k < position.length; k += 3) {
-          v.fromArray(position, k).applyMatrix4(m).add(shift).toArray(position, k);
-          v.fromArray(normal, k).transformDirection(m).toArray(normal, k);
-        }
-        // Every picture of a scan has a square of its own to lay its corners out in: back into the first one.
-        const uv = read(p.attributes.TEXCOORD_0!) as Float32Array;
-        for (const c of [0, 1]) {
-          let sum = 0;
-          for (let k = c; k < uv.length; k += 2) sum += uv[k]!;
-          const tile = Math.floor(sum / (uv.length / 2));
-          for (let k = c; k < uv.length; k += 2) uv[k] = Math.min(1, Math.max(0, uv[k]! - tile));
-        }
-        parts.push({ position, normal, uv, index: read(p.indices) as Uint32Array, picture: json.textures[json.materials[p.material]!.pbrMetallicRoughness.baseColorTexture.index]!.source });
-      }
-    for (const c of node.children ?? []) walk(c, m);
-  };
-  for (const root of json.scenes[json.scene ?? 0]!.nodes) walk(root, new Matrix4());
-  const [corners, triangles] = [parts.reduce((n, p) => n + p.position.length / 3, 0), parts.reduce((n, p) => n + p.index.length / 3, 0)];
-  const soup: Soup = { position: new Float32Array(corners * 3), normal: new Float32Array(corners * 3), uv: new Float32Array(corners * 2), index: new Uint32Array(triangles * 3), picture: new Uint8Array(triangles) };
-  let [at, t] = [0, 0];
-  for (const p of parts) {
-    soup.position.set(p.position, at * 3);
-    soup.normal.set(p.normal, at * 3);
-    soup.uv.set(p.uv, at * 2);
-    soup.index.set(p.index.map((i) => i + at), t * 3);
-    soup.picture.fill(p.picture, t, t + p.index.length / 3);
-    at += p.position.length / 3;
-    t += p.index.length / 3;
-  }
-  return { soup, pictures: json.images.map((image) => join(dir, image.uri)) };
-}
 
 // ---------------------------------------------------------------- the tree
 
@@ -164,30 +72,8 @@ async function buildTree(): Promise<void> {
   console.log(`tree: ${tree.index.length / 3} of ${soup.index.length / 3} triangles, ${tree.position.length / 3} corners; foot ${foot.toFixed(2)} m in the scan`);
 
   // Its pictures: only the patches it needs.
-  const size = (await sharp(pictures[0]!).metadata()).width!;
-  const packed = packPatches(tree, size, PICTURE, SHRINK);
-  const high = Math.ceil(packed.high / 256) * 256;
-  const picture = Buffer.alloc(PICTURE * high * 3, 60);
-  for (const [n, file] of pictures.entries()) {
-    const patches = packed.patches.filter((p) => p.picture === n);
-    if (patches.length === 0) continue;
-    const raw = await sharp(file, { limitInputPixels: false }).removeAlpha().raw().toBuffer();
-    for (const p of patches)
-      for (let v = 0; v < p.high; v++)
-        for (let u = 0; u < p.wide; u++)
-          for (let c = 0; c < 3; c++) {
-            let sum = 0;
-            for (let b = 0; b < SHRINK; b++) for (let a = 0; a < SHRINK; a++) sum += raw[(Math.min(size - 1, Math.max(0, p.y + v * SHRINK + b)) * size + Math.min(size - 1, Math.max(0, p.x + u * SHRINK + a))) * 3 + c]!;
-            picture[((p.toY + v) * PICTURE + p.toX + u) * 3 + c] = Math.round(sum / SHRINK ** 2);
-          }
-  }
-  const uv = new Float32Array(tree.uv.length);
-  for (let i = 0; i < uv.length; i += 2) {
-    const p = packed.patches[packed.of[i / 2]!]!;
-    uv[i] = ((tree.uv[i]! * size - p.x) / SHRINK + p.toX) / PICTURE;
-    uv[i + 1] = ((tree.uv[i + 1]! * size - p.y) / SHRINK + p.toY) / high;
-  }
-  console.log(`pictures: ${packed.patches.length} patches in ${PICTURE} x ${high}`);
+  const { picture, high, uv, patches } = await gather(tree, pictures, PICTURE, SHRINK);
+  console.log(`pictures: ${patches} patches in ${PICTURE} x ${high}`);
 
   // Its blossom.
   const strands = plant(tree, ground, {
@@ -225,12 +111,7 @@ async function buildTree(): Promise<void> {
     await sharp(picture, { raw: { width: PICTURE, height: high, channels: 3 } }).jpeg({ quality: 85 }).toFile(join(resolve(LOOK), 'wood.jpg'));
     await look(tree, uv, picture, high, ground, strands, join(resolve(LOOK), 'tree.jpg'));
   }
-  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeGeneric: 10 }));
-  doc.createExtension(KHRMeshQuantization).setRequired(true);
-  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
-  mkdirSync(dirname(TREE_OUT), { recursive: true });
-  await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).write(TREE_OUT, doc);
-  console.log(`${TREE_OUT}: ${Math.round(statSync(TREE_OUT).size / 1024)} KB`);
+  await writeModel(doc, TREE_OUT);
 
   // The ground it stands on, a height a metre.
   const [x0, z0, nx, nz] = [-19, -17, 39, 35];

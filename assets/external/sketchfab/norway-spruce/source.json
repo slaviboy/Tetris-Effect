@@ -1,0 +1,25 @@
+{
+  "uid": "522f917e745a4cfc89ba12e2d7c88d76",
+  "name": "Realistic HD Norway spruce (2/43)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-norway-spruce-243-522f917e745a4cfc89ba12e2d7c88d76",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Norway spruce (2/43)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-norway-spruce-243-522f917e745a4cfc89ba12e2d7c88d76), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 76941,
+  "vertices": 105658,
+  "animations": 0,
+  "files": [
+    {
+      "path": "norway-spruce.gltf.zip",
+      "md5": "c1b029b7e37869eabddc7a01eb925839",
+      "size": 59383970,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
