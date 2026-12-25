@@ -36,7 +36,7 @@ The rules every world follows. They come from the reference audit, the gap analy
 
 - **Slow and continuous:** clouds, aurora folds, drifting particles and creatures move slowly.
 - **Board events are fast and crisp.**
-- **Worlds evolve with progress:** for example, Frozen Kingdom goes from day to dusk to an aurora night over the run. The progression is bound to `game.progress`, and `shell.previewProgress` shows the end state for review.
+- **Worlds evolve with progress:** every run begins at night and earns its day, and a world built for it has an hour for every part of the run. Frozen Kingdom goes from the aurora to a blue hour, to the first sun in the gap of the gorge, to a low sun that shines through the ice. The light is `game.daylight`; `view-world.ts <world> hours` shows it on one sheet.
 - **Music shapes the world gently,** through section intensity and flux. Lightning or flashes are never timed to every beat.
 
 ## 7. Particles have a job

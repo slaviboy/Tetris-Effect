@@ -109,7 +109,8 @@ The SDK exports:
 | `treeKinds`, `wood`, `TREES`, `FAR_TREES` | since 1.11, real trees for a slope or a valley: models near by, a lighter model further off, pictures of them far away (section 9) |
 | `fishBody`, `shoalOf`, `poseFish`, `swimWave`, `fishPicture`, `lightOrgans` | since 1.11, shoals of scanned fish (section 9) |
 | `loadRelief`, `reliefDome`, `landCover`, `landLit`, `levelCloud`, `hourColors`, `asShown` and others | since 1.12, real land out of survey heights, lit live: see "Real land and a still lake" in section 9 |
-| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it (section 9) |
+| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it; since 1.13 also a frozen one (section 9) |
+| `starField` | since 1.13, the stars of a real sky for a `dotCloud`: a few bright and many faint, thicker along the Milky Way (section 9) |
 | `revealMask` | since 1.11, the dithered fade by which the built-in layers cross from one world into the next, for a solid material of your own |
 | `makeRecipeEffect`, `runRecipe`, `BASE_RECIPE`, `ClearRecipe` | line-clear particle recipes |
 | `resolveBlockPreset`, `BLOCK_PRESETS` | block surface presets |
@@ -118,7 +119,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.12.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.13.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -134,6 +135,7 @@ The SDK exports:
 | 1.10 | Dots. For components: `dotCloud` (one cloud of points, posed, lit and sized by your own shader functions), `sampleModelDots` (dots off the real surface of a model), `currents` and `currentsAt` (water and air that carry things, the same flow in a shader and on the CPU), `pixelSize`, `Noise2`, `bakedNoise` (noise that a full-screen material can afford), `mirrorWorldOnly`, `DAYLIGHT` (the numbers of the host's night) and `ctx.layer(id)` (what another layer drew). For the `model` layer (section 6.6): trails of light (`particles.glow.trail`), bands of light through a body (`glow.pulse`), a body under the dots that hides what is behind it (`occlude`), `crisp` painted dots, `even` spacing on bodies of different sizes, fewer dots on hair (`thin`), dots only on the light parts of a coat (`pattern`), finer colour reading (`texels`), walkers that `stroll`, bones held still in a clip (`animation.hold`), call-in clips a walker stops for (`halt`), and the bindable targets `glow`, `pulse` and `emissive`. For the `particles` layer: `flow`, a current that carries the whole volume. For the `terrain`: `blockShadow`. Blackwater and Savanna Dawn use most of it |
 | 1.11 | Solid models. The player chooses whether animals and things are drawn as solid 3D models (the default) or in dots, under Settings → Graphics → World; a component reads it from `ctx.quality.objects` (`'solid'` or `'dots'`). A `model` layer written for dots needs nothing for it, and takes its solid look from `solid` (section 6.7). For every solid `model`: `light` (a fill and a bright rim where no lamp of the scene reaches), `shadow` (a soft one on the ground under each) and the bindable target `exposure`. `fishSchool.src` and `glowSchool.solid`: scanned fish. For components: `modelKinds` and `modelCopies` (a real model in many places at once), `treeKinds` and `wood`, `fishBody` and its helpers, `revealMask`, and `material.userData.ownNight` for a material that works out its own night (section 9). Night Train, Echo Hollow and Valley of Giants use most of it |
 | 1.12 | Real land. `scripts/build-relief.ts` works out what is seen from one place on earth from the survey's heights, and `reliefDome` with `landCover`, `landLit`, `levelCloud` and `hourColors` lets a level paint and light it live, shadows included. `stillLake` mirrors it, clear near its shores, with rings and breezes. Alpine Horizon uses all of it (section 9, "Real land and a still lake") |
+| 1.13 | Winter. `stillLake` takes `frozen`: the lake is ice, its surface stands still and mirrors as polished ice does, and what lies on it and in it is the level's own (`over`, `below`). `starField` gives the stars of a real sky. Frozen Kingdom uses both |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -907,6 +909,9 @@ const dome = reliefDome(relief, (point, dir) => {
 - **The land is a picture on a dome**: it is right from where the viewer stands and a few steps around. What is nearer than two hundred metres (a shore, trees, animals) is real geometry in front of it, on a ground of your own (`ctx.ground.provide`).
 - **Trees**: the places in `relief-trees.json` with `treeKinds` make a forest of single trees on the slopes; they keep the direction they are seen in, whatever distance they are drawn at (`woods.ts` of Alpine Horizon).
 - **`stillLake(ctx, { y, stirred, below, over, clear })`** mirrors all of it. `stirred` is the slope of the ripples at a place (0.003 glass, 0.03 a breeze), `below` its own colour, `clear` the share of the ground that shows through near a shore. `lake.rings.send(x, z, strength)` sends a ring out: a landing does it in Alpine Horizon, and `clearFrontMotion` draws a breeze over it on a clear.
+- **A frozen lake**: `stillLake` with `frozen: true`. `stirred` is then how rough the ice is (0.006 is polished), `below(point)` what one sees looking down into it (Frozen Kingdom reads its cracks four times, each a little deeper along the bent line of sight, which makes sheets that hang into the dark), `over(colour, point)` the snow that lies on it. Rings make no sense there: a landing sends light through the cracks instead, with `LakeRings` alone.
+- **Stars**: `dotCloud({ ...starField(7000, { pole: { azimuth, up } }), … })`. `pole` turns the Milky Way's band, `ahead` says how many of the stars stand where the player looks.
+- **Light behind ice, leaves or cloth**: add the light's colour times what comes through (`nearLight` with `thin` in Frozen Kingdom's `air.ts`): more of it the straighter one looks towards the light, and only where the thing is thin.
 - **Order of drawing**: land dome -10, far trees -9, lake -8, what stands before it from -7 up.
 
 ### Built-in line-clear recipes

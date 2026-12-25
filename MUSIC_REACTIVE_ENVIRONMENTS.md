@@ -202,35 +202,33 @@ Measured on "The Plain Wakes" (104 BPM, first 194 s):
 
 ## Frozen Kingdom (`frozen-kingdom`)
 
-Ice: the bass breathes slowly through the frozen lake and the snowfield, the treble glints in the snow crystals, accents shake loose a few bright flakes, and strong sections lift the aurora.
+Ice: the bass breathes slowly as light inside the glacier and in the cracks of the lake, the treble glints in the snow crystals and the stars, strong sections lift the aurora and set it moving, and the wind over the ice follows the energy.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | lake.glow | swell | ×0.308 |
-| Large (bass, slow) | snowfield.light | body | ×0.14 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
+| Large (bass, slow) | ice.glow | swell | ×0.3 |
+| Large (bass, slow) | front.glow | swell | ×0.3 |
+| Large (bass, slow) | sky.aurora | swell | ×0.16 |
+| Medium (mids) | ice.drift | energy | ×0.25 |
+| Medium (mids) | sky.pace | motion | ×0.5 |
 | Medium (mids) | snowfall.speed | energy | ×0.2 |
-| Medium (mids) | dusk-aurora.speed | motion | ×0.2 |
-| Fine (treble) | snowfield.sparkle | shimmer | ×0.8 |
-| Fine (treble) | sky.stars | detail | ×0.25 |
+| Fine (treble) | ice.sparkle | shimmer | ×0.8 |
+| Fine (treble) | sky.starlight | detail | ×0.25 |
 | Fine (treble) | snowfall.brightness | detail | ×0.3 |
+| Song structure | front.glow | intensity | ×0.18 |
+| Song structure | sky.aurora | intensity | ×0.3 |
+| Song structure | sky.glow | intensity | ×0.16 |
+| Song structure | snowfall.brightness | intensity | ×0.3 |
 | Song structure | snowfall.turbulence | intensity | ×0.5 |
 | Song structure | snowfall.density | intensity | ×0.25 |
-| Song structure | dusk-aurora.intensity | intensity | ×0.45 |
-| Song structure | snowfall.brightness | intensity | ×0.3 |
 | Song structure | snowfall.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
-| Song structure | snowfield.light | intensity | ×0.12 |
 
 | When | What | Limits |
 |---|---|---|
-| music drop | dusk-aurora.intensity swells ×0.9 | cooldown 40 s |
-| music drop | a wave through the world (0.45) | cooldown 45 s |
-| music build | snowfall.turbulence swells ×0.8 | cooldown 40 s |
+| music drop | sky.aurora swells ×0.7 | cooldown 40 s |
+| music build | ice.drift swells ×0.5 | cooldown 40 s |
 | music accent | snowfall.brightness swells ×0.6 | chance 0.3, cooldown 5 s |
 | every 55–110 s | snowy-owl pass | group visitors, cooldown 20 s |
-| every 55–110 s | elk show {"seconds":2.5,"hold":20} | group visitors, cooldown 20 s |
 
 Measured on "Glass Meridian" (76 BPM, first 164 s):
 

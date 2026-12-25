@@ -69,8 +69,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'enchanted-wilderness': { settle: 60 },
   // The flock whole.
   'folded-sky': { settle: 57 },
-  // The wolf at the lake, among the crystals.
-  'frozen-kingdom': { settle: 32 },
+  // The sun low over the ridges, its light in the ice, and the bears before its reflection.
+  'frozen-kingdom': { progress: 0.46, settle: 12, earned: true },
   // The horses, near and far.
   'golden-steppe': { settle: 38 },
   // Dusk: the windows and the train are lit, the hills still have the sun.

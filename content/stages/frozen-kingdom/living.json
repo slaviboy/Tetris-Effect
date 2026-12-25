@@ -1,34 +1,76 @@
 {
   "schemaVersion": 1,
-  "description": "Ice: the bass breathes slowly through the frozen lake and the snowfield, the treble glints in the snow crystals, accents shake loose a few bright flakes, and strong sections lift the aurora.",
+  "description": "Ice: the bass breathes slowly as light inside the glacier and in the cracks of the lake, the treble glints in the snow crystals and the stars, strong sections lift the aurora and set it moving, and the wind over the ice follows the energy.",
   "music": [
     {
-      "layer": "lake",
+      "layer": "ice",
       "target": "glow",
       "drive": "swell",
-      "amount": 0.308,
+      "amount": 0.3,
       "role": "large"
     },
     {
-      "layer": "snowfield",
-      "target": "light",
-      "drive": "body",
-      "amount": 0.14,
-      "role": "large"
-    },
-    {
-      "layer": "snowfield",
+      "layer": "ice",
       "target": "sparkle",
       "drive": "shimmer",
       "amount": 0.8,
       "role": "fine"
     },
     {
+      "layer": "ice",
+      "target": "drift",
+      "drive": "energy",
+      "amount": 0.25,
+      "role": "mid"
+    },
+    {
+      "layer": "front",
+      "target": "glow",
+      "drive": "swell",
+      "amount": 0.3,
+      "role": "large"
+    },
+    {
+      "layer": "front",
+      "target": "glow",
+      "drive": "intensity",
+      "amount": 0.18,
+      "role": "section"
+    },
+    {
       "layer": "sky",
-      "target": "stars",
+      "target": "starlight",
       "drive": "detail",
       "amount": 0.25,
       "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "aurora",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "sky",
+      "target": "aurora",
+      "drive": "swell",
+      "amount": 0.16,
+      "role": "large"
+    },
+    {
+      "layer": "sky",
+      "target": "pace",
+      "drive": "motion",
+      "amount": 0.5,
+      "role": "mid"
+    },
+    {
+      "layer": "sky",
+      "target": "glow",
+      "drive": "intensity",
+      "amount": 0.16,
+      "role": "section"
     },
     {
       "layer": "snowfall",
@@ -36,6 +78,13 @@
       "drive": "detail",
       "amount": 0.3,
       "role": "fine"
+    },
+    {
+      "layer": "snowfall",
+      "target": "brightness",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
     },
     {
       "layer": "snowfall",
@@ -53,34 +102,6 @@
     },
     {
       "layer": "snowfall",
-      "target": "speed",
-      "drive": "energy",
-      "amount": 0.2,
-      "role": "mid"
-    },
-    {
-      "layer": "dusk-aurora",
-      "target": "intensity",
-      "drive": "intensity",
-      "amount": 0.45,
-      "role": "section"
-    },
-    {
-      "layer": "dusk-aurora",
-      "target": "speed",
-      "drive": "motion",
-      "amount": 0.2,
-      "role": "mid"
-    },
-    {
-      "layer": "snowfall",
-      "target": "brightness",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "snowfall",
       "target": "density",
       "drive": "calm",
       "amount": -0.35,
@@ -88,69 +109,37 @@
       "note": "fewer in calm passages"
     },
     {
-      "layer": "sky",
-      "target": "glow",
-      "drive": "intensity",
+      "layer": "snowfall",
+      "target": "speed",
+      "drive": "energy",
       "amount": 0.2,
-      "role": "section"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "intensity",
-      "amount": 0.14,
-      "role": "section",
-      "note": "the panorama follows the sections"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "swell",
-      "amount": 0.04,
-      "role": "large"
-    },
-    {
-      "layer": "snowfield",
-      "target": "light",
-      "drive": "intensity",
-      "amount": 0.12,
-      "role": "section"
+      "role": "mid"
     }
   ],
   "events": [
     {
-      "layer": "dusk-aurora",
+      "layer": "sky",
       "on": "music:drop",
       "action": "pulse",
       "quantize": "bar",
       "cooldown": 40,
       "params": {
-        "target": "intensity",
-        "amount": 0.9,
+        "target": "aurora",
+        "amount": 0.7,
         "attack": 2,
         "hold": 6,
         "release": 10
       }
     },
     {
-      "layer": "sky",
-      "on": "music:drop",
-      "action": "wave",
-      "quantize": "bar",
-      "cooldown": 45,
-      "params": {
-        "strength": 0.45
-      }
-    },
-    {
-      "layer": "snowfall",
+      "layer": "ice",
       "on": "music:build",
       "action": "pulse",
       "quantize": "bar",
       "cooldown": 40,
       "params": {
-        "target": "turbulence",
-        "amount": 0.8,
+        "target": "drift",
+        "amount": 0.5,
         "attack": 4,
         "hold": 6,
         "release": 6
@@ -183,24 +172,6 @@
       "cooldown": 20,
       "params": {},
       "weight": 2,
-      "vary": 0.25,
-      "group": "visitors"
-    },
-    {
-      "layer": "elk",
-      "on": "ambient",
-      "every": [
-        55,
-        110
-      ],
-      "action": "show",
-      "quantize": "bar",
-      "cooldown": 20,
-      "params": {
-        "seconds": 2.5,
-        "hold": 20
-      },
-      "weight": 1,
       "vary": 0.25,
       "group": "visitors"
     }

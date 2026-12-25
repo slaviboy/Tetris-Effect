@@ -1,0 +1,9 @@
+{
+  "name": "Ice004",
+  "title": "Ice 004",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Ice004",
+  "download": "https://ambientcg.com/get?file=Ice004_2K-JPG.zip",
+  "usedIn": "content/stages/frozen-kingdom/textures/ice-milky.webp (scripts/build-lake-ice.ts)"
+}

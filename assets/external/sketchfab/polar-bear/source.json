@@ -1,0 +1,25 @@
+{
+  "uid": "401e5a7e5ad04f498cbfe1b7054d83ec",
+  "name": "Polar Bear",
+  "page": "https://sketchfab.com/3d-models/polar-bear-401e5a7e5ad04f498cbfe1b7054d83ec",
+  "author": {
+    "name": "cedes",
+    "username": "cedes",
+    "profile": "https://sketchfab.com/cedes"
+  },
+  "licence": "CC Attribution-ShareAlike",
+  "licenceUrl": "http://creativecommons.org/licenses/by-sa/4.0/",
+  "attribution": "\"Polar Bear\" by cedes (https://sketchfab.com/3d-models/polar-bear-401e5a7e5ad04f498cbfe1b7054d83ec), CC Attribution-ShareAlike",
+  "downloaded": "2026-12-25",
+  "faces": 60528,
+  "vertices": 30270,
+  "animations": 1,
+  "files": [
+    {
+      "path": "polar-bear.gltf.zip",
+      "md5": "cbcd732f7bba084adfd85d72d28d231d",
+      "size": 9072362,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

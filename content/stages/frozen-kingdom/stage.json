@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "id": "frozen-kingdom",
   "name": "Frozen Kingdom",
-  "description": "A citadel of living ice above a frozen lake. Crystals grow and fade, snowstorms roll in with the music, and spirits of light walk the snowfields.",
+  "description": "A glacier ends here: a wall of blue ice across a gorge a mile deep, over a lake that has frozen black. The aurora hangs in the gap at night, and by day a low sun shines through the ice from behind.",
   "order": 15,
   "tags": [
     "ice",
-    "snow",
+    "glacier",
     "aurora",
+    "lake",
     "creatures"
   ],
   "intensity": 0.5,
@@ -97,8 +98,9 @@
     }
   },
   "requires": {
-    "sdk": "^1.11.0"
+    "sdk": "^1.13.0"
   },
+  "module": "stage.ts",
   "clearWave": {
     "far": 900,
     "travel": 3.4
@@ -110,18 +112,27 @@
         "section": [
           "drop"
         ],
-        "layer": "dusk-aurora",
-        "target": "intensity",
-        "scale": 1.35,
+        "layer": "sky",
+        "target": "aurora",
+        "scale": 1.3,
         "anticipate": 0.6
       },
       {
         "section": [
           "drop"
         ],
-        "layer": "snowfall",
-        "target": "turbulence",
-        "scale": 1.5,
+        "layer": "sky",
+        "target": "pace",
+        "scale": 1.6,
+        "anticipate": 0.6
+      },
+      {
+        "section": [
+          "drop"
+        ],
+        "layer": "ice",
+        "target": "drift",
+        "scale": 1.7,
         "anticipate": 0.4
       },
       {
@@ -137,9 +148,25 @@
         "section": [
           "break"
         ],
-        "layer": "dusk-aurora",
-        "target": "intensity",
+        "layer": "sky",
+        "target": "aurora",
         "scale": 0.75
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "sky",
+        "target": "pace",
+        "scale": 0.6
+      },
+      {
+        "section": [
+          "break"
+        ],
+        "layer": "ice",
+        "target": "drift",
+        "scale": 0.4
       },
       {
         "section": [
@@ -156,18 +183,6 @@
         "layer": "snowfall",
         "target": "speed",
         "scale": 0.6
-      },
-      {
-        "section": [
-          "intro",
-          "verse",
-          "build",
-          "drop",
-          "outro"
-        ],
-        "layer": "elk",
-        "target": "visible",
-        "scale": 0
       }
     ]
   },
@@ -185,295 +200,245 @@
       "quantize": "bar",
       "cooldown": 22,
       "action": "pass"
-    },
-    {
-      "layer": "elk",
-      "on": "b2b",
-      "quantize": "bar",
-      "cooldown": 30,
-      "action": "show",
-      "params": {
-        "seconds": 2.5,
-        "hold": 24
-      }
     }
   ],
   "environment": {
     "layers": [
       {
         "id": "sky",
-        "type": "sky",
-        "params": {
-          "top": "#30599a",
-          "mid": "#7a90ab",
-          "midHeight": 0.62,
-          "horizon": "#a8bccf",
-          "bottom": "#8ea4b8",
-          "horizonGlow": 0.0,
-          "horizonWidth": 0.08,
-          "stars": 0,
-          "starSize": 0.9,
-          "panorama": {
-            "src": "textures/lago_disola_band.webp",
-            "elevation": [
-              -6,
-              40
-            ],
-            "offset": 0.7,
-            "exposure": 1.0,
-            "fade": 8,
-            "occlude": 500,
-            "detail": {
-              "src": "textures/lago_disola_detail.webp",
-              "uRange": [
-                0.5056,
-                0.8944
-              ]
-            }
-          },
-          "dusk": {
-            "top": "#03060d",
-            "mid": "#08142a",
-            "horizon": "#13253a",
-            "exposure": 0.16
-          },
-          "milkyWay": {
-            "strength": 0.0,
-            "pole": [
-              0.6,
-              0.4,
-              0.7
-            ],
-            "width": 0.15,
-            "color": "#7f8ea8"
-          }
-        },
-        "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "attackMs": 9000,
-            "releaseMs": 6000,
-            "target": "dusk",
-            "amount": 0.92
-          },
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "attackMs": 9000,
-            "releaseMs": 6000,
-            "target": "stars",
-            "amount": 1.0
-          }
-        ]
+        "type": "iceSky",
+        "params": {},
+        "bind": []
       },
       {
-        "id": "dusk-aurora",
-        "type": "aurora",
-        "params": {
-          "ribbons": 2,
-          "distance": [
-            620,
-            760
-          ],
-          "base": 70,
-          "height": [
-            190,
-            250
-          ],
-          "span": [
-            70,
-            95
-          ],
-          "azimuth": [
-            -36,
-            36
-          ],
-          "rise": 110,
-          "low": "#5dffb0",
-          "high": "#7a50ff",
-          "alt": {
-            "low": "#7affd8",
-            "high": "#a05cff",
-            "share": 0.35
-          },
-          "intensity": 0.0,
-          "speed": 0.9,
-          "seed": 11,
-          "arc": 0.7,
-          "folds": 55,
-          "rays": 0.7,
-          "rayScale": 95,
-          "gaps": 0.6,
-          "edge": 0.04,
-          "clearWave": {
-            "surge": 1.1
-          }
-        },
-        "bind": [
-          {
-            "feature": "game.progress",
-            "mode": "add",
-            "attackMs": 14000,
-            "releaseMs": 6000,
-            "target": "intensity",
-            "amount": 0.85
-          }
-        ]
+        "id": "range",
+        "type": "iceRange",
+        "params": {},
+        "bind": []
       },
       {
-        "id": "snowfield",
-        "type": "terrain",
+        "id": "front",
+        "type": "iceFront",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "ice",
+        "type": "lakeIce",
+        "params": {},
+        "bind": []
+      },
+      {
+        "id": "bears",
+        "type": "model",
         "params": {
-          "height": {
-            "base": -15,
-            "seed": 11,
-            "layers": [
-              {
-                "type": "fbm",
-                "amplitude": 5,
-                "scale": 90,
-                "octaves": 4
+          "src": "/content/shared/creatures/polar-bear.glb",
+          "render": "particles",
+          "solid": {
+            "exposure": 0.8,
+            "tint": "#e9f0ec",
+            "light": {
+              "fill": {
+                "color": "#a9c8ee",
+                "strength": 0.3
               },
-              {
-                "type": "dunes",
-                "amplitude": 2.2,
-                "wavelength": 26,
-                "direction": 70,
-                "crest": 0.62,
-                "warp": 0.4,
-                "variation": 0.6
-              }
-            ],
-            "clearing": {
-              "center": [
-                0,
-                -190
-              ],
-              "radius": 135,
-              "falloff": 24,
-              "depth": -3
+              "rim": {
+                "color": "#fff1dc",
+                "strength": 0.8,
+                "width": 0.4
+              },
+              "night": 1.1
+            },
+            "shadow": {
+              "strength": 0.45
             }
           },
-          "mesh": {
-            "near": 12,
-            "far": 420,
-            "rows": 220,
-            "cols": 230,
-            "spread": 1.45
+          "animation": {
+            "clip": "Scene",
+            "stride": "feet"
           },
-          "colors": {
-            "low": "#9cb8d4",
-            "high": "#f2f8ff",
-            "rock": "#4e6a86",
-            "snow": "#ffffff",
-            "snowLine": 70,
-            "sparkle": "#ffffff"
-          },
-          "ripples": {
-            "strength": 0.2,
-            "wavelength": 2.4,
-            "direction": 70,
-            "speed": 0.0,
-            "fadeDistance": 90
-          },
-          "sparkle": 0.9,
-          "roughness": 0.75,
-          "rockSlope": 0.38,
-          "glow": {
-            "color": "#7fe8ff",
-            "strength": 0.0
-          },
-          "clearWave": {
-            "glint": 1.3,
-            "sheen": 0.25,
-            "color": "#eef9ff"
+          "instances": [
+            {
+              "position": [
+                -53.7,
+                0,
+                0.0
+              ],
+              "scale": 0.011,
+              "snapToGround": true,
+              "walk": {
+                "to": [
+                  -65.8,
+                  0,
+                  1.7
+                ],
+                "via": [
+                  [
+                    -42.4,
+                    0,
+                    -11.4
+                  ],
+                  [
+                    -32.7,
+                    0,
+                    -19.3
+                  ],
+                  [
+                    -23.2,
+                    0,
+                    -26.5
+                  ],
+                  [
+                    -19.9,
+                    0,
+                    -34.0
+                  ],
+                  [
+                    -26.0,
+                    0,
+                    -40.4
+                  ],
+                  [
+                    -41.0,
+                    0,
+                    -40.0
+                  ],
+                  [
+                    -56.2,
+                    0,
+                    -31.4
+                  ],
+                  [
+                    -66.3,
+                    0,
+                    -13.7
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 0.62,
+                "phase": 0.2
+              }
+            },
+            {
+              "position": [
+                -52.8,
+                0,
+                0.9
+              ],
+              "scale": 0.0062,
+              "snapToGround": true,
+              "walk": {
+                "to": [
+                  -64.9,
+                  0,
+                  2.6
+                ],
+                "via": [
+                  [
+                    -41.5,
+                    0,
+                    -10.5
+                  ],
+                  [
+                    -31.8,
+                    0,
+                    -18.4
+                  ],
+                  [
+                    -22.3,
+                    0,
+                    -25.6
+                  ],
+                  [
+                    -19.0,
+                    0,
+                    -33.1
+                  ],
+                  [
+                    -25.1,
+                    0,
+                    -39.5
+                  ],
+                  [
+                    -40.1,
+                    0,
+                    -39.1
+                  ],
+                  [
+                    -55.3,
+                    0,
+                    -30.5
+                  ],
+                  [
+                    -65.4,
+                    0,
+                    -12.8
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 0.62,
+                "phase": 0.175
+              }
+            }
+          ],
+          "particles": {
+            "count": 14000,
+            "size": 0.1,
+            "brightness": 2.5,
+            "tint": "#c9d2da",
+            "colorMix": 0.45,
+            "blend": "normal",
+            "jitter": 0.01,
+            "spread": 5,
+            "wind": [
+              1.2,
+              0.8,
+              0.2
+            ],
+            "bloom": 0.02,
+            "shading": 0.6,
+            "light": [
+              -0.3,
+              0.9,
+              0.8
+            ],
+            "seed": 57,
+            "style": "glowEdges",
+            "glow": {
+              "color": "#d6efff",
+              "textureMix": 0.1,
+              "core": 0.06,
+              "edge": 1.7,
+              "twinkle": 0.5,
+              "sparkle": 0.15,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.1,
+              "shed": 0.22,
+              "shedLife": 2,
+              "shedSpread": 0.8,
+              "breathe": 0.25,
+              "shimmer": 0.4,
+              "overlay": 0.3,
+              "size": 1.1,
+              "brightness": 0.9
+            },
+            "clearWave": 0.6
           }
         },
         "bind": [
           {
-            "feature": "game.progress",
-            "mode": "mul",
-            "attackMs": 9000,
-            "releaseMs": 6000,
-            "target": "light",
-            "amount": -0.86
+            "target": "exposure",
+            "feature": "game.night",
+            "mode": "add",
+            "amount": 1.45,
+            "attackMs": 200,
+            "releaseMs": 200,
+            "category": "environment"
           }
         ]
-      },
-      {
-        "id": "lake",
-        "type": "water",
-        "params": {
-          "y": -16.0,
-          "deep": "#16324a",
-          "shallow": "#2a5272",
-          "skyTop": "#3a6ea4",
-          "skyHorizon": "#cfe2f0",
-          "glow": "#7fe8ff",
-          "glowStrength": 0,
-          "amplitude": 0.0,
-          "wavelength": 40,
-          "speed": 0.0,
-          "moonDirection": [
-            0.45,
-            0.32,
-            -1
-          ],
-          "rippleColor": "#bfefff",
-          "size": 900,
-          "moonColor": "#000000",
-          "reflection": {
-            "strength": 0.85,
-            "resolution": 0.5,
-            "distortion": 0.003,
-            "tint": "#e8f2fa"
-          },
-          "clearWave": {
-            "glitter": 1.0,
-            "color": "#e2f6ff"
-          }
-        },
-        "bind": [
-          {
-            "target": "glow",
-            "feature": "bass",
-            "amount": 0.25,
-            "attackMs": 80,
-            "releaseMs": 900
-          }
-        ]
-      },
-      {
-        "id": "wolf",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/wolf.glb",
-          "render": "particles",
-          "solid": {"exposure": 1.35, "tint": "#dfe8f4", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
-          "animation": {"clip": "Armature|Intimidation Walk", "stride": "feet"},
-          "instances": [
-            {"position": [-74, 0, -35], "scale": 0.0066, "walk": {"to": [-29, 0, -48], "via": [[-60, 0, -40], [-46, 0, -44]], "smooth": true, "speed": 2.7, "fade": 0.1, "ease": 1.4, "stops": [{"at": 0.5, "for": 4.17, "clip": "Armature|Howl"}]}}
-          ],
-          "particles": {"count": 16000, "size": 0.11, "brightness": 2.5, "tint": "#8f877d", "colorMix": 0.45, "blend": "normal", "jitter": 0.01, "spread": 5, "wind": [1.2, 0.8, 0.2], "bloom": 0.02, "shading": 0.6, "light": [-0.3, 0.9, 0.8], "seed": 31, "style": "glowEdges", "glow": {"color": "#d6efff", "textureMix": 0.1, "core": 0.06, "edge": 1.7, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.2, "flowRate": 0.1, "shed": 0.22, "shedLife": 2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.3, "size": 1.1, "brightness": 0.9}, "clearWave": 0.6}
-        },
-        "bind": []
-      },
-      {
-        "id": "elk",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/elk.glb",
-          "render": "particles",
-          "solid": {"exposure": 0.85, "tint": "#d6e2f0", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
-          "animation": {"clip": "WalkSlow", "inPlace": true},
-          "instances": [
-            {"position": [66, 0, -38], "scale": 2.6, "walk": {"to": [27, 0, -48], "via": [[54, 0, -41], [40, 0, -44]], "smooth": true, "speed": 2.9, "fade": 0.12, "ease": 1.4, "stops": [{"at": 0.55, "for": 9, "clip": "Stand_Eating_01"}]}},
-            {"position": [72, 0, -44], "scale": 2.4, "walk": {"to": [33, 0, -54], "via": [[60, 0, -47], [46, 0, -50]], "smooth": true, "speed": 2.67, "phase": 0.08, "fade": 0.12, "ease": 1.4}}
-          ],
-          "particles": {"count": 10000, "size": 0.09, "brightness": 2.5, "tint": "#8f877d", "colorMix": 0.45, "blend": "normal", "jitter": 0.01, "spread": 5, "wind": [1.2, 0.8, 0.2], "bloom": 0.02, "shading": 0.6, "light": [-0.3, 0.9, 0.8], "seed": 35, "style": "glowEdges", "glow": {"color": "#d6efff", "textureMix": 0.1, "core": 0.06, "edge": 1.7, "twinkle": 0.5, "sparkle": 0.15, "drift": 0.02, "flow": 0.2, "flowRate": 0.1, "shed": 0.22, "shedLife": 2, "shedSpread": 0.8, "breathe": 0.25, "shimmer": 0.4, "overlay": 0.3, "size": 1.1, "brightness": 0.9}, "clearWave": 0.6}
-        },
-        "bind": []
       },
       {
         "id": "snowy-owl",
@@ -481,7 +446,22 @@
         "params": {
           "src": "/content/shared/creatures/snowy-owl.glb",
           "render": "particles",
-          "solid": {"exposure": 0.9, "tint": "#e4ecf6", "light": {"fill": {"color": "#9fc4ee", "strength": 0.22}, "rim": {"color": "#cfe6ff", "strength": 0.5, "width": 0.4}, "night": 1.8}},
+          "solid": {
+            "exposure": 0.9,
+            "tint": "#e4ecf6",
+            "light": {
+              "fill": {
+                "color": "#9fc4ee",
+                "strength": 0.22
+              },
+              "rim": {
+                "color": "#cfe6ff",
+                "strength": 0.5,
+                "width": 0.4
+              },
+              "night": 1.8
+            }
+          },
           "instances": [
             {
               "position": [
@@ -557,7 +537,7 @@
         "id": "snowfall",
         "type": "particles",
         "params": {
-          "count": 2500,
+          "count": 1500,
           "center": [
             0,
             6,
@@ -571,15 +551,15 @@
           "color": "#ffffff",
           "colorB": "#cfe8ff",
           "minSize": 0.05,
-          "maxSize": 0.16,
+          "maxSize": 0.14,
           "velocity": [
-            0.6,
-            -1.4,
-            0.2
+            1.1,
+            -0.9,
+            0.25
           ],
           "turbulence": 0.8,
           "twinkle": 0.3,
-          "brightness": 0.6,
+          "brightness": 0.55,
           "shape": "snow",
           "seed": 13,
           "bloom": 0.25,
@@ -598,46 +578,6 @@
             "releaseMs": 1500
           }
         ]
-      },
-      {
-        "id": "crystal-flakes",
-        "type": "particleShapes",
-        "params": {
-          "count": 10,
-          "particles": 900,
-          "size": [
-            8,
-            14
-          ],
-          "area": {
-            "center": [
-              0,
-              3,
-              -55
-            ],
-            "size": [
-              150,
-              24,
-              50
-            ],
-            "minX": 33
-          },
-          "period": 15,
-          "drift": [
-            0.8,
-            -0.35,
-            0
-          ],
-          "spin": 7,
-          "particleSize": 0.22,
-          "color": "#ffffff",
-          "colorB": "#a8dcff",
-          "brightness": 2.2,
-          "blend": "additive",
-          "bloom": 0.45,
-          "seed": 3
-        },
-        "bind": []
       }
     ]
   },
@@ -656,18 +596,9 @@
         ]
       },
       {
-        "name": "clear-glow",
-        "layers": [
-          "dusk-aurora"
-        ],
-        "amount": 0.7
-      },
-      {
         "name": "combo-heat",
         "layers": [
-          "dusk-aurora",
-          "wolf",
-          "elk"
+          "bears"
         ],
         "amount": 0.6
       }
@@ -711,8 +642,20 @@
         "src": "music/diamond-dust.ts",
         "bpm": 132
       },
-      {"id": "frozen-kingdom-sleigh-tracks", "title": "Sleigh Tracks", "kind": "composition", "src": "music/sleigh-tracks.ts", "bpm": 118},
-      {"id": "frozen-kingdom-frostwork", "title": "Frostwork", "kind": "composition", "src": "music/frostwork.ts", "bpm": 100}
+      {
+        "id": "frozen-kingdom-sleigh-tracks",
+        "title": "Sleigh Tracks",
+        "kind": "composition",
+        "src": "music/sleigh-tracks.ts",
+        "bpm": 118
+      },
+      {
+        "id": "frozen-kingdom-frostwork",
+        "title": "Frostwork",
+        "kind": "composition",
+        "src": "music/frostwork.ts",
+        "bpm": 100
+      }
     ],
     "defaultTrack": "frozen-kingdom-glass-meridian"
   },

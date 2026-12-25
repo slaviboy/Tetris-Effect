@@ -1,0 +1,25 @@
+{
+  "uid": "9c7307056c22440691803ab6a9e0ff80",
+  "name": "Recherchebreen calving front",
+  "page": "https://sketchfab.com/3d-models/recherchebreen-calving-front-9c7307056c22440691803ab6a9e0ff80",
+  "author": {
+    "name": "Erik Schytt Mannerfelt",
+    "username": "ErikSH",
+    "profile": "https://sketchfab.com/ErikSH"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Recherchebreen calving front\" by Erik Schytt Mannerfelt (https://sketchfab.com/3d-models/recherchebreen-calving-front-9c7307056c22440691803ab6a9e0ff80), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 163713,
+  "vertices": 82383,
+  "animations": 0,
+  "files": [
+    {
+      "path": "calving-front.gltf.zip",
+      "md5": "2735d260c487f4d053f483974e9eee08",
+      "size": 89543932,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

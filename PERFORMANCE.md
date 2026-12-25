@@ -216,6 +216,19 @@ Measured with `node scripts/perf.ts --quick --stages alpine-horizon --settle 500
 
 The mountains cost next to nothing: three small pictures, read a few times a point, however much land is in them. 12,000 trees, their mirrored twins and the near shore make 1.8 million triangles in 87 to 95 draw calls. Not measured: the Low and Medium presets, the light of a QUAD.
 
+## Frozen Kingdom, rebuilt as real land and ice — 2026-12-25
+
+Measured with `node scripts/perf.ts --quick --stages frozen-kingdom --settle 5000 --seconds 4` at `--progress 0` (night: the aurora, the longest shader of the level) and `--progress 1` (day: the sun through the ice). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-25T19-31-02-214Z.json` and `perf-2026-12-25T19-32-36-663Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**. The rows of this level in the older tables are of the photograph it was before.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 397 (7.4) · 1.5 | 324 (4.9) · 2.0 | 183 (6.3) · 3.6 | 161 (6.7) · 5.2 |
+| Night | WebGL 2 | 233 (5.4) | 214 (6.1) | 143 (7.8) | 147 (7.7) |
+| Day | WebGPU | 455 (2.6) · 1.4 | 396 (2.8) · 1.9 | 199 (5.3) · 3.3 | 179 (5.9) · 4.8 |
+| Day | WebGL 2 | 235 (5.3) | 244 (4.9) | 148 (9.9) | 154 (7.4) |
+
+About a million triangles in 51 to 61 draw calls: the scans of the ice front and the iceberg, drawn a second time in the lake. The aurora is worked out only while there is one. Not measured: the Low and Medium presets, a QUAD (the light in the ice, the aurora breaking up).
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

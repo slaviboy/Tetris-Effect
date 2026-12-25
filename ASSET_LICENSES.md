@@ -134,12 +134,12 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts --zip` (pac
 
 | File | Origin | Licence |
 |---|---|---|
-| `content/shared/creatures/elk.glb` | Sketchfab "Realistic Animated Elk 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7); specular-glossiness materials converted to metal-roughness; converted to particles in Northern Lights and in Frozen Kingdom on the near shore in breaks; in Painted Springs three of them, in dots, cross the basin in the second half of a run | CC BY 4.0 (attribution: WildMesh 3D) |
+| `content/shared/creatures/elk.glb` | Sketchfab "Realistic Animated Elk 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/realistic-animated-elk-3d-model-787834f9caa2474d9f1814b807c072d7); specular-glossiness materials converted to metal-roughness; converted to particles in Northern Lights; in Painted Springs three of them, in dots, cross the basin in the second half of a run | CC BY 4.0 (attribution: WildMesh 3D) |
 | `content/shared/creatures/dromedary.glb` | Sketchfab "Camel" by eb78 (https://sketchfab.com/3d-models/camel-99af7daa5baf450ea7b809937937e6d5); textures capped at 1024 px; converted to particles in Moving Sands | CC BY 4.0 (attribution: eb78) |
 | `content/shared/creatures/blue-whale.glb` | Sketchfab "Blue whale" by dannzjs (https://sketchfab.com/3d-models/blue-whale-a7969d8046754fa1b90f989ef451df1c); converted to particles in The Abyss | CC BY 4.0 (attribution: dannzjs) |
 | `content/shared/creatures/humpback-whale.glb` | Sketchfab "Humpback Whale (Idle)" by Connlan_Immure (https://sketchfab.com/3d-models/humpback-whale-idle-bd64878acb0844b2be796ee91855c69e); converted to particles in The Abyss; breathes in dots in Sundog Coast; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: Connlan_Immure) |
 | `content/shared/creatures/sea-turtle.glb` | Sketchfab "Model 53A - Flatback Sea Turtle" by DigitalLife3D (https://sketchfab.com/3d-models/model-53a-flatback-sea-turtle-442372b7f02b4730882d41d959726156); specular-glossiness materials converted to metal-roughness; its flippers are swung procedurally (the archive has no swim clip); converted to particles in The Abyss | CC BY 4.0 (attribution: DigitalLife3D) |
-| `content/shared/creatures/wolf.glb` | Sketchfab "Alpha wolf" by PrinceAli (https://sketchfab.com/3d-models/alpha-wolf-eabfb1220f3d4c4c88f3216bcf3d3bd0); its tufts of fur cut out of their white cards, its coat made rough (`--cards material --rough "Material=0.95,material=0.95"`); the wolf of Frozen Kingdom, solid or in dots; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: PrinceAli) |
+| `content/shared/creatures/wolf.glb` | Sketchfab "Alpha wolf" by PrinceAli (https://sketchfab.com/3d-models/alpha-wolf-eabfb1220f3d4c4c88f3216bcf3d3bd0); its tufts of fur cut out of their white cards, its coat made rough (`--cards material --rough "Material=0.95,material=0.95"`); in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: PrinceAli) |
 | `content/shared/creatures/zombie-walker.glb` | Sketchfab "Zombie Walk Test" by OSCAR CREATIVO (https://sketchfab.com/3d-models/zombie-walk-test-165fd9342c364216bfdd8c2f1102223c); specular-glossiness material converted to metal-roughness; shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: OSCAR CREATIVO) |
 | `content/shared/creatures/zombie-woman.glb` | Sketchfab ".fuse female zombie 1" by Leonardo Carvalho (https://sketchfab.com/3d-models/fuse-female-zombie-1-98415df5d3124381a46ccef5c2e02b71); shown as a solid figure in Dead Acre, dimmed to the dusk | CC BY 4.0 (attribution: Leonardo Carvalho) |
 | `content/shared/creatures/bald-eagle.glb` | Sketchfab "animated EAGLE" by Asim3d (https://sketchfab.com/3d-models/animated-eagle-8fb150270adb45aa9653e857f3fa351b); converted to particles in Alpine Horizon; flown as a solid model in Golden Steppe and in dots in Savanna Dawn; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: Asim3d) |
@@ -250,6 +250,9 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/shore-rocks.glb` | Sketchfab "Shore Rocks River Basalt PBR Scan" by Pers Scans (https://sketchfab.com/3d-models/shore-rocks-river-basalt-pbr-scan-77585c1bdcd14d8790af67ccf80e50dc); simplified from 257,098 to 32,006 triangles; copies along the water of the two points of land | CC BY 4.0 (attribution: Pers Scans) |
 | `content/shared/creatures/spruce-tree.glb` | Sketchfab "Spruce tree" by Georgeous (https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944); packed and optimised; 28 copies, 9 to 27 m tall | CC BY 4.0 (attribution: Georgeous) |
 | `content/shared/creatures/grass-pack.glb` | Sketchfab "Grass pack (lowpoly, game-ready)" by LOLIPOP (https://sketchfab.com/3d-models/grass-pack-lowpoly-game-ready-422f42f618d342c6958b02613dc57403); simplified from 543 to 513 triangles; copies of its six tall tufts | CC BY 4.0 (attribution: LOLIPOP) |
+| `content/shared/creatures/calving-front.glb` | Sketchfab "Recherchebreen calving front" by Erik Schytt Mannerfelt (https://sketchfab.com/3d-models/recherchebreen-calving-front-9c7307056c22440691803ab6a9e0ff80); simplified from 163,713 to 51,995 triangles; used in Frozen Kingdom, the front of the glacier | CC BY 4.0 (attribution: Erik Schytt Mannerfelt) |
+| `content/shared/creatures/svalbard-iceberg.glb` | Sketchfab "Recent iceberg in Magdalenefjorden, Svalbard" by Erik Schytt Mannerfelt (https://sketchfab.com/3d-models/recent-iceberg-in-magdalenefjorden-svalbard-2cd12687125b40debad99cb25174b332); simplified from 350,000 to 44,993 triangles; cut out of the scan of the bay round it; used in Frozen Kingdom, the iceberg in the ice, drawn higher than it was | CC BY 4.0 (attribution: Erik Schytt Mannerfelt) |
+| `content/shared/creatures/polar-bear.glb` | Sketchfab "Polar Bear" by cedes (https://sketchfab.com/3d-models/polar-bear-401e5a7e5ad04f498cbfe1b7054d83ec); simplified from 60,528 to 23,996 triangles; used in Frozen Kingdom, the bear and her cub | CC BY-SA 4.0 (attribution: cedes) |
 
 ### Sketchfab reef models used by Coral Shallows
 
@@ -377,6 +380,19 @@ What is seen from one place on earth, worked out by `scripts/build-relief.ts` fr
 | `content/stages/alpine-horizon/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/alpine-horizon/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/alpine-horizon/textures/relief-trees.json` | 12,000 places on those slopes that can bear a tree, by height, slope and hollows | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/frozen-kingdom/textures/relief-shape.webp`, `content/stages/frozen-kingdom/textures/relief.json` | The Great Gorge of the Ruth Glacier, Alaska, as seen from the ice: which way the ground leans, and where land ends and sky begins (5120 x 640) | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/frozen-kingdom/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/frozen-kingdom/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
+
+### Ice and snow (ambientCG, CC0)
+
+Photographed surfaces by [ambientCG](https://ambientcg.com) (Lennart Demes), made into plain numbers by `scripts/build-lake-ice.ts`: how milky the ice is, how high the snow lies and how it leans. No colour of the photographs is kept; Frozen Kingdom lights them itself. The download records are in `assets/external/ambientcg/<id>/source.json`.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/frozen-kingdom/textures/ice-clear.webp` | ambientCG "Ice 003" (https://ambientcg.com/view?id=Ice003): the cracks in clear ice, 2048 px, one channel | CC0 1.0 |
+| `content/stages/frozen-kingdom/textures/ice-milky.webp` | ambientCG "Ice 004" (https://ambientcg.com/view?id=Ice004): plates of ice that are milky with air, 2048 px, one channel | CC0 1.0 |
+| `content/stages/frozen-kingdom/textures/snow-lie.webp` | ambientCG "Snow 008 A" (https://ambientcg.com/view?id=Snow008A): slope and height of snow the wind has carved, 1024 px | CC0 1.0 |
 
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
@@ -384,8 +400,6 @@ Real landscape photographs used as the distant horizon of a world (the `panorama
 
 | File | Origin | Licence |
 |---|---|---|
-| `content/stages/frozen-kingdom/textures/lago_disola_band.webp` | Poly Haven HDRI "Lago d'Isola" (https://polyhaven.com/a/lago_disola) by Andreas Mischok; tonemapped JPG (8192 x 4096) cropped to elevations -6 to +40 degrees (8192 x 1048), WebP quality 86 | CC0 1.0 |
-| `content/stages/frozen-kingdom/textures/lago_disola_detail.webp` | Poly Haven HDRI "Lago d'Isola" (https://polyhaven.com/a/lago_disola) by Andreas Mischok; 20k HDR cropped to the visible directions (8024 x 2636, elevations -6 to +40 degrees), tone curve matched to Poly Haven's tonemapped JPG, light unsharp mask, WebP quality 90 | CC0 1.0 |
 | `content/stages/ancient-garden/textures/ninomaru_teien_band.webp` | Poly Haven HDRI "Ninomaru Teien" (https://polyhaven.com/a/ninomaru_teien) by Greg Zaal; tonemapped JPG (8192 x 4096) cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86 | CC0 1.0 |
 | `content/stages/ancient-garden/textures/ninomaru_teien_detail.webp` | Poly Haven HDRI "Ninomaru Teien" (https://polyhaven.com/a/ninomaru_teien) by Greg Zaal; 20k HDR cropped to the visible directions (6372 x 3276, elevations -32 to +40 degrees), tone curve matched to Poly Haven's tonemapped JPG, light unsharp mask, WebP quality 90 | CC0 1.0 |
 | `content/stages/enchanted-wilderness/textures/misty_pines_band.webp` | Poly Haven HDRI "Misty Pines" (https://polyhaven.com/a/misty_pines) by Greg Zaal; tonemapped JPG (8192 x 4096) cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86 | CC0 1.0 |
@@ -645,6 +659,8 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/nasa/PIA07782/PIA07782.jpg`, `metadata.json`, `source.json` | NASA Cassini Jupiter map, unmodified, with NASA's metadata and the download record | Public domain (NASA/JPL/Space Science Institute) |
 | `assets/external/usgs/na-pali/source.json` (the 96 PNG tiles, 9 MB, are git-ignored and downloaded again from the URLs in it) | Elevation tiles of the Na Pali coast, unmodified: the download record | Public domain (USGS 3DEP and SRTM, NOAA ETOPO1) |
 | `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
+| `assets/external/usgs/ruth-gorge/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Great Gorge of the Ruth Glacier, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
+| `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |
 | `assets/blender/exports/scans/<id>.glb`, `<id>.preview.png`, `<id>.report.json` | `import_external.py` output before glTF-Transform: decimated GLB (git-ignored), four-view contact sheet, import report | CC0 1.0 (derived from Poly Haven scans) |
 

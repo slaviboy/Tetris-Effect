@@ -56,7 +56,7 @@ Which points of a body swing the most is measured once, by posing its skeleton t
 
 Shapes drawn entirely with particles, with a life cycle: the particles converge from a scattered cloud into the shape, it drifts and turns, then it bursts and fades, and the next cycle forms a new one elsewhere. Everything is computed on the GPU from time and hashed per shape and per cycle.
 
-The first shape set is snowflakes in eight crystal types: stellar dendrite, fern, sectored plate, star with tip plates, nested rings, spearhead, twelve-branched and broad-armed. Plates are filled by area and lines sampled by length. Each slot alternates between two designs every cycle. Frozen Kingdom uses them.
+The first shape set is snowflakes in eight crystal types: stellar dendrite, fern, sectored plate, star with tip plates, nested rings, spearhead, twelve-branched and broad-armed. Plates are filled by area and lines sampled by length. Each slot alternates between two designs every cycle. Frozen Kingdom had them until it became real land in December 2026; no world uses them now.
 
 ## Performance notes
 

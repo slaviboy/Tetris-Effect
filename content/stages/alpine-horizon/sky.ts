@@ -1,6 +1,6 @@
-import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
+import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { cameraPosition, dot, float, max, mix, mrt, normalize, positionWorld, pow, sin, smoothstep, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, towards, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, scaledCount, starField, towards, z, type ComponentFactory } from '@prismfall/sdk';
 import { EYE, f, gapAt, moonDir, releaseValley, sideOf, sunDir, tick, v3, valleyOf, type F, type V3 } from './air';
 
 const schema = z.object({
@@ -15,36 +15,8 @@ const schema = z.object({
 type Params = z.infer<typeof schema>;
 
 const DOME = 1900;
-const RAD = Math.PI / 180;
 /** The pole of the Milky Way: the band itself leans over the picture from low at the left to high at the right. */
 const MILKY = { azimuth: 128, up: 32 } as const;
-
-/** Stars as they are: a few bright ones, many faint, and thicker along the Milky Way, which stands over the range. */
-export function stars(count: number, seed = 23): { positions: Float32Array; sizes: Float32Array; colors: Float32Array } {
-  const rnd = seeded(seed);
-  const positions = new Float32Array(count * 3);
-  const sizes = new Float32Array(count);
-  const colors = new Float32Array(count * 3);
-  const dir = new Vector3();
-  const at = (azimuth: number, up: number, out: Vector3): Vector3 => out.set(Math.sin(azimuth * RAD) * Math.cos(up * RAD), Math.sin(up * RAD), -Math.cos(azimuth * RAD) * Math.cos(up * RAD));
-  const pole = at(MILKY.azimuth, MILKY.up, new Vector3()).normalize();
-  const px = 1600 / 1410;
-  for (let i = 0; i < count; i++) {
-    for (let k = 0; k < 40; k++) {
-      at(rnd() < 0.78 ? (rnd() * 2 - 1) * 58 : rnd() * 360, Math.asin(rnd() * 0.98 + 0.02) / RAD, dir);
-      const off = dir.dot(pole);
-      if (rnd() < 0.24 + 0.76 * Math.exp(-((off / 0.17) ** 2))) break;
-    }
-    dir.multiplyScalar(1600).toArray(positions, i * 3);
-    const bright = rnd() ** 6;
-    const l = 0.15 + 1.75 * bright;
-    const warm = rnd();
-    const tint: readonly [number, number, number] = warm < 0.16 ? [1, 0.78, 0.56] : warm < 0.55 ? [0.95, 0.96, 1] : [0.68, 0.8, 1];
-    colors.set([tint[0] * l, tint[1] * l, tint[2] * l], i * 3);
-    sizes[i] = px * (1.45 + 2.9 * bright);
-  }
-  return { positions, sizes, colors };
-}
 
 /**
  * The sky over the range: stars, then the shadow of the earth sinking under a band of rose, then
@@ -127,7 +99,7 @@ export const skyLayer: ComponentFactory<Params> = {
     group.add(dome);
 
     const cloud = dotCloud({
-      ...stars(scaledCount(p.stars, ctx.quality.detail, ctx.quality.particles)),
+      ...starField(scaledCount(p.stars, ctx.quality.detail, ctx.quality.particles), { pole: MILKY }),
       seed: 7,
       bloom: 0.22,
       renderOrder: -30,

@@ -88,6 +88,8 @@ export interface LakeOptions {
   readonly clear?: (at: V3) => F;
   /** How much more it mirrors than water does when one looks down on it (1 = like water). */
   readonly lift?: number;
+  /** It is ice (SDK 1.13): what stirs its surface stands still, and nothing sends rings over it. */
+  readonly frozen?: boolean;
 }
 
 export interface StillLake {
@@ -123,7 +125,7 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
     const shown = far.div(size).mul(-1 / 60).exp().div(far.div(420).add(1));
     return v2(vec2(bakedNoise(q), bakedNoise(v3(q.add(vec3(7.7, 3.1, 1.9))))).mul(shown));
   };
-  const slope = v2(ripple(13, 0.17, 1).mul(0.8).add(ripple(3.7, 0.34, 2).mul(0.9)).add(ripple(1.1, 0.6, 3).mul(0.8)).mul(stir).add(rings.slopeAt(v2(at.xz)).mul(0.1)));
+  const slope = v2(ripple(13, 0.17, 1).mul(0.8).add(ripple(3.7, 0.34, 2).mul(0.9)).add(ripple(1.1, 0.6, 3).mul(0.8)).mul(stir).add(o.frozen ? vec2(0, 0) : rings.slopeAt(v2(at.xz)).mul(0.1)));
 
   /** The mirrored picture as a surface that leans by `lean` shows it. */
   const seen = (lean: V2): V3 => {
@@ -175,6 +177,7 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
     object: group,
     rings,
     update(dt) {
+      if (o.frozen) return;
       clock.value += dt;
       rings.step(dt);
     },

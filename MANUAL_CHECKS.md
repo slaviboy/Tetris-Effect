@@ -129,7 +129,7 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Moving Sands | Camels made of glowing sand walk naturally, as a lone camel, small groups and distant caravans, then fade into the haze |
   | The Abyss | Fish schools, jellyfish, rays, turtles and the whale |
   | Deep Cosmos | The star whale |
-  | Frozen Kingdom | The ice spirits |
+  | Frozen Kingdom | A polar bear and her cub walk their round on the ice at the left, an owl comes past; a landing sends light through the cracks of the lake, a clear drives snow over it; on a QUAD the aurora breaks up (by night) and light runs through the whole wall of ice |
   | Enchanted Wilderness | Deer, forest spirit, butterflies and birds |
   | Northern Lights | Reindeer and light birds |
   | Alpine Horizon | Does along the shore, eagles and birds; a landing sends a ring over the lake, a clear a breeze; on a QUAD the clouds close and one shaft of sun walks along the range |

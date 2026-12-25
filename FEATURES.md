@@ -307,7 +307,7 @@ How to read the Evidence column:
 
 | Brief world | Prismfall world (folder) | Environment highlights | Creatures | Blocks / clear / entrance | Status |
 |---|---|---|---|---|---|
-| 1 Ice | Frozen Kingdom (`frozen-kingdom`) | Blender ice citadel, ice spires, icebergs, frozen lake, northern glow, snowstorm | Ice spirits (particle rig) | `frozenCrystal` / frost wave / frost | Done / Manual check |
+| 1 Ice | Frozen Kingdom (`frozen-kingdom`) | The Great Gorge of the Ruth Glacier in Alaska from its measured heights, a wall of glacier ice across it and an iceberg (aerial scans) that light goes through, a frozen lake one looks down into, aurora, a low sun, drifting snow | A polar bear and her cub, a snowy owl | `frozenCrystal` / frost wave / frost | Done / Manual check |
 | 2 Japan | Ancient Garden (`ancient-garden`) | Blender temple, pond, cherry grove, pines, sky lanterns, petals, mist | Koi, cranes | `carvedWood` / petal shatter / petals | Done / Manual check |
 | 3 Desert | Moving Sands (`moving-sands`) | Dune terrain, Blender ruins, blowing sand, sandstorm, golden motes | Particle camels on an animated rig: lone, groups and caravans at different speeds, fading in haze, spatial footsteps | `desertSandstone` / sand spiral / sand | Done / Manual check |
 | 4 Dark space | Deep Cosmos (`celestial-drift`) | Galaxy, giant planet, asteroids, meteors, energy streams, nebula, pulsars, rings | Star whale | `cosmicCrystal` / supernova / stars | Done / Manual check |

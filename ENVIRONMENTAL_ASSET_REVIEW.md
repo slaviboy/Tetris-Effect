@@ -6,9 +6,9 @@ Per-world status of what is on screen, judged from in-game screenshots and recor
 
 | World | Background | 3D elements | Real | Still procedural | Open issues |
 |---|---|---|---|---|---|
-| Frozen Kingdom | Photo (Lago d'Isola, 20k detail) | Lake with mirror reflection, snow shore | Mountains, forest, frozen lake | Aurora, stars, particle snowflakes | None known; day turns to an aurora night with progress |
+| Frozen Kingdom | Real land: the Great Gorge of the Ruth Glacier out of survey heights, lit live | A front of glacier ice and an iceberg (aerial scans), a frozen lake one looks down into, a polar bear and her cub | Land, ice front, iceberg, bears, owl, the ice and snow of the lake (photographed surfaces) | Sky, aurora, stars, mist, falling and drifting snow | None known; the night turns to a clear day with progress |
 | Moving Sands | Photo night sky (Rogland Clear Night, 16k) | Moonlit dunes | Milky Way, hills, scanned boulders, quiver trees, cliff | Dunes, blowing sand | No camels or pyramids until a real scan or model is supplied |
-| Alpine Horizon | Photo (Alps Field, 20k), whole surroundings | Three soaring eagles | Everything around the board | Eagles circling thermals (slotted primaries, banking, rare flap bouts) | The eagles are small at play size against the forest |
+| Alpine Horizon | Real land: the Teton range over Jenny Lake out of survey heights, lit live | A still lake, a stony shore, spruces, 12,000 trees on the slopes, does | Land, shore, trees, grass, does, eagles | Sky, clouds, stars, mist, the water | None known |
 | Ancient Garden | Photo (Ninomaru Teien, 16k), whole surroundings | Red darter dragonflies | Garden, fences, rock garden | Drifting petals, dragonflies (anatomical, veined wings, darting flight) | Dragonflies only hover and glide; there is nothing in the photo to perch on |
 | Enchanted Wilderness | Photo (Misty Pines, 16k), whole surroundings | Fireflies | Forest, fog, ferns | Fireflies (real flash patterns, synchronous waves) | Fireflies are faint over the brightest fog |
 | Northern Lights | Procedural night sky | Mirror lake, dark ridge silhouettes, spruce silhouettes, meteors | None | Everything | Elk drawn as particles from a licensed rigged model (needs a Sketchfab download, see REAL_ASSET_PIPELINE.md); candidate for a real night panorama with snow and mountains (none found on Poly Haven) |

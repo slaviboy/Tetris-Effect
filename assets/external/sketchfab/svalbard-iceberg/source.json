@@ -1,0 +1,25 @@
+{
+  "uid": "2cd12687125b40debad99cb25174b332",
+  "name": "Recent iceberg in Magdalenefjorden, Svalbard",
+  "page": "https://sketchfab.com/3d-models/recent-iceberg-in-magdalenefjorden-svalbard-2cd12687125b40debad99cb25174b332",
+  "author": {
+    "name": "Erik Schytt Mannerfelt",
+    "username": "ErikSH",
+    "profile": "https://sketchfab.com/ErikSH"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Recent iceberg in Magdalenefjorden, Svalbard\" by Erik Schytt Mannerfelt (https://sketchfab.com/3d-models/recent-iceberg-in-magdalenefjorden-svalbard-2cd12687125b40debad99cb25174b332), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 350000,
+  "vertices": 174973,
+  "animations": 0,
+  "files": [
+    {
+      "path": "svalbard-iceberg.gltf.zip",
+      "md5": "0bae02d14c944b327836f76c5a557571",
+      "size": 21743696,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

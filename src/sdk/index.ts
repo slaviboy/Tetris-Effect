@@ -77,6 +77,8 @@ export {
   type ReliefFacts,
   type ReliefPoint,
 } from '../rendering/environments/components/relief';
+// Since SDK 1.13: stars for a `dotCloud`.
+export { starField, type StarFieldOptions } from '../rendering/environments/components/starField';
 export { stillLake, LakeRings, type LakeOptions, type LakePoint, type StillLake } from '../rendering/environments/components/stillLake';
 export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
 export { pixelSize } from '../rendering/shaders/pixels';

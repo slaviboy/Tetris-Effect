@@ -22,12 +22,12 @@ What the script does:
    - It tone-maps the crop with `scripts/panorama_match.py`, which uses numpy (development only). That script fits one curve on luminance quantiles of the full-resolution crop against Poly Haven's tonemapped JPG and applies it to all three channels. A single curve keeps neutral tones neutral, and fitting at full resolution keeps highlights from clipping.
    - The result is `<id>_detail.webp`, and the script prints its `uRange` for the manifest.
 
-Manifest example (Frozen Kingdom):
+Manifest example (Tradewind Cove):
 
 ```json
 "panorama": {
-  "src": "textures/lago_disola_band.webp", "elevation": [-6, 40], "offset": 0.70, "fade": 8, "occlude": 500,
-  "detail": { "src": "textures/lago_disola_detail.webp", "uRange": [0.5056, 0.8944] }
+  "src": "textures/spiaggia_di_mondello_band.webp", "elevation": [-10, 40], "offset": 0.125, "exposure": 1.0, "fade": 8,
+  "detail": { "src": "textures/spiaggia_di_mondello_detail.webp", "uRange": [0.00165, 0.3183] }
 }
 ```
 
@@ -38,11 +38,10 @@ Panorama options:
 - **`dusk`** (a sky option): darkens the photo and fades in stars as a bindable value rises. Stars are masked to the photo's sky.
 - **Detail on low settings:** the detail texture costs about 170 MB of video memory, and low detail settings skip it.
 
-In use:
+In use (Alpine Horizon and Frozen Kingdom had one until December 2026; they are real land now, see CONTENT_GUIDE.md, "Real land and a still lake"):
 
 | World | Panorama | Visible elevations | Detail |
 |---|---|---|---|
-| Frozen Kingdom | Lago d'Isola (Andreas Mischok) | -6..40, a 3D lake in front | 20k |
 | Ancient Garden | Ninomaru Teien (Greg Zaal) | -32..40, the whole surroundings | 16k |
 | Enchanted Wilderness | Misty Pines (Greg Zaal) | -32..40, the whole surroundings | 16k |
 | Folded Sky | Montorfano (Andreas Mischok) | -32..40, the whole surroundings | 16k |

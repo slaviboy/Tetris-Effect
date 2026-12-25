@@ -1,0 +1,9 @@
+{
+  "name": "Snow008A",
+  "title": "Snow 008 A",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Snow008A",
+  "download": "https://ambientcg.com/get?file=Snow008A_2K-JPG.zip",
+  "usedIn": "content/stages/frozen-kingdom/textures/snow-lie.webp (scripts/build-lake-ice.ts)"
+}
