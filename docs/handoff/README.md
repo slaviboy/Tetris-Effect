@@ -8,7 +8,7 @@ For whoever continues. Read this first, then the file of the world you are worki
 
 And later: one agent at a time; finish all levels, then say when they are ready.
 
-So the order was: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 and 2 are done. **Only 3 is left.** All 48 models are downloaded; they are being put in, one world at a time.
+So the order was: **1. code and unit tests of everything, 2. the test phase, 3. the 3D models.** 1 and 2 are done. Of 3, six worlds have their models. The other four stand without: see the first rule at the end.
 
 ## Where everything stands
 
@@ -20,10 +20,10 @@ So the order was: **1. code and unit tests of everything, 2. the test phase, 3. 
 | Ink and Water | [ink-and-water](ink-and-water.md) | **done**: six models |
 | Night Train | [night-train](night-train.md) | **done**: five models |
 | Echo Hollow | [echo-hollow](echo-hollow.md) | **done**: five models |
-| Star Atlas | [star-atlas](star-atlas.md) | 4 |
-| Event Horizon | [event-horizon](event-horizon.md) | 4 |
-| Painted Springs | [painted-springs](painted-springs.md) | 3 |
-| Monarch Grove | [monarch-grove](monarch-grove.md) | 1 |
+| Star Atlas | [star-atlas](star-atlas.md) | **done**, without models: the owner found it better without its four instruments |
+| Event Horizon | [event-horizon](event-horizon.md) | 4, left empty: the world is complete as it is, models only if the owner wants them |
+| Painted Springs | [painted-springs](painted-springs.md) | 3, left empty: the world is complete as it is, models only if the owner wants them |
+| Monarch Grove | [monarch-grove](monarch-grove.md) | 1, left empty: the world is complete as it is, models only if the owner wants them |
 
 All ten are playable, tested, measured, photographed for the menus, licensed and documented. The ten tracks ([music.md](music.md)) are measured and in range; nobody has listened to them yet. What is the same for every world (what the owner wants, the stage, how dots read, budgets, how to check): [making-a-world.md](making-a-world.md).
 
@@ -48,6 +48,7 @@ Done besides: SDK 1.10 (dots), Savanna Dawn in dots with zebras drawn by their s
 
 ## Rules that matter most here
 
+- **A finished world is not filled up.** A place kept for a model is no reason to put one there: ask first what the world lacks without it. The owner had the four instruments of Star Atlas taken out again.
 - One agent at a time. Memory of the machine under 90 % (other programs' agents run on it as well); never stop a process that is not yours.
 - Real models only, never creatures, plants, rocks or buildings made in code; the low-poly kit is never used.
 - Moving Sands is the owner's favourite: it is not touched, and shared code must leave it as it is.

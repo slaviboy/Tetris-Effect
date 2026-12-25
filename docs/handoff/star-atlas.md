@@ -1,6 +1,6 @@
 # Handoff: Star Atlas
 
-`content/stages/star-atlas/`, order 31, blocks gilt (`#f6d38a`, accent `#e6aa4c`), track "Compass and Gold Leaf" (62 BPM, 4/4, B flat dorian). **Finished as code** (24 December 2026, second pass): every state has been looked at on both backends, at 21:9 and 16:9, at Low and with reduced motion; its own tests, `slots.json` and `assets.json` are written. Left for the test phase: the real game with its track, GPU time, thumbnail, models.
+`content/stages/star-atlas/`, order 31, blocks gilt (`#f6d38a`, accent `#e6aa4c`), track "Compass and Gold Leaf" (62 BPM, 4/4, B flat dorian). **Finished, without models** (24 December 2026): every state has been looked at on both backends, at 21:9 and 16:9, at Low and with reduced motion; its own tests and `assets.json` are written; it is measured (PERFORMANCE.md) and photographed for the menus.
 
 `stage.json` and `living.json` are the source; there is no generator. What is the same for every world is in [making-a-world.md](making-a-world.md).
 
@@ -8,7 +8,9 @@
 
 > A celestial atlas of the seventeenth century that comes alive. The true night sky, real stars at their real places. A gilt pen draws the lines between them the way an engraver works, with pressure and hesitation; then the beast itself appears in gold dust made of dots, breathes, moves for a while, and dissolves into its stars again.
 
-Everything of it is built but the brass telescope, the armillary sphere, the globe and the observatory: those are models, and wait in `slots.json`.
+All of it is built.
+
+**Nothing stands on the land, and nothing should.** A telescope, an armillary sphere, a globe and an observatory were planned and tried; the owner found the world better without them, not overfilled (24 December 2026).
 
 **Decided along the way:** the animals are baked into tables of dots and drawn by the world itself, because their dots have to come out of the drawn lines and fall back into stars. Each constellation stands at a place of its own (true shapes, not true neighbours). The sky swings by 1.2 degrees instead of turning. The wolf never runs: its file has only `Howl` and `Intimidation Walk`.
 
@@ -49,10 +51,6 @@ Everything of it is built but the brass telescope, the armillary sphere, the glo
 - **`galaxy`** is given to `vault` and `field` separately and must be the same in both.
 - **Beasts:** at most 12,000 dots, or the tables outgrow their budget. `grow` says how much more (or less) one grows on its run than the course has it: long ones less, so that they stay in the picture (`layout.test.ts`).
 - The hour of the world is `frame.game.daylight` (`Sky.day`), never the host's uniform, which also rises for a moment with every clear.
-
-## Places for models
-
-`slots.json`: telescope (lower left), armillary sphere (lower right), celestial globe (further left), observatory (on the horizon to the right), each a complete `model` layer in gold dots. The places and the light were tried with another model in their stead and are right; the scales are for a model one unit tall. They stand further away than 60 units, so a passing beast goes in front of them.
 
 ## For the documents
 

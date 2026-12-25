@@ -3,8 +3,6 @@ import { AnimationClip, BoxGeometry, Group, Mesh, MeshStandardMaterial, NumberKe
 import { environmentUniforms, frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
 import stage from './stage.json';
 import living from './living.json';
-import slots from './slots.json';
-import { EYE, addScaled3, seen } from './celestial';
 import type { Director } from './director';
 import { starAtlasBeasts, beastsSchema } from './beasts';
 import { starAtlasEngraving } from './engraving';
@@ -368,36 +366,5 @@ describe('its manifest', () => {
     for (const r of [...living.music, ...living.events]) expect(LAYERS.some((l) => l.id === r.layer), r.layer).toBe(true);
     // A star rings by itself now and then.
     expect(living.events.some((e) => e.on === 'ambient')).toBe(true);
-  });
-});
-
-describe('the list of models', () => {
-  it('says what each is, what to look for and how to find it', () => {
-    expect(slots.map((s) => s.layer.id)).toEqual(['telescope', 'armillary', 'globe', 'observatory']);
-    for (const s of slots) {
-      const { id, type, params } = s.layer;
-      expect(s.what.length, id).toBeGreaterThan(40);
-      expect(s.lookFor.length, id).toBeGreaterThan(40);
-      expect(s.search.length, id).toBeGreaterThan(0);
-      expect(ALL.some((l) => l.id === id)).toBe(false);
-      expect(type).toBe('model');
-      expect(params.src).toMatch(/^\/content\/shared\/creatures\/[a-z-]+\.glb$/);
-      // Gold in dots, as everything here.
-      expect([params.render, params.particles.style]).toEqual(['particles', 'glow']);
-    }
-  });
-
-  it('stands them beside the board and behind the way of the beasts, within what the budget has left', () => {
-    let sum = 0;
-    for (const { layer } of slots) {
-      sum += layer.params.particles.count;
-      for (const i of layer.params.instances) {
-        const at = seen(addScaled3([i.position[0] as number, -13.4, i.position[2] as number], EYE, -1));
-        expect(Math.abs(at.azimuth), layer.id).toBeGreaterThan(22);
-        expect(Math.abs(at.azimuth), layer.id).toBeLessThan(42);
-        expect(at.distance, layer.id).toBeGreaterThan(60);
-      }
-    }
-    expect(sum).toBeLessThan(16_000);
   });
 });
