@@ -1,0 +1,17 @@
+{
+  "name": "Ground055S",
+  "title": "Ground 055 S",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Ground055S",
+  "download": "https://ambientcg.com/get?file=Ground055S_2K-JPG.zip",
+  "files": [
+    {
+      "path": "Ground055S_2K-JPG_NormalGL.jpg",
+      "md5": "092cb5c36b4b9c9abe8e5d650a67b9b3",
+      "size": 7391759,
+      "note": "not kept here; it is in the download"
+    }
+  ],
+  "usedIn": "content/stages/ozymandias/textures/ripples.webp (scripts/build-giza.ts sand)"
+}

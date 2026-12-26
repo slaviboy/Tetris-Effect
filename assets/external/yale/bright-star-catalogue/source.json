@@ -14,5 +14,5 @@
       "note": "not kept here; download it again from the URL into .cache/city/stars/"
     }
   ],
-  "usedIn": "content/stages/eternal-city/stars.json (scripts/build-city.ts stars): place, brightness and colour of 890 stars"
+  "usedIn": "content/stages/eternal-city/stars.json (scripts/build-city.ts stars): place, brightness and colour of 890 stars; content/stages/ozymandias/stars.json (scripts/build-giza.ts stars): of 2,748 stars"
 }

@@ -92,6 +92,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'night-train': { progress: 0.3, settle: 45, event: { layer: 'express', action: 'pass', params: { coaches: 8 }, before: 3.95 } },
   // Three elk at the water.
   'northern-lights': { settle: 28 },
+  // By night, just after four rows: the past shines through, both pyramids in white and gold, and the jackal howls before the king.
+  'ozymandias': { progress: 0.03, settle: 30, earned: true, event: [{ layer: 'jackal', action: 'pass', params: { way: 0 }, before: 25.2 }, { layer: 'jackal', action: 'reveal', before: 2.6 }, { layer: 'pyramid', action: 'burst', params: { share: 1 }, before: 2.4 }] },
   // The walking refinery in its stride.
   'red-horizon': { settle: 63 },
   // Its whales come one after another; the last and nearest are there by now.

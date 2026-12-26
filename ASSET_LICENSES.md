@@ -167,6 +167,8 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name
 | `content/shared/creatures/eagle-ray.glb` | Sketchfab "Eagle stingray" by kenchoo (https://sketchfab.com/3d-models/eagle-stingray-4d615971858940f38703a1f1ffb370be), animated by kenchoo from "Stingray" by all of life (CC BY 4.0); packed and optimised; used in The Abyss, circling in breaks and on back-to-backs | CC BY 4.0 (attribution: kenchoo, all of life) |
 | `content/shared/creatures/flamingo.glb` | Sketchfab "Flamingosf" by kenchoo (https://sketchfab.com/3d-models/flamingosf-1e3177972173413c9533f59395bd4910), rebuilt by kenchoo from "American_flamingo_obj" by SAVIA_Colombia (https://sketchfab.com/3d-models/none-244fd81d3a7e4810826832e032b86ccf, CC BY 4.0); simplified from 13,588 to 11,998 triangles; used in Tradewind Cove, feeding in the shallows | CC BY 4.0 (attribution: kenchoo, SAVIA_Colombia) |
 | `content/shared/creatures/seagull.glb` | Sketchfab "Seagull" by Dayvable (https://sketchfab.com/3d-models/seagull-dc42ffc81c86480e9e7f7752fa134174); packed and optimised; used in Tradewind Cove and Folded Sky, flying past on QUADs and long combos, and in Eternal City, where four of them wheel over the houses by day | CC BY 4.0 (attribution: Dayvable) |
+| `content/shared/creatures/golden-jackal.glb` | Sketchfab "Canis aureus — Golden Jackal, Rigged" by PortMatt (https://sketchfab.com/3d-models/canis-aureus-golden-jackal-rigged-e3348b394f5a405283971c8870434574); its pictures at 1024 points, five of its 16 clips kept (walk, trot, idle, alert, howl); used in Ozymandias, where it trots over the dune at night, halts before the king and howls | CC BY 4.0 (attribution: PortMatt) |
+| `content/shared/creatures/kestrel-flying.glb` | Sketchfab "American Kestrel - in Flight" by osuecampus (OSU.Multimedia, Oregon State University; https://sketchfab.com/3d-models/american-kestrel-in-flight-befbb2c422fc4b92aecae8c5114967e9); packed and optimised; used in Ozymandias as the falcon that stands in the wind over the sand by day | CC BY 4.0 (attribution: osuecampus, Oregon State University) |
 | `content/shared/creatures/jaguar.glb` | Sketchfab "Jaguarsf" by kenchoo (https://sketchfab.com/3d-models/jaguarsf-194775ef066e41cf8f4e6f69608f3310), rebuilt by kenchoo from "Jaguar" by SAVIA_Colombia (CC BY 4.0); packed and optimised; used in Lost Kingdom as a particle body on the spillway ledge in builds and drops | CC BY 4.0 (attribution: kenchoo, SAVIA_Colombia) |
 | `content/shared/creatures/quetzal.glb` | Sketchfab "Quetzal Animation & Texture Test" by Christian-Gomez (https://sketchfab.com/3d-models/quetzal-animation-texture-test-b55517c209d74762b371bc6ce0d1e56f); packed and optimised; used in Lost Kingdom, crossing past the board on QUADs and back-to-backs | CC BY 4.0 (attribution: Christian-Gomez) |
 | `content/shared/creatures/akhal-teke.glb` | Sketchfab "Akhal-Teke Stallion — Rigged & Animated 3D Model" by Animal Animator (https://sketchfab.com/3d-models/akhal-teke-stallion-rigged-animated-3d-model-3d6e93ffd4154c308ee2e35cfde3bc42); simplified from 162,188 to 66,786 triangles; used in Last Frontier, galloping across the near plain on QUADs and long combos; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: Animal Animator) |
@@ -520,6 +522,28 @@ The gulls are the "Seagull" by Dayvable of section 2.
 | `content/stages/eternal-city/stars.json` | Where 890 stars stood, how bright they are and in what colour | Original work for Prismfall, from the measurements of the Bright Star Catalogue |
 | `content/stages/eternal-city/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Eternal City: manifest and SDK module (the hours and their light, sky, river, fire and smoke, how the galley rows, line clear: all computed) | Original work for Prismfall |
 
+### Pyramid, king and sphinx (Ozymandias)
+
+Made by `scripts/build-giza.ts` out of three scans of what stands in Egypt, whose records lie under their short names in `assets/external/sketchfab/`, a photographed surface and real measurements of the sky:
+
+- `menkaure-pyramid`: "Pyramid of Menkaure, Giza pyramid complex, Egypt" by PolarNick239 (https://sketchfab.com/3d-models/pyramid-of-menkaure-giza-pyramid-complex-egypt-b03835b1723c4395a50d0a8c54861c6b), CC BY 4.0: the third pyramid of Giza as it stands today, photographed all round;
+- `ramesses-memphis`: "Ramesses II" by danielpett (https://sketchfab.com/3d-models/ramesses-ii-3c428e07649b4d3b8cc64409f44f3e0f), CC0: the colossus that lies in the museum of Mit Rahina, where Memphis was;
+- `stone-sphinx`: "The Sphinx" by Vitbak (https://sketchfab.com/3d-models/the-sphinx-81599b1dcdd54eb48503b61a1174b6c6), CC BY 4.0;
+- `Ground055S` of ambientCG (https://ambientcg.com/view?id=Ground055S), CC0: the ripples in the sand.
+- **The sky** is that over Giza in our own time: the Milky Way from "Deep Star Maps 2020" (https://svs.gsfc.nasa.gov/4851/), credit NASA's Scientific Visualization Studio (Ernie Wright, USRA), public domain; the single stars from the Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991), http://tdc-www.harvard.edu/catalogs/bsc5.html.
+
+The white casing of the pyramids and their golden tips are not modelled: they are flat walls, drawn by a shader. The jackal and the falcon stand in section 2 (`golden-jackal.glb`, `kestrel-flying.glb`).
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/ozymandias/models/pyramid.glb`, `content/stages/ozymandias/textures/pyramid.webp` | The two walls that the viewer sees, 60,000 triangles each, and their photographs laid out flat: without the sky on their edges and with the light of their day evened out (2048 x 3072) | CC BY 4.0 (attribution: PolarNick239) |
+| `content/stages/ozymandias/models/king.glb`, `content/stages/ozymandias/textures/king.webp` | The colossus set upright, only what can be seen of him (169,123 triangles, and 8,998 that throw his shadow), with how much of the sky every corner sees; the picture's fourth channel says where he may have been gilded (3072 x 2048) | CC0 (credit: danielpett) |
+| `content/stages/ozymandias/models/sphinx.glb`, `content/stages/ozymandias/textures/sphinx.webp` | The sphinx, the same way (70,000 triangles and 5,000 for the shadow; 2048 x 1536) | CC BY 4.0 (attribution: Vitbak) |
+| `content/stages/ozymandias/textures/ripples.webp`, `content/stages/ozymandias/textures/ripples-across.webp` | How the ripples of the sand lean, along the wind and across it, out of the normal map of the surface (1536 and 768 points) | CC0 (ambientCG) |
+| `content/stages/ozymandias/textures/milky-way.webp` | The Milky Way by its place in the sky, as far as this level ever sees it, without the faintest single stars (1800 x 1164) | Public domain (NASA's Scientific Visualization Studio) |
+| `content/stages/ozymandias/stars.json` | Where 2,748 stars stand, how bright they are and in what colour | Original work for Prismfall, from the measurements of the Bright Star Catalogue |
+| `content/stages/ozymandias/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Ozymandias: manifest and SDK module (the shape of the dune, the hours and their light, sky, sand and wind, casing and gold, the sand that runs off the king, the ways of jackal and falcon, line clear: all computed) | Original work for Prismfall |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -667,6 +691,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/morning-on-mars/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/eternal-city/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/eternal-city/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/ozymandias/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/ozymandias/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -738,6 +764,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/eternal-city/music/main.ts`, `content/stages/eternal-city/songs.ts` | "While You Live, Shine", authored arrangement of the song from the gravestone of Seikilos (first or second century; the stone is in the National Museum of Denmark) | Original work for Prismfall; the song is in the public domain |
 | `content/stages/eternal-city/music/three-times-nine.ts` | "Three Times Nine", authored composition in the metre of the Carmen Saeculare by Horace (17 BC); none of his words are sung | Original work for Prismfall |
 | `content/stages/eternal-city/music/spin-measure-cut.ts` | "Spin, Measure, Cut", authored composition | Original work for Prismfall |
+| `content/stages/ozymandias/music/main.ts`, `content/stages/ozymandias/songs.ts` | "The Lone and Level Sands", authored composition; named after a line of Percy Bysshe Shelley's sonnet "Ozymandias" (1818, public domain) | Original work for Prismfall |
+| `content/stages/ozymandias/music/gang.ts` | "Friends of Khufu", authored composition | Original work for Prismfall |
+| `content/stages/ozymandias/music/feast.ts` | "Drunkards of Menkaure", authored composition | Original work for Prismfall |
 
 ## 8. Other content data and code
 

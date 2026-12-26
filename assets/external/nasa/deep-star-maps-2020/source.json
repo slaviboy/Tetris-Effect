@@ -15,5 +15,5 @@
       "note": "not kept here; download it again from the URL into .cache/city/stars/"
     }
   ],
-  "usedIn": "content/stages/eternal-city/textures/milky-way.webp (scripts/build-city.ts stars)"
+  "usedIn": "content/stages/eternal-city/textures/milky-way.webp (scripts/build-city.ts stars), content/stages/ozymandias/textures/milky-way.webp (scripts/build-giza.ts stars)"
 }

@@ -8765,5 +8765,115 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "ozymandias": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "gizaSky"
+   },
+   {
+    "id": "pyramid",
+    "type": "gizaPyramid"
+   },
+   {
+    "id": "statues",
+    "type": "gizaStatues"
+   },
+   {
+    "id": "sand",
+    "type": "gizaSand"
+   },
+   {
+    "id": "jackal",
+    "type": "gizaJackal"
+   },
+   {
+    "id": "falcon",
+    "type": "gizaFalcon"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "gizaSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "gizaSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "gizaSky",
+    "target": "way",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "gizaSky",
+    "target": "starlight",
+    "cls": "particles"
+   },
+   {
+    "layer": "pyramid",
+    "type": "gizaPyramid",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "pyramid",
+    "type": "gizaPyramid",
+    "target": "tip",
+    "cls": "light"
+   },
+   {
+    "layer": "statues",
+    "type": "gizaStatues",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "statues",
+    "type": "gizaStatues",
+    "target": "shimmer",
+    "cls": "light"
+   },
+   {
+    "layer": "sand",
+    "type": "gizaSand",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "sand",
+    "type": "gizaSand",
+    "target": "glitter",
+    "cls": "particles"
+   },
+   {
+    "layer": "sand",
+    "type": "gizaSand",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "jackal",
+    "type": "gizaJackal",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "falcon",
+    "type": "gizaFalcon",
+    "target": "brightness",
+    "cls": "light"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

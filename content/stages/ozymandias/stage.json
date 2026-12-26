@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "id": "ozymandias",
+  "name": "Ozymandias",
+  "description": "Tonight a king of kings stands to the belt in sand, before a pyramid stripped to the stone. With every line time runs back: the stars turn, the sand sinks, and in the morning the pyramid is white again, with a tip of gold.",
+  "order": 29,
+  "tags": [
+    "desert",
+    "night",
+    "dawn",
+    "ancient"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "requires": {
+    "sdk": "^1.15.0"
+  },
+  "palette": {
+    "accent": "#3a5cff",
+    "secondary": "#ffc04a",
+    "highlight": "#fff0cc",
+    "fog": "#1a2a50",
+    "plate": "#05060e"
+  },
+  "fog": {
+    "color": "#3a4668",
+    "density": 0.0008
+  },
+  "backdrop": {
+    "top": "#0a1434",
+    "bottom": "#3a2c1c",
+    "glow": "#ffc060"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffeed8",
+      "intensity": 1.5,
+      "azimuth": 48,
+      "elevation": 50
+    },
+    "rim": {
+      "color": "#ffc880",
+      "intensity": 1.2
+    },
+    "ambient": {
+      "sky": "#7286c0",
+      "ground": "#5a4428",
+      "intensity": 0.85
+    },
+    "accents": [
+      {
+        "color": "#ffb84a",
+        "intensity": 9,
+        "x": 9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#7fa0ff",
+        "intensity": 9,
+        "x": -9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.22
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.06,
+    "tint": [
+      1.01,
+      1,
+      0.99
+    ],
+    "vignette": 0.36,
+    "bloomThreshold": 0.32,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.35,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#2f52ff",
+      "O": "#3a5eff",
+      "T": "#2546f6",
+      "S": "#2c4efa",
+      "Z": "#2242f0",
+      "J": "#294af8",
+      "L": "#3558ff"
+    }
+  },
+  "clearWave": {
+    "far": 360,
+    "travel": 2.4
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "gizaSky",
+        "params": {}
+      },
+      {
+        "id": "pyramid",
+        "type": "gizaPyramid",
+        "params": {}
+      },
+      {
+        "id": "statues",
+        "type": "gizaStatues",
+        "params": {}
+      },
+      {
+        "id": "sand",
+        "type": "gizaSand",
+        "params": {}
+      },
+      {
+        "id": "jackal",
+        "type": "gizaJackal",
+        "params": {}
+      },
+      {
+        "id": "falcon",
+        "type": "gizaFalcon",
+        "params": {}
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "gizaGoldAway",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "sand",
+      "params": {
+        "colors": [
+          "#e8c07a",
+          "#c9924a",
+          "#fff0c8",
+          "#3a5cff"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 92,
+    "tracks": [
+      {
+        "id": "ozymandias-lone-and-level",
+        "title": "The Lone and Level Sands",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "ozymandias-friends-of-khufu",
+        "title": "Friends of Khufu",
+        "kind": "composition",
+        "src": "music/gang.ts",
+        "bpm": 84
+      },
+      {
+        "id": "ozymandias-drunkards",
+        "title": "Drunkards of Menkaure",
+        "kind": "composition",
+        "src": "music/feast.ts",
+        "bpm": 132
+      }
+    ],
+    "defaultTrack": "ozymandias-lone-and-level"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.6
+  },
+  "sfx": {
+    "preset": "oasis",
+    "material": "mineral"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg",
+  "module": "stage.ts"
+}

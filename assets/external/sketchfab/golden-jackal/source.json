@@ -1,0 +1,25 @@
+{
+  "uid": "e3348b394f5a405283971c8870434574",
+  "name": "Canis aureus — Golden Jackal, Rigged",
+  "page": "https://sketchfab.com/3d-models/canis-aureus-golden-jackal-rigged-e3348b394f5a405283971c8870434574",
+  "author": {
+    "name": "PortMatt",
+    "username": "PortMatt",
+    "profile": "https://sketchfab.com/PortMatt"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Canis aureus — Golden Jackal, Rigged\" by PortMatt (https://sketchfab.com/3d-models/canis-aureus-golden-jackal-rigged-e3348b394f5a405283971c8870434574), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 21936,
+  "vertices": 11191,
+  "animations": 16,
+  "files": [
+    {
+      "path": "golden-jackal.gltf.zip",
+      "md5": "0f06211bb93540026f4af43b866e192e",
+      "size": 11249984,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1051,6 +1051,42 @@ What stands further off:
 
 Music for a place like this: **take what is really there, and say what is not.** Of the music of ancient Rome nothing has come down that one could play. From the Greek world of the same age there is one whole song, cut into a gravestone, and the first section of the default track plays it note for note, one lyre alone. Chords, second voices and drums are the level's own, and the comment over it says so. The other two tracks take an old form instead of an old tune: the metre in which Horace wrote the hymn for these games, and the thread that the three Fates spin, measure and cut (`songs.ts`).
 
+### Sand, and time that runs backwards
+
+A colossus in a dune, a pyramid stripped of its casing, and a night in which every line takes time back, until a white pyramid with a golden tip stands in the morning sun. Ozymandias is the example for things that are far larger than the level, for sand, for stars that wheel, and for a world that shows what it once was.
+
+1. **`place.ts`** says where everything stands, in metres: the sand under the viewer's feet is 0,0, the eye is 2 m above it, and a metre is 7 units of the game. Builder, shaders and tests read it, so it imports nothing from the SDK.
+2. **`scripts/build-giza.ts`** makes the rest out of the downloads, a step for each thing (`pyramid`, `king`, `sphinx`, `sand`, `stars`). Run a step again when the numbers of its thing change in `place.ts`.
+
+What is very large and far away (`pyramid.ts`):
+
+- **Draw it nearer than it is, on the line from the eye.** The camera sees about 2,300 units, which is 330 m here, and the second pyramid stands 1,200 m away. `drawnAt` lets every distance beyond 90 m grow slower and slower and never reach 262 m. What lies on one line from the eye stays on it, so the picture is the same; light, haze and the first sun are worked out with the true place (`seenFrom`). This holds while the camera only sways: nobody can walk round a thing that is drawn like that.
+- **Lay a wall flat before you clean its picture.** The photographs of the scan had caught blue sky along every edge, and the sun of that day on one side. `scripts/giza-shape.ts` lays each wall flat into a picture of its own. There the sky is easy to find (stone is never that blue), to cut out with a rim round it and to fill from the stone beside it, and light that is even over many metres can be divided out.
+- **What is gone needs no model.** The white casing is a flat triangle to every wall. The shader says to which course and which stone a point belongs, sets a stone when the work has come up to it, each a little later than its neighbour, and draws the seams by how much of a point of the picture they fill, so that they neither flicker nor end somewhere.
+
+The sand (`dunes.ts`, `sand.ts`, `plume.ts`):
+
+- **The dune is a function, and a test can ask it.** A crest through nine points, a long back towards the wind, and in the lee a cone of sand under every point of the edge, of which the highest counts. That is how sand slides, and it cannot have a step. The first version asked for the nearest point of the crest instead, and where that jumped from one bend to the next there was a ledge. The test that looks for slopes steeper than sand can lie found it.
+- **What lies there by day, and what the wind has heaped on it.** The net holds both heights and both slopes in every corner, and the shader adds them by how much of the night's sand is left. So the dune sinks away during a run and king and sphinx come free, and nothing is built anew.
+- **Put corners on an edge.** A net shows teeth where a sharp crest runs across its squares. `sandNet` moves the nearest corners right onto the crest, folds every square so that its fold stands up, and asks the function itself for the slopes beside it.
+- **Ripples as slopes, not as a normal map.** Saved as a coloured WebP a normal map loses half its strength, because colour is kept more coarsely than brightness. The builder writes two grey pictures: the slope along the wind and the one across it. They lie on the sand in two sizes, bent a little by a slow noise. Where sand has slid down there are none.
+- **Keep the moon lower than sand lies steep.** Light that just grazes the lee shows every step of the shadow map. With the moon at 26 degrees and the lee at 31 the lee is simply dark, and that is the picture of a dune.
+- **The sand has to know what stands in it.** The king's model has its middle more than two metres behind the spot where it is put down, so the first shade at his foot lay in front of him, and he seemed to hover. `KING_BODY` says which oval of him really stands in the sand; round it the sand is darker, and piled up a little.
+
+Time (`hours.ts`, `air.ts`, `sky.ts`):
+
+- **The hour of the run turns everything back**: the sky, the sand that is left, the height of the casing, the gold on the king. A clear pushes the sky ahead of its hour, and never the other way.
+- **Stars by their place in the sky.** The catalogue is written as hour and height over the equator, and the shader turns it for the place and the time (`risen`). When the sky turns fast every star is drawn out along its way round the pole: trails, as in a photograph of some hours. The Milky Way is read from a map in the same coordinates, so that both turn together. The scene's fog would take most of the light from stars that far away: give `dotCloud` a `haze` of density 0.
+- **The past shines through** (`remember`). After a clear a course of light runs up both pyramids, and as high as the clear was large the casing stands there for a moment, in the sun of its own day. The casing's own shader mixes it in, so there is no second casing to draw.
+- **Light has a side even without sun and moon.** In the hour before sunrise neither reaches the sand, and under an even sky all of it goes flat. In truth nearly all light comes from the bright half of the sky then: `EASTERN` makes that half brighter and the other darker, and stone and ripples have their shape back.
+
+What moves:
+
+- **Falling sand is a ribbon whose places are seconds** (`falling.ts`). What is so far down the ribbon left the edge so many seconds ago, so the shader only has to ask how much ran over the edge back then. Where it runs over, the level looks up in the model itself: places where the stone turns from lying to standing (`spoutsOf`). A landing opens those on the side where the piece came down, and the sand runs down the king and tears into threads as it falls. Not a single grain is kept anywhere.
+- **Visitors come and go where nobody sees it** (`visits.ts`). A test asks for the first and the last step of every way whether it lies outside the widest picture, behind the dune or behind the king. A jackal had popped up at the left edge of a wide screen, and a falcon at the right one.
+
+Music for a place whose music is lost: nobody wrote any down in the Egypt of the pharaohs. What is known are the instruments, so the tunes are the level's own, and the comments say so. One thing is real. When the two trumpets of Tutankhamun were blown again in 1933, each had one note that came well, and those two notes are all that the trumpets play here (`call` in `songs.ts`, and a test).
+
 ### A wood against the light, and what lives in it
 
 An old oak wood in the mist, with a stag and his hinds in a glade. What makes it one is that everything stands *against* the light: the moon, and after it the sun, comes through the crowns behind the glade, so trunks and animals are dark, the mist is bright, and an edge of light runs round whatever lives there. Enchanted Wilderness is the example.

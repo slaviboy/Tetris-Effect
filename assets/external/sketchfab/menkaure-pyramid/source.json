@@ -1,0 +1,25 @@
+{
+  "uid": "b03835b1723c4395a50d0a8c54861c6b",
+  "name": "Pyramid of Menkaure, Giza pyramid complex, Egypt",
+  "page": "https://sketchfab.com/3d-models/pyramid-of-menkaure-giza-pyramid-complex-egypt-b03835b1723c4395a50d0a8c54861c6b",
+  "author": {
+    "name": "PolarNick239",
+    "username": "PolarNick239",
+    "profile": "https://sketchfab.com/PolarNick239"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Pyramid of Menkaure, Giza pyramid complex, Egypt\" by PolarNick239 (https://sketchfab.com/3d-models/pyramid-of-menkaure-giza-pyramid-complex-egypt-b03835b1723c4395a50d0a8c54861c6b), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 249999,
+  "vertices": 127491,
+  "animations": 0,
+  "files": [
+    {
+      "path": "menkaure-pyramid.gltf.zip",
+      "md5": "709f82bfd5c479e96368026386e54d4d",
+      "size": 70290524,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

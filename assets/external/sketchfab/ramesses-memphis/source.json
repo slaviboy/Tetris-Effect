@@ -1,0 +1,25 @@
+{
+  "uid": "3c428e07649b4d3b8cc64409f44f3e0f",
+  "name": "Ramesses II",
+  "page": "https://sketchfab.com/3d-models/ramesses-ii-3c428e07649b4d3b8cc64409f44f3e0f",
+  "author": {
+    "name": "danielpett",
+    "username": "danielpett",
+    "profile": "https://sketchfab.com/danielpett"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Ramesses II\" by danielpett (https://sketchfab.com/3d-models/ramesses-ii-3c428e07649b4d3b8cc64409f44f3e0f), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 500000,
+  "vertices": 254034,
+  "animations": 0,
+  "files": [
+    {
+      "path": "ramesses-memphis.gltf.zip",
+      "md5": "a4f984838ee81ee777fb7340087501b4",
+      "size": 19420628,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

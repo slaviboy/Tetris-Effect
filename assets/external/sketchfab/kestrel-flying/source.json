@@ -1,0 +1,25 @@
+{
+  "uid": "befbb2c422fc4b92aecae8c5114967e9",
+  "name": "American Kestrel - in Flight",
+  "page": "https://sketchfab.com/3d-models/american-kestrel-in-flight-befbb2c422fc4b92aecae8c5114967e9",
+  "author": {
+    "name": "osuecampus",
+    "username": "OSU.Multimedia",
+    "profile": "https://sketchfab.com/OSU.Multimedia"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"American Kestrel - in Flight\" by osuecampus (https://sketchfab.com/3d-models/american-kestrel-in-flight-befbb2c422fc4b92aecae8c5114967e9), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 3332,
+  "vertices": 1683,
+  "animations": 1,
+  "files": [
+    {
+      "path": "kestrel-flying.gltf.zip",
+      "md5": "1196923d6e14cbab629e68e46f93c6e0",
+      "size": 1554011,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

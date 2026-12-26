@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "description": "The music is the wind here. The more of it there is, the more sand it drags over the ground and off the edge of the dune; grains and stars sparkle with the treble, and the Milky Way grows with the piece. When the music breaks out the pyramid remembers itself: for a moment its white casing shines through. The golden tip, once it is back, gleams with the bass. At night a jackal trots past, stands, and howls when the music holds its breath; by day a falcon comes and stands in the wind.",
+  "classes": {
+    "sand.wind": "motion",
+    "sand.glitter": "particles",
+    "sky.glow": "light",
+    "sky.way": "light",
+    "sky.starlight": "particles",
+    "pyramid.tip": "light",
+    "statues.shimmer": "light"
+  },
+  "music": [
+    { "layer": "sand", "target": "wind", "drive": "swell", "amount": 0.8, "mode": "add", "role": "large" },
+    { "layer": "sand", "target": "wind", "drive": "motion", "amount": 0.5, "mode": "add", "role": "mid" },
+    { "layer": "sand", "target": "glitter", "drive": "shimmer", "amount": 0.9, "role": "fine" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "sky", "target": "way", "drive": "intensity", "amount": 0.4, "role": "section" },
+    { "layer": "sky", "target": "glow", "drive": "swell", "amount": 0.12, "mode": "add", "role": "large" },
+    { "layer": "pyramid", "target": "tip", "drive": "body", "amount": 0.4, "mode": "add", "role": "large" },
+    { "layer": "pyramid", "target": "tip", "drive": "beat", "amount": 0.12, "mode": "add", "role": "beat" },
+    { "layer": "statues", "target": "shimmer", "drive": "detail", "amount": 0.22, "role": "mid" }
+  ],
+  "events": [
+    { "layer": "pyramid", "on": "music:drop", "action": "burst", "quantize": "bar", "cooldown": 30 },
+    { "layer": "pyramid", "on": "music:peak", "action": "burst", "quantize": "bar", "cooldown": 45 },
+    { "layer": "jackal", "on": "music:section", "action": "pass", "quantize": "bar", "cooldown": 45 },
+    { "layer": "jackal", "on": "clear>=4", "action": "pass", "quantize": "bar", "cooldown": 20 },
+    { "layer": "jackal", "on": "ambient", "every": [35, 75], "action": "pass", "quantize": "bar", "cooldown": 25 },
+    { "layer": "jackal", "on": "music:break", "action": "reveal", "quantize": "beat", "cooldown": 15 },
+    { "layer": "falcon", "on": "clear>=4", "action": "pass", "quantize": "bar", "cooldown": 10 },
+    { "layer": "falcon", "on": "combo>=4", "action": "pass", "quantize": "bar", "cooldown": 20 },
+    { "layer": "falcon", "on": "ambient", "every": [35, 70], "action": "pass", "quantize": "bar", "cooldown": 15 }
+  ]
+}

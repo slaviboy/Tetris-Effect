@@ -42,6 +42,20 @@ export function precession(day: number): M3 {
 const way = (ra: number, dec: number): V3 => [Math.cos(dec * RAD) * Math.cos(ra * RAD), Math.cos(dec * RAD) * Math.sin(ra * RAD), Math.sin(dec * RAD)];
 const angles = (v: V3): readonly [number, number] => [(((Math.atan2(v[1], v[0]) / RAD) % 360) + 360) % 360, Math.asin(Math.min(1, Math.max(-1, v[2]))) / RAD];
 
+/** Between the sky of the year 2000, in which maps and catalogues are drawn, and that of another day: right ascension and declination, degrees. */
+export function ofToday(day: number): { readonly there: (ra: number, dec: number) => readonly [number, number]; readonly back: (ra: number, dec: number) => readonly [number, number] } {
+  const m = precession(day);
+  return { there: (ra, dec) => angles(times(m, way(ra, dec))), back: (ra, dec) => angles(back(m, way(ra, dec))) };
+}
+
+/** Which place of the sky (right ascension and declination, of the day itself) stands in a direction, when `time` stands in the south (degrees). */
+export function placeOf(o: { readonly lat: number; readonly time: number }, azimuth: number, height: number): readonly [ra: number, dec: number] {
+  const [cl, sl, c] = [Math.cos(o.lat * RAD), Math.sin(o.lat * RAD), Math.cos(height * RAD)];
+  const [east, north, up] = [Math.sin(azimuth * RAD) * c, Math.cos(azimuth * RAD) * c, Math.sin(height * RAD)];
+  const [south, high] = [cl * up - sl * north, cl * north + sl * up];
+  return [(((o.time - Math.atan2(-east, south) / RAD) % 360) + 360) % 360, Math.asin(Math.min(1, Math.max(-1, high))) / RAD];
+}
+
 export interface NightSky {
   /** Where a star of the year 2000 stands: degrees from the north by way of the east, and degrees over the horizon. */
   stands(ra: number, dec: number): readonly [azimuth: number, height: number];

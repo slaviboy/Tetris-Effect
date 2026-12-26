@@ -659,6 +659,51 @@ Measured on "One Breath of Ink" (56 BPM, first 223 s):
 | a seal, and the rest left white | outro | 0.26 | 0.47 / 0.66 | 0.49 / 0.71 | 0.34 / 0.74 | 0.37 / 0.57 | 0.00 / 0.00 | 0.66 / 0.81 | 17.5 |
 | **whole track** | | | 0.51 / 0.70 | 0.52 / 0.72 | 0.40 / 0.75 | 0.46 / 0.66 | 0.16 / 0.76 | 0.43 / 0.83 | 19.9 |
 
+## Ozymandias (`ozymandias`)
+
+The music is the wind here. The more of it there is, the more sand it drags over the ground and off the edge of the dune; grains and stars sparkle with the treble, and the Milky Way grows with the piece. When the music breaks out the pyramid remembers itself: for a moment its white casing shines through. The golden tip, once it is back, gleams with the bass. At night a jackal trots past, stands, and howls when the music holds its breath; by day a falcon comes and stands in the wind.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sand.wind | swell | +0.8 |
+| Large (bass, slow) | sky.glow | swell | +0.12 |
+| Large (bass, slow) | pyramid.tip | body | +0.4 |
+| Medium (mids) | sand.wind | motion | +0.5 |
+| Medium (mids) | statues.shimmer | detail | ×0.22 |
+| Fine (treble) | sand.glitter | shimmer | ×0.9 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Beat | pyramid.tip | beat | +0.12 |
+| Song structure | sky.way | intensity | ×0.4 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | pyramid burst | cooldown 30 s |
+| music peak | pyramid burst | cooldown 45 s |
+| music section | jackal pass | cooldown 45 s |
+| clear>=4 | jackal pass | cooldown 20 s |
+| every 35–75 s | jackal pass | cooldown 25 s |
+| music break | jackal reveal | cooldown 15 s |
+| clear>=4 | falcon pass | cooldown 10 s |
+| combo>=4 | falcon pass | cooldown 20 s |
+| every 35–70 s | falcon pass | cooldown 15 s |
+
+Class overrides: `sand.wind` → motion, `sand.glitter` → particles, `sky.glow` → light, `sky.way` → light, `sky.starlight` → particles, `pyramid.tip` → light, `statues.shimmer` → light.
+
+Measured on "The Lone and Level Sands" (92 BPM, first 219 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| nothing beside remains | intro | 0.20 | 0.68 / 0.96 | 0.55 / 0.92 | 0.31 / 0.83 | 0.23 / 0.28 | 0.00 / 0.00 | 0.81 / 0.93 | 23 |
+| a traveller | verse | 0.38 | 0.53 / 0.70 | 0.54 / 0.77 | 0.56 / 0.75 | 0.38 / 0.43 | 0.00 / 0.00 | 0.63 / 0.82 | 46 |
+| half sunk | verse | 0.52 | 0.56 / 0.65 | 0.54 / 0.70 | 0.48 / 0.71 | 0.47 / 0.49 | 0.19 / 0.66 | 0.41 / 0.48 | 37.4 |
+| the stars turn back | build | 0.66 | 0.56 / 0.66 | 0.57 / 0.69 | 0.59 / 0.75 | 0.53 / 0.57 | 0.81 / 0.99 | 0.29 / 0.38 | 23 |
+| king of kings | drop | 0.88 | 0.58 / 0.66 | 0.52 / 0.66 | 0.51 / 0.67 | 0.68 / 0.70 | 0.00 / 0.00 | 0.02 / 0.07 | 37.4 |
+| round the decay | break | 0.24 | 0.31 / 0.55 | 0.51 / 0.64 | 0.29 / 0.62 | 0.34 / 0.57 | 0.19 / 0.66 | 0.71 / 0.85 | 17.3 |
+| the hand that mocked them | build | 0.62 | 0.70 / 0.84 | 0.60 / 0.71 | 0.64 / 0.84 | 0.44 / 0.56 | 0.69 / 0.81 | 0.57 / 0.82 | 34.5 |
+| look on my works | drop | 0.95 | 0.57 / 0.65 | 0.55 / 0.68 | 0.47 / 0.68 | 0.72 / 0.76 | 0.00 / 0.00 | 0.02 / 0.06 | 46 |
+| stretch far away | outro | 0.24 | 0.47 / 0.68 | 0.33 / 0.58 | 0.22 / 0.53 | 0.38 / 0.64 | 0.00 / 0.00 | 0.69 / 0.83 | 25.9 |
+| **whole track** | | | 0.55 / 0.69 | 0.52 / 0.71 | 0.45 / 0.71 | 0.51 / 0.72 | 0.15 / 0.70 | 0.37 / 0.84 | 34 |
+
 ## Deep Cosmos (`celestial-drift`)
 
 Dark space: the bass swells the giant's atmosphere, the mids drift the nebula, the treble lights the stars and dust, phrases send faint waves of light through space and sections change the haze.

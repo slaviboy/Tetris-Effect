@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { julianDay, nightSky, precession, readStars, siderealTime } from './night-sky.ts';
+import { julianDay, nightSky, ofToday, placeOf, precession, readStars, siderealTime } from './night-sky.ts';
 
 describe('the sky of long ago', () => {
   it('counts days in the calendar of Caesar', () => {
@@ -41,6 +41,30 @@ describe('the sky of long ago', () => {
     expect(high).toBeCloseTo(90 - 41.9 - 20, 6);
     // Six hours later a star is in the west.
     expect(rome.stands(siderealTime(2451545, 12.46) - 90, 0)[0]).toBeCloseTo(270, 6);
+  });
+
+  it('goes from the sky of the year 2000 to that of another day, and back', () => {
+    const today = ofToday(julianDay(2026, 12, 13));
+    const [ra, dec] = today.there(101.287, -16.716);
+    // In 27 years Sirius has gone on by about a third of a degree.
+    expect(ra - 101.287).toBeGreaterThan(0.2);
+    expect(ra - 101.287).toBeLessThan(0.4);
+    const home = today.back(ra, dec);
+    expect(home[0]).toBeCloseTo(101.287, 9);
+    expect(home[1]).toBeCloseTo(-16.716, 9);
+  });
+
+  it('tells which place of the sky stands in a direction', () => {
+    const giza = { lat: 29.97, time: 80 };
+    // In the south, as high as the equator stands there, is the equator itself, at the hour that stands in the south.
+    const [ra, dec] = placeOf(giza, 180, 90 - 29.97);
+    expect(ra).toBeCloseTo(80, 6);
+    expect(dec).toBeCloseTo(0, 6);
+    expect(placeOf(giza, 0, 29.97)[1]).toBeCloseTo(90, 4);
+    // What sets due west has stood in the south six hours ago.
+    const [west, flat] = placeOf(giza, 270, 0);
+    expect(west).toBeCloseTo(350, 6);
+    expect(flat).toBeCloseTo(0, 6);
   });
 
   it('reads the catalogue by its columns', () => {

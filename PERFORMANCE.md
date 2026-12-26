@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Ozymandias, sand and pyramids — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages ozymandias --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and its shadows, 2,748 stars and the Milky Way) and `--progress 1` (day: the sun, the white casing), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T13-46-01-570Z.json` and `perf-2026-12-26T13-47-52-999Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 426 (2.9) · 1.4 | 423 (3.2) · 1.5 | 209 (5.1) · 3.1 | 217 (9.9) · 3.5 |
+| Night | WebGL 2 | 187 (6.3) | 211 (5.6) | 169 (7.2) | 164 (7.7) |
+| Day | WebGPU | 386 (3.2) · 1.6 | 474 (2.4) · 1.4 | 200 (5.5) · 3.2 | 231 (4.8) · 3.3 |
+| Day | WebGL 2 | 151 (16.6) | 194 (10.6) | 147 (9.7) | 135 (13.2) |
+
+1.16 to 1.22 million triangles in 41 to 62 draw calls. The sand is almost half of it (a net of 496,000 triangles, fine where the viewer looks); the walls of the two pyramids are 180,000 and the colossus 178,000 with his shadow. The light of the sky on him and on the sphinx was worked out beforehand and lies in their corners. Not measured: the Low and Medium presets, a QUAD.
+
 ## Eternal City, Rome by the river — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages eternal-city --settle 5000 --seconds 4` at `--progress 0.02` (night: 32 fires and their streaks in the water) and `--progress 1` (day: the sun and its shadows), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T12-11-01-611Z.json` and `perf-2026-12-26T12-12-38-135Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

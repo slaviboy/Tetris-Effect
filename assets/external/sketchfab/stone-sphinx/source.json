@@ -1,0 +1,25 @@
+{
+  "uid": "81599b1dcdd54eb48503b61a1174b6c6",
+  "name": "The Sphinx",
+  "page": "https://sketchfab.com/3d-models/the-sphinx-81599b1dcdd54eb48503b61a1174b6c6",
+  "author": {
+    "name": "Vitbak",
+    "username": "Vitbak",
+    "profile": "https://sketchfab.com/Vitbak"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"The Sphinx\" by Vitbak (https://sketchfab.com/3d-models/the-sphinx-81599b1dcdd54eb48503b61a1174b6c6), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 223962,
+  "vertices": 111983,
+  "animations": 0,
+  "files": [
+    {
+      "path": "stone-sphinx.gltf.zip",
+      "md5": "79a4926665e2492f6882448140d4ff03",
+      "size": 32992902,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

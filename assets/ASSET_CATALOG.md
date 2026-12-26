@@ -1260,3 +1260,16 @@ Downloaded on 2026-12-26. `scripts/build-mars.ts` made of them what is in `conte
 | `assets/external/yale/bright-star-catalogue` | Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991) | http://tdc-www.harvard.edu/catalogs/bsc5.html | a list of measured facts | 0.6 MB | 890 single stars |
 
 Downloaded on 2026-12-26. `scripts/build-city.ts` made of them what is in `content/stages/eternal-city/models/`, `textures/` and its `.json` files (ASSET_LICENSES.md says which file comes from which); the source records are in the folders of the first column (the five models: `assets/external/sketchfab/<name>/source.json`). The gulls are the "Seagull" by Dayvable that Tradewind Cove has.
+
+### Pyramid, king, sphinx and their visitors in Ozymandias (Sketchfab, ambientCG)
+
+| Name in the project | Title and author | Source URL | Licence | Size as downloaded | What became of it |
+|---|---|---|---|---|---|
+| `menkaure-pyramid` | Pyramid of Menkaure, Giza pyramid complex, Egypt, by PolarNick239 | https://sketchfab.com/3d-models/pyramid-of-menkaure-giza-pyramid-complex-egypt-b03835b1723c4395a50d0a8c54861c6b | CC BY 4.0 | 249,999 triangles | the two walls of it that are seen, laid flat, without sky and sun in their pictures; larger once more as the pyramid behind it |
+| `ramesses-memphis` | Ramesses II, by danielpett | https://sketchfab.com/3d-models/ramesses-ii-3c428e07649b4d3b8cc64409f44f3e0f | CC0 | 500,000 triangles | the king: set upright, twice as large, only what can be seen of him |
+| `stone-sphinx` | The Sphinx, by Vitbak | https://sketchfab.com/3d-models/the-sphinx-81599b1dcdd54eb48503b61a1174b6c6 | CC BY 4.0 | 223,962 triangles | the sphinx before the pyramid |
+| `golden-jackal` | Canis aureus — Golden Jackal, Rigged, by PortMatt | https://sketchfab.com/3d-models/canis-aureus-golden-jackal-rigged-e3348b394f5a405283971c8870434574 | CC BY 4.0 | 21,936 triangles | a jackal that trots over the dune at night, with five of its sixteen clips |
+| `kestrel-flying` | American Kestrel - in Flight, by osuecampus (Oregon State University) | https://sketchfab.com/3d-models/american-kestrel-in-flight-befbb2c422fc4b92aecae8c5114967e9 | CC BY 4.0 | 3,332 triangles | the falcon that stands in the wind by day |
+| `assets/external/ambientcg/Ground055S` | Ground 055 S, by ambientCG | https://ambientcg.com/view?id=Ground055S | CC0 | 1.5 m of rippled sand, 2048 points | the slopes of the ripples, along the wind and across it |
+
+Downloaded on 2026-12-26. `scripts/build-giza.ts` made of them what is in `content/stages/ozymandias/models/` and `textures/` (ASSET_LICENSES.md says which file comes from which); the source records are in `assets/external/sketchfab/<name>/source.json` and in the folder of the last row. The jackal and the falcon are in `content/shared/creatures/`. The sky comes from the map and the catalogue that Eternal City uses.

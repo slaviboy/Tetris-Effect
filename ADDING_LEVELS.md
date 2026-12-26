@@ -52,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 42 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 43 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -184,6 +184,9 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | has the light of its own day painted on, with shadows | `bare` in `scripts/bake_city.py`: the same light worked out on the same model, and the picture divided by it ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Fires over black water") |
 | is a whole town, of which one wants two streets | `scripts/city-shape.ts`: cut into parts, turned, without what cannot be seen, its picture packed anew (the same section) |
 | is a ship, a street or a room with many lamps | the light of each kind of lamp in a channel of its own, worked out once; water draws the lamps out by itself (`river.ts` of Eternal City, the same section) |
+| is far larger than the level, or stands far away | `drawnAt` in `place.ts` of Ozymandias: drawn nearer on the line from the eye, and lit where it truly stands ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Sand, and time that runs backwards") |
+| is a building photographed from the ground, with blue sky along its edges and the sun of that day on one side | `pyramid` in `scripts/build-giza.ts` with `scripts/giza-shape.ts`: every wall laid flat, the sky cut out and filled from the stone beside it, the light evened (the same section) |
+| is a statue that has to stand in sand, earth or snow | say in numbers which oval of it touches the ground, and let the ground darken and rise round it (`KING_BODY` and `dunes.ts` of Ozymandias, the same section) |
 | is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |
 | shows a net of fine seams once it is made lighter: its picture is cut into thousands of scraps | the same script writes the colours of the picture into the corners of the model, which then needs no picture |
 | has ropes, wires or rails thinner than a point of the screen from where the player sees them | as a mesh they break into crawling dots: `scripts/ship-ropes.ts` finds the line through the middle of each, and the level draws ribbons that are never thinner than a point ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Weather worlds, and a ship on real waves") |
