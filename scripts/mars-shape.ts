@@ -189,8 +189,10 @@ export interface Sheet {
   readonly high: number;
   readonly near: Float32Array;
   readonly face: Int32Array;
+  /** Its left and right edge are two different places: not a picture that goes once round the eye. */
+  readonly flat: boolean;
 }
-export const sheetOf = (wide: number, high: number): Sheet => ({ wide, high, near: new Float32Array(wide * high).fill(-Infinity), face: new Int32Array(wide * high).fill(-1) });
+export const sheetOf = (wide: number, high: number, flat = false): Sheet => ({ wide, high, near: new Float32Array(wide * high).fill(-Infinity), face: new Int32Array(wide * high).fill(-1), flat });
 
 /**
  * Draws faces into a sheet. `corner`: for every corner its place in the picture (points across and down) and
@@ -198,7 +200,7 @@ export const sheetOf = (wide: number, high: number): Sheet => ({ wide, high, nea
  * the height for what is seen from straight above. `turned`: only faces whose corners run this way round.
  */
 export function draw(sheet: Sheet, corner: Float32Array, index: Uint32Array, may: (face: number) => boolean = () => true, turned: 1 | -1 | 0 = 0): void {
-  const { wide, high, near, face } = sheet;
+  const { wide, high, near, face, flat } = sheet;
   for (let t = 0; t < index.length / 3; t++) {
     const [a, b, c] = [index[t * 3]! * 3, index[t * 3 + 1]! * 3, index[t * 3 + 2]! * 3];
     const [ax, ay, bx, by, cx, cy] = [corner[a]!, corner[a + 1]!, corner[b]!, corner[b + 1]!, corner[c]!, corner[c + 1]!];
@@ -209,7 +211,7 @@ export function draw(sheet: Sheet, corner: Float32Array, index: Uint32Array, may
     const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5));
     const y1 = Math.min(high - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
     // A face that goes once round the picture is one behind the eye.
-    if (x1 < x0 || y1 < y0 || Math.max(ax, bx, cx) - Math.min(ax, bx, cx) > wide / 2 || !may(t)) continue;
+    if (x1 < x0 || y1 < y0 || (!flat && Math.max(ax, bx, cx) - Math.min(ax, bx, cx) > wide / 2) || !may(t)) continue;
     const [na, nb, nc] = [corner[a + 2]!, corner[b + 2]!, corner[c + 2]!];
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {

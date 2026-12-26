@@ -109,7 +109,7 @@ The SDK exports:
 | `treeKinds`, `wood`, `TREES`, `FAR_TREES` | since 1.11, real trees for a slope or a valley: models near by, a lighter model further off, pictures of them far away (section 9) |
 | `fishBody`, `shoalOf`, `poseFish`, `swimWave`, `fishPicture`, `lightOrgans` | since 1.11, shoals of scanned fish (section 9) |
 | `loadRelief`, `reliefDome`, `landCover`, `landLit`, `levelCloud`, `hourColors`, `asShown` and others | since 1.12, real land out of survey heights, lit live: see "Real land and a still lake" in section 9 |
-| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it; since 1.13 also a frozen one; since 1.14 at any scale (`ripples`, `ringSize`), leant by what wades in it (`lean`), and with a mirror picture of its own choice (`cast`) (section 9) |
+| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it; since 1.13 also a frozen one; since 1.14 at any scale (`ripples`, `ringSize`), leant by what wades in it (`lean`), and with a mirror picture of its own choice (`cast`); since 1.15 for rough water (`soft`) (section 9) |
 | `starField` | since 1.13, the stars of a real sky for a `dotCloud`: a few bright and many faint, thicker along the Milky Way (section 9) |
 | `revealMask` | since 1.11, the dithered fade by which the built-in layers cross from one world into the next, for a solid material of your own |
 | `bodyDots`, `restOf` | since 1.14, for an animal that a component of your own poses and lights: `restOf(mesh, root)` gives the places of its corners at rest, `bodyDots(many)` turns its solid material into dots that sit on its skin, for whoever chose dots (Christmas Eve's team, The Veil's stag) |
@@ -120,7 +120,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.14.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.15.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -138,6 +138,7 @@ The SDK exports:
 | 1.12 | Real land. `scripts/build-relief.ts` works out what is seen from one place on earth from the survey's heights, and `reliefDome` with `landCover`, `landLit`, `levelCloud` and `hourColors` lets a level paint and light it live, shadows included. `stillLake` mirrors it, clear near its shores, with rings and breezes. Alpine Horizon uses all of it (section 9, "Real land and a still lake") |
 | 1.13 | Winter. `stillLake` takes `frozen`: the lake is ice, its surface stands still and mirrors as polished ice does, and what lies on it and in it is the level's own (`over`, `below`). `starField` gives the stars of a real sky. Frozen Kingdom uses both |
 | 1.14 | Water at another scale. `stillLake` takes `ripples` and `ringSize` (how large its waves and its rings are: a lake seen from high above, or one a giant wades in), `lean` (what else leans the surface: the wake of his steps) and `cast` (`MirrorCast`: what only the mirror has, and what it has not). `bodyDots` and `restOf` draw an animal of a component's own in dots. The Veil uses `lean` and the dots (section 9, "A wood in mist, and a giant in it") |
+| 1.15 | A river at night. `stillLake` takes `soft`, for water that is rough: a point of a choppy river takes in a long strip of the mirrored world, and with `soft: 1` all of it is averaged. A calm lake reads five places of it, which shows as grain where the water is stirred. Eternal City uses it, and draws the streaks of its fires itself (section 9, "Fires over black water") |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -1015,6 +1016,40 @@ The light of another sky (`hours.ts`, `sky.ts`):
 
 - **Look the facts up first.** They are stranger and better than what one would invent. Dust does with light the opposite of what air does: by day the sky of Mars is the colour of butterscotch, and round the rising sun it is blue. Long before sunrise high clouds of ice shine there like mother-of-pearl. The morning star is the earth, with the moon close beside it. The rotors of a helicopter may glow blue in the dusk, because dust charges them: that has been worked out, not yet seen, and here it is what lets one follow it at night.
 - **The same goes for the music.** A day on Mars is longer than ours by one part in thirty-six, so two clocks that play the same notes, one a little slower, meet again after thirty-seven days: that is the first track. Its two moons race round it at a rate of four to one: that is the second, a canon.
+
+### Fires over black water
+
+Rome on a night of festival, seen from a boat on the Tiber: two banks with temples and houses, a fire on every post of the quays, an aqueduct behind them, a galley that rows to the music, and in the morning a sun that climbs down the columns. Eternal City is the example for a town that is lit by its own fires, for water that draws every lamp out into a streak, and for the sky of another century.
+
+1. **`place.ts`** says where everything stands, in metres: the viewer's eye is over 0,0 and 4.08 m above the river, and a metre is 3 units of the game. It has how each part of the city is turned and set down, every fire, the moon and the sun, the aqueduct, the galley and the trees. Builder, shaders and tests read it, so it imports nothing from the SDK.
+2. **`scripts/build-city.ts`** makes everything else out of the downloads. Its header lists the steps; those that work out light need Blender. Run `cut light` again when a bank or a fire moves, and `arches`, `galley`, `trees`, `shore` or `stars` when their own part of `place.ts` does.
+
+The city (`city.ts`):
+
+- **One model, two banks.** A model of a whole district is made to be looked at from one side. `scripts/city-shape.ts` cuts it along straight lines (`cutAt`), `laid` turns each part and sets it down where it looks best from the river, `seenBy` leaves out every face that cannot be seen from there, and `roomsFor` packs what is left of its picture anew: near walls keep all their points, far ones get fewer.
+- **Take the old light out before you put a new one in.** Many models have light painted on them: a sun from the front left, a blue sky, the shadow under every awning. Another sun would throw a second shadow beside the painted one, and at night such a model looks like a photograph of noon that was made dark. `bare` works out the same light on the same model and divides the picture by it. Where the painted sun stood is found by trying, until both shadows lie on each other.
+- **Light from many fires, each kind by itself.** Six kinds of light lie in two pictures: moon, sky and the torches on the quay in one, stalls and temple, altars and the round temple in the other. The shader multiplies each with how strongly its fires burn just now. So they flicker, flare up and are put out one kind after the other, and all the stone around follows, for the price of two reads. Lamps in the scene would cost more, and would light the blocks as well.
+- **A wave of fire that runs along the quay** needs no light of its own either. A torch reaches only a few metres, so the shader asks how far along the quay a stone lies and gives it the light of the torch that stands there (`alongQuay`, `waveAt`).
+
+The river (`river.ts`, `waves.ts`) is a `stillLake`, and what is new is what it does with small lights:
+
+- **Do not mirror small lights: work them out.** A flame a few points wide in a mirrored picture, read through moving waves, comes back as single glaring points. So the flames are left out of the mirror (`cast: { never }`), and `glitter` asks for every lamp and every point of the water: how would the water have to lean here to throw this lamp into the eye, and how often does it lean like that? Streaks come of it by themselves, long and narrow on calm water, broad in the wind, each pointing at the viewer.
+- **Waves finer than a point of the picture are roughness.** `wavesAt` fades every wave out where it would be only a few points long, and `roughAt` makes the water rougher by just as much. A streak then grows out of the near glitter into the far shine without a seam, and nothing sparkles like grain.
+- **Average what a point takes in** (`soft`, SDK 1.15). On the side of a wave one point of the picture mirrors a strip of the city that is dozens of points long. Read at a few places, that strip turns into speckle, and the speckle crawls. `stillLake` works out how long and how wide the strip is, from the slope of the ripples and from how fast the mirrored place changes from one point to the next, and lets the graphics card average along it (an anisotropic reading of the mirror's smaller copies). The water becomes silky, and it costs nothing one could measure.
+
+The galley (`galley.ts`, `rowing.ts`):
+
+- **Plain numbers first.** `Voyage` is where she is and how her oars stand, without a line of three.js. She gathers way and loses it slowly, leaves behind one bank and comes back from behind the other, and is never moved where one could see it. A test rows her round in a moment.
+- **Drawn to the beat, not thrown.** The drum of the music may pull her stroke forward or back by a little each time (`drum`). After a few bars the blades go in on the beat, and nobody has seen a jump.
+- **Ropes as lines** (`ropesOf` in `scripts/ship-ropes.ts`): never thinner than a point of the picture, but as faint as they are thin.
+
+What stands further off:
+
+- **Real hills again** (`shore.ts`): the Janiculum out of a map of the heights of Italy, as one sees it from the field of Mars. The trees and houses on it are small pictures of the level's own models, with a second picture of which way each of their points faces, so that the morning sun lights them from the side it comes from.
+- **Light in a crown** (`trees.ts`, `scripts/crown-light.ts`): the leaves are poured into a grid, and for each the builder works out in four numbers how much light gets through to it from any side. A cypress beside a fire is bright on that side and dark inside, without a shadow map.
+- **The sky has a date** (`sky.ts`, `scripts/night-sky.ts`): 31 May 204, two hours before midnight, looking south. The earth's axis has gone round a fourteenth of its circle since, so the stars of the Bright Star Catalogue and NASA's map of the Milky Way are turned to where they stood then. A Milky Way made of noise had looked like fog. The real one, with its dark lanes over the aqueduct, was right at once.
+
+Music for a place like this: **take what is really there, and say what is not.** Of the music of ancient Rome nothing has come down that one could play. From the Greek world of the same age there is one whole song, cut into a gravestone, and the first section of the default track plays it note for note, one lyre alone. Chords, second voices and drums are the level's own, and the comment over it says so. The other two tracks take an old form instead of an old tune: the metre in which Horace wrote the hymn for these games, and the thread that the three Fates spin, measure and cut (`songs.ts`).
 
 ### A wood against the light, and what lives in it
 

@@ -1,0 +1,18 @@
+{
+  "id": "bright-star-catalogue",
+  "kind": "star catalogue",
+  "name": "The Bright Star Catalogue, 5th Revised Ed. (Preliminary Version)",
+  "author": "Hoffleit D., Warren Jr W.H. (1991), Astronomical Data Center, NSSDC/ADC",
+  "page": "http://tdc-www.harvard.edu/catalogs/bsc5.html",
+  "licence": "Measured facts, published by the Astronomical Data Center for free use; no licence is stated",
+  "files": [
+    {
+      "path": "bsc5.dat.gz",
+      "url": "http://tdc-www.harvard.edu/catalogs/bsc5.dat.gz",
+      "md5": "839dec75ae8893cbaecea2e7922472fb",
+      "size": 590228,
+      "note": "not kept here; download it again from the URL into .cache/city/stars/"
+    }
+  ],
+  "usedIn": "content/stages/eternal-city/stars.json (scripts/build-city.ts stars): place, brightness and colour of 890 stars"
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "42befed15e8343488b3f3f127a6c9a5d",
+  "name": "Medieval Multi-Story Arch Bridge",
+  "page": "https://sketchfab.com/3d-models/medieval-multi-story-arch-bridge-42befed15e8343488b3f3f127a6c9a5d",
+  "author": {
+    "name": "Sereib",
+    "username": "Sereib",
+    "profile": "https://sketchfab.com/Sereib"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Medieval Multi-Story Arch Bridge\" by Sereib (https://sketchfab.com/3d-models/medieval-multi-story-arch-bridge-42befed15e8343488b3f3f127a6c9a5d), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 346984,
+  "vertices": 195387,
+  "animations": 0,
+  "files": [
+    {
+      "path": "arch-bridge.gltf.zip",
+      "md5": "280ebd92c2166dc3f7a4fbfdf8d65bff",
+      "size": 14844749,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -166,7 +166,7 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name
 | `content/shared/creatures/hammerheads.glb` | Sketchfab "Waltz of the sharks" by Eques_inferno (https://sketchfab.com/3d-models/waltz-of-the-sharks-a2120785dd7e43b797301413ba109c37); a school of 21 hammerheads circling (one 20 s clip), with nine light-beam planes (material `beam`) | CC BY 4.0 (attribution: Eques_inferno) |
 | `content/shared/creatures/eagle-ray.glb` | Sketchfab "Eagle stingray" by kenchoo (https://sketchfab.com/3d-models/eagle-stingray-4d615971858940f38703a1f1ffb370be), animated by kenchoo from "Stingray" by all of life (CC BY 4.0); packed and optimised; used in The Abyss, circling in breaks and on back-to-backs | CC BY 4.0 (attribution: kenchoo, all of life) |
 | `content/shared/creatures/flamingo.glb` | Sketchfab "Flamingosf" by kenchoo (https://sketchfab.com/3d-models/flamingosf-1e3177972173413c9533f59395bd4910), rebuilt by kenchoo from "American_flamingo_obj" by SAVIA_Colombia (https://sketchfab.com/3d-models/none-244fd81d3a7e4810826832e032b86ccf, CC BY 4.0); simplified from 13,588 to 11,998 triangles; used in Tradewind Cove, feeding in the shallows | CC BY 4.0 (attribution: kenchoo, SAVIA_Colombia) |
-| `content/shared/creatures/seagull.glb` | Sketchfab "Seagull" by Dayvable (https://sketchfab.com/3d-models/seagull-dc42ffc81c86480e9e7f7752fa134174); packed and optimised; used in Tradewind Cove and Folded Sky, flying past on QUADs and long combos | CC BY 4.0 (attribution: Dayvable) |
+| `content/shared/creatures/seagull.glb` | Sketchfab "Seagull" by Dayvable (https://sketchfab.com/3d-models/seagull-dc42ffc81c86480e9e7f7752fa134174); packed and optimised; used in Tradewind Cove and Folded Sky, flying past on QUADs and long combos, and in Eternal City, where four of them wheel over the houses by day | CC BY 4.0 (attribution: Dayvable) |
 | `content/shared/creatures/jaguar.glb` | Sketchfab "Jaguarsf" by kenchoo (https://sketchfab.com/3d-models/jaguarsf-194775ef066e41cf8f4e6f69608f3310), rebuilt by kenchoo from "Jaguar" by SAVIA_Colombia (CC BY 4.0); packed and optimised; used in Lost Kingdom as a particle body on the spillway ledge in builds and drops | CC BY 4.0 (attribution: kenchoo, SAVIA_Colombia) |
 | `content/shared/creatures/quetzal.glb` | Sketchfab "Quetzal Animation & Texture Test" by Christian-Gomez (https://sketchfab.com/3d-models/quetzal-animation-texture-test-b55517c209d74762b371bc6ce0d1e56f); packed and optimised; used in Lost Kingdom, crossing past the board on QUADs and back-to-backs | CC BY 4.0 (attribution: Christian-Gomez) |
 | `content/shared/creatures/akhal-teke.glb` | Sketchfab "Akhal-Teke Stallion — Rigged & Animated 3D Model" by Animal Animator (https://sketchfab.com/3d-models/akhal-teke-stallion-rigged-animated-3d-model-3d6e93ffd4154c308ee2e35cfde3bc42); simplified from 162,188 to 66,786 triangles; used in Last Frontier, galloping across the near plain on QUADs and long combos; in Star Atlas its shape in gold dots | CC BY 4.0 (attribution: Animal Animator) |
@@ -493,6 +493,33 @@ Made by `scripts/build-mars.ts` out of what has really been there. Each of the t
 | `content/stages/morning-on-mars/stands.json` | How high the ground lies under the two and how it leans, worked out by the builder | Original work for Prismfall |
 | `content/stages/morning-on-mars/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Morning on Mars: manifest and SDK module (the hours and their light, sky, clouds, dust, wind and whirlwind, how the canyon's rock is coloured, how the rover looks about and the helicopter flies, line clear: all computed) | Original work for Prismfall |
 
+### A night in ancient Rome (Eternal City)
+
+Made by `scripts/build-city.ts` (with `scripts/bake_city.py` in Blender) out of five Sketchfab models, all CC BY 4.0, whose records lie under their short names in `assets/external/sketchfab/`, and out of real measurements for what is further off:
+
+- `rome-river-side`: "Rome River Side" by Shahriar Shahrabi (https://sketchfab.com/3d-models/rome-river-side-8521d86dcd9043eba0b518ccab430d0f), both banks of the river with their temples, houses and quays;
+- `quadrireme`: "Quadrireme" by Kroko.blend (jaromir.ternavskiy) (https://sketchfab.com/3d-models/quadrireme-2bb1af64f1384bcda66f8626d7121b76), the galley;
+- `arch-bridge`: "Medieval Multi-Story Arch Bridge" by Sereib (https://sketchfab.com/3d-models/medieval-multi-story-arch-bridge-42befed15e8343488b3f3f127a6c9a5d), a piece of which, set down again and again, is the aqueduct;
+- `umbrella-pine`: "Umbrella Pine" by rhcreations (https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7);
+- `cypress`: "Cypress tree" by ElectroNick (https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1).
+- **The hills beyond the river** are the Janiculum and what lies south of it, CC BY 4.0: Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1
+- **The sky** is that over Rome on 31 May 204. The Milky Way comes from "Deep Star Maps 2020" (https://svs.gsfc.nasa.gov/4851/), credit NASA's Scientific Visualization Studio (Ernie Wright, USRA), public domain; the single stars from the Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991), http://tdc-www.harvard.edu/catalogs/bsc5.html.
+
+The gulls are the "Seagull" by Dayvable of section 2.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/eternal-city/models/city.glb`, `content/stages/eternal-city/textures/city.webp` | Parts of the district set down on both banks: only what can be seen from the river, its two pictures in one, without the sunlight they were painted with (4096 points wide) | CC BY 4.0 (attribution: Shahriar Shahrabi) |
+| `content/stages/eternal-city/textures/light-a.webp`, `content/stages/eternal-city/textures/light-b.webp`, `content/stages/eternal-city/light.json` | What every kind of fire, the moon and the open sky throw on them, worked out in Blender from those models | CC BY 4.0 (attribution: Shahriar Shahrabi) |
+| `content/stages/eternal-city/models/arches.glb`, `content/stages/eternal-city/textures/arches.webp`, `content/stages/eternal-city/textures/arches-a.webp`, `content/stages/eternal-city/textures/arches-b.webp`, `content/stages/eternal-city/arches.json` | A piece of the aqueduct, its colours, and the light on it for ten hours of the day and for its fires | CC BY 4.0 (attribution: Sereib) |
+| `content/stages/eternal-city/models/galley.glb`, `content/stages/eternal-city/textures/galley.webp`, `content/stages/eternal-city/textures/galley-a.webp`, `content/stages/eternal-city/textures/galley-b.webp`, `content/stages/eternal-city/galley.json`, `content/stages/eternal-city/rig.json` | The galley, one of her oars, her ropes as lines, her colours, and the light of the moon, the sky and her own lanterns on her | CC BY 4.0 (attribution: Kroko.blend (jaromir.ternavskiy)) |
+| `content/stages/eternal-city/models/trees.glb`, `content/stages/eternal-city/textures/trees.webp` | Both trees thinned out, their two pictures in one, and at every leaf how much of the sky it sees | CC BY 4.0 (attribution: rhcreations, ElectroNick) |
+| `content/stages/eternal-city/models/shore.glb` | The far shore: the land out of the map of heights, and where trees and houses stand on it | CC BY 4.0 (attribution: Tarquini and others, INGV) |
+| `content/stages/eternal-city/textures/far.webp`, `content/stages/eternal-city/textures/far-facing.webp`, `content/stages/eternal-city/far.json` | Small pictures of both trees and of houses and temples of the level, for the far shore, and which way each point of them faces | CC BY 4.0 (attribution: rhcreations, ElectroNick, Shahriar Shahrabi) |
+| `content/stages/eternal-city/textures/milky-way.webp` | The Milky Way as it stood there, 96 degrees wide (1536 x 544) | Public domain (NASA's Scientific Visualization Studio) |
+| `content/stages/eternal-city/stars.json` | Where 890 stars stood, how bright they are and in what colour | Original work for Prismfall, from the measurements of the Bright Star Catalogue |
+| `content/stages/eternal-city/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Eternal City: manifest and SDK module (the hours and their light, sky, river, fire and smoke, how the galley rows, line clear: all computed) | Original work for Prismfall |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -571,7 +598,7 @@ Real astronomical imagery behind Deep Cosmos, prepared with `scripts/space_asset
 |---|---|---|
 | `content/stages/celestial-drift/textures/milky_way.webp` | "The Milky Way panorama" (https://www.eso.org/public/images/eso0932a/), credit **ESO/S. Brunier**; the 6000 x 3000 all-sky original with point stars replaced by the smoothed background (the game draws crisp stars instead), turned so the galactic centre sits up and to the right of the board with the band tilted 30 degrees, written as a 6000 x 3000 equirectangular WebP (quality 90) | CC BY 4.0 (attribution: ESO/S. Brunier) |
 | `content/stages/celestial-drift/textures/gas_giant_map.webp` | "Cassini Best Maps of Jupiter", cylindrical map PIA07782 (https://images.nasa.gov/details/PIA07782), credit **NASA/JPL/Space Science Institute**; the 3601 x 1801 map with its flat polar filler rows replaced by a smooth continuation of the last imaged latitudes, resized to 4096 x 2048 (Lanczos), WebP quality 92. Used, with a cooler grade, as the surface of the ringed giant | Public domain (NASA imagery, NASA media usage guidelines) |
-| `content/shared/textures/full-moon.webp` | "CGI Moon Kit" (https://svs.gsfc.nasa.gov/4720/), the colours of the moon from the Wide Angle Camera of the Lunar Reconnaissance Orbiter, credit **NASA's Scientific Visualization Studio**; the side that looks at the earth, laid round a ball and seen from here, 512 px (`scripts/build-christmas.ts moon`); used in Christmas Eve and The Veil | Public domain (NASA imagery, NASA media usage guidelines) |
+| `content/shared/textures/full-moon.webp` | "CGI Moon Kit" (https://svs.gsfc.nasa.gov/4720/), the colours of the moon from the Wide Angle Camera of the Lunar Reconnaissance Orbiter, credit **NASA's Scientific Visualization Studio**; the side that looks at the earth, laid round a ball and seen from here, 512 px (`scripts/build-christmas.ts moon`); used in Christmas Eve, The Veil and Night Train | Public domain (NASA imagery, NASA media usage guidelines) |
 
 The rings of the giant are not an image: their radial profile is generated in code from Saturn's published ring radii (`src/rendering/environments/components/ringProfile.ts`).
 
@@ -638,6 +665,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/christmas-eve/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/morning-on-mars/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/morning-on-mars/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/eternal-city/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/eternal-city/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -706,6 +735,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/morning-on-mars/music/main.ts` | "A Sol Is Longer Than a Day", authored composition | Original work for Prismfall |
 | `content/stages/morning-on-mars/music/fear-and-dread.ts` | "Fear and Dread", authored composition | Original work for Prismfall |
 | `content/stages/morning-on-mars/music/five-steps.ts` | "Five Steps in the Dust", authored composition over the rhythm and three notes of "Mars, the Bringer of War" from "The Planets" by Gustav Holst (1914; he died in 1934) | Original work for Prismfall; the rhythm and the three notes are in the public domain |
+| `content/stages/eternal-city/music/main.ts`, `content/stages/eternal-city/songs.ts` | "While You Live, Shine", authored arrangement of the song from the gravestone of Seikilos (first or second century; the stone is in the National Museum of Denmark) | Original work for Prismfall; the song is in the public domain |
+| `content/stages/eternal-city/music/three-times-nine.ts` | "Three Times Nine", authored composition in the metre of the Carmen Saeculare by Horace (17 BC); none of his words are sung | Original work for Prismfall |
+| `content/stages/eternal-city/music/spin-measure-cut.ts` | "Spin, Measure, Cut", authored composition | Original work for Prismfall |
 
 ## 8. Other content data and code
 
@@ -765,6 +797,8 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/usgs/gates-arctic-pass/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Gates of the Arctic, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ius-chasma/source.json` (the heights, 172 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-mars.ts`) | Elevations of Ius Chasma on Mars out of eight maps: the download record | CC0 1.0 (USGS, NASA); the HRSC part of the coarse map CC BY-SA 3.0 IGO (ESA/DLR/FU Berlin) |
 | `assets/external/nasa/perseverance/source.json`, `assets/external/nasa/ingenuity/source.json` (the models, 13.5 MB, are git-ignored and downloaded again from the URLs in them) | NASA's models of the rover and its helicopter, unmodified: the download records | Public domain (NASA/JPL-Caltech) |
+| `assets/external/ingv/tinitaly-rome/source.json` (the heights, 44 MB, are kept in the git-ignored `.cache/city/`) | Elevations of Rome, TINITALY 1.1: the download record | CC BY 4.0 (Tarquini and others, INGV) |
+| `assets/external/nasa/deep-star-maps-2020/source.json`, `assets/external/yale/bright-star-catalogue/source.json` (the map, 137 MB, and the list of stars are kept in the git-ignored `.cache/city/`) | Map of the Milky Way and catalogue of the bright stars, unmodified: the download records | Public domain (NASA's Scientific Visualization Studio); the catalogue is a list of measured facts |
 | `assets/external/pgc/geldingadalir-arctic-2m/source.json`, `assets/external/lmi/reykjanes-islandsdem-10m/source.json` (the heights, 42 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-eruption.ts`) | Elevations round Geldingadalir and of the Reykjanes peninsula, Iceland: the download records | CC BY 4.0 (Polar Geospatial Center; National Land Survey of Iceland) |
 | `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden, the snow of Christmas Eve and the lava of Ember Core; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |

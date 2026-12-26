@@ -1,5 +1,5 @@
-import { CircleGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector4, type Node } from 'three/webgpu';
-import { cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, exp, length, max, normalize, positionWorld, reflect, reflector, sqrt, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
+import { CircleGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector4, type Node, type RenderTarget } from 'three/webgpu';
+import { abs, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, dFdx, dFdy, exp, length, max, normalize, positionWorld, reflect, reflector, sqrt, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
 import type { EnvironmentContext } from '../../../sdk/types';
 import { bakedNoise } from '../../shaders/bakedNoise';
 import { noBloom } from '../../shaders/uniforms';
@@ -100,6 +100,12 @@ export interface LakeOptions {
   readonly lean?: (at: V3) => V2;
   /** What only the mirror has, and what it has not (SDK 1.14). */
   readonly cast?: MirrorCast;
+  /**
+   * For rough water (SDK 1.15). On a choppy river a single point of the picture takes in a long strip of the
+   * mirrored world. A calm lake reads a few places of it, which shows as grain here; with this the whole strip
+   * is averaged, so many times as long as the ripples make it (1 = as they do, 0 = the way of a calm lake).
+   */
+  readonly soft?: number;
 }
 
 export interface StillLake {
@@ -118,7 +124,17 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
   group.name = 'lake';
 
   const detail = ctx.quality.detail;
-  const mirror = reflector({ resolutionScale: (o.resolution ?? 0.6) * (detail === 'low' ? 0.6 : detail === 'medium' ? 0.8 : 1), bounces: false });
+  const mirror = reflector({ resolutionScale: (o.resolution ?? 0.6) * (detail === 'low' ? 0.6 : detail === 'medium' ? 0.8 : 1), bounces: false, generateMipmaps: !!o.soft });
+  if (o.soft) {
+    // Long narrow strips of it are read: the graphics card takes several readings along each.
+    const base = mirror.reflector as unknown as { getRenderTarget(camera: unknown): RenderTarget };
+    const target = base.getRenderTarget.bind(base);
+    base.getRenderTarget = (camera) => {
+      const made = target(camera);
+      made.texture.anisotropy = detail === 'low' ? 4 : detail === 'medium' ? 8 : 16;
+      return made;
+    };
+  }
   mirror.target.rotateX(-Math.PI / 2);
   mirror.target.position.y = o.y;
   group.add(mirror.target);
@@ -139,20 +155,33 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
   };
   const slope = v2(ripple(13, 0.17, 1).mul(0.8).add(ripple(3.7, 0.34, 2).mul(0.9)).add(ripple(1.1, 0.6, 3).mul(0.8)).mul(stir).add(o.frozen ? vec2(0, 0) : rings.slopeAt(v2(at.xz)).mul(0.1)).add(o.lean ? o.lean(at) : vec2(0, 0)));
 
-  /** The mirrored picture as a surface that leans by `lean` shows it. */
-  const seen = (lean: V2): V3 => {
+  /** Where in the mirrored picture the light comes from that a surface throws back which leans by `lean`. */
+  const placeOf = (lean: V2): V2 => {
     const back = v3(reflect(dir, normalize(vec3(lean.x.negate(), 1, lean.y.negate()))));
     // The mirrored view is the view of the world upside down: where its ray for this direction lies.
     const view = cameraViewMatrix.mul(vec4(back.x, back.y.negate(), back.z, 0)).xyz;
     const clip = cameraProjectionMatrix.mul(vec4(view, 1));
     const ndc = clip.xy.div(max(clip.w, 1e-3));
-    const place = vec2(ndc.x.mul(0.5).add(0.5), ndc.y.mul(-0.5).add(0.5));
-    return v3((mirror as unknown as { sample(uv: unknown): V4 }).sample(clamp(place, 0.002, 0.998).flipX()).rgb);
+    return v2(vec2(ndc.x.mul(0.5).add(0.5), ndc.y.mul(-0.5).add(0.5)));
   };
   const spread = f(stir.mul(1.5));
   const taps: readonly (readonly [number, number])[] = detail === 'low' ? [[0, 1]] : [[-1.7, 0.13], [-0.75, 0.22], [0, 0.3], [0.75, 0.22], [1.7, 0.13]];
   let picture: V3 = v3(vec3(0, 0, 0));
-  for (const [k, weight] of taps) picture = v3(picture.add(seen(v2(slope.add(vec2(0, spread.mul(k))))).mul(weight)));
+  const read = (place: V2): V4 & { grad(x: V2, y: V2): V4 } => (mirror as unknown as { sample(uv: unknown): V4 & { grad(x: V2, y: V2): V4 } }).sample(clamp(place, 0.002, 0.998).flipX());
+  let strip: V2 | null = null;
+  if (o.soft) {
+    // What one reading stands for: the way to the next one, what a point of the picture takes in of the waves that
+    // can be seen, and to the sides what the ripples throw there (the less, the flatter one looks over the water).
+    const own = v2(placeOf(slope).toVar());
+    const step = v2(abs(placeOf(v2(slope.add(vec2(0, spread.mul(0.75))))).sub(placeOf(v2(slope.sub(vec2(0, spread.mul(0.75))))))).mul(taps.length > 1 ? 0.6 : 1.3));
+    const waves = v2(abs(dFdx(own)).add(abs(dFdy(own))));
+    const across = f((cameraProjectionMatrix as unknown as { element(i: number): V4 }).element(0).x);
+    strip = v2(step.add(waves).add(vec2(spread.mul(dir.y.negate()).mul(across).mul(2), 0)).mul(o.soft).toVar());
+  }
+  for (const [k, weight] of taps) {
+    const one = read(placeOf(v2(slope.add(vec2(0, spread.mul(k))))));
+    picture = v3(picture.add(v3((strip ? one.grad(v2(vec2(strip.x, 0)), v2(vec2(0, strip.y))) : one).rgb).mul(weight)));
+  }
 
   // Water throws back little of what one sees looking down on it, and everything at a glance.
   const facing = f(clamp(dir.y.negate().add(slope.y.mul(dir.z).mul(-1).div(far.div(140).add(1))), 0, 1));

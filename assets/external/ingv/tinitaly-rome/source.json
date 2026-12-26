@@ -1,0 +1,20 @@
+{
+  "name": "tinitaly-rome",
+  "title": "Heights of Rome: tile w46075_s10 of TINITALY 1.1, a height every 10 m (WGS 84, UTM zone 32 N)",
+  "author": "Istituto Nazionale di Geofisica e Vulcanologia (INGV)",
+  "cite": "Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1",
+  "doi": "https://doi.org/10.13127/tinitaly/1.1",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://tinitaly.pi.ingv.it/",
+  "files": [
+    {
+      "path": "w46075_s10.zip",
+      "url": "https://tinitaly.pi.ingv.it/data_1.1/w46075_s10/w46075_s10.zip",
+      "md5": "6d3f0bbb7c374e01e651a40a8bf909af",
+      "size": 43547785,
+      "note": "not kept here; download it again from the URL into .cache/city/dem/ and unpack it into .cache/city/dem/unzipped/w46075_s10/"
+    }
+  ],
+  "usedIn": "content/stages/eternal-city/models/shore.glb (scripts/build-city.ts shore)"
+}

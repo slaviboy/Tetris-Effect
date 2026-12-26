@@ -41,6 +41,8 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'dark-storm': { progress: 0.03, at: 27, pieces: 17, quad: 1.2 },
   'enchanted-wilderness': { progress: 0.03, at: 30, pieces: 17, quad: 2.6 },
   'morning-on-mars': { progress: 0.3, at: 30, pieces: 17, quad: 4.2 },
+  'eternal-city': { progress: 0.03, at: 30, pieces: 17, quad: 2.8 },
+  'night-train': { progress: 0.03, at: 25, pieces: 9 },
   'alpine-horizon': { progress: 0.42, at: 36, pieces: 17 },
   'wall-of-sand': { progress: 0.45, at: 30, pieces: 18 },
 };

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "description": "Rome keeps its feast to the music. The fire in the round temple breathes with the bass, the flames on the quays with the whole of the sound, and every phrase sends a wave of fire along both banks. The river runs livelier as the music does, its streaks of light and the stars glitter with the treble. When the music breaks out the altars flare up and the galley raises her oars; when it changes she rows away, and comes back later. By day gulls come past now and then.",
+  "classes": {
+    "city.vesta": "light",
+    "city.fires": "light",
+    "river.stir": "motion",
+    "river.streaks": "light",
+    "sky.glow": "light",
+    "sky.way": "light",
+    "sky.starlight": "particles",
+    "galley.billow": "motion",
+    "smoke.thick": "atmosphere",
+    "shore.lamps": "light"
+  },
+  "music": [
+    { "layer": "city", "target": "vesta", "drive": "body", "amount": 0.9, "mode": "add", "role": "large" },
+    { "layer": "city", "target": "vesta", "drive": "beat", "amount": 0.22, "mode": "add", "role": "beat" },
+    { "layer": "city", "target": "fires", "drive": "swell", "amount": 0.7, "mode": "add", "role": "large" },
+    { "layer": "city", "target": "fires", "drive": "motion", "amount": 0.45, "mode": "add", "role": "mid" },
+    { "layer": "river", "target": "stir", "drive": "intensity", "amount": 0.4, "role": "section" },
+    { "layer": "river", "target": "stir", "drive": "swell", "amount": 0.2, "role": "large" },
+    { "layer": "river", "target": "streaks", "drive": "detail", "amount": 0.35, "role": "mid" },
+    { "layer": "sky", "target": "way", "drive": "intensity", "amount": 0.35, "role": "section" },
+    { "layer": "sky", "target": "glow", "drive": "swell", "amount": 0.12, "mode": "add", "role": "large" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "galley", "target": "billow", "drive": "swell", "amount": 0.7, "role": "large" },
+    { "layer": "smoke", "target": "thick", "drive": "intensity", "amount": 0.35, "role": "section" },
+    { "layer": "shore", "target": "lamps", "drive": "shimmer", "amount": 0.5, "role": "fine" }
+  ],
+  "events": [
+    { "layer": "city", "on": "music:phrase", "action": "burst", "quantize": "bar", "cooldown": 6 },
+    { "layer": "city", "on": "music:accent", "action": "pass", "quantize": "beat", "cooldown": 11 },
+    { "layer": "city", "on": "music:drop", "action": "pass", "quantize": "bar", "cooldown": 30 },
+    { "layer": "galley", "on": "music:drop", "action": "show", "quantize": "bar", "cooldown": 40 },
+    { "layer": "galley", "on": "music:section", "action": "pass", "quantize": "bar", "cooldown": 30 },
+    { "layer": "gulls-near", "on": "clear>=4", "action": "pass", "quantize": "bar", "cooldown": 10 },
+    { "layer": "gulls-near", "on": "combo>=4", "action": "pass", "quantize": "bar", "cooldown": 20 },
+    { "layer": "gulls-near", "on": "ambient", "every": [35, 70], "action": "pass", "quantize": "bar", "cooldown": 15 }
+  ]
+}

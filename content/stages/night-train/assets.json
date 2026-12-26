@@ -307,6 +307,13 @@
       "author": "LOLIPOP, Georgeous",
       "source": "https://sketchfab.com/3d-models/realistic-fir-trees-pack-lods-gameready-f58e8b6d733e4b0586e5b7db847b89e7, https://sketchfab.com/3d-models/spruce-tree-7a5db417827244d98827459bce0cc944, https://sketchfab.com/3d-models/larch-tree-d027dae8c92544d79b946edcea98deca",
       "purpose": "the far woods"
+    },
+    {
+      "path": "../../shared/textures/full-moon.webp",
+      "license": "Public domain",
+      "author": "NASA's Scientific Visualization Studio",
+      "source": "https://svs.gsfc.nasa.gov/4720/",
+      "purpose": "the moon"
     }
   ]
 }

@@ -1,0 +1,671 @@
+{
+  "schemaVersion": 1,
+  "id": "eternal-city",
+  "name": "Eternal City",
+  "description": "Rome on a night of festival, seen from the river. Fires burn on every quay and before both temples, a galley lies under the aqueduct, and in the morning the sun climbs down the columns.",
+  "order": 24,
+  "tags": [
+    "city",
+    "night",
+    "water",
+    "dawn"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "requires": {
+    "sdk": "^1.15.0"
+  },
+  "palette": {
+    "accent": "#d8307e",
+    "secondary": "#ffb45a",
+    "highlight": "#fff0dc",
+    "fog": "#1a2440",
+    "plate": "#06060c"
+  },
+  "fog": {
+    "color": "#24304c",
+    "density": 0.0008
+  },
+  "backdrop": {
+    "top": "#0a1230",
+    "bottom": "#2a1a14",
+    "glow": "#ffa050"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffe8d0",
+      "intensity": 1.5,
+      "azimuth": -60,
+      "elevation": 50
+    },
+    "rim": {
+      "color": "#ffb070",
+      "intensity": 1.2
+    },
+    "ambient": {
+      "sky": "#6a76a8",
+      "ground": "#4a3020",
+      "intensity": 0.85
+    },
+    "accents": [
+      {
+        "color": "#ffa050",
+        "intensity": 9,
+        "x": 9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#8fa8ff",
+        "intensity": 8,
+        "x": -9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.22
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.06,
+    "tint": [
+      1.01,
+      1,
+      0.99
+    ],
+    "vignette": 0.36,
+    "bloomThreshold": 0.32,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.35,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#d62a80",
+      "O": "#da3688",
+      "T": "#cc2078",
+      "S": "#d8287a",
+      "Z": "#c81a6e",
+      "J": "#d0247c",
+      "L": "#dc3280"
+    }
+  },
+  "clearWave": {
+    "far": 360,
+    "travel": 2.4
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "romeSky",
+        "params": {}
+      },
+      {
+        "id": "river",
+        "type": "romeRiver",
+        "params": {}
+      },
+      {
+        "id": "shore",
+        "type": "romeShore",
+        "params": {}
+      },
+      {
+        "id": "aqueduct",
+        "type": "romeAqueduct",
+        "params": {}
+      },
+      {
+        "id": "galley",
+        "type": "romeGalley",
+        "params": {}
+      },
+      {
+        "id": "city",
+        "type": "romeCity",
+        "params": {}
+      },
+      {
+        "id": "trees",
+        "type": "romeTrees",
+        "params": {}
+      },
+      {
+        "id": "gulls",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/seagull.glb",
+          "render": "particles",
+          "solid": {
+            "exposure": 1.1,
+            "light": {
+              "fill": {
+                "color": "#cfe0ff",
+                "strength": 0.3
+              },
+              "rim": {
+                "color": "#ffe2b8",
+                "strength": 0.4,
+                "width": 0.4
+              }
+            }
+          },
+          "animation": {
+            "clip": "ArmatureAction.006",
+            "speed": 1.15,
+            "vary": 0.12
+          },
+          "reveal": {
+            "from": 0.3,
+            "to": 0.38,
+            "unlock": 2,
+            "hold": 24
+          },
+          "instances": [
+            {
+              "position": [
+                -97.5,
+                62.7,
+                -155.6
+              ],
+              "yaw": 90,
+              "scale": 4.4,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -122.9,
+                  64.1,
+                  -158.6
+                ],
+                "via": [
+                  [
+                    -75.7,
+                    61.1,
+                    -166.3
+                  ],
+                  [
+                    -67.5,
+                    59.9,
+                    -185.8
+                  ],
+                  [
+                    -76.9,
+                    59.8,
+                    -204.9
+                  ],
+                  [
+                    -99.4,
+                    60.7,
+                    -214.7
+                  ],
+                  [
+                    -124.6,
+                    62.3,
+                    -210.6
+                  ],
+                  [
+                    -140.6,
+                    63.8,
+                    -194.5
+                  ],
+                  [
+                    -139.9,
+                    64.5,
+                    -174.0
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 20,
+                "phase": 0.0,
+                "bank": 26
+              }
+            },
+            {
+              "position": [
+                -77.5,
+                67.3,
+                -199.1
+              ],
+              "yaw": 90,
+              "scale": 4.0,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -64.6,
+                  66.9,
+                  -184.8
+                ],
+                "via": [
+                  [
+                    -97.7,
+                    68.6,
+                    -202.7
+                  ],
+                  [
+                    -115.6,
+                    70.2,
+                    -193.7
+                  ],
+                  [
+                    -123.0,
+                    71.4,
+                    -176.5
+                  ],
+                  [
+                    -116.3,
+                    71.6,
+                    -159.0
+                  ],
+                  [
+                    -98.7,
+                    70.8,
+                    -149.5
+                  ],
+                  [
+                    -78.5,
+                    69.2,
+                    -152.4
+                  ],
+                  [
+                    -65.0,
+                    67.7,
+                    -166.3
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 19,
+                "phase": 0.43,
+                "bank": 26
+              }
+            },
+            {
+              "position": [
+                -148.1,
+                78.8,
+                -214.1
+              ],
+              "yaw": 90,
+              "scale": 4.3,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -147.1,
+                  79.5,
+                  -189.5
+                ],
+                "via": [
+                  [
+                    -131.7,
+                    77.3,
+                    -233.5
+                  ],
+                  [
+                    -105.6,
+                    75.7,
+                    -238.7
+                  ],
+                  [
+                    -82.1,
+                    74.8,
+                    -227.1
+                  ],
+                  [
+                    -72.0,
+                    74.9,
+                    -204.3
+                  ],
+                  [
+                    -80.2,
+                    76.1,
+                    -180.9
+                  ],
+                  [
+                    -102.8,
+                    77.7,
+                    -167.8
+                  ],
+                  [
+                    -129.2,
+                    79.1,
+                    -171.2
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 22,
+                "phase": 0.71,
+                "bank": 26
+              }
+            },
+            {
+              "position": [
+                -59.2,
+                51.5,
+                -217.2
+              ],
+              "yaw": 90,
+              "scale": 4.1,
+              "snapToGround": false,
+              "walk": {
+                "to": [
+                  -58.8,
+                  50.7,
+                  -235.7
+                ],
+                "via": [
+                  [
+                    -74.1,
+                    53.0,
+                    -203.3
+                  ],
+                  [
+                    -96.4,
+                    54.6,
+                    -200.5
+                  ],
+                  [
+                    -115.7,
+                    55.4,
+                    -210.1
+                  ],
+                  [
+                    -123.0,
+                    55.2,
+                    -227.6
+                  ],
+                  [
+                    -114.8,
+                    54.0,
+                    -244.8
+                  ],
+                  [
+                    -95.0,
+                    52.3,
+                    -253.7
+                  ],
+                  [
+                    -72.9,
+                    51.1,
+                    -250.1
+                  ]
+                ],
+                "closed": true,
+                "smooth": true,
+                "speed": 20.5,
+                "phase": 0.3,
+                "bank": 26
+              }
+            }
+          ],
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 1700,
+            "even": true,
+            "size": 0.13,
+            "brightness": 1.25,
+            "tint": "#fff6ea",
+            "colorMix": 0.08,
+            "shading": 0.45,
+            "light": [
+              -0.75,
+              0.5,
+              0.4
+            ],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.05,
+            "spread": 2,
+            "wind": [
+              -0.8,
+              0.4,
+              0
+            ],
+            "clearWave": 0.4,
+            "seed": 6,
+            "occlude": {
+              "fill": 0.88,
+              "color": "#c4c8d0"
+            },
+            "glow": {
+              "color": "#fff0d8",
+              "textureMix": 0.25,
+              "core": 0.3,
+              "edge": 1.2,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.03,
+              "shedLife": 2,
+              "shedSpread": 0.6,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.55,
+              "size": 1.2,
+              "brightness": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "gulls-near",
+        "type": "model",
+        "params": {
+          "src": "/content/shared/creatures/seagull.glb",
+          "render": "particles",
+          "solid": {
+            "exposure": 1.1,
+            "light": {
+              "fill": {
+                "color": "#cfe0ff",
+                "strength": 0.3
+              },
+              "rim": {
+                "color": "#ffe2b8",
+                "strength": 0.4,
+                "width": 0.4
+              }
+            }
+          },
+          "animation": {
+            "clip": "ArmatureAction.006",
+            "speed": 1.3,
+            "vary": 0.12
+          },
+          "reveal": {
+            "from": 0.3,
+            "to": 0.38,
+            "unlock": 2,
+            "hold": 24
+          },
+          "instances": [
+            {
+              "position": [
+                0,
+                78.3,
+                -239
+              ],
+              "yaw": 90,
+              "scale": 3.3,
+              "snapToGround": false,
+              "pass": true
+            },
+            {
+              "position": [
+                0,
+                78.3,
+                -239
+              ],
+              "yaw": 90,
+              "scale": 3.0,
+              "snapToGround": false,
+              "pass": true
+            },
+            {
+              "position": [
+                0,
+                78.3,
+                -239
+              ],
+              "yaw": 90,
+              "scale": 3.15,
+              "snapToGround": false,
+              "pass": true
+            }
+          ],
+          "pass": {
+            "duration": 8,
+            "distance": [
+              20,
+              150
+            ],
+            "height": 0.42,
+            "margin": 0.18,
+            "side": "alternate",
+            "direction": "in"
+          },
+          "particles": {
+            "style": "glowEdges",
+            "blend": "normal",
+            "count": 6000,
+            "even": true,
+            "size": 0.06,
+            "brightness": 1.25,
+            "tint": "#fff6ea",
+            "colorMix": 0.08,
+            "shading": 0.45,
+            "light": [
+              -0.75,
+              0.5,
+              0.4
+            ],
+            "crisp": 0.85,
+            "texels": 512,
+            "jitter": 0,
+            "bloom": 0.05,
+            "spread": 2,
+            "wind": [
+              -0.8,
+              0.4,
+              0
+            ],
+            "clearWave": 0.4,
+            "seed": 6,
+            "occlude": {
+              "fill": 0.88,
+              "color": "#c4c8d0"
+            },
+            "glow": {
+              "color": "#fff0d8",
+              "textureMix": 0.25,
+              "core": 0.3,
+              "edge": 1.2,
+              "twinkle": 0.4,
+              "sparkle": 0.08,
+              "drift": 0.02,
+              "flow": 0.2,
+              "flowRate": 0.08,
+              "shed": 0.03,
+              "shedLife": 2,
+              "shedSpread": 0.6,
+              "breathe": 0.3,
+              "shimmer": 0.4,
+              "overlay": 0.55,
+              "size": 1.2,
+              "brightness": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "fires",
+        "type": "romeFires",
+        "params": {}
+      },
+      {
+        "id": "smoke",
+        "type": "romeSmoke",
+        "params": {}
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "romeRosesAway",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "petals",
+      "params": {
+        "colors": [
+          "#e0285a",
+          "#ff5a78",
+          "#ffb0a8",
+          "#ffd28a"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 96,
+    "beatsPerBar": 3,
+    "tracks": [
+      {
+        "id": "eternal-city-shine",
+        "title": "While You Live, Shine",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "eternal-city-three-times-nine",
+        "title": "Three Times Nine",
+        "kind": "composition",
+        "src": "music/three-times-nine.ts",
+        "bpm": 112
+      },
+      {
+        "id": "eternal-city-spin-measure-cut",
+        "title": "Spin, Measure, Cut",
+        "kind": "composition",
+        "src": "music/spin-measure-cut.ts",
+        "bpm": 132
+      }
+    ],
+    "defaultTrack": "eternal-city-shine"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.6
+  },
+  "sfx": {
+    "preset": "oasis",
+    "material": "mineral"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg",
+  "module": "stage.ts"
+}

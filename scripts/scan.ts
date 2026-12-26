@@ -5,7 +5,7 @@
  */
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { type Document, NodeIO } from '@gltf-transform/core';
+import { type Accessor, Document, type Material, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { quantize, reorder } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
@@ -241,6 +241,23 @@ export async function gather(piece: Soup, files: readonly string[], wide: number
 }
 
 // ---------------------------------------------------------------- writing
+
+/** A model being put together out of heaps of triangles, one node for each; `shape`: only where it is. */
+export function modelOf(): { readonly doc: Document; put(name: string, soup: Soup, material: string, shape?: 'shape'): void } {
+  const doc = new Document();
+  const [buffer, scene] = [doc.createBuffer(), doc.createScene()];
+  const materials = new Map<string, Material>();
+  const values = (type: 'SCALAR' | 'VEC2' | 'VEC3', array: Float32Array | Uint32Array): Accessor => doc.createAccessor().setType(type).setArray(array as Float32Array<ArrayBuffer>).setBuffer(buffer);
+  return {
+    doc,
+    put(name, s, material, shape) {
+      const paint = materials.get(material) ?? materials.set(material, doc.createMaterial(material)).get(material)!;
+      const mesh = doc.createPrimitive().setIndices(values('SCALAR', s.index)).setMaterial(paint).setAttribute('POSITION', values('VEC3', s.position));
+      if (!shape) mesh.setAttribute('NORMAL', values('VEC3', s.normal)).setAttribute('TEXCOORD_0', values('VEC2', s.uv));
+      scene.addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(mesh)));
+    },
+  };
+}
 
 /** Packs a model's numbers and writes it. `packed`: only the attributes of these names are given fewer bits (all, if left out). */
 export async function writeModel(doc: Document, file: string, packed?: RegExp): Promise<void> {

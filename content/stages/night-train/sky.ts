@@ -1,4 +1,4 @@
-import { AdditiveBlending, BackSide, Color, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry, Vector3 } from 'three/webgpu';
+import { AdditiveBlending, BackSide, Color, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, SRGBColorSpace, SphereGeometry, TextureLoader, Vector3 } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, length, max, mix, mrt, normalize, pow, positionWorld, screenCoordinate, sin, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
 import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
 import { skyDirection } from './hours';
@@ -30,8 +30,10 @@ type Params = z.infer<typeof schema>;
 
 /** How far away the stars and the moon are drawn: nearly at the edge of what the camera sees. */
 const DOME = 1500;
+/** The real moon, for a world with solid things. */
+const MOON_PHOTO = '/content/shared/textures/full-moon.webp';
 
-/** The dark plains of the moon: where they lie on its face (−1..1), how wide, how dark. */
+/** The dark plains of the moon in dots: where they lie on its face (−1..1), how wide, how dark. */
 const MARIA: readonly (readonly [number, number, number, number])[] = [
   [-0.26, 0.42, 0.27, 0.75],
   [0.21, 0.38, 0.17, 0.8],
@@ -194,8 +196,14 @@ export const skyLayer: ComponentFactory<Params> = {
         .add(lining.mul(nearSun).mul(0.5)),
     );
     sky = as<V3>(sky.add(cloudLight.mul(veil)));
-    // The moon lights the air around it. Its face is dots over a faint disc, or a real one with its plains, rays and craters.
+    // The moon lights the air around it. Its face is dots over a faint disc, or a photograph of it.
     const solid = ctx.quality.objects === 'solid';
+    const url = solid ? ctx.assets.url(MOON_PHOTO) : null;
+    const photo = url ? await new TextureLoader().loadAsync(url) : null;
+    if (photo) {
+      photo.colorSpace = SRGBColorSpace;
+      photo.minFilter = LinearMipmapLinearFilter;
+    }
     const toMoon = dot(dir, u.moon).max(0);
     const air = pow(toMoon, 900).mul(0.16).add(pow(toMoon, 130).mul(0.05)).mul(u.moonlight);
     const face0 = moonPlane(skyDirection(line.weather.moon[0], line.weather.moon[1]));
@@ -211,18 +219,9 @@ export const skyLayer: ComponentFactory<Params> = {
       const right = new Vector3(0, 1, 0).cross(m).normalize().negate();
       const upwards = m.clone().cross(right).normalize().negate();
       const part = (v: Vector3): F => as<F>(awayFrom.mul(v.dot(face0.away)).add(acrossIt.mul(v.dot(face0.across))));
-      const [mx, my] = [part(right), part(upwards)];
-      const plains = MARIA.reduce<F>((most, [x, y, w, k]) => as<F>(max(most, exp(mx.sub(x).mul(mx.sub(x)).add(my.sub(y).mul(my.sub(y))).div(-w * w)).mul(k))), as<F>(float(0)));
-      const rock = (k: number, dx: number): V4 => as<V4>(texture(line.map, vec2(mx.mul(k).add(dx), my.mul(k).add(dx * 0.7))).level(float(0)));
-      const fine = rock(0.31, 0.2).x.mul(0.5).add(rock(0.83, 0.55).w.mul(0.35)).add(rock(1.9, 0.1).x.mul(0.2));
-      // The rays of the young crater in the south.
-      const [rx, ry] = [mx.add(0.13), my.add(0.68)];
-      const rays = pow(sin(as<F>(rx.atan(ry)).mul(7).add(fine.mul(3))).abs(), 9).mul(exp(length(vec2(rx, ry)).mul(-1.9))).mul(0.32).add(exp(length(vec2(rx, ry)).mul(-13)).mul(0.5));
-      const plain = plains.add(fine.mul(0.34)).clamp(0, 1);
-      const r2 = fromCentre.mul(fromCentre);
-      const face1 = float(1).sub(plain.mul(0.62)).add(fine.mul(0.13)).add(rays).mul(float(1).sub(r2.mul(r2).mul(0.26)));
-      const tone = as<V3>(mix(vec3(...new Color(p.moonColor).toArray()), vec3(0.72, 0.76, 0.86), plain.mul(0.55)));
-      sky = as<V3>(mix(sky, tone.mul(face1).mul(p.moonBrightness * 1.75), edgeOf));
+      const at = vec2(part(right), part(upwards)).mul(0.5).add(0.5).clamp(0.004, 0.996);
+      const rock = photo ? as<V4>(texture(photo, at)).rgb : vec3(0.21);
+      sky = as<V3>(mix(sky, as<V3>(rock).mul(vec3(...new Color(p.moonColor).toArray())).mul(p.moonBrightness * 4.6), edgeOf));
     }
     // The sun, small and very bright once it is up, and the light around it.
     const toSun = dot(dir, u.sun).max(0);
@@ -307,6 +306,7 @@ export const skyLayer: ComponentFactory<Params> = {
       dispose() {
         dome.geometry.dispose();
         material.dispose();
+        photo?.dispose();
         stars.dispose();
         releaseLine(ctx, line);
       },

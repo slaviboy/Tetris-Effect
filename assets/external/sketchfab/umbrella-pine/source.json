@@ -1,0 +1,25 @@
+{
+  "uid": "0de584cdb07a408c8e411d892cb2c9a7",
+  "name": "Umbrella Pine",
+  "page": "https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7",
+  "author": {
+    "name": "rhcreations",
+    "username": "rhcreations",
+    "profile": "https://sketchfab.com/rhcreations"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Umbrella Pine\" by rhcreations (https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 13208,
+  "vertices": 7216,
+  "animations": 0,
+  "files": [
+    {
+      "path": "umbrella-pine.gltf.zip",
+      "md5": "868ff83afb0cb2d492cb5d5b501b8c07",
+      "size": 1279564,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

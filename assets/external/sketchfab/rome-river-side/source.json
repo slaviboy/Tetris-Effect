@@ -1,0 +1,25 @@
+{
+  "uid": "8521d86dcd9043eba0b518ccab430d0f",
+  "name": "Rome River Side",
+  "page": "https://sketchfab.com/3d-models/rome-river-side-8521d86dcd9043eba0b518ccab430d0f",
+  "author": {
+    "name": "Shahriar Shahrabi",
+    "username": "shahriyarshahrabi",
+    "profile": "https://sketchfab.com/shahriyarshahrabi"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Rome River Side\" by Shahriar Shahrabi (https://sketchfab.com/3d-models/rome-river-side-8521d86dcd9043eba0b518ccab430d0f), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 353744,
+  "vertices": 163181,
+  "animations": 0,
+  "files": [
+    {
+      "path": "rome-river-side.gltf.zip",
+      "md5": "3875093c9d00895ed2ef25551461678b",
+      "size": 44740433,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

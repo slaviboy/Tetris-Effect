@@ -1,0 +1,19 @@
+{
+  "id": "deep-star-maps-2020",
+  "kind": "map of the sky",
+  "name": "Deep Star Maps 2020: the Milky Way without its bright stars, in celestial coordinates (ICRF/J2000)",
+  "page": "https://svs.gsfc.nasa.gov/4851/",
+  "credit": "NASA's Scientific Visualization Studio (Ernie Wright, USRA), from the star catalogues Hipparcos-2, Tycho-2, UCAC3 and Gaia Data Release 2 (Gaia team/ESA)",
+  "licence": "Public domain (NASA media usage guidelines: NASA imagery is generally not subject to copyright in the United States)",
+  "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "files": [
+    {
+      "path": "milkyway_2020_8k.exr",
+      "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004800/a004851/milkyway_2020_8k.exr",
+      "md5": "1334cc20fecaba9a9b05d15199e1a454",
+      "size": 137307727,
+      "note": "not kept here; download it again from the URL into .cache/city/stars/"
+    }
+  ],
+  "usedIn": "content/stages/eternal-city/textures/milky-way.webp (scripts/build-city.ts stars)"
+}

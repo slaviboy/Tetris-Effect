@@ -72,6 +72,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'ember-foundry': { progress: 0.1, settle: 20, earned: true, event: { layer: 'hall', action: 'burst', params: { power: 1.3, long: 1.6, blow: 1.35 }, before: 0.27 } },
   // The first sun in the mist: the stag calls, and light has run through the ground to the mushrooms.
   'enchanted-wilderness': { progress: 0.37, settle: 26, earned: true, event: [{ layer: 'herd', action: 'reveal', before: 2.7 }, { layer: 'foxfire', action: 'pass', params: { column: 2 }, before: 1.5 }, { layer: 'foxfire', action: 'pass', params: { column: 8 }, before: 1.3 }] },
+  // By night: a wave of fire on both quays, the altars and the signal fires on the aqueduct are lit, and the galley raises her oars.
+  'eternal-city': { progress: 0.03, settle: 20, earned: true, event: [{ layer: 'city', action: 'pass', params: { signals: 1 }, before: 3.4 }, { layer: 'galley', action: 'show', before: 2.2 }, { layer: 'city', action: 'burst', before: 1.3 }] },
   // The flock whole.
   'folded-sky': { settle: 57 },
   // The sun low over the ridges, its light in the ice, and the bears before its reflection.

@@ -410,6 +410,54 @@ Measured on "Trade Winds" (90 BPM, first 267 s):
 | sundown drift | outro | 0.32 | 0.51 / 0.73 | 0.47 / 0.72 | 0.31 / 0.54 | 0.38 / 0.59 | 0.00 / 0.00 | 0.66 / 0.74 | 0 |
 | **whole track** | | | 0.56 / 0.70 | 0.53 / 0.71 | 0.45 / 0.70 | 0.48 / 0.70 | 0.06 / 0.15 | 0.41 / 0.80 | 42.1 |
 
+## Eternal City (`eternal-city`)
+
+Rome keeps its feast to the music. The fire in the round temple breathes with the bass, the flames on the quays with the whole of the sound, and every phrase sends a wave of fire along both banks. The river runs livelier as the music does, its streaks of light and the stars glitter with the treble. When the music breaks out the altars flare up and the galley raises her oars; when it changes she rows away, and comes back later. By day gulls come past now and then.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | city.vesta | body | +0.9 |
+| Large (bass, slow) | city.fires | swell | +0.7 |
+| Large (bass, slow) | river.stir | swell | ×0.2 |
+| Large (bass, slow) | sky.glow | swell | +0.12 |
+| Large (bass, slow) | galley.billow | swell | ×0.7 |
+| Medium (mids) | city.fires | motion | +0.45 |
+| Medium (mids) | river.streaks | detail | ×0.35 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Fine (treble) | shore.lamps | shimmer | ×0.5 |
+| Beat | city.vesta | beat | +0.22 |
+| Song structure | river.stir | intensity | ×0.4 |
+| Song structure | sky.way | intensity | ×0.35 |
+| Song structure | smoke.thick | intensity | ×0.35 |
+
+| When | What | Limits |
+|---|---|---|
+| music phrase | city burst | cooldown 6 s |
+| music accent | city pass | cooldown 11 s |
+| music drop | city pass | cooldown 30 s |
+| music drop | galley show | cooldown 40 s |
+| music section | galley pass | cooldown 30 s |
+| clear>=4 | gulls-near pass | cooldown 10 s |
+| combo>=4 | gulls-near pass | cooldown 20 s |
+| every 35–70 s | gulls-near pass | cooldown 15 s |
+
+Class overrides: `city.vesta` → light, `city.fires` → light, `river.stir` → motion, `river.streaks` → light, `sky.glow` → light, `sky.way` → light, `sky.starlight` → particles, `galley.billow` → motion, `smoke.thick` → atmosphere, `shore.lamps` → light.
+
+Measured on "While You Live, Shine" (96 BPM, first 158 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| on the stone | intro | 0.22 | 0.61 / 0.75 | 0.63 / 0.81 | 0.65 / 0.87 | 0.27 / 0.37 | 0.00 / 0.00 | 0.72 / 0.87 | 64.1 |
+| two pipes | verse | 0.38 | 0.61 / 0.88 | 0.55 / 0.71 | 0.46 / 0.69 | 0.36 / 0.38 | 0.00 / 0.00 | 0.65 / 0.68 | 0 |
+| the drum of the feast | verse | 0.52 | 0.53 / 0.74 | 0.54 / 0.65 | 0.57 / 0.74 | 0.45 / 0.49 | 0.17 / 0.60 | 0.49 / 0.68 | 44 |
+| up the stair | build | 0.64 | 0.47 / 0.70 | 0.47 / 0.66 | 0.48 / 0.75 | 0.53 / 0.56 | 0.73 / 0.89 | 0.28 / 0.36 | 56 |
+| the whole city | drop | 0.86 | 0.58 / 0.75 | 0.53 / 0.65 | 0.53 / 0.70 | 0.68 / 0.70 | 0.01 / 0.00 | 0.02 / 0.10 | 54 |
+| time asks for its due | break | 0.26 | 0.24 / 0.53 | 0.54 / 0.66 | 0.35 / 0.65 | 0.38 / 0.61 | 0.17 / 0.60 | 0.65 / 0.80 | 20 |
+| the fires are lit again | build | 0.60 | 0.73 / 0.84 | 0.57 / 0.69 | 0.70 / 0.80 | 0.43 / 0.53 | 0.66 / 0.77 | 0.60 / 0.79 | 64 |
+| shine | drop | 0.94 | 0.51 / 0.72 | 0.54 / 0.68 | 0.51 / 0.69 | 0.71 / 0.74 | 0.00 / 0.00 | 0.04 / 0.15 | 54 |
+| the ashes | outro | 0.28 | 0.49 / 0.61 | 0.51 / 0.70 | 0.21 / 0.50 | 0.39 / 0.66 | 0.00 / 0.00 | 0.65 / 0.81 | 0 |
+| **whole track** | | | 0.53 / 0.74 | 0.54 / 0.69 | 0.49 / 0.74 | 0.52 / 0.73 | 0.14 / 0.65 | 0.37 / 0.77 | 41.1 |
+
 ## Ancient Garden (`ancient-garden`)
 
 The old cherry breathes with the music: the bass is a slow light within the crown, the energy is the wind in its branches, the treble glints on the pond and in the stars, phrases send a breeze through the blossom, and strong sections let more petals fall.

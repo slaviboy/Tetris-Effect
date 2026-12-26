@@ -1,0 +1,25 @@
+{
+  "uid": "249d8cb553a8469e9d645713f8e96ed1",
+  "name": "Cypress tree",
+  "page": "https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1",
+  "author": {
+    "name": "ElectroNick",
+    "username": "ElectroNick",
+    "profile": "https://sketchfab.com/ElectroNick"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Cypress tree\" by ElectroNick (https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 29205,
+  "vertices": 22477,
+  "animations": 0,
+  "files": [
+    {
+      "path": "cypress.gltf.zip",
+      "md5": "4639e57c97e0e754b3c2e1d943f17043",
+      "size": 17360723,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "2bb1af64f1384bcda66f8626d7121b76",
+  "name": "Quadrireme",
+  "page": "https://sketchfab.com/3d-models/quadrireme-2bb1af64f1384bcda66f8626d7121b76",
+  "author": {
+    "name": "Kroko.blend",
+    "username": "jaromir.ternavskiy",
+    "profile": "https://sketchfab.com/jaromir.ternavskiy"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Quadrireme\" by Kroko.blend (https://sketchfab.com/3d-models/quadrireme-2bb1af64f1384bcda66f8626d7121b76), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 24146,
+  "vertices": 13114,
+  "animations": 0,
+  "files": [
+    {
+      "path": "quadrireme.gltf.zip",
+      "md5": "62407b7749a868ad355a56289e055ea0",
+      "size": 4369418,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

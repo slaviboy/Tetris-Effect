@@ -1245,3 +1245,18 @@ Downloaded on 2026-12-26. `scripts/build-wilderness.ts` made of them what is in 
 | `assets/external/nasa/ingenuity` | Mars Ingenuity Helicopter, 3D Model, NASA/JPL-Caltech | https://science.nasa.gov/resource/mars-ingenuity-helicopter-3d-model/ | Public domain (logos painted out) | 9,092 triangles | the helicopter; its large faces are divided so that light can change over them (14,667 triangles) |
 
 Downloaded on 2026-12-26. `scripts/build-mars.ts` made of them what is in `content/stages/morning-on-mars/models/` and `textures/` (ASSET_LICENSES.md says which file comes from which); the source records are in the folders of the first column (the five scans: `assets/external/sketchfab/<name>/source.json`).
+
+### The river, the city and the sky of Eternal City (Sketchfab, INGV, NASA, Yale)
+
+| Name in the project | Title and author | Source URL | Licence | Size as downloaded | What became of it |
+|---|---|---|---|---|---|
+| `rome-river-side` | Rome River Side, by Shahriar Shahrabi | https://sketchfab.com/3d-models/rome-river-side-8521d86dcd9043eba0b518ccab430d0f | CC BY 4.0 | 353,744 triangles | both banks of the river: its parts cut apart, turned and set down anew, its painted sunlight taken out (46,968 of its triangles are ever seen) |
+| `quadrireme` | Quadrireme, by Kroko.blend (jaromir.ternavskiy) | https://sketchfab.com/3d-models/quadrireme-2bb1af64f1384bcda66f8626d7121b76 | CC BY 4.0 | 24,146 triangles | the galley, with one of her oars for all and her ropes as lines |
+| `arch-bridge` | Medieval Multi-Story Arch Bridge, by Sereib | https://sketchfab.com/3d-models/medieval-multi-story-arch-bridge-42befed15e8343488b3f3f127a6c9a5d | CC BY 4.0 | 346,984 triangles | a skin over a piece of it, thinned out and set down seventeen times: the aqueduct |
+| `umbrella-pine` | Umbrella Pine, by rhcreations | https://sketchfab.com/3d-models/umbrella-pine-0de584cdb07a408c8e411d892cb2c9a7 | CC BY 4.0 | 13,208 triangles | umbrella pines behind the roofs, and small pictures of them on the far shore |
+| `cypress` | Cypress tree, by ElectroNick | https://sketchfab.com/3d-models/cypress-tree-249d8cb553a8469e9d645713f8e96ed1 | CC BY 4.0 | 29,205 triangles | cypresses beside the great temple, and small pictures of them on the far shore |
+| `assets/external/ingv/tinitaly-rome` | TINITALY 1.1, tile w46075_s10 (heights every 10 m), by Tarquini, Isola, Favalli, Battistini and Dotta, INGV | https://doi.org/10.13127/tinitaly/1.1 | CC BY 4.0 | 44 MB | the Janiculum beyond the river |
+| `assets/external/nasa/deep-star-maps-2020` | Deep Star Maps 2020, by NASA's Scientific Visualization Studio (Ernie Wright, USRA) | https://svs.gsfc.nasa.gov/4851/ | Public domain | 137 MB | the Milky Way as it stood over Rome in the year 204 |
+| `assets/external/yale/bright-star-catalogue` | Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991) | http://tdc-www.harvard.edu/catalogs/bsc5.html | a list of measured facts | 0.6 MB | 890 single stars |
+
+Downloaded on 2026-12-26. `scripts/build-city.ts` made of them what is in `content/stages/eternal-city/models/`, `textures/` and its `.json` files (ASSET_LICENSES.md says which file comes from which); the source records are in the folders of the first column (the five models: `assets/external/sketchfab/<name>/source.json`). The gulls are the "Seagull" by Dayvable that Tradewind Cove has.

@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Eternal City, Rome by the river — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages eternal-city --settle 5000 --seconds 4` at `--progress 0.02` (night: 32 fires and their streaks in the water) and `--progress 1` (day: the sun and its shadows), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T12-11-01-611Z.json` and `perf-2026-12-26T12-12-38-135Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 447 (2.5) · 1.3 | 417 (2.7) · 1.7 | 191 (5.5) · 3.4 | 198 (5.3) · 4.0 |
+| Night | WebGL 2 | 250 (4.5) | 242 (4.9) | 159 (6.8) | 157 (6.9) |
+| Day | WebGPU | 425 (2.7) · 1.4 | 378 (3.2) · 1.7 | 189 (5.6) · 3.4 | 201 (5.4) · 4.0 |
+| Day | WebGL 2 | 242 (4.8) | 239 (5.0) | 159 (7.0) | 160 (6.9) |
+
+0.63 to 0.82 million triangles in 76 to 96 draw calls. Everything that is mirrored is drawn twice, once upside down for the river; the light of the fires on the stone was worked out beforehand and lies in pictures, so it costs a few readings and no lamps. Not measured: the Low and Medium presets, a QUAD.
+
 ## Morning on Mars — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages morning-on-mars --settle 5000 --seconds 4` at `--progress 0.02` (night: the shining clouds, stars, the rover's lamp) and `--progress 1` (day: the sun and its shadows), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T09-37-20-214Z.json` and `perf-2026-12-26T09-38-53-088Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

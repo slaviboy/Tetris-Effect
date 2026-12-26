@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Soup } from './cherry-shape.ts';
-import { ROOT, joined, readScan, simpler } from './scan.ts';
+import { ROOT, joined, modelOf, readScan, simpler } from './scan.ts';
 
 /** A sheet of `n` by `n` squares, flat or with a hill in its middle, every triangle with three corners of its own, as many scans have them. */
 function sheet(n: number, hill = 0): Soup {
@@ -110,5 +110,20 @@ describe('making a surface simpler', () => {
     expect(less.off).toBeLessThanOrEqual(0.05);
     // The hill is six high on a sheet of sixteen: it has to stay.
     expect(Math.max(...Array.from({ length: less.position.length / 3 }, (_, i) => less.position[i * 3 + 2]!))).toBeGreaterThan(4);
+  });
+});
+
+describe('putting a model together', () => {
+  it('gives every heap a node of its own, and one material to all that share its name', () => {
+    const model = modelOf();
+    model.put('wall', joined(sheet(2)), 'stone');
+    model.put('roof', joined(sheet(1)), 'stone');
+    model.put('casters', joined(sheet(1)), 'shade', 'shape');
+    const root = model.doc.getRoot();
+    expect(root.listScenes()[0]!.listChildren().map((n) => n.getName())).toEqual(['wall', 'roof', 'casters']);
+    expect(root.listMaterials().map((m) => m.getName())).toEqual(['stone', 'shade']);
+    const attributes = root.listMeshes().map((m) => m.listPrimitives()[0]!.listSemantics());
+    expect(attributes).toEqual([['POSITION', 'NORMAL', 'TEXCOORD_0'], ['POSITION', 'NORMAL', 'TEXCOORD_0'], ['POSITION']]);
+    expect(root.listMeshes()[0]!.listPrimitives()[0]!.getIndices()!.getCount()).toBe(24);
   });
 });

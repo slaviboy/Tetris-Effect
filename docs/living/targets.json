@@ -8539,5 +8539,231 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "eternal-city": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "romeSky"
+   },
+   {
+    "id": "river",
+    "type": "romeRiver"
+   },
+   {
+    "id": "shore",
+    "type": "romeShore"
+   },
+   {
+    "id": "aqueduct",
+    "type": "romeAqueduct"
+   },
+   {
+    "id": "galley",
+    "type": "romeGalley"
+   },
+   {
+    "id": "city",
+    "type": "romeCity"
+   },
+   {
+    "id": "trees",
+    "type": "romeTrees"
+   },
+   {
+    "id": "gulls",
+    "type": "model"
+   },
+   {
+    "id": "gulls-near",
+    "type": "model"
+   },
+   {
+    "id": "fires",
+    "type": "romeFires"
+   },
+   {
+    "id": "smoke",
+    "type": "romeSmoke"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "romeSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "romeSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "romeSky",
+    "target": "way",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "romeSky",
+    "target": "starlight",
+    "cls": "particles"
+   },
+   {
+    "layer": "river",
+    "type": "romeRiver",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "river",
+    "type": "romeRiver",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "river",
+    "type": "romeRiver",
+    "target": "streaks",
+    "cls": "light"
+   },
+   {
+    "layer": "shore",
+    "type": "romeShore",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "shore",
+    "type": "romeShore",
+    "target": "lamps",
+    "cls": "light"
+   },
+   {
+    "layer": "aqueduct",
+    "type": "romeAqueduct",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "galley",
+    "type": "romeGalley",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "galley",
+    "type": "romeGalley",
+    "target": "billow",
+    "cls": "motion"
+   },
+   {
+    "layer": "city",
+    "type": "romeCity",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "romeCity",
+    "target": "vesta",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "romeCity",
+    "target": "fires",
+    "cls": "light"
+   },
+   {
+    "layer": "trees",
+    "type": "romeTrees",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "gulls",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "gulls",
+    "type": "model",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "gulls",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "gulls",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "gulls",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "gulls-near",
+    "type": "model",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "gulls-near",
+    "type": "model",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "gulls-near",
+    "type": "model",
+    "target": "pace",
+    "cls": "creatures"
+   },
+   {
+    "layer": "gulls-near",
+    "type": "model",
+    "target": "visible",
+    "cls": "none"
+   },
+   {
+    "layer": "gulls-near",
+    "type": "model",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "fires",
+    "type": "romeFires",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "smoke",
+    "type": "romeSmoke",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "smoke",
+    "type": "romeSmoke",
+    "target": "thick",
+    "cls": "atmosphere"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }
