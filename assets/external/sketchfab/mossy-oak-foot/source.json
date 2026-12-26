@@ -1,0 +1,25 @@
+{
+  "uid": "ed1676d3895346379f7dc37b18072f5c",
+  "name": "Mossy tree with ground",
+  "page": "https://sketchfab.com/3d-models/mossy-tree-with-ground-ed1676d3895346379f7dc37b18072f5c",
+  "author": {
+    "name": "ZiemniaQ",
+    "username": "ZiemniaQ",
+    "profile": "https://sketchfab.com/ZiemniaQ"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Mossy tree with ground\" by ZiemniaQ (https://sketchfab.com/3d-models/mossy-tree-with-ground-ed1676d3895346379f7dc37b18072f5c), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 49066,
+  "vertices": 24644,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mossy-oak-foot.gltf.zip",
+      "md5": "2f34885a68ec186adce114b1bbf7f334",
+      "size": 50066386,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

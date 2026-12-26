@@ -17,6 +17,7 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 | ![The Veil: a giant stag stands in a drowned wood, the moon between his antlers](docs/screenshots/the-veil.jpg)<br>The Veil | ![Ancient Garden: a weeping cherry in full blossom over a pond, a pagoda behind the woods](docs/screenshots/ancient-garden.jpg)<br>Ancient Garden |
 | ![Ember Core: the first night of a volcano, rivers of lava on both sides of the playfield](docs/screenshots/ember-core.jpg)<br>Ember Core | ![Ember Foundry: an old forge by night, a steam hammer and a furnace of eight fires](docs/screenshots/ember-foundry.jpg)<br>Ember Foundry |
 | ![The Web: a wasp spider beside the playfield, in a web full of dew that glitters in the morning sun](docs/screenshots/the-web.jpg)<br>The Web | ![Dark Storm: lightning strikes the masthead of the Flying Dutchman](docs/screenshots/dark-storm.jpg)<br>Dark Storm, just after four rows cleared |
+| ![Enchanted Wilderness: a stag calls in the moonlit mist while the mushrooms on an old stump light up](docs/screenshots/enchanted-wilderness.jpg)<br>Enchanted Wilderness, just after four rows cleared | ![Wall of Sand: a wall of dust rolls towards an old airliner in the desert](docs/screenshots/wall-of-sand.jpg)<br>Wall of Sand |
 | ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | ![Choosing one of the 40 worlds](docs/screenshots/worlds.jpg)<br>Choosing one of the 40 worlds |
 
 `npm run content:readme` takes them again.

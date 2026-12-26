@@ -1,0 +1,25 @@
+{
+  "uid": "948bf81a32cd435d8c132282f36a85da",
+  "name": "Realistic HD Red oak leaf litter (29/36)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-red-oak-leaf-litter-2936-948bf81a32cd435d8c132282f36a85da",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Red oak leaf litter (29/36)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-red-oak-leaf-litter-2936-948bf81a32cd435d8c132282f36a85da), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 304,
+  "vertices": 342,
+  "animations": 0,
+  "files": [
+    {
+      "path": "oak-litter-29.gltf.zip",
+      "md5": "2cd0b65f3967b061d91d2210c51e5dca",
+      "size": 10890070,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

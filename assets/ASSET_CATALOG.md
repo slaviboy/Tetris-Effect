@@ -952,19 +952,6 @@ CC BY 4.0 models from Sketchfab, imported by `scripts/fetch-sketchfab.ts --zip` 
 | Final format | `content/shared/creatures/bald-eagle.glb` (source record: `assets/external/sketchfab/bald-eagle/source.json`) |
 | Used by | Alpine Horizon |
 
-### Animated Deer (`red-deer`)
-
-| Field | Value |
-|---|---|
-| Asset name | Animated Deer |
-| Source URL | https://sketchfab.com/3d-models/animated-deer-4cff1e63f4e941198b3d56300b3393b9 |
-| Author | igor-lir |
-| Licence | CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) |
-| Attribution requirements | Credit "Animated Deer" by igor-lir, with the link and licence (ASSET_LICENSES.md and the credits) |
-| Modifications | packed to GLB, meshopt compression, WebP textures (at most 1024 px); its 148 morph targets (vertex animation) drive the particles; converted to particles |
-| Final format | `content/shared/creatures/red-deer.glb` (source record: `assets/external/sketchfab/red-deer/source.json`) |
-| Used by | Enchanted Wilderness |
-
 ### Dolphin (`dolphin`)
 
 | Field | Value |
@@ -1224,3 +1211,21 @@ Three of the ten worlds added on 2026-12-24 brought new outside files with them,
 | Modifications | `scripts/build-storm.ts ship`: 183,837 triangles to 67,257, the ropes out of the mesh and into lines, six pictures into two, how much of the sky and of the sun reaches each corner, the name on the stern board painted over (it was the name of a real slave ship) |
 | Final files | `content/stages/dark-storm/models/ship.glb`, `textures/ship.webp`, `textures/sails.webp`, `rig.json` (source record: `assets/external/polyhaven/ship_pinnace/source.json`) |
 | Used by | Dark Storm: the Flying Dutchman |
+
+### Trees, plants, mushrooms and the owl of Enchanted Wilderness (Sketchfab)
+
+| Name in the project | Title and author | Source URL | Licence | Triangles as downloaded | What became of it |
+|---|---|---|---|---|---|
+| `oak-with-fungi` | Large oak tree with parasitic fungi, by ZiemniaQ | https://sketchfab.com/3d-models/large-oak-tree-with-parasitic-fungi-1a475a11690d4bf5aa1af1850c628fff | CC BY 4.0 | 43,479 | the bark and the shape of the oak trunks |
+| `mossy-trunk` | Mossy tree, by ZiemniaQ | https://sketchfab.com/3d-models/mossy-tree-86198ed9753a4db880111f9c1f26b6db | CC BY 4.0 | 20,000 | the mossy trunks, and the fallen one |
+| `mossy-oak-foot` | Mossy tree with ground, by ZiemniaQ | https://sketchfab.com/3d-models/mossy-tree-with-ground-ed1676d3895346379f7dc37b18072f5c | CC BY 4.0 | 49,066 | the stump |
+| `barn-owl` | Barn owl, by Virtual Museums of Małopolska | https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc | CC0 1.0 | 261,966 | the owl on the stump, who turns her head |
+| `fly-agaric` | Fly Agaric (Amanita muscaria) Mushroom \| UK, by Arb Innovators | https://sketchfab.com/3d-models/fly-agaric-amanita-muscaria-mushroom-uk-9ca8f239deb940f6aee3355e33bb594f | CC BY 4.0 | 28,203 | the young toadstools |
+| `fly-agaric-old` | Fly agaric - photogrammetry scan, by luke_gibbs | https://sketchfab.com/3d-models/fly-agaric-photogrammetry-scan-46a74e2eddb64b0ea5283c09c8704178 | CC BY 4.0 | 99,996 | the old toadstool |
+| `moonlight-a`, `moonlight-b` | CC0 ツキヨタケ Moonlight Mushroom, O. japonicus, by ffish.asia / floraZia.com | https://sketchfab.com/3d-models/cc0-moonlight-mushroom-o-japonicus-32b824d9e5a7470aafe3a1f47994da8c, https://sketchfab.com/3d-models/cc0-moonlight-mushroom-o-japonicus-c5ea95b7b7b840bd9926acad5fc4d186 | CC0 1.0 | 2,411,338 and 2,562,336 | the mushrooms that glow |
+| `male-fern-13` | Realistic HD Male fern (13/50), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-male-fern-1350-b17b44e11499491e8bbea0bd87ca00fa | CC BY 4.0 | 124,403 | all ferns, near ones as models, others as pictures |
+| `red-oak-branch` | Realistic HD Northern red oak branch (2/3), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-branch-23-9e2aeeb8d0894eb19c46ba6619099d09 | CC BY 4.0 | 64,226 | the boughs in the upper corners |
+| `oak-litter-29` | Realistic HD Red oak leaf litter (29/36), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-red-oak-leaf-litter-2936-948bf81a32cd435d8c132282f36a85da | CC BY 4.0 | 304 | leaves on the ground and leaves that fall |
+| `red-oak-82`, `-83`, `-94`, `-99` | Realistic HD Northern red oak (82/138), (83/138), (94/138), (99/138), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-82138-eae0bb3a98e341398e0fd88d78f551e5, https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-83138-ee723a5fd62442efb56e3c97f4079d85, https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-94138-5a61bc20e3a64e348c4bbc25f3dc73ce, https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-99138-5d5bb454bf3e47eebeacc8c26954cdf8 | CC BY 4.0 | 205,101, 291,695, 199,840 and 208,806 | the wood behind, as pictures |
+
+Downloaded on 2026-12-26. `scripts/build-wilderness.ts` made of them what is in `content/stages/enchanted-wilderness/models/` and `textures/` (ASSET_LICENSES.md says which file comes from which); the source records are in `assets/external/sketchfab/<name>/source.json`. The deer and the bear are the project's `elk.glb`, `doe.glb` and `bear.glb` by WildMesh 3D (above). The ground is Poly Haven's "Leaves Forest Ground" (https://polyhaven.com/a/leaves_forest_ground) and ambientCG's "Moss 001" (https://ambientcg.com/view?id=Moss001), both CC0 1.0.

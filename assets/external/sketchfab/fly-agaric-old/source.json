@@ -1,0 +1,25 @@
+{
+  "uid": "46a74e2eddb64b0ea5283c09c8704178",
+  "name": "Fly agaric - photogrammetry scan",
+  "page": "https://sketchfab.com/3d-models/fly-agaric-photogrammetry-scan-46a74e2eddb64b0ea5283c09c8704178",
+  "author": {
+    "name": "luke_gibbs",
+    "username": "gibbsluke",
+    "profile": "https://sketchfab.com/gibbsluke"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Fly agaric - photogrammetry scan\" by luke_gibbs (https://sketchfab.com/3d-models/fly-agaric-photogrammetry-scan-46a74e2eddb64b0ea5283c09c8704178), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 99996,
+  "vertices": 50001,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fly-agaric-old.gltf.zip",
+      "md5": "5fc6f2018de0e855ad56c0ddf8bf6a66",
+      "size": 16493083,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -62,6 +62,25 @@ describe('pictures of trees', () => {
     expect(Math.abs(turned.facing[0]!)).toBeCloseTo(up, 5);
   });
 
+  it('know how far out a point lies, and let it run on', () => {
+    const card = cardOf(boards({ x0: -1, x1: 0, y0: 0, y1: 2, z: 0.5 }, { x0: 0, x1: 1, y0: 0, y1: 1, z: -0.25 }), [RED], { wide: 8, high: 8, scale: 4 });
+    expect(card.out[0]).toBeCloseTo(0.5, 6);
+    expect(card.out[7 * 8 + 7]).toBeCloseTo(-0.25, 6);
+    // Over the lower board there is nothing: its neighbours say how far out.
+    expect(card.cover[7]).toBe(0);
+    expect(card.out[7]).toBeGreaterThan(-0.26);
+  });
+
+  it('see through a leaf where its picture has none', () => {
+    // The left half of the leaf's picture is empty: there one sees the blue board behind it.
+    const leaf: Bark = { data: Uint8Array.from([255, 0, 0, 255, 0, 0]), wide: 2, high: 1, there: Uint8Array.from([0, 255]) };
+    const card = cardOf(boards({ x0: -1, x1: 1, y0: 0, y1: 2, z: 0.5, wood: 0 }, { x0: -1, x1: 1, y0: 0, y1: 2, z: 0, wood: 1 }), [leaf, BLUE], { wide: 8, high: 8, scale: 4 });
+    const at = (u: number): number[] => [...card.colour.slice((3 * 8 + u) * 3, (3 * 8 + u) * 3 + 3)];
+    expect(at(1)).toEqual([0, 0, 1]);
+    expect(at(6)).toEqual([1, 0, 0]);
+    expect(card.out[3 * 8 + 6]).toBeCloseTo(0.5, 6);
+  });
+
   it('let the colour run on past the outline, so that no dark edge shows', () => {
     const card = cardOf(boards({ x0: -0.25, x1: 0.25, y0: 0, y1: 2 }), [RED], { wide: 16, high: 8, scale: 4 });
     for (let u = 0; u < 16; u++) {

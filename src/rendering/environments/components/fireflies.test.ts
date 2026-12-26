@@ -1,28 +1,32 @@
 import { describe, expect, it } from 'vitest';
-import wilderness from '../../../../content/stages/enchanted-wilderness/stage.json';
+import savanna from '../../../../content/stages/savanna-dawn/stage.json';
+import valley from '../../../../content/stages/valley-of-giants/stage.json';
 import { seeded } from './common';
 import { burstFlash, firefliesComponent, flashPulse, jStroke, minReach, placeFireflies, singleFlash, type FireflyHome } from './fireflies';
 
 const DEG = Math.PI / 180;
-const shipped = () => {
-  const layer = wilderness.environment.layers.find((l) => l.type === 'fireflies');
-  expect(layer).toBeDefined();
-  return firefliesComponent.schema.parse(layer?.params);
-};
+/** What a world gets that sets nothing, and what the worlds have that have them. */
+const plain = () => firefliesComponent.schema.parse({ seed: 7 });
+const shipped = () =>
+  [savanna, valley].map((world) => {
+    const layer = world.environment.layers.find((l) => l.type === 'fireflies');
+    expect(layer).toBeDefined();
+    return firefliesComponent.schema.parse(layer?.params);
+  });
 /** Same seed the component uses for its layout. */
 const layout = (p: ReturnType<typeof firefliesComponent.schema.parse>, count = p.count): FireflyHome[] => placeFireflies(p, count, seeded(p.seed * 5297 + 3));
 
 describe('firefly placement', () => {
   it('keeps every firefly and its wander outside the clear zone around the board', () => {
-    const base = shipped();
-    for (const seed of [1, 2, 7, 42, 99]) {
-      const p = { ...base, seed };
-      for (const h of layout(p, 200)) expect(minReach(h, p.area.eye[2])).toBeGreaterThan(p.area.clearance * DEG);
-    }
+    for (const base of [plain(), ...shipped()])
+      for (const seed of [1, 2, 7, 42, 99]) {
+        const p = { ...base, seed };
+        for (const h of layout(p, 200)) expect(minReach(h, p.area.eye[2])).toBeGreaterThan(p.area.clearance * DEG);
+      }
   });
 
   it('spreads them over both sides, the distance range and low elevations', () => {
-    const p = shipped();
+    const p = plain();
     const homes = layout(p, 120);
     const left = homes.filter((h) => h.x < 0).length;
     expect(Math.abs(left - (homes.length - left))).toBeLessThanOrEqual(1);

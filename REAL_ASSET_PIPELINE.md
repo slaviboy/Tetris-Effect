@@ -38,11 +38,10 @@ Panorama options:
 - **`dusk`** (a sky option): darkens the photo and fades in stars as a bindable value rises. Stars are masked to the photo's sky.
 - **Detail on low settings:** the detail texture costs about 170 MB of video memory, and low detail settings skip it.
 
-In use (Alpine Horizon, Frozen Kingdom and Ancient Garden had one until December 2026; the first two are real land now, see CONTENT_GUIDE.md, "Real land and a still lake", and the garden is made of scanned things; The Veil gave up its own in the same month for a wood of real trees in mist that is worked out live):
+In use (Alpine Horizon, Frozen Kingdom, Ancient Garden and Enchanted Wilderness had one until December 2026; the first two are real land now, see CONTENT_GUIDE.md, "Real land and a still lake", and the garden is made of scanned things; The Veil gave up its own in the same month for a wood of real trees in mist that is worked out live):
 
 | World | Panorama | Visible elevations | Detail |
 |---|---|---|---|
-| Enchanted Wilderness | Misty Pines (Greg Zaal) | -32..40, the whole surroundings | 16k |
 | Folded Sky | Montorfano (Andreas Mischok) | -32..40, the whole surroundings | 16k |
 | Dead Acre | Kloppenheim 04 (Greg Zaal), night-graded | -32..40, the whole surroundings | 16k |
 | Tradewind Cove | Spiaggia di Mondello (Andreas Mischok) | -10..40, a 3D lagoon and sand islands in front | 20k |
@@ -260,6 +259,7 @@ Since animals and things are solid by default, some models are needed in a form 
 | `scripts/build-veil.ts` | The Veil's drowned wood out of six dead and leafless trees of a botanical series: those near the viewer as models with a tenth to a third of their triangles (`trees`), all of them as pictures for the wood behind, with how much of every point the tree covers and which way the wood faces there (`cards`; `scripts/tree-cards.ts` draws them) | `content/stages/the-veil/models/trees.glb`, `textures/wood.webp`, `textures/wood-facing.webp`, `wood.json` |
 | `scripts/build-web.ts` | The Web: a wasp spider with joints in her legs (`spider`; `scripts/spider-rig.ts` finds them on the scan), the thistle that stands in focus (`thistle`), and eleven pictures of plants, each spread as a lens spreads what it is not focused on, at three distances (`meadow`) | `content/stages/the-web/models/spider.glb`, `models/thistle.glb`, `textures/meadow.webp`, `textures/meadow-facing.webp`, `meadow.json` |
 | `scripts/build-storm.ts` | Dark Storm: the Flying Dutchman out of Poly Haven's pinnace (`ship`): timber and sails light, with how much of the sky and of the morning sun reaches each corner, her ropes and rope ladders as lines (`scripts/ship-ropes.ts`), the places where fire sits on masts and yards, the name on her stern painted over; and the net of foam on the sea, which is computed (`foam`; `scripts/sea-foam.ts`) | `content/stages/dark-storm/models/ship.glb`, `textures/ship.webp`, `textures/sails.webp`, `textures/foam.webp`, `rig.json` |
+| `scripts/build-wilderness.ts` | Enchanted Wilderness out of fifteen scans: trunks of any height out of two trees whose scans end at three and five metres (`trunks`; `scripts/trunk-shape.ts` lays the bark flat), stump, owl and toadstools light (`things`), six mushrooms (`caps`) and where they grow on the bark (`fungi`), ferns, leaves and an oak branch (`plants`), whole oaks and ferns as pictures for the wood behind (`far`, `tufts`; `scripts/tree-cards.ts`), moss and fallen leaves (`floor`) | `content/stages/enchanted-wilderness/models/`, `textures/`, `fungi.json` |
 | `scripts/build-cave.ts` | the rock of Echo Hollow as one surface with its soft shadows, out of the world's own `field.ts` | `content/stages/echo-hollow/models/cave.glb` |
 | `scripts/build_carriage.py`, `scripts/build_trackside.py` (Blender) | the coach on its bogies, and the poles, lamps and rails in one file, with fewer triangles and shared textures | Night Train |
 | `scripts/bake_tree_cards.py` (Blender) | pictures of whole trees, with their normals, for trees far off | `content/shared/textures/tree-cards.webp` |

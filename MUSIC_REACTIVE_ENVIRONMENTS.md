@@ -1026,38 +1026,43 @@ Measured on "What the Dark Says Back" (86 BPM, first 234 s):
 
 ## Enchanted Wilderness (`enchanted-wilderness`)
 
-Forest: the bass moves the mist gently, the mids stir the spores, the treble lights the fireflies, which grow busier in quiet passages, and sections shift the forest light.
+The wood breathes with the bass: the mist swells and sinks, and strong sections let more light between the trees. The mushrooms glow with the middle of the music, fireflies dance with its treble, and every phrase sends light through the ground. When the music changes, the deer go on, and at its height the stag calls.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | forest-mist.opacity | body | ×0.21 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | spores.turbulence | motion | ×0.35 |
-| Fine (treble) | spores.brightness | detail | ×0.35 |
-| Fine (treble) | fireflies.brightness | detail | ×0.35 |
-| Song structure | fireflies.activity | calm | ×0.4 |
-| Song structure | sky.glow | intensity | ×0.12 |
-| Song structure | spores.brightness | intensity | ×0.3 |
-| Song structure | spores.density | calm | ×-0.35 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | ground.haze | swell | ×0.2 |
+| Large (bass, slow) | ground.shafts | swell | ×0.2 |
+| Large (bass, slow) | ferns.stir | body | ×0.8 |
+| Medium (mids) | foxfire.glow | motion | ×0.4 |
+| Fine (treble) | flies.dance | detail | +1 |
+| Fine (treble) | flies.brightness | shimmer | ×0.7 |
+| Song structure | ground.shafts | intensity | ×0.35 |
+| Song structure | leaves.open | intensity | +0.35 |
+| Song structure | foxfire.glow | intensity | ×0.2 |
+| Song structure | herd.rim | intensity | ×0.3 |
 
 | When | What | Limits |
 |---|---|---|
-| music section | sky.glow swells ×0.2 | cooldown 40 s |
-| music drop | a wave through the world (0.35) | cooldown 45 s |
-| every 50–100 s | owl pass | group visitors, cooldown 20 s |
-| every 50–100 s | red-deer burst {"strength":0.5} | group visitors, cooldown 20 s |
+| music phrase | foxfire pass {"column":2} | cooldown 7 s |
+| music accent | foxfire pass {"column":8} | cooldown 9 s |
+| music drop | foxfire reveal {"power":0.55} | cooldown 30 s |
+| music drop | herd reveal | cooldown 60 s |
+| music section | herd pass | cooldown 35 s |
+| every 40–80 s | herd pass | cooldown 20 s |
+| every 50–95 s | foxfire reveal {"power":0.3} | cooldown 25 s |
+
+Class overrides: `ground.haze` → atmosphere, `ground.shafts` → light, `ferns.stir` → motion, `leaves.open` → light, `foxfire.glow` → light, `flies.dance` → motion, `flies.brightness` → particles, `herd.rim` → light.
 
 Measured on "Where the Fireflies Gather" (90 BPM, first 139 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| dusk canopy | intro | 0.15 | 0.54 / 0.76 | 0.62 / 0.95 | 0.42 / 0.70 | 0.18 / 0.23 | 0.00 / 0.00 | 0.98 / 1.00 | 0 |
+| dusk canopy | intro | 0.15 | 0.54 / 0.76 | 0.62 / 0.95 | 0.42 / 0.70 | 0.18 / 0.23 | 0.00 / 0.00 | 0.88 / 0.99 | 0 |
 | deep woods | verse | 0.42 | 0.52 / 0.80 | 0.53 / 0.66 | 0.43 / 0.77 | 0.37 / 0.41 | 0.10 / 0.46 | 0.63 / 0.82 | 19.7 |
 | gathering light | build | 0.62 | 0.59 / 0.86 | 0.51 / 0.63 | 0.51 / 0.79 | 0.47 / 0.52 | 0.69 / 0.81 | 0.46 / 0.57 | 45 |
 | firefly bloom | drop | 0.84 | 0.53 / 0.77 | 0.55 / 0.67 | 0.44 / 0.75 | 0.64 / 0.66 | 0.00 / 0.00 | 0.04 / 0.12 | 30.9 |
 | moss and starlight | break | 0.24 | 0.28 / 0.64 | 0.49 / 0.64 | 0.20 / 0.59 | 0.31 / 0.53 | 0.00 / 0.00 | 0.77 / 0.93 | 0 |
-| **whole track** | | | 0.49 / 0.77 | 0.54 / 0.68 | 0.41 / 0.74 | 0.42 / 0.65 | 0.08 / 0.56 | 0.51 / 0.98 | 19 |
+| **whole track** | | | 0.49 / 0.77 | 0.54 / 0.68 | 0.41 / 0.74 | 0.42 / 0.65 | 0.08 / 0.56 | 0.49 / 0.94 | 19 |
 
 ## Monarch Grove (`monarch-grove`)
 

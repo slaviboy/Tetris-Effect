@@ -1,0 +1,25 @@
+{
+  "uid": "0e65de5934db4f0eae02835ba7227dcc",
+  "name": "Barn owl",
+  "page": "https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc",
+  "author": {
+    "name": "Virtual Museums of Małopolska",
+    "username": "WirtualneMuzeaMalopolski",
+    "profile": "https://sketchfab.com/WirtualneMuzeaMalopolski"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"Barn owl\" by Virtual Museums of Małopolska (https://sketchfab.com/3d-models/barn-owl-0e65de5934db4f0eae02835ba7227dcc), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 261966,
+  "vertices": 130961,
+  "animations": 0,
+  "files": [
+    {
+      "path": "barn-owl.gltf.zip",
+      "md5": "71b144688f24ac98da3320eda9a1dcd3",
+      "size": 144613809,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

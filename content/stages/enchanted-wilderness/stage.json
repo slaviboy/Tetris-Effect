@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "enchanted-wilderness",
   "name": "Enchanted Wilderness",
-  "description": "A pine forest in morning mist: tall trunks fading into white, ferns on the forest floor.",
+  "description": "An old oak wood in the mist: a stag and his hinds in a glade, a bear further back, an owl on a mossy stump. Mushrooms shine there until the sun comes through the trees.",
   "order": 45,
   "tags": [
     "forest",
@@ -13,7 +13,7 @@
   "intensity": 0.48,
   "recommendedQuality": "high",
   "requires": {
-    "sdk": "^1.11.0"
+    "sdk": "^1.14.0"
   },
   "palette": {
     "accent": "#9dff7a",
@@ -103,329 +103,62 @@
     "far": 320,
     "travel": 3.2
   },
-  "sectionStates": {
-    "fade": 4,
-    "states": [
-      {"section": ["drop"], "layer": "fireflies", "target": "brightness", "scale": 1.3, "anticipate": 0.5},
-      {"section": ["drop"], "layer": "spores", "target": "brightness", "scale": 1.4, "anticipate": 0.5},
-      {"section": ["drop"], "layer": "spores", "target": "speed", "scale": 1.3},
-      {"section": ["break", "intro"], "layer": "forest-mist", "target": "opacity", "scale": 1.4},
-      {"section": ["break"], "layer": "spores", "target": "brightness", "scale": 0.7},
-      {"section": ["break"], "layer": "fireflies", "target": "activity", "scale": 0.6},
-      {"section": ["drop"], "layer": "bear", "target": "pace", "scale": 1.2}
-    ]
-  },
-  "events": [
-    {"layer": "owl", "on": "clear>=4", "quantize": "bar", "cooldown": 14, "action": "pass"},
-    {"layer": "owl", "on": "b2b", "quantize": "beat", "cooldown": 22, "action": "pass"},
-    {"layer": "red-deer", "on": "combo>=4", "quantize": "beat", "cooldown": 15, "action": "burst", "params": {"strength": 0.7}}
-  ],
   "environment": {
     "layers": [
       {
-        "id": "sky",
-        "type": "sky",
-        "params": {
-          "top": "#b8b8bc",
-          "mid": "#c5c4c8",
-          "midHeight": 0.64,
-          "horizon": "#c5c4c8",
-          "bottom": "#3a4030",
-          "horizonGlow": 0.0,
-          "horizonWidth": 0.1,
-          "stars": 0,
-          "panorama": {
-            "src": "textures/misty_pines_band.webp",
-            "elevation": [
-              -32,
-              40
-            ],
-            "offset": 0.5,
-            "exposure": 1.0,
-            "fade": 8,
-            "detail": {
-              "src": "textures/misty_pines_detail.webp",
-              "uRange": [
-                0.3055,
-                0.6945
-              ]
-            }
-          }
-        },
-        "bind": []
+        "id": "ground",
+        "type": "wildGround",
+        "params": {}
       },
       {
-        "id": "forest-mist",
-        "type": "clouds",
-        "params": {
-          "clearWave": {
-            "glow": 0.8,
-            "color": "#fff0b8"
-          },
-          "count": 22,
-          "center": [0, -13, -135],
-          "spread": [420, 6, 80],
-          "size": [50, 110],
-          "color": "#c9cec8",
-          "colorB": "#b8c4b8",
-          "opacity": 0.12,
-          "drift": [0.5, 0, 0],
-          "additive": false,
-          "seed": 73
-        },
-        "minDetail": "medium"
+        "id": "behind",
+        "type": "wildBehind",
+        "params": {}
       },
       {
-        "id": "red-deer",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/red-deer.glb",
-          "render": "particles",
-          "solid": {"exposure": 0.8, "tint": "#e6e0d4", "light": {"rim": {"color": "#bcd4e6", "strength": 0.35, "width": 0.4}, "night": 2.2}},
-          "animation": {
-            "clip": "GltfAnimation 0",
-            "speed": 1,
-            "vary": 0.1
-          },
-          "instances": [
-            {
-              "position": [
-                -30.4,
-                -16.9,
-                -31.6
-              ],
-              "yaw": 0,
-              "scale": 0.82,
-              "snapToGround": false
-            },
-            {
-              "position": [
-                27.3,
-                -16.6,
-                -49.6
-              ],
-              "yaw": 180,
-              "scale": 0.8,
-              "snapToGround": false
-            }
-          ],
-          "particles": {
-            "clearWave": 0.6,
-            "count": 11000,
-            "size": 0.1,
-            "brightness": 1.15,
-            "tint": "#c5c4c8",
-            "colorMix": 0.05,
-            "blend": "normal",
-            "jitter": 0.003,
-            "spread": 2,
-            "wind": [
-              0.6,
-              0.4,
-              0
-            ],
-            "bloom": 0.02,
-            "shading": 0.6,
-            "light": [
-              0.2,
-              1,
-              0.6
-            ],
-            "seed": 61,
-            "style": "glowEdges",
-            "glow": {
-              "color": "#e6ffc4",
-              "textureMix": 0.35,
-              "core": 0.08,
-              "edge": 1.6,
-              "twinkle": 0.55,
-              "sparkle": 0.15,
-              "drift": 0.02,
-              "flow": 0.2,
-              "flowRate": 0.08,
-              "shed": 0.18,
-              "shedLife": 3,
-              "shedSpread": 0.9,
-              "breathe": 0.25,
-              "shimmer": 0.4,
-              "overlay": 0.35,
-              "size": 1.1,
-              "brightness": 0.55
-            }
-          }
-        },
-        "bind": []
+        "id": "trunks",
+        "type": "wildTrunks",
+        "params": {}
       },
       {
-        "id": "bear",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/bear.glb",
-          "render": "particles",
-          "solid": {"exposure": 0.8, "tint": "#e6e0d4", "light": {"rim": {"color": "#bcd4e6", "strength": 0.35, "width": 0.4}, "night": 2.2}},
-          "animation": {
-            "clip": "WalkSlow",
-            "inPlace": true,
-            "vary": 0
-          },
-          "instances": [
-            {"position": [-92, -26.6, -88], "scale": 3.2, "snapToGround": false, "walk": {"via": [[-80, -25.8, -82], [-70, -25.4, -80]], "to": [-58, -25, -80], "smooth": true, "speed": 1.4, "fade": 0.15, "stops": [{"at": 0.5, "for": 9, "clip": "Stand_Eating_01"}]}}
-          ],
-          "particles": {
-            "count": 10000,
-            "size": 0.1,
-            "brightness": 1.15,
-            "tint": "#c5c4c8",
-            "colorMix": 0.05,
-            "blend": "normal",
-            "jitter": 0.003,
-            "spread": 2,
-            "wind": [0.6, 0.4, 0],
-            "bloom": 0.02,
-            "shading": 0.6,
-            "light": [0.2, 1, 0.6],
-            "seed": 65,
-            "style": "glowEdges",
-            "glow": {
-              "color": "#e6ffc4",
-              "textureMix": 0.35,
-              "core": 0.08,
-              "edge": 1.6,
-              "twinkle": 0.55,
-              "sparkle": 0.15,
-              "drift": 0.02,
-              "flow": 0.2,
-              "flowRate": 0.08,
-              "shed": 0.18,
-              "shedLife": 3,
-              "shedSpread": 0.9,
-              "breathe": 0.25,
-              "shimmer": 0.4,
-              "overlay": 0.35,
-              "size": 1.1,
-              "brightness": 0.55
-            },
-            "clearWave": 0.6
-          }
-        }
+        "id": "ferns",
+        "type": "wildFerns",
+        "params": {}
       },
       {
-        "id": "owl",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/snowy-owl.glb",
-          "render": "particles",
-          "solid": {"exposure": 0.85},
-          "instances": [
-            {"position": [-30, 6, -40], "scale": 2.6, "snapToGround": false, "pass": true}
-          ],
-          "pass": {
-            "duration": 5,
-            "distance": [16, 26],
-            "height": 0.3,
-            "margin": 0.2,
-            "side": "alternate",
-            "direction": "in"
-          },
-          "particles": {
-            "count": 9000,
-            "size": 0.05,
-            "brightness": 1.15,
-            "tint": "#ffffff",
-            "colorMix": 0.1,
-            "blend": "normal",
-            "jitter": 0.003,
-            "spread": 2,
-            "wind": [0.3, 0.2, 0],
-            "bloom": 0.02,
-            "shading": 0.6,
-            "light": [0.2, 1, 0.6],
-            "seed": 67,
-            "style": "glowEdges",
-            "glow": {
-              "color": "#f4fff0",
-              "textureMix": 0.35,
-              "core": 0.08,
-              "edge": 1.6,
-              "twinkle": 0.55,
-              "sparkle": 0.15,
-              "drift": 0.02,
-              "flow": 0.2,
-              "flowRate": 0.08,
-              "shed": 0.35,
-              "shedLife": 1.6,
-              "shedSpread": 0.9,
-              "breathe": 0.25,
-              "shimmer": 0.4,
-              "overlay": 0.45,
-              "size": 1.1,
-              "brightness": 0.8
-            },
-            "clearWave": 0.6
-          }
-        }
+        "id": "stump",
+        "type": "wildStump",
+        "params": {}
       },
       {
-        "id": "fireflies",
-        "type": "fireflies",
-        "params": {
-          "count": 80,
-          "activity": 0.55,
-          "seed": 7
-        },
-        "bind": [
-          {
-            "target": "activity",
-            "feature": "sectionIntensity",
-            "amount": 0.8,
-            "category": "environment",
-            "attackMs": 4000,
-            "releaseMs": 6000
-          }
-        ]
+        "id": "foxfire",
+        "type": "wildFoxfire",
+        "params": {}
       },
       {
-        "id": "spores",
-        "type": "particles",
-        "params": {
-          "clearWave": {
-            "brightness": 2.6,
-            "stir": 1.6
-          },
-          "count": 1800,
-          "center": [0, -10, -40],
-          "size": [160, 18, 90],
-          "color": "#fff2b8",
-          "colorB": "#e8ffb0",
-          "minSize": 0.1,
-          "maxSize": 0.22,
-          "velocity": [0.15, 0.12, 0.05],
-          "turbulence": 0.6,
-          "twinkle": 0.5,
-          "brightness": 0.5,
-          "shape": "soft",
-          "additive": true,
-          "seed": 71,
-          "bloom": 0.05
-        },
-        "minDetail": "low"
+        "id": "herd",
+        "type": "wildHerd",
+        "params": {}
+      },
+      {
+        "id": "leaves",
+        "type": "wildLeaves",
+        "params": {}
+      },
+      {
+        "id": "flies",
+        "type": "wildFlies",
+        "params": {}
       }
     ]
   },
   "reactivity": {
-    "profiles": [
-      {"name": "clear-gust", "layers": ["spores", "forest-mist"]},
-      {"name": "combo-heat", "layers": ["fireflies", "spores", "bear"]}
-    ],
-    "bindings": [
-      {"layer": "fireflies", "target": "brightness", "feature": "game.clearWave", "amount": 0.7, "attackMs": 250, "releaseMs": 3000},
-      {"layer": "fireflies", "target": "activity", "feature": "game.clearWave", "amount": 0.6, "attackMs": 300, "releaseMs": 3500},
-      {"layer": "spores", "target": "brightness", "feature": "game.clearWave", "amount": 0.5, "category": "particles", "attackMs": 200, "releaseMs": 2600}
-    ]
+    "profiles": [],
+    "bindings": []
   },
   "effects": {
     "lineClear": {
-      "effect": "bloomSeeds",
+      "effect": "wildSporesAway",
       "params": {}
     },
     "landing": {
@@ -453,9 +186,27 @@
         "src": "music/through-the-ferns.ts",
         "bpm": 110
       },
-      {"id": "enchanted-wilderness-moss-and-moonlight", "title": "Moss and Moonlight", "kind": "composition", "src": "music/moss-and-moonlight.ts", "bpm": 72},
-      {"id": "enchanted-wilderness-foxfire", "title": "Foxfire", "kind": "composition", "src": "music/foxfire.ts", "bpm": 124},
-      {"id": "enchanted-wilderness-toadstool-ring", "title": "Toadstool Ring", "kind": "composition", "src": "music/toadstool-ring.ts", "bpm": 192}
+      {
+        "id": "enchanted-wilderness-moss-and-moonlight",
+        "title": "Moss and Moonlight",
+        "kind": "composition",
+        "src": "music/moss-and-moonlight.ts",
+        "bpm": 72
+      },
+      {
+        "id": "enchanted-wilderness-foxfire",
+        "title": "Foxfire",
+        "kind": "composition",
+        "src": "music/foxfire.ts",
+        "bpm": 124
+      },
+      {
+        "id": "enchanted-wilderness-toadstool-ring",
+        "title": "Toadstool Ring",
+        "kind": "composition",
+        "src": "music/toadstool-ring.ts",
+        "bpm": 192
+      }
     ],
     "defaultTrack": "enchanted-wilderness-fireflies"
   },
@@ -471,5 +222,6 @@
     "type": "voyageLeg",
     "leg": "enchanted-wilderness"
   },
-  "thumbnail": "previews/thumb.jpg"
+  "thumbnail": "previews/thumb.jpg",
+  "module": "stage.ts"
 }

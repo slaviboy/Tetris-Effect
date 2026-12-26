@@ -1,0 +1,25 @@
+{
+  "uid": "b17b44e11499491e8bbea0bd87ca00fa",
+  "name": "Realistic HD Male fern (13/50)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-male-fern-1350-b17b44e11499491e8bbea0bd87ca00fa",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Male fern (13/50)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-male-fern-1350-b17b44e11499491e8bbea0bd87ca00fa), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 124403,
+  "vertices": 102989,
+  "animations": 0,
+  "files": [
+    {
+      "path": "male-fern-13.gltf.zip",
+      "md5": "883ce59ef135e182b3fb4ebcb60fe94a",
+      "size": 87507312,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -39,6 +39,8 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'ancient-garden': { progress: 0.5, at: 30, pieces: 18 },
   'the-web': { progress: 0.9, at: 30, pieces: 17 },
   'dark-storm': { progress: 0.03, at: 27, pieces: 17, quad: 1.2 },
+  'enchanted-wilderness': { progress: 0.03, at: 30, pieces: 17, quad: 2.6 },
+  'wall-of-sand': { progress: 0.45, at: 30, pieces: 18 },
 };
 const SIZE = { width: 1600, height: 675 };
 

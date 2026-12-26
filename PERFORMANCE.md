@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Enchanted Wilderness, an old oak wood — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages enchanted-wilderness --settle 5000 --seconds 4` at `--progress 0.02` (night: moonlit mist, the mushrooms at their brightest) and `--progress 1` (day), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T07-09-37-046Z.json` and `perf-2026-12-26T07-11-18-180Z.json`. The rows for this world in the older tables are of the world it was before, a photograph with fireflies. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 276 (5.7) · 2.5 | 254 (4.4) · 3.5 | 124 (8.9) · 6.0 | 107 (10.2) · 8.1 |
+| Night | WebGL 2 | 180 (7.3) | 178 (7.4) | 107 (10.4) | 107 (10.4) |
+| Day | WebGPU | 282 (5.3) · 2.4 | 255 (4.4) · 3.0 | 126 (8.7) · 6.0 | 107 (10.0) · 8.1 |
+| Day | WebGL 2 | 138 (8.5) | 172 (8.3) | 109 (10.3) | 101 (11.2) |
+
+About a million triangles in 74 to 83 draw calls. Some 200 thousand of them are the coats of the four animals, whose skin is drawn eleven times over itself, and about as many the trunks; ferns, moss and leaves are the rest. The mist, which would be the dearest thing by far, is worked out for 208 by 100 directions and 32 distances thirty times a second, whatever the size of the screen, and looked up by everything that is drawn. Not measured: the Low and Medium presets, a QUAD.
+
 ## Dark Storm, the Flying Dutchman — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages dark-storm --settle 5000 --seconds 4` at `--progress 0.02` (night: rain, the storm at its worst) and `--progress 1` (morning: the storm drawn away, the bow in the rain), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it; the lightning strikes when it likes, so a cell may hold a strike or not. Raw data: `perf-results/perf-2026-12-26T05-08-48-671Z.json` and `perf-2026-12-26T05-10-25-939Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

@@ -1,0 +1,25 @@
+{
+  "uid": "9ca8f239deb940f6aee3355e33bb594f",
+  "name": "Fly Agaric (Amanita muscaria) Mushroom | UK",
+  "page": "https://sketchfab.com/3d-models/fly-agaric-amanita-muscaria-mushroom-uk-9ca8f239deb940f6aee3355e33bb594f",
+  "author": {
+    "name": "Arb Innovators",
+    "username": "callumARBInnovators",
+    "profile": "https://sketchfab.com/callumARBInnovators"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Fly Agaric (Amanita muscaria) Mushroom | UK\" by Arb Innovators (https://sketchfab.com/3d-models/fly-agaric-amanita-muscaria-mushroom-uk-9ca8f239deb940f6aee3355e33bb594f), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 28203,
+  "vertices": 14332,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fly-agaric.gltf.zip",
+      "md5": "76c71285f47192bd09424cf90bf4954c",
+      "size": 19308192,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

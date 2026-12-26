@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks, autoplay } from './fixtures';
+import { test, expect, openMenu, hooks, autoplay, restPointer } from './fixtures';
 
 test('boots to the title screen and opens the main menu', async ({ page }) => {
   await page.goto('./');
@@ -93,6 +93,7 @@ test('pauses, resumes, restarts and quits', async ({ page }) => {
 test('changes a setting and keeps it after a reload', async ({ page }) => {
   await openMenu(page);
   await page.getByTestId('menu-settings').click();
+  await restPointer(page);
   const row = page.getByTestId('setting-gameplay-arrMs');
   await row.focus();
   for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');

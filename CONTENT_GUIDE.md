@@ -2,7 +2,7 @@
 
 How to add a world (a stage) to Prismfall without touching engine code. Folded Sky (`content/stages/folded-sky/`) was added this way as a scalability test: every file it needs lives in its own folder, and no file under `src/` was changed for it. This guide uses it as the worked example from start to finish.
 
-For the richest data-only example, read `content/stages/moving-sands/stage.json`: procedural dunes (`terrain`), Blender ruins snapped to the dunes (`gltfScene`), a camel caravan built from a Blender model and rig (`creatureHerd`), a themed line clear (`sandSpiral`) and a themed entrance (`sand`). Moving Sands has no `scatter` layer; for instanced props see Frozen Kingdom, Enchanted Wilderness or Folded Sky itself. Its far background is the one part that is not data-only: the stage module (`content/stages/moving-sands/stage.ts`) registers `sandsNightSky` (a generated night sky: airglow, a Milky Way with dust lanes, coloured twinkling stars, the slow turn of the sky) and `sandsFarDunes` (receding ridgelines of a generated dune sea, scanned kopjes and spindrift), with the dune geometry in plain TypeScript in `duneField.ts`.
+For the richest data-only example, read `content/stages/moving-sands/stage.json`: procedural dunes (`terrain`), Blender ruins snapped to the dunes (`gltfScene`), a camel caravan built from a Blender model and rig (`creatureHerd`), a themed line clear (`sandSpiral`) and a themed entrance (`sand`). Moving Sands has no `scatter` layer (instanced props of the project's own kit); real trees, stones and houses are copies of real models ("Copies of real models" in section 9). Its far background is the one part that is not data-only: the stage module (`content/stages/moving-sands/stage.ts`) registers `sandsNightSky` (a generated night sky: airglow, a Milky Way with dust lanes, coloured twinkling stars, the slow turn of the sky) and `sandsFarDunes` (receding ridgelines of a generated dune sea, scanned kopjes and spindrift), with the dune geometry in plain TypeScript in `duneField.ts`.
 
 **Making a level from scratch?** Start with [ADDING_LEVELS.md](ADDING_LEVELS.md): the whole way from an idea to a pushed commit, with a command that creates a working level (`node scripts/new-world.ts <id> "<Name>"`). This guide is the reference behind it.
 
@@ -983,6 +983,35 @@ Hundreds of real trees with all their twigs, and mist between them that shines r
 - **A giant is slow.** Something that is n times as large as the animal moves as much slower as the root of n: a stag eleven times his size walks at three tenths of the speed of his clip (`PACE` in `giant.ts`), and it is this that makes him large, more than his height does. His steps are as far apart as the clip says, his hoofs send rings, and he starts and stops within seconds.
 - **What he does** is a class of plain numbers without three.js (`giant.ts`), so that a test can live an hour with him in a moment. `stag.ts` only draws it. Whoever turns a bone after the mixer has moved it must put it back before the next `mixer.update`: the mixer writes only what has changed, and the turn would add up from frame to frame.
 - **A fine dark coat before a bright mist**: a rim of light on the side of the moon, and no more. A body that is as bright as the mist before which it stands looks like a ghost.
+
+### A wood against the light, and what lives in it
+
+An old oak wood in the mist, with a stag and his hinds in a glade. What makes it one is that everything stands *against* the light: the moon, and after it the sun, comes through the crowns behind the glade, so trunks and animals are dark, the mist is bright, and an edge of light runs round whatever lives there. Enchanted Wilderness is the example.
+
+1. **`place.ts`** has everything in metres from the place on the ground under the viewer's eye: the light, the glade, the rounds the animals go, every trunk, the stump, the fallen trunk. Builder, shaders and tests read it. Nothing in it imports the SDK, so `scripts/build-wilderness.ts` can.
+2. **`canopy.ts`** is the roof of leaves as a map (512 points a side). A ray of the moon is known by the spot on the ground it would fall on, and the map says how open the leaves over that ray are. `over(p, …, high)` opens them for something that stands `high` metres over the ground, along the whole way the light goes past it. So the stag is lit from hoof to antler wherever the light stands, and the shafts lean over as it moves.
+3. **`air.ts`** is the one air of all layers. `lightAt(g, place)` is the whole of the direct light: the hour, the leaves, and the shadows of thirty trunks (a second small map, drawn again when the light has gone a quarter of a degree). Ground, bark, ferns, fur and mist all ask this one function, so a beam in the mist ends exactly on the leaves it lights.
+4. **The mist is worked out properly**, along every line of sight: how much light the air before a place scatters towards the eye, how much of the mushrooms' glow, and how much of the place is left. That is far too dear for every point of the screen, but mist is soft: it goes into a table of 208 by 100 directions and 32 distances, thirty times a second, and whatever is drawn looks up the air in front of itself (`inMist`).
+5. **`scripts/build-wilderness.ts`** makes models and pictures out of fifteen scans; its header says what comes out of which.
+
+What stands there:
+
+- **A trunk out of a scan, as high as you need it** (`scripts/trunk-shape.ts`). A scan of a tree ends where the photographer's arm did. Laid flat like the label of a bottle, it is a picture of its bark, which way the bark faces, and how far it stands out. From that, trunks are made in four finenesses, twelve metres high.
+- **Leaves let the light through** (`thin` of `woodLit`). A fern between you and the sun is not dark but the brightest green in the picture. It is this, more than any colour, that makes leaves look alive.
+- **The wood behind** is 150 pictures of four whole oaks (`scripts/tree-cards.ts`, as in The Veil), drawn from the back to the front and lit as the models are. Their second picture also says how much of a point is leaf, because leaves shine through and wood does not.
+
+What lives there:
+
+- **Fur** (`fur.ts`). A coat is the skin of the animal eleven times over itself (four at the low setting): each layer lies a little further out, and in each only the hairs are left that reach so far. `Coat` says by the place on the body how long the hair is and which way it is combed, so a stag has his mane. Seen against the light the outer layers catch it, and that soft bright edge is what a real deer has at the rim of a wood. Work the way outwards out of the whole animal (`layered` joins the corners that its picture splits), or the coat parts along every seam.
+- **They live by themselves** (`beasts.ts`). Each grazes, looks up, stands and goes on a few steps, one at a time, and keeps its distance on the round. It is a class of plain numbers, so a test can live an hour with the herd in a moment and look whether anybody ever walks through anybody else. A clear is something they *hear*: heads go up and ears turn, unless they are used to it by now; a hard drop only now and then.
+- **Mind the antlers.** They reach nearly two metres ahead of a stag that grazes. The test of the distances counts with them, and it found what no picture had shown: he once put them through the hind that lies in the glade.
+- **Test the light too.** Another test asks `canopy.ts` and the trunks whether everybody who can be seen when a run begins is lit, at every hour. It found that the stag stood in the shadow of a tree for most of the night.
+
+What answers the game:
+
+- **Mushrooms that glow** (`foxfire.ts`): real ones do, the moonlight mushroom of Japan, *Omphalotus japonicus*. The builder seats them on the bark it finds in the models, where the viewer sees it, large ones in the middle, none through another. **Run `node scripts/build-wilderness.ts fungi` again whenever `place.ts` moves the stump or the fallen trunk.** They light what is round them (`foxAt`), the mist as well.
+- **Threads in the ground** (`threads.ts`). A mushroom is only the fruit of a web that runs through the whole floor. From under the board fine threads run to every place where mushrooms grow; a landing sends light along them from its own column, and the mushrooms flare when it arrives. Hold such lines thin and dim near the board, and never let one close to a ring (`ASIDE`): it looks like a sign and not like something that has grown.
+- **Dim the ground and the mist behind the board over the same angles.** They were dimmed over different ones at first, and a dark band stood along the horizon.
 
 ### A web in the dew, through a lens held close
 

@@ -1,0 +1,25 @@
+{
+  "uid": "86198ed9753a4db880111f9c1f26b6db",
+  "name": "Mossy tree",
+  "page": "https://sketchfab.com/3d-models/mossy-tree-86198ed9753a4db880111f9c1f26b6db",
+  "author": {
+    "name": "ZiemniaQ",
+    "username": "ZiemniaQ",
+    "profile": "https://sketchfab.com/ZiemniaQ"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Mossy tree\" by ZiemniaQ (https://sketchfab.com/3d-models/mossy-tree-86198ed9753a4db880111f9c1f26b6db), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 20000,
+  "vertices": 10245,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mossy-trunk.gltf.zip",
+      "md5": "25ae4457c45472b62c51eaa602dff9e3",
+      "size": 10393772,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

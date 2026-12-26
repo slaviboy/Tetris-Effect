@@ -1,0 +1,25 @@
+{
+  "uid": "1a475a11690d4bf5aa1af1850c628fff",
+  "name": "Large oak tree with parasitic fungi",
+  "page": "https://sketchfab.com/3d-models/large-oak-tree-with-parasitic-fungi-1a475a11690d4bf5aa1af1850c628fff",
+  "author": {
+    "name": "ZiemniaQ",
+    "username": "ZiemniaQ",
+    "profile": "https://sketchfab.com/ZiemniaQ"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Large oak tree with parasitic fungi\" by ZiemniaQ (https://sketchfab.com/3d-models/large-oak-tree-with-parasitic-fungi-1a475a11690d4bf5aa1af1850c628fff), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 43479,
+  "vertices": 21814,
+  "animations": 0,
+  "files": [
+    {
+      "path": "oak-with-fungi.gltf.zip",
+      "md5": "e3d1fc3d351a01eab231d2dbe3104528",
+      "size": 44292170,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

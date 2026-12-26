@@ -1,0 +1,9 @@
+{
+  "name": "Moss001",
+  "title": "Moss 001",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Moss001",
+  "download": "https://ambientcg.com/get?file=Moss001_1K-JPG.zip",
+  "usedIn": "content/stages/enchanted-wilderness/textures/floor-moss.webp, floor-moss-facing.webp (scripts/build-wilderness.ts floor)"
+}

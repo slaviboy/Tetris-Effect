@@ -1,0 +1,25 @@
+{
+  "uid": "32b824d9e5a7470aafe3a1f47994da8c",
+  "name": "CC0 ツキヨタケ 🍄 Moonlight Mushroom, O. japonicus",
+  "page": "https://sketchfab.com/3d-models/cc0-moonlight-mushroom-o-japonicus-32b824d9e5a7470aafe3a1f47994da8c",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ツキヨタケ 🍄 Moonlight Mushroom, O. japonicus\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-moonlight-mushroom-o-japonicus-32b824d9e5a7470aafe3a1f47994da8c), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 2411338,
+  "vertices": 1204367,
+  "animations": 0,
+  "files": [
+    {
+      "path": "moonlight-a.gltf.zip",
+      "md5": "1dca34e7379cd208a6d968c5b2a5674a",
+      "size": 212341467,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

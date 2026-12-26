@@ -70,8 +70,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'ember-core': { progress: 0.27, settle: 16, earned: true, event: { layer: 'land', action: 'burst', params: { power: 1.7, long: 1.8 }, before: 1.7 } },
   // By night: a hard blow of the hammer, sparks up to the rafters, and the furnace flares up.
   'ember-foundry': { progress: 0.1, settle: 20, earned: true, event: { layer: 'hall', action: 'burst', params: { power: 1.3, long: 1.6, blow: 1.35 }, before: 0.27 } },
-  // Deer, the bear behind them, and fireflies.
-  'enchanted-wilderness': { settle: 60 },
+  // The first sun in the mist: the stag calls, and light has run through the ground to the mushrooms.
+  'enchanted-wilderness': { progress: 0.37, settle: 26, earned: true, event: [{ layer: 'herd', action: 'reveal', before: 2.7 }, { layer: 'foxfire', action: 'pass', params: { column: 2 }, before: 1.5 }, { layer: 'foxfire', action: 'pass', params: { column: 8 }, before: 1.3 }] },
   // The flock whole.
   'folded-sky': { settle: 57 },
   // The sun low over the ridges, its light in the ice, and the bears before its reflection.

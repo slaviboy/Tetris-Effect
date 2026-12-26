@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { type Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@gltf-transform/extensions';
 import { quantize, reorder } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { Matrix4, Vector3 } from 'three';
 import { packPatches, type Soup } from './cherry-shape.ts';
@@ -114,6 +114,95 @@ export function readScan(name: string, shift = new Vector3()): { readonly soup: 
     t += p.index.length / 3;
   }
   return { soup, pictures: (json.images ?? []).map((image) => join(dir, image.uri)), material, materials: json.materials.map((m) => m.name) };
+}
+
+/**
+ * Joins the corners that lie in the same place, and with `pictures` only those that also show the same
+ * point of the picture: many scans give every triangle three corners of its own, and nothing can be
+ * made simpler that does not hang together. The joined corner faces the way they face together.
+ */
+export function joined(soup: Soup, pictures = true): Soup {
+  const n = soup.position.length / 3;
+  const low = [Infinity, Infinity, Infinity];
+  let wide = 0;
+  for (let i = 0; i < n * 3; i++) low[i % 3] = Math.min(low[i % 3]!, soup.position[i]!);
+  for (let i = 0; i < n * 3; i++) wide = Math.max(wide, soup.position[i]! - low[i % 3]!);
+  const size = pictures ? 5 : 3;
+  const keys = new Int32Array(n * size);
+  for (let i = 0; i < n; i++) {
+    for (let c = 0; c < 3; c++) keys[i * size + c] = Math.round(((soup.position[i * 3 + c]! - low[c]!) / wide) * 4e6);
+    if (pictures) for (let c = 0; c < 2; c++) keys[i * size + 3 + c] = Math.round(soup.uv[i * 2 + c]! * 65536);
+  }
+  let room = 1024;
+  while (room < n * 2) room *= 2;
+  const table = new Int32Array(room).fill(-1);
+  const to = new Int32Array(n);
+  const first: number[] = [];
+  for (let i = 0; i < n; i++) {
+    let h = 2166136261;
+    for (let c = 0; c < size; c++) h = Math.imul(h ^ keys[i * size + c]!, 16777619) ^ (h >>> 13);
+    let at = (h ^ (h >>> 16)) & (room - 1);
+    for (;;) {
+      const j = table[at]!;
+      if (j < 0) {
+        table[at] = i;
+        to[i] = first.length;
+        first.push(i);
+        break;
+      }
+      let same = true;
+      for (let c = 0; c < size && same; c++) same = keys[i * size + c] === keys[j * size + c];
+      if (same) {
+        to[i] = to[j]!;
+        break;
+      }
+      at = (at + 1) & (room - 1);
+    }
+  }
+  const [position, normal, uv] = [new Float32Array(first.length * 3), new Float32Array(first.length * 3), new Float32Array(first.length * 2)];
+  first.forEach((i, k) => {
+    position.set(soup.position.subarray(i * 3, i * 3 + 3), k * 3);
+    uv.set(soup.uv.subarray(i * 2, i * 2 + 2), k * 2);
+  });
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) normal[to[i]! * 3 + c]! += soup.normal[i * 3 + c]!;
+  for (let i = 0; i < normal.length; i += 3) {
+    const long = Math.hypot(normal[i]!, normal[i + 1]!, normal[i + 2]!) || 1;
+    for (let c = 0; c < 3; c++) normal[i + c]! /= long;
+  }
+  return { position, normal, uv, index: soup.index.map((i) => to[i]!), picture: soup.picture };
+}
+
+/** What a small model needs of a surface. */
+export interface Surface {
+  readonly position: Float32Array;
+  readonly normal: Float32Array;
+  readonly uv: Float32Array;
+  readonly index: Uint32Array;
+}
+
+/**
+ * The same surface with about `triangles` of them, and never further off than `most` of its size. `hold`
+ * is how much the way it faces and its place in the picture count beside its shape.
+ */
+export async function simpler(m: Surface, triangles: number, most: number, hold: readonly [facing: number, picture: number] = [0.2, 1]): Promise<Surface & { readonly from: Uint32Array; readonly off: number }> {
+  await MeshoptSimplifier.ready;
+  const n = m.position.length / 3;
+  const beside = new Float32Array(n * 5);
+  for (let i = 0; i < n; i++) {
+    beside.set(m.normal.subarray(i * 3, i * 3 + 3), i * 5);
+    beside.set(m.uv.subarray(i * 2, i * 2 + 2), i * 5 + 3);
+  }
+  const [index, off] = MeshoptSimplifier.simplifyWithAttributes(m.index, m.position, 3, beside, 5, [hold[0], hold[0], hold[0], hold[1], hold[1]], null, triangles * 3, most, []);
+  const fresh = new Map<number, number>();
+  for (const i of index) if (!fresh.has(i)) fresh.set(i, fresh.size);
+  const [position, normal, uv, from] = [new Float32Array(fresh.size * 3), new Float32Array(fresh.size * 3), new Float32Array(fresh.size * 2), new Uint32Array(fresh.size)];
+  for (const [i, k] of fresh) {
+    position.set(m.position.subarray(i * 3, i * 3 + 3), k * 3);
+    normal.set(m.normal.subarray(i * 3, i * 3 + 3), k * 3);
+    uv.set(m.uv.subarray(i * 2, i * 2 + 2), k * 2);
+    from[k] = i;
+  }
+  return { position, normal, uv, index: index.map((i) => fresh.get(i)!), from, off };
 }
 
 // ---------------------------------------------------------------- its pictures

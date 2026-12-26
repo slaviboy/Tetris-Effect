@@ -1,0 +1,54 @@
+{
+  "id": "leaves_forest_ground",
+  "name": "Leaves Forest Ground",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/leaves_forest_ground",
+  "api": {
+    "info": "https://api.polyhaven.com/info/leaves_forest_ground",
+    "files": "https://api.polyhaven.com/files/leaves_forest_ground"
+  },
+  "authors": {
+    "Dario Barresi": "Processing",
+    "Dimitrios Savva": "Photography"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    1259.9999904632568,
+    1260.0001096725464
+  ],
+  "resolution": "2k",
+  "filesHash": "97ad42596a73dd3dcf0f7dc6fdf9070a382a1f9c",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "leaves_forest_ground_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leaves_forest_ground/leaves_forest_ground_diff_2k.jpg",
+      "size": 4253470,
+      "md5": "9adf3721c2a5ce011e1184762e8c1a8d"
+    },
+    {
+      "map": "nor_gl",
+      "path": "leaves_forest_ground_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leaves_forest_ground/leaves_forest_ground_nor_gl_2k.jpg",
+      "size": 5273836,
+      "md5": "da3f3f6762cc0e95bd1e5919d2c38d68"
+    },
+    {
+      "map": "Rough",
+      "path": "leaves_forest_ground_rough_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leaves_forest_ground/leaves_forest_ground_rough_2k.jpg",
+      "size": 2096339,
+      "md5": "b961849445499cd5c37361e766f778d1"
+    },
+    {
+      "map": "arm",
+      "path": "leaves_forest_ground_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leaves_forest_ground/leaves_forest_ground_arm_2k.jpg",
+      "size": 3601680,
+      "md5": "90bae07acc5c44fb63d0648e815b1869"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

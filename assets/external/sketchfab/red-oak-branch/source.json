@@ -1,0 +1,25 @@
+{
+  "uid": "9e2aeeb8d0894eb19c46ba6619099d09",
+  "name": "Realistic HD Northern red oak branch (2/3)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-branch-23-9e2aeeb8d0894eb19c46ba6619099d09",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Northern red oak branch (2/3)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-branch-23-9e2aeeb8d0894eb19c46ba6619099d09), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 64226,
+  "vertices": 36477,
+  "animations": 0,
+  "files": [
+    {
+      "path": "red-oak-branch.gltf.zip",
+      "md5": "b3047393191ccc93576524729473de5a",
+      "size": 27224709,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

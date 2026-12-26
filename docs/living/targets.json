@@ -2518,179 +2518,141 @@
  "enchanted-wilderness": {
   "layers": [
    {
-    "id": "sky",
-    "type": "sky"
+    "id": "ground",
+    "type": "wildGround"
    },
    {
-    "id": "forest-mist",
-    "type": "clouds"
+    "id": "behind",
+    "type": "wildBehind"
    },
    {
-    "id": "red-deer",
-    "type": "model"
+    "id": "trunks",
+    "type": "wildTrunks"
    },
    {
-    "id": "bear",
-    "type": "model"
+    "id": "ferns",
+    "type": "wildFerns"
    },
    {
-    "id": "owl",
-    "type": "model"
+    "id": "stump",
+    "type": "wildStump"
    },
    {
-    "id": "fireflies",
-    "type": "fireflies"
+    "id": "foxfire",
+    "type": "wildFoxfire"
    },
    {
-    "id": "spores",
-    "type": "particles"
+    "id": "herd",
+    "type": "wildHerd"
+   },
+   {
+    "id": "leaves",
+    "type": "wildLeaves"
+   },
+   {
+    "id": "flies",
+    "type": "wildFlies"
    }
   ],
   "targets": [
    {
-    "layer": "sky",
-    "type": "sky",
+    "layer": "ground",
+    "type": "wildGround",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ground",
+    "type": "wildGround",
+    "target": "shafts",
+    "cls": "light"
+   },
+   {
+    "layer": "ground",
+    "type": "wildGround",
+    "target": "haze",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "behind",
+    "type": "wildBehind",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "trunks",
+    "type": "wildTrunks",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ferns",
+    "type": "wildFerns",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ferns",
+    "type": "wildFerns",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "stump",
+    "type": "wildStump",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "foxfire",
+    "type": "wildFoxfire",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "foxfire",
+    "type": "wildFoxfire",
     "target": "glow",
     "cls": "light"
    },
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
-    "cls": "none"
-   },
-   {
-    "layer": "forest-mist",
-    "type": "clouds",
-    "target": "opacity",
-    "cls": "atmosphere"
-   },
-   {
-    "layer": "red-deer",
-    "type": "model",
+    "layer": "herd",
+    "type": "wildHerd",
     "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "red-deer",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
+    "layer": "herd",
+    "type": "wildHerd",
+    "target": "rim",
+    "cls": "light"
    },
    {
-    "layer": "red-deer",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "bear",
-    "type": "model",
+    "layer": "leaves",
+    "type": "wildLeaves",
     "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "bear",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "bear",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "owl",
-    "type": "model",
-    "target": "brightness",
+    "layer": "leaves",
+    "type": "wildLeaves",
+    "target": "open",
     "cls": "light"
    },
    {
-    "layer": "owl",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "owl",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "fireflies",
-    "type": "fireflies",
-    "target": "activity",
-    "cls": "creatures"
-   },
-   {
-    "layer": "fireflies",
-    "type": "fireflies",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "spores",
-    "type": "particles",
+    "layer": "flies",
+    "type": "wildFlies",
     "target": "brightness",
     "cls": "particles"
    },
    {
-    "layer": "spores",
-    "type": "particles",
-    "target": "speed",
+    "layer": "flies",
+    "type": "wildFlies",
+    "target": "dance",
     "cls": "motion"
-   },
-   {
-    "layer": "spores",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "spores",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "spores",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "spores",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
    }
   ],
-  "events": [
-   "clear>=4 -> owl.pass",
-   "b2b -> owl.pass",
-   "combo>=4 -> red-deer.burst"
-  ],
+  "events": [],
   "warnings": []
  },
  "ember-foundry": {

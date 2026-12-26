@@ -14,11 +14,13 @@ export interface Tree {
   readonly wood: Uint8Array;
 }
 
-/** A picture of bark: three bytes a point. */
+/** A picture of bark or of leaves: three bytes a point. */
 export interface Bark {
   readonly data: Uint8Array;
   readonly wide: number;
   readonly high: number;
+  /** For leaves: where the picture has a leaf (255) and where it has none (0), a byte a point. */
+  readonly there?: Uint8Array;
 }
 
 export interface CardOptions {
@@ -42,6 +44,11 @@ export interface Card {
   readonly facing: Float32Array;
   /** How much of the point the tree covers, 0..1. */
   readonly cover: Float32Array;
+}
+
+/** A picture as it was drawn: it also knows how far towards the viewer each point lies (metres from the trunk's middle; runs on as well). */
+export interface DrawnCard extends Card {
+  readonly out: Float32Array;
 }
 
 /** Lets the values of points that have some run on into those that have none, `steps` points far; what lies further off gets their mean. */
@@ -88,7 +95,7 @@ export function runOn(values: Float32Array, known: Uint8Array, wide: number, hig
 }
 
 /** Draws a tree as it is seen from far away. */
-export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card {
+export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): DrawnCard {
   const fine = o.fine ?? 4;
   const [w, h, scale] = [o.wide * fine, o.high * fine, o.scale * fine];
   const [cos, sin] = [Math.cos(o.turn ?? 0), Math.sin(o.turn ?? 0)];
@@ -98,6 +105,7 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
   // What is nearest at every fine point: its triangle, and where in it.
   const which = new Int32Array(w * h).fill(-1);
   const [ua, ub] = [new Float32Array(w * h), new Float32Array(w * h)];
+  const wrap = (x: number, size: number): number => Math.min(size - 1, Math.floor((x - Math.floor(x)) * size));
   const corner = (i: number): readonly [number, number, number] => {
     const [x, y, z] = [p[i * 3]!, p[i * 3 + 1]!, p[i * 3 + 2]!];
     return [midX + (x * cos + z * sin) * scale, foot - y * scale, z * cos - x * sin];
@@ -110,6 +118,8 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
     if (Math.abs(area) < 1e-9) continue;
     const [x0, x1] = [Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5)), Math.min(w - 1, Math.floor(Math.max(ax, bx, cx) - 0.5))];
     const [y0, y1] = [Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5)), Math.min(h - 1, Math.floor(Math.max(ay, by, cy) - 0.5))];
+    const leaf = barks[wood[t]!]?.there ? barks[wood[t]!]! : null;
+    const [i, j, l] = [index[t * 3]! * 2, index[t * 3 + 1]! * 2, index[t * 3 + 2]! * 2];
     for (let y = y0; y <= y1; y++)
       for (let x = x0; x <= x1; x++) {
         const [px, py] = [x + 0.5, y + 0.5];
@@ -119,6 +129,11 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
         const depth = az + (bz - az) * b + (cz - az) * c;
         const at = y * w + x;
         if (depth <= near[at]!) continue;
+        if (leaf) {
+          const a = 1 - b - c;
+          const [u, v] = [uv[i]! * a + uv[j]! * b + uv[l]! * c, uv[i + 1]! * a + uv[j + 1]! * b + uv[l + 1]! * c];
+          if (leaf.there![wrap(v, leaf.high) * leaf.wide + wrap(u, leaf.wide)]! < 128) continue;
+        }
         near[at] = depth;
         which[at] = t;
         ua[at] = b;
@@ -126,11 +141,11 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
       }
   }
   const points = o.wide * o.high;
-  const [colour, facing, cover, known] = [new Float32Array(points * 3), new Float32Array(points * 3), new Float32Array(points), new Uint8Array(points)];
+  const [colour, facing, cover, out, known] = [new Float32Array(points * 3), new Float32Array(points * 3), new Float32Array(points), new Float32Array(points), new Uint8Array(points)];
   for (let v = 0; v < o.high; v++)
     for (let u = 0; u < o.wide; u++) {
       const at = v * o.wide + u;
-      let hits = 0;
+      let [hits, far] = [0, 0];
       const [rgb, dir] = [[0, 0, 0], [0, 0, 0]];
       for (let b = 0; b < fine; b++)
         for (let a = 0; a < fine; a++) {
@@ -138,12 +153,12 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
           const t = which[k]!;
           if (t < 0) continue;
           hits++;
+          far += near[k]!;
           const [i, j, l] = [index[t * 3]!, index[t * 3 + 1]!, index[t * 3 + 2]!];
           const [q, r] = [ua[k]!, ub[k]!];
           const s = 1 - q - r;
           const mix = (from: Float32Array, n: number, c: number): number => from[i * n + c]! * s + from[j * n + c]! * q + from[l * n + c]! * r;
           const bark = barks[wood[t]!]!;
-          const wrap = (x: number, size: number): number => Math.min(size - 1, Math.floor((x - Math.floor(x)) * size));
           const spot = (wrap(mix(uv, 2, 1), bark.high) * bark.wide + wrap(mix(uv, 2, 0), bark.wide)) * 3;
           for (let c = 0; c < 3; c++) rgb[c]! += bark.data[spot + c]! / 255;
           const [nx, ny, nz] = [mix(nor, 3, 0), mix(nor, 3, 1), mix(nor, 3, 2)];
@@ -156,6 +171,7 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
         }
       if (hits === 0) continue;
       cover[at] = hits / fine ** 2;
+      out[at] = far / hits;
       known[at] = 1;
       const long = Math.hypot(dir[0]!, dir[1]!, dir[2]!) || 1;
       for (let c = 0; c < 3; c++) {
@@ -165,5 +181,6 @@ export function cardOf(tree: Tree, barks: readonly Bark[], o: CardOptions): Card
     }
   runOn(colour, known, o.wide, o.high, 24);
   runOn(facing, known, o.wide, o.high, 24);
-  return { wide: o.wide, high: o.high, colour, facing, cover };
+  runOn(out, known, o.wide, o.high, 24);
+  return { wide: o.wide, high: o.high, colour, facing, cover, out };
 }
