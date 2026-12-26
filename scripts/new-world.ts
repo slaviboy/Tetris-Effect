@@ -4,11 +4,11 @@
  * ASSET_LICENSES.md. The result plays, reacts and passes every check from the first minute; replace
  * it piece by piece. The whole way from an idea to a finished level: ADDING_LEVELS.md.
  *
- *   node scripts/new-world.ts <id> "<Name>" [--color #3a9cff] [--second #ffc27a] [--order 75]
+ *   node scripts/new-world.ts <id> "<Name>" --theme woods [--color #3a9cff] [--second #ffc27a] [--order 75]
  *
- * <id> is the folder and the manifest's id: small letters, digits and hyphens. --color is the one
- * colour of the level's blocks, --second what stands against it. --order is its place in the list of
- * levels (default: after the last one).
+ * <id> is the folder and the manifest's id: small letters, digits and hyphens. --theme is the tab of
+ * the level chooser it stands under. --color is the one colour of the level's blocks, --second what
+ * stands against it. --order is its place in the list of levels (default: after the last one).
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,6 +16,9 @@ import { join, resolve } from 'node:path';
 const ROOT = resolve(import.meta.dirname, '..');
 const STAGES = join(ROOT, 'content', 'stages');
 const TEMPLATE = join(ROOT, 'content', 'template');
+
+/** The tabs of the level chooser (`WORLD_THEMES` in src/stages/schema.ts, which Node cannot load; a test compares them). */
+export const THEMES = ['space', 'heights', 'ice', 'woods', 'open', 'cities', 'deserts', 'shore', 'underwater', 'fire'] as const;
 
 type Rgb = [number, number, number];
 export const rgbOf = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as Rgb;
@@ -82,9 +85,10 @@ function main(): void {
   };
   const color = opt('--color', '#3a9cff').toLowerCase();
   const second = opt('--second', '#ffc27a').toLowerCase();
+  const theme = opt('--theme', '');
   const hex = /^#[0-9a-f]{6}$/;
-  if (!id || !name || name.startsWith('--') || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || !hex.test(color) || !hex.test(second)) {
-    console.error('usage: node scripts/new-world.ts <id: small-letters-and-hyphens> "<Name>" [--color #3a9cff] [--second #ffc27a] [--order 75]');
+  if (!id || !name || name.startsWith('--') || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id) || !hex.test(color) || !hex.test(second) || !THEMES.some((t) => t === theme)) {
+    console.error(`usage: node scripts/new-world.ts <id: small-letters-and-hyphens> "<Name>" --theme <${THEMES.join('|')}> [--color #3a9cff] [--second #ffc27a] [--order 75]`);
     process.exit(2);
   }
   const target = join(STAGES, id);
@@ -97,7 +101,7 @@ function main(): void {
 
   for (const file of files(TEMPLATE)) {
     let text = renamed(readFileSync(join(TEMPLATE, file), 'utf8'), id, name);
-    if (file === 'stage.json') text = `${JSON.stringify({ ...coloured(JSON.parse(text), color, second), order }, null, 2)}\n`;
+    if (file === 'stage.json') text = `${JSON.stringify({ ...coloured(JSON.parse(text), color, second), order, theme }, null, 2)}\n`;
     mkdirSync(join(target, file, '..'), { recursive: true });
     writeFileSync(join(target, file), text);
   }
@@ -110,7 +114,7 @@ function main(): void {
   doc = addRows(doc, '## 8. Other content data and code', [`| \`${dir}/\`: \`stage.json\`, \`living.json\`, \`stage.ts\` with its modules and their tests, \`assets.json\` | ${name} manifest and SDK module |`]);
   writeFileSync(licences, doc);
 
-  console.log(`${dir}/ is a level that works, place ${order} in the list. Look at it:
+  console.log(`${dir}/ is a level that works, place ${order} in the list, under "${theme}". Look at it:
   node scripts/view-world.ts ${id} night dawn day
   node scripts/check-world.ts ${id}
 Then make it yours, piece by piece: ADDING_LEVELS.md.`);

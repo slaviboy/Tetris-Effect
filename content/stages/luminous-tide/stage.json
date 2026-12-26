@@ -4,6 +4,7 @@
   "name": "Luminous Tide",
   "description": "A twilight ocean at the edge of the world. Plankton glow with every note and the tide answers your clears.",
   "order": 10,
+  "theme": "shore",
   "tags": [
     "ocean",
     "calm",

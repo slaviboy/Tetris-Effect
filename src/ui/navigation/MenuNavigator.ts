@@ -63,7 +63,9 @@ export function findInDirection(from: DOMRect, candidates: readonly { el: HTMLEl
 
 /**
  * Drives DOM focus from menu actions (keyboard arrows, gamepad d-pad/stick) with held repeat.
- * Screens mark regions with data-nav-scope and items with data-focusable.
+ * Screens mark regions with data-nav-scope and items with data-focusable. Items that stand beside a
+ * list or a grid and speak of its current item (data-nav-aside) are reached with left and right only,
+ * and the way back from them leads to that item (data-nav-current), not to the one that is nearest.
  */
 export class MenuNavigator {
   private repeatTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,11 +148,14 @@ export class MenuNavigator {
       this.onNavigate?.('adjust');
       return;
     }
+    const beside = (el: HTMLElement): Element | null => el.closest('[data-nav-aside]');
+    const sideways = action === 'left' || action === 'right';
     const candidates = focusables(scope)
-      .filter((el) => el !== active)
+      .filter((el) => el !== active && (sideways || beside(el) === beside(active)))
       .map((el) => ({ el, rect: el.getBoundingClientRect() }));
     const from = active.getBoundingClientRect();
     let target = findInDirection(from, candidates, action as Direction);
+    if (target && beside(active) && !beside(target)) target = scope.querySelector<HTMLElement>('[data-nav-current]') ?? target;
     if (!target && (action === 'up' || action === 'down')) {
       // Wrap vertically within the same column.
       const column = candidates.filter((c) => Math.abs(c.rect.left - from.left) < 40);

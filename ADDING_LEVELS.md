@@ -41,12 +41,12 @@ content/shared/creatures/*.glb   the 3D models, shared by all levels
 
 ```sh
 npm install                                     # once
-node scripts/new-world.ts paper-moon "Paper Moon" --color "#37d6a0" --second "#ff9a5a"
+node scripts/new-world.ts paper-moon "Paper Moon" --theme space --color "#37d6a0" --second "#ff9a5a"
 node scripts/view-world.ts paper-moon night dawn day
 node scripts/check-world.ts paper-moon
 ```
 
-`new-world.ts` copies [content/template/](content/template) under your names, in your colours, and writes the rows in [ASSET_LICENSES.md](ASSET_LICENSES.md). What you get is a real level: a sky that dawns, a sea of dots, rings under a landing, a great wave for a QUAD, a track, reactions to the music, tests. `view-world.ts` photographs it in ten seconds with the game's own renderer; the pictures are in `test-results/views/`. To play it: `npm run dev`, http://localhost:5173, *Play*, and it stands at the end of the list of worlds.
+`new-world.ts` copies [content/template/](content/template) under your names, in your colours, and writes the rows in [ASSET_LICENSES.md](ASSET_LICENSES.md). What you get is a real level: a sky that dawns, a sea of dots, rings under a landing, a great wave for a QUAD, a track, reactions to the music, tests. `view-world.ts` photographs it in ten seconds with the game's own renderer; the pictures are in `test-results/views/`. To play it: `npm run dev`, http://localhost:5173, *Play*, *World*, and it stands at the end of all worlds and under its theme. The themes are the tabs of the chooser: `space`, `heights`, `ice`, `woods`, `open`, `cities`, `deserts`, `shore`, `underwater`, `fire`.
 
 Then replace it piece by piece, and look after every piece. Read [content/template/field.ts](content/template/field.ts) before you write a layer: it shows once how everything asked of a layer is done.
 
@@ -364,7 +364,7 @@ By itself: the level's place in every menu, the loading screen, free play, the M
 
 | # | What | How | Found by a test? |
 |---|---|---|---|
-| 1 | Name, description, `order`, tags, palette, block colours | `stage.json`. `order` decides its neighbours in the list: mix hues and moods | the manifest, yes; taste, no |
+| 1 | Name, description, `order`, `theme`, tags, palette, block colours | `stage.json`. `order` decides its neighbours among all worlds: mix hues and moods. `theme` is its tab in the chooser | the manifest, yes; taste, no |
 | 2 | Block colours | seven shades of one colour, a few percent of lightness apart, `litGlass`, `soft`. `overrides.hueDrift` is how far the hue wanders after clears: small near pure red, green and blue | `hueDrift.test.ts` |
 | 3 | Menu pictures | `npm run build:test`, then `npm run content:thumbnails -- --stages <id>`. They show the level 60 % into a run after 30 seconds; `--moments 20,30,40 --out <dir>` looks for a better one, `MOMENTS` in `scripts/thumbnails.ts` keeps it. Again whenever its look changes | a missing one is a warning; an old one, **no** |
 | 4 | Licences and credits | `scripts/models.ts record` for models; every other file by hand in `ASSET_LICENSES.md` and `assets.json` | `assetLicenses.test.ts` |

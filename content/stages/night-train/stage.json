@@ -4,6 +4,7 @@
   "name": "Night Train",
   "description": "The window of a sleeper train at night. A country drawn in points of light streams past: dark fields, villages, a frozen lake, a mountain pass, a gorge, and by morning the sea.",
   "order": 61,
+  "theme": "ice",
   "tags": [
     "train",
     "night",

@@ -4,6 +4,7 @@
   "name": "Blackwater",
   "description": "Open ocean at midnight, a mile of water below. Nothing here is lit: everything you see is making its own light.",
   "order": 11,
+  "theme": "underwater",
   "tags": [
     "ocean",
     "underwater",

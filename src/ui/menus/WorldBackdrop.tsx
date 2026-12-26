@@ -26,7 +26,7 @@ export function useChosenWorld(): StageInfo | undefined {
 
 /**
  * Puts a world's still picture behind this screen for as long as it is open. Without one (null, a
- * world that has no picture, or the Live world previews setting) the world itself is there.
+ * world that has no picture, or the setting "Live worlds in the menus") the world itself is there.
  */
 export function usePicture(info: StageInfo | null | undefined): void {
   const live = useSettings((s) => s.interface.liveWorldPreviews);
@@ -45,8 +45,8 @@ interface Layer {
 
 /**
  * The still picture behind the menus (`appStore.picture`), in place of the world: drawing one costs
- * most of a 144 Hz frame and building one stalls the page, so the menus where the player chooses
- * what to play show this and the shell leaves the world alone meanwhile.
+ * most of a 144 Hz frame and building one stalls the page, so the menus show this and the shell
+ * leaves the world alone meanwhile.
  *
  * There is one for all screens. It stays where it is while they change, crossfades when another
  * world comes into focus, and fades away when the world itself takes over.

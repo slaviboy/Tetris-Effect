@@ -31,13 +31,14 @@ export function StageArt(props: { info: StageInfo | undefined; className?: strin
   return url ? <img className={`stage-art ${props.className ?? ''}`} src={url} alt="" loading="lazy" /> : <span className={`stage-art generated ${props.className ?? ''}`} style={style} aria-hidden />;
 }
 
+/** What the player has done in a world so far. */
 function statusLine(m: StageManifest, progress: Progress): string {
   const rec = progress.stages[m.id];
   if (!rec || rec.plays === 0) return 'Not played yet';
   return `Best ${formatScore(rec.bestScore)}, ${rec.plays} ${rec.plays === 1 ? 'play' : 'plays'}`;
 }
 
-/** Details of the focused world, shown over its live preview. */
+/** Details of the focused world, shown over its picture (or itself). */
 function WorldDetails(props: { info: StageInfo | undefined }): ReactNode {
   const m = props.info?.manifest;
   if (!m) return null;
@@ -56,28 +57,50 @@ function WorldDetails(props: { info: StageInfo | undefined }): ReactNode {
   );
 }
 
-/**
- * World selection: each card shows its world behind the menu, as a picture or, with live
- * previews on, built live (debounced, at most two environments resident), and, when enabled,
- * crossfades to its music. Every world is always open: nothing has to be unlocked.
- */
-export function StageSelectScreen(): ReactNode {
-  const selected = useSettings((s) => s.setup.stageId);
-  const progress = useProgress((s) => s.progress);
-  const live = useSettings((s) => s.interface.liveWorldPreviews);
-  const stages = orderedStages();
-  const [focusId, setFocusId] = useState(selected);
-  const { confirm, back } = useConfirmBackLabels();
-  const focus = getStage(focusId) ?? stages[0];
+export interface WorldChoice {
+  /** The world chosen now, and the one in focus. */
+  readonly selected: string;
+  readonly focus: StageInfo | undefined;
+  /** Shows a world behind the menu, its picture or itself, and plays its music once the player stays with it. */
+  readonly look: (info: StageInfo) => void;
+  /** Takes it and goes back; one that could not be loaded says why instead. */
+  readonly choose: (info: StageInfo) => void;
+  readonly cancel: () => void;
+}
 
-  const cancel = (): void => {
-    if (live) shell.stageManager?.preview(getSettings().setup.stageId, 0);
-    goBack();
+/** What every way of choosing a world does. Every world is always open: nothing has to be unlocked. */
+export function useWorldChoice(): WorldChoice {
+  const selected = useSettings((s) => s.setup.stageId);
+  const [focusId, setFocusId] = useState(selected);
+  return {
+    selected,
+    focus: getStage(focusId) ?? orderedStages()[0],
+    look: (info) => {
+      setFocusId(info.id);
+      shell.browse(info.id);
+    },
+    choose: (info) => {
+      if (!info.available) {
+        toast(`${info.manifest?.name ?? info.id} is unavailable: ${info.errors.join('; ')}`, 'warning', 6000);
+        return;
+      }
+      updateSection('setup', { stageId: info.id });
+      shell.browse(info.id, true);
+      goBack();
+    },
+    cancel: () => {
+      shell.browse(getSettings().setup.stageId, true);
+      goBack();
+    },
   };
-  const choose = (info: StageInfo): void => {
-    updateSection('setup', { stageId: info.id });
-    goBack();
-  };
+}
+
+/** One world below the other, each with its picture and what the player has done there. */
+export function WorldList(): ReactNode {
+  const progress = useProgress((s) => s.progress);
+  const { selected, focus, look, choose, cancel } = useWorldChoice();
+  const stages = orderedStages();
+  const { confirm, back } = useConfirmBackLabels();
 
   return (
     <MenuScreen
@@ -107,10 +130,7 @@ export function StageSelectScreen(): ReactNode {
               data-focusable
               data-autofocus={info.id === selected ? '' : undefined}
               data-testid={`world-${info.id}`}
-              onFocus={() => {
-                setFocusId(info.id);
-                if (live) shell.stageManager?.preview(info.id);
-              }}
+              onFocus={() => look(info)}
               onMouseEnter={hoverFocus}
               onClick={() => choose(info)}
             >
@@ -133,7 +153,7 @@ export function StageSelectScreen(): ReactNode {
               data-focusable
               data-testid={`world-${info.id}`}
               onMouseEnter={hoverFocus}
-              onClick={() => toast(`${info.manifest?.name ?? info.id} is unavailable: ${info.errors.join('; ')}`, 'warning', 6000)}
+              onClick={() => choose(info)}
             >
               <StageArt info={info} className="world-card-art" />
               <span className="world-card-text">

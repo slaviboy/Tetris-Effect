@@ -4,6 +4,7 @@
   "name": "Ember Core",
   "description": "The first night of a new volcano. Rivers of lava run down from its fountains past your feet, and every clear sends fresh fire down all of them. In the morning the sun finds the valley changed.",
   "order": 50,
+  "theme": "fire",
   "tags": [
     "volcano",
     "lava",

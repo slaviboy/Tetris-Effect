@@ -4,6 +4,7 @@
   "name": "Ink and Water",
   "description": "A landscape painted on silk while you play. It begins at night, silver cliffs on indigo under a full moon; a wet front turns it to ink on gold, then to azurite, malachite and a red sun, while water runs down the rock and drops of ink unfold in the lake like smoke.",
   "order": 28,
+  "theme": "heights",
   "thumbnail": "previews/thumb.jpg",
   "tags": ["ink", "painting", "mountains", "water", "mist", "calm", "creatures"],
   "intensity": 0.4,

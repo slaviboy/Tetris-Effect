@@ -4,6 +4,7 @@
   "name": "The Lost Kingdom",
   "description": "A Classic Maya city the rainforest took back. A stepped pyramid with a roof-combed temple rises beside a palace on a karst outcrop, roots grip the terraces, a waterfall pours from an ancient spillway, and macaws cross between the monuments in shafts of sun.",
   "order": 27,
+  "theme": "cities",
   "tags": [
     "jungle",
     "ruins",

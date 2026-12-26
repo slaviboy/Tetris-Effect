@@ -4,6 +4,7 @@
   "name": "Monarch Grove",
   "description": "A fir wood where a million monarch butterflies pass the winter, hanging on trunk and bough like leaves of fire. When the sun reaches a tree, the tree takes to the air.",
   "order": 46,
+  "theme": "woods",
   "tags": ["forest", "butterflies", "creatures", "mountains", "day", "calm"],
   "module": "stage.ts",
   "intensity": 0.5,

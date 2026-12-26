@@ -27,36 +27,60 @@ const setSetting = (page: Page, section: string, patch: unknown): Promise<void> 
   page.evaluate(([s, p]) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection(s as string, p), [section, patch] as const);
 
 test.describe('menus over a still picture', () => {
-  test('choosing what to play shows the chosen world as a picture, and the world under it is left alone', async ({ page }) => {
-    await openMenu(page);
+  test('the menus show the chosen world as a picture from the start: nothing is drawn or built under it', async ({ page }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('boot-screen')).toBeVisible();
     const chosen = await hooks<string>(page, 'h.getSettings().setup.stageId');
-    await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 30_000 }).toBe(chosen);
-    // The main menu shows the world itself, moving.
-    await expect(page.locator('.world-backdrop')).toHaveCount(0);
-    expect(await draws(page, 400)).toBeGreaterThan(5);
-
-    await page.getByTestId('menu-play').click();
-    await expect(page.getByTestId('mode-select')).toBeVisible();
+    expect(await pictured(page)).toBe(chosen);
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('main-menu')).toBeVisible();
     expect(await pictured(page)).toBe(chosen);
     expect(await draws(page, 400)).toBe(0);
 
     // The picture is the same element from one screen to the next: it does not blink.
     await page.locator('.world-backdrop img').evaluate((img) => ((img as HTMLElement).dataset.mark = 'kept'));
+    const kept = page.locator('.world-backdrop img[data-mark="kept"]');
+    for (const [item, screen] of [['menu-settings', 'settings-panel'], ['menu-credits', 'credits-screen'], ['menu-highscores', 'highscores-screen'], ['menu-creator', 'level-creator']] as const) {
+      await page.getByTestId(item).click();
+      await expect(page.getByTestId(screen)).toBeVisible();
+      await expect(kept, screen).toHaveCount(1);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('main-menu')).toBeVisible();
+    }
+    await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await expect(page.getByTestId('mode-setup')).toBeVisible();
-    await expect(page.locator('.world-backdrop img[data-mark="kept"]')).toHaveCount(1);
+    await expect(kept).toHaveCount(1);
     expect(await draws(page, 400)).toBe(0);
-
-    // Back in the main menu the world moves again and the picture has gone.
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
-    await expect(page.getByTestId('main-menu')).toBeVisible();
-    await expect(page.locator('.world-backdrop')).toHaveCount(0);
-    expect(await draws(page, 400)).toBeGreaterThan(5);
+    expect(await hooks<string | null>(page, 'h.shell.stageManager.activeId')).toBeNull();
+    // Its music plays all the same.
+    await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 15_000 }).toBe(chosen);
   });
 
-  test('a world still being built waits while the menu is open, with its music, and is finished for the game', async ({ page }) => {
-    // Straight to the mode list, before a heavy world can be there.
+  test('a game shows the world itself, also in its results, and the main menu the picture again', async ({ page }) => {
+    await openMenu(page);
+    const chosen = await hooks<string>(page, 'h.getSettings().setup.stageId');
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId('mode-marathon').click();
+    await page.getByTestId('setup-start').click();
+    await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 40_000 }).toBe('running');
+    await expect(page.locator('.world-backdrop')).toHaveCount(0);
+    expect(await hooks<string | null>(page, 'h.shell.stageManager.activeId')).toBe(chosen);
+    // Pieces dropped where they appear reach the top soon.
+    for (let i = 0; i < 40 && !(await page.getByTestId('results-screen').isVisible()); i++) {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(120);
+    }
+    await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.world-backdrop')).toHaveCount(0);
+    expect(await draws(page, 400)).toBeGreaterThan(5);
+    await page.getByTestId('results-menu').click();
+    await expect(page.getByTestId('main-menu')).toBeVisible();
+    expect(await pictured(page)).toBe(chosen);
+    expect(await draws(page, 400)).toBe(0);
+  });
+
+  test('a heavy world waits while the menus are open, with its music, and is built for the game', async ({ page }) => {
     await openMenu(page);
     await setSetting(page, 'setup', { stageId: 'savanna-dawn' });
     await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { flushSettings(): void } } }).__PRISMFALL__.shell.flushSettings());
@@ -85,8 +109,6 @@ test.describe('menus over a still picture', () => {
 
   test('Voyage shows the world each area sets out from as a picture, and builds none while browsing', async ({ page }) => {
     await openMenu(page);
-    await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 30_000 }).not.toBeNull();
-    const live = await hooks<string>(page, 'h.shell.stageManager.activeId');
     await page.getByTestId('menu-voyage').click();
     await expect(page.getByTestId('voyage-screen')).toBeVisible();
     await restPointer(page);
@@ -98,13 +120,25 @@ test.describe('menus over a still picture', () => {
     expect(seen[0]).toBe('luminous-tide');
     expect(new Set(seen).size).toBe(4);
     await page.waitForTimeout(800);
-    expect(await hooks<string | null>(page, 'h.shell.stageManager.activeId')).toBe(live);
+    expect(await hooks<string | null>(page, 'h.shell.stageManager.activeId')).toBeNull();
     expect(await draws(page, 400)).toBe(0);
+    // The area looked at brings its music; leaving gives it back to the chosen world.
+    const last = seen.at(-1);
+    await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 10_000 }).toBe(last);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('main-menu')).toBeVisible();
+    const chosen = await hooks<string>(page, 'h.getSettings().setup.stageId');
+    expect(await pictured(page)).toBe(chosen);
+    await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 10_000 }).toBe(chosen);
   });
 
-  test('with live previews on the menus show the world itself', async ({ page }) => {
+  test('with live worlds on the menus show the world itself', async ({ page }) => {
     await openMenu(page);
     await setSetting(page, 'interface', { liveWorldPreviews: true });
+    const chosen = await hooks<string>(page, 'h.getSettings().setup.stageId');
+    await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 30_000 }).toBe(chosen);
+    await expect(page.locator('.world-backdrop')).toHaveCount(0);
+    expect(await draws(page, 400)).toBeGreaterThan(5);
     await page.getByTestId('menu-play').click();
     await expect(page.getByTestId('mode-select')).toBeVisible();
     await expect(page.locator('.world-backdrop')).toHaveCount(0);

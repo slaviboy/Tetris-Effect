@@ -4,6 +4,7 @@
   "name": "Valley of Giants",
   "description": "The comet’s last morning. A river plain at the end of the Cretaceous, giants you feel before you see them, and in the sky a comet that is larger every time you look.",
   "order": 38,
+  "theme": "open",
   "module": "stage.ts",
   "tags": ["prehistoric", "river", "comet", "dawn", "creatures", "calm"],
   "intensity": 0.5,

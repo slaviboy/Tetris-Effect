@@ -80,6 +80,7 @@ try {
   await page.getByTestId('boot-start').click();
   await page.getByTestId('main-menu').waitFor();
   const hook = run(page);
+  await hook((w) => w.updateSection('interface', { liveWorldPreviews: true }));
   if (!play) await page.addStyleTag({ content: '.ui-layer { visibility: hidden !important; }' });
   await hook((w) => (w.shell as { stageManager: { show(id: string, o: unknown): Promise<boolean> } }).stageManager.show('ashen-vigil', { transition: 0 }));
   if (play) {

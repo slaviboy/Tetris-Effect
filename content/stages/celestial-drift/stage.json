@@ -4,6 +4,7 @@
   "name": "Deep Cosmos",
   "description": "Adrift in deep space under the real Milky Way. A ringed giant waits in shadow, its rim lit by a hidden sun that rises as you play, while lone asteroids tumble in the dark.",
   "order": 30,
+  "theme": "space",
   "tags": [
     "space",
     "nebula",

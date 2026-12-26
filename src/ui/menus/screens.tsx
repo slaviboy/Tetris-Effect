@@ -31,6 +31,7 @@ export function BootScreen(props: { onStart: () => void }): ReactNode {
   const ref = useNavScope<HTMLDivElement>({ autoFocus: true });
   const { confirm } = useConfirmBackLabels();
   const onStart = useLatest(props.onStart);
+  usePicture(useChosenWorld());
   useEffect(
     () =>
       // Any key or controller button begins (Esc is not a user gesture for audio, so it is ignored).
@@ -85,10 +86,9 @@ export function MainMenu(): ReactNode {
 export function ModeSelectScreen(props: { onPick: (id: ModeId) => void }): ReactNode {
   const hints = useHints();
   const last = useSettings((s) => s.setup.lastMode);
-  const world = useChosenWorld();
   const modes = MODES.filter((m) => m.id !== 'voyage');
   return (
-    <MenuScreen title="Play" onBack={() => goBack()} testId="mode-select" picture={world} footer={<ControlHints hints={hints} />}>
+    <MenuScreen title="Play" onBack={() => goBack()} testId="mode-select" footer={<ControlHints hints={hints} />}>
       <MenuList>
         {modes.map((m) => (
           <MenuItem key={m.id} label={m.name} description={m.description} onSelect={() => props.onPick(m.id)} autoFocus={m.id === last} testId={`mode-${m.id}`} />
@@ -150,14 +150,12 @@ export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }):
     void shell.highScores.top(highScoreKey(mode.id, variantId), mode.lowerIsBetter, 1).then((t) => setBest(t[0] ?? null));
   }, [mode, variantId]);
   const variant = getVariant(mode, variantId);
-  const world = useChosenWorld();
   return (
     <MenuScreen
       title={mode.name}
       subtitle={mode.tagline}
       onBack={() => goBack()}
       testId="mode-setup"
-      picture={world}
       footer={<ControlHints hints={hints} />}
     >
       <div className="setup-rows">
@@ -221,6 +219,8 @@ export function ResultsScreen(): ReactNode {
       subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${variant.label}` : `${mode.name}, ${variant.label}`}
       onBack={() => shell.quitToMenu()}
       testId="results-screen"
+      // The world stays as the game left it.
+      picture={null}
       footer={<ControlHints hints={hints} />}
     >
       <div className="results-hero">

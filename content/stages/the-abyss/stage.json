@@ -4,6 +4,7 @@
   "name": "The Abyss",
   "description": "Deep beneath the waves, light falls in shafts over the seafloor. Moon jellies pulse and drift, and silver schools turn as one in the blue.",
   "order": 40,
+  "theme": "underwater",
   "tags": [
     "ocean",
     "underwater",

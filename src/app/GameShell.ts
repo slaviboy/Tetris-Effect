@@ -248,14 +248,16 @@ export class GameShell {
         }, 400);
       },
     );
-    // Show the attract world behind the menus as soon as possible.
+    // The menus open over the chosen world's picture: it covers the world before anything is built.
+    if (!getSettings().interface.liveWorldPreviews) appStore.setState({ picture: this.menuStageId() });
+    this.syncPicture();
+    // The world itself, for as soon as it may come up.
     void manager.show(this.menuStageId(), { transition: 0 });
   }
 
   /**
-   * A still picture covers the world in the menus where the player chooses what to play. Nothing
-   * is drawn under it and no world is built, so those menus stay smooth. The headset shows the
-   * world whatever the page shows.
+   * A still picture covers the world in the menus. Nothing is drawn under it and no world is
+   * built, so the menus stay smooth. The headset shows the world whatever the page shows.
    */
   private get covered(): boolean {
     return appStore.getState().picture !== null && !this.externalFrames;
@@ -288,6 +290,7 @@ export class GameShell {
   private async loadStageAudio(info: StageInfo, trackId?: string): Promise<void> {
     const m = info.manifest;
     if (!m) return;
+    if (this.browseTimer) clearTimeout(this.browseTimer);
     const request = ++this.stageAudioRequest;
     const wanted = trackId ?? (this.gameWorldTrack?.stageId === m.id ? this.gameWorldTrack.trackId : GameShell.defaultTrackId(m));
     const trackSpec = m.music.tracks.find((t) => t.id === wanted) ?? m.music.tracks.find((t) => t.id === m.music.defaultTrack) ?? m.music.tracks[0];
@@ -318,6 +321,26 @@ export class GameShell {
     };
     if (request !== this.stageAudioRequest) return;
     await this.audio.setStage(stageAudio);
+  }
+
+  private browseTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /**
+   * The world the player looks at in a menu comes up behind it: the world itself with live worlds
+   * on, else only its music, as its picture is there already. Unless it has to be `now` this waits
+   * until they stay with one, so that running through the worlds does not start them all.
+   */
+  browse(stageId: string, now = false): void {
+    if (getSettings().interface.liveWorldPreviews) {
+      this.stageManager?.preview(stageId, now ? 0 : undefined);
+      return;
+    }
+    if (this.browseTimer) clearTimeout(this.browseTimer);
+    const info = getStage(stageId);
+    if (!info || !getSettings().audio.musicPreview) return;
+    // Its music plays: only what was asked for since must not take over.
+    if (this.audio.stageId === stageId) this.stageAudioRequest++;
+    else this.browseTimer = setTimeout(() => void this.loadStageAudio(info), now ? 0 : 350);
   }
 
   /** Loads a world's music and sound palette for the sound test (visuals stay as they are). */

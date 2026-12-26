@@ -4,6 +4,7 @@
   "name": "The Warden's Spire",
   "description": "A black citadel rises out of a burning land into the storm. At its summit the Warden, a molten fire held in a cage of turning stone rings, searches the plains with its light, while lava runs in the ravines and lightning walks the far horizon.",
   "order": 68,
+  "theme": "fire",
   "tags": [
     "volcanic",
     "storm",

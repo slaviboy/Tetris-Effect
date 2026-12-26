@@ -4,6 +4,7 @@
   "name": "Morning on Mars",
   "description": "The rover Perseverance on the floor of the greatest canyon of Mars. Clouds of mother-of-pearl light the night, the sun rises small in a blue glow, and by day the sky turns the colour of butterscotch.",
   "order": 33,
+  "theme": "space",
   "tags": [
     "space",
     "desert",

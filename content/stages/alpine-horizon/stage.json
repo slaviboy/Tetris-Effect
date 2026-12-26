@@ -4,6 +4,7 @@
   "name": "Alpine Horizon",
   "description": "The Teton range over Jenny Lake, as it really stands there. The night is full of stars, the first sun comes to the summits before it comes to you, and by day the mountains stand in the water a second time.",
   "order": 35,
+  "theme": "heights",
   "tags": [
     "mountains",
     "lake",

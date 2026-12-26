@@ -4,6 +4,7 @@
   "name": "Painted Springs",
   "description": "A geyser basin seen by its heat. White-gold motes climb from the boiling water and cool through orange and magenta to violet; then the morning brings the true colours in, ring by ring, and the great spring opens like an eye.",
   "order": 37,
+  "theme": "open",
   "tags": ["hot springs", "geysers", "dots", "night", "morning", "water"],
   "thumbnail": "previews/thumb.jpg",
   "intensity": 0.6,

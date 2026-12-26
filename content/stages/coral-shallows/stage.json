@@ -4,6 +4,7 @@
   "name": "Coral Shallows",
   "description": "A sunlit lagoon a few metres down. Light ripples over white sand, shoals of silver fish wheel through the shafts, and turtles and a manta glide past the reef.",
   "order": 12,
+  "theme": "underwater",
   "tags": [
     "ocean",
     "underwater",

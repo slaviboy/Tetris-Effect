@@ -4,6 +4,7 @@
   "name": "Sundog Coast",
   "description": "Antarctica at forty below, dead calm, the air full of ice crystals. Every one of them flashes when it turns the right way, and together they draw rings, arcs and false suns around a moon that becomes the sun.",
   "order": 16,
+  "theme": "ice",
   "module": "stage.ts",
   "tags": ["ice", "snow", "night", "sky", "dots"],
   "intensity": 0.55,

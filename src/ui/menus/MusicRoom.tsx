@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { shell, type CatalogTrack } from '../../app/GameShell';
 import { goBack, toast } from '../../app/stores';
 import { updateSection, useSettings } from '../../settings/store';
+import { getStage } from '../../stages/registry';
 import { Button, ChoiceRow, MenuList, useTicker } from '../components/controls';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
@@ -99,6 +100,8 @@ export function MusicRoom(): ReactNode {
       title="Music Room"
       onBack={() => goBack()}
       testId="music-room"
+      // The world whose music plays; for the player's own music the one chosen last.
+      picture={getStage(/^stage:([^:]+)/.exec(playing ?? '')?.[1] ?? '')}
       aside={<NowPlaying track={current} />}
       footer={
         <ControlHints

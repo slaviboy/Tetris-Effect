@@ -309,7 +309,9 @@ export const settingsSchema = z.object({
       showCallouts: b(true),
       mirrored: b(false),
       menuAnimations: b(true),
-      /** The menus where the player chooses what to play show worlds live (heavy) instead of their pictures. */
+      /** How the player chooses a world: picture cards by theme beside a large view of the one in focus, or a list. */
+      worldChooser: e(['cards', 'list'] as const, 'cards'),
+      /** The menus show worlds live (heavy) instead of their pictures. */
       liveWorldPreviews: b(false),
     })
     .prefault({}),

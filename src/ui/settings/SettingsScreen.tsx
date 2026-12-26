@@ -5,6 +5,7 @@ import { resetSection, updateSection, useSettings } from '../../settings/store';
 import { Button, ChoiceRow, SliderRow, Tabs, ToggleRow } from '../components/controls';
 import { useNavScope } from '../navigation/useNavScope';
 import { ControlHints } from '../menus/MenuScreen';
+import { useChosenWorld, usePicture } from '../menus/WorldBackdrop';
 import { useConfirmBackLabels } from '../hints';
 import { TABS, type SettingDef, type TabId } from './definitions';
 import { DataPanel } from './DataPanel';
@@ -92,6 +93,7 @@ export function SettingsPanel(props: { inGame?: boolean; onClose: () => void }):
 }
 
 export function SettingsScreen(): ReactNode {
+  usePicture(useChosenWorld());
   return (
     <div className="settings-screen">
       <div className="menu-scrim" aria-hidden />

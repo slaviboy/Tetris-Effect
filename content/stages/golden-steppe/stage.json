@@ -4,6 +4,7 @@
   "name": "Golden Steppe",
   "description": "Open grassland in the last hour of sun. Wind combs the hills, a herd of horses runs the valley at full gallop, and eagles turn slowly over the far ranges.",
   "order": 36,
+  "theme": "open",
   "tags": [
     "grassland",
     "golden hour",

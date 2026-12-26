@@ -4,6 +4,7 @@
   "name": "Ancient Garden",
   "description": "A weeping cherry a thousand years old, in full blossom over a still pond. By night stone lanterns light it from below and a thin moon stands over the pagoda; then the sun comes up through the mist and through the petals.",
   "order": 25,
+  "theme": "woods",
   "tags": [
     "garden",
     "sakura",

@@ -4,6 +4,7 @@
   "name": "Future Nights",
   "description": "Shanghai after midnight, across the Huangpu: the towers of Lujiazui blaze over the river, traffic streams along the far bank and aircraft blink overhead.",
   "order": 60,
+  "theme": "cities",
   "tags": [
     "city",
     "neon",

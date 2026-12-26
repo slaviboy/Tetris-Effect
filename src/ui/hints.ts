@@ -1,6 +1,6 @@
 import { useApp } from '../app/stores';
 import { useSettings } from '../settings/store';
-import { controlLabel } from '../input/mappings/bindings';
+import { controlLabel, MENU_KEYS, MENU_PAD } from '../input/mappings/bindings';
 
 /** Labels for confirm/back on the device the player is currently using. */
 export function useConfirmBackLabels(): { confirm: string; back: string } {
@@ -15,4 +15,12 @@ export function useConfirmBackLabels(): { confirm: string; back: string } {
     return { confirm: controlLabel(confirm, family), back: controlLabel(back, family) };
   }
   return { confirm: controlLabel(keyboard.confirm[0] ?? 'Enter'), back: controlLabel(keyboard.back[0] ?? 'Escape') };
+}
+
+/** Labels for the two controls that turn to the tab before and to the one after. */
+export function useTabLabels(): { prev: string; next: string } {
+  const pad = useApp((s) => s.device) === 'gamepad';
+  const family = useApp((s) => s.padFamily);
+  const controls = pad ? MENU_PAD : MENU_KEYS;
+  return { prev: controlLabel(controls.tabPrev[0] ?? '', family), next: controlLabel(controls.tabNext[0] ?? '', family) };
 }

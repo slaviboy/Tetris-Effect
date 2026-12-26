@@ -4,6 +4,7 @@
   "name": "Ashen Vigil",
   "description": "A dry salt pan at dusk under a smoke-reddened sky. Far out on the horizon, distant suns are born and die: each detonation flares, rises into a rolling cloud and slowly spreads over the plain as ash drifts down.",
   "order": 67,
+  "theme": "deserts",
   "tags": [
     "desert",
     "dusk",

@@ -241,10 +241,11 @@ try {
   await page.goto(has('webgl2') ? `${BASE}?backend=webgl2` : BASE);
   await page.getByTestId('boot-start').click({ timeout: 120_000 });
   await page.getByTestId('main-menu').waitFor({ timeout: 120_000 });
-  await page.evaluate(() => {
+  // Without a game the world itself is to stand behind the menu, not its picture.
+  await page.evaluate((live) => {
     const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
-    h.updateSection('interface', { liveWorldPreviews: false });
-  });
+    h.updateSection('interface', { liveWorldPreviews: live });
+  }, !has('game'));
   for (const pair of opt('set', '').split(',').filter(Boolean)) {
     const [path, raw = ''] = pair.split('=');
     const [section, key] = (path as string).split('.');

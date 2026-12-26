@@ -4,6 +4,7 @@
   "name": "Folded Sky",
   "description": "A granite summit above two lakes, under a sky folded into sweeping cirrus. Seeds drift on the wind, and cleared lines fold into paper cranes.",
   "order": 70,
+  "theme": "heights",
   "tags": [
     "sky",
     "lakes",

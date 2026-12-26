@@ -4,6 +4,7 @@
   "name": "Ember Foundry",
   "description": "An old forge by night, lit by nothing but its fires. The steam hammer strikes on the beat, every clear lets the furnace flare, and in the morning the sun comes in through the great door.",
   "order": 48,
+  "theme": "fire",
   "tags": [
     "forge",
     "fire",

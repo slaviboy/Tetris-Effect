@@ -4,6 +4,7 @@
   "name": "Dawn Patrol",
   "description": "The dark hour before sunrise over a sea of mist. A balloon shows itself when its burner fires, a lantern as tall as a house, and with the sun the whole field takes to the air.",
   "order": 17,
+  "theme": "heights",
   "tags": [
     "balloons",
     "mist",

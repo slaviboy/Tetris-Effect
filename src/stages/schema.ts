@@ -137,12 +137,18 @@ const trackSchema = z.object({
   artist: z.string().default('Prismfall'),
 });
 
+/** The themes a world can stand under in the chooser, in the order of its tabs (src/ui/menus/themes.ts names them). */
+export const WORLD_THEMES = ['space', 'heights', 'ice', 'woods', 'open', 'cities', 'deserts', 'shore', 'underwater', 'fire'] as const;
+export type WorldTheme = (typeof WORLD_THEMES)[number];
+
 export const stageManifestSchema = z.object({
   schemaVersion: z.literal(STAGE_SCHEMA_VERSION),
   id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'kebab-case id'),
   name: z.string().min(1),
   description: z.string(),
   order: z.number().default(1000),
+  /** Its tab in the chooser. A world without one stands under "Other worlds". */
+  theme: z.enum(WORLD_THEMES).optional(),
   tags: z.array(z.string()).default([]),
   thumbnail: z.string().optional(),
   intensity: z.number().min(0).max(1).default(0.6),

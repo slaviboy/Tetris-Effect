@@ -4,6 +4,7 @@
   "name": "Dark Storm",
   "description": "The Flying Dutchman off the Cape of Storms. By night the storm shows through her, and cold fire burns on her mastheads until the lightning finds her. In the morning she is a real ship on a green sea, under a rainbow.",
   "order": 74,
+  "theme": "shore",
   "tags": [
     "night",
     "storm",

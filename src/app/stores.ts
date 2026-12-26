@@ -65,7 +65,7 @@ export interface AppState {
   readonly pads: readonly PadInfo[];
   readonly loading: { readonly stageId: string; readonly label: string; readonly progress: number } | null;
   /**
-   * The world whose still picture stands behind the menu in place of the world itself, or null.
+   * The world whose still picture stands behind the menus in place of the world itself, or null.
    * Menu screens set it (usePicture); while it is there the shell neither draws nor builds a world.
    */
   readonly picture: string | null;

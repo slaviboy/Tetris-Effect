@@ -9,7 +9,7 @@ import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
 import { BootScreen, CreditsScreen, HighScoresScreen, LoadingScreen, MainMenu, ModeSelectScreen, ModeSetupScreen, ResultsScreen } from './menus/screens';
 import { SettingsScreen } from './settings/SettingsScreen';
-import { StageSelectScreen } from './menus/StageSelect';
+import { WorldChooser } from './menus/WorldChooser';
 import { VoyageScreen } from './menus/VoyageScreen';
 import { MusicRoom } from './menus/MusicRoom';
 import { ReplayControls } from './menus/ReplayControls';
@@ -75,7 +75,7 @@ export function App(): ReactNode {
       {screen === 'main' ? <MainMenu /> : null}
       {screen === 'modes' ? <ModeSelectScreen onPick={pickMode} /> : null}
       {screen === 'setup' ? <ModeSetupScreen modeId={lastMode} onStart={start} /> : null}
-      {screen === 'stages' ? <StageSelectScreen /> : null}
+      {screen === 'stages' ? <WorldChooser /> : null}
       {screen === 'voyage' ? <VoyageScreen /> : null}
       {screen === 'musicRoom' ? <MusicRoom /> : null}
       {screen === 'loading' ? <LoadingScreen /> : null}

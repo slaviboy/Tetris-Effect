@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks, restPointer } from './fixtures';
+import { test, expect, openMenu, showLiveWorlds, hooks, restPointer } from './fixtures';
 
 /** Live audio checks (the test Chrome runs with --autoplay-policy=no-user-gesture-required). */
 test.describe('audio engine', () => {
@@ -138,9 +138,10 @@ test.describe('audio engine', () => {
 
   test('switching stages crossfades the music on a bar line', async ({ page }) => {
     await openMenu(page);
+    await showLiveWorlds(page);
     await expect.poll(() => hooks<number>(page, 'h.shell.audio.engine.outputRms()'), { timeout: 15_000 }).toBeGreaterThan(0.004);
     const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
-    const current = await hooks<string>(page, 'h.shell.stageManager.activeId');
+    const current = await hooks<string>(page, 'h.shell.audio.stageId');
     const other = ids.find((i) => i !== current) as string;
     await page.evaluate((id) => (window as unknown as { __PRISMFALL__: { shell: { stageManager: { show(i: string, o: unknown): Promise<boolean> } } } }).__PRISMFALL__.shell.stageManager.show(id, { transition: 1 }), other);
     await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 15_000 }).toBe(other);

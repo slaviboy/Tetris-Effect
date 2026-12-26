@@ -4,6 +4,7 @@
   "name": "Ozymandias",
   "description": "Tonight a king of kings stands to the belt in sand, before a pyramid stripped to the stone. With every line time runs back: the stars turn, the sand sinks, and in the morning the pyramid is white again, with a tip of gold.",
   "order": 29,
+  "theme": "deserts",
   "tags": [
     "desert",
     "night",

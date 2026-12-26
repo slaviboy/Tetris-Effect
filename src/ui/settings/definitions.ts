@@ -90,8 +90,19 @@ export const INTERFACE_TAB: TabDef = {
       kind: 'toggle',
       section: 'interface',
       key: 'liveWorldPreviews',
-      label: 'Live world previews',
-      description: 'Shows worlds in 3D, moving, in the menus where you choose what to play. Off shows their pictures instead, so those menus stay smooth.',
+      label: 'Live worlds in the menus',
+      description: 'Shows worlds in 3D, moving, behind the menus. Off shows their pictures instead, so the menus stay smooth.',
+    },
+    {
+      kind: 'choice',
+      section: 'interface',
+      key: 'worldChooser',
+      label: 'Choosing a world',
+      description: 'Picture cards sorted by theme, with a large view of the world in focus, or a simple list.',
+      options: [
+        { value: 'cards', label: 'Picture cards' },
+        { value: 'list', label: 'List' },
+      ],
     },
   ],
 };

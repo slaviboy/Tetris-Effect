@@ -121,7 +121,7 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
 
 interface Page extends ClockedPage {
   __PRISMFALL__: {
-    updateSection(section: 'audio', patch: { enabled: boolean; musicPreview: boolean }): void;
+    updateSection(section: string, patch: Record<string, unknown>): void;
     shell: {
       previewProgress: number | null;
       stageManager: { show(id: string, o: unknown): Promise<boolean> };
@@ -148,6 +148,8 @@ try {
       const { __PRISMFALL__: game, __seed } = window as unknown as Page;
       // Music plays in real time and calls creatures in; without it the world's own clock decides.
       game.updateSection('audio', { enabled: false, musicPreview: false });
+      // The world itself behind the menu, not the picture this is about to take.
+      game.updateSection('interface', { liveWorldPreviews: true });
       game.shell.previewProgress = progress;
       // The renderer says every frame whether a run is on; here one is, though nobody plays.
       if (earned) Object.defineProperty(game.shell.renderSystem.environments, 'playing', { get: () => true, set: () => undefined });

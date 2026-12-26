@@ -4,6 +4,7 @@
   "name": "Tradewind Cove",
   "description": "A Pacific lagoon in the afternoon trade wind. Coconut palms lean over clear turquoise shallows, the ocean swell breaks white on the outer reef, and frigatebirds hang on the breeze.",
   "order": 23,
+  "theme": "shore",
   "tags": [
     "ocean",
     "island",

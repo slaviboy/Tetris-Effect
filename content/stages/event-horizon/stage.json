@@ -4,6 +4,7 @@
   "name": "Event Horizon",
   "description": "A black hole stands behind the board, drawn by nothing but the dots that fall around it. It starves in the dark until the run feeds it: ember, violet, then blue-white, around a middle that stays black.",
   "order": 32,
+  "theme": "space",
   "tags": ["space", "black hole", "night", "dark", "dots"],
   "intensity": 0.6,
   "recommendedQuality": "high",

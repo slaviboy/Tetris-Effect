@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addRows, blockShades, coloured, nextOrder, renamed, rgbOf } from './new-world.ts';
+import { WORLD_THEMES } from '../src/stages/schema';
+import { addRows, blockShades, coloured, nextOrder, renamed, rgbOf, THEMES } from './new-world.ts';
 
 const template = (file: string): string => readFileSync(join(import.meta.dirname, '../content/template', file), 'utf8');
 
@@ -30,6 +31,11 @@ describe('a new level from the starter', () => {
   it('puts the two chosen colours where they belong', () => {
     const m = coloured(JSON.parse(template('stage.json')), '#37d6a0', '#ff9a5a') as { palette: { accent: string; secondary: string }; lighting: { accents: { color: string }[] }; blocks: { palette: { S: string } } };
     expect([m.palette.accent, m.palette.secondary, m.lighting.accents[0]!.color, m.lighting.accents[1]!.color, m.blocks.palette.S]).toEqual(['#37d6a0', '#ff9a5a', '#37d6a0', '#ff9a5a', '#37d6a0']);
+  });
+
+  it('can stand under every tab of the level chooser', () => {
+    expect(THEMES).toEqual(WORLD_THEMES);
+    expect(THEMES).toContain((JSON.parse(template('stage.json')) as { theme: string }).theme);
   });
 
   it('comes after the last level', () => {

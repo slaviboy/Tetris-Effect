@@ -4,6 +4,7 @@
   "name": "Eternal City",
   "description": "Rome on a night of festival, seen from the river. Fires burn on every quay and before both temples, a galley lies under the aqueduct, and in the morning the sun climbs down the columns.",
   "order": 24,
+  "theme": "cities",
   "tags": [
     "city",
     "night",

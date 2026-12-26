@@ -4,6 +4,7 @@
   "name": "Wall of Sand",
   "description": "A desert before the storm. A wall of sand as high as a mountain stands on the horizon and rolls closer all through the night, lit from inside by lightning, until it comes over you with all its wind.",
   "order": 63,
+  "theme": "deserts",
   "tags": [
     "desert",
     "storm",

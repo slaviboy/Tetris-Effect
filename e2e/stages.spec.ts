@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks, autoplay, canvasStats, letGoOfWorlds, askedFor, PARTS, partOf } from './fixtures';
+import { test, expect, openMenu, showLiveWorlds, hooks, autoplay, canvasStats, letGoOfWorlds, askedFor, PARTS, partOf } from './fixtures';
 
 /** Every discovered stage loads, renders and plays without console errors. */
 for (const part of PARTS) test(`every stage loads, renders and plays (part ${part} of ${PARTS.length})`, { tag: '@worlds' }, async ({ page }) => {
@@ -33,6 +33,7 @@ for (const part of PARTS) test(`every stage loads, renders and plays (part ${par
 
 test('stages wire their reactivity profiles with layer scopes', async ({ page }) => {
   await openMenu(page);
+  await showLiveWorlds(page);
   // Bindings from each manifest (its own, and shared profiles scoped to layers); the world's
   // living.json music reactions (SDK 1.7) come on top, one binding each (they name one layer).
   const expected: Record<string, number> = { 'luminous-tide': 10, 'celestial-drift': 11, 'ember-foundry': 0, 'moving-sands': 10, 'dead-acre': 10 };

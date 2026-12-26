@@ -4,6 +4,7 @@
   "name": "Christmas Eve",
   "description": "A cottage deep in the snow under the Gates of the Arctic. While you play it stops snowing, the moon comes out, the great spruce lights up lamp by lamp, and somebody with a sleigh is about tonight.",
   "order": 64,
+  "theme": "ice",
   "tags": [
     "winter",
     "snow",

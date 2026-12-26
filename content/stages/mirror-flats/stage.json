@@ -4,6 +4,7 @@
   "name": "Mirror Flats",
   "description": "Dawn over a flooded salt flat. A hand's depth of still water mirrors a rose and gold sky, flamingos wade through their own reflections and the far ranges float on the horizon.",
   "order": 13,
+  "theme": "shore",
   "tags": [
     "dawn",
     "water",

@@ -76,19 +76,21 @@ const server = await ensureServer(port, opt('dist', 'dist-test'));
 const browser = await launchChrome();
 mkdirSync(out, { recursive: true });
 
-/** The game's main menu with this world behind it, without sound: music plays in real time, this clock does not. */
-async function enter(world: string, progress: number | null): Promise<Awaited<ReturnType<typeof openGame>>> {
+/** The game's main menu with this world behind it, itself or as a picture, without sound: music plays in real time, this clock does not. */
+async function enter(world: string, progress: number | null, live = true): Promise<Awaited<ReturnType<typeof openGame>>> {
   const game = await openGame(browser, port, SIZE);
-  const shown = await game.page.evaluate(async ({ world, progress }) => {
+  const shown = await game.page.evaluate(async ({ world, progress, live }) => {
     const { __PRISMFALL__: h, __seed } = window as unknown as Page;
     h.updateSection('audio', { enabled: false, musicPreview: false });
+    h.updateSection('interface', { liveWorldPreviews: live });
     h.updateSection('setup', { stageId: world });
     h.shell.previewProgress = progress;
+    if (!live) return true;
     __seed();
     const ok = await h.shell.stageManager.show(world, { transition: 0 });
     __seed();
     return ok;
-  }, { world, progress });
+  }, { world, progress, live });
   if (!shown) throw new Error(`${world} could not be shown`);
   return game;
 }
@@ -139,14 +141,13 @@ try {
   }
 
   if (['main-menu', 'worlds'].some(wanted)) {
-    const { page, live } = await enter('northern-lights', null);
+    const { page } = await enter('northern-lights', null, false);
     const save = (name: string): Promise<Buffer | null> => (wanted(name) ? page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 }) : Promise.resolve(null));
     const picture = (): Promise<void> => page.waitForFunction(() => document.querySelectorAll('.world-backdrop img').length === 1).then(() => page.waitForTimeout(400));
-    await live(40);
     // The mouse would choose an entry by where it happens to be.
     await page.mouse.move(4, 4);
     await page.getByTestId('menu-play').focus();
-    await page.waitForTimeout(300);
+    await picture();
     await save('main-menu');
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();

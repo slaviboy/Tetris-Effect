@@ -21,7 +21,7 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 | ![Morning on Mars: the rover Perseverance in a canyon at blue sunrise, a whirlwind behind it](docs/screenshots/morning-on-mars.jpg)<br>Morning on Mars, just after four rows cleared | ![Alpine Horizon: the first sun on the Tetons, mirrored in a lake](docs/screenshots/alpine-horizon.jpg)<br>Alpine Horizon |
 | ![Eternal City: Rome by night from the river, a fire on every post of the quays, a galley under the Milky Way](docs/screenshots/eternal-city.jpg)<br>Eternal City | ![Night Train: a steam express crosses a snowed-in valley under the full moon](docs/screenshots/night-train.jpg)<br>Night Train |
 | ![Ozymandias: a colossus sunk in a dune by night, and the lost white casing of a pyramid shining through](docs/screenshots/ozymandias.jpg)<br>Ozymandias, just after four rows cleared | ![Star Atlas: the constellations of an old star chart around the playfield](docs/screenshots/star-atlas.jpg)<br>Star Atlas |
-| ![Dawn Patrol: hot-air balloons over a sea of mist before sunrise, alight like lanterns](docs/screenshots/dawn-patrol.jpg)<br>Dawn Patrol, just after four rows cleared | ![Choosing one of the 44 worlds](docs/screenshots/worlds.jpg)<br>Choosing one of the 44 worlds |
+| ![Dawn Patrol: hot-air balloons over a sea of mist before sunrise, alight like lanterns](docs/screenshots/dawn-patrol.jpg)<br>Dawn Patrol, just after four rows cleared | ![Choosing one of the 44 worlds from picture cards, the one in focus large beside them](docs/screenshots/worlds.jpg)<br>Choosing one of the 44 worlds |
 | ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | |
 
 `npm run content:readme` takes them again.
@@ -120,6 +120,8 @@ Menu navigation also uses fixed controls:
 Button names and glyphs follow the detected controller family (PlayStation, Xbox, generic), and you can override them per controller. Settings → Controller has a live button tester, a mapping wizard for non-standard pads, rumble test, dead zones and thresholds. It can also "Use only this controller" or ignore a pad, which helps when Steam Input or DS4Windows creates a duplicate.
 
 In play, the mouse wheel zooms the camera. With developer tools enabled (Settings → Data), F9 toggles the audio analysis dashboard. Every world and every Voyage area is open from the first launch: nothing has to be unlocked.
+
+**Choosing a world:** picture cards, in tabs by theme (Q/E, L1/R1 or a click), beside a large view of the one in focus, whose music plays. Random picks another one. Settings → Interface → Choosing a world switches to a simple list, and Live worlds in the menus shows them moving in 3D instead of as pictures.
 
 **Level creator** (main menu): make your own levels from any world, any world's music (or your own files from the Music Room) and any block design. Levels are saved with your settings. Play one and it becomes the world in the mode setup, until you choose another world or press "Play … as it is". **Block design** (Settings → Graphics) uses one design in every world.
 

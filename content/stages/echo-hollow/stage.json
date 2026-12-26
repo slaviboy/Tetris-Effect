@@ -4,6 +4,7 @@
   "name": "Echo Hollow",
   "description": "A cavern no lamp has ever reached. Every sound you make runs out through the dark, and where it touches rock the cave shows itself for a while: columns, curtains of stone, a lake, and galleries that answer last.",
   "order": 41,
+  "theme": "fire",
   "tags": ["cave", "darkness", "echo", "lake", "creatures", "calm"],
   "module": "stage.ts",
   "intensity": 0.5,

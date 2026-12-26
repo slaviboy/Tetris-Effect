@@ -4,6 +4,7 @@
   "name": "Northern Lights",
   "description": "A polar night by a still lake. The aurora folds across the sky and mirrors in the water, spruce stands black against it, and meteors streak across the stars.",
   "order": 55,
+  "theme": "ice",
   "tags": [
     "aurora",
     "night",

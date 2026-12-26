@@ -4,6 +4,7 @@
   "name": "New Level",
   "description": "One or two sentences on what a player sees here. They stand on the level's card.",
   "order": 1000,
+  "theme": "space",
   "tags": ["starter"],
   "intensity": 0.5,
   "recommendedQuality": "high",

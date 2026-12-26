@@ -67,6 +67,7 @@ try {
   await page.evaluate(() => {
     const h = (window as unknown as Hooks).__PRISMFALL__;
     h.updateSection('audio', { musicPreview: false });
+    h.updateSection('interface', { liveWorldPreviews: true });
   });
   const ids = ((await page.evaluate(() => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.stages().map((s) => s.id))) as string[]).filter((id) => only.length === 0 || only.includes(id));
   if (doTargets) {

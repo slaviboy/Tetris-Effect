@@ -4,6 +4,7 @@
   "name": "Enchanted Wilderness",
   "description": "An old oak wood in the mist: a stag and his hinds in a glade, a bear further back, an owl on a mossy stump. Mushrooms shine there until the sun comes through the trees.",
   "order": 45,
+  "theme": "woods",
   "tags": [
     "forest",
     "magic",

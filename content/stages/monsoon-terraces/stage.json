@@ -4,6 +4,7 @@
   "name": "Monsoon Terraces",
   "description": "Flooded rice terraces climb the hills like a stairway of mirrors, at planting time, in the rains. Every step holds a piece of the sky, and at night people carry lanterns along the banks.",
   "order": 26,
+  "theme": "open",
   "module": "stage.ts",
   "tags": ["water", "rain", "night", "hills"],
   "intensity": 0.5,

@@ -4,6 +4,7 @@
   "name": "The Last Frontier",
   "description": "A frontier town at the edge of red rock country, in the last golden hours of the day. Saddled horses amble in off the desert, a wagon rolls up the main street, a steam train crosses the plain, and dust glows in the low sun until the lanterns are lit and the stars come out.",
   "order": 22,
+  "theme": "cities",
   "tags": [
     "western",
     "desert",

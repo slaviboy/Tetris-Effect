@@ -180,6 +180,7 @@ The top of Folded Sky's manifest:
   "name": "Folded Sky",
   "description": "A granite summit above two lakes, under a sky folded into sweeping cirrus. Seeds drift on the wind, and cleared lines fold into paper cranes.",
   "order": 70,
+  "theme": "heights",
   "tags": ["sky", "lakes", "mountains", "content-pack"],
   "module": "stage.ts",
   "palette": { "accent": "#f0e2c8", "secondary": "#7aa6d8", "highlight": "#fffaf0", "fog": "#c8d4e2", "plate": "#0c0f14" },
@@ -201,6 +202,7 @@ The top of Folded Sky's manifest:
 | `schemaVersion` | Must be `1` (`STAGE_SCHEMA_VERSION`). `migrateManifest()` is the hook for future structural migrations; today it returns the input unchanged. |
 | `id` | Kebab-case, equal to the folder name, unique across all stages and packs. |
 | `order` | Sort key in stage lists (default 1000). |
+| `theme` | Its tab in the world chooser: `space`, `heights`, `ice`, `woods`, `open`, `cities`, `deserts`, `shore`, `underwater` or `fire` (`WORLD_THEMES` in `src/stages/schema.ts`; `src/ui/menus/themes.ts` names them). Every world of the game has one (`themes.test.ts`); a pack's world without one stands under "Other worlds". |
 | `module` | Stage-relative path of the SDK module. |
 | `palette` | `accent`, `secondary`, `highlight`, `fog`, `plate` (playfield backing, default `#05060f`). Line-clear colours, transitions and the board accent read it. |
 | `fog` | Scene fog `{ color, density }` (density 0 to 0.05). Without it the palette fog colour is used at the default density. |
@@ -606,7 +608,7 @@ A `model` layer whose `render` is `"particles"` or `"surface"` is drawn as the m
 
 ## 7. Step 4: music
 
-`music` lists the stage's tracks. The track named by `defaultTrack` (or the first one) is the world's main track: it plays in the menus, in world previews, in the sound test and in Voyage. In free play with each world's own music, a world's tracks take turns: the first game in the world plays the main track, and each later game plays the next track in this list, wrapping around.
+`music` lists the stage's tracks. The track named by `defaultTrack` (or the first one) is the world's main track: it plays in the menus, for a world the player looks at in the chooser, in the sound test and in Voyage. In free play with each world's own music, a world's tracks take turns: the first game in the world plays the main track, and each later game plays the next track in this list, wrapping around.
 
 ```json
 "music": {
@@ -1239,7 +1241,7 @@ npm run content:shots -- --stages folded-sky
 
 Both scripts drive Google Chrome (Playwright, `channel: 'chrome'`, WebGPU and the real GPU) against the test build on `http://localhost:4174`. If nothing answers on that port, they start `vite preview --mode test` themselves. If `dist-test/index.html` does not exist they run `npm run build:test` first. An existing `dist-test` is reused as it is, so run `npm run build:test` after changing content.
 
-- `content:thumbnails` (`scripts/thumbnails.ts`) photographs each stage without UI and writes `previews/thumb.jpg` (960×540, the card) and `previews/backdrop.jpg` (2560×1080, the picture behind the menus where the player chooses what to play, and behind the loading screen), both of the same second. If `thumbnail` is not already `previews/thumb.jpg`, it sets it and rewrites `stage.json` with two-space indentation. Without `--stages a,b` it renders every stage.
+- `content:thumbnails` (`scripts/thumbnails.ts`) photographs each stage without UI and writes `previews/thumb.jpg` (960×540, the card) and `previews/backdrop.jpg` (2560×1080, the picture behind the menus and the loading screen), both of the same second. If `thumbnail` is not already `previews/thumb.jpg`, it sets it and rewrites `stage.json` with two-space indentation. Without `--stages a,b` it renders every stage.
   - **The pictures must look like the game.** A world is taken as it is 60 % into a run, when the night the run began with has just gone, after 30 seconds of its own time. **Take them again whenever a world's look changes:** they are all a player sees of it until its game starts, and no test notices that they are out of date. `--out <dir>` puts the pictures into a folder and leaves the world alone, to compare them with the ones it has.
   - Some worlds need another moment: a herd in the frame, dusk, a bolt of lightning, or `progress: 0` for a world that keeps a dark space behind the board during a run and closes it in the menus. The script's `MOMENTS` table gives it to them (`progress`, `settle`, and an `event` set off just before the picture: a layer called in as `living.json` would, `{ layer, action, params, before }`, or a call to the world's test handle). To look for one, `--stages <id> --moments 20,30,40 --out <dir>` photographs those seconds into a folder and leaves the world alone.
   - The script runs the world without sound (music calls creatures in), moves its clock itself and seeds its chance, so a second of a world looks the same every time and nobody waits for it in real time.
@@ -1288,7 +1290,7 @@ The full suite (`npm test`) also runs `src/stages/assetLicenses.test.ts`.
 
 A missing thumbnail and `placeholder: true` only produce warnings.
 
-Unavailable stages are listed at the end of world selection as "Unavailable (reason)" and can't be chosen; the Music Room leaves them out. Settings → Developer → Content lists every discovered stage with its folder, its errors and warnings, and a summary such as "13 stages found, 12 available, 1 unavailable". The console also logs `[stages] "<id>" unavailable: <errors>`. If an unavailable stage is a Voyage leg, the whole campaign is rejected too (section 10).
+Unavailable stages stand at the end of world selection, greyed out, with the reason, and can't be chosen; the Music Room leaves them out. Settings → Developer → Content lists every discovered stage with its folder, its errors and warnings, and a summary such as "13 stages found, 12 available, 1 unavailable". The console also logs `[stages] "<id>" unavailable: <errors>`. If an unavailable stage is a Voyage leg, the whole campaign is rejected too (section 10).
 
 A stage can also pass validation and still fail to load: its module may target an incompatible SDK or throw. In that case `StageManager.show` returns false, logs `[stages] failed to load "<id>"` and keeps `lastError`, and the game does not crash.
 

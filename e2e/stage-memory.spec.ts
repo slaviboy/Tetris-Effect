@@ -1,4 +1,4 @@
-import { test, expect, openMenu, hooks, collectGarbage, askedFor, PARTS, partOf } from './fixtures';
+import { test, expect, openMenu, showLiveWorlds, hooks, collectGarbage, askedFor, PARTS, partOf } from './fixtures';
 
 interface MemoryInfo {
   geometries: number;
@@ -15,6 +15,7 @@ const CYCLES = 5;
 for (const part of PARTS) test(`stage load/unload cycles return GPU memory to baseline (part ${part} of ${PARTS.length})`, { tag: '@worlds' }, async ({ page }) => {
   test.setTimeout(120_000);
   await openMenu(page);
+  await showLiveWorlds(page);
   const ids = partOf(askedFor(await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)')), part);
   test.skip(ids.length === 0, 'no world is asked for in this part');
   // Every world builds CYCLES times; the heaviest take about 5 s each, so budget by the world count.

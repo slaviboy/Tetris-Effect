@@ -4,6 +4,7 @@
   "name": "Savanna Dawn",
   "description": "The plain before sunrise. Elephants file past the acacias, giraffes browse, zebra graze in the long grass, and a lion keeps his rise as the sun comes up behind the thorn trees.",
   "order": 14,
+  "theme": "open",
   "tags": [
     "savanna",
     "grassland",

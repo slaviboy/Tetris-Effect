@@ -1518,6 +1518,457 @@ kbd {
   text-shadow: 0 1px 3px rgba(var(--night-rgb), 0.8), 0 0 16px rgba(var(--night-rgb), 0.7);
 }
 
+/* ------------------------------------------------- world select: picture cards by theme, the one in focus large beside them */
+
+.cards-screen {
+  /* One pixel of a picture 1080 high, but never so small that words get hard to read. */
+  --u: clamp(0.78px, calc(100vh / 1080), 2.8px);
+  --deep-rgb: 9, 7, 24;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 62fr) minmax(0, 38fr);
+  column-gap: calc(64 * var(--u));
+  padding: calc(46 * var(--u)) clamp(20px, 3.6vw, 92px) 0;
+  overflow: hidden;
+  font-size: calc(17 * var(--u));
+}
+
+/* Dark under the cards and the words, clear over the rest of the picture. */
+.cards-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 76% at 100% 100%, rgba(var(--deep-rgb), 0.9) 0%, rgba(var(--deep-rgb), 0.7) 42%, rgba(var(--deep-rgb), 0.24) 74%, transparent 100%),
+    linear-gradient(90deg, rgba(var(--deep-rgb), 0.95) 0%, rgba(var(--deep-rgb), 0.91) 46%, rgba(var(--deep-rgb), 0.5) 62%, rgba(var(--deep-rgb), 0.08) 80%, transparent 100%);
+  pointer-events: none;
+}
+
+.cards-head {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: calc(24 * var(--u));
+}
+
+.cards-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(34 * var(--u));
+  line-height: 1.2;
+}
+
+.cards-played {
+  color: #b3b8da;
+  font-size: calc(18 * var(--u));
+}
+
+/* Keys that stand out like the caps on a keyboard: they say how to turn the tabs and what to press. */
+.cards-screen kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(8 * var(--u));
+  border: 0;
+  border-radius: calc(8 * var(--u));
+  background: linear-gradient(180deg, #ffffff, #c9cdf0);
+  box-shadow: 0 calc(2.5 * var(--u)) 0 rgba(0, 0, 0, 0.45);
+  color: #16122f;
+  font-size: calc(15 * var(--u));
+  font-weight: 800;
+}
+
+.cards-screen .glyph {
+  flex: none;
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.cards-themes {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  min-width: 0;
+  margin-top: calc(18 * var(--u));
+}
+
+.cards-tabs {
+  display: flex;
+  gap: calc(4 * var(--u));
+  min-width: 0;
+  padding: calc(5 * var(--u));
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 999px;
+  background: rgba(var(--deep-rgb), 0.66);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.1);
+}
+
+.cards-tab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: calc(9 * var(--u)) calc(17 * var(--u));
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #b3b8da;
+  font-size: calc(16.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cards-tab:hover {
+  background: rgba(238, 240, 255, 0.1);
+  color: var(--starlight);
+}
+
+.cards-tab:focus-visible {
+  box-shadow: inset 0 0 0 calc(2.5 * var(--u)) var(--aqua);
+}
+
+.cards-tab[aria-selected='true'] {
+  background: var(--starlight);
+  color: #16122f;
+}
+
+.cards-tab-count {
+  color: #8b90b8;
+  font-size: 0.84em;
+  font-weight: 500;
+}
+
+.cards-tab[aria-selected='true'] .cards-tab-count {
+  color: #5b5680;
+}
+
+.cards-list {
+  position: relative;
+  min-height: 0;
+  display: grid;
+  timeline-scope: --cards;
+}
+
+/* Wider than its cards on every side: there the card in focus grows and glows. */
+.cards-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(280 * var(--u)), 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: calc(20 * var(--u));
+  min-height: 0;
+  margin: 0 calc(-52 * var(--u));
+  padding: calc(30 * var(--u)) calc(52 * var(--u)) calc(64 * var(--u));
+  overflow: hidden auto;
+  scrollbar-width: none;
+  scroll-timeline: --cards block;
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(26 * var(--u)), #000 calc(100% - 64 * var(--u)), transparent 100%);
+}
+
+/* A theme with few worlds shows them larger, two rows of them at the most. */
+.cards-grid.has-few {
+  grid-template-columns: repeat(var(--columns), minmax(0, calc(640 * var(--u))));
+}
+
+.animated .cards-grid {
+  scroll-behavior: smooth;
+}
+
+.world-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: calc(16 * var(--u));
+  background: linear-gradient(160deg, var(--accent) -40%, var(--ground) 60%);
+  box-shadow: 0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.42);
+  color: var(--starlight);
+  text-align: left;
+  cursor: pointer;
+  /* Half of the next row stays in view while the player walks through the cards. */
+  scroll-margin-block: calc(122 * var(--u));
+  container-type: inline-size;
+}
+
+.animated .world-tile {
+  transition: transform 150ms var(--ease-out), box-shadow 150ms ease-out;
+}
+
+.world-tile .stage-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: none;
+}
+
+.world-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(0deg, rgba(var(--deep-rgb), 0.92) 0%, rgba(var(--deep-rgb), 0.44) 27%, transparent 54%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+.world-tile-line {
+  position: absolute;
+  z-index: 1;
+  inset: auto 4cqw 3.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.world-tile-name {
+  overflow: hidden;
+  font-size: clamp(calc(18.5 * var(--u)), 4.4cqw, calc(27 * var(--u)));
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-tile-score {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--amber);
+  font-size: clamp(calc(15 * var(--u)), 3.6cqw, calc(21 * var(--u)));
+  font-weight: 700;
+}
+
+.world-tile-chosen {
+  position: absolute;
+  z-index: 1;
+  left: calc(12 * var(--u));
+  top: calc(12 * var(--u));
+  padding: calc(3 * var(--u)) calc(10 * var(--u));
+  border-radius: 999px;
+  background: var(--aqua);
+  color: #10241f;
+  font-size: calc(13.5 * var(--u));
+  font-weight: 700;
+}
+
+.world-tile.is-current {
+  z-index: 1;
+  transform: scale(1.07);
+  box-shadow: 0 0 0 calc(4 * var(--u)) #ffffff, 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.6);
+}
+
+.has-few .world-tile.is-current {
+  transform: scale(1.04);
+}
+
+/* In the colour of its world while the player walks the cards; a plain frame while they are at the buttons. */
+.world-tile.is-current:focus {
+  box-shadow: 0 0 0 calc(4 * var(--u)) #ffffff, 0 0 calc(46 * var(--u)) calc(5 * var(--u)) color-mix(in srgb, var(--accent) 70%, transparent), 0 calc(16 * var(--u)) calc(40 * var(--u)) rgba(0, 0, 0, 0.6);
+}
+
+.world-tile.is-unavailable .stage-art {
+  filter: grayscale(0.85) brightness(0.5);
+}
+
+/* Where in a tab with more than fits the player is. */
+.cards-rail {
+  position: absolute;
+  inset: calc(34 * var(--u)) calc(-22 * var(--u)) calc(64 * var(--u)) auto;
+  width: calc(3 * var(--u));
+  border-radius: 99px;
+  background: rgba(238, 240, 255, 0.14);
+}
+
+.cards-rail i {
+  position: absolute;
+  top: 0;
+  left: calc(-1.5 * var(--u));
+  width: calc(6 * var(--u));
+  height: calc(96 * var(--u));
+  border-radius: inherit;
+  background: var(--spectrum);
+}
+
+@supports (animation-timeline: scroll()) {
+  .cards-rail i {
+    animation: cards-rail-along linear both;
+    animation-timeline: --cards;
+  }
+}
+
+@keyframes cards-rail-along {
+  to {
+    top: 100%;
+    transform: translateY(-100%);
+  }
+}
+
+.cards-hero {
+  position: relative;
+  align-self: end;
+  display: grid;
+  gap: calc(22 * var(--u));
+  padding-bottom: calc(60 * var(--u));
+}
+
+.cards-about {
+  display: grid;
+  gap: calc(18 * var(--u));
+  text-shadow: 0 1px 3px rgba(var(--deep-rgb), 0.7), 0 0 calc(18 * var(--u)) rgba(var(--deep-rgb), 0.55);
+}
+
+.animated .cards-about {
+  animation: cards-about-in 240ms var(--ease-out);
+}
+
+@keyframes cards-about-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(18 * var(--u)));
+  }
+}
+
+.cards-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc(62 * var(--u));
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.cards-text {
+  margin: 0;
+  max-width: 48ch;
+  color: rgba(238, 240, 255, 0.92);
+  font-size: calc(20 * var(--u));
+  line-height: 1.5;
+}
+
+.cards-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-shadow: none;
+}
+
+.cards-facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: calc(8 * var(--u)) calc(15 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: rgba(var(--deep-rgb), 0.66);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.13);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cards-facts .is-best {
+  color: var(--amber);
+}
+
+.cards-icon {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.cards-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(12 * var(--u));
+}
+
+.cards-button {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: calc(13 * var(--u)) calc(22 * var(--u)) calc(13 * var(--u)) calc(16 * var(--u));
+  border: 0;
+  border-radius: calc(16 * var(--u));
+  background: rgba(var(--deep-rgb), 0.7);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.22);
+  color: var(--starlight);
+  font-size: calc(18.5 * var(--u));
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.cards-button:hover {
+  background: rgba(238, 240, 255, 0.16);
+}
+
+.cards-button.is-main {
+  background: linear-gradient(180deg, #ffffff, #dfe2ff);
+  box-shadow: 0 0 calc(36 * var(--u)) color-mix(in srgb, var(--accent) 50%, transparent);
+  color: #16122f;
+  font-weight: 800;
+}
+
+.cards-button.is-main kbd {
+  background: #2a2452;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.cards-button:focus {
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgb(var(--deep-rgb)), 0 0 0 calc(6 * var(--u)) var(--aqua);
+}
+
+.cards-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-aspect-ratio: 2 / 1) {
+  .cards-name {
+    font-size: calc(48 * var(--u));
+  }
+
+  .cards-tab {
+    padding-inline: calc(12 * var(--u));
+    font-size: calc(15 * var(--u));
+  }
+}
+
+/* A window higher than it is wide: the world in focus above its cards. */
+@media (max-aspect-ratio: 1 / 1) {
+  .cards-screen {
+    grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .cards-hero {
+    grid-row: 3;
+    padding: calc(24 * var(--u)) 0 calc(6 * var(--u));
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(calc(210 * var(--u)), 1fr));
+  }
+}
+
 /* The still picture behind the menus (WorldBackdrop): each new one fades in over the last, and the
    whole fades away when the world itself takes over. */
 .world-backdrop {

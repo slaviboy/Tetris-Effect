@@ -4,6 +4,7 @@
   "name": "The Veil",
   "description": "A drowned wood under a full moon, its dead trees deep in black water and mist. Look twice at the one with the finest branches: it may be the antlers of something enormous.",
   "order": 66,
+  "theme": "woods",
   "tags": [
     "night",
     "fog",

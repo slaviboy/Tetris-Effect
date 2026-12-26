@@ -25,6 +25,14 @@ export async function openMenu(page: Page, query = ''): Promise<void> {
   await expect(page.getByTestId('main-menu')).toBeVisible();
 }
 
+/**
+ * The worlds themselves behind the menus instead of their pictures (Settings, Interface): for tests
+ * that look at a world without a game. Under a picture none is built.
+ */
+export async function showLiveWorlds(page: Page): Promise<void> {
+  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('interface', { liveWorldPreviews: true }));
+}
+
 /** Evaluates against the dev/test debug hooks. */
 export async function hooks<T>(page: Page, fn: string): Promise<T> {
   // Undefined until the app has installed its hooks, so early polls retry instead of throwing.

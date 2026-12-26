@@ -106,7 +106,7 @@ How to read the Evidence column:
 | Data-driven definition: name, description, environment, palette, lighting, particles, geometry, music, BPM, intensity, camera, line clears, unlocks | Done | `src/stages/schema.ts`; `content.test.ts` |
 | Special environmental events | Done / Manual check | Manifest `events` call-ins (clears, combos, back-to-back, level-ups, sections, progress, heat, danger; quantised to beat, bar or phrase) drive layers through `onCall`: creature clips, near-field passes, show and hide, reveals, meteor bursts. Every clear also sends a front out through the world (`clearFront()`), and `sectionStates` change layers per song section. Wired in Moving Sands, Luminous Tide and Northern Lights so far. `callins.test.ts`, `worldSignals.test.ts`, `StageEnvironment.test.ts`, `model.test.ts` |
 | At least 10 distinct, playable worlds | Done | 44 worlds in `content/stages/` (Coral Shallows, Mirror Flats, Golden Steppe and Blackwater added 2026-12-22, built from the engine's own layers and models already in the project; Savanna Dawn added 2026-12-23 from seven models the owner downloaded for it; Monsoon Terraces, Night Train, Echo Hollow, Star Atlas, Event Horizon, Valley of Giants, Sundog Coast, Monarch Grove, Painted Springs and Ink and Water added 2026-12-24, drawn by layers of their own; Wall of Sand added 2026-12-25, Christmas Eve, Morning on Mars, Eternal City, Ozymandias and Dawn Patrol 2026-12-26); `e2e/stages.spec.ts` ("every stage loads, renders and plays") |
-| Stage selection (every stage open), saved completion | Done | `src/ui/menus/StageSelect.tsx`; `e2e/stage-select.spec.ts`, `e2e/voyage.spec.ts`, `campaign.test.ts` |
+| Stage selection (every stage open), saved completion | Done | Picture cards in tabs by theme with a large view of the one in focus (`src/ui/menus/WorldCards.tsx`, `themes.ts`), or a list (`StageSelect.tsx`; Settings → Interface → Choosing a world); `e2e/stage-select.spec.ts`, `e2e/voyage.spec.ts`, `campaign.test.ts` |
 | New stages need no engine changes | Done | Folded Sky (see §22 I) |
 
 ## §7 Music and audio reactivity
@@ -147,7 +147,7 @@ How to read the Evidence column:
 | Customisable HUD: next on/off and count, per-element visibility, scale, opacity, mirroring | Done | Interface and Gameplay tabs (`src/ui/settings/definitions.ts`), `Hud.tsx` |
 | Every listed menu: main, modes, campaign, stage select, pause, results, high scores, settings tabs | Done | `src/ui/menus/`, `src/ui/settings/`; `e2e/smoke.spec.ts`, `e2e/screens.spec.ts` |
 | Keyboard and controller navigation everywhere | Done | `src/ui/navigation/MenuNavigator.ts`; `e2e/smoke.spec.ts`, `e2e/gamepad.spec.ts` |
-| The menus where the player chooses what to play stay smooth: a still picture of the world, nothing drawn or built behind it | Done | `WorldBackdrop.tsx`, `GameShell.ts` (`syncPicture`, `shouldRender`), `StageManager.hold`; `e2e/menu-pictures.spec.ts`, `StageManager.test.ts`, `EnvironmentHost.test.ts` |
+| The menus stay smooth, the home screen included: a still picture of the world, nothing drawn or built behind it | Done | `WorldBackdrop.tsx`, `GameShell.ts` (`syncPicture`, `shouldRender`), `StageManager.hold`; `e2e/menu-pictures.spec.ts`, `StageManager.test.ts`, `EnvironmentHost.test.ts` |
 
 ## §10 Game modes
 
@@ -263,7 +263,7 @@ How to read the Evidence column:
 | C, D. Each world looks and sounds different, with independent audiovisual control | Done / Manual check | Per-world environment, blocks, palette, lighting, music, ambience, impact profile, clear effect and transition in each manifest |
 | E. Discover, validate, load on demand, preview, cache, unload, dispose, handle errors, show progress, preload | Done | `registry.ts`, `StageManager.ts`, `EnvironmentHost.ts`, `LoadingScreen` in `src/ui/menus/screens.tsx`; `e2e/stage-memory.spec.ts`, `e2e/stages.spec.ts` |
 | F. New worlds without core changes | Partial | Environments, line clears and transitions can come from content through the SDK. New block surface types, SFX timbre presets and impact profiles still need code in `src/`: the SDK has no registry for them, and manifests can only tune built-in presets (`blocks.overrides`, inline `sfx.material`) |
-| G. Stage select built from manifests: art, name, description, music preview, live preview (a setting, off by default), lock state, completion, loading | Done | `StageSelect.tsx`; `e2e/stage-select.spec.ts` |
+| G. Stage select built from manifests: art, name, description, theme, music preview, live preview (a setting, off by default), lock state, completion, loading | Done | `WorldCards.tsx`, `StageSelect.tsx`; `e2e/stage-select.spec.ts` |
 | New stages never break saved progress | Done | `storage.test.ts` ("keeps old progress readable when new stages are added") |
 | H. Documented local content packs | Partial | Build-time packs only: `content/packs/<pack>/pack.json` plus `stages/`, discovered at build time with an engine-version check (`registry.ts`). A pack needs a rebuild; there is no runtime (in-browser) pack import, no pack in the repository and no test that exercises packs |
 | Versioned manifests, dependency validation, compatibility checks | Done | `requires.sdk`, `requires.components`, `satisfiesRange`; `content.test.ts` ("checks semver ranges", "reports unknown components…") |

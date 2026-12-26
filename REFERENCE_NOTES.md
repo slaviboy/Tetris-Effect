@@ -50,7 +50,7 @@ Prismfall deliberately does **not** recreate any specific commercial game. It ha
 
 | Topic | Reference | Prismfall design |
 |---|---|---|
-| Title screen | Not observed | Logo over a live 3D attract environment; "Press Enter / Click", which also unlocks audio (original) |
+| Title screen | Not observed | Logo over a picture of the chosen world; "Press Enter / Click", which also unlocks audio (original) |
 | Main menu | Not observed | Play, Voyage, High Scores, Music Room, Settings, Credits (original) |
 | Game HUD | Not observed | 3D hold and next pods sit beside the board. A DOM text overlay shows score, level, lines, time, combo and B2B. Callouts appear near the board (original) |
 | Score / next / hold display | Not observed | See above; HUD customizable (scale, opacity, element visibility, next count, mirroring) |

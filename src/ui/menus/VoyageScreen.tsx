@@ -52,7 +52,6 @@ export function VoyageScreen(): ReactNode {
   const campaign = info.campaign;
   const progress = useProgress((s) => s.progress);
   const difficulty = difficultyOf(useSettings((s) => s.setup.variants.voyage));
-  const live = useSettings((s) => s.interface.liveWorldPreviews);
   const [focus, setFocus] = useState(0);
   const { confirm, back } = useConfirmBackLabels();
   const mode = getMode('voyage');
@@ -77,7 +76,10 @@ export function VoyageScreen(): ReactNode {
     <MenuScreen
       title="Voyage"
       subtitle={mode.tagline}
-      onBack={() => goBack()}
+      onBack={() => {
+        shell.browse(shell.menuStageId(), true);
+        goBack();
+      }}
       testId="voyage-screen"
       picture={getStage(firstWorld(campaign.areas[focus]))}
       aside={<AreaDetails campaign={campaign} area={campaign.areas[focus]} difficulty={difficulty} />}
@@ -113,7 +115,7 @@ export function VoyageScreen(): ReactNode {
               data-testid={`area-${area.id}`}
               onFocus={() => {
                 setFocus(i);
-                if (live) shell.stageManager?.preview(firstWorld(area));
+                shell.browse(firstWorld(area));
               }}
               onMouseEnter={hoverFocus}
               onClick={() => start(i)}

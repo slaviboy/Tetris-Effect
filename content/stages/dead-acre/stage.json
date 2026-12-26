@@ -4,6 +4,7 @@
   "name": "Dead Acre",
   "description": "A field at night, lost in fog. The farm lights glow beyond the tree line, the yard lamps hum and falter, crows circle overhead, and the dead walk slowly out of the mist towards you.",
   "order": 65,
+  "theme": "fire",
   "tags": [
     "night",
     "fog",

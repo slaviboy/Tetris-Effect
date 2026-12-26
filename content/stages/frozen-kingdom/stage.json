@@ -4,6 +4,7 @@
   "name": "Frozen Kingdom",
   "description": "A glacier ends here: a wall of blue ice across a gorge a mile deep, over a lake that has frozen black. The aurora hangs in the gap at night, and by day a low sun shines through the ice from behind.",
   "order": 15,
+  "theme": "ice",
   "tags": [
     "ice",
     "glacier",

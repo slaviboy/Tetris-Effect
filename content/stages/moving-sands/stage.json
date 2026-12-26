@@ -4,6 +4,7 @@
   "name": "Moving Sands",
   "description": "A desert night under the Milky Way: moonlit dunes, granite boulders and quiver trees.",
   "order": 20,
+  "theme": "deserts",
   "module": "stage.ts",
   "tags": [
     "desert",

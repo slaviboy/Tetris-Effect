@@ -4,6 +4,7 @@
   "name": "Star Atlas",
   "description": "A celestial atlas of the seventeenth century comes alive. Under the true night sky a gilt pen draws the constellations star by star; then the beasts themselves rise out of their lines in gold dust, breathe, walk and go back to their stars.",
   "order": 31,
+  "theme": "space",
   "tags": [
     "stars",
     "night",

@@ -4,6 +4,7 @@
   "name": "Red Horizon",
   "description": "An abandoned freight yard at the edge of a fallen city, under a sky choked with smoke. Machines patrol the ruins with searching red optics, walking refineries stalk the skyline, drones sweep the ground with their lights, the factory keeps building, and far off the city burns.",
   "order": 69,
+  "theme": "cities",
   "tags": [
     "machines",
     "ruins",
