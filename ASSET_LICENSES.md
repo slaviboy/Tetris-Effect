@@ -619,6 +619,27 @@ Nothing of this wall is a model of our own: the pictures of this level were work
 | `content/stages/ten-thousand-li/stars.json` | Where 1,854 stars stand, how bright they are and in what colour | Original work for this project, from the measurements of the Bright Star Catalogue |
 | `content/stages/ten-thousand-li/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Ten Thousand Li: manifest and SDK module (the hours and their light, sky, mist, flames, smoke, wind, line clear: all computed) | Original work for this project |
 
+### The castle, its garden and its guests (Crane Castle)
+
+Nothing of this castle is a model of our own: the pictures of this level were worked out in Blender by `scripts/build-crane.ts` (with `scripts/baked-view.ts`, `scripts/bake_crane.py` and `scripts/bake_view.py`) from these scans, models and maps, and the ninja are a scan that `scripts/build-shinobi.ts` gave bones.
+
+- **The castle**: "National Historic Site: Tsuruga Castle(japan)" (https://sketchfab.com/3d-models/national-historic-site-tsuruga-castlejapan-4caff309930b40159e8824cc9723d3bc) by Fujihiko Matsumoto, CC BY 4.0; made from 1,546 pictures, those from the air out of a drone's film that the city of Aizu-Wakamatsu provided.
+- **The samurai's armour**: "Armadura Samurai Do-maru, BMVB" (https://sketchfab.com/3d-models/armadura-samurai-do-maru-bmvb-b35366f45556412d98b70276e03853af) by Giravolt (model: Aleix Barberà), CC BY 4.0; an armour of the late nineteenth century that is kept in the Víctor Balaguer Library & Museum (https://www.victorbalaguer.cat/), a gift of Eduard Toda in 1883.
+- **The ninja**: "NINJA - RAW SCAN" (https://sketchfab.com/3d-models/ninja-raw-scan-2ef1ac9a3fd843ccbee5fb60c0a8f0d0) by Colin Greenall, CC BY 4.0. How they run and leap: The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. Converted to BVH by Bruce Hahne, by way of https://github.com/una-dinosauria/cmu-mocap.
+- **Cherry trees**: "Cherry Blossom Trees" (https://sketchfab.com/3d-models/cherry-blossom-trees-f69be55d2e4f4f73b568ebb185bd8496) by Jagobo, CC BY 4.0. **Pines**: "Mountain pine" (https://sketchfab.com/3d-models/mountain-pine-7432e1741b6941298cd739746b99571b) by SCADL & Co, CC BY 4.0.
+- **Grass on the wall**: "Grass pack (lowpoly, game-ready)" by LOLIPOP, CC BY 4.0 (`content/shared/creatures/grass-pack.glb` in the table above comes from the same one). **The iron basket of the guard's fire**: "Medieval brazier" (https://sketchfab.com/3d-models/medieval-brazier-22357284793a44e7848c241f5e5816f3) by dzubei777, CC BY 4.0.
+- **The hills behind it**: Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- **Turf, earth and rock** are Poly Haven's, CC0: "Leafy Grass" by Charlotte Baglioni (https://polyhaven.com/a/leafy_grass), "Lichen Rock" by Rico Cilliers (https://polyhaven.com/a/lichen_rock), "Mossy Rock" and "Dry Ground Rocks" by Rob Tuytel (https://polyhaven.com/a/mossy_rock, https://polyhaven.com/a/dry_ground_rocks).
+- **The stars** are those over Aizu at a quarter past four in the morning on 13 April 2025, from the Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991), http://tdc-www.harvard.edu/catalogs/bsc5.html. The moon is `content/shared/textures/full-moon.webp` (NASA, below).
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/crane-castle/textures/far-paint.webp`, `content/stages/crane-castle/textures/far-open.webp`, `content/stages/crane-castle/textures/far-sun.webp`, `content/stages/crane-castle/textures/far-fire.webp`, `content/stages/crane-castle/textures/far-place.webp`, `content/stages/crane-castle/textures/far-near.webp` | What the viewer sees of the castle, its garden and the hills as five pictures of 4096 x 1680 points and one of half the size: its colour; how much light of the open sky, of the red before sunrise and of the moon falls on every point; the same for a low and a high sun and for the fires at the foot of the keep; for the lanterns under the trees and for the guard's fire; how far away it is, and how much of it is leaves and blossom; and, in the small one, how far away it is with every crown as one solid thing | CC BY 4.0 (attribution: Fujihiko Matsumoto; Giravolt; Jagobo; SCADL & Co; LOLIPOP; dzubei777); Copernicus DEM; CC0 (Poly Haven) |
+| `content/stages/crane-castle/textures/near-paint.webp`, `content/stages/crane-castle/textures/near-open.webp`, `content/stages/crane-castle/textures/near-sun.webp`, `content/stages/crane-castle/textures/near-fire.webp`, `content/stages/crane-castle/textures/near-place.webp`, `content/stages/crane-castle/textures/near-near.webp` | The same, 4096 x 1104, for what stands near the viewer: the roof on the left, the corner of the great wall with the guard and his fire, and the old cherry tree on it | CC BY 4.0 (attribution: Fujihiko Matsumoto; Giravolt; Jagobo; SCADL & Co; LOLIPOP; dzubei777); Copernicus DEM; CC0 (Poly Haven) |
+| `content/stages/crane-castle/models/shinobi.glb`, `content/stages/crane-castle/textures/shinobi.webp`, `content/stages/crane-castle/shinobi.json` | "NINJA - RAW SCAN" simplified to 14,000 triangles, given nine bones and three movements by `scripts/build-shinobi.ts`; its picture 1024 px; and how long and how far the movements are | CC BY 4.0 (attribution: Colin Greenall); movements: CMU Graphics Lab Motion Capture Database, free for any use |
+| `content/stages/crane-castle/stars.json` | Where 825 stars stand, how bright they are and in what colour | Original work for this project, from the measurements of the Bright Star Catalogue |
+| `content/stages/crane-castle/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Crane Castle: manifest and SDK module (the hours and their light, sky, flames, sparks, smoke, petals, the ways of the ninja, line clear: all computed) | Original work for this project |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -774,6 +795,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/open-arms/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/ten-thousand-li/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/ten-thousand-li/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/crane-castle/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/crane-castle/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 
 ## 7. Music, sound effects and ambience
 
@@ -857,6 +880,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/ten-thousand-li/music/main.ts`, `content/stages/ten-thousand-li/songs.ts` | "Ten Thousand Li", authored composition; `songs.ts` also holds the tunes of the next two | Original work for this project |
 | `content/stages/ten-thousand-li/music/meng-jiangnu.ts` | "Meng Jiangnü", folk song of Jiangsu, its tune as it was written down in Wuxi (Essen folk song collection, Han 1, no. 470, https://ifdo.ca/~seymour/runabc/esac/HAN1.abc); harmony, second voice and setting of this project | The song is traditional and in the public domain; the setting is original work for this project |
 | `content/stages/ten-thousand-li/music/five-fires.ts` | "Five Fires", authored composition on the signals that an order of 1466 gave to the towers of the Wall | Original work for this project |
+| `content/stages/crane-castle/music/main.ts`, `content/stages/crane-castle/songs.ts` | "Crane Castle", authored composition; `songs.ts` also holds the tunes of the next two | Original work for this project |
+| `content/stages/crane-castle/music/kojo-no-tsuki.ts` | "Kōjō no Tsuki" (The Moon over the Ruined Castle), song by Rentarō Taki (1879-1903), published in 1901; harmony, second voices and setting of this project | The song is in the public domain; the setting is original work for this project |
+| `content/stages/crane-castle/music/shinobi.ts` | "Shinobi", authored composition | Original work for this project |
 
 ## 8. Other content data and code
 
@@ -920,6 +946,9 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/ingv/tinitaly-rome/source.json` (the heights, 44 MB, are kept in the git-ignored `.cache/city/`) | Elevations of Rome, TINITALY 1.1: the download record | CC BY 4.0 (Tarquini and others, INGV) |
 | `assets/external/data-rio/rio-de-janeiro/source.json`, `assets/external/copernicus/glo-30-rio/source.json` (the maps, 260 MB, are kept in the git-ignored `.cache/rio/` and fetched again by `scripts/rio-data.ts`) | The city of Rio de Janeiro and the coast beyond it: the download records | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); Copernicus DEM licence |
 | `assets/external/copernicus/glo-30-laiyuan/source.json`, `assets/external/openstreetmap/great-wall-laiyuan/source.json` (the maps, 100 MB, are kept in the git-ignored `.cache/watch/` and fetched again by `scripts/watch-land.ts`) | The mountains of Laiyuan and the line of the Wall: the download records | Copernicus DEM licence; ODbL 1.0 |
+| `assets/external/copernicus/glo-30-aizu/source.json` (the map, 50 MB, is kept in the git-ignored `.cache/crane/` and fetched again by `scripts/build-crane.ts`) | The hills west of Aizu-Wakamatsu: the download record | Copernicus DEM licence |
+| `assets/external/cmu-mocap/source.json` (the three recordings are git-ignored and fetched again by `scripts/build-shinobi.ts`) | A run and two leaps out of the CMU Graphics Lab Motion Capture Database: the download record | Free for any use; the data itself may not be sold on |
+| `assets/external/polyhaven/leafy_grass/` | Poly Haven download record for Crane Castle; the pictures themselves are not kept here | CC0 1.0 |
 | `assets/external/polyhaven/rock_wall_11/`, `withered_grass/`, `aerial_rocks_02/` | Poly Haven download records for Ten Thousand Li; the pictures themselves are not kept here | CC0 1.0 |
 | `assets/external/thingiverse/cristo-redentor/source.json` (the model, 54 MB, is git-ignored and downloaded again from the URL in it) | The statue of Open Arms, unmodified: the download record | GPL 2 (Miguel Pynto) |
 | `assets/external/polyhaven/street_lamp_01/`, `stone_brick_wall_001/`, `granite_tile_04/` | Poly Haven downloads for Open Arms, unmodified, with the download records | CC0 1.0 |

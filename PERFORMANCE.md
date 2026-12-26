@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Crane Castle, the ninja on the roof — 2026-12-27
+
+Measured with `node scripts/perf.ts --quick --stages crane-castle --settle 5000 --seconds 4` at `--progress 0.02` (night: moon, lanterns and fires, the guard's flame, ninja and smoke for every line) and `--progress 1` (morning: the sun, the shadows of clouds, the same ninja), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T23-05-33-920Z.json` and `perf-2026-12-26T23-07-09-607Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 551 (2.2) · 1.0 | 438 (2.9) · 1.5 | 227 (4.8) · 2.6 | 207 (5.2) · 3.5 |
+| Night | WebGL 2 | 264 (5.6) | 230 (5.0) | 139 (8.3) | 145 (7.7) |
+| Morning | WebGPU | 589 (2.0) · 1.0 | 491 (2.3) · 1.4 | 242 (4.4) · 2.5 | 221 (4.8) · 3.6 |
+| Morning | WebGL 2 | 273 (4.2) | 230 (4.9) | 131 (9.3) | 143 (8.1) |
+
+251,000 to 325,000 triangles in 39 to 53 draw calls. The castle, its garden, the hills, the roof and the guard are two pictures, worked out beforehand one light at a time; what moves in front of them (ninja, smoke, flame, petals) is little. Not measured: the Low and Medium presets, five ninja at once.
+
 ## Ten Thousand Li, the Great Wall by night — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages ten-thousand-li --settle 5000 --seconds 4` at `--progress 0.02` (night: moon and torches, the mist, a signal fire for every line) and `--progress 1` (day: the sun, the shadows of clouds, the fires with their smoke), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T21-20-14-420Z.json` and `perf-2026-12-26T21-21-59-808Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

@@ -1,0 +1,25 @@
+{
+  "uid": "f69be55d2e4f4f73b568ebb185bd8496",
+  "name": "Cherry Blossom Trees",
+  "page": "https://sketchfab.com/3d-models/cherry-blossom-trees-f69be55d2e4f4f73b568ebb185bd8496",
+  "author": {
+    "name": "Jagobo",
+    "username": "Jagobo",
+    "profile": "https://sketchfab.com/Jagobo"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Cherry Blossom Trees\" by Jagobo (https://sketchfab.com/3d-models/cherry-blossom-trees-f69be55d2e4f4f73b568ebb185bd8496), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 156838,
+  "vertices": 110342,
+  "animations": 0,
+  "files": [
+    {
+      "path": "cherry-trees-jagobo.gltf.zip",
+      "md5": "c14f17952dc876215ecf0661f817eff1",
+      "size": 9846307,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

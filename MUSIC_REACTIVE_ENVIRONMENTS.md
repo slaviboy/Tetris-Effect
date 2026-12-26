@@ -472,6 +472,46 @@ Measured on "Caravan of Embers" (94 BPM, first 133 s):
 | oasis | break | 0.30 | 0.42 / 0.71 | 0.47 / 0.63 | 0.20 / 0.41 | 0.35 / 0.57 | 0.00 / 0.00 | 0.70 / 0.83 | 0 |
 | **whole track** | | | 0.55 / 0.78 | 0.54 / 0.68 | 0.48 / 0.73 | 0.47 / 0.67 | 0.08 / 0.56 | 0.43 / 0.83 | 35.3 |
 
+## Crane Castle (`crane-castle`)
+
+The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, light runs through the garden to the foot of the keep; at a new part a single ninja crosses the whole roof. The others come for cleared lines and for nothing else.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | castle.lanterns | swell | ×0.4 |
+| Large (bass, slow) | castle.fires | body | ×0.3 |
+| Large (bass, slow) | air.halo | swell | ×0.22 |
+| Medium (mids) | air.watch | body | ×0.24 |
+| Medium (mids) | air.wind | motion | ×0.55 |
+| Fine (treble) | castle.glitter | detail | ×0.7 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Beat | castle.lanterns | beat | ×0.08 |
+| Song structure | petals.density | energy | ×0.35 |
+| Song structure | sky.cloud | intensity | ×0.2 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | air burst {"strength":1} | cooldown 20 s |
+| music section | shinobi pass | cooldown 24 s |
+| every 35–70 s | shinobi pass | cooldown 25 s |
+
+Class overrides: `air.lamps` → light, `air.castle` → light, `air.watch` → light, `air.wind` → motion, `air.halo` → atmosphere, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `castle.exposure` → light, `castle.lanterns` → light, `castle.fires` → light, `castle.watch` → light, `castle.sway` → motion, `castle.glitter` → motion, `shinobi.brightness` → light, `shinobi.smoke` → atmosphere, `fire.light` → light, `petals.light` → light, `petals.density` → particles.
+
+Measured on "Crane Castle" (88 BPM, first 229 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the drum tower | intro | 0.18 | 0.70 / 0.93 | 0.74 / 0.94 | 0.23 / 0.86 | 0.18 / 0.26 | 0.00 / 0.00 | 0.79 / 0.95 | 11 |
+| moonlight on the walls | verse | 0.36 | 0.54 / 0.74 | 0.44 / 0.89 | 0.57 / 0.76 | 0.39 / 0.43 | 0.00 / 0.00 | 0.61 / 0.85 | 66 |
+| a shadow on the ridge | verse | 0.54 | 0.62 / 0.72 | 0.53 / 0.69 | 0.48 / 0.70 | 0.47 / 0.49 | 0.19 / 0.66 | 0.40 / 0.45 | 27.5 |
+| up the wall | build | 0.70 | 0.59 / 0.70 | 0.52 / 0.71 | 0.50 / 0.73 | 0.58 / 0.64 | 0.81 / 1.00 | 0.19 / 0.42 | 55 |
+| the castle wakes | drop | 0.88 | 0.60 / 0.70 | 0.54 / 0.69 | 0.40 / 0.64 | 0.64 / 0.66 | 0.00 / 0.00 | 0.03 / 0.06 | 20.6 |
+| petals on the moat | break | 0.24 | 0.35 / 0.78 | 0.49 / 0.72 | 0.37 / 0.77 | 0.36 / 0.57 | 0.19 / 0.66 | 0.68 / 0.79 | 33 |
+| the last roof | build | 0.74 | 0.64 / 0.74 | 0.54 / 0.72 | 0.58 / 0.75 | 0.59 / 0.70 | 0.81 / 1.00 | 0.25 / 0.70 | 57.8 |
+| the sun on the keep | drop | 0.97 | 0.58 / 0.67 | 0.52 / 0.68 | 0.37 / 0.78 | 0.73 / 0.76 | 0.00 / 0.00 | 0.00 / 0.00 | 44 |
+| nobody was here | outro | 0.24 | 0.29 / 0.56 | 0.30 / 0.62 | 0.28 / 0.53 | 0.37 / 0.63 | 0.00 / 0.00 | 0.70 / 0.87 | 33 |
+| **whole track** | | | 0.55 / 0.72 | 0.51 / 0.72 | 0.42 / 0.73 | 0.53 / 0.74 | 0.19 / 0.82 | 0.31 / 0.78 | 38.8 |
+
 ## The Last Frontier (`last-frontier`)
 
 Wild West: the bass drifts the dust, the mids stir the motes in the low sun, the treble catches them, phrases bring riders past and now and then the donkey speaks up.

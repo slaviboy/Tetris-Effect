@@ -1190,6 +1190,28 @@ The signals (`signals.ts`, `beacons.ts`):
 
 What one hears (`songs.ts`): `rolled` is a string of a pipa struck again and again with five fingers, `swept` a hand that runs over a zither, `broken` a chord taken string by string; the rest is as in Open Arms. How an instrument is played tells which one it is, more than its sound does.
 
+### A castle by moonlight, and figures that run through a painted view
+
+The keep of Tsuruga Castle in Aizu, over the cherry trees of its garden, from a quarter past four on a night of full moon to the morning after it. Crane Castle is the second level made the way of Ten Thousand Li above, and the first with people in it: a guard who stands still, and ninja who run over the roofs.
+
+The place (`scripts/build-crane.ts`, with `scripts/baked-view.ts` and `scripts/bake_view.py`, which hold everything that is the same for every painted view: use these two for the next one):
+
+- **Choose the place for the eye before anything is painted.** What one sees is a composition: a dark roof at the left as a stage, the keep at the right as the subject, sky between them for the moon, and something small and lit close by. Dozens of tiny pictures of the scan from other places and heights cost nothing (`scene` and a rough `paint`); the full size takes a quarter of an hour on the graphics card.
+- **Let the calendar set the stage.** Blossom, a full moon low over the gallery and a sun that comes up an hour later: on the night of 12 to 13 April 2025 there was all of it. `MOON_PATH` says where the moon stood over Aizu, hour by hour, and Spica stands beside it because it did.
+- **Two pictures, one before the other.** When the view sways, a roof ten metres away moves a hand's breadth against the castle, and something must be behind it. So the garden is painted whole, without the roof, and roof, wall and guard once more by themselves, with their own edges. Each keeps its distances, and moves by them (`shifted`).
+- **A place may be larger than life.** Near things lay between the eye and the blocks. `SCALE = 2` sets the whole place up twice as large round the eye: the picture stays the same to the last point, but now everything in it stands behind the board, and it sways half as much.
+- **Mend the picture, not the model.** A scan has a crack here and a stain there. `SEAMS` in the builder names them as lines on the finished picture, and `mended` fills them up from what is beside them, in the colours, in every light and in the distances alike.
+
+The figures (`scripts/build-shinobi.ts`, `raid.ts`, `shinobi.ts`):
+
+- **One scanned person can be a crowd.** A raw scan of a man in a ninja's clothes got nine bones (`shinobi-rig.ts`: where they sit, and how much of him each of them moves) and the movements of real people out of CMU's free recordings: a run, and two leaps out of a run. The recordings were made in a hall with little room; here he leans further, is in more of a hurry and stays longer in the air.
+- **A silhouette needs a light behind it.** The ridge, the end of the roof and the moon are placed so that he is black before the brightest thing in the picture at the highest point of his leap. A test holds that (`castle.test.ts`: "leap before the moon when a run begins").
+- **Keep the timetable apart from the pictures.** `raid.ts` is plain arithmetic: who comes when, where in his clip he begins, when he is gone. So a test can go through every run in small steps and say that nobody is ever behind the board.
+- **Smoke hides what a model cannot do.** Nobody has to climb down, turn round or fade out: he steps out of a cloud and goes in the next one. The smoke is there a moment before he can be seen in it, and a moment before he has gone (`HIDDEN`).
+- **What the player does and what the music does must stay apart.** One ninja for each line, four for a QUAD, five for an empty field, and they always begin near the end of the roof, so that the leap comes at once. When the music sends one at a new part, he comes alone and over the whole length of the roof.
+
+A flame that belongs somewhere (`fire.ts`): the basket's iron bars are in the painted picture, with their distance, so the flame can burn *behind* the front ones (`shows`), and the guard, the grass and the blossom are lit by exactly as much as it burns (`watch.ts`: one number for flame, light and sparks). A landing makes it leap up within a tenth of a second and sink back over one.
+
 ### A wood against the light, and what lives in it
 
 An old oak wood in the mist, with a stag and his hinds in a glade. What makes it one is that everything stands *against* the light: the moon, and after it the sun, comes through the crowns behind the glade, so trunks and animals are dark, the mist is bright, and an edge of light runs round whatever lives there. Enchanted Wilderness is the example.

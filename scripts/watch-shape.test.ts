@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adrift, bareGround, bled, carved, chance, eased, evenly, furrows, joinedFrom, lengthOf, middleOf, noise, plainStone, solid, sown, type Spot } from './watch-shape.ts';
+import { mended, adrift, bareGround, bled, carved, chance, eased, evenly, furrows, joinedFrom, lengthOf, middleOf, noise, plainStone, solid, sown, type Spot } from './watch-shape.ts';
 
 const FINE = { size: 230, sizes: 6, deep: 0.075, seed: 7 };
 
@@ -106,6 +106,26 @@ describe('what grows', () => {
 });
 
 describe('the pictures', () => {
+  it('fills up a crack from both sides of it, and touches nothing else', () => {
+    const [w, h] = [60, 40];
+    // A wall that grows brighter to the right, two numbers a point, with a black crack that turns a corner.
+    const wall = (k: number, c: number): number => (k % w) / w + c;
+    const picture = Float32Array.from({ length: w * h * 2 }, (_, i) => wall(Math.floor(i / 2), i % 2));
+    for (let y = 8; y < 20; y++) picture.fill(0, (y * w + 30) * 2, (y * w + 32) * 2);
+    for (let x = 30; x < 45; x++) picture.fill(0, (20 * w + x) * 2, (20 * w + x) * 2 + 2);
+    mended(picture, 2, w, h, { along: [[30.5, 8], [30.5, 20], [45, 20]], wide: 2 });
+    for (let k = 0; k < w * h; k++) for (const c of [0, 1]) expect(Math.abs(picture[k * 2 + c]! - wall(k, c)), `${k % w}, ${Math.floor(k / w)}`).toBeLessThan(0.06);
+    expect(picture[(5 * w + 5) * 2]).toBe(Math.fround(wall(5 * w + 5, 0)));
+  });
+
+  it('mends at the edge of a picture as well', () => {
+    const picture = new Float32Array(20 * 10).fill(0.5);
+    picture[0] = picture[20 * 10 - 1] = 9;
+    mended(picture, 1, 20, 10, { along: [[0, 0], [1, 0]], wide: 1 });
+    mended(picture, 1, 20, 10, { along: [[19, 9], [18, 9]], wide: 1 });
+    expect(Math.max(...picture)).toBe(0.5);
+  });
+
   it('take the colour beside them where nothing was drawn, no further than asked', () => {
     // One known point in the middle of nine by nine, two numbers a point.
     const from = new Float32Array(9 * 9 * 2);

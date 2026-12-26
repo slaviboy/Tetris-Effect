@@ -1,0 +1,25 @@
+{
+  "uid": "b35366f45556412d98b70276e03853af",
+  "name": "Armadura Samurai Do-maru, BMVB",
+  "page": "https://sketchfab.com/3d-models/armadura-samurai-do-maru-bmvb-b35366f45556412d98b70276e03853af",
+  "author": {
+    "name": "Giravolt",
+    "username": "giravolt",
+    "profile": "https://sketchfab.com/giravolt"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Armadura Samurai Do-maru, BMVB\" by Giravolt (https://sketchfab.com/3d-models/armadura-samurai-do-maru-bmvb-b35366f45556412d98b70276e03853af), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 1055313,
+  "vertices": 527304,
+  "animations": 0,
+  "files": [
+    {
+      "path": "do-maru.gltf.zip",
+      "md5": "c1ba298b485f50a610dbc82eddfd9733",
+      "size": 75883021,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

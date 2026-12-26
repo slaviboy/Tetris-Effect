@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "id": "crane-castle",
+  "name": "Crane Castle",
+  "description": "The full moon goes down over a Japanese castle in the week of the cherry blossom. A samurai keeps watch beside his fire, and for every line you clear a ninja runs over the roofs, leaps before the moon and slips into the keep.",
+  "order": 21,
+  "theme": "cities",
+  "tags": [
+    "japan",
+    "samurai",
+    "ninja",
+    "castle",
+    "cherry blossom",
+    "full moon",
+    "night"
+  ],
+  "intensity": 0.6,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#b838ff",
+    "secondary": "#ff9cbc",
+    "highlight": "#fff4dc",
+    "fog": "#101c3e",
+    "plate": "#090b14"
+  },
+  "fog": {
+    "color": "#101c3e",
+    "density": 0.0005
+  },
+  "backdrop": {
+    "top": "#0a1636",
+    "bottom": "#0b1020",
+    "glow": "#8a4a5a"
+  },
+  "lighting": {
+    "key": {
+      "color": "#fff0d8",
+      "intensity": 1.2,
+      "azimuth": -24,
+      "elevation": 38
+    },
+    "rim": {
+      "color": "#ffb878",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#1c2c58",
+      "ground": "#120c10",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#b838ff",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ff9cbc",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.06,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1
+    ],
+    "vignette": 0.32,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1.0,
+    "yaw": 0,
+    "sway": 0.8,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 0.9
+    },
+    "palette": {
+      "I": "#bf4cff",
+      "O": "#bd47ff",
+      "T": "#af1fff",
+      "S": "#b838ff",
+      "Z": "#ad19ff",
+      "J": "#b329ff",
+      "L": "#bc42ff"
+    }
+  },
+  "requires": {
+    "sdk": "^1.17.0"
+  },
+  "clearWave": {
+    "far": 90,
+    "travel": 2.4
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "air",
+        "type": "craneAir",
+        "params": {}
+      },
+      {
+        "id": "sky",
+        "type": "craneSky",
+        "params": {}
+      },
+      {
+        "id": "castle",
+        "type": "craneCastle",
+        "params": {}
+      },
+      {
+        "id": "shinobi",
+        "type": "craneShinobi",
+        "params": {}
+      },
+      {
+        "id": "fire",
+        "type": "craneFire",
+        "params": {}
+      },
+      {
+        "id": "petals",
+        "type": "cranePetals",
+        "params": {}
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "cranePetalCut",
+      "params": {}
+    },
+    "landing": {
+      "shape": "petal"
+    },
+    "transition": {
+      "effect": "petals",
+      "params": {
+        "colors": [
+          "#ff9cbc",
+          "#fff0e0",
+          "#3a5aa8"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 88,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "crane-castle-main",
+        "title": "Crane Castle",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "crane-castle-kojo-no-tsuki",
+        "title": "Kōjō no Tsuki",
+        "kind": "composition",
+        "src": "music/kojo-no-tsuki.ts",
+        "bpm": 76
+      },
+      {
+        "id": "crane-castle-shinobi",
+        "title": "Shinobi",
+        "kind": "composition",
+        "src": "music/shinobi.ts",
+        "bpm": 132
+      }
+    ],
+    "defaultTrack": "crane-castle-main"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.35
+  },
+  "sfx": {
+    "preset": "koto",
+    "material": "wood"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

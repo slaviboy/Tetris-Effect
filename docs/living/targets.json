@@ -9329,5 +9329,151 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "crane-castle": {
+  "layers": [
+   {
+    "id": "air",
+    "type": "craneAir"
+   },
+   {
+    "id": "sky",
+    "type": "craneSky"
+   },
+   {
+    "id": "castle",
+    "type": "craneCastle"
+   },
+   {
+    "id": "shinobi",
+    "type": "craneShinobi"
+   },
+   {
+    "id": "fire",
+    "type": "craneFire"
+   },
+   {
+    "id": "petals",
+    "type": "cranePetals"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "air",
+    "type": "craneAir",
+    "target": "lamps",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "craneAir",
+    "target": "castle",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "craneAir",
+    "target": "watch",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "craneAir",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "air",
+    "type": "craneAir",
+    "target": "halo",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "craneSky",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "craneSky",
+    "target": "cloud",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "craneSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "lanterns",
+    "cls": "light"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "fires",
+    "cls": "light"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "watch",
+    "cls": "light"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "castle",
+    "type": "craneCastle",
+    "target": "glitter",
+    "cls": "motion"
+   },
+   {
+    "layer": "shinobi",
+    "type": "craneShinobi",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "shinobi",
+    "type": "craneShinobi",
+    "target": "smoke",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "fire",
+    "type": "craneFire",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "petals",
+    "type": "cranePetals",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "petals",
+    "type": "cranePetals",
+    "target": "density",
+    "cls": "particles"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

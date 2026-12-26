@@ -295,6 +295,36 @@ export function bled(from: Float32Array, channels: number, wide: number, high: n
   return out;
 }
 
+/** A crack or a stain in a picture: the line it follows (points), and how far it reaches to both sides. */
+export interface Seam {
+  readonly along: readonly (readonly [x: number, y: number])[];
+  readonly wide: number;
+}
+
+/** Fills up what lies so near to a line from what is beside it, in the picture itself. */
+export function mended(picture: Float32Array, channels: number, wide: number, high: number, { along, wide: reach }: Seam): void {
+  const room = Math.ceil(reach) + 2;
+  const [xs, ys] = [along.map(([x]) => x), along.map(([, y]) => y)];
+  const [left, top] = [Math.max(0, Math.floor(Math.min(...xs)) - room), Math.max(0, Math.floor(Math.min(...ys)) - room)];
+  const [w, h] = [Math.min(wide, Math.ceil(Math.max(...xs)) + room + 1) - left, Math.min(high, Math.ceil(Math.max(...ys)) + room + 1) - top];
+  const off = (k: number): number => {
+    const [x, y] = [left + (k % w), top + Math.floor(k / w)];
+    let least = Infinity;
+    for (let i = 0; i + 1 < along.length; i++) {
+      const [a, b] = [along[i]!, along[i + 1]!];
+      const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
+      const t = Math.min(1, Math.max(0, ((x - a[0]) * dx + (y - a[1]) * dy) / Math.max(1e-9, dx * dx + dy * dy)));
+      least = Math.min(least, Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t));
+    }
+    return least;
+  };
+  const at = (k: number): number => ((top + Math.floor(k / w)) * wide + left + (k % w)) * channels;
+  const piece = new Float32Array(w * h * channels);
+  for (let k = 0; k < w * h; k++) for (let c = 0; c < channels; c++) piece[k * channels + c] = picture[at(k) + c]!;
+  const full = bled(piece, channels, w, h, (k) => off(k) > reach, room * 2);
+  for (let k = 0; k < w * h; k++) for (let c = 0; c < channels; c++) picture[at(k) + c] = full[k * channels + c]!;
+}
+
 /**
  * A colour of stone without the violet cast of the photographs: what is more violet than grey gets the green it lacks,
  * and stays as bright as it was. Strong colours stay what they are: a red leaf lacks green as well.

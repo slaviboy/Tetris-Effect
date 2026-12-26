@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "description": "The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, light runs through the garden to the foot of the keep; at a new part a single ninja crosses the whole roof. The others come for cleared lines and for nothing else.",
+  "classes": {
+    "air.lamps": "light",
+    "air.castle": "light",
+    "air.watch": "light",
+    "air.wind": "motion",
+    "air.halo": "atmosphere",
+    "sky.exposure": "atmosphere",
+    "sky.cloud": "atmosphere",
+    "sky.starlight": "light",
+    "castle.exposure": "light",
+    "castle.lanterns": "light",
+    "castle.fires": "light",
+    "castle.watch": "light",
+    "castle.sway": "motion",
+    "castle.glitter": "motion",
+    "shinobi.brightness": "light",
+    "shinobi.smoke": "atmosphere",
+    "fire.light": "light",
+    "petals.light": "light",
+    "petals.density": "particles"
+  },
+  "music": [
+    { "layer": "castle", "target": "lanterns", "drive": "swell", "amount": 0.4, "role": "large" },
+    { "layer": "castle", "target": "lanterns", "drive": "beat", "amount": 0.08, "role": "beat" },
+    { "layer": "castle", "target": "fires", "drive": "body", "amount": 0.3, "role": "large" },
+    { "layer": "castle", "target": "glitter", "drive": "detail", "amount": 0.7, "role": "fine" },
+    { "layer": "air", "target": "watch", "drive": "body", "amount": 0.24, "role": "mid" },
+    { "layer": "air", "target": "wind", "drive": "motion", "amount": 0.55, "role": "mid" },
+    { "layer": "air", "target": "halo", "drive": "swell", "amount": 0.22, "role": "large" },
+    { "layer": "petals", "target": "density", "drive": "energy", "amount": 0.35, "role": "section" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "sky", "target": "cloud", "drive": "intensity", "amount": 0.2, "role": "section" }
+  ],
+  "events": [
+    { "layer": "air", "on": "music:drop", "action": "burst", "params": { "strength": 1 }, "quantize": "bar", "cooldown": 20 },
+    { "layer": "shinobi", "on": "music:section", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 24 },
+    { "layer": "shinobi", "on": "ambient", "every": [35, 70], "action": "pass", "params": {}, "cooldown": 25 }
+  ]
+}

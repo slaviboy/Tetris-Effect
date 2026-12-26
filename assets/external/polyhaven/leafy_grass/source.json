@@ -1,0 +1,46 @@
+{
+  "id": "leafy_grass",
+  "name": "Leafy Grass",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/leafy_grass",
+  "api": {
+    "info": "https://api.polyhaven.com/info/leafy_grass",
+    "files": "https://api.polyhaven.com/files/leafy_grass"
+  },
+  "authors": {
+    "Charlotte Baglioni": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2000,
+    2000
+  ],
+  "resolution": "2k",
+  "filesHash": "90fd49a21ddface404d32d9956c3a9f3ca8e0679",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "leafy_grass_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_diff_2k.jpg",
+      "size": 4766204,
+      "md5": "8014f4dace676a62ed71b3dd76119dae"
+    },
+    {
+      "map": "nor_gl",
+      "path": "leafy_grass_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_nor_gl_2k.jpg",
+      "size": 6047262,
+      "md5": "ea5e91abe01dc5e5d7028c68c3bc9194"
+    },
+    {
+      "map": "Displacement",
+      "path": "leafy_grass_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leafy_grass/leafy_grass_disp_2k.jpg",
+      "size": 2545281,
+      "md5": "9c0a5f6c375be590bda0c28e2c1dfa2a"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

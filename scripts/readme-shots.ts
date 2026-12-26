@@ -46,6 +46,7 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'dawn-patrol': { progress: 0.3, at: 30, pieces: 17, quad: 2.6 },
   'open-arms': { progress: 0.42, at: 30, pieces: 17, quad: 2.8 },
   'ten-thousand-li': { progress: 0.03, at: 30, pieces: 17, quad: 4.4 },
+  'crane-castle': { progress: 0.03, at: 30, pieces: 17, quad: 1.5 },
   'star-atlas': { progress: 0.6, at: 30, pieces: 17 },
   'night-train': { progress: 0.03, at: 25, pieces: 9 },
   'alpine-horizon': { progress: 0.42, at: 36, pieces: 17 },

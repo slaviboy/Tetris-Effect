@@ -1,0 +1,25 @@
+{
+  "uid": "4caff309930b40159e8824cc9723d3bc",
+  "name": "National Historic Site: Tsuruga Castle(japan)",
+  "page": "https://sketchfab.com/3d-models/national-historic-site-tsuruga-castlejapan-4caff309930b40159e8824cc9723d3bc",
+  "author": {
+    "name": "Fujihiko Matsumoto",
+    "username": "fujisan",
+    "profile": "https://sketchfab.com/fujisan"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"National Historic Site: Tsuruga Castle(japan)\" by Fujihiko Matsumoto (https://sketchfab.com/3d-models/national-historic-site-tsuruga-castlejapan-4caff309930b40159e8824cc9723d3bc), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 262422,
+  "vertices": 207038,
+  "animations": 0,
+  "files": [
+    {
+      "path": "tsuruga-castle.gltf.zip",
+      "md5": "b85cb70cba7ed037cbd3422ff37c679f",
+      "size": 70351082,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

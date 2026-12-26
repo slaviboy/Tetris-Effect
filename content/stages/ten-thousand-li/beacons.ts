@@ -122,7 +122,9 @@ export const beaconLayer: ComponentFactory<Params> = {
     const d = f(abs(off).div(width));
     const inner = f(d.mul(d).oneMinus().sub(quick.mul(1.5).add(fine.mul(0.8)).add(0.36).mul(b.max(0).add(0.08)).mul(1.35)).sub(b.max(0).pow(4).mul(0.55)));
     const heat = f(smoothstep(0, 1, inner.sub(quick.mul(0.5)).sub(fine.mul(0.55)).sub(b.max(0).mul(0.16))));
-    const body = f(smoothstep(0, 0.34, inner));
+    // Under its foot there is nothing.
+    const stands = f(smoothstep(-0.09, -0.04, b));
+    const body = f(smoothstep(0, 0.34, inner).mul(stands));
     const day = f(smoothstep(0.55, 1, u.hour));
     // Deep orange where it is thin and at its tips, yellow only in its heart; before a bright sky its edges are not as red.
     const torn = v3(mix(mix(vec3(0.82, 0.1, 0.01), vec3(1, 0.4, 0.05), day), vec3(1, 0.36, 0.04), smoothstep(0.05, 0.45, heat)));
@@ -136,7 +138,7 @@ export const beaconLayer: ComponentFactory<Params> = {
     const glow = f(exp(length(vec3(a.mul(0.72), b.sub(0.42).mul(0.95), 0)).mul(-2.1)).sub(0.018).max(0).mul(0.3).mul(day.mul(-0.7).add(1)));
     const there = f(smoothstep(0.02, 0.25, vb).mul(shows(map, fragment, varying(far.mul(0.012).add(0.7)) as F)).mul(own.presence));
     const shine = v3(shape.add(flame.mul(glow)).mul(there).mul(calmNode(air, look)).mul(own.light));
-    const solid = f(mix(smoothstep(0.1, 0.6, inner).mul(0.4), body.mul(thin).mul(0.9), day).mul(big).mul(there));
+    const solid = f(mix(smoothstep(0.1, 0.6, inner).mul(stands).mul(0.4), body.mul(thin).mul(0.9), day).mul(big).mul(there));
     fire.colorNode = vec4(shine, solid);
     fire.mrtNode = mrt({ emissive: vec4(shine.mul(0.45), solid) });
     fire.blending = CustomBlending;

@@ -49,6 +49,8 @@ assets/external/usgs/*/*.png
 assets/external/sketchfab/*/*.zip
 assets/external/sketchfab/*/gltf/
 assets/external/sketchfab/*/*.raw.glb
+# Recorded movements (scripts/build-shinobi.ts fetches them again)
+assets/external/cmu-mocap/*.bvh
 
 # The Veil: large originals are not committed; their URLs and MD5s are in each source.json, and
 # scripts/fetch-panorama.ts, fetch-polyhaven.ts and fetch-polyhaven-textures.ts restore them.
