@@ -1,0 +1,46 @@
+{
+  "id": "rock_wall_11",
+  "name": "Rock Wall 11",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/rock_wall_11",
+  "api": {
+    "info": "https://api.polyhaven.com/info/rock_wall_11",
+    "files": "https://api.polyhaven.com/files/rock_wall_11"
+  },
+  "authors": {
+    "Dimitrios Savva": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    1909.9996089935303,
+    1909.9996089935303
+  ],
+  "resolution": "2k",
+  "filesHash": "74f00fb2cf1c61a34858ef28ea087bd912992295",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "rock_wall_11_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_wall_11/rock_wall_11_diff_2k.jpg",
+      "size": 2969184,
+      "md5": "163e8a59295daa439291abaf8ee883b7"
+    },
+    {
+      "map": "nor_gl",
+      "path": "rock_wall_11_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_wall_11/rock_wall_11_nor_gl_2k.jpg",
+      "size": 4458529,
+      "md5": "4bd113c41ee221d0f2492e014a3a1239"
+    },
+    {
+      "map": "Displacement",
+      "path": "rock_wall_11_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_wall_11/rock_wall_11_disp_2k.jpg",
+      "size": 1008840,
+      "md5": "b445a01505f6add69180541f13dbd2f9"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

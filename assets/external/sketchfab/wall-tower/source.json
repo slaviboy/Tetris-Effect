@@ -1,0 +1,25 @@
+{
+  "uid": "405928f2624742d18408896d26fc0d28",
+  "name": "14th century Great Wall",
+  "page": "https://sketchfab.com/3d-models/14th-century-great-wall-405928f2624742d18408896d26fc0d28",
+  "author": {
+    "name": "DroneScan China",
+    "username": "Scandinavian",
+    "profile": "https://sketchfab.com/Scandinavian"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"14th century Great Wall\" by DroneScan China (https://sketchfab.com/3d-models/14th-century-great-wall-405928f2624742d18408896d26fc0d28), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 993726,
+  "vertices": 498470,
+  "animations": 0,
+  "files": [
+    {
+      "path": "wall-tower.gltf.zip",
+      "md5": "15bbb4398f12d7aa460110a61d97cb22",
+      "size": 44158384,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

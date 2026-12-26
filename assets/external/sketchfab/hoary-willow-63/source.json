@@ -1,0 +1,25 @@
+{
+  "uid": "6d25c2941dae4065b9476f0705b4f0d3",
+  "name": "Realistic HD Rosemary willow (63/99)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-6399-6d25c2941dae4065b9476f0705b4f0d3",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Rosemary willow (63/99)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-rosemary-willow-6399-6d25c2941dae4065b9476f0705b4f0d3), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 8479,
+  "vertices": 7730,
+  "animations": 0,
+  "files": [
+    {
+      "path": "hoary-willow-63.gltf.zip",
+      "md5": "dd4a35c52d7572626eb07f5d3558e8e5",
+      "size": 4614735,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Ten Thousand Li, the Great Wall by night — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages ten-thousand-li --settle 5000 --seconds 4` at `--progress 0.02` (night: moon and torches, the mist, a signal fire for every line) and `--progress 1` (day: the sun, the shadows of clouds, the fires with their smoke), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T21-20-14-420Z.json` and `perf-2026-12-26T21-21-59-808Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 670 (1.7) · 0.8 | 574 (2.1) · 1.1 | 267 (4.0) · 2.2 | 251 (4.8) · 2.9 |
+| Night | WebGL 2 | 252 (4.8) | 273 (4.1) | 171 (6.8) | 150 (7.2) |
+| Day | WebGPU | 627 (1.9) · 0.8 | 428 (3.8) · 1.3 | 256 (5.0) · 2.1 | 248 (5.2) · 3.1 |
+| Day | WebGL 2 | 252 (5.1) | 183 (12.6) | 152 (7.8) | 123 (9.7) |
+
+183,000 to 202,000 triangles in 34 to 43 draw calls. Wall, mountains and woods are two draw calls: what is seen of them was worked out beforehand, one light at a time. Most of the time on the graphics card goes into the mist, which is drawn rank by rank for every point of the valley. Not measured: the Low and Medium presets, the four fires of a QUAD.
+
 ## Open Arms, Rio from its mountain — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages open-arms --settle 5000 --seconds 4` at `--progress 0.02` (night: every lamp of the city, the cars, the statue's floodlight, small fireworks now and then) and `--progress 1` (day: the sun, the player's shells as coloured smoke), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T18-02-23-625Z.json` and `perf-2026-12-26T18-04-06-377Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

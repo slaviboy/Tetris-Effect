@@ -1,0 +1,46 @@
+{
+  "id": "withered_grass",
+  "name": "Withered Grass",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/withered_grass",
+  "api": {
+    "info": "https://api.polyhaven.com/info/withered_grass",
+    "files": "https://api.polyhaven.com/files/withered_grass"
+  },
+  "authors": {
+    "Charlotte Baglioni": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    1999.9996423721313,
+    1999.9996423721313
+  ],
+  "resolution": "2k",
+  "filesHash": "eb88811d5af353e86750f73f412bf5aea3f7c8ab",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "withered_grass_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_diff_2k.jpg",
+      "size": 4632786,
+      "md5": "503d5c7262c46351e5b0acdcc90dd30b"
+    },
+    {
+      "map": "nor_gl",
+      "path": "withered_grass_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_nor_gl_2k.jpg",
+      "size": 6194953,
+      "md5": "dd239e55b44c9b9bb0e9f1e145bf3a22"
+    },
+    {
+      "map": "Displacement",
+      "path": "withered_grass_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/withered_grass/withered_grass_disp_2k.jpg",
+      "size": 2432965,
+      "md5": "79a099429fb43c8557d223ba4fed887b"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

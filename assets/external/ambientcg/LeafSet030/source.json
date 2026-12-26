@@ -1,0 +1,9 @@
+{
+  "name": "LeafSet030",
+  "title": "Leaf Set 030",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=LeafSet030",
+  "download": "https://ambientcg.com/get?file=LeafSet030_1K-JPG.zip",
+  "usedIn": "content/stages/ten-thousand-li/textures/leaves.webp (scripts/build-watch.ts leaves)"
+}

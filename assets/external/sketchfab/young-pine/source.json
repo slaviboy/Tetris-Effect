@@ -1,0 +1,25 @@
+{
+  "uid": "b0ea9ddf772e42e2b48a72de6400309d",
+  "name": "Realistic Pine Tree Low Poly (kind of)",
+  "page": "https://sketchfab.com/3d-models/realistic-pine-tree-low-poly-kind-of-b0ea9ddf772e42e2b48a72de6400309d",
+  "author": {
+    "name": "Marky",
+    "username": "OGmarkypoo",
+    "profile": "https://sketchfab.com/OGmarkypoo"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic Pine Tree Low Poly (kind of)\" by Marky (https://sketchfab.com/3d-models/realistic-pine-tree-low-poly-kind-of-b0ea9ddf772e42e2b48a72de6400309d), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 355098,
+  "vertices": 513444,
+  "animations": 0,
+  "files": [
+    {
+      "path": "young-pine.gltf.zip",
+      "md5": "b883dd3612483d19ae661546bd6eb078",
+      "size": 27654292,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

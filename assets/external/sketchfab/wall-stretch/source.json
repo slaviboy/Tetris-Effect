@@ -1,0 +1,25 @@
+{
+  "uid": "eb94be2c56a14f009e6f0f2533c996d7",
+  "name": "Great Wall survey",
+  "page": "https://sketchfab.com/3d-models/great-wall-survey-eb94be2c56a14f009e6f0f2533c996d7",
+  "author": {
+    "name": "DroneScan China",
+    "username": "Scandinavian",
+    "profile": "https://sketchfab.com/Scandinavian"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Great Wall survey\" by DroneScan China (https://sketchfab.com/3d-models/great-wall-survey-eb94be2c56a14f009e6f0f2533c996d7), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 1842014,
+  "vertices": 930156,
+  "animations": 0,
+  "files": [
+    {
+      "path": "wall-stretch.gltf.zip",
+      "md5": "c29ccf9653394a61c737965cdfdacf9f",
+      "size": 140471929,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -92,6 +92,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'moving-sands': { settle: 46 },
   // The sky turns violet and every lamp still burns: the great show of the New Year at its height, on both sides, and once more in the lagoon.
   'open-arms': { progress: 0.45, settle: 24, earned: true, event: { layer: 'fireworks', action: 'show', before: 2.9 } },
+  // The sky is red before the sun, the mist lies in the valley, and three fires burn on every tower as far as one can see.
+  'ten-thousand-li': { progress: 0.52, settle: 24, earned: true, event: { layer: 'air', action: 'show', params: { fires: 3 }, before: 4.2 } },
   // The other express on the far shore of the lake, its engine in the moonlight.
   'night-train': { progress: 0.3, settle: 45, event: { layer: 'express', action: 'pass', params: { coaches: 8 }, before: 3.95 } },
   // Three elk at the water.

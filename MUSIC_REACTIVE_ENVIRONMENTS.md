@@ -394,6 +394,46 @@ Measured on "Open Arms" (100 BPM, first 211 s):
 | the first light | outro | 0.24 | 0.47 / 0.66 | 0.45 / 0.60 | 0.32 / 0.63 | 0.39 / 0.68 | 0.00 / 0.00 | 0.68 / 0.81 | 15.6 |
 | **whole track** | | | 0.57 / 0.71 | 0.53 / 0.70 | 0.48 / 0.73 | 0.53 / 0.81 | 0.10 / 0.60 | 0.37 / 0.83 | 50 |
 
+## Ten Thousand Li (`ten-thousand-li`)
+
+The Wall hears the music. The torches burn up with the bass and tremble with the beat, the wind in the leaves blows as strongly as the piece does, the stars glitter with the treble, and the mist rises with its great swells. When the music breaks out or turns to a new part, a gust runs along the whole Wall. The signal fires are the player's alone: they burn for cleared lines and for nothing else.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | wall.torches | body | ×0.3 |
+| Large (bass, slow) | wall.exposure | swell | ×0.1 |
+| Large (bass, slow) | beacons.light | body | ×0.25 |
+| Large (bass, slow) | air.mist | swell | ×0.5 |
+| Medium (mids) | air.wind | motion | ×0.55 |
+| Fine (treble) | wall.glitter | detail | ×0.7 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Beat | wall.torches | beat | ×0.1 |
+| Beat | beacons.light | beat | ×0.1 |
+| Song structure | sky.cloud | intensity | ×0.2 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | air burst {"strength":1.3} | cooldown 20 s |
+| music section | air burst {"strength":0.9} | cooldown 16 s |
+| every 18–40 s | air burst {"strength":0.6} | cooldown 12 s |
+
+Class overrides: `air.lamps` → light, `air.wind` → motion, `air.mist` → atmosphere, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `wall.exposure` → light, `wall.torches` → light, `wall.fires` → light, `wall.sway` → motion, `wall.glitter` → motion, `beacons.light` → particles, `beacons.smoke` → atmosphere, `leaves.light` → light.
+
+Measured on "Ten Thousand Li" (84 BPM, first 240 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the first watch | intro | 0.18 | 0.68 / 0.89 | 0.75 / 0.97 | 0.35 / 0.78 | 0.17 / 0.24 | 0.00 / 0.00 | 0.80 / 0.95 | 0 |
+| torches | verse | 0.36 | 0.51 / 0.72 | 0.46 / 0.68 | 0.49 / 0.76 | 0.34 / 0.37 | 0.00 / 0.00 | 0.70 / 0.87 | 23.6 |
+| the next tower | verse | 0.52 | 0.61 / 0.71 | 0.52 / 0.71 | 0.48 / 0.70 | 0.42 / 0.43 | 0.19 / 0.67 | 0.53 / 0.62 | 5.3 |
+| something moves in the valley | build | 0.70 | 0.64 / 0.75 | 0.51 / 0.69 | 0.51 / 0.72 | 0.56 / 0.64 | 0.82 / 1.00 | 0.25 / 0.50 | 44.6 |
+| fire on every tower | drop | 0.90 | 0.59 / 0.66 | 0.53 / 0.66 | 0.44 / 0.66 | 0.65 / 0.68 | 0.00 / 0.00 | 0.01 / 0.03 | 10.5 |
+| the moon goes down | break | 0.22 | 0.28 / 0.55 | 0.52 / 0.71 | 0.39 / 0.69 | 0.29 / 0.49 | 0.19 / 0.67 | 0.79 / 0.95 | 0 |
+| the sky turns red | build | 0.72 | 0.70 / 0.79 | 0.53 / 0.72 | 0.52 / 0.71 | 0.56 / 0.64 | 0.82 / 1.00 | 0.28 / 0.83 | 49.9 |
+| the sun on the Wall | drop | 0.98 | 0.61 / 0.66 | 0.53 / 0.66 | 0.41 / 0.66 | 0.72 / 0.74 | 0.00 / 0.00 | 0.00 / 0.00 | 28.9 |
+| as far as one can see | outro | 0.26 | 0.27 / 0.53 | 0.37 / 0.63 | 0.27 / 0.56 | 0.35 / 0.58 | 0.00 / 0.00 | 0.71 / 0.87 | 15.8 |
+| **whole track** | | | 0.55 / 0.72 | 0.52 / 0.69 | 0.43 / 0.69 | 0.51 / 0.72 | 0.20 / 0.83 | 0.35 / 0.88 | 20.8 |
+
 ## Moving Sands (`moving-sands`)
 
 Desert: the bass lifts the dune ripples and the blowing sand, the mids pace the caravan, the treble glitters in the sand, percussive accents throw short sand bursts and builds raise the wind.

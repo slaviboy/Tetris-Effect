@@ -1,0 +1,25 @@
+{
+  "uid": "7432e1741b6941298cd739746b99571b",
+  "name": "Mountain pine",
+  "page": "https://sketchfab.com/3d-models/mountain-pine-7432e1741b6941298cd739746b99571b",
+  "author": {
+    "name": "SCADL & Co",
+    "username": "scadl",
+    "profile": "https://sketchfab.com/scadl"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Mountain pine\" by SCADL & Co (https://sketchfab.com/3d-models/mountain-pine-7432e1741b6941298cd739746b99571b), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 9156,
+  "vertices": 6038,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mountain-pine.gltf.zip",
+      "md5": "95154f5ccb67a386211e5544ce4fbe6b",
+      "size": 866985,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

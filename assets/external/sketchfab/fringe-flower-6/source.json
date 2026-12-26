@@ -1,0 +1,25 @@
+{
+  "uid": "0d91ae4951fa4b97b17a0c59ac6c3ed8",
+  "name": "Realistic HD Chinese fringe flower (6/10)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-chinese-fringe-flower-610-0d91ae4951fa4b97b17a0c59ac6c3ed8",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Chinese fringe flower (6/10)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-chinese-fringe-flower-610-0d91ae4951fa4b97b17a0c59ac6c3ed8), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 104032,
+  "vertices": 81754,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fringe-flower-6.gltf.zip",
+      "md5": "591c3a39798a6ba7721321963675a23a",
+      "size": 3504577,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "id": "ten-thousand-li",
+  "name": "Ten Thousand Li",
+  "description": "An October night on the Great Wall of China. Torches burn from tower to tower over the mountains, and every line you clear lights a signal fire that the next tower answers, until the sun comes over the ridge and the mist lies in the valleys.",
+  "order": 19,
+  "theme": "heights",
+  "tags": [
+    "great wall of china",
+    "mountains",
+    "signal fires",
+    "autumn",
+    "night"
+  ],
+  "intensity": 0.6,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#ff2d20",
+    "secondary": "#ffb648",
+    "highlight": "#ffe9dc",
+    "fog": "#0e1830",
+    "plate": "#0a0a10"
+  },
+  "fog": {
+    "color": "#0e1830",
+    "density": 0.0005
+  },
+  "backdrop": {
+    "top": "#0a1430",
+    "bottom": "#0a0f1c",
+    "glow": "#8a4a3a"
+  },
+  "lighting": {
+    "key": {
+      "color": "#e4e4ff",
+      "intensity": 1.2,
+      "azimuth": -28,
+      "elevation": 38
+    },
+    "rim": {
+      "color": "#ffc07a",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#1c2848",
+      "ground": "#0c0a0c",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#ff2d20",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffb648",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.06,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1
+    ],
+    "vignette": 0.32,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1.0,
+    "yaw": 0,
+    "sway": 0.8,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 0.9
+    },
+    "palette": {
+      "I": "#ff4a34",
+      "O": "#ff5638",
+      "T": "#f72216",
+      "S": "#ff2d20",
+      "Z": "#f01c18",
+      "J": "#fb281c",
+      "L": "#ff3e2a"
+    }
+  },
+  "requires": {
+    "sdk": "^1.17.0"
+  },
+  "clearWave": {
+    "far": 1500,
+    "travel": 3.6
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "air",
+        "type": "wallAir",
+        "params": {}
+      },
+      {
+        "id": "sky",
+        "type": "wallSky",
+        "params": {}
+      },
+      {
+        "id": "wall",
+        "type": "wallPicture",
+        "params": {}
+      },
+      {
+        "id": "beacons",
+        "type": "wallBeacons",
+        "params": {}
+      },
+      {
+        "id": "leaves",
+        "type": "wallLeaves",
+        "params": {}
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "wallRisingSparks",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "embers",
+      "params": {
+        "colors": [
+          "#ffb648",
+          "#ff2d20",
+          "#5a6ca8"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 84,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "ten-thousand-li-main",
+        "title": "Ten Thousand Li",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "ten-thousand-li-meng-jiangnu",
+        "title": "Meng Jiangnü",
+        "kind": "composition",
+        "src": "music/meng-jiangnu.ts",
+        "bpm": 68
+      },
+      {
+        "id": "ten-thousand-li-five-fires",
+        "title": "Five Fires",
+        "kind": "composition",
+        "src": "music/five-fires.ts",
+        "bpm": 112
+      }
+    ],
+    "defaultTrack": "ten-thousand-li-main"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.5
+  },
+  "sfx": {
+    "preset": "stone",
+    "material": "sandstone"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

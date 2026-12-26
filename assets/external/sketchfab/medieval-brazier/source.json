@@ -1,0 +1,25 @@
+{
+  "uid": "22357284793a44e7848c241f5e5816f3",
+  "name": "Medieval brazier",
+  "page": "https://sketchfab.com/3d-models/medieval-brazier-22357284793a44e7848c241f5e5816f3",
+  "author": {
+    "name": "dzubei777",
+    "username": "dzubei777",
+    "profile": "https://sketchfab.com/dzubei777"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Medieval brazier\" by dzubei777 (https://sketchfab.com/3d-models/medieval-brazier-22357284793a44e7848c241f5e5816f3), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 5132,
+  "vertices": 2838,
+  "animations": 0,
+  "files": [
+    {
+      "path": "medieval-brazier.gltf.zip",
+      "md5": "1b783602b2e6382825c47745edccb03c",
+      "size": 5447522,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

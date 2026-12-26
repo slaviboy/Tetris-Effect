@@ -1,0 +1,17 @@
+{
+  "name": "great-wall-laiyuan",
+  "title": "The Great Wall and its towers in the mountains of Laiyuan, as OpenStreetMap has them",
+  "author": "OpenStreetMap contributors",
+  "license": "ODbL 1.0",
+  "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "page": "https://www.openstreetmap.org/copyright",
+  "files": [
+    {
+      "path": "wall-osm.json",
+      "url": "https://overpass-api.de/api/interpreter",
+      "asked": "[out:json][timeout:60];(way[\"barrier\"=\"city_wall\"](39.38,114.80,39.58,115.06);way[\"historic\"](39.38,114.80,39.58,115.06););out tags geom;"
+    }
+  ],
+  "note": "Not kept here: scripts/watch-land.ts asks for it and keeps the answer in the git-ignored .cache/watch/.",
+  "usedIn": "content/stages/ten-thousand-li/textures/ahead-*.webp, around-*.webp and fires.json (scripts/build-watch.ts): where the Wall goes on and where its towers stand"
+}

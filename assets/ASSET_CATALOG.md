@@ -1295,3 +1295,18 @@ Downloaded on 2026-12-25 and 2026-12-26. `scripts/build-balloon.ts`, `scripts/bu
 | `street_lamp_01`, `stone_brick_wall_001`, `granite_tile_04` | Street Lamp 01 and two surfaces of stone, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | the lamps of the terrace, its walls and its paving |
 
 Downloaded on 2026-12-26. `scripts/build-rio.ts` and `scripts/build-corcovado.ts` made of them what the game uses.
+
+### Wall, mountains, trees and stones in Ten Thousand Li (Sketchfab, Copernicus, OpenStreetMap, Poly Haven, ambientCG)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `wall-tower`, `wall-stretch` | 14th century Great Wall; Great Wall survey, by DroneScan China | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | the watchtower and the Wall |
+| `assets/external/copernicus/glo-30-laiyuan` | Copernicus DEM GLO-30, two tiles | https://copernicus-dem-30m.s3.amazonaws.com | free with its credit line (ASSET_LICENSES.md) | the mountains |
+| `assets/external/openstreetmap/great-wall-laiyuan` | The Great Wall and its towers in Laiyuan, by the contributors of OpenStreetMap | https://www.openstreetmap.org | ODbL 1.0 | where the Wall goes and where its towers stand |
+| `red-oak-…`, `hoary-willow-…`, `fringe-flower-6` | Realistic HD trees and shrubs, by PlantCatalog | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | the autumn woods |
+| `young-pine`, `mountain-pine` | Realistic Pine Tree Low Poly (kind of), by OGmarkypoo; Mountain pine, by SCADL & Co | the same | CC BY 4.0 | the pines |
+| `medieval-brazier` | Medieval brazier, by dzubei777 | the same | CC BY 4.0 | the iron baskets of the torches |
+| `rock_wall_11`, `withered_grass`, `aerial_rocks_02`, `dry_ground_rocks`, `leaves_forest_ground`, four boulders | Surfaces and stones, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | rock, soil and boulders |
+| `LeafSet030` | Leaf Set 030, by ambientCG | https://ambientcg.com/view?id=LeafSet030 | CC0 1.0 | the oak leaves in the wind |
+
+Downloaded on 2026-12-26. `scripts/build-watch.ts` made of them what the game uses.

@@ -1,0 +1,25 @@
+{
+  "uid": "0792b842ada74a618e8ce21dffa4621a",
+  "name": "Realistic HD Northern red oak (111/138)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-111138-0792b842ada74a618e8ce21dffa4621a",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Northern red oak (111/138)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-111138-0792b842ada74a618e8ce21dffa4621a), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 37934,
+  "vertices": 25106,
+  "animations": 0,
+  "files": [
+    {
+      "path": "red-oak-111.gltf.zip",
+      "md5": "62be77d95c676c5a047dfe900b97b28a",
+      "size": 73632550,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
