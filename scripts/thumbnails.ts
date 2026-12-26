@@ -93,8 +93,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'the-abyss': { progress: 0.95, settle: 34 },
   // The lion on its hill, the elephants behind one another, giraffes at the trees.
   'savanna-dawn': { settle: 36 },
-  // What walks in the fog, beside one of the lights.
-  'the-veil': { progress: 0.95, settle: 103 },
+  // The giant before the moon, as every run begins; it is the picture the world is known by.
+  'the-veil': { progress: 0.03, settle: 12, earned: true },
   // The spider out of its gate.
   'the-web': { settle: 145 },
   // The hunter comes out of the ferns, the giants on the far bank, the flyers over the volcano.

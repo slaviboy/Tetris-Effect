@@ -3,7 +3,7 @@ import { cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, e
 import type { EnvironmentContext } from '../../../sdk/types';
 import { bakedNoise } from '../../shaders/bakedNoise';
 import { noBloom } from '../../shaders/uniforms';
-import { mirrorWorldOnly } from './mirror';
+import { mirrorWorldOnly, type MirrorCast } from './mirror';
 import { asShown, fromShown } from './relief';
 
 /**
@@ -31,6 +31,9 @@ export class LakeRings {
   readonly time = uniform(0);
   private next = 0;
 
+  /** `size`: how much larger they are, and how much faster they run, than on a lake one stands at (SDK 1.14). */
+  constructor(readonly size = 1) {}
+
   /** A touch at a place (world x, z), 0..1 hard. */
   send(x: number, z: number, strength: number): void {
     this.values[this.next]!.set(x, z, this.time.value, strength);
@@ -47,7 +50,7 @@ export class LakeRings {
     for (let i = 0; i < RINGS.most; i++) {
       const ring = this.node.element(i) as unknown as V4;
       const age = f(this.time.sub(ring.z).max(0));
-      const way = v2(at.sub(ring.xy));
+      const way = v2(at.sub(ring.xy).div(this.size));
       const r = f(length(way).max(0.05));
       const off = f(r.sub(age.mul(RINGS.speed)));
       const wide = f(age.mul(0.9).add(1.6));
@@ -90,6 +93,13 @@ export interface LakeOptions {
   readonly lift?: number;
   /** It is ice (SDK 1.13): what stirs its surface stands still, and nothing sends rings over it. */
   readonly frozen?: boolean;
+  /** For a lake that is seen from high above, or that is a small model of one (SDK 1.14): how large its ripples and its rings are, 1 as one stands at its shore. */
+  readonly ripples?: number;
+  readonly ringSize?: number;
+  /** What else leans the surface at a place (right, towards the viewer), as the rings do: the wake of something that wades through it (SDK 1.14). */
+  readonly lean?: (at: V3) => V2;
+  /** What only the mirror has, and what it has not (SDK 1.14). */
+  readonly cast?: MirrorCast;
 }
 
 export interface StillLake {
@@ -101,7 +111,7 @@ export interface StillLake {
 }
 
 export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
-  const rings = new LakeRings();
+  const rings = new LakeRings(o.ringSize);
   const clock = uniform(0);
   const presence = uniform(1);
   const group = new Group();
@@ -112,20 +122,22 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
   mirror.target.rotateX(-Math.PI / 2);
   mirror.target.position.y = o.y;
   group.add(mirror.target);
-  mirrorWorldOnly(mirror, ctx.scene);
+  mirrorWorldOnly(mirror, ctx.scene, undefined, o.cast);
 
   const at = v3(positionWorld);
   const dir = v3(normalize(at.sub(cameraPosition)));
   const far = f(length(at.sub(cameraPosition)));
   const stir = f(o.stirred(at));
   // Ripples large enough to be seen one by one; the finer ones only draw the picture out.
-  const ripple = (size: number, speed: number, seed: number): V2 => {
+  const large = o.ripples ?? 1;
+  const ripple = (swell: number, speed: number, seed: number): V2 => {
+    const size = swell * large;
     const q = v3(vec3(at.x.div(size), clock.mul(speed).add(seed), at.z.div(size * 0.55)));
     // Far away they are finer than a point of the picture: there the water only draws the picture out.
-    const shown = far.div(size).mul(-1 / 60).exp().div(far.div(420).add(1));
+    const shown = far.div(size).mul(-1 / 60).exp().div(far.div(420 * large).add(1));
     return v2(vec2(bakedNoise(q), bakedNoise(v3(q.add(vec3(7.7, 3.1, 1.9))))).mul(shown));
   };
-  const slope = v2(ripple(13, 0.17, 1).mul(0.8).add(ripple(3.7, 0.34, 2).mul(0.9)).add(ripple(1.1, 0.6, 3).mul(0.8)).mul(stir).add(o.frozen ? vec2(0, 0) : rings.slopeAt(v2(at.xz)).mul(0.1)));
+  const slope = v2(ripple(13, 0.17, 1).mul(0.8).add(ripple(3.7, 0.34, 2).mul(0.9)).add(ripple(1.1, 0.6, 3).mul(0.8)).mul(stir).add(o.frozen ? vec2(0, 0) : rings.slopeAt(v2(at.xz)).mul(0.1)).add(o.lean ? o.lean(at) : vec2(0, 0)));
 
   /** The mirrored picture as a surface that leans by `lean` shows it. */
   const seen = (lean: V2): V3 => {
@@ -193,10 +205,11 @@ export function stillLake(ctx: EnvironmentContext, o: LakeOptions): StillLake {
   };
 }
 
-/** How hard a ring is at a distance after some seconds (the envelope of `slopeAt`), for tests and for what floats on the lake. */
-export function ringAt(distance: number, age: number, strength = 1): number {
+/** How hard a ring is at a distance after some seconds (the envelope of `slopeAt`), for tests and for what floats on the lake. `size` as in `LakeRings`. */
+export function ringAt(distance: number, age: number, strength = 1, size = 1): number {
   if (age < 0) return 0;
-  const off = distance - age * RINGS.speed;
+  const r = distance / size;
+  const off = r - age * RINGS.speed;
   const wide = age * 0.9 + 1.6;
-  return (Math.exp(-((off / wide) ** 2)) * Math.exp((-2.4 * age) / RINGS.life) * strength) / Math.sqrt(distance * 0.12 + 1);
+  return (Math.exp(-((off / wide) ** 2)) * Math.exp((-2.4 * age) / RINGS.life) * strength) / Math.sqrt(r * 0.12 + 1);
 }

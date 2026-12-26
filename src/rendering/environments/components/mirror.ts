@@ -1,6 +1,14 @@
 import { mrt, output, type reflector } from 'three/tsl';
 import type { MRTNode, Object3D, Renderer } from 'three/webgpu';
 
+/** What a mirror has that the world has not, and the other way round (SDK 1.14). The lists may still grow: they are read every time. */
+export interface MirrorCast {
+  /** Only in the mirror: what looks different from under the surface than upside down. Keep it invisible; the mirror shows it. */
+  readonly only?: readonly Object3D[];
+  /** Never in the mirror. */
+  readonly never?: readonly Object3D[];
+}
+
 /**
  * Makes a `reflector()` mirror the world alone: the playfield and its effects are hidden while the
  * mirrored view is drawn, and that view is drawn to the plain colour output. (The mirror asks for no
@@ -8,7 +16,7 @@ import type { MRTNode, Object3D, Renderer } from 'three/webgpu';
  *
  * `skip` is asked every frame: true keeps the picture of the frame before.
  */
-export function mirrorWorldOnly(node: ReturnType<typeof reflector>, scene: Object3D, skip?: (renderer: Renderer) => boolean): void {
+export function mirrorWorldOnly(node: ReturnType<typeof reflector>, scene: Object3D, skip?: (renderer: Renderer) => boolean, cast: MirrorCast = {}): void {
   const colourOnly: MRTNode = mrt({ '': output });
   colourOnly.setBlendMode('', colourOnly.getBlendMode('output'));
   const base = node.reflector as unknown as { updateBefore(frame: { renderer: Renderer }): unknown };
@@ -28,13 +36,16 @@ export function mirrorWorldOnly(node: ReturnType<typeof reflector>, scene: Objec
       own = false;
       return setMRT.call(r, given);
     };
-    const shown = hidden.map((o) => o.visible);
-    for (const o of hidden) o.visible = false;
+    const away = cast.never?.length ? [...hidden, ...cast.never] : hidden;
+    const shown = away.map((o) => o.visible);
+    for (const o of away) o.visible = false;
+    for (const o of cast.only ?? []) o.visible = true;
     try {
       return original(frame);
     } finally {
       r.setMRT = setMRT;
-      hidden.forEach((o, i) => (o.visible = shown[i] as boolean));
+      away.forEach((o, i) => (o.visible = shown[i] as boolean));
+      for (const o of cast.only ?? []) o.visible = false;
     }
   };
 }

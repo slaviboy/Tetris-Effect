@@ -1,0 +1,8 @@
+{
+  "poplar": { "x": 0, "y": 0, "wide": 0.375, "high": 1, "metres": 19.2, "below": 0.05 },
+  "slim": { "x": 0.375, "y": 0, "wide": 0.25, "high": 1, "metres": 12.488, "below": 0.0488 },
+  "oak-old": { "x": 0.625, "y": 0, "wide": 0.3125, "high": 0.625, "metres": 15.238, "below": 0.0476 },
+  "oak-young": { "x": 0.625, "y": 0.625, "wide": 0.125, "high": 0.375, "metres": 5.818, "below": 0.0455 },
+  "oak": { "x": 0.75, "y": 0.625, "wide": 0.1875, "high": 0.375, "metres": 10.971, "below": 0.0571 },
+  "snag": { "x": 0.9375, "y": 0, "wide": 0.0625, "high": 0.09375, "metres": 8, "below": 0.125 }
+}

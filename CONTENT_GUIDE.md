@@ -97,21 +97,22 @@ The SDK exports:
 | `environmentUniforms` | since 1.7, world-only uniforms: `music.*` (the music director's drives, already scaled by the Background intensity music level) and `level.*` (the Background intensity levels). Use these, not `frameUniforms.bass` or `beatPulse`, for music in a world's shaders |
 | `MUSIC_DRIVES`, `MUSIC_CUES` | since 1.7, the drive and cue names |
 | `clearFront`, `clearFrontMotion`, `clearFrontRaw` | the world clear wave in a shader (SDK 1.5): the travelling front at a world position, scaled for light or for motion (section 6.1) |
-| `frameUniforms.worldEvents` | the accessibility World events setting: 1 full, 0.5 calm, 0 off. Worlds with creatures or sudden events read it (The Veil: calm makes events rarer, further away and gentler and drops the sudden shadow events; off leaves only the fog weather) |
+| `frameUniforms.worldEvents` | the accessibility World events setting: 1 full, 0.5 calm, 0 off. Worlds with creatures or sudden events read it (The Veil: at calm the mist opens less and the lights fly only half way to the giant; at off they stay where they are, and he stands and breathes) |
 | `frameUniforms.weatherIntensity` | the Storm intensity setting (SDK 1.6): 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme. Weather worlds scale rain, wind and lightning with it, never gameplay (Dark Storm) |
 | `noBloom`, `additiveFog` | exclude a material from bloom; distance-fade an additive colour |
 | `dotCloud`, `sampleModelDots`, `currents`, `currentsAt`, `CURRENTS_MAX`, `pixelSize`, `Noise2` | since 1.10, the worlds' dots: see "Dots" in section 9 |
 | `bakedNoise`, `noiseAt` | since 1.10, `mx_noise_float` at a small part of its cost, and the same noise in plain numbers: see "Noise in a shader" in section 9 |
-| `mirrorWorldOnly` | since 1.10, for a component with a mirror of its own (three's `reflector()`): it mirrors the world without the playfield, to the plain colour output, and leaves the passes inside it alone (the shadows of a world that is fading out). The Veil's marsh and the `water` layer use it |
+| `mirrorWorldOnly` | since 1.10, for a component with a mirror of its own (three's `reflector()`): it mirrors the world without the playfield, to the plain colour output, and leaves the passes inside it alone (the shadows of a world that is fading out). `stillLake` and the `water` layer use it. Since 1.14 it takes a `MirrorCast`: what only the mirror shows (`only`), and what it leaves out (`never`) |
 | `DAYLIGHT` | since 1.10, the numbers of the night every run begins in: see "The run's light" in section 6.1 |
 | `modelKinds`, `modelCopies`, `disposeKinds`, `turned`, `CopyStand` | since 1.11, a real model standing in many places at once: see "Copies of real models" in section 9 |
 | `createGroundShadows` | since 1.11, the soft dark ovals under things that stand or walk on a ground of your own: one draw call for all of them (a `model` layer has its own, see its `shadow`) |
 | `treeKinds`, `wood`, `TREES`, `FAR_TREES` | since 1.11, real trees for a slope or a valley: models near by, a lighter model further off, pictures of them far away (section 9) |
 | `fishBody`, `shoalOf`, `poseFish`, `swimWave`, `fishPicture`, `lightOrgans` | since 1.11, shoals of scanned fish (section 9) |
 | `loadRelief`, `reliefDome`, `landCover`, `landLit`, `levelCloud`, `hourColors`, `asShown` and others | since 1.12, real land out of survey heights, lit live: see "Real land and a still lake" in section 9 |
-| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it; since 1.13 also a frozen one (section 9) |
+| `stillLake`, `LakeRings` | since 1.12, a lake that has the world a second time, with rings where something touches it; since 1.13 also a frozen one; since 1.14 at any scale (`ripples`, `ringSize`), leant by what wades in it (`lean`), and with a mirror picture of its own choice (`cast`) (section 9) |
 | `starField` | since 1.13, the stars of a real sky for a `dotCloud`: a few bright and many faint, thicker along the Milky Way (section 9) |
 | `revealMask` | since 1.11, the dithered fade by which the built-in layers cross from one world into the next, for a solid material of your own |
+| `bodyDots`, `restOf` | since 1.14, for an animal that a component of your own poses and lights: `restOf(mesh, root)` gives the places of its corners at rest, `bodyDots(many)` turns its solid material into dots that sit on its skin, for whoever chose dots (Christmas Eve's team, The Veil's stag) |
 | `makeRecipeEffect`, `runRecipe`, `BASE_RECIPE`, `ClearRecipe` | line-clear particle recipes |
 | `resolveBlockPreset`, `BLOCK_PRESETS` | block surface presets |
 | `composition`, `hold`, `arp`, `bassline`, `beat`, `melody`, `stab`, `once` | the music composition DSL |
@@ -119,7 +120,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.13.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.14.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -136,6 +137,7 @@ The SDK exports:
 | 1.11 | Solid models. The player chooses whether animals and things are drawn as solid 3D models (the default) or in dots, under Settings → Graphics → World; a component reads it from `ctx.quality.objects` (`'solid'` or `'dots'`). A `model` layer written for dots needs nothing for it, and takes its solid look from `solid` (section 6.7). For every solid `model`: `light` (a fill and a bright rim where no lamp of the scene reaches), `shadow` (a soft one on the ground under each) and the bindable target `exposure`. `fishSchool.src` and `glowSchool.solid`: scanned fish. For components: `modelKinds` and `modelCopies` (a real model in many places at once), `treeKinds` and `wood`, `fishBody` and its helpers, `revealMask`, and `material.userData.ownNight` for a material that works out its own night (section 9). Night Train, Echo Hollow and Valley of Giants use most of it |
 | 1.12 | Real land. `scripts/build-relief.ts` works out what is seen from one place on earth from the survey's heights, and `reliefDome` with `landCover`, `landLit`, `levelCloud` and `hourColors` lets a level paint and light it live, shadows included. `stillLake` mirrors it, clear near its shores, with rings and breezes. Alpine Horizon uses all of it (section 9, "Real land and a still lake") |
 | 1.13 | Winter. `stillLake` takes `frozen`: the lake is ice, its surface stands still and mirrors as polished ice does, and what lies on it and in it is the level's own (`over`, `below`). `starField` gives the stars of a real sky. Frozen Kingdom uses both |
+| 1.14 | Water at another scale. `stillLake` takes `ripples` and `ringSize` (how large its waves and its rings are: a lake seen from high above, or one a giant wades in), `lean` (what else leans the surface: the wake of his steps) and `cast` (`MirrorCast`: what only the mirror has, and what it has not). `bodyDots` and `restOf` draw an animal of a component's own in dots. The Veil uses `lean` and the dots (section 9, "A wood in mist, and a giant in it") |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -943,6 +945,22 @@ For a place that somebody has photographed from the air: its shape and its colou
 - **Light from thousands of places** becomes a few hundred lamps (`gathered`), which every corner of the land adds up with the hills between (`lightAt`), in three groups that can flare on their own.
 - **Far land is drawn nearer.** The camera ends after 2.3 km and its stars stand at 1600 m: `drawnAt` puts what lies beyond 850 m closer on the line of sight, where it looks the same, and the shader takes that back for the haze (`trulyAt`).
 - **A fountain** is a `dotCloud` whose drops know their flight from the clock alone. How high the fountain stood when a drop was thrown is remembered for some seconds (`NOTES` in `air.ts`), so a change climbs with the drops and nothing jumps. By night they add their light to what is behind them; by day they hide it (`CustomBlending`, the alpha goes from 0 to 1), and one that has gone cold is a ragged dark clot.
+
+### A wood in mist, and a giant in it
+
+Hundreds of real trees with all their twigs, and mist between them that shines round every light in it: for the price of a photograph. The Veil is the example: a wood that drowned long ago, by moonlight, and what looks like one more bare tree before the moon is the antlers of a stag that is taller than the oaks.
+
+1. **`place.ts`** has everything in metres from the place on the water under the viewer's eye: the trees near by, the way of the giant, the lights, the moon. The builder, the shaders and the tests read it.
+2. **`scripts/build-veil.ts`** makes two things of every downloaded tree. `trees`: a model with a tenth to a third of its triangles, for the six that stand near the viewer. `cards`: a picture of the whole tree out of its full model, for the wood behind (`scripts/tree-cards.ts`). A point of that picture says how much of it the tree covers, so that a twig thinner than a point stays a fine line instead of falling into pieces, and a second picture says which way the wood faces there, so that moon, sun and lanterns light the picture as they light the model.
+3. **Slices** (`SLICES` in `wood.ts`): the wood behind is cut into rings by distance, one draw call each, drawn from the back to the front without `depthWrite`, and between two of them hangs a curtain of drifting mist (`mist.ts`). That is what gives the wood its depth. A curtain fades out where it meets the water, or one sees its edge.
+4. **Mist** is worked out in every material and not laid over the picture: `throughHaze` says how much of a place is left, and the colour of the mist (`mistColour`) depends on the way one looks, brighter towards the moon. A second, thin layer lies low over the water and is thicker in some places than in others.
+
+- **Lights in the mist cost nothing.** How much light a lamp throws into even mist along a line of sight has an exact answer, two arctangents (`lampGlow` in `air.ts`): no marching, no noise, and the halo is right from anywhere, in the mirror too.
+- **A cold and a warm light together give grey** if you add them. Mix instead, by way of a third colour: the mist goes from its blue through a violet or a rose (`between` in `hours.ts`) to the gold of the sun.
+- **Open air behind the board.** Nothing bright stands within twelve degrees of straight ahead, and `sideOf` darkens what does.
+- **A giant is slow.** Something that is n times as large as the animal moves as much slower as the root of n: a stag eleven times his size walks at three tenths of the speed of his clip (`PACE` in `giant.ts`), and it is this that makes him large, more than his height does. His steps are as far apart as the clip says, his hoofs send rings, and he starts and stops within seconds.
+- **What he does** is a class of plain numbers without three.js (`giant.ts`), so that a test can live an hour with him in a moment. `stag.ts` only draws it. Whoever turns a bone after the mixer has moved it must put it back before the next `mixer.update`: the mixer writes only what has changed, and the turn would add up from frame to frame.
+- **A fine dark coat before a bright mist**: a rim of light on the side of the moon, and no more. A body that is as bright as the mist before which it stands looks like a ghost.
 
 ### Built-in line-clear recipes
 

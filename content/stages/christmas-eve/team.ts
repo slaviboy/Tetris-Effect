@@ -1,11 +1,11 @@
 import { AnimationMixer, BufferAttribute, Group, Matrix4, Mesh, Quaternion, Vector3, type AnimationAction, type AnimationClip, type Material, type Node, type Object3D } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { abs, atan, attribute, clamp, dot, float, fract, length, max, mix, sin, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { dotCloud, floatUniform, linear, scaledCount, seeded, z, type ComponentFactory, type EnvFrame } from '@prismfall/sdk';
+import { dotCloud, floatUniform, linear, restOf, scaledCount, seeded, z, type ComponentFactory, type EnvFrame } from '@prismfall/sdk';
 import { eveOf, f, lampColor, mirrored, nearLit, releaseEve, seenFrom, setOut, sideOf, snowOn, tick, v2, v3, type F, type V2, type V3 } from './air';
 import { AT_MOON, AT_TREE, LANDS, LASTS, LEAVES, greeting, onSnow } from './flight';
 import { groundAt, lerp, smooth } from './land';
-import { cornersOf, dressed, meshesOf, standing, type Shade, type Skin } from './models';
+import { cornersOf, dressed, meshesOf, type Shade, type Skin } from './models';
 import { REINS, between, turnArm, waving, type Way } from './poses';
 import { strapsOf } from './straps';
 
@@ -145,7 +145,7 @@ export const teamLayer: ComponentFactory<Params> = {
       return own;
     };
     const car = unpacked(body);
-    standing(car, car);
+    restOf(car, car);
     car.material = dressed(
       car,
       f(presence),
@@ -166,7 +166,7 @@ export const teamLayer: ComponentFactory<Params> = {
 
     const santa = unpacked(figure, SANTA);
     santa.position.set(...SANTA);
-    standing(santa, santa);
+    restOf(santa, santa);
     // Where his hands are in the file: the part of the forearms that is farthest from the elbows.
     const arms = santa.geometry.getAttribute('_arm');
     const hand = ((): Way => {
@@ -211,7 +211,7 @@ export const teamLayer: ComponentFactory<Params> = {
     // ---- The deer
     const deerRoot = deerFile.scene as never as Object3D;
     const rest = v3(varying(attribute<'vec3'>('rest', 'vec3')));
-    for (const mesh of meshesOf(deerRoot)) standing(mesh, deerRoot);
+    for (const mesh of meshesOf(deerRoot)) restOf(mesh, deerRoot);
     const coats = new Map<string, Material>();
     const coat = (mesh: Mesh): Material => {
       const name = (mesh.material as Material).name;

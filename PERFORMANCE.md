@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## The Veil, a drowned wood with a giant in it — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages the-veil --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and the lanterns) and `--progress 1` (morning sun), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T02-51-37-831Z.json` and `perf-2026-12-26T02-53-35-056Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 360 (3.2) · 1.6 | 338 (3.2) · 1.9 | 180 (6.1) · 3.5 | 155 (6.9) · 5.2 |
+| Night | WebGL 2 | 210 (5.5) | 210 (5.9) | 140 (8.1) | 145 (7.6) |
+| Day | WebGPU | 364 (3.6) · 1.8 | 335 (4.2) · 1.9 | 187 (5.8) · 3.5 | 154 (6.9) · 5.4 |
+| Day | WebGL 2 | 210 (5.9) | 210 (6.7) | 137 (8.0) | 148 (8.1) |
+
+About 750 thousand triangles in 101 to 113 draw calls: six trees and the stag, drawn a second time in the water. The old world marched through its fog step by step and made 121 and 84 frames a second at the owner's screen size, on the same card; here the mist is worked out in one step in every material, and the wood behind is made of pictures of its trees. Not measured: the Low and Medium presets, a QUAD (260 more lights on their way to the giant).
+
 ## Ember Core, the first night of a real volcano — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages ember-core --settle 5000 --seconds 4` at `--progress 0.02` (night: the lava is the only light) and `--progress 1` (morning sun), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T02-01-24-442Z.json` and `perf-2026-12-26T02-03-00-098Z.json`. The rows for this world in the older tables below and above are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
@@ -317,7 +330,7 @@ Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
 | Tradewind Cove | 185 (5.8) · 4.4 | 196 (5.8) · 4.4 | 51, 56 |
 
 - **24 of the 26 stay above the display's 144 Hz at Ultra** (155 to 599 fps). Real Ultra costs about 1.4 times the GPU time of High (median).
-- **The Veil (84 fps) is held by its ray-marched fog**, 9.9 ms of GPU time at Ultra; at High it makes 121. **The Last Frontier (112 fps) is held by the CPU**, which encodes 1,230 draw calls; the preset makes no difference to it. Both were so in November ([BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md): 126 and 111 at High).
+- **The Veil (84 fps) is held by its ray-marched fog**, 9.9 ms of GPU time at Ultra; at High it makes 121 (it was rebuilt without that fog two days later, see above). **The Last Frontier (112 fps) is held by the CPU**, which encodes 1,230 draw calls; the preset makes no difference to it. Both were so in November ([BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md): 126 and 111 at High).
 - These worlds look as they did before the work of December: the old and the new build were photographed beside each other on a stepped clock with a seeded `Math.random`, by night and by day, and compared pixel by pixel on both backends. What differs was changed on purpose (the great white of The Abyss, the fireflies' halos of Enchanted Wilderness). Red Horizon was compared on WebGPU only: its machines never stand the same way twice, and its old and new pictures differ no more than two of the old.
 
 ## Dark Storm

@@ -42,6 +42,8 @@ interface GlbInfo {
   readonly nodes: readonly string[];
   /** Joint names of the first skin (empty for a rigid model). */
   readonly joints: readonly string[];
+  /** Nodes whose mesh hangs on the skeleton as it is, without a skin of its own: antlers, a saddle. */
+  readonly stiff: ReadonlySet<string>;
   /** What each node with a mesh is made of: its materials, and the numbers its corners carry beyond the usual ones, by the names three.js gives them. */
   readonly meshes: ReadonlyMap<string, readonly { readonly material: string; readonly more: readonly (readonly [name: string, size: number])[] }[]>;
 }
@@ -59,7 +61,7 @@ function readGlb(path: string): GlbInfo {
     fs.closeSync(fd);
     const json = JSON.parse(new TextDecoder().decode(chunk)) as {
       animations?: { name?: string }[];
-      nodes?: { name?: string; mesh?: number }[];
+      nodes?: { name?: string; mesh?: number; skin?: number }[];
       skins?: { joints: number[] }[];
       meshes?: { primitives: { material?: number; attributes: Record<string, number> }[] }[];
       materials?: { name?: string }[];
@@ -82,7 +84,7 @@ function readGlb(path: string): GlbInfo {
             ],
       ),
     );
-    info = { clips: (json.animations ?? []).map((a, i) => a.name ?? `animation_${i}`), nodes, joints: (json.skins?.[0]?.joints ?? []).map((j) => nodes[j] ?? ''), meshes };
+    info = { clips: (json.animations ?? []).map((a, i) => a.name ?? `animation_${i}`), nodes, joints: (json.skins?.[0]?.joints ?? []).map((j) => nodes[j] ?? ''), stiff: new Set((json.nodes ?? []).filter((n) => n.mesh !== undefined && n.skin === undefined).map((n) => n.name ?? '')), meshes };
     glbs.set(path, info);
   }
   return info;
@@ -133,7 +135,7 @@ function standIn(path: string): { scene: Group; animations: AnimationClip[] } {
     if (n === mesh.name || info.joints.includes(n)) continue;
     const child = new Group();
     child.name = n;
-    if (info.joints.length === 0 && info.meshes.has(n)) child.add(...part(info, n));
+    if (info.stiff.has(n)) child.add(...part(info, n));
     root.add(child);
   }
   return { scene, animations: info.clips.map((name) => new AnimationClip(name, 1, [])) };

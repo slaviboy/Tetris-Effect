@@ -83,24 +83,6 @@
       ]
     },
     {
-      "script": "veil_kit.py",
-      "outputs": [
-        {
-          "from": "assets/blender/exports/veil",
-          "to": "content/stages/the-veil/models"
-        }
-      ]
-    },
-    {
-      "script": "veil_creatures.py",
-      "outputs": [
-        {
-          "from": "assets/blender/exports/veil",
-          "to": "content/stages/the-veil/models"
-        }
-      ]
-    },
-    {
       "script": "frontier_town.py",
       "outputs": [
         {

@@ -1431,39 +1431,42 @@ Measured on "Fog Line" (64 BPM, first 180 s):
 
 ## The Veil (`the-veil`)
 
-The Veil: the bass moves the fog slowly, the mids light the distant mist, the treble stirs the fine drift, and at the music's peaks something large shows itself out in the fog.
+A wood in the mist: the bass lets the mist swell and sink, strong sections make it shine round the moon, the middle of the music breathes in the lights over the water and the treble lets them dance and glitter. At a drop the mist opens, and when the music changes the giant wades on.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | atmosphere.density | swell | ×0.168 |
-| Large (bass, slow) | atmosphere.drift | body | ×0.28 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | mist.glow | motion | ×0.25 |
-| Medium (mids) | atmosphere.lights | motion | ×0.2 |
-| Fine (treble) | atmosphere.fineDrift | detail | ×0.25 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | mist.haze | swell | ×0.16 |
+| Large (bass, slow) | mist.stir | body | ×0.3 |
+| Large (bass, slow) | sky.glow | swell | ×0.12 |
+| Medium (mids) | lights.glow | motion | ×0.35 |
+| Medium (mids) | water.stirred | energy | ×0.004 |
+| Fine (treble) | lights.dance | detail | ×0.8 |
+| Fine (treble) | water.sparkle | shimmer | ×0.8 |
+| Song structure | sky.glow | intensity | ×0.3 |
+| Song structure | lights.glow | intensity | ×0.25 |
+| Song structure | stag.rim | intensity | ×0.35 |
 
 | When | What | Limits |
 |---|---|---|
-| music peak | atmosphere show {"kinds":["silhouette"]} | cooldown 90 s |
-| every 70–150 s | atmosphere show {"kinds":["swarm"]} | group veil, cooldown 20 s |
-| every 70–150 s | atmosphere show {"kinds":["bankRoll"]} | group veil, cooldown 20 s |
+| music drop | stag reveal {"power":0.6,"long":8} | cooldown 40 s |
+| music calm | stag pass | cooldown 45 s |
+| every 45–90 s | stag reveal {"power":0.35,"long":7} | cooldown 20 s |
+| every 60–110 s | stag pass | cooldown 40 s |
 
-Class overrides: `atmosphere.fineDrift` → motion.
+Class overrides: `mist.haze` → atmosphere, `mist.stir` → motion, `sky.glow` → light, `lights.glow` → light, `lights.dance` → motion, `water.sparkle` → light, `water.stirred` → motion, `stag` → light.
 
 Measured on "Beyond the Mist" (58 BPM, first 300 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| still water | intro | 0.10 | 0.53 / 0.95 | 0.46 / 0.90 | 0.08 / 0.37 | 0.15 / 0.21 | 0.00 / 0.00 | 1.00 / 1.00 | 0 |
+| still water | intro | 0.10 | 0.53 / 0.95 | 0.46 / 0.90 | 0.08 / 0.37 | 0.15 / 0.21 | 0.00 / 0.00 | 0.94 / 1.00 | 0 |
 | the drowned wood | verse | 0.30 | 0.52 / 0.73 | 0.53 / 0.73 | 0.14 / 0.46 | 0.28 / 0.30 | 0.00 / 0.00 | 0.82 / 0.94 | 0 |
 | shapes in the far fog | verse | 0.48 | 0.51 / 0.72 | 0.54 / 0.69 | 0.33 / 0.53 | 0.39 / 0.42 | 0.10 / 0.51 | 0.58 / 0.62 | 0 |
 | something moves | build | 0.68 | 0.56 / 0.71 | 0.53 / 0.68 | 0.29 / 0.48 | 0.50 / 0.52 | 0.88 / 1.00 | 0.35 / 0.50 | 1.8 |
-| the veil lifts | drop | 0.86 | 0.49 / 0.69 | 0.55 / 0.68 | 0.37 / 0.57 | 0.60 / 0.62 | 0.00 / 0.00 | 0.11 / 0.17 | 0 |
+| the veil lifts | drop | 0.86 | 0.49 / 0.69 | 0.55 / 0.68 | 0.37 / 0.58 | 0.60 / 0.62 | 0.00 / 0.00 | 0.11 / 0.17 | 0.9 |
 | it passes | break | 0.22 | 0.49 / 0.67 | 0.42 / 0.70 | 0.04 / 0.12 | 0.27 / 0.43 | 0.00 / 0.00 | 0.84 / 0.98 | 0 |
 | deeper in | verse | 0.56 | 0.48 / 0.57 | 0.70 / 0.78 | 0.38 / 0.63 | 0.27 / 0.30 | 0.00 / 0.00 | 0.90 / 0.92 | 0 |
-| **whole track** | | | 0.51 / 0.71 | 0.52 / 0.71 | 0.23 / 0.52 | 0.39 / 0.61 | 0.12 / 0.70 | 0.58 / 1.00 | 0.2 |
+| **whole track** | | | 0.51 / 0.71 | 0.52 / 0.71 | 0.23 / 0.52 | 0.39 / 0.61 | 0.12 / 0.70 | 0.58 / 0.98 | 0.4 |
 
 ## Ashen Vigil (`ashen-vigil`)
 

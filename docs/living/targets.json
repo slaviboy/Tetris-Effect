@@ -3478,106 +3478,122 @@
   "layers": [
    {
     "id": "sky",
-    "type": "sky"
+    "type": "veilSky"
    },
    {
-    "id": "atmosphere",
-    "type": "veilAtmosphere"
+    "id": "water",
+    "type": "veilWater"
    },
    {
-    "id": "land",
-    "type": "veilLand"
-   },
-   {
-    "id": "scenery",
-    "type": "veilScenery"
-   },
-   {
-    "id": "marsh",
-    "type": "veilMarsh"
+    "id": "wood",
+    "type": "veilWood"
    },
    {
     "id": "mist",
     "type": "veilMist"
    },
    {
-    "id": "creatures",
-    "type": "veilCreatures"
+    "id": "stag",
+    "type": "veilStag"
+   },
+   {
+    "id": "lights",
+    "type": "veilLights"
    }
   ],
   "targets": [
    {
     "layer": "sky",
-    "type": "sky",
+    "type": "veilSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "veilSky",
     "target": "glow",
     "cls": "light"
    },
    {
     "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
+    "type": "veilSky",
+    "target": "starlight",
     "cls": "none"
    },
    {
-    "layer": "atmosphere",
-    "type": "veilAtmosphere",
-    "target": "density",
+    "layer": "water",
+    "type": "veilWater",
+    "target": "stirred",
+    "cls": "motion"
+   },
+   {
+    "layer": "water",
+    "type": "veilWater",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "water",
+    "type": "veilWater",
+    "target": "sparkle",
+    "cls": "light"
+   },
+   {
+    "layer": "wood",
+    "type": "veilWood",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "mist",
+    "type": "veilMist",
+    "target": "thick",
+    "cls": "none"
+   },
+   {
+    "layer": "mist",
+    "type": "veilMist",
+    "target": "stir",
+    "cls": "motion"
+   },
+   {
+    "layer": "mist",
+    "type": "veilMist",
+    "target": "haze",
     "cls": "atmosphere"
    },
    {
-    "layer": "atmosphere",
-    "type": "veilAtmosphere",
-    "target": "drift",
-    "cls": "motion"
-   },
-   {
-    "layer": "atmosphere",
-    "type": "veilAtmosphere",
-    "target": "fineDrift",
-    "cls": "motion"
-   },
-   {
-    "layer": "atmosphere",
-    "type": "veilAtmosphere",
-    "target": "lights",
+    "layer": "stag",
+    "type": "veilStag",
+    "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "mist",
-    "type": "veilMist",
-    "target": "shafts",
-    "cls": "none"
+    "layer": "stag",
+    "type": "veilStag",
+    "target": "rim",
+    "cls": "light"
    },
    {
-    "layer": "mist",
-    "type": "veilMist",
+    "layer": "lights",
+    "type": "veilLights",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "lights",
+    "type": "veilLights",
+    "target": "dance",
+    "cls": "motion"
+   },
+   {
+    "layer": "lights",
+    "type": "veilLights",
     "target": "glow",
     "cls": "light"
    }
   ],
-  "events": [
-   "section:drop -> atmosphere.show",
-   "clear>=4 -> atmosphere.reveal",
-   "section:break -> atmosphere.show"
-  ],
+  "events": [],
   "warnings": []
  },
  "ashen-vigil": {

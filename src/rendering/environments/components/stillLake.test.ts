@@ -16,6 +16,12 @@ describe('rings on a lake', () => {
     expect(ringAt(4, -0.5)).toBe(0);
   });
 
+  it('are larger and faster on a lake that is seen from high above, and as hard', () => {
+    for (const [d, age] of [[4, 0.5], [20, 2], [33, 4]] as const) expect(ringAt(d * 6, age, 0.7, 6)).toBeCloseTo(ringAt(d, age, 0.7), 9);
+    expect(new LakeRings(6).size).toBe(6);
+    expect(new LakeRings().size).toBe(1);
+  });
+
   it('takes the place of its oldest when there are too many', () => {
     const rings = new LakeRings();
     for (let i = 0; i <= RINGS.most; i++) {

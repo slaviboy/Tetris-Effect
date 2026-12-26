@@ -1,28 +1,21 @@
 import { defineStage, type ComponentFactory } from '@prismfall/sdk';
-import { atmosphereComponent } from './atmosphere';
-import { creaturesComponent } from './creatures';
 import { veilDissolve } from './effects';
-import { landComponent } from './land';
-import { marshComponent } from './marsh';
-import { mistComponent } from './mist';
-import { sceneryComponent } from './scenery';
+import { lightsLayer } from './lights';
+import { mistLayer } from './mist';
+import { skyLayer } from './sky';
+import { stagLayer } from './stag';
+import { waterLayer } from './water';
+import { woodLayer } from './wood';
 
 /**
- * The Veil: a content-only world. A real photograph of a hilltop lost in fog with the sun veiled
- * (Poly Haven's Kloofendal 28d Misty, graded to cold moonlight) over a 3D lowland of mud, marsh
- * and dead forest, filled with layered, ray-marched fog. Original creatures move out in the mist,
- * casting shadows through it, on a director's irregular schedule. Everything goes through the
- * public SDK; the components live in this folder.
+ * The Veil: a drowned wood under a full moon. Old oaks and poplars stand dead in black water, slice
+ * behind slice in the mist, and among them wades a stag as tall as they are. Every layer shares one
+ * air (`air.ts`): the hour, the mist and how far it has cleared, the lights, the rings of his steps.
  */
 export default defineStage({
-  sdkVersion: '1.5.0',
+  sdkVersion: '1.14.0',
   register(sdk) {
-    sdk.components.register(atmosphereComponent as unknown as ComponentFactory);
-    sdk.components.register(landComponent as unknown as ComponentFactory);
-    sdk.components.register(sceneryComponent as unknown as ComponentFactory);
-    sdk.components.register(marshComponent as unknown as ComponentFactory);
-    sdk.components.register(mistComponent as unknown as ComponentFactory);
-    sdk.components.register(creaturesComponent as unknown as ComponentFactory);
+    for (const layer of [waterLayer, woodLayer, mistLayer, stagLayer, lightsLayer, skyLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(veilDissolve);
   },
 });

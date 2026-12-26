@@ -35,6 +35,8 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'christmas-eve': { progress: 0.4, at: 34, pieces: 18 },
   'ember-core': { progress: 0.24, at: 30, pieces: 17 },
   'ember-foundry': { progress: 0.1, at: 30, pieces: 18 },
+  'the-veil': { progress: 0.03, at: 13, pieces: 16 },
+  'ancient-garden': { progress: 0.5, at: 30, pieces: 18 },
 };
 const SIZE = { width: 1600, height: 675 };
 

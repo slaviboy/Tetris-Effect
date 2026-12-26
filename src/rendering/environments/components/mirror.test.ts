@@ -61,6 +61,26 @@ describe('a mirror of the world alone', () => {
     expect([board, fx].map((o) => o.visible)).toEqual([true, true]);
   });
 
+  it('shows what only the mirror has, and leaves out what it has not, also when the lists have grown since', () => {
+    const { scene, world } = playfield();
+    const [below, above] = [new Group(), new Group()];
+    below.visible = false;
+    scene.add(below, above);
+    const seen: boolean[][] = [];
+    const node = mirror(() => seen.push([world, below, above].map((o) => o.visible)));
+    const cast = { only: [] as Group[], never: [] as Group[] };
+    mirrorWorldOnly(node, scene, undefined, cast);
+    update(node, new Outputs(null));
+    cast.only.push(below);
+    cast.never.push(above);
+    update(node, new Outputs(null));
+    expect(seen).toEqual([
+      [true, false, true],
+      [true, true, false],
+    ]);
+    expect([below.visible, above.visible]).toEqual([false, true]);
+  });
+
   it('gives a pass inside the mirrored view what it asks for: the shadows of a world that is fading out', () => {
     const { scene } = playfield();
     const renderer = new Outputs(null);
