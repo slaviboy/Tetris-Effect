@@ -13,8 +13,9 @@ import { keyRoot } from './sequencer/theory';
 import { Ambience } from './sound-effects/Ambience';
 import { resolveMaterialAudio, type MaterialAudioProfile } from './sound-effects/materialAudio';
 import { SFX_IDS, SfxBank, type SfxId } from './sound-effects/SfxBank';
+import { FlameAudio } from './weather/FlameAudio';
 import { StormAudio } from './weather/StormAudio';
-import { MAX_WORLD_VOICES, WORLD_SOUND_SPECS, WorldSoundBudget, type StormSound, type WeatherSound, type WorldSoundId } from './worldSounds';
+import { MAX_WORLD_VOICES, WORLD_SOUND_SPECS, WorldSoundBudget, type StormSound, type WeatherSound, type WorldRoar, type WorldSoundId } from './worldSounds';
 
 /** Publishes AudioFeatures: real analysis + music timeline while music plays, metronome otherwise. */
 class FeaturesHub implements AudioFeatureSource {
@@ -90,6 +91,7 @@ export class AudioSystem {
   readonly hub = new FeaturesHub(this);
   /** Weather worlds' rain, wind, thunder and lightning cracks (SDK 1.6). */
   readonly storm = new StormAudio(this.engine);
+  readonly flames = new FlameAudio(this.engine);
   private settings: Settings | null = null;
   stage: StageAudio | null = null;
   private analysisKey = '';
@@ -371,6 +373,11 @@ export class AudioSystem {
     v.gain.gain.setTargetAtTime(level, now, 0.4);
     // Falls silent on its own if no update follows.
     v.gain.gain.setTargetAtTime(0, now + 0.5, 0.6);
+  }
+
+  /** A flame of a world, kept alive by its calls (WorldSounds.roar). */
+  setWorldRoar(d: WorldRoar): void {
+    this.flames.set(d);
   }
 
   play(id: SfxId, options?: Parameters<SfxBank['play']>[1]): void {

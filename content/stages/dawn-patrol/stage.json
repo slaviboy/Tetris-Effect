@@ -1,0 +1,420 @@
+{
+  "schemaVersion": 1,
+  "id": "dawn-patrol",
+  "name": "Dawn Patrol",
+  "description": "The dark hour before sunrise over a sea of mist. A balloon shows itself when its burner fires, a lantern as tall as a house, and with the sun the whole field takes to the air.",
+  "order": 17,
+  "tags": [
+    "balloons",
+    "mist",
+    "dawn",
+    "flight",
+    "sky"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#ff3a92",
+    "secondary": "#ffb05a",
+    "highlight": "#ffe6ee",
+    "fog": "#0a1230",
+    "plate": "#04060f"
+  },
+  "fog": {
+    "color": "#0a1230",
+    "density": 0.0006
+  },
+  "backdrop": {
+    "top": "#0a1440",
+    "bottom": "#0c1838",
+    "glow": "#40407f"
+  },
+  "lighting": {
+    "key": {
+      "color": "#cdd6ff",
+      "intensity": 1.2,
+      "azimuth": -28,
+      "elevation": 38
+    },
+    "rim": {
+      "color": "#ffa8c4",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#1a2650",
+      "ground": "#080a14",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#ff4a98",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffb05a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.06,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1
+    ],
+    "vignette": 0.32,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1.5,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 1.2
+    },
+    "palette": {
+      "I": "#ff4098",
+      "O": "#ff4c9e",
+      "T": "#fb2e8a",
+      "S": "#ff3a92",
+      "Z": "#f52884",
+      "J": "#fd358e",
+      "L": "#ff489a"
+    }
+  },
+  "requires": {
+    "sdk": "^1.16.0"
+  },
+  "clearWave": {
+    "far": 900,
+    "travel": 3.6
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "air",
+        "type": "dawnAir",
+        "params": {}
+      },
+      {
+        "id": "sky",
+        "type": "dawnSky",
+        "params": {}
+      },
+      {
+        "id": "mountains",
+        "type": "dawnMountains",
+        "params": {}
+      },
+      {
+        "id": "balloons",
+        "type": "dawnBalloons",
+        "params": {
+          "fleet": {
+            "near": [
+              {
+                "azimuth": -27,
+                "away": 66,
+                "high": -7,
+                "tall": 25,
+                "livery": 0
+              },
+              {
+                "azimuth": 31,
+                "away": 94,
+                "high": -5,
+                "tall": 26,
+                "livery": 2,
+                "turned": 40
+              },
+              {
+                "azimuth": -38.5,
+                "away": 150,
+                "high": -14,
+                "tall": 27,
+                "livery": 1
+              },
+              {
+                "azimuth": 19.5,
+                "away": 172,
+                "high": -11,
+                "tall": 27,
+                "livery": 4
+              },
+              {
+                "azimuth": 26.5,
+                "away": 240,
+                "high": -15,
+                "tall": 27,
+                "livery": 3,
+                "from": 0.15
+              },
+              {
+                "azimuth": -20,
+                "away": 300,
+                "high": 22,
+                "tall": 28,
+                "livery": 5
+              },
+              {
+                "azimuth": 21,
+                "away": 285,
+                "high": 46,
+                "tall": 27,
+                "livery": 7
+              },
+              {
+                "azimuth": -34,
+                "away": 330,
+                "high": 66,
+                "tall": 28,
+                "livery": 6,
+                "from": 0.25
+              }
+            ]
+          }
+        }
+      },
+      {
+        "id": "mist",
+        "type": "dawnMist",
+        "params": {}
+      },
+      {
+        "id": "bosque",
+        "type": "dawnBosque",
+        "params": {
+          "woods": [
+            {
+              "way": [
+                [
+                  -50,
+                  340
+                ],
+                [
+                  -28,
+                  385
+                ],
+                [
+                  -8,
+                  440
+                ],
+                [
+                  14,
+                  470
+                ],
+                [
+                  34,
+                  430
+                ],
+                [
+                  52,
+                  380
+                ]
+              ],
+              "wide": 46,
+              "count": 190,
+              "deep": 14.5
+            },
+            {
+              "way": [
+                [
+                  -50,
+                  560
+                ],
+                [
+                  -25,
+                  600
+                ],
+                [
+                  0,
+                  640
+                ],
+                [
+                  25,
+                  650
+                ],
+                [
+                  50,
+                  600
+                ]
+              ],
+              "wide": 70,
+              "count": 230,
+              "deep": 15
+            },
+            {
+              "way": [
+                [
+                  -50,
+                  880
+                ],
+                [
+                  0,
+                  960
+                ],
+                [
+                  50,
+                  900
+                ]
+              ],
+              "wide": 120,
+              "count": 220,
+              "deep": 13
+            },
+            {
+              "way": [
+                [
+                  -48,
+                  128
+                ],
+                [
+                  -39,
+                  150
+                ],
+                [
+                  -33,
+                  176
+                ]
+              ],
+              "wide": 26,
+              "count": 16,
+              "deep": 12.5
+            },
+            {
+              "way": [
+                [
+                  49,
+                  112
+                ],
+                [
+                  41,
+                  140
+                ],
+                [
+                  35,
+                  180
+                ]
+              ],
+              "wide": 26,
+              "count": 17,
+              "deep": 12.5
+            }
+          ],
+          "single": [
+            {
+              "azimuth": -40.5,
+              "away": 84,
+              "deep": 15.5,
+              "size": 1.02,
+              "card": 0
+            },
+            {
+              "azimuth": -36.8,
+              "away": 97,
+              "deep": 16.5,
+              "size": -0.95,
+              "card": 2
+            },
+            {
+              "azimuth": 40.5,
+              "away": 78,
+              "deep": 15.5,
+              "size": 1,
+              "card": 2
+            },
+            {
+              "azimuth": 37.4,
+              "away": 92,
+              "deep": 17,
+              "size": -0.98,
+              "card": 1
+            }
+          ]
+        }
+      },
+      {
+        "id": "droplets",
+        "type": "dawnDroplets",
+        "params": {}
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "dawnLighterThanAir",
+      "params": {}
+    },
+    "landing": {
+      "shape": "star"
+    },
+    "transition": {
+      "effect": "mist",
+      "params": {
+        "colors": [
+          "#ffb482",
+          "#c48aa8",
+          "#3a58a0"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 96,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "dawn-patrol-main",
+        "title": "Lighter than Air",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "dawn-patrol-up-in-a-balloon",
+        "title": "Up in a Balloon",
+        "kind": "composition",
+        "src": "music/balloon.ts",
+        "bpm": 124
+      },
+      {
+        "id": "dawn-patrol-the-box",
+        "title": "The Box",
+        "kind": "composition",
+        "src": "music/box.ts",
+        "bpm": 88
+      }
+    ],
+    "defaultTrack": "dawn-patrol-main"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.4
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

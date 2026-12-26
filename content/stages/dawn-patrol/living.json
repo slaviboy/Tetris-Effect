@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "description": "The pilots listen to the music. With every phrase of it a burner roars somewhere and its balloon lights up like a lantern; when the piece breaks out, a dozen of them fire at once. The bass swells the flames and lifts the billows of the mist; stars, the lights of the city and the droplets in the air glitter with the treble. The cottonwoods sway with the melody.",
+  "classes": {
+    "air.wind": "motion",
+    "air.billows": "motion",
+    "balloons.glow": "light",
+    "balloons.light": "light",
+    "bosque.sway": "motion",
+    "bosque.light": "light",
+    "droplets.brightness": "particles",
+    "droplets.stir": "particles",
+    "droplets.wisps": "atmosphere",
+    "mist.light": "atmosphere",
+    "mountains.city": "light",
+    "sky.cloud": "atmosphere",
+    "sky.stars": "light"
+  },
+  "music": [
+    { "layer": "balloons", "target": "glow", "drive": "body", "amount": 0.32, "role": "large" },
+    { "layer": "balloons", "target": "glow", "drive": "beat", "amount": 0.1, "role": "beat" },
+    { "layer": "balloons", "target": "light", "drive": "swell", "amount": 0.08, "role": "large" },
+    { "layer": "air", "target": "billows", "drive": "swell", "amount": 0.35, "role": "large" },
+    { "layer": "air", "target": "wind", "drive": "motion", "amount": 0.6, "role": "mid" },
+    { "layer": "mist", "target": "light", "drive": "swell", "amount": 0.14, "role": "large" },
+    { "layer": "droplets", "target": "brightness", "drive": "shimmer", "amount": 0.8, "role": "fine" },
+    { "layer": "droplets", "target": "stir", "drive": "motion", "amount": 0.7, "role": "mid" },
+    { "layer": "droplets", "target": "wisps", "drive": "swell", "amount": 0.25, "role": "large" },
+    { "layer": "bosque", "target": "sway", "drive": "detail", "amount": 0.7, "role": "mid" },
+    { "layer": "bosque", "target": "light", "drive": "body", "amount": 0.1, "role": "large" },
+    { "layer": "mountains", "target": "city", "drive": "shimmer", "amount": 0.5, "role": "fine" },
+    { "layer": "sky", "target": "stars", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "sky", "target": "cloud", "drive": "intensity", "amount": 0.25, "role": "section" }
+  ],
+  "events": [
+    { "layer": "balloons", "on": "music:drop", "action": "burst", "params": { "count": 12, "hold": 6 }, "quantize": "bar", "cooldown": 20 },
+    { "layer": "balloons", "on": "music:peak", "action": "burst", "params": { "count": 8, "hold": 5 }, "quantize": "bar", "cooldown": 30 },
+    { "layer": "balloons", "on": "music:section", "action": "burst", "params": { "count": 3, "hold": 4.5 }, "quantize": "bar", "cooldown": 12 },
+    { "layer": "balloons", "on": "music:phrase", "action": "burst", "params": { "count": 1, "hold": 3.5 }, "quantize": "beat", "cooldown": 7 },
+    { "layer": "balloons", "on": "combo>=4", "action": "burst", "params": { "count": 4, "hold": 4 }, "quantize": "beat", "cooldown": 6 },
+    { "layer": "balloons", "on": "ambient", "every": [18, 40], "action": "burst", "params": { "count": 2, "hold": 5 }, "quantize": "bar", "cooldown": 10 }
+  ]
+}

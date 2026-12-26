@@ -240,6 +240,7 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/sardine.glb` | Sketchfab "CC0 マイワシ 🐟 Sardine, Sardinops melanostictus" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-sardine-sardinops-melanostictus-c62e1491ce5144358bacb09b9b539177); simplified from 549,301 to 738 triangles; three light bodies made from the two sides of the scan with scripts/fish-model.ts, WebP picture; used in Blackwater for the bait ball and in Coral Shallows for the shoals | CC0 |
 | `content/shared/creatures/lanternfish.glb` | Sketchfab "CC0 サンゴイワシ 🐟, Neoscopelus microchir" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-neoscopelus-microchir-3060eb2ab3724241aa0974c4f0860f2a); simplified from 418,757 to 738 triangles; three light bodies made from the two sides of the scan with scripts/fish-model.ts, WebP picture; used in The Abyss, the glowing shoals and the vortex | CC0 |
 | `content/shared/creatures/bat-still.glb` | Sketchfab "Bat" by ice9 (https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c); simplified from 131,692 to 4,404 triangles; still copies in two sizes with scripts/still-model.ts; used in Echo Hollow, the bats when things are drawn as solid models | CC BY 4.0 (attribution: ice9) |
+| `content/shared/creatures/hot-air-balloon.glb` | Sketchfab "The Getaway BALLOON2" by KevinAz61 (https://sketchfab.com/3d-models/the-getaway-balloon2-fb4d408d1d7f49019ffa0d9681493603); simplified from 93,241 to 22,904 triangles; its envelope parted into gores and dyed in the level's own liveries with scripts/build-balloon.ts; used in Dawn Patrol, the balloons | CC BY 4.0 (attribution: KevinAz61) |
 | `content/shared/creatures/dc3-wreck.glb` | Sketchfab "DC3 Plane Wreckage On Iceland (4)" by AndrasKis (https://sketchfab.com/3d-models/dc3-plane-wreckage-on-iceland-4-e1f7e4a106f349f88a0a9cfe1c1712d9); simplified from 174,326 to 60,002 triangles; used in Wall of Sand, the airliner that came down in the desert | CC BY 4.0 (attribution: AndrasKis) |
 | `content/shared/creatures/date-palm-tall.glb` | Sketchfab "Realistic HD Date palm (16/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-1678-2f34e3f54bef40eb8d94ca6507c2f822); simplified from 166,844 to 70,692 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
 | `content/shared/creatures/date-palm-leaning.glb` | Sketchfab "Realistic HD Date palm (21/78)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-date-palm-2178-6371a8ec5738434cae1644b330d5798d); simplified from 552,920 to 71,574 triangles; used in Wall of Sand, the date palms | CC BY 4.0 (attribution: PlantCatalog) |
@@ -376,6 +377,9 @@ What is seen from one place on earth, worked out by `scripts/build-relief.ts` fr
 | `content/stages/frozen-kingdom/textures/relief-shape.webp`, `content/stages/frozen-kingdom/textures/relief.json` | The Great Gorge of the Ruth Glacier, Alaska, as seen from the ice: which way the ground leans, and where land ends and sky begins (5120 x 640) | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/frozen-kingdom/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
 | `content/stages/frozen-kingdom/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/dawn-patrol/textures/relief-shape.webp`, `content/stages/dawn-patrol/textures/relief.json` | The Sandia Mountains behind Albuquerque, New Mexico, as seen from the west bank of the Rio Grande near Corrales: which way the ground leans, and where land ends and sky begins (4096 x 640) | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/dawn-patrol/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the moon, and how open it lies | Original work for Prismfall, from public-domain data (USGS) |
+| `content/stages/dawn-patrol/textures/relief-place.webp` | The same view: how far away the land is | Original work for Prismfall, from public-domain data (USGS) |
 
 ### Ice and snow (ambientCG, CC0)
 
@@ -544,6 +548,22 @@ The white casing of the pyramids and their golden tips are not modelled: they ar
 | `content/stages/ozymandias/stars.json` | Where 2,748 stars stand, how bright they are and in what colour | Original work for Prismfall, from the measurements of the Bright Star Catalogue |
 | `content/stages/ozymandias/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Ozymandias: manifest and SDK module (the shape of the dune, the hours and their light, sky, sand and wind, casing and gold, the sand that runs off the king, the ways of jackal and falcon, line clear: all computed) | Original work for Prismfall |
 
+### Golden cottonwoods (Dawn Patrol)
+
+The trees along the river are pictures of five whole trees of PlantCatalog's botanical series "Realistic HD", drawn from the full models by `scripts/build-bosque.ts`, all CC BY 4.0. In the table they have the short names of their folders in `assets/external/sketchfab/`:
+
+- `black-poplar-10`: "Realistic HD Black poplar (10/105)" (https://sketchfab.com/3d-models/realistic-hd-black-poplar-10105-29d5f5a8dc174ac288b0d6808dc90431);
+- `black-poplar-25`: "Realistic HD Black poplar (25/105)" (https://sketchfab.com/3d-models/realistic-hd-black-poplar-25105-a927d7f2dd6a41fa855e93dcfd6fdb96);
+- `black-poplar-40`: "Realistic HD Black poplar (40/105)" (https://sketchfab.com/3d-models/realistic-hd-black-poplar-40105-9e5dfbb9f96a471f95c21c816a974b24);
+- `black-poplar-55`: "Realistic HD Black poplar (55/105)" (https://sketchfab.com/3d-models/realistic-hd-black-poplar-55105-79fc8a20869d486c97bcee83aca1f1de);
+- `black-poplar-90`: "Realistic HD Black poplar (90/105)" (https://sketchfab.com/3d-models/realistic-hd-black-poplar-90105-634ed7a39d0e47179f060d41dcc2ea30).
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/dawn-patrol/textures/poplars.webp` | The five trees side by side: the colour of leaves and wood, and how much of every point they cover (4000 x 1024) | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/stages/dawn-patrol/textures/poplars-facing.webp` | The same trees: which way they face at every point, and how much of it is leaf | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/stages/dawn-patrol/`: `stage.json`, `living.json`, `relief.json`, `stage.ts` with its modules and their test | Dawn Patrol: manifest and SDK module (the hours and their light, sky, mist and droplets, the lights of the city, the fleet and the liveries of its balloons, line clear: all computed) | Original work for Prismfall |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -693,6 +713,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/eternal-city/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/ozymandias/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/ozymandias/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/dawn-patrol/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/dawn-patrol/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -767,6 +789,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/ozymandias/music/main.ts`, `content/stages/ozymandias/songs.ts` | "The Lone and Level Sands", authored composition; named after a line of Percy Bysshe Shelley's sonnet "Ozymandias" (1818, public domain) | Original work for Prismfall |
 | `content/stages/ozymandias/music/gang.ts` | "Friends of Khufu", authored composition | Original work for Prismfall |
 | `content/stages/ozymandias/music/feast.ts` | "Drunkards of Menkaure", authored composition | Original work for Prismfall |
+| `content/stages/dawn-patrol/music/main.ts`, `content/stages/dawn-patrol/songs.ts` | "Lighter than Air", authored composition | Original work for Prismfall |
+| `content/stages/dawn-patrol/music/balloon.ts` | "Up in a Balloon", words and music by G. W. Hunt (London, 1868), read off a printed edition of the time; authored setting | The song is in the public domain; the setting is original work for Prismfall |
+| `content/stages/dawn-patrol/music/box.ts` | "The Box", authored composition | Original work for Prismfall |
 
 ## 8. Other content data and code
 
@@ -824,6 +849,7 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ruth-gorge/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Great Gorge of the Ruth Glacier, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/gates-arctic-pass/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Gates of the Arctic, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
+| `assets/external/usgs/sandia/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round Albuquerque and the Sandia Mountains, New Mexico, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ius-chasma/source.json` (the heights, 172 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-mars.ts`) | Elevations of Ius Chasma on Mars out of eight maps: the download record | CC0 1.0 (USGS, NASA); the HRSC part of the coarse map CC BY-SA 3.0 IGO (ESA/DLR/FU Berlin) |
 | `assets/external/nasa/perseverance/source.json`, `assets/external/nasa/ingenuity/source.json` (the models, 13.5 MB, are git-ignored and downloaded again from the URLs in them) | NASA's models of the rover and its helicopter, unmodified: the download records | Public domain (NASA/JPL-Caltech) |
 | `assets/external/ingv/tinitaly-rome/source.json` (the heights, 44 MB, are kept in the git-ignored `.cache/city/`) | Elevations of Rome, TINITALY 1.1: the download record | CC BY 4.0 (Tarquini and others, INGV) |

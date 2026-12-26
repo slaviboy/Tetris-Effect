@@ -6,7 +6,7 @@ import { resolveBlockPreset, type BlockMaterialPreset } from '../materials/block
 import { frameUniforms } from '../shaders/uniforms';
 import type { RenderSystem } from '../renderer/RenderSystem';
 import { reducedMotion } from '../../settings/store';
-import { emitStormSound, emitWeather, emitWorldSound, setWorldDrone } from '../../audio/worldSounds';
+import { emitStormSound, emitWeather, emitWorldSound, setWorldDrone, setWorldRoar } from '../../audio/worldSounds';
 import { environmentUniforms } from '../shaders/environmentUniforms';
 import { createGround } from './ground';
 import { NEUTRAL_LEVELS, type BackgroundLevels } from './living/intensity';
@@ -146,7 +146,7 @@ export class EnvironmentHost {
       bursts: this.render.bursts,
       palette: manifest.palette,
       ground: createGround(-14),
-      sounds: { emit: emitWorldSound, drone: setWorldDrone, weather: emitWeather, storm: emitStormSound },
+      sounds: { emit: emitWorldSound, drone: setWorldDrone, roar: setWorldRoar, weather: emitWeather, storm: emitStormSound },
       shakeWorld: (strength, seconds) => {
         if (this.current?.manifest.id === manifest.id) this.shakeWorld(strength, seconds);
       },

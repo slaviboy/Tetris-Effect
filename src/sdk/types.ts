@@ -229,6 +229,13 @@ export interface WorldSounds {
    */
   drone?(id: string, level: number, hz: number, brightness?: number, pan?: number): void;
   /**
+   * Keeps a flame roaring (a balloon's burner, a blast of gas): call it every frame or so with its
+   * loudness (0..1), its brightness (0..1, near and open or far and dull) and stereo pan. It follows
+   * the flame closely and falls silent by itself when the calls stop. Up to four at once, each with an
+   * id of its own: give the ids to places, not to things that come and go. Optional, since SDK 1.16.
+   */
+  roar?(id: string, level: number, brightness?: number, pan?: number): void;
+  /**
    * Keeps a world's weather sounding (rain and wind on their own buses, each with its own volume
    * setting): call it every frame or so; the beds fade out soon after the calls stop. Optional,
    * since SDK 1.5.

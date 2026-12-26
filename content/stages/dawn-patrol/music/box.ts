@@ -1,0 +1,198 @@
+import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { BOX_CHORDS, OUT, backwards, raised } from '../songs';
+
+/**
+ * "The Box": low over Albuquerque the wind blows to the south, higher up to the north, and a balloon that knows it
+ * comes back to where it took off. The tune drifts out low, climbs, and comes home high, note for note backwards; in
+ * the middle of the piece both are in the air at once, and fit.
+ */
+
+const LOW = OUT.join(' ');
+const HIGH = backwards(LOW);
+
+export default composition({
+  id: 'dawn-patrol-the-box',
+  title: 'The Box',
+  bpm: 88,
+  beatsPerBar: 4,
+  key: 'A',
+  scale: 'dorian',
+  swing: 0.08,
+  space: { decay: 3.4, wet: 0.32, damping: 0.44 },
+  stinger: 'mallet',
+  instruments: {
+    guitar: { kind: 'guitar', decay: 1.5, cutoff: 2700, gain: 0.86, pan: -0.2, reverb: 0.34 },
+    mallet: { kind: 'mallet', ratio: 3, index: 1, decay: 0.8, gain: 0.5, pan: 0.24, reverb: 0.4 },
+    flute: { kind: 'flute', gain: 0.52, pan: 0.16, reverb: 0.5 },
+    keys: { kind: 'epiano', ratio: 2, index: 0.8, decay: 1.8, gain: 0.44, pan: 0.08, reverb: 0.36 },
+    strings: { kind: 'strings', attack: 0.4, release: 1.4, cutoff: 2900, gain: 0.52, reverb: 0.55 },
+    voices: { kind: 'choir', attack: 0.3, release: 1.4, gain: 0.44, reverb: 0.68 },
+    air: { kind: 'pad', wave: 'triangle', attack: 1.6, release: 2.6, cutoff: 1100, detune: 8, gain: 0.4, reverb: 0.6 },
+    bass: { kind: 'bass', wave: 'triangle', cutoff: 440, envAmount: 1.3, decay: 0.3, gain: 0.6 },
+    low: { kind: 'sub', attack: 0.04, release: 0.5, gain: 0.32 },
+    kick: { kind: 'kick', tone: 108, decay: 0.28, gain: 0.72 },
+    clap: { kind: 'clap', gain: 0.18, pan: 0.1, reverb: 0.42, layer: 0.45 },
+    hand: { kind: 'tom', tone: 168, decay: 0.16, gain: 0.44, pan: 0.2, reverb: 0.3 },
+    deep: { kind: 'tom', tone: 88, decay: 0.4, gain: 0.54, pan: -0.12, reverb: 0.34 },
+    seeds: { kind: 'shaker', tone: 6200, decay: 0.07, gain: 0.26, pan: -0.34, layer: 0.35 },
+    burner: { kind: 'riser', gain: 0.16, reverb: 0.4 },
+    sky: { kind: 'crash', tone: 4000, decay: 2.8, gain: 0.19, reverb: 0.6 },
+  },
+  sections: [
+    {
+      name: 'a small balloon goes first',
+      kind: 'intro',
+      bars: 8,
+      intensity: 0.2,
+      chords: BOX_CHORDS,
+      parts: {
+        air: hold({ octave: 3, voicing: 'open', vel: 0.44 }),
+        keys: riff('x.......x.......', [1, 5, 8, 5], { octave: 4, gate: 1.8, vel: 0.42 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.95, vel: 0.36 }),
+      },
+    },
+    {
+      name: 'low, to the south',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.38,
+      chords: BOX_CHORDS,
+      parts: {
+        guitar: melody(LOW, { octave: 3, vel: 0.66, gate: 1 }),
+        air: hold({ octave: 3, voicing: 'open', vel: 0.34 }),
+        bass: riff('x.......x.......', [1, 5], { octave: 2, gate: 0.85, vel: 0.5 }),
+        seeds: beat('..x...x...x...x.', { vel: 0.5 }),
+        hand: beat('......x.......x.', { vel: 0.5 }),
+      },
+    },
+    {
+      name: 'climbing',
+      kind: 'build',
+      bars: 8,
+      intensity: 0.6,
+      chords: BOX_CHORDS,
+      parts: {
+        // A step of the guitar, and the mallets go through the chord above it.
+        guitar: melody(LOW, { octave: 3, vel: 0.6, gate: 1, ramp: [0.8, 1.1] }),
+        mallet: riff('x.x.x.x.x.x.x.x.', [1, 3, 5, 8, 10, 8, 5, 3], { octave: 4, gate: 1, vel: 0.5, ramp: [0.6, 1.15] }),
+        strings: hold({ octave: 3, voicing: 'open', vel: 0.4 }),
+        bass: riff('x.....x.x.......', [1, 1, 5], { octave: 2, gate: 0.8, vel: 0.56 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.9, vel: 0.42 }),
+        kick: beat('x.......x.......', { vel: 0.7, ramp: [0.6, 1.05] }),
+        hand: beat('...x..x....x..x.', { vel: 0.58, ramp: [0.7, 1.1] }),
+        seeds: beat('x.x.x.x.x.x.x.x.', { vel: 0.5, ramp: [0.5, 1.15] }),
+        burner: once({ step: 64, dur: 64, vel: 0.6 }),
+      },
+    },
+    {
+      name: 'high, to the north',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.54,
+      chords: BOX_CHORDS,
+      parts: {
+        flute: melody(HIGH, { octave: 5, vel: 0.52, gate: 0.96 }),
+        voices: melody(HIGH, { octave: 4, vel: 0.36, gate: 0.96 }),
+        keys: riff('x..x..x.x..x..x.', [1, 5, 8, 10, 8, 5], { octave: 3, gate: 1.4, vel: 0.46 }),
+        strings: hold({ octave: 3, voicing: 'open', vel: 0.36 }),
+        bass: riff('x.....x.x.......', [1, 1, 5], { octave: 2, gate: 0.8, vel: 0.54 }),
+        kick: beat('x.......x.......', { vel: 0.72 }),
+        clap: beat('....x.......x...', { vel: 0.5 }),
+        seeds: beat('x.x.x.x.x.x.x.x.', { vel: 0.5 }),
+      },
+    },
+    {
+      name: 'the box',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.88,
+      chords: BOX_CHORDS,
+      parts: {
+        // Both at once; the second time they have changed places.
+        guitar: [melody(`${LOW} ${HIGH}`, { octave: 3, vel: 0.7, gate: 1 })],
+        voices: melody(`${LOW} ${HIGH}`, { octave: 3, vel: 0.46, gate: 0.96 }),
+        flute: melody(`${HIGH} ${LOW}`, { octave: 5, vel: 0.52, gate: 0.96 }),
+        strings: melody(`${HIGH} ${LOW}`, { octave: 4, vel: 0.52, gate: 0.97 }),
+        mallet: riff('x.xxx.x.x.xxx.x.', [1, 8, 5, 8, 10, 8, 5, 8, 12, 8], { octave: 4, gate: 0.9, vel: 0.44 }),
+        bass: riff('x..x..x.x..x..x.', [1, 1, 8, 1, 5, 8], { octave: 2, gate: 0.78, vel: 0.64 }),
+        low: riff('x.......x.......', [1], { octave: 1, gate: 0.85, vel: 0.5 }),
+        kick: beat('x.....x.x.....x.', { vel: 0.92 }),
+        clap: beat('....x.......x...', { vel: 0.72 }),
+        hand: beat('...x..x....x.xx.', { vel: 0.66 }),
+        deep: beat('X.........x.....', { vel: 0.78 }),
+        seeds: beat('x.x.x.x.x.x.x.x.', { vel: 0.58 }),
+        sky: once({ vel: 0.6, dur: 16 }),
+      },
+    },
+    {
+      name: 'between the winds',
+      kind: 'break',
+      bars: 8,
+      intensity: 0.22,
+      chords: BOX_CHORDS,
+      parts: {
+        // Between the two winds there is a layer where nothing moves at all.
+        air: hold({ octave: 3, voicing: 'open', vel: 0.48 }),
+        keys: riff('x...........x...', [8, 5, 10, 8], { octave: 4, gate: 2, vel: 0.44 }),
+        flute: melody("5:16 | 4:16 | 6:16 | 5:8 7:8 | 2':16 | 1':16 | 7:8 4:8 | 5:16", { octave: 4, vel: 0.4, gate: 0.98 }),
+      },
+    },
+    {
+      name: 'the pilot looks for it',
+      kind: 'build',
+      bars: 4,
+      intensity: 0.64,
+      chords: ['i', 'VII', 'IV', 'v'],
+      parts: {
+        strings: melody("5:6 6:2 7:8 | 7:6 1':2 2':8 | 1':6 2':2 4':8 | 5':8 2':8", { octave: 4, vel: 0.52, gate: 0.96, ramp: [0.8, 1.15] }),
+        mallet: riff('xxxxxxxxxxxxxxxx', [1, 5, 8, 5, 10, 5, 8, 5], { octave: 4, gate: 0.8, vel: 0.44, ramp: [0.7, 1.15] }),
+        voices: hold({ octave: 3, voicing: 'open', vel: 0.42 }),
+        bass: riff('x...x...x...x...', [1], { octave: 2, gate: 0.78, vel: 0.6 }),
+        low: riff('x.......x.......', [1], { octave: 1, gate: 0.85, vel: 0.48 }),
+        kick: beat('x...x...x...x...', { vel: 0.84, ramp: [0.6, 1.1] }),
+        deep: beat('x.......x...x.x.', { vel: 0.72, ramp: [0.7, 1.1] }),
+        hand: beat('x.x.x.x.x.x.xxxx', { vel: 0.6, ramp: [0.4, 1.15] }),
+        seeds: beat('xxxxxxxxxxxxxxxx', { vel: 0.44, ramp: [0.5, 1.2] }),
+        burner: once({ dur: 64, vel: 0.64 }),
+      },
+    },
+    {
+      // A whole tone higher, and everything the field has.
+      name: 'everyone finds it',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.95,
+      chords: BOX_CHORDS,
+      parts: {
+        guitar: raised(2, melody(`${HIGH} ${LOW}`, { octave: 3, vel: 0.72, gate: 1 })),
+        voices: raised(2, melody(`${LOW} ${HIGH}`, { octave: 4, vel: 0.56, gate: 0.96 })),
+        flute: raised(2, melody(`${LOW} ${HIGH}`, { octave: 5, vel: 0.54, gate: 0.96 })),
+        strings: raised(2, melody(`${HIGH} ${LOW}`, { octave: 4, vel: 0.58, gate: 0.97 })),
+        keys: raised(2, riff('x..x..x.x..x..x.', [1, 5, 8, 10, 8, 5], { octave: 3, gate: 1.3, vel: 0.46 })),
+        mallet: raised(2, riff('x.xxx.xxx.xxx.xx', [1, 8, 5, 8, 10, 8, 5, 8, 12, 8, 10, 8], { octave: 4, gate: 0.9, vel: 0.46 })),
+        bass: raised(2, riff('x..x..x.x..x.xx.', [1, 1, 8, 1, 5, 8, 8], { octave: 2, gate: 0.78, vel: 0.68 })),
+        low: raised(2, riff('x.......x.......', [1], { octave: 1, gate: 0.85, vel: 0.54 })),
+        kick: beat('x.....x.x..x..x.', { vel: 0.96 }),
+        clap: beat('....x.......x...', { vel: 0.8 }),
+        hand: beat('..xx..x...xx.xx.', { vel: 0.7 }),
+        deep: beat('X.........x..x..', { vel: 0.84 }),
+        seeds: beat('x.x.x.x.x.x.x.x.', { vel: 0.62 }),
+        sky: beat(`x...............${'................'.repeat(7)}`, { vel: 0.62 }),
+      },
+    },
+    {
+      name: 'where it took off',
+      kind: 'outro',
+      bars: 8,
+      intensity: 0.24,
+      chords: BOX_CHORDS,
+      parts: {
+        guitar: melody(HIGH, { octave: 3, vel: 0.58, gate: 1, ramp: [1, 0.65] }),
+        air: hold({ octave: 3, voicing: 'open', vel: 0.4 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.95, vel: 0.38 }),
+        seeds: beat('..x...x...x...x.', { vel: 0.4, ramp: [1, 0.2] }),
+      },
+    },
+  ],
+  loopFrom: 0,
+});

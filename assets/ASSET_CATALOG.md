@@ -1273,3 +1273,13 @@ Downloaded on 2026-12-26. `scripts/build-city.ts` made of them what is in `conte
 | `assets/external/ambientcg/Ground055S` | Ground 055 S, by ambientCG | https://ambientcg.com/view?id=Ground055S | CC0 | 1.5 m of rippled sand, 2048 points | the slopes of the ripples, along the wind and across it |
 
 Downloaded on 2026-12-26. `scripts/build-giza.ts` made of them what is in `content/stages/ozymandias/models/` and `textures/` (ASSET_LICENSES.md says which file comes from which); the source records are in `assets/external/sketchfab/<name>/source.json` and in the folder of the last row. The jackal and the falcon are in `content/shared/creatures/`. The sky comes from the map and the catalogue that Eternal City uses.
+
+### Balloon, cottonwoods and mountains in Dawn Patrol (Sketchfab, USGS)
+
+| Name in the project | Title and author | Source URL | Licence | Size as downloaded | What became of it |
+|---|---|---|---|---|---|
+| `chequered-balloon` | The Getaway BALLOON2, by KevinAz61 | https://sketchfab.com/3d-models/the-getaway-balloon2-fb4d408d1d7f49019ffa0d9681493603 | CC BY 4.0 | 93,241 triangles | every balloon in the valley: basket, burner and wires as they are, the envelope laid out finer and dyed in eight liveries of the level's own |
+| `black-poplar-10`, `-25`, `-40`, `-55`, `-90` | Realistic HD Black poplar (10/105), (25/105), (40/105), (55/105), (90/105), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-black-poplar-10105-29d5f5a8dc174ac288b0d6808dc90431, https://sketchfab.com/3d-models/realistic-hd-black-poplar-25105-a927d7f2dd6a41fa855e93dcfd6fdb96, https://sketchfab.com/3d-models/realistic-hd-black-poplar-40105-9e5dfbb9f96a471f95c21c816a974b24, https://sketchfab.com/3d-models/realistic-hd-black-poplar-55105-79fc8a20869d486c97bcee83aca1f1de, https://sketchfab.com/3d-models/realistic-hd-black-poplar-90105-634ed7a39d0e47179f060d41dcc2ea30 | CC BY 4.0 | 855,030 to 1,535,272 triangles each | the cottonwoods along the river, as pictures |
+| `assets/external/usgs/sandia` | Elevations round Albuquerque and the Sandia Mountains, by the U.S. Geological Survey (3D Elevation Program) | https://www.usgs.gov/3d-elevation-program | Public domain | 60 MB of heights in three nested squares | the mountains behind the valley |
+
+Downloaded on 2026-12-25 and 2026-12-26. `scripts/build-balloon.ts`, `scripts/build-bosque.ts` and `scripts/build-relief.ts` made of them what the game uses (ASSET_LICENSES.md says which file comes from which).

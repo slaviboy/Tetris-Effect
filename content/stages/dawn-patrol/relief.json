@@ -1,0 +1,38 @@
+{
+  "name": "sandia",
+  "lat": 35.212,
+  "lon": -106.6,
+  "maps": [
+    {
+      "half": 9,
+      "res": 8
+    },
+    {
+      "half": 26,
+      "res": 20
+    },
+    {
+      "half": 80,
+      "res": 80
+    }
+  ],
+  "eye": {
+    "east": -4.1,
+    "north": 0.6,
+    "up": 36
+  },
+  "bearing": 95.5,
+  "picture": {
+    "width": 4096,
+    "height": 640,
+    "front": 60,
+    "share": 0.82,
+    "from": -0.04,
+    "to": 0.22
+  },
+  "lens": 0.56,
+  "sun": 22,
+  "moon": 18.5,
+  "near": 900,
+  "far": 90000
+}

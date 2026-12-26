@@ -78,7 +78,7 @@ function readGlb(path: string): GlbInfo {
                 n.name ?? '',
                 (json.meshes?.[n.mesh]?.primitives ?? []).map((p) => ({
                   material: json.materials?.[p.material ?? -1]?.name ?? '',
-                  more: Object.entries(p.attributes).flatMap(([name, at]) => (name === 'COLOR_0' ? [['color', size(at)] as const] : name.startsWith('_') ? [[name.toLowerCase(), size(at)] as const] : [])),
+                  more: Object.entries(p.attributes).flatMap(([name, at]) => (name === 'COLOR_0' ? [['color', size(at)] as const] : name === 'TEXCOORD_1' ? [['uv1', size(at)] as const] : name.startsWith('_') ? [[name.toLowerCase(), size(at)] as const] : [])),
                 })),
               ] as const,
             ],
@@ -157,7 +157,7 @@ function context(info: StageInfo, objects: 'solid' | 'dots'): EnvironmentContext
     bursts: { emit: () => undefined, budget: (n: number) => Math.min(n, 8), setGround: () => undefined } as unknown as EnvironmentContext['bursts'],
     palette: info.manifest!.palette,
     ground: createGround(-14),
-    sounds: { emit: () => undefined, drone: () => undefined, weather: () => undefined, storm: () => undefined },
+    sounds: { emit: () => undefined, drone: () => undefined, roar: () => undefined, weather: () => undefined, storm: () => undefined },
     shakeWorld: () => undefined,
     view: {
       boardRect: () => ({ x0: -0.25, y0: -0.85, x1: 0.25, y1: 0.85 }),

@@ -50,6 +50,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import sharp from 'sharp';
 import { STUMP, fallenAt, fallenLies, groundAt } from '../content/stages/enchanted-wilderness/place.ts';
 import { pieces, trianglesOf, type Soup } from './cherry-shape.ts';
+import { cutOut, leafOf, sheetOfCells, type Cell } from './plant-sheet.ts';
 import { ROOT, SCANS, gather, joined, readScan, seeded, simpler, writeModel, type Surface } from './scan.ts';
 import { cardOf, runOn, type Bark, type DrawnCard } from './tree-cards.ts';
 import { boleOf, grooved, laidFlat, trunkMesh, type Relief } from './trunk-shape.ts';
@@ -545,44 +546,9 @@ async function buildPlants(): Promise<void> {
 
 // ---------------------------------------------------------------- pictures of whole plants
 
-/** The pictures of a scan whose leaves are cut out of theirs. */
-const cutOut = (files: readonly string[], most: number): Promise<Bark[]> =>
-  Promise.all(
-    files.map(async (name) => {
-      const { data, info } = await sharp(name, { limitInputPixels: false }).ensureAlpha().resize(most, most, { fit: 'inside', withoutEnlargement: true }).raw().toBuffer({ resolveWithObject: true });
-      const n = info.width * info.height;
-      const [rgb, there] = [new Uint8Array(n * 3), new Uint8Array(n)];
-      let holes = 0;
-      for (let i = 0; i < n; i++) {
-        for (let c = 0; c < 3; c++) rgb[i * 3 + c] = data[i * 4 + c]!;
-        there[i] = data[i * 4 + 3]!;
-        if (there[i]! < 128) holes++;
-      }
-      return { data: rgb, wide: info.width, high: info.height, ...(holes > n * 0.02 ? { there } : {}) };
-    }),
-  );
-
-interface Cell {
-  readonly card: DrawnCard;
-  readonly x: number;
-  readonly y: number;
-  /** Whether a point is a leaf (light shines through it) or wood, 0..1. */
-  readonly leaf?: Float32Array;
-}
-
 /** Writes drawn plants side by side: their colour and how much of a point they cover, and which way they face (right, up) with how much of it is leaf. */
 async function writeCells(cells: readonly Cell[], wide: number, high: number, name: string, quality: number): Promise<void> {
-  const [paint, facing] = [Buffer.alloc(wide * high * 4), Buffer.alloc(wide * high * 3)];
-  for (const { card, x, y, leaf } of cells)
-    for (let v = 0; v < card.high; v++)
-      for (let u = 0; u < card.wide; u++) {
-        const [from, to] = [v * card.wide + u, (y + v) * wide + x + u];
-        for (let c = 0; c < 3; c++) paint[to * 4 + c] = Math.round(255 * Math.min(1, card.colour[from * 3 + c]!));
-        // Never quite nothing: a picture forgets the colour of what cannot be seen, and the rim would go black.
-        paint[to * 4 + 3] = Math.max(1, Math.round(255 * card.cover[from]!));
-        for (let c = 0; c < 2; c++) facing[to * 3 + c] = Math.round(127.5 + 127.5 * card.facing[from * 3 + c]!);
-        facing[to * 3 + 2] = Math.round(255 * (leaf ? leaf[from]! : 1));
-      }
+  const { paint, facing } = sheetOfCells(cells, wide, high);
   await writePicture(paint, wide, high, 4, `textures/${name}.webp`, quality);
   await writePicture(facing, wide, high, 3, `textures/${name}-facing.webp`, quality);
 }
@@ -622,12 +588,7 @@ async function buildFar(): Promise<void> {
     const barks = await cutOut(files, 512);
     const card = cardOf({ position, normal: soup.normal, uv: soup.uv, index: soup.index, wood: Uint8Array.from(soup.picture) }, barks, { wide: FAR.wide, high: FAR.high, scale: FAR.scale, below: FAR.below, turn: oak.turn, fine: 3 });
     // What is leaf is green or gold, what is wood is grey.
-    const leaf = new Float32Array(card.cover.length);
-    for (let i = 0; i < leaf.length; i++) {
-      const [r, g, b] = [card.colour[i * 3]!, card.colour[i * 3 + 1]!, card.colour[i * 3 + 2]!];
-      leaf[i] = Math.min(1, Math.max(0, ((Math.max(r, g, b) - Math.min(r, g, b)) / Math.max(0.02, Math.max(r, g, b)) - 0.42) / 0.2));
-    }
-    cells.push({ card, x: k * FAR.wide, y: 0, leaf });
+    cells.push({ card, x: k * FAR.wide, y: 0, leaf: leafOf(card) });
     const covered = card.cover.reduce((s, v) => s + v, 0) / card.cover.length;
     console.log(`${oak.scan}: ${soup.index.length / 3} triangles, foot at ${(fx / n).toFixed(2)} ${(fz / n).toFixed(2)}, from ${low.toFixed(2)} to ${top.toFixed(1)} m, covers ${(covered * 100).toFixed(0)} %`);
   }

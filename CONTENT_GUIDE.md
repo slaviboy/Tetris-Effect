@@ -120,7 +120,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.15.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.16.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -139,6 +139,7 @@ The SDK exports:
 | 1.13 | Winter. `stillLake` takes `frozen`: the lake is ice, its surface stands still and mirrors as polished ice does, and what lies on it and in it is the level's own (`over`, `below`). `starField` gives the stars of a real sky. Frozen Kingdom uses both |
 | 1.14 | Water at another scale. `stillLake` takes `ripples` and `ringSize` (how large its waves and its rings are: a lake seen from high above, or one a giant wades in), `lean` (what else leans the surface: the wake of his steps) and `cast` (`MirrorCast`: what only the mirror has, and what it has not). `bodyDots` and `restOf` draw an animal of a component's own in dots. The Veil uses `lean` and the dots (section 9, "A wood in mist, and a giant in it") |
 | 1.15 | A river at night. `stillLake` takes `soft`, for water that is rough: a point of a choppy river takes in a long strip of the mirrored world, and with `soft: 1` all of it is averaged. A calm lake reads five places of it, which shows as grain where the water is stirred. Eternal City uses it, and draws the streaks of its fires itself (section 9, "Fires over black water") |
+| 1.16 | A flame one hears. `ctx.sounds.roar?.(id, level, brightness, pan)` keeps the roar of a burner or a blast sounding while you call it, and follows the flame closely; four at once (section 9, "World flames"). Dawn Patrol uses it for its balloons |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -808,6 +809,7 @@ Things to know:
   - **SDK version.** A stage that uses the 1.4 sounds sets `requires.sdk` to `^1.4.0`.
   - See "Creature sounds" in `AUDIO_ASSETS.md`.
 - **World drones.** `ctx.sounds.drone?.(id, level, hz, brightness, pan)` keeps a sustained world voice (a hum or drone, on the ambience bus) sounding while you call it every frame or so; it fades out by itself soon after the calls stop. The Warden's Spire uses it for the Warden's hum. It is optional on `WorldSounds`, so call it with `?.`.
+- **World flames.** `ctx.sounds.roar?.(id, level, brightness, pan)` (SDK 1.16) is the same for a flame: broad noise, torn by its own turbulence, that opens and closes with `level` within a tenth of a second and falls silent when the calls stop. `brightness` is how near and open it sounds, `pan` where it is. At most four sound at once, so give the four ids to voices and hand those to the loudest flames, as `Roars` in Dawn Patrol does. It plays on the ambience bus.
 - **Registry keys are global.** A later registration with the same key replaces the earlier one for every stage, so a module that registers `sky` would replace the built-in sky for every stage loaded after it. Use names of your own.
 - **Validation cannot run the module.** For a stage with a `module`, the validator accepts any layer type, and the content test accepts any line-clear effect name and skips parameter checks for module-provided layers. If the module does not actually register a type, the layer is skipped with a warning when the stage builds.
 - **Materials.** There is no material registry. Block surfaces come from `blocks.material` (a `BLOCK_PRESETS` name) plus `blocks.overrides`. Blender scenery is recoloured with `materials` rules in `gltfScene` and `scatter`. A custom component builds its own TSL node materials, as `paperCranes` does with `MeshStandardNodeMaterial`. Use `noBloom(material)` to keep a material out of the emissive bloom target, and `additiveFog(color)` for additive materials.
@@ -1086,6 +1088,35 @@ What moves:
 - **Visitors come and go where nobody sees it** (`visits.ts`). A test asks for the first and the last step of every way whether it lies outside the widest picture, behind the dune or behind the king. A jackal had popped up at the left edge of a wide screen, and a falcon at the right one.
 
 Music for a place whose music is lost: nobody wrote any down in the Egypt of the pharaohs. What is known are the instruments, so the tunes are the level's own, and the comments say so. One thing is real. When the two trumpets of Tutankhamun were blown again in 1933, each had one note that came well, and those two notes are all that the trumpets play here (`call` in `songs.ts`, and a test).
+
+### Lanterns over a sea of mist
+
+Balloons before sunrise, over a valley full of mist. Dawn Patrol is the example for things that carry their own light, for many copies of one model that all live, for mist as a landscape, and for a sound that belongs to a light. The place is real: the west bank of the Rio Grande by Albuquerque at the end of October, looking at the Sandia Mountains, where the balloons that take off first have been called the Dawn Patrol since 1978.
+
+The balloons (`balloons.ts`, `fleet.ts`, `liveries.ts`, `scripts/build-balloon.ts`):
+
+- **Measure a model, then lay a finer one over it.** The envelope of the download has fourteen rows of panels, and so close to the viewer one would count its corners. The builder reads its outline off the model, along the seams and between them, and lays a smooth surface with the same shape over it, in three levels of detail. Basket, burner and wires stay the model's own.
+- **Work out light that never changes once.** The flame always burns in the same place inside the same envelope. How much of its light reaches a corner straight, and how much comes from the walls opposite, is stored in the model; the shader only has to multiply it with how strong the burner is now.
+- **A livery is a formula with a few numbers** (`colorAt`): stripes, spirals, zigzags and diamonds come out of one shader and one draw call. A test asks for every one of them whether it closes round the envelope.
+- **Keep the fleet out of the drawing.** Where each balloon flies, when its burner fires and what a clear does to it is plain numbers, so a test can let it fly for minutes. One did, and found that of thirty balloons for the distance only four had been given a place: the gap they had to keep was too wide for any more.
+
+The mist (`relief.ts`, `mist.ts`, `nodes.ts`):
+
+- **One small tile, three sizes.** A tile of soft billows that repeats without a seam lies over the valley three times, large, middling and fine, each drifting at its own pace, and the eye never finds the repetition. The shader raises the sheet by it and lights its slopes.
+- **What stands in the mist asks the same function.** Balloon, tree and mountain call `mistTop` and `inMist` for the height of the mist where they stand, so they sink into the very billow that the viewer sees there.
+- **A burner is a lamp for the mist below it** (`lampLight`): the nearest ones that burn are handed to the shaders, at most ten. That pool of light on the mist does more for the night than the balloon itself.
+
+The valley (`mountains.ts`, `bosque.ts`):
+
+- **Real land needs a lens now and then.** Seen with the naked eye the mountains are a low line. `lens` in `relief.json` takes a narrower view into the same width of picture, as a photographer's long lens does, and the range stands up behind the balloons as it does in the photographs people know.
+- **Light on what the sun does not reach yet.** With the sun behind them the mountains were a flat shape. The western sky, behind the viewer, lights what is turned to it, and ribs and gullies are back.
+- **A city by night is its streets.** The lights are cells of the picture, so they keep their size however flat the ground lies, and they are thick along lines half a mile apart in the true compass directions.
+- **A wood whose feet nobody sees can be pictures.** The cottonwoods look out of the mist with their crowns only. `scripts/build-bosque.ts` draws five trees of a million triangles each onto one sheet with the way every leaf faces (`scripts/tree-cards.ts`, `scripts/plant-sheet.ts`), and the shader lights that.
+
+What one hears:
+
+- **A flame has a sound** (`ctx.sounds.roar`, SDK 1.16). Call it every frame with the flame's own strength, and it follows the light. Only four sound at a time: `Roars` gives a voice to the loudest and leaves it there until that flame is out, or a sound would jump from one side to the other.
+- **A song can bring its level along.** All London sang "Up in a Balloon" in 1868; the notes were read off a printed edition, and a test spells out its first bars. `sung` in `songs.ts` lets a melody leave the scale (`2#`) where the song does. The third track plays the trick of the winds there: low they blow to the south, higher up to the north, and a balloon can come home. Its tune goes out low and comes back high, note for note backwards, and a test makes sure that both ways fit together.
 
 ### A wood against the light, and what lives in it
 

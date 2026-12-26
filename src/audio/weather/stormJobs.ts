@@ -1,11 +1,13 @@
+import { renderRoar } from '../sound-effects/roarSynth';
 import { renderCrack, renderRainTexture, renderThunder, type CrackSpec, type RainSurface, type StereoBuffer, type ThunderSpec } from './stormSynth';
 
-/** One storm sound to synthesise: a thunder, a crack or a rain loop. */
+/** One sound to synthesise off the main thread: a thunder, a crack, a rain or noise loop, or the roar of a flame. */
 export type StormRenderJob =
   | { readonly kind: 'thunder'; readonly spec: ThunderSpec }
   | { readonly kind: 'crack'; readonly spec: CrackSpec }
   | { readonly kind: 'rain'; readonly surface: RainSurface; readonly seconds: number; readonly seed: number; readonly sampleRate: number }
-  | { readonly kind: 'noise'; readonly color: 'white' | 'pink' | 'brown'; readonly seconds: number; readonly seed: number; readonly sampleRate: number };
+  | { readonly kind: 'noise'; readonly color: 'white' | 'pink' | 'brown'; readonly seconds: number; readonly seed: number; readonly sampleRate: number }
+  | { readonly kind: 'roar'; readonly seconds: number; readonly seed: number; readonly sampleRate: number };
 
 export type StormWorkerRequest = { readonly id: number; readonly job: StormRenderJob };
 export type StormWorkerResponse = { readonly id: number; readonly left: Float32Array; readonly right: Float32Array; readonly sampleRate: number; readonly ms: number } | { readonly id: number; readonly error: string };
@@ -14,6 +16,7 @@ export type StormWorkerResponse = { readonly id: number; readonly left: Float32A
 export function renderStormJob(job: StormRenderJob): StereoBuffer {
   if (job.kind === 'thunder') return renderThunder(job.spec);
   if (job.kind === 'crack') return renderCrack(job.spec);
+  if (job.kind === 'roar') return renderRoar(job.seconds, job.seed, job.sampleRate);
   if (job.kind === 'noise') return renderNoise(job.color, job.seconds, job.seed, job.sampleRate);
   return renderRainTexture(job.surface, job.seconds, job.seed, job.sampleRate);
 }

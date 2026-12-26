@@ -8875,5 +8875,149 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "dawn-patrol": {
+  "layers": [
+   {
+    "id": "air",
+    "type": "dawnAir"
+   },
+   {
+    "id": "sky",
+    "type": "dawnSky"
+   },
+   {
+    "id": "mountains",
+    "type": "dawnMountains"
+   },
+   {
+    "id": "balloons",
+    "type": "dawnBalloons"
+   },
+   {
+    "id": "mist",
+    "type": "dawnMist"
+   },
+   {
+    "id": "bosque",
+    "type": "dawnBosque"
+   },
+   {
+    "id": "droplets",
+    "type": "dawnDroplets"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "air",
+    "type": "dawnAir",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "air",
+    "type": "dawnAir",
+    "target": "billows",
+    "cls": "motion"
+   },
+   {
+    "layer": "sky",
+    "type": "dawnSky",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "dawnSky",
+    "target": "stars",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "dawnSky",
+    "target": "cloud",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "mountains",
+    "type": "dawnMountains",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "mountains",
+    "type": "dawnMountains",
+    "target": "city",
+    "cls": "light"
+   },
+   {
+    "layer": "balloons",
+    "type": "dawnBalloons",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "balloons",
+    "type": "dawnBalloons",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "mist",
+    "type": "dawnMist",
+    "target": "light",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "bosque",
+    "type": "dawnBosque",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "bosque",
+    "type": "dawnBosque",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "stir",
+    "cls": "particles"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "wisps",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "density",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "droplets",
+    "type": "dawnDroplets",
+    "target": "size",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

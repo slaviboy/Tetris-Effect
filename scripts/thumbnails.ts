@@ -64,6 +64,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'celestial-drift': { settle: 73 },
   // By night: the lightning has found the ship and the cold fire runs over her rigging, while a second bolt goes into the open sea.
   'dark-storm': { progress: 0.03, settle: 14, earned: true, event: [{ handle: 'storm', call: 'find', args: [], before: 3 }, { handle: 'storm', call: 'force', args: [3, -27, 850], before: 0.1 }] },
+  // The sun just over the hills, and five burners lit.
+  'dawn-patrol': { progress: 0.42, settle: 24, earned: true, event: { layer: 'balloons', action: 'burst', params: { count: 5, hold: 6 }, before: 3.4 } },
   // The dead closing in from both sides, and a bat.
   'dead-acre': { settle: 66 },
   // The first grey of the morning: the fountains leap, the lava still gives all the light on the ground.

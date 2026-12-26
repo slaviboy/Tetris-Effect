@@ -1,0 +1,213 @@
+import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { LAUNCH, LAUNCH_CHORDS, LIFT, LIFT_CHORDS, LIFT_UNDER, line, raised } from '../songs';
+
+/**
+ * "Lighter than Air": the track of the level. It is as slow as a balloon and never quite comes down, for the fourth
+ * step of its scale is a sharp one. The crew sets up in the dark; the burner roars; the ropes let go. After the calm
+ * high up the whole field takes off, a tone higher.
+ */
+
+const CREW = line(LAUNCH);
+const UP = line(LIFT);
+const UNDER = line(LIFT_UNDER);
+/** The beginning of the theme, one step higher every bar. */
+const FILLING = "5:6 6:2 7:8 | 6:6 7:2 1':8 | 7:6 1':2 2':8 | 1':6 2':2 3':8 | 2':6 3':2 4':8 | 3':6 4':2 5':8 | 4':6 5':2 6':8 | 5':8 2':8";
+/** What is left of it where nothing moves. */
+const ALOFT = "5:12 6:4 | 7:16 | 6:12 5:4 | 2:16 | 3:12 4:4 | 5:16 | 3:8 2:8 | 5:16";
+
+export default composition({
+  id: 'dawn-patrol-main',
+  title: 'Lighter than Air',
+  bpm: 96,
+  beatsPerBar: 4,
+  key: 'F',
+  scale: 'lydian',
+  swing: 0,
+  space: { decay: 3.8, wet: 0.34, damping: 0.42 },
+  stinger: 'bells',
+  instruments: {
+    keys: { kind: 'epiano', ratio: 2, index: 0.7, decay: 2.1, gain: 0.5, pan: -0.14, reverb: 0.36 },
+    flute: { kind: 'flute', gain: 0.5, pan: 0.18, reverb: 0.5 },
+    guitar: { kind: 'guitar', decay: 1.3, cutoff: 3000, gain: 0.6, pan: 0.32, reverb: 0.32 },
+    strings: { kind: 'strings', attack: 0.45, release: 1.5, cutoff: 3000, gain: 0.52, reverb: 0.55 },
+    high: { kind: 'strings', attack: 0.2, release: 0.9, cutoff: 4200, gain: 0.5, pan: 0.08, reverb: 0.5 },
+    voices: { kind: 'choir', attack: 0.4, release: 1.6, gain: 0.44, reverb: 0.7 },
+    air: { kind: 'pad', wave: 'triangle', attack: 1.6, release: 2.6, cutoff: 1300, detune: 8, gain: 0.36, reverb: 0.6 },
+    horn: { kind: 'brass', attack: 0.09, release: 0.4, cutoff: 1500, gain: 0.4, pan: -0.16, reverb: 0.55 },
+    bells: { kind: 'bell', ratio: 3.5, index: 1.1, decay: 2.2, gain: 0.2, pan: 0.24, reverb: 0.6 },
+    bass: { kind: 'bass', wave: 'triangle', cutoff: 460, envAmount: 1.2, decay: 0.32, gain: 0.55 },
+    low: { kind: 'sub', attack: 0.04, release: 0.5, gain: 0.3 },
+    kick: { kind: 'kick', tone: 112, decay: 0.3, gain: 0.72 },
+    snare: { kind: 'snare', tone: 190, decay: 0.16, gain: 0.3, pan: 0.05, reverb: 0.42 },
+    brush: { kind: 'shaker', tone: 6400, decay: 0.07, gain: 0.26, pan: -0.3, layer: 0.4 },
+    hat: { kind: 'hat', tone: 8200, decay: 0.05, gain: 0.16, pan: 0.3, layer: 0.5 },
+    tom: { kind: 'tom', tone: 96, decay: 0.4, gain: 0.5, pan: -0.1, reverb: 0.36 },
+    burner: { kind: 'riser', gain: 0.17, reverb: 0.4 },
+    sky: { kind: 'crash', tone: 4200, decay: 3.2, gain: 0.2, reverb: 0.65 },
+  },
+  sections: [
+    {
+      name: 'before first light',
+      kind: 'intro',
+      bars: 8,
+      intensity: 0.2,
+      chords: ['I', 'I', 'II', 'II'],
+      parts: {
+        air: hold({ octave: 3, voicing: 'open', vel: 0.44, every: 2 }),
+        keys: melody("1:4 5:4 3':8 | -:16 | 2:4 6:4 4':8 | -:16 | 1:4 5:4 3':8 | -:8 7:4 5:4 | 2:4 6:4 4':8 | -:16", { octave: 4, vel: 0.5, gate: 1.6 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.95, vel: 0.36 }),
+        burner: once({ step: 96, dur: 32, vel: 0.42 }),
+      },
+    },
+    {
+      name: 'the crew sets up',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.38,
+      chords: LAUNCH_CHORDS,
+      parts: {
+        flute: melody(CREW, { octave: 4, vel: 0.56 }),
+        keys: riff('x.x.x.x.x.x.x.x.', [1, 5, 8, 10, 12, 10, 8, 5], { octave: 3, gate: 1.7, vel: 0.44 }),
+        air: hold({ octave: 3, voicing: 'open', vel: 0.36 }),
+        bass: riff('x.......x.......', [1, 5], { octave: 2, gate: 0.85, vel: 0.5 }),
+        brush: beat('..x...x...x...x.', { vel: 0.5 }),
+      },
+    },
+    {
+      name: 'the envelope stands up',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.52,
+      chords: LAUNCH_CHORDS,
+      parts: {
+        flute: melody(CREW, { octave: 5, vel: 0.44 }),
+        horn: melody(CREW, { octave: 3, vel: 0.46, gate: 0.96 }),
+        guitar: riff('x..x..x.x..x..x.', [1, 8, 5, 10, 8, 12, 10, 5], { octave: 3, gate: 1.3, vel: 0.54 }),
+        keys: riff('x.x.x.x.x.x.x.x.', [1, 5, 8, 10, 12, 10, 8, 5], { octave: 3, gate: 1.6, vel: 0.42 }),
+        strings: hold({ octave: 3, voicing: 'open', vel: 0.36 }),
+        bass: riff('x.....x.x.......', [1, 1, 5], { octave: 2, gate: 0.85, vel: 0.58 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.9, vel: 0.42 }),
+        kick: beat('x.......x.......', { vel: 0.62 }),
+        brush: beat('x.x.x.x.x.x.x.x.', { vel: 0.48 }),
+        snare: beat('........o.......', { vel: 0.5 }),
+      },
+    },
+    {
+      name: 'hands off',
+      kind: 'build',
+      bars: 8,
+      intensity: 0.68,
+      chords: ['I', 'II', 'iii', 'vi', 'II', 'iii', 'V', 'V'],
+      parts: {
+        high: melody(FILLING, { octave: 4, vel: 0.5, gate: 0.96, ramp: [0.7, 1.15] }),
+        flute: melody(FILLING, { octave: 4, vel: 0.42, ramp: [0.7, 1.15] }),
+        guitar: riff('xxxxxxxxxxxxxxxx', [1, 5, 8, 5, 10, 5, 8, 5], { octave: 3, gate: 0.9, vel: 0.44, ramp: [0.7, 1.15] }),
+        voices: hold({ octave: 3, voicing: 'open', vel: 0.42 }),
+        bass: riff('x...x...x...x...', [1, 1, 5, 1], { octave: 2, gate: 0.8, vel: 0.58 }),
+        low: riff('x.......x.......', [1], { octave: 1, gate: 0.85, vel: 0.46 }),
+        kick: beat('x.......x...x...', { vel: 0.78, ramp: [0.6, 1.05] }),
+        snare: beat('................|................|................|................|................|........o.......|....o.......o...|o.o.o.o.xxxxxxxx', { vel: 0.7 }),
+        tom: beat('x...............|........x.......|x...............|........x...x...', { vel: 0.7, ramp: [0.6, 1.1] }),
+        brush: beat('x.x.x.x.x.x.x.x.', { vel: 0.5, ramp: [0.5, 1.15] }),
+        burner: once({ step: 64, dur: 64, vel: 0.62 }),
+      },
+    },
+    {
+      name: 'lift-off',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.88,
+      chords: LIFT_CHORDS,
+      parts: {
+        high: melody(UP, { octave: 4, vel: 0.62, gate: 0.97 }),
+        horn: melody(UP, { octave: 3, vel: 0.56, gate: 0.95 }),
+        voices: melody(UNDER, { octave: 4, vel: 0.46, gate: 0.98 }),
+        strings: hold({ octave: 3, voicing: 'open', vel: 0.42 }),
+        keys: riff('x.x.x.x.x.x.x.x.', [1, 5, 8, 10, 12, 10, 8, 5], { octave: 4, gate: 1.5, vel: 0.42 }),
+        guitar: riff('x.xxx.x.x.xxx.x.', [1, 8, 5, 8, 10, 8, 5, 8, 12, 8], { octave: 3, gate: 1, vel: 0.52 }),
+        bass: riff('x..x..x.x..x..x.', [1, 1, 8, 1, 5, 8], { octave: 2, gate: 0.8, vel: 0.64 }),
+        low: riff('x.......x.......', [1, 1], { octave: 1, gate: 0.85, vel: 0.52 }),
+        kick: beat('x.....x.x.....x.', { vel: 0.9 }),
+        snare: beat('....x.......x...', { vel: 0.72, fillLastBar: '....x.......x.xx' }),
+        brush: beat('x.x.x.x.x.x.x.x.', { vel: 0.56 }),
+        hat: beat('..x...x...x...x.', { vel: 0.6 }),
+        sky: once({ vel: 0.6, dur: 16 }),
+        bells: melody("-:16 | -:8 5':8 | -:16 | -:8 3':8 | -:16 | -:8 7:8 | -:16 | -:8 6':8", { octave: 5, vel: 0.4 }),
+      },
+    },
+    {
+      name: 'the wind aloft',
+      kind: 'break',
+      bars: 8,
+      intensity: 0.24,
+      chords: ['I', 'vii', 'II', 'II', 'vi', 'iii', 'I', 'V'],
+      parts: {
+        // One who drifts with the wind feels none.
+        flute: melody(ALOFT, { octave: 4, vel: 0.5, gate: 0.98 }),
+        air: hold({ octave: 3, voicing: 'open', vel: 0.46 }),
+        keys: riff('x.......x.......', [1, 8, 5, 10], { octave: 4, gate: 1.9, vel: 0.44 }),
+        bells: melody("-:32 | 5':16 | -:48 | 3':16", { octave: 4, vel: 0.36 }),
+        burner: once({ step: 60, dur: 20, vel: 0.36 }),
+      },
+    },
+    {
+      name: 'the sun behind the hills',
+      kind: 'build',
+      bars: 4,
+      intensity: 0.64,
+      chords: ['vi', 'II', 'iii', 'V'],
+      parts: {
+        high: melody("3:6 4:2 5:8 | 4:6 5:2 6:8 | 5:6 6:2 7:8 | 7:6 1':2 2':8", { octave: 4, vel: 0.52, gate: 0.96, ramp: [0.8, 1.15] }),
+        voices: hold({ octave: 3, voicing: 'open', vel: 0.44 }),
+        guitar: riff('xxxxxxxxxxxxxxxx', [1, 5, 8, 5, 10, 5, 8, 5], { octave: 3, gate: 0.9, vel: 0.48, ramp: [0.7, 1.15] }),
+        bass: riff('x...x...x...x...', [1], { octave: 2, gate: 0.8, vel: 0.6 }),
+        low: riff('x.......x.......', [1], { octave: 1, gate: 0.85, vel: 0.5 }),
+        kick: beat('x...x...x...x...', { vel: 0.8, ramp: [0.6, 1.1] }),
+        snare: beat('................|........o.......|....o.......o...|o.o.o.o.xxxxxxxx', { vel: 0.72 }),
+        brush: beat('xxxxxxxxxxxxxxxx', { vel: 0.44, ramp: [0.5, 1.2] }),
+        burner: once({ dur: 64, vel: 0.66 }),
+      },
+    },
+    {
+      // A whole tone higher: everyone is in the air, and the crew's theme goes along underneath.
+      name: 'the whole field',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.96,
+      chords: LIFT_CHORDS,
+      parts: {
+        high: raised(2, melody(UP, { octave: 4, vel: 0.66, gate: 0.97 })),
+        flute: raised(2, melody(UP, { octave: 5, vel: 0.36, gate: 0.96 })),
+        horn: raised(2, melody(CREW, { octave: 3, vel: 0.56, gate: 0.95 })),
+        voices: [raised(2, melody(UP, { octave: 4, vel: 0.46, gate: 0.97 })), raised(2, melody(UNDER, { octave: 4, vel: 0.36, gate: 0.98 }))],
+        strings: raised(2, hold({ octave: 3, voicing: 'open', vel: 0.44 })),
+        keys: raised(2, riff('x.x.x.x.x.x.x.x.', [1, 5, 8, 10, 12, 10, 8, 5], { octave: 4, gate: 1.5, vel: 0.44 })),
+        guitar: raised(2, riff('x.xxx.xxx.xxx.xx', [1, 8, 5, 8, 10, 8, 5, 8, 12, 8, 10, 8], { octave: 3, gate: 0.9, vel: 0.54 })),
+        bass: raised(2, riff('x..x..x.x..x..x.', [1, 1, 8, 1, 5, 8], { octave: 2, gate: 0.8, vel: 0.68 })),
+        low: raised(2, riff('x.......x.......', [1, 1], { octave: 1, gate: 0.85, vel: 0.56 })),
+        kick: beat('x.....x.x..x..x.', { vel: 0.94 }),
+        snare: beat('....x.......x...', { vel: 0.78, fillLastBar: '....x...x.x.xxxx' }),
+        tom: beat('................|................|................|..........x.x.xx', { vel: 0.7 }),
+        brush: beat('x.x.x.x.x.x.x.x.', { vel: 0.6 }),
+        hat: beat('..x...x...x...x.', { vel: 0.68 }),
+        sky: beat('x...............|................|................|................|................|................|................|................', { vel: 0.62 }),
+        bells: raised(2, melody("-:16 | -:8 5':8 | -:16 | -:8 3':8 | -:16 | -:8 7:8 | -:16 | -:8 6':8", { octave: 5, vel: 0.44 })),
+      },
+    },
+    {
+      name: 'a field somewhere south',
+      kind: 'outro',
+      bars: 8,
+      intensity: 0.26,
+      chords: LAUNCH_CHORDS,
+      parts: {
+        flute: melody(CREW, { octave: 4, vel: 0.5, ramp: [1, 0.6] }),
+        keys: riff('x...x...x...x...', [1, 8, 5, 10], { octave: 3, gate: 1.9, vel: 0.44, ramp: [1, 0.6] }),
+        air: hold({ octave: 3, voicing: 'open', vel: 0.4 }),
+        low: riff('x...............', [1], { octave: 1, gate: 0.95, vel: 0.4 }),
+        brush: beat('..x...x...x...x.', { vel: 0.4, ramp: [1, 0.2] }),
+      },
+    },
+  ],
+  loopFrom: 0,
+});

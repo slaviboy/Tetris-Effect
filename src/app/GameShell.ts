@@ -1,6 +1,6 @@
 import { Vector3 } from 'three/webgpu';
 import { emitCue, hasCueListeners } from '../audio/cues';
-import { onStormSound, onWeather, onWorldDrone, onWorldSound } from '../audio/worldSounds';
+import { onStormSound, onWeather, onWorldDrone, onWorldRoar, onWorldSound } from '../audio/worldSounds';
 import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
@@ -164,6 +164,7 @@ export class GameShell {
     this.audio.applySettings(getSettings());
     onWorldSound((s) => this.audio.playWorldSound(s.id, s.x, s.y, s.z, s.gain));
     onWorldDrone((d) => this.audio.setWorldDrone(d));
+    onWorldRoar((r) => this.audio.setWorldRoar(r));
     onWeather((w) => this.audio.setWeather(w));
     onStormSound((s) => this.audio.playStormSound(s));
     settingsStore.subscribe((state, prev) => {

@@ -115,6 +115,34 @@ export function onWorldDrone(l: (d: WorldDrone) => void): () => void {
 }
 
 /**
+ * The roar of a flame in a world (SDK 1.16): a balloon's burner, a blast. Like a drone it is kept alive by
+ * setting it every frame or so, follows its flame, and fades out on its own shortly after it stops being set.
+ * `level` (0..1) is its loudness, `brightness` (0..1) how near and open it sounds, `pan` -1..1.
+ */
+export interface WorldRoar {
+  readonly id: string;
+  readonly level: number;
+  readonly brightness: number;
+  readonly pan: number;
+}
+
+/** Roars that sound at once, at most; more ids are not heard. */
+export const MAX_ROARS = 4;
+
+const roarListeners = new Set<(r: WorldRoar) => void>();
+
+export function setWorldRoar(id: string, level: number, brightness = 0.5, pan = 0): void {
+  if (roarListeners.size === 0) return;
+  const r = { id, level, brightness, pan };
+  roarListeners.forEach((l) => l(r));
+}
+
+export function onWorldRoar(l: (r: WorldRoar) => void): () => void {
+  roarListeners.add(l);
+  return () => roarListeners.delete(l);
+}
+
+/**
  * Continuous weather from a world (SDK 1.6): how hard it rains and blows. A component keeps it alive
  * by sending it every frame or so; the rain and wind beds fade out by themselves soon after it stops.
  */

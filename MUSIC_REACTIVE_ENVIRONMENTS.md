@@ -299,6 +299,53 @@ Measured on "Three Suns" (142 BPM, first 193 s):
 | one sun | outro | 0.28 | 0.41 / 0.59 | 0.33 / 0.61 | 0.30 / 0.55 | 0.52 / 0.74 | 0.00 / 0.00 | 0.56 / 0.69 | 71.1 |
 | **whole track** | | | 0.56 / 0.71 | 0.54 / 0.72 | 0.48 / 0.75 | 0.58 / 0.78 | 0.09 / 0.59 | 0.27 / 0.69 | 82.8 |
 
+## Dawn Patrol (`dawn-patrol`)
+
+The pilots listen to the music. With every phrase of it a burner roars somewhere and its balloon lights up like a lantern; when the piece breaks out, a dozen of them fire at once. The bass swells the flames and lifts the billows of the mist; stars, the lights of the city and the droplets in the air glitter with the treble. The cottonwoods sway with the melody.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | balloons.glow | body | ×0.32 |
+| Large (bass, slow) | balloons.light | swell | ×0.08 |
+| Large (bass, slow) | air.billows | swell | ×0.35 |
+| Large (bass, slow) | mist.light | swell | ×0.14 |
+| Large (bass, slow) | droplets.wisps | swell | ×0.25 |
+| Large (bass, slow) | bosque.light | body | ×0.1 |
+| Medium (mids) | air.wind | motion | ×0.6 |
+| Medium (mids) | droplets.stir | motion | ×0.7 |
+| Medium (mids) | bosque.sway | detail | ×0.7 |
+| Fine (treble) | droplets.brightness | shimmer | ×0.8 |
+| Fine (treble) | mountains.city | shimmer | ×0.5 |
+| Fine (treble) | sky.stars | shimmer | ×0.6 |
+| Beat | balloons.glow | beat | ×0.1 |
+| Song structure | sky.cloud | intensity | ×0.25 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | balloons burst {"count":12,"hold":6} | cooldown 20 s |
+| music peak | balloons burst {"count":8,"hold":5} | cooldown 30 s |
+| music section | balloons burst {"count":3,"hold":4.5} | cooldown 12 s |
+| music phrase | balloons burst {"count":1,"hold":3.5} | cooldown 7 s |
+| combo>=4 | balloons burst {"count":4,"hold":4} | cooldown 6 s |
+| every 18–40 s | balloons burst {"count":2,"hold":5} | cooldown 10 s |
+
+Class overrides: `air.wind` → motion, `air.billows` → motion, `balloons.glow` → light, `balloons.light` → light, `bosque.sway` → motion, `bosque.light` → light, `droplets.brightness` → particles, `droplets.stir` → particles, `droplets.wisps` → atmosphere, `mist.light` → atmosphere, `mountains.city` → light, `sky.cloud` → atmosphere, `sky.stars` → light.
+
+Measured on "Lighter than Air" (96 BPM, first 210 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| before first light | intro | 0.20 | 0.64 / 0.97 | 0.63 / 0.93 | 0.37 / 0.73 | 0.20 / 0.25 | 0.00 / 0.00 | 0.84 / 0.93 | 0 |
+| the crew sets up | verse | 0.38 | 0.52 / 0.73 | 0.49 / 0.72 | 0.46 / 0.78 | 0.34 / 0.37 | 0.00 / 0.00 | 0.72 / 0.91 | 24 |
+| the envelope stands up | verse | 0.52 | 0.59 / 0.73 | 0.54 / 0.69 | 0.52 / 0.80 | 0.48 / 0.50 | 0.19 / 0.65 | 0.41 / 0.58 | 48 |
+| hands off | build | 0.68 | 0.57 / 0.67 | 0.56 / 0.68 | 0.56 / 0.72 | 0.56 / 0.60 | 0.80 / 0.99 | 0.22 / 0.32 | 45 |
+| lift-off | drop | 0.88 | 0.62 / 0.71 | 0.52 / 0.68 | 0.46 / 0.69 | 0.71 / 0.72 | 0.00 / 0.00 | 0.01 / 0.03 | 57 |
+| the wind aloft | break | 0.24 | 0.35 / 0.59 | 0.51 / 0.68 | 0.21 / 0.62 | 0.32 / 0.56 | 0.19 / 0.65 | 0.76 / 0.93 | 0 |
+| the sun behind the hills | build | 0.64 | 0.71 / 0.80 | 0.49 / 0.68 | 0.67 / 0.86 | 0.47 / 0.59 | 0.68 / 0.80 | 0.55 / 0.88 | 66 |
+| the whole field | drop | 0.96 | 0.62 / 0.70 | 0.51 / 0.70 | 0.45 / 0.72 | 0.76 / 0.78 | 0.00 / 0.00 | 0.01 / 0.04 | 60 |
+| a field somewhere south | outro | 0.26 | 0.43 / 0.67 | 0.46 / 0.66 | 0.14 / 0.37 | 0.36 / 0.65 | 0.00 / 0.00 | 0.72 / 0.88 | 0 |
+| **whole track** | | | 0.56 / 0.72 | 0.52 / 0.70 | 0.42 / 0.72 | 0.52 / 0.77 | 0.14 / 0.69 | 0.38 / 0.90 | 36.6 |
+
 ## Moving Sands (`moving-sands`)
 
 Desert: the bass lifts the dune ripples and the blowing sand, the mids pace the caravan, the treble glitters in the sand, percussive accents throw short sand bursts and builds raise the wind.

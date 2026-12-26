@@ -1,0 +1,25 @@
+{
+  "uid": "fb4d408d1d7f49019ffa0d9681493603",
+  "name": "The Getaway BALLOON2",
+  "page": "https://sketchfab.com/3d-models/the-getaway-balloon2-fb4d408d1d7f49019ffa0d9681493603",
+  "author": {
+    "name": "KevinAz61",
+    "username": "KevinAz61",
+    "profile": "https://sketchfab.com/KevinAz61"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"The Getaway BALLOON2\" by KevinAz61 (https://sketchfab.com/3d-models/the-getaway-balloon2-fb4d408d1d7f49019ffa0d9681493603), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 93241,
+  "vertices": 61715,
+  "animations": 0,
+  "files": [
+    {
+      "path": "chequered-balloon.gltf.zip",
+      "md5": "5d6c3f33d2804a4b328c94d83a68c201",
+      "size": 3896368,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

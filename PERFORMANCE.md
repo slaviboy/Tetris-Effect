@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Dawn Patrol, balloons over the mist — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages dawn-patrol --settle 5000 --seconds 4` at `--progress 0.02` (night: the burners, the lights of the city, the light on the mist) and `--progress 1` (day: the sun, every balloon in the air), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T14-50-09-127Z.json` and `perf-2026-12-26T14-51-40-812Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 423 (6.9) · 1.4 | 355 (3.2) · 2.1 | 183 (5.8) · 3.8 | 177 (6.0) · 4.7 |
+| Night | WebGL 2 | 289 (4.3) | 253 (5.6) | 166 (6.9) | 158 (6.9) |
+| Day | WebGPU | 481 (2.3) · 1.4 | 405 (2.8) · 1.9 | 187 (5.7) · 3.7 | 173 (6.1) · 4.7 |
+| Day | WebGL 2 | 267 (4.4) | 233 (5.5) | 166 (6.5) | 142 (7.6) |
+
+565,000 to 805,000 triangles in 39 to 47 draw calls. All balloons of one level of detail are one draw call, and nothing casts a shadow: the light of the burners on the envelopes was worked out beforehand. Not measured: the Low and Medium presets, a QUAD.
+
 ## Ozymandias, sand and pyramids — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages ozymandias --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and its shadows, 2,748 stars and the Milky Way) and `--progress 1` (day: the sun, the white casing), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T13-46-01-570Z.json` and `perf-2026-12-26T13-47-52-999Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

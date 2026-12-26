@@ -1,0 +1,25 @@
+{
+  "uid": "634ed7a39d0e47179f060d41dcc2ea30",
+  "name": "Realistic HD Black poplar (90/105)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-black-poplar-90105-634ed7a39d0e47179f060d41dcc2ea30",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Black poplar (90/105)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-black-poplar-90105-634ed7a39d0e47179f060d41dcc2ea30), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 1221515,
+  "vertices": 1074881,
+  "animations": 0,
+  "files": [
+    {
+      "path": "black-poplar-90.gltf.zip",
+      "md5": "ae2b0930d9565ef78e4dca6081fe31e2",
+      "size": 72471360,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "sandia",
+  "title": "Elevation around 35.212, -106.6",
+  "author": "U.S. Geological Survey, 3D Elevation Program",
+  "license": "Public domain (U.S. government work)",
+  "page": "https://www.usgs.gov/3d-elevation-program",
+  "service": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+  "maps": [
+    "9 km to every side, a point every 8 m (EPSG:3857, bilinear, 32-bit metres)",
+    "26 km to every side, a point every 20 m (EPSG:3857, bilinear, 32-bit metres)",
+    "80 km to every side, a point every 80 m (EPSG:3857, bilinear, 32-bit metres)"
+  ],
+  "kept": ".cache/relief/ (git-ignored); scripts/build-relief.ts fetches it again",
+  "usedIn": "content/stages/dawn-patrol/textures/relief-*.webp"
+}
