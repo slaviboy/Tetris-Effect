@@ -242,7 +242,7 @@ export function distant(ctx: BaseAudioContext, o: AmbienceOut, t: number, buffer
 }
 
 /**
- * The Web's events: a cave under a ruin with webs across the arches. Mostly drips a long way off
+ * The events of `web` (Echo Hollow, once The Web): a cave under a ruin with webs across the arches. Mostly drips a long way off
  * (now and then the same drip a few times), sometimes a small insect, a silk creak, a rustle, a
  * pebble; rarely a far skitter, something large crawling far off, or a web humming. About a third
  * of the calls play nothing: the quiet between sounds belongs to the place.

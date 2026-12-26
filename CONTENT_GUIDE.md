@@ -465,7 +465,7 @@ Songs have structure (`intro`, `verse`, `build`, `drop`, `break`, `bridge`, `out
 | `vary` | Since SDK 1.7: random variation of the call's strength, ±share (0..1). |
 | `when` | Since SDK 1.7: `{ section, minIntensity, maxIntensity, calm }`. The call happens only in those sections, within that music intensity range, or (with `calm: true`) only while the music is calm. |
 
-Two actions are carried out by the environment itself, for any layer:
+Two actions are carried out by the environment itself, for any layer. They never reach a layer's `onCall`: for something of the layer's own take another one (`show`, `pass`, `burst`). A world whose events nobody can answer says so in the console when it is built, and `src/stages/worlds.test.ts` fails:
 
 - **`pulse`** takes `params` `{ target, amount, mode, attack, hold, release }`. The layer's reactive `target` swells by `amount` times the call's strength (`mode` `mul` by default, or `add`): it rises over `attack` seconds, holds for `hold` and settles over `release`. The swell is scaled by the target's Background intensity class.
 - **`wave`** takes `params` `{ strength }` (default 0.5). A front of light and motion rolls out from the board through the world, exactly like a clear's front, so every `clearWave` hookup answers it. It never heats the run and never takes a young clear front's slot.
@@ -961,6 +961,25 @@ Hundreds of real trees with all their twigs, and mist between them that shines r
 - **A giant is slow.** Something that is n times as large as the animal moves as much slower as the root of n: a stag eleven times his size walks at three tenths of the speed of his clip (`PACE` in `giant.ts`), and it is this that makes him large, more than his height does. His steps are as far apart as the clip says, his hoofs send rings, and he starts and stops within seconds.
 - **What he does** is a class of plain numbers without three.js (`giant.ts`), so that a test can live an hour with him in a moment. `stag.ts` only draws it. Whoever turns a bone after the mixer has moved it must put it back before the next `mixer.update`: the mixer writes only what has changed, and the turn would add up from frame to frame.
 - **A fine dark coat before a bright mist**: a rim of light on the side of the moon, and no more. A body that is as bright as the mist before which it stands looks like a ghost.
+
+### A web in the dew, through a lens held close
+
+A place no larger than a hand, as a lens sees it that is held close: one thing is sharp, and whatever stands before or behind it is spread into soft shapes and discs of light. The Web is the example: a wasp spider sits beside the board in a web that fills the view, among thistles and grasses. Dew grows on every thread through the night, until the sun shines through all of it.
+
+1. **`place.ts`** says what stands where, in units of the game's world (a centimetre of the meadow is 1.8 of them, `CM`), and what the lens does: it is sharp at `LENS.focus` from the eye, and what is `away` is spread over `spread(away)`. The web has a plane of its own: `worldOf` and `webOf` go there and back, `behind` is the place of the web one sees behind a place of the board.
+2. **`scripts/build-web.ts`** makes three things out of seven scans. `spider`: the animal, with joints in her legs. `thistle`: the one plant that stands in focus, with a third of its triangles. `meadow`: all plants as pictures (`scripts/tree-cards.ts`, as in the wood of The Veil) that are out of focus already, at three strengths: a little behind the web, further off, far away.
+3. **`orb.ts`** builds the web as its spider does: a frame, 38 radii, one sticky thread in 35 turns, and where the dew hangs on them. Pure numbers, so that a test can check them and a foot can look for a thread. `silk.ts` draws all threads in one call and all drops in another.
+4. **`dew.ts`** draws a drop: sharp it is a small lens itself, out of focus an even disc.
+
+- **Blur beforehand, not in every frame.** Blurring the finished picture costs every one of its points and smears what is sharp over its own edge. But a plant that stands still is always blurred alike: the builder spreads each of its points over the disc of the lens, weighed with how much of it the plant covers, and the further off it is, the smaller its picture may be.
+- **Thinner than a point of the screen** is drawn one point wide and so much fainter (`half` and `cover` in `silk.ts`, `wide` and `thin` in `dew.ts`). A thread never breaks into pieces and a small drop does not flicker.
+- **Silk is dark but for one place.** A glass thread shines only where it lies across the way from the light to the eye (`glint` in `silk.ts`). That alone draws the arcs of light in a web, and lets them wander when it swings.
+- **A drop is a lens** (`dropOf` in `air.ts`): it bends the line of sight as water does and asks the level's own sky what is there. So the whole meadow stands upside down in every drop, with the moon or the sun as a spark, at every hour, without a picture.
+- **One movement, two places.** `swing.ts` says how the web swings, in numbers for the spider's feet; `swung` in `air.ts` says the same in the shader for threads and drops. Change both. Whatever touches the web (`pluck`) sends a wave out along its threads, six of them at once at most; she feels a landing when its wave comes to her.
+- **Joints for a scan** (`scripts/spider-rig.ts`): the tips of the legs are what lies furthest from the head *along the skin*; rings of equal distance from a tip give the middle line of its leg; the joints are where that line is best broken into straight pieces. No hand work, and a test reads the finished model.
+- **Colours into the corners.** The pictures of such scans are cut into tens of thousands of scraps, and a simplified model shows a seam at each of them. A scan has a corner for every point one sees of it, so `build-web.ts` writes the colours into the corners (`_TINT`) and the model needs no picture at all.
+- **Eight feet on threads** (`gait.ts`): they go four and four, each looks for a thread near the place where it should stand (`foothold`), and steps ahead of a turn. She turns slowly, one radian a second: faster, and a hind leg goes through her abdomen. A test measures that gap. Look at a walk from close by before you believe it: `view-world.ts the-web close --at … --target … --fov 17 --stack 9`.
+- **A light behind the score** has to be calmed, or the numbers cannot be read (`CALM` in `air.ts`): straight ahead everything keeps about half its light, and to the left it only gets the rest back between 9 and 29 degrees. That way must be wide: over eleven degrees one saw its edge.
 
 ### Built-in line-clear recipes
 

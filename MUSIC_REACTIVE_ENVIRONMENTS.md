@@ -1600,42 +1600,44 @@ Measured on "Paper Wind" (136 BPM, first 92 s):
 
 ## The Web (`the-web`)
 
-The Web: the bass thickens the mist, the mids breathe through the webs, the treble lights the drifting silk dust, and section changes stir the spiders.
+A meadow at a lens's distance: the bass is the wind in the web and the grass, the middle of the music breathes in fireflies and in what glitters between the stems, the treble trembles in the dew. Her feet pluck the threads at the music's accents, and a drop of the music shakes some of the dew loose.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | mist.density | body | ×0.21 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | webs.breathe | motion | ×0.3 |
-| Medium (mids) | dust.turbulence | flux | ×0.3 |
-| Fine (treble) | dust.brightness | detail | ×0.4 |
-| Song structure | dust.brightness | intensity | ×0.3 |
-| Song structure | dust.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | web.wind | swell | ×0.55 |
+| Large (bass, slow) | meadow.bend | swell | ×0.7 |
+| Medium (mids) | web.shine | motion | ×0.12 |
+| Medium (mids) | sky.sparks | motion | ×0.4 |
+| Fine (treble) | web.glitter | shimmer | ×0.9 |
+| Fine (treble) | web.sheen | detail | ×0.5 |
+| Song structure | web.shine | intensity | ×0.22 |
+| Song structure | sky.sparks | intensity | ×0.3 |
+| Song structure | spider.rim | intensity | ×0.5 |
 
 | When | What | Limits |
 |---|---|---|
-| music section | spiders show {"kinds":["tremble"]} | chance 0.5, cooldown 45 s |
-| music drop | a wave through the world (0.35) | cooldown 45 s |
-| every 50–110 s | bats pass | cooldown 20 s |
+| music accent | spider show {"power":1} | cooldown 3 s |
+| music downbeat | spider show {"power":0.5} | chance 0.4, cooldown 6 s |
+| music phrase | web pass | cooldown 6 s |
+| music drop | web burst {"share":0.4} | cooldown 30 s |
+| every 8–19 s | web burst {"share":0.05} | cooldown 4 s |
 
-Class overrides: `webs.breathe` → motion.
+Class overrides: `web.wind` → motion, `web.glitter` → light, `web.shine` → light, `web.sheen` → light, `meadow.bend` → motion, `sky.sparks` → particles, `spider` → light.
 
 Measured on "Silk and Shadow" (58 BPM, first 281 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| moonlight through the rose window | intro | 0.10 | 0.57 / 0.99 | 0.53 / 0.89 | 0.25 / 0.63 | 0.16 / 0.21 | 0.00 / 0.00 | 1.00 / 1.00 | 0 |
-| the first threads | verse | 0.30 | 0.46 / 0.68 | 0.54 / 0.73 | 0.35 / 0.65 | 0.29 / 0.32 | 0.00 / 0.00 | 0.81 / 0.93 | 0 |
-| across the nave | verse | 0.46 | 0.45 / 0.68 | 0.53 / 0.68 | 0.31 / 0.60 | 0.37 / 0.39 | 0.21 / 0.71 | 0.63 / 0.76 | 0 |
-| something stirs above | build | 0.66 | 0.50 / 0.70 | 0.54 / 0.67 | 0.43 / 0.62 | 0.47 / 0.51 | 0.76 / 0.93 | 0.43 / 0.59 | 3.6 |
-| the weaver wakes | drop | 0.84 | 0.50 / 0.64 | 0.50 / 0.69 | 0.34 / 0.59 | 0.60 / 0.62 | 0.00 / 0.00 | 0.12 / 0.22 | 8.5 |
+| moonlight through the rose window | intro | 0.10 | 0.57 / 0.99 | 0.53 / 0.89 | 0.25 / 0.64 | 0.16 / 0.21 | 0.00 / 0.00 | 0.92 / 1.00 | 0 |
+| the first threads | verse | 0.30 | 0.46 / 0.68 | 0.54 / 0.73 | 0.35 / 0.66 | 0.29 / 0.32 | 0.00 / 0.00 | 0.80 / 0.93 | 1.2 |
+| across the nave | verse | 0.46 | 0.45 / 0.68 | 0.53 / 0.68 | 0.31 / 0.59 | 0.37 / 0.39 | 0.21 / 0.71 | 0.63 / 0.76 | 0 |
+| something stirs above | build | 0.66 | 0.50 / 0.70 | 0.54 / 0.67 | 0.43 / 0.62 | 0.47 / 0.50 | 0.76 / 0.93 | 0.43 / 0.59 | 0 |
+| the weaver wakes | drop | 0.84 | 0.50 / 0.64 | 0.50 / 0.69 | 0.34 / 0.59 | 0.60 / 0.62 | 0.00 / 0.00 | 0.12 / 0.23 | 10.9 |
 | hanging still | break | 0.20 | 0.47 / 0.70 | 0.25 / 0.66 | 0.16 / 0.54 | 0.27 / 0.48 | 0.00 / 0.00 | 0.83 / 0.99 | 0 |
 | deeper into the dark | bridge | 0.56 | 0.48 / 0.71 | 0.57 / 0.83 | 0.41 / 0.64 | 0.42 / 0.45 | 0.21 / 0.71 | 0.55 / 0.87 | 0 |
-| crowned in silk | drop | 0.92 | 0.51 / 0.66 | 0.52 / 0.67 | 0.36 / 0.59 | 0.64 / 0.68 | 0.00 / 0.00 | 0.07 / 0.33 | 18.1 |
-| back into shadow | outro | 0.26 | 0.38 / 0.65 | 0.42 / 0.61 | 0.23 / 0.54 | 0.35 / 0.59 | 0.00 / 0.00 | 0.69 / 0.85 | 0 |
-| **whole track** | | | 0.48 / 0.69 | 0.50 / 0.71 | 0.33 / 0.61 | 0.41 / 0.64 | 0.10 / 0.56 | 0.54 / 0.99 | 3.8 |
+| crowned in silk | drop | 0.92 | 0.51 / 0.66 | 0.52 / 0.67 | 0.36 / 0.60 | 0.64 / 0.68 | 0.00 / 0.00 | 0.08 / 0.34 | 12.7 |
+| back into shadow | outro | 0.26 | 0.38 / 0.65 | 0.42 / 0.61 | 0.23 / 0.54 | 0.35 / 0.57 | 0.00 / 0.00 | 0.69 / 0.85 | 0 |
+| **whole track** | | | 0.48 / 0.69 | 0.50 / 0.71 | 0.33 / 0.61 | 0.41 / 0.63 | 0.10 / 0.56 | 0.53 / 0.97 | 3.6 |
 
 ## Dark Storm (`dark-storm`)
 

@@ -1,0 +1,25 @@
+{
+  "uid": "c6b6129b93324ffdb027a6a9e5a62d74",
+  "name": "CC0 ヒメコバンソウ Lesser Quaking-grass, Briza minor",
+  "page": "https://sketchfab.com/3d-models/cc0-lesser-quaking-grass-briza-minor-c6b6129b93324ffdb027a6a9e5a62d74",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ヒメコバンソウ Lesser Quaking-grass, Briza minor\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-lesser-quaking-grass-briza-minor-c6b6129b93324ffdb027a6a9e5a62d74), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 130778,
+  "vertices": 65363,
+  "animations": 0,
+  "files": [
+    {
+      "path": "quaking-grass.gltf.zip",
+      "md5": "44d345d020bc116aa61663fe2c6c8755",
+      "size": 15214276,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

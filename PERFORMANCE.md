@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## The Web, a meadow in the dew — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages the-web --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and little dew) and `--progress 1` (morning: the sun in every drop), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T03-41-19-882Z.json` and `perf-2026-12-26T03-42-53-625Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 386 (3.3) · 1.5 | 422 (3.2) · 1.6 | 170 (6.4) · 4.3 | 179 (6.1) · 4.6 |
+| Night | WebGL 2 | 264 (4.6) | 249 (5.3) | 152 (7.4) | 167 (6.5) |
+| Morning | WebGPU | 432 (2.6) · 1.6 | 428 (2.8) · 1.7 | 168 (6.3) · 4.2 | 178 (5.9) · 4.7 |
+| Morning | WebGL 2 | 241 (6.5) | 219 (6.3) | 147 (7.7) | 140 (8.4) |
+
+About 490 thousand triangles in 41 to 49 draw calls: the spider with her eight legs of four pieces and the thistle are half of it. The web itself with all its threads is one call and the dew on it another; the plants out of focus are small pictures that were blurred beforehand. The ruin that was here before made 309 and 301 frames a second at the owner's screen size, on the same card. Not measured: the Low and Medium presets, a QUAD (every drop in the air, 84 more fireflies).
+
 ## The Veil, a drowned wood with a giant in it — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages the-veil --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and the lanterns) and `--progress 1` (morning sun), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T02-51-37-831Z.json` and `perf-2026-12-26T02-53-35-056Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

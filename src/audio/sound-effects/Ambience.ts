@@ -248,7 +248,7 @@ const PRESETS: Record<string, Preset> = {
       },
     },
   },
-  // The Web: still cave air and a low room tone under a ruin, wind moaning faintly through two
+  // Echo Hollow (once The Web): still cave air and a low room tone under a ruin, wind moaning faintly through two
   // stone arches, a fine hiss of moving air. Events (ambienceVoices.webEvent) are sparse and varied
   // and often nothing at all: far drips in the cave's echo, a small insect, a silk creak, a rustle,
   // a pebble; rarely a far skitter, something large crawling far off, a web humming.

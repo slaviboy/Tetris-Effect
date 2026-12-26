@@ -1,0 +1,25 @@
+{
+  "uid": "32cb8755d8604d2bb78670c6e8654541",
+  "name": "CC0 アキノエノコログサ Giant Foxtail, Setaria faberi",
+  "page": "https://sketchfab.com/3d-models/cc0-giant-foxtail-setaria-faberi-32cb8755d8604d2bb78670c6e8654541",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 アキノエノコログサ Giant Foxtail, Setaria faberi\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-giant-foxtail-setaria-faberi-32cb8755d8604d2bb78670c6e8654541), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 123531,
+  "vertices": 61938,
+  "animations": 0,
+  "files": [
+    {
+      "path": "giant-foxtail.gltf.zip",
+      "md5": "e8913d5ddd9ce281e02fca37fa0f31c2",
+      "size": 12159848,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

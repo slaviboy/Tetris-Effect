@@ -1,0 +1,25 @@
+{
+  "uid": "99f88f1b9a6b4313bc2380addee29791",
+  "name": "CC0 ススキ Chinese Silver Grass, M. sinensis",
+  "page": "https://sketchfab.com/3d-models/cc0-chinese-silver-grass-m-sinensis-99f88f1b9a6b4313bc2380addee29791",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ススキ Chinese Silver Grass, M. sinensis\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-chinese-silver-grass-m-sinensis-99f88f1b9a6b4313bc2380addee29791), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 286429,
+  "vertices": 142922,
+  "animations": 0,
+  "files": [
+    {
+      "path": "silver-grass.gltf.zip",
+      "md5": "e1dfad084add9a38d9c5cae06a56ca5b",
+      "size": 30303801,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "c666d60498944b48a5cfff026f19244a",
+  "name": "CC0 キツネアザミ Kitsune Thistle, Hemisteptia lyrata",
+  "page": "https://sketchfab.com/3d-models/cc0-kitsune-thistle-hemisteptia-lyrata-c666d60498944b48a5cfff026f19244a",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 キツネアザミ Kitsune Thistle, Hemisteptia lyrata\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-kitsune-thistle-hemisteptia-lyrata-c666d60498944b48a5cfff026f19244a), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 398152,
+  "vertices": 198884,
+  "animations": 0,
+  "files": [
+    {
+      "path": "kitsune-thistle.gltf.zip",
+      "md5": "fcedbb7d47f0c1f8d597ee04a0af8fe9",
+      "size": 38716078,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

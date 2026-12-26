@@ -102,6 +102,7 @@ export class StageEnvironment {
     }
     env.wireBindings();
     env.wireSectionStates();
+    env.checkCalls();
     env.trackTargets();
     for (const w of env.warnings) console.warn(`[stage ${manifest.id}]`, w);
     env.setPresence(0);
@@ -169,6 +170,23 @@ export class StageEnvironment {
       // A layer left out at this detail level is not an error.
       const declared = this.manifest.environment.layers.some((l) => state.layer === '*' || state.layer === l.id || state.layer === `type:${l.type}`);
       if (wired === 0 && (!declared || this.select(state.layer).length > 0)) this.warnings.push(`section state: no layer "${state.layer}" exposes "${state.target}"`);
+    }
+  }
+
+  /** A call that no layer can answer would otherwise pass in silence, every time its moment comes. */
+  private checkCalls(): void {
+    for (const e of [...this.manifest.events, ...this.living.events]) {
+      // The host rolls a wave out itself.
+      if (e.action === 'wave') continue;
+      const named = this.select(e.layer);
+      if (named.length === 0) {
+        // A layer left out at this detail level is not an error.
+        const declared = this.manifest.environment.layers.some((l) => e.layer === '*' || e.layer === l.id || e.layer === `type:${l.type}`);
+        if (!declared) this.warnings.push(`event "${e.on}": there is no layer "${e.layer}"`);
+      } else if (e.action === 'pulse') {
+        const target = e.params.target;
+        if (!named.some((b) => typeof target === 'string' && b.component.reactive?.[target])) this.warnings.push(`event "${e.on}" pulses "${String(target)}" of layer "${e.layer}", which it does not offer`);
+      } else if (!named.some((b) => b.component.onCall)) this.warnings.push(`event "${e.on}" calls layer "${e.layer}" (${e.action}), which answers no calls`);
     }
   }
 

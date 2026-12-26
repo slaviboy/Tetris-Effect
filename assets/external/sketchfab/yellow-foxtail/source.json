@@ -1,0 +1,25 @@
+{
+  "uid": "eabfb3f6997b46018a5666ea98604162",
+  "name": "CC0 キンエノコロ Yellow Foxtail, Setaria pumila",
+  "page": "https://sketchfab.com/3d-models/cc0-yellow-foxtail-setaria-pumila-eabfb3f6997b46018a5666ea98604162",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 キンエノコロ Yellow Foxtail, Setaria pumila\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-yellow-foxtail-setaria-pumila-eabfb3f6997b46018a5666ea98604162), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 105908,
+  "vertices": 52932,
+  "animations": 0,
+  "files": [
+    {
+      "path": "yellow-foxtail.gltf.zip",
+      "md5": "60efe8bf5c043027a6ed4cb5c706fa8d",
+      "size": 6825674,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

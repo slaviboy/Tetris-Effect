@@ -4088,136 +4088,100 @@
   "layers": [
    {
     "id": "sky",
-    "type": "sky"
+    "type": "webSky"
    },
    {
-    "id": "ruins",
-    "type": "webRuins"
+    "id": "meadow",
+    "type": "webMeadow"
    },
    {
-    "id": "webs",
-    "type": "webWebs"
+    "id": "thistle",
+    "type": "webThistle"
    },
    {
-    "id": "spiders",
-    "type": "webSpiders"
+    "id": "spider",
+    "type": "webSpider"
    },
    {
-    "id": "bats",
-    "type": "model"
-   },
-   {
-    "id": "mist",
-    "type": "webMist"
-   },
-   {
-    "id": "dust",
-    "type": "particles"
+    "id": "web",
+    "type": "webSilk"
    }
   ],
   "targets": [
    {
     "layer": "sky",
-    "type": "sky",
-    "target": "glow",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
+    "type": "webSky",
+    "target": "exposure",
     "cls": "none"
    },
    {
-    "layer": "webs",
-    "type": "webWebs",
-    "target": "breathe",
-    "cls": "motion"
+    "layer": "sky",
+    "type": "webSky",
+    "target": "sparks",
+    "cls": "particles"
    },
    {
-    "layer": "bats",
-    "type": "model",
+    "layer": "meadow",
+    "type": "webMeadow",
     "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "bats",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
+    "layer": "meadow",
+    "type": "webMeadow",
+    "target": "bend",
+    "cls": "motion"
    },
    {
-    "layer": "bats",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "mist",
-    "type": "webMist",
-    "target": "density",
-    "cls": "atmosphere"
-   },
-   {
-    "layer": "dust",
-    "type": "particles",
+    "layer": "thistle",
+    "type": "webThistle",
     "target": "brightness",
-    "cls": "particles"
+    "cls": "light"
    },
    {
-    "layer": "dust",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
+    "layer": "spider",
+    "type": "webSpider",
+    "target": "brightness",
+    "cls": "light"
    },
    {
-    "layer": "dust",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
+    "layer": "spider",
+    "type": "webSpider",
+    "target": "rim",
+    "cls": "light"
    },
    {
-    "layer": "dust",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
+    "layer": "web",
+    "type": "webSilk",
+    "target": "sheen",
+    "cls": "light"
    },
    {
-    "layer": "dust",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "dust",
-    "type": "particles",
-    "target": "presence",
+    "layer": "web",
+    "type": "webSilk",
+    "target": "drops",
     "cls": "none"
+   },
+   {
+    "layer": "web",
+    "type": "webSilk",
+    "target": "glitter",
+    "cls": "light"
+   },
+   {
+    "layer": "web",
+    "type": "webSilk",
+    "target": "shine",
+    "cls": "light"
+   },
+   {
+    "layer": "web",
+    "type": "webSilk",
+    "target": "wind",
+    "cls": "motion"
    }
   ],
-  "events": [
-   "section:drop -> spiders.show",
-   "section:build -> spiders.show",
-   "b2b -> spiders.show"
-  ],
+  "events": [],
   "warnings": []
  },
  "dark-storm": {

@@ -1,0 +1,25 @@
+{
+  "uid": "c08288875ebe4d339421f02f70f0c58f",
+  "name": "CC0 ノアザミ Japanese Thistle, Cirsium japonicum",
+  "page": "https://sketchfab.com/3d-models/cc0-japanese-thistle-cirsium-japonicum-c08288875ebe4d339421f02f70f0c58f",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ノアザミ Japanese Thistle, Cirsium japonicum\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-japanese-thistle-cirsium-japonicum-c08288875ebe4d339421f02f70f0c58f), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 511657,
+  "vertices": 350687,
+  "animations": 0,
+  "files": [
+    {
+      "path": "japanese-thistle.gltf.zip",
+      "md5": "fdc37070a8b5f661df55050d8d7631d4",
+      "size": 39275671,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

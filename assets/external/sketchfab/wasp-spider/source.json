@@ -1,0 +1,25 @@
+{
+  "uid": "d05e362c140247ce8a766d55d7b2846c",
+  "name": "CC0 ナガコガネグモ 🕷️ ♀ Orb-weaver Spider",
+  "page": "https://sketchfab.com/3d-models/cc0-orb-weaver-spider-d05e362c140247ce8a766d55d7b2846c",
+  "author": {
+    "name": "ffish.asia / floraZia.com",
+    "username": "ffishAsia-and-floraZia",
+    "profile": "https://sketchfab.com/ffishAsia-and-floraZia"
+  },
+  "licence": "CC0 Public Domain",
+  "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution": "\"CC0 ナガコガネグモ 🕷️ ♀ Orb-weaver Spider\" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-orb-weaver-spider-d05e362c140247ce8a766d55d7b2846c), CC0 Public Domain",
+  "downloaded": "2026-12-26",
+  "faces": 148490,
+  "vertices": 74239,
+  "animations": 0,
+  "files": [
+    {
+      "path": "wasp-spider.gltf.zip",
+      "md5": "8a3577120b0c2c6479f96dc04e26faa6",
+      "size": 15017358,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

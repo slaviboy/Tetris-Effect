@@ -1,22 +1,20 @@
 import { defineStage, type ComponentFactory } from '@prismfall/sdk';
 import { silkUnravel, webArrival } from './effects';
-import { webMist } from './mist';
-import { webRuins } from './ruins';
-import { webSpiders } from './spiders';
-import { webWebs } from './webs';
+import { meadowLayer } from './meadow';
+import { thistleLayer } from './plants';
+import { silkLayer } from './silk';
+import { skyLayer } from './sky';
+import { spiderLayer } from './spider';
 
 /**
- * The Web: a content-only world. A collapsed gothic chapel and the caves beneath it under a broken
- * roof and a cold moon, enormous procedural orb webs, and giant spiders (real rigged models) that
- * crawl the walls and ceilings, hang on silk, cross the far ledges as shadows on the fog, and watch
- * from the dark with clusters of eyes. Everything goes through the public SDK; the components live
- * in this folder.
+ * The Web: a corner of a meadow as an insect sees it. An orb web fills the view, hung with the dew
+ * of the night, and in its middle sits the one who built it. Every layer shares one air (`air.ts`):
+ * the hour and its light, the dew, what touches the web, and what the lens is not focused on.
  */
 export default defineStage({
-  sdkVersion: '1.5.0',
+  sdkVersion: '1.14.0',
   register(sdk) {
-    const components = [webRuins, webWebs, webSpiders, webMist];
-    for (const c of components) sdk.components.register(c as unknown as ComponentFactory);
+    for (const layer of [skyLayer, meadowLayer, thistleLayer, spiderLayer, silkLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(silkUnravel);
     sdk.transitions.register(webArrival);
   },

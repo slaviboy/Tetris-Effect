@@ -142,6 +142,27 @@ describe('stage environment: sections, section states and call-ins', () => {
     expect(env.warnings).toEqual([`layer "b" binds "lamp", which it does not offer`]);
     env.dispose();
   });
+
+  it('warns about events that no layer can answer', async () => {
+    const deaf: ComponentFactory<Record<string, never>> = { type: 'testDeaf', version: 1, description: 'takes no calls', schema: z.object({}), create: () => ({ object: new Group(), reactive: { glow: { value: 1 } }, dispose: () => undefined }) };
+    registries.components.register(deaf as unknown as ComponentFactory);
+    const on = (layer: string, action: string, params = {}) => ({ layer, on: 'levelUp', action, params });
+    const own = stageManifestSchema.parse({
+      ...manifest,
+      sectionStates: undefined,
+      environment: { layers: [...manifest.environment.layers, { id: 'deaf', type: 'testDeaf', params: {} }, { id: 'fine', type: 'testDeaf', params: {}, minDetail: 'ultra' }] },
+      // These are answered: a call to a layer that takes calls, a pulse of what a layer offers, a wave, a layer left out at this detail level.
+      events: [on('a', 'burst'), on('deaf', 'pulse', { target: 'glow' }), on('type:testProbe', 'pulse', { target: 'level' }), on('*', 'wave'), on('fine', 'show'), on('deaf', 'show'), on('deaf', 'pulse', { target: 'heat' }), on('a', 'pulse'), on('nobody', 'pass')],
+    });
+    const env = await StageEnvironment.build(own, context());
+    expect(env.warnings).toEqual([
+      'event "levelUp" calls layer "deaf" (show), which answers no calls',
+      'event "levelUp" pulses "heat" of layer "deaf", which it does not offer',
+      'event "levelUp" pulses "undefined" of layer "a", which it does not offer',
+      'event "levelUp": there is no layer "nobody"',
+    ]);
+    env.dispose();
+  });
 });
 
 describe('layers that follow one another (SDK 1.10)', () => {

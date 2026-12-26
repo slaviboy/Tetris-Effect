@@ -95,8 +95,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'savanna-dawn': { settle: 36 },
   // The giant before the moon, as every run begins; it is the picture the world is known by.
   'the-veil': { progress: 0.03, settle: 12, earned: true },
-  // The spider out of its gate.
-  'the-web': { settle: 145 },
+  // The sun comes: every drop of the web is lit, the sky over it still violet.
+  'the-web': { progress: 0.38, settle: 16, earned: true },
   // The hunter comes out of the ferns, the giants on the far bank, the flyers over the volcano.
   'valley-of-giants': { settle: 64 },
   // These four keep a dark space behind the board and close it only where there is no run.

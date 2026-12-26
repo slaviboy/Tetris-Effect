@@ -140,6 +140,8 @@ Only **CC0, CC BY and CC BY-SA** can be used (never NonCommercial or NoDerivativ
 - **Bad signs:** the name of a game, a film or a shop; an uploader with hundreds of models in every style; no word on where it comes from; parts numbered as a studio numbers them; exactly the face count of a known model. `about` points out the words, but you have to read the page yourself.
 - When in doubt, leave it. Several good-looking models were thrown away here for this alone.
 
+**Authors who have proved good:** ffishAsia-and-floraZia (CC0: hundreds of scans of real fishes, insects, spiders, flowers and grasses; a cube of colours lies beside each of them, and the animals have no skeleton), PlantCatalog (CC BY: trees and bushes after botanical models, each in many ages), WildMesh 3D (CC BY: animals with many clips), Poly Haven (CC0). `models.ts search` finds more; read each page all the same.
+
 Look for: realistic, under about 500,000 faces, textures that hold up at the size you need, and for an animal a skeleton with a walk and something to do when it stands. A clean model without a skeleton beats a rigged one of unclear origin (7.4).
 
 Other clean sources, with a script each: **Poly Haven** (CC0: `fetch-polyhaven.ts`, `fetch-polyhaven-textures.ts`, `fetch-panorama.ts`), **NASA** and **USGS** (public domain; `space_assets.py`, `ink_and_water_mountains.py`). Every download goes into `assets/external/<source>/<name>/` with a `source.json` (address, author, licence, date, MD5); git keeps the `source.json`, not the archive.
@@ -175,6 +177,8 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a room, or stands in one that is lit by its own fires and lamps | `scripts/build-forge.ts` and `scripts/light.ts`: they keep what is seen from the viewer's place and work the light of every lamp into the corners ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A room and its own fires") |
 | is a whole place out of doors, photographed from the air | `scripts/build-eruption.ts` and `scripts/geotiff.ts`: they lay it into the real country round it, whose heights they fetch from a public map ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A scanned place in real land, and lava that runs") |
 | is a wood of bare trees, all fine twigs | `scripts/build-veil.ts` and `scripts/tree-cards.ts`: the near ones as light models, all others as pictures that keep the finest twig and take the light of the level ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A wood in mist, and a giant in it") |
+| is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |
+| shows a net of fine seams once it is made lighter: its picture is cut into thousands of scraps | the same script writes the colours of the picture into the corners of the model, which then needs no picture |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |

@@ -22,6 +22,7 @@
  * setting "Animals and objects").
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
  * with `--size 1920x810 --frames 6 --columns 2`.
+ * `--stack <rows>` sets how high the blocks lie: 17 shows what a world does when it gets tight.
  *
  * It bundles src/devtools/worldViewer.ts with that one world's files, serves the repository's
  * content folder on a free port of this machine only, and closes everything when it is done.
@@ -44,7 +45,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -164,6 +165,8 @@ try {
     await sheet.close();
     console.log(`  ${file}`);
   };
+  /** How many rows of blocks lie on the board: what a shot has, or `--stack`. */
+  const rows = (usual: number): number => Number(flag('stack') || usual);
   const callIn = async (): Promise<void> => {
     const [layer, action] = (flag('call') ?? '').split('.');
     if (!layer || !action) return;
@@ -171,10 +174,10 @@ try {
   };
   const plain: Record<string, ViewerState> = {
     menu: { progress: null, board: false, stack: 0 },
-    night: { progress: 0, board: true, stack: 7, section: 'verse' },
-    dawn: { progress: 0.33, board: true, stack: 7, section: 'verse' },
-    day: { progress: 0.95, board: true, stack: 7, section: 'verse' },
-    drop: { progress: 0.6, board: true, stack: 7, section: 'drop' },
+    night: { progress: 0, board: true, stack: rows(7), section: 'verse' },
+    dawn: { progress: 0.33, board: true, stack: rows(7), section: 'verse' },
+    day: { progress: 0.95, board: true, stack: rows(7), section: 'verse' },
+    drop: { progress: 0.6, board: true, stack: rows(7), section: 'drop' },
   };
   for (const shot of shots) {
     if (plain[shot]) {
@@ -184,18 +187,18 @@ try {
     } else if (shot === 'hours') {
       const frames: string[] = [];
       for (const progress of (flag('hours') || '0,0.2,0.4,0.6,0.8,1').split(',').map(Number)) {
-        await set({ progress, board: true, stack: 7, section: 'verse' });
+        await set({ progress, board: true, stack: rows(7), section: 'verse' });
         await advance(settle, 20);
         frames.push(await picture());
       }
       await together('hours', frames);
     } else if (shot === 'drift') {
-      await set({ progress: 0.5, board: true, stack: 6, section: 'verse' });
+      await set({ progress: Number(flag('progress') || 0.5), board: true, stack: rows(6), section: 'verse' });
       await advance(settle, 20);
       await strip('drift', Number(flag('step') || 0.5), 20);
     } else if (shot === 'close') {
       const progress = Number(flag('progress') || 0.95);
-      await set({ progress, board: flag('board') !== undefined, stack: flag('board') !== undefined ? 7 : 0, section: 'verse' });
+      await set({ progress, board: flag('board') !== undefined, stack: flag('board') !== undefined || flag('stack') !== undefined ? rows(7) : 0, section: 'verse' });
       const layer = flag('layer') || undefined;
       const fov = Number(flag('fov') || 35);
       await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), layer ? { layer, child: Number(flag('child') || 0), offset: triple('offset', [8, 2, 0]), look: triple('look', [0, argv.includes('--centre') ? 0 : 1.5, 0]), centre: argv.includes('--centre'), fov } : { position: triple('at', [0, 1.5, 31]), target: triple('target', [0, 0, 0]), fov });
@@ -208,12 +211,12 @@ try {
       }
       await page.evaluate(() => (window as unknown as Win).viewer.camera(null));
     } else if (shot === 'call') {
-      await set({ progress: Number(flag('progress') || 0.6), board: true, stack: 7, section: 'verse' });
+      await set({ progress: Number(flag('progress') || 0.6), board: true, stack: rows(7), section: 'verse' });
       await advance(settle, 20);
       await callIn();
       await strip(`call-${flag('call')}`, Number(flag('step') || 1), 30);
     } else if (shot === 'lock' || shot === 'clear' || shot === 'quad') {
-      await set({ progress: Number(flag('progress') || 0.45), board: true, stack: 9, section: 'verse' });
+      await set({ progress: Number(flag('progress') || 0.45), board: true, stack: rows(9), section: 'verse' });
       await advance(settle, 20);
       await page.evaluate((n) => (window as unknown as Win).viewer.drop(n), shot === 'lock' ? 0 : shot === 'clear' ? 2 : 4);
       await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);

@@ -790,9 +790,9 @@ In game, use the material preset `keep` for `pyramidStone` to show the textures.
 | Licence | CC0 1.0 (https://polyhaven.com/license) |
 | Attribution requirements | None (credited anyway) |
 | Modifications | `assets/blender/scripts/import_external.py` (as `scripts/process-external.ts` runs it): decimated to 4,000 to 6,000 triangles (Boulder 01 keeps 28,124), origin at the bottom centre, textures capped at 1024 px; Rock Moss Set 01 split into six rocks; glTF-Transform optimise (meshopt, WebP). Contact sheets in `assets/blender/exports/scans/<id>.preview.png` |
-| Final format | `content/stages/the-veil/models/dead_tree_trunk_02.glb`, `rock_moss_set_01.glb`, `root_cluster_02.glb`; the other three are not in the game any more |
+| Final format | `content/stages/the-veil/models/rock_moss_set_01.glb`; the other five are not in the game any more |
 | Animation | None |
-| Used by | The Web (trunk, roots and rocks) and Ancient Garden (the rocks); The Veil itself had all six until December 2026. The downloads are git-ignored (restored by `scripts/fetch-polyhaven.ts`); only `source.json` is committed |
+| Used by | Ancient Garden (the rocks); The Veil had all six and The Web three of them until December 2026. The downloads are git-ignored (restored by `scripts/fetch-polyhaven.ts`); only `source.json` is committed |
 
 ### The Veil creatures, dead trees, ruins and monuments (`strider.glb`, `hollow.glb`, `colossus.glb`, `ray.glb`, `trees.glb`, `ruins.glb`, `monuments.glb`, original)
 
