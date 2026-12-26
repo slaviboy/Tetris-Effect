@@ -98,9 +98,10 @@ Run with the box unticked, it is a clean-machine check that the pushed code inst
 **Before ever publishing it**, all of these must be done, in this order:
 
 1. The owner decides to make the game public and rewrites the [Rules](#rules) above.
-2. The two fan-made placeholders are replaced, because their licence covers this personal build only ([ASSET_LICENSES.md](ASSET_LICENSES.md)):
-   - the T-800 walking machines in Red Horizon;
-   - the Barad-dûr tower in The Warden's Spire.
+2. The three placeholders are replaced, or cleared with their authors, because they are good for this personal build only ([ASSET_LICENSES.md](ASSET_LICENSES.md)):
+   - the T-800 walking machines in Red Horizon (fan-made);
+   - the Barad-dûr tower in The Warden's Spire (fan-made);
+   - the statue of Christ in Open Arms (made out of two models of Google Earth whose authors are not named, under the GPL).
 3. The game gets a name of its own ([branding.ts](src/config/branding.ts) says where it stands): "Tetris Effect" is the title of a commercial game and a trademark of its owners, fine on one private machine and not beyond it.
 4. Every other entry in [ASSET_LICENSES.md](ASSET_LICENSES.md) is checked for terms that rule out public redistribution.
 5. Settings → Pages → Source: **GitHub Actions**.

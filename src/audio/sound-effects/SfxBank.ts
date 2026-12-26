@@ -49,6 +49,8 @@ export const SFX_IDS = [
   'crawl',
   'silk',
   'webHum',
+  'firework',
+  'crackle',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 
@@ -68,6 +70,8 @@ const BUS: Partial<Record<SfxId, SfxBus>> = {
   crawl: 'stage',
   silk: 'stage',
   webHum: 'stage',
+  firework: 'stage',
+  crackle: 'stage',
   menuMove: 'ui',
   menuSelect: 'ui',
   menuConfirm: 'ui',
@@ -244,6 +248,8 @@ const RECIPES: Record<SfxId, Recipe> = {
   silk: materialOnly(1.5),
   // In the music's key (the world-sound player transposes it): only a natural waver.
   webHum: materialOnly(0.12),
+  firework: materialOnly(1.5),
+  crackle: materialOnly(1),
 };
 
 /** Peak ceiling of every rendered effect (dBFS): layered transients never clip before the mix. */

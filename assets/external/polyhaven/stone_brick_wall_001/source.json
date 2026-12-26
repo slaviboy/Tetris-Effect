@@ -1,0 +1,40 @@
+{
+  "id": "stone_brick_wall_001",
+  "name": "Stone Brick Wall 001",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/stone_brick_wall_001",
+  "api": {
+    "info": "https://api.polyhaven.com/info/stone_brick_wall_001",
+    "files": "https://api.polyhaven.com/files/stone_brick_wall_001"
+  },
+  "authors": {
+    "Dimitrios Savva": "Photography",
+    "Rico Cilliers": "Processing"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2500,
+    2500
+  ],
+  "resolution": "1k",
+  "filesHash": "47f7ec5ea40d1c4a247f45adf2e0c83cca72eee6",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "stone_brick_wall_001_diffuse_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_diff_1k.jpg",
+      "size": 259947,
+      "md5": "fe05d5a4be3e01e7d922e7e935d8dfd9"
+    },
+    {
+      "map": "nor_gl",
+      "path": "stone_brick_wall_001_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/stone_brick_wall_001/stone_brick_wall_001_nor_gl_1k.jpg",
+      "size": 355904,
+      "md5": "a389d00861e02eef39967dde975a8af4"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

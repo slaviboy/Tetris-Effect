@@ -116,6 +116,14 @@ test.describe('choosing a world by its card', () => {
       await expect.poll(() => inView(page), { timeout: 3000 }).toBe(true);
     }
     await page.keyboard.press('ArrowDown');
+    if (ids.length % columns === 1) {
+      // A last row of one card has none in this column: the way down leads to that card, and round to the first from there.
+      expect(await at()).toBe(ids.length - 1);
+      await expect.poll(() => inView(page), { timeout: 3000 }).toBe(true);
+      await page.keyboard.press('ArrowDown');
+      expect(await at()).toBe(0);
+      await page.keyboard.press('ArrowRight');
+    }
     expect(await at()).toBe(1);
     await expect.poll(() => inView(page), { timeout: 3000 }).toBe(true);
 

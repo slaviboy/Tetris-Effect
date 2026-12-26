@@ -1,0 +1,39 @@
+{
+  "id": "granite_tile_04",
+  "name": "Granite Tile 04",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/granite_tile_04",
+  "api": {
+    "info": "https://api.polyhaven.com/info/granite_tile_04",
+    "files": "https://api.polyhaven.com/files/granite_tile_04"
+  },
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2000,
+    2000
+  ],
+  "resolution": "1k",
+  "filesHash": "bfab4c2c5a9dfa333c9aa39058706283f25d9128",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "granite_tile_04_diffuse_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_04/granite_tile_04_diff_1k.jpg",
+      "size": 918404,
+      "md5": "595d91a7ea4a3c4f9ba63186b070a2a4"
+    },
+    {
+      "map": "nor_gl",
+      "path": "granite_tile_04_nor_gl_1k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/granite_tile_04/granite_tile_04_nor_gl_1k.jpg",
+      "size": 677810,
+      "md5": "93cbb06b6a7a9fad7771589964b3c282"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

@@ -1,10 +1,13 @@
 import type { Page } from '@playwright/test';
 import { test, expect, openMenu, hooks } from './fixtures';
 
+/** More steps than any choice row has choices: the row of the music has one for every track of every world. */
+const ONCE_ROUND = 500;
+
 /** Steps a choice row forward (its "›" arrow) until its value reads `label`. */
 async function choose(page: Page, testId: string, label: RegExp): Promise<void> {
   const row = page.getByTestId(testId);
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < ONCE_ROUND; i++) {
     if (label.test((await row.locator('.choice-value').textContent()) ?? '')) return;
     await row.locator('.choice-arrow').last().click();
   }

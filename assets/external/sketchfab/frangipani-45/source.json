@@ -1,0 +1,25 @@
+{
+  "uid": "eea2985deb204421a2122e6c6512ffe9",
+  "name": "Realistic HD Frangipani tree (45/50)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-frangipani-tree-4550-eea2985deb204421a2122e6c6512ffe9",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Frangipani tree (45/50)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-frangipani-tree-4550-eea2985deb204421a2122e6c6512ffe9), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 250725,
+  "vertices": 154633,
+  "animations": 0,
+  "files": [
+    {
+      "path": "frangipani-45.gltf.zip",
+      "md5": "23b4511402caa1d99fd18c36e2b03f06",
+      "size": 13437536,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

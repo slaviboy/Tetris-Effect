@@ -346,6 +346,54 @@ Measured on "Lighter than Air" (96 BPM, first 210 s):
 | a field somewhere south | outro | 0.26 | 0.43 / 0.67 | 0.46 / 0.66 | 0.14 / 0.37 | 0.36 / 0.65 | 0.00 / 0.00 | 0.72 / 0.88 | 0 |
 | **whole track** | | | 0.56 / 0.72 | 0.52 / 0.70 | 0.42 / 0.72 | 0.52 / 0.77 | 0.14 / 0.69 | 0.38 / 0.90 | 36.6 |
 
+## Open Arms (`open-arms`)
+
+The city hears the music. Its lamps burn up with the bass, the farthest ones glitter with the treble, the cars go faster when it does; the stars twinkle, and the lagoon stirs. With every phrase somebody fires a shell over the water, a new part of the piece brings two, and when it breaks out four go up at once and the floodlight of the statue changes its colour. Once the sun is up the shells wait for the player's lines.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | city.lamps | body | ×0.3 |
+| Large (bass, slow) | city.windows | swell | ×0.22 |
+| Large (bass, slow) | city.mirror | swell | ×0.2 |
+| Large (bass, slow) | lamps.light | body | ×0.25 |
+| Large (bass, slow) | summit.back | swell | ×0.28 |
+| Large (bass, slow) | summit.side | body | ×0.12 |
+| Large (bass, slow) | fireworks.light | swell | ×0.15 |
+| Medium (mids) | city.shimmer | motion | ×0.6 |
+| Medium (mids) | lamps.pace | motion | ×0.6 |
+| Medium (mids) | wood.sway | detail | ×0.7 |
+| Fine (treble) | lamps.twinkle | shimmer | ×0.9 |
+| Fine (treble) | summit.posts | shimmer | ×0.25 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Beat | city.lamps | beat | ×0.08 |
+| Song structure | sky.cloud | intensity | ×0.2 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | fireworks burst {"count":4} | cooldown 20 s |
+| music peak | fireworks burst {"count":3} | cooldown 30 s |
+| music section | fireworks burst {"count":2} | cooldown 12 s |
+| music phrase | fireworks burst {"count":1} | cooldown 9 s |
+| music drop | summit show | cooldown 20 s |
+| every 24–50 s | fireworks burst {"count":1} | cooldown 14 s |
+
+Class overrides: `air.lamps` → light, `air.windows` → light, `air.floods` → light, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `city.exposure` → light, `city.lamps` → light, `city.windows` → light, `city.glow` → light, `city.mirror` → light, `city.shimmer` → motion, `lamps.light` → light, `lamps.cars` → light, `lamps.twinkle` → light, `lamps.pace` → motion, `summit.exposure` → light, `summit.front` → light, `summit.side` → light, `summit.back` → light, `summit.posts` → light, `summit.shine` → light, `wood.light` → light, `wood.sway` → motion, `fireworks.light` → particles, `fireworks.glow` → light, `fireworks.smoke` → atmosphere.
+
+Measured on "Open Arms" (100 BPM, first 211 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| an hour before midnight | intro | 0.20 | 0.59 / 0.95 | 0.58 / 0.92 | 0.55 / 0.73 | 0.23 / 0.29 | 0.00 / 0.00 | 0.80 / 0.93 | 15.6 |
+| over the lagoon | verse | 0.40 | 0.59 / 0.67 | 0.52 / 0.71 | 0.57 / 0.74 | 0.41 / 0.43 | 0.00 / 0.00 | 0.55 / 0.74 | 45.3 |
+| the streets fill up | verse | 0.56 | 0.57 / 0.65 | 0.57 / 0.67 | 0.47 / 0.76 | 0.51 / 0.53 | 0.18 / 0.65 | 0.33 / 0.47 | 53.1 |
+| ten, nine, eight | build | 0.70 | 0.54 / 0.73 | 0.51 / 0.71 | 0.50 / 0.77 | 0.54 / 0.58 | 0.68 / 0.80 | 0.25 / 0.28 | 37.5 |
+| midnight | drop | 0.90 | 0.58 / 0.67 | 0.55 / 0.66 | 0.51 / 0.71 | 0.72 / 0.74 | 0.00 / 0.00 | 0.01 / 0.04 | 65.6 |
+| seen from the mountain | break | 0.22 | 0.50 / 0.72 | 0.51 / 0.68 | 0.25 / 0.65 | 0.34 / 0.62 | 0.18 / 0.64 | 0.73 / 0.89 | 0 |
+| the way down | build | 0.68 | 0.71 / 0.79 | 0.58 / 0.70 | 0.69 / 0.95 | 0.47 / 0.62 | 0.68 / 0.80 | 0.55 / 0.86 | 68.7 |
+| a new year | drop | 0.98 | 0.57 / 0.65 | 0.53 / 0.66 | 0.45 / 0.72 | 0.80 / 0.82 | 0.00 / 0.00 | 0.01 / 0.02 | 95.3 |
+| the first light | outro | 0.24 | 0.47 / 0.66 | 0.45 / 0.60 | 0.32 / 0.63 | 0.39 / 0.68 | 0.00 / 0.00 | 0.68 / 0.81 | 15.6 |
+| **whole track** | | | 0.57 / 0.71 | 0.53 / 0.70 | 0.48 / 0.73 | 0.53 / 0.81 | 0.10 / 0.60 | 0.37 / 0.83 | 50 |
+
 ## Moving Sands (`moving-sands`)
 
 Desert: the bass lifts the dune ripples and the blowing sand, the mids pace the caravan, the treble glitters in the sand, percussive accents throw short sand bursts and builds raise the wind.

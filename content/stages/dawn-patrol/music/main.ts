@@ -174,6 +174,7 @@ export default composition({
       kind: 'drop',
       bars: 16,
       intensity: 0.96,
+      up: 2,
       chords: LIFT_CHORDS,
       parts: {
         high: raised(2, melody(UP, { octave: 4, vel: 0.66, gate: 0.97 })),

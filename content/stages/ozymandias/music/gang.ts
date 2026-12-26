@@ -164,6 +164,7 @@ export default composition({
       kind: 'drop',
       bars: 8,
       intensity: 0.96,
+      up: 2,
       chords: GANG_CHORDS,
       parts: {
         leader: raised(2, melody(ONE, { octave: 4, vel: 0.66 })),

@@ -168,6 +168,7 @@ export default composition({
       kind: 'drop',
       bars: 16,
       intensity: 0.95,
+      up: 2,
       chords: [...KING_CHORDS, ...TRAVELLER_CHORDS],
       parts: {
         horns: raised(2, melody(`${KING} | ${TALE}`, { octave: 3, vel: 0.7, gate: 0.96 })),

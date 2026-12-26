@@ -1,0 +1,21 @@
+{
+  "name": "cristo-redentor",
+  "title": "Cristo Redentor (Rio de Janeiro)",
+  "author": "Miguel Pynto (MiguelPynto)",
+  "id": "Thingiverse thing 714853, 8 March 2015",
+  "description": "A remix from two models found on Google Earth.",
+  "license": "GNU General Public License, version 2",
+  "licenseUrl": "http://www.gnu.org/licenses/old-licenses/gpl-2.0.html",
+  "page": "https://archive.org/details/thingiverse-714853",
+  "files": [
+    {
+      "path": "Cristo_Redentor_Rio_de_Janeiro_714853.zip",
+      "url": "https://archive.org/download/thingiverse-714853/Cristo_Redentor_Rio_de_Janeiro_714853.zip",
+      "md5": "a2f99e73654c4f9f31d0405eb3dbf827",
+      "size": 10281398,
+      "note": "not kept here; download it again from the URL and unpack CristoRio.stl (54,149,344 bytes, MD5 b5c046ec1ce89a0e97cf5f18bd56c163) into this folder"
+    }
+  ],
+  "usedIn": "content/stages/open-arms/models/summit.glb (scripts/build-corcovado.ts summit)",
+  "note": "For this private build only: see DEPLOYMENT.md, \"Before ever publishing it\"."
+}

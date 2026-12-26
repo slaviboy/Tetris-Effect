@@ -169,6 +169,7 @@ export default composition({
       kind: 'drop',
       bars: 16,
       intensity: 0.94,
+      up: 2,
       chords: CHORDS,
       parts: {
         choir: [raised(2, melody(SONG, { octave: 4, vel: 0.76, gate: 0.94 })), raised(2, melody(UNDER, { octave: 4, vel: 0.4, gate: 0.96 }))],

@@ -21,7 +21,8 @@
  * Animals and things are solid 3D models, as the player sees them; `--dots` draws them in dots (the
  * setting "Animals and objects").
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
- * with `--size 1920x810 --frames 6 --columns 2`.
+ * with `--size 1920x810 --frames 6 --columns 2`. `--full` keeps every frame in its own size: one moment
+ * of a QUAD as the player sees it is `quad --frames 1 --step 2.2 --columns 1 --full`.
  * `--stack <rows>` sets how high the blocks lie: 17 shows what a world does when it gets tight.
  *
  * It bundles src/devtools/worldViewer.ts with that one world's files, serves the repository's
@@ -144,7 +145,7 @@ try {
     await page.screenshot({ path: file });
     console.log(`  ${file}`);
   };
-  /** Twelve frames in one picture (or `--frames`), left to right, top to bottom, each half size. */
+  /** Twelve frames in one picture (or `--frames`), left to right, top to bottom, each half size (or whole: `--full`). */
   const count = Number(flag('frames') || 12);
   const columns = Number(flag('columns') || 3);
   const strip = async (name: string, step: number, hz: number): Promise<void> => {
@@ -156,8 +157,9 @@ try {
     await together(name, frames);
   };
   const picture = async (): Promise<string> => (await page.screenshot({ type: 'jpeg', quality: 88 })).toString('base64');
+  const share = flag('full') === undefined ? 2 : 1;
   const together = async (name: string, frames: readonly string[]): Promise<void> => {
-    const sheet = await browser.newPage({ viewport: { width: Math.round(width / 2) * columns, height: Math.round(height / 2) * Math.ceil(frames.length / columns) } });
+    const sheet = await browser.newPage({ viewport: { width: Math.round(width / share) * columns, height: Math.round(height / share) * Math.ceil(frames.length / columns) } });
     await sheet.setContent(`<style>body{margin:0;display:grid;grid-template-columns:repeat(${columns},1fr);background:#000}img{width:100%;display:block}</style>${frames.map((f) => `<img src="data:image/jpeg;base64,${f}">`).join('')}`);
     await sheet.waitForTimeout(150);
     const file = `${out}/${world}-${name}.jpg`;

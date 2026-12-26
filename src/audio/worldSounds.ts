@@ -10,8 +10,10 @@ import type { SfxId } from './sound-effects/SfxBank';
  * - `crawl`: one step of a large spider, a few legs landing with a low thud of weight.
  * - `silk`: a silk thread stretching or creaking, soft and airy.
  * - `webHum`: a web vibrating, a soft plucked-string shimmer in the music's key.
+ * - `firework`: a firework shell bursting a long way off, a soft low boom that the hills give back.
+ * - `crackle`: the glitter of a golden shell, a hundred tiny pops that thin out.
  */
-export const WORLD_SOUNDS = ['footstep', 'skitter', 'crawl', 'silk', 'webHum'] as const satisfies readonly SfxId[];
+export const WORLD_SOUNDS = ['footstep', 'skitter', 'crawl', 'silk', 'webHum', 'firework', 'crackle'] as const satisfies readonly SfxId[];
 export type WorldSoundId = (typeof WORLD_SOUNDS)[number];
 
 /** How the audio system plays each world sound. */
@@ -32,6 +34,8 @@ export const WORLD_SOUND_SPECS: Readonly<Record<WorldSoundId, WorldSoundSpec>> =
   crawl: { perSecond: 4, refDistance: 30, weighted: true },
   silk: { perSecond: 2, refDistance: 16 },
   webHum: { perSecond: 2, refDistance: 24, keyed: true },
+  firework: { perSecond: 7, refDistance: 60, weighted: true },
+  crackle: { perSecond: 2, refDistance: 60 },
 };
 
 /** All world sounds together: plays per second (and burst), and voices sounding at once. */

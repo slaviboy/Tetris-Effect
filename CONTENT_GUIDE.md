@@ -120,7 +120,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.16.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.17.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -140,6 +140,7 @@ The SDK exports:
 | 1.14 | Water at another scale. `stillLake` takes `ripples` and `ringSize` (how large its waves and its rings are: a lake seen from high above, or one a giant wades in), `lean` (what else leans the surface: the wake of his steps) and `cast` (`MirrorCast`: what only the mirror has, and what it has not). `bodyDots` and `restOf` draw an animal of a component's own in dots. The Veil uses `lean` and the dots (section 9, "A wood in mist, and a giant in it") |
 | 1.15 | A river at night. `stillLake` takes `soft`, for water that is rough: a point of a choppy river takes in a long strip of the mirrored world, and with `soft: 1` all of it is averaged. A calm lake reads five places of it, which shows as grain where the water is stirred. Eternal City uses it, and draws the streaks of its fires itself (section 9, "Fires over black water") |
 | 1.16 | A flame one hears. `ctx.sounds.roar?.(id, level, brightness, pan)` keeps the roar of a burner or a blast sounding while you call it, and follows the flame closely; four at once (section 9, "World flames"). Dawn Patrol uses it for its balloons |
+| 1.17 | Fireworks one hears, and music that knows where it stands. `ctx.sounds.emit()` accepts `firework` (a shell that bursts a long way off) and `crackle` (the glitter after a golden one), see "World sounds" in section 9. A section of a composition whose parts are raised says so with `up` (half tones), and the flourish of a QUAD and the play-along notes go up with it. Open Arms uses both |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -677,7 +678,7 @@ export default composition({
 | `instruments` | Named instruments. `kind` is one of `pad`, `strings`, `choir`, `pluck`, `lead`, `bass`, `sub`, `bell`, `epiano`, `mallet`, `organ`, `guitar`, `flute`, `brass` (the last four since SDK 1.8), `kick`, `snare`, `clap`, `hat`, `openhat`, `ride`, `shaker`, `tom`, `perc`, `crash`, `riser`, `impact`. Common options are `gain`, `pan`, `reverb` and `delay` sends, `layer` and `duck`. Synth options (`wave`, `cutoff`, `resonance`, `attack`, `decay`, `sustain`, `release`, `detune`, `voices`, `ratio`, `index`, `envAmount`, `drive`, `tone`) are interpreted per kind. `glide` (seconds, lead instruments) slides each note of a phrase from the previous pitch; notes that start together or more than 2 s apart don't glide. |
 | `layer` | Intensity threshold 0..1. Once per bar, an instrument opens when `min(1, sectionIntensity × 0.65 + gameIntensity × 0.5)` reaches its threshold. A small hysteresis stops it flickering. 0 means always on. |
 | `duck` | Sidechain amount: the instrument dips on every kick. |
-| `sections` | `name`, `kind` (`intro`, `verse`, `build`, `drop`, `break`, `bridge`, `outro`), `bars`, `intensity` (the composed baseline), `chords` (Roman numerals, one per bar, cycled), `parts` (instrument name to a generator or an array of generators). |
+| `sections` | `name`, `kind` (`intro`, `verse`, `build`, `drop`, `break`, `bridge`, `outro`), `bars`, `intensity` (the composed baseline), `chords` (Roman numerals, one per bar, cycled), `parts` (instrument name to a generator or an array of generators), and `up` when the parts are raised: how many half tones the section stands above the key (SDK 1.17), so that the flourish of a QUAD and the play-along notes go up with it. |
 | `loopFrom` | Section index the music returns to after the last section. |
 
 Chords are diatonic Roman numerals with optional suffixes `7`, `9`, `sus2`, `sus4`, `add9`. Case is ignored, because chord quality comes from the scale.
@@ -806,9 +807,13 @@ Things to know:
     - `crawl`: one step of a large spider. Emit one each time a set of legs lands, about every half gait cycle.
     - `silk`: a thread stretching or creaking.
     - `webHum`: a web vibrating, played in the music's key.
-  - **Gain.** The gain is the loudness; distance attenuation comes on top. For `skitter` and `crawl` it is also the weight: 0.2 sounds like a lighter, smaller animal and 1 the heaviest.
-  - **Rate limits.** Each sound has its own limit per second: footstep 6, skitter 3, crawl 4, silk 2 and webHum 2. All of them share a limit of 10 per second, and at most 12 sound at once. Requests over a limit are dropped, so emit only what should be heard, and keep skitters occasional.
-  - **SDK version.** A stage that uses the 1.4 sounds sets `requires.sdk` to `^1.4.0`.
+
+    And since SDK 1.17:
+    - `firework`: a shell bursting a long way off, a soft low boom that the hills give back.
+    - `crackle`: the glitter of a golden shell, a hundred tiny pops that thin out.
+  - **Gain.** The gain is the loudness; distance attenuation comes on top. For `skitter`, `crawl` and `firework` it is also the weight: 0.2 sounds like a lighter, smaller animal or shell and 1 the heaviest.
+  - **Rate limits.** Each sound has its own limit per second: footstep 6, skitter 3, crawl 4, silk 2, webHum 2, firework 7 and crackle 2. All of them share a limit of 10 per second, and at most 12 sound at once. Requests over a limit are dropped, so emit only what should be heard, and keep skitters occasional.
+  - **SDK version.** A stage that uses the 1.4 sounds sets `requires.sdk` to `^1.4.0`, one with fireworks to `^1.17.0`.
   - See "Creature sounds" in `AUDIO_ASSETS.md`.
 - **World drones.** `ctx.sounds.drone?.(id, level, hz, brightness, pan)` keeps a sustained world voice (a hum or drone, on the ambience bus) sounding while you call it every frame or so; it fades out by itself soon after the calls stop. The Warden's Spire uses it for the Warden's hum. It is optional on `WorldSounds`, so call it with `?.`.
 - **World flames.** `ctx.sounds.roar?.(id, level, brightness, pan)` (SDK 1.16) is the same for a flame: broad noise, torn by its own turbulence, that opens and closes with `level` within a tenth of a second and falls silent when the calls stop. `brightness` is how near and open it sounds, `pan` where it is. At most four sound at once, so give the four ids to voices and hand those to the loudest flames, as `Roars` in Dawn Patrol does. It plays on the ambience bus.
@@ -1119,6 +1124,38 @@ What one hears:
 
 - **A flame has a sound** (`ctx.sounds.roar`, SDK 1.16). Call it every frame with the flame's own strength, and it follows the light. Only four sound at a time: `Roars` gives a voice to the loudest and leaves it there until that flame is out, or a sound would jump from one side to the other.
 - **A song can bring its level along.** All London sang "Up in a Balloon" in 1868; the notes were read off a printed edition, and a test spells out its first bars. `sung` in `songs.ts` lets a melody leave the scale (`2#`) where the song does. The third track plays the trick of the winds there: low they blow to the south, higher up to the north, and a balloon can come home. Its tune goes out low and comes back high, note for note backwards, and a test makes sure that both ways fit together.
+
+### A real city, and fireworks that light it
+
+Rio de Janeiro from beside the summit of Corcovado, between the last midnight of the year and its first sunrise. Open Arms is the example for a whole city out of its own maps, for a statue in floodlight, for fireworks whose light falls on everything round them, and for a level with a clock of its own. The viewer hangs in the air ninety metres before the statue of Christ, to its left, and looks past it over the lagoon and Ipanema out to sea.
+
+The city (`city.ts`, `lamps.ts`; `scripts/build-rio.ts`, `scripts/rio-data.ts`, `scripts/rio-shape.ts`):
+
+- **Ask the city itself.** Rio gives its maps away (data.rio, CC BY 4.0): every house with the height of its foot and of its roof, every street, the ground as a laser has measured it, a picture from straight above. Each of them has a page of its own that names its licence, so read them one by one. `scripts/lerc.ts` unpacks the tiles in which such servers send their heights, and `.cache/rio/` keeps what was fetched.
+- **Draw it once, from the eye of the player.** 117,765 houses are too many for a browser, but nobody ever sees more than one view of them. The builder follows the line of sight of every point of the picture through the maps to the first thing it meets, and writes down what that thing is like, never how bright it is: its colour, which way it faces, how much of the sky it sees, how high the sun has to stand to reach it, how much light of the street lamps falls on it, which windows are lit, and how far away it is. Out of these numbers the shader lights the city at any hour, and the sun climbs down the mountains by itself. It works because the camera stays where it is and only sways.
+- **A photograph brings the sun of its own day along.** The picture from above has shadows in its streets. Since the houses' heights are known, one can find the sun that throws just these shadows (here from the north, fifty degrees up), and the builder divides its light out before it takes the colours. A roof gets its mean colour with some of its detail, a tree a green of its own.
+- **What is smaller than a point of the picture is drawn as itself.** The 3,043 street lamps in sight are points of light at their true places, never smaller than a point of the screen, and tremble the more the farther away they are. Cars drive on ten avenues, and one sees their headlights or their tail lights, by the way they go.
+- **Many lamps in the water beforehand, a few fires live.** The streaks that the street lamps draw over the lagoon are worked out with the picture, and the shader only breaks them with its ripples. Of the fireworks the eight brightest get a streak of their own, worked out while they burn.
+- **Light can run through the streets.** After a landing a ring of light runs out through the city. Every point knows how long the way to it is by street (`waysFrom`), so the light turns corners and climbs up the valleys, where a plain circle would cross the houses like a ripple.
+
+The summit (`summit.ts`, `wood.ts`; `scripts/build-corcovado.ts`, `scripts/corcovado-shape.ts`):
+
+- **A model made for a 3D printer is a heap of loose faces.** The builder joins them, decides which edges are sharp and which are round (`creased`), draws the same surface with fewer of them, and then cuts long ones smaller again (`finer`): light that is kept in the corners of a model needs corners.
+- **Give every kind of light a channel of its own.** The floodlamps before, beside and behind the statue, the lamps of the terrace and four heights of the sun lie in the corners of one model. The shader says how strong each is now. So the lamps behind the statue can swell with the music, and the floodlight can take on a colour while clears follow each other (`Feast`).
+- **Look at a wood the way the player does.** From up there one looks down on the trees. Their pictures are drawn from fifteen degrees above, seven of them for 795 trees in one draw call. A lemon tree full of fruit was a yellow blot beside the board, so the builder leaves its fruit and blossoms out (`without`).
+
+The fireworks (`fireworks.ts`, `shells.ts`, `effects.ts`):
+
+- **A shell is a few numbers.** Where and when it bursts, how far its stars fly, how fast the air stops them and how they sink: from that the shader works out where every star is at any moment. Nothing has to be moved from frame to frame, twenty shells can be up at once in two draw calls, and a test can ask for any moment of any show.
+- **They light the world, not only the sky.** Houses, statue, terrace and trees all ask the same function (`burstLight`) what the brightest bursts throw on them; the water mirrors them, and the smoke takes their colour. That is what puts them over *this* city.
+- **A burst swells.** It takes a fifth of a second to come up (`glowAt`), and the light on the city goes by the same curve, so nothing flashes, however many go off.
+- **They leave the board alone.** No shell bursts within thirteen degrees of the middle, and small ones never right behind the statue, where they would look like a thing it wears. A test sends up more than fifteen hundred and looks where each of them bursts.
+- **By day they are smoke.** Stars would be pale against a blue sky, so after sunrise every star draws a thread of coloured smoke, and only the player's lines still fire.
+- **They are heard at once, though that is wrong.** Across two kilometres of air a burst is heard some seven seconds after it is seen, and nobody would know which clear it belonged to. Everything else about the sound is far away: soft, low and given back by the hills (`firework` and `crackle`, SDK 1.17).
+
+A night that lasts (`hours.ts`): the light of the game is complete at 60 % of a run, or after thirty lines or five minutes in a game without an end. A level whose night is the best of it can count on by itself. `NightClock` goes by the progress of the run, by eighty lines or by a quarter of an hour, whichever is furthest on, and most of that belongs to the night. It knows that a new run has begun when the light of the game falls back.
+
+What one hears (`songs.ts`): `sung`, `held`, `strummed` and `footed` take notes and chords by their names (`F#5:6`, `Bbm/Db:16`) instead of steps of a scale. Two of the three pieces are old ones that leave their scale at every corner, and a tune can be typed off its score this way and read against it again. Copy the file for the next one.
 
 ### A wood against the light, and what lives in it
 

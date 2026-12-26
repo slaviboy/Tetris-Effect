@@ -23,12 +23,12 @@ const LOUDNESS_DB = { skitter: -44, crawl: -41, silk: -46, webHum: -43 } as cons
 type Pan = readonly [number, number];
 
 /** Equal-power gains for a pan of -1..1. */
-function pan(p: number): Pan {
+export function pan(p: number): Pan {
   const a = (Math.max(-1, Math.min(1, p)) + 1) * 0.25 * Math.PI;
   return [Math.cos(a), Math.sin(a)];
 }
 
-function mix(c: Canvas, i: number, v: number, g: Pan): void {
+export function mix(c: Canvas, i: number, v: number, g: Pan): void {
   if (i < 0 || i >= c.length) return;
   c.left[i]! += v * g[0];
   c.right[i]! += v * g[1];
@@ -38,7 +38,7 @@ function mix(c: Canvas, i: number, v: number, g: Pan): void {
  * Removes DC and fades the end, scales to a target loudness (`LOUDNESS_DB`), optionally rounds off
  * the hottest transients (soft limit at `softPeakDb`), and keeps the peak under the ceiling.
  */
-function finish(c: Canvas, loudnessDb: number, softPeakDb?: number): StereoSamples {
+export function finish(c: Canvas, loudnessDb: number, softPeakDb?: number): StereoSamples {
   const out = { left: c.left, right: c.right, sampleRate: c.sr };
   finalize(out, 1);
   let sum = 0;

@@ -162,6 +162,7 @@ export default composition({
       kind: 'drop',
       bars: 16,
       intensity: 0.95,
+      up: 2,
       chords: BOX_CHORDS,
       parts: {
         guitar: raised(2, melody(`${HIGH} ${LOW}`, { octave: 3, vel: 0.72, gate: 1 })),

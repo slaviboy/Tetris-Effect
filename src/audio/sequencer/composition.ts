@@ -97,6 +97,11 @@ export interface SectionSpec {
   readonly intensity: number;
   /** Roman-numeral chords, one per bar (cycled). */
   readonly chords: readonly string[];
+  /**
+   * Half tones that this section stands above the key, when its parts are raised (SDK 1.17). What the game itself
+   * plays into the music, the flourish of a QUAD and the notes of play-along, goes up with it.
+   */
+  readonly up?: number;
   readonly parts: Readonly<Record<string, PartGenerator | readonly PartGenerator[]>>;
 }
 

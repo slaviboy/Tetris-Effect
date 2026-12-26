@@ -1,0 +1,25 @@
+{
+  "uid": "160de59f02b946b0aa51f1c0f34ecbdd",
+  "name": "Realistic HD Hong Kong orchid tree (40/40)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-hong-kong-orchid-tree-4040-160de59f02b946b0aa51f1c0f34ecbdd",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Hong Kong orchid tree (40/40)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-hong-kong-orchid-tree-4040-160de59f02b946b0aa51f1c0f34ecbdd), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 122297,
+  "vertices": 96443,
+  "animations": 0,
+  "files": [
+    {
+      "path": "orchid-tree-40.gltf.zip",
+      "md5": "207bf5b00a8bcc801ac311171068fd18",
+      "size": 10475138,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -90,6 +90,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'morning-on-mars': { progress: 0.32, settle: 24, earned: true, event: [{ layer: 'helicopter', action: 'reveal', before: 4 }, { layer: 'dust', action: 'pass', before: 1.6 }] },
   // The caravan.
   'moving-sands': { settle: 46 },
+  // The sky turns violet and every lamp still burns: the great show of the New Year at its height, on both sides, and once more in the lagoon.
+  'open-arms': { progress: 0.45, settle: 24, earned: true, event: { layer: 'fireworks', action: 'show', before: 2.9 } },
   // The other express on the far shore of the lake, its engine in the moonlight.
   'night-train': { progress: 0.3, settle: 45, event: { layer: 'express', action: 'pass', params: { coaches: 8 }, before: 3.95 } },
   // Three elk at the water.

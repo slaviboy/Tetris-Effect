@@ -52,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 44 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 45 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -188,6 +188,8 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a building photographed from the ground, with blue sky along its edges and the sun of that day on one side | `pyramid` in `scripts/build-giza.ts` with `scripts/giza-shape.ts`: every wall laid flat, the sky cut out and filled from the stone beside it, the light evened (the same section) |
 | is a statue that has to stand in sand, earth or snow | say in numbers which oval of it touches the ground, and let the ground darken and rise round it (`KING_BODY` and `dunes.ts` of Ozymandias, the same section) |
 | carries its own light, and there are many of it | `balloons.ts` and `fleet.ts` of Dawn Patrol: the light worked out once into the model, every copy with its own burner, all of them numbers that a test can fly ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Lanterns over a sea of mist") |
+| was made for a 3D printer: an STL file of loose faces, without colour | `scripts/corcovado-shape.ts` (`readStl`, `creased`, `finer`): joined, sharp and round where it should be, with corners enough to keep the light of its lamps in them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A real city, and fireworks that light it") |
+| is not a model but a whole city, and the city has maps to give away | `scripts/build-rio.ts` with `scripts/rio-shape.ts`: what is seen of it from the player's eye, as pictures of numbers that the level lights live (the same section) |
 | is a whole tree in leaf, a million triangles, and stands more than fifty metres away | `scripts/build-bosque.ts`: pictures of it with the way every leaf faces, which a shader can light (the same section) |
 | is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |
 | shows a net of fine seams once it is made lighter: its picture is cut into thousands of scraps | the same script writes the colours of the picture into the corners of the model, which then needs no picture |

@@ -289,11 +289,14 @@ export class CompositionPlayer implements TrackPlayer {
     const chord = parseChord(sec.spec.chords[bar % sec.spec.chords.length] ?? 'i');
     const notes = voiceChord(this.composition.key, this.composition.scale, chord, 5, 'close');
     const top = degreeToMidi(this.composition.key, this.composition.scale, chord.degree, 6);
-    const seq = [...notes, top].slice(0, 2 + Math.round(strength * 3));
+    const seq = [...notes, top].slice(0, 2 + Math.round(strength * 3)).map((n) => n + (sec.spec.up ?? 0));
     // Quantise to the next sixteenth so the flourish sits in the groove.
     const step = this.spb / STEPS_PER_BEAT;
     const start = this.origin + Math.ceil((at - this.origin) / step) * step;
-    seq.forEach((n, i) => playNote(this.ctx, ch.input, spec, n, start + i * step, step * 2, 0.3 + strength * 0.55));
+    seq.forEach((n, i) => {
+      playNote(this.ctx, ch.input, spec, n, start + i * step, step * 2, 0.3 + strength * 0.55);
+      this.onNote?.('stinger', start + i * step, n);
+    });
   }
 
   /** The voice play-along notes use: the composition's stinger instrument (its signature timbre). */
@@ -327,7 +330,9 @@ export class CompositionPlayer implements TrackPlayer {
     const voice = this.touchVoice();
     const level = Math.max(0, Math.min(1, o.level ?? 1));
     if (!voice || level <= 0.001) return;
-    const phrase = touchPhrase(kind, this.composition.key, this.composition.scale, this.chordAt(this.beatAt(at)), o);
+    const beat = this.beatAt(at);
+    const phrase = touchPhrase(kind, this.composition.key, this.composition.scale, this.chordAt(beat), o);
+    const up = (this.sections[this.locate(beat).index] as ExpandedSection).spec.up ?? 0;
     const sixteenth = this.spb / STEPS_PER_BEAT;
     const start = this.gridTime(at, phrase.grid === 'fine' ? STEPS_PER_BEAT * 2 : STEPS_PER_BEAT);
     // Held keys repeat fast: one phrase of a kind per grid slot.
@@ -335,8 +340,8 @@ export class CompositionPlayer implements TrackPlayer {
     this.lastTouch.set(kind, start);
     for (const n of phrase.notes) {
       const time = start + n.at * sixteenth;
-      playNote(this.ctx, voice.ch.input, voice.spec, n.note, Math.max(time, this.ctx.currentTime), sixteenth * n.steps, Math.min(1, n.vel * level));
-      this.onNote?.('touch', time, n.note);
+      playNote(this.ctx, voice.ch.input, voice.spec, n.note + up, Math.max(time, this.ctx.currentTime), sixteenth * n.steps, Math.min(1, n.vel * level));
+      this.onNote?.('touch', time, n.note + up);
     }
   }
 

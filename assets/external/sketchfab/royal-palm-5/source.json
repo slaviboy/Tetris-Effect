@@ -1,0 +1,25 @@
+{
+  "uid": "3573cfe8fc634f258bea88e3c9cd4f41",
+  "name": "Realistic HD Royal palm (5/25)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-royal-palm-525-3573cfe8fc634f258bea88e3c9cd4f41",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Royal palm (5/25)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-royal-palm-525-3573cfe8fc634f258bea88e3c9cd4f41), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 254308,
+  "vertices": 185669,
+  "animations": 0,
+  "files": [
+    {
+      "path": "royal-palm-5.gltf.zip",
+      "md5": "616c7a6149cb1b19d21908fbdefb1539",
+      "size": 40402731,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

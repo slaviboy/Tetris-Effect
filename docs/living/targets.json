@@ -9019,5 +9019,203 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "open-arms": {
+  "layers": [
+   {
+    "id": "air",
+    "type": "rioAir"
+   },
+   {
+    "id": "sky",
+    "type": "rioSky"
+   },
+   {
+    "id": "city",
+    "type": "rioCity"
+   },
+   {
+    "id": "lamps",
+    "type": "rioLamps"
+   },
+   {
+    "id": "summit",
+    "type": "rioSummit"
+   },
+   {
+    "id": "wood",
+    "type": "rioWood"
+   },
+   {
+    "id": "fireworks",
+    "type": "rioFireworks"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "air",
+    "type": "rioAir",
+    "target": "lamps",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "rioAir",
+    "target": "windows",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "rioAir",
+    "target": "floods",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "rioSky",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "rioSky",
+    "target": "cloud",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "rioSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "lamps",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "windows",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "mirror",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "rioCity",
+    "target": "shimmer",
+    "cls": "motion"
+   },
+   {
+    "layer": "lamps",
+    "type": "rioLamps",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "lamps",
+    "type": "rioLamps",
+    "target": "cars",
+    "cls": "light"
+   },
+   {
+    "layer": "lamps",
+    "type": "rioLamps",
+    "target": "twinkle",
+    "cls": "light"
+   },
+   {
+    "layer": "lamps",
+    "type": "rioLamps",
+    "target": "pace",
+    "cls": "motion"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "front",
+    "cls": "light"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "side",
+    "cls": "light"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "back",
+    "cls": "light"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "posts",
+    "cls": "light"
+   },
+   {
+    "layer": "summit",
+    "type": "rioSummit",
+    "target": "shine",
+    "cls": "light"
+   },
+   {
+    "layer": "wood",
+    "type": "rioWood",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "wood",
+    "type": "rioWood",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "fireworks",
+    "type": "rioFireworks",
+    "target": "light",
+    "cls": "particles"
+   },
+   {
+    "layer": "fireworks",
+    "type": "rioFireworks",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "fireworks",
+    "type": "rioFireworks",
+    "target": "smoke",
+    "cls": "atmosphere"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

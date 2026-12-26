@@ -1,4 +1,5 @@
 import { renderCrawl, renderSilk, renderSkitter, renderWebHum } from './creatureSynth';
+import { renderCrackle, renderFirework } from './fireworkSynth';
 import { renderGrains, renderImpact, type StereoSamples } from './impactSynth';
 import { withOverrides, type MaterialAudioProfile } from './materialAudio';
 
@@ -12,7 +13,7 @@ export interface MaterialJob {
   render(m: MaterialAudioProfile, seed: number, sampleRate: number): StereoSamples | null;
 }
 
-/** Weight of each skitter and crawl variant, lightest first (playback picks by gain). */
+/** Weight of each skitter, crawl and firework variant, lightest first (playback picks by gain). */
 export const CREATURE_WEIGHTS = [0.1, 0.28, 0.46, 0.64, 0.82, 1] as const;
 
 export const MATERIAL_JOBS: Readonly<Record<string, MaterialJob>> = {
@@ -42,6 +43,9 @@ export const MATERIAL_JOBS: Readonly<Record<string, MaterialJob>> = {
   crawl: { variants: 6, render: (_m, s, sr) => renderCrawl(CREATURE_WEIGHTS[s - 1] ?? 0.5, s, sr) },
   silk: { variants: 3, render: (_m, s, sr) => renderSilk(s, sr) },
   webHum: { variants: 3, render: (_m, s, sr) => renderWebHum(s, sr) },
+  // Fireworks across a bay: the shells run from a rocket off a roof to the great ones over the beach.
+  firework: { variants: 6, render: (_m, s, sr) => renderFirework(CREATURE_WEIGHTS[s - 1] ?? 0.5, s, sr) },
+  crackle: { variants: 3, render: (_m, s, sr) => renderCrackle(s, sr) },
 };
 
 export interface MaterialRenderResult {
@@ -51,8 +55,8 @@ export interface MaterialRenderResult {
   readonly right: Float32Array;
 }
 
-/** Jobs that ignore the material (creature sounds): the bank renders them once and keeps them across worlds. */
-export const SHARED_JOB_IDS: ReadonlySet<string> = new Set(['skitter', 'crawl', 'silk', 'webHum']);
+/** Jobs that ignore the material (creature sounds, fireworks): the bank renders them once and keeps them across worlds. */
+export const SHARED_JOB_IDS: ReadonlySet<string> = new Set(['skitter', 'crawl', 'silk', 'webHum', 'firework', 'crackle']);
 
 /** Renders every material layer for a profile (worker or main thread), with or without the shared jobs. */
 export function renderMaterialSet(profile: MaterialAudioProfile, sampleRate: number, includeShared = true): MaterialRenderResult[] {

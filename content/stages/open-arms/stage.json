@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "id": "open-arms",
+  "name": "Open Arms",
+  "description": "Midnight between the years on the mountain above Rio de Janeiro. The statue opens its arms over the lagoon, every street lamp of the city burns, and with each line the fireworks climb, until the first sun of the year comes over the sea.",
+  "order": 18,
+  "theme": "cities",
+  "tags": [
+    "rio de janeiro",
+    "city lights",
+    "fireworks",
+    "new year",
+    "sea"
+  ],
+  "intensity": 0.6,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#10dc94",
+    "secondary": "#ffc05a",
+    "highlight": "#e0fff2",
+    "fog": "#0a1230",
+    "plate": "#030812"
+  },
+  "fog": {
+    "color": "#0a1230",
+    "density": 0.0005
+  },
+  "backdrop": {
+    "top": "#071234",
+    "bottom": "#060d20",
+    "glow": "#3a3a72"
+  },
+  "lighting": {
+    "key": {
+      "color": "#d2e0ff",
+      "intensity": 1.2,
+      "azimuth": -28,
+      "elevation": 38
+    },
+    "rim": {
+      "color": "#ffd49a",
+      "intensity": 0.6
+    },
+    "ambient": {
+      "sky": "#182650",
+      "ground": "#080a14",
+      "intensity": 0.5
+    },
+    "accents": [
+      {
+        "color": "#10dc94",
+        "intensity": 6,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#ffc05a",
+        "intensity": 5,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.06,
+    "contrast": 1.05,
+    "tint": [
+      1,
+      1,
+      1
+    ],
+    "vignette": 0.32,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.25,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1.0,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 1.2
+    },
+    "palette": {
+      "I": "#22e8a2",
+      "O": "#34eaa8",
+      "T": "#08d68c",
+      "S": "#10dc94",
+      "Z": "#06cc86",
+      "J": "#0ed890",
+      "L": "#2ae6a0"
+    }
+  },
+  "requires": {
+    "sdk": "^1.17.0"
+  },
+  "clearWave": {
+    "far": 1500,
+    "travel": 3.6
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "air",
+        "type": "rioAir",
+        "params": {}
+      },
+      {
+        "id": "sky",
+        "type": "rioSky",
+        "params": {}
+      },
+      {
+        "id": "city",
+        "type": "rioCity",
+        "params": {}
+      },
+      {
+        "id": "lamps",
+        "type": "rioLamps",
+        "params": {}
+      },
+      {
+        "id": "summit",
+        "type": "rioSummit",
+        "params": {}
+      },
+      {
+        "id": "wood",
+        "type": "rioWood",
+        "params": {}
+      },
+      {
+        "id": "fireworks",
+        "type": "rioFireworks",
+        "params": {}
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "rioGoldenRain",
+      "params": {}
+    },
+    "landing": {
+      "shape": "star"
+    },
+    "transition": {
+      "effect": "embers",
+      "params": {
+        "colors": [
+          "#ffc05a",
+          "#10dc94",
+          "#5a6cf0"
+        ]
+      }
+    }
+  },
+  "music": {
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "open-arms-main",
+        "title": "Open Arms",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "open-arms-abre-alas",
+        "title": "Ó Abre Alas",
+        "kind": "composition",
+        "src": "music/abre-alas.ts",
+        "bpm": 120
+      },
+      {
+        "id": "open-arms-odeon",
+        "title": "Odeon",
+        "kind": "composition",
+        "src": "music/odeon.ts",
+        "bpm": 84
+      }
+    ],
+    "defaultTrack": "open-arms-main"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.4
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

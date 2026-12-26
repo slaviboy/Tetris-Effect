@@ -1,0 +1,42 @@
+{
+  "name": "rio-de-janeiro",
+  "title": "Open maps of the city of Rio de Janeiro (data.rio)",
+  "author": "Instituto Pereira Passos and Secretaria do Meio Ambiente e Clima, Prefeitura da Cidade do Rio de Janeiro",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "page": "https://www.data.rio/",
+  "files": [
+    {
+      "path": "above/",
+      "title": "Mosaico 2024: pictures from straight above, first half of 2024, 15 cm a point",
+      "page": "https://www.arcgis.com/home/item.html?id=64ca106e893945ce9657af09cc7c34f5",
+      "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Imagens/Mosaico_2024/ImageServer"
+    },
+    {
+      "path": "tiles/",
+      "title": "Modelo Digital de Terreno (MDT): the ground without trees and houses, measured by laser in 2019, a height every 5 m",
+      "page": "https://www.arcgis.com/home/item.html?id=4dd8af31ff8f4486802613a8d1a22f33",
+      "url": "https://tiles.arcgis.com/tiles/OlP4dGNtIcnD3RYf/arcgis/rest/services/Painel_de_Monitoramento_3D_Reviver_Centro__23032022__WEL/ImageServer"
+    },
+    {
+      "path": "houses.json",
+      "title": "Edificacoes (2013): every building with the height of its foot and of its roof",
+      "page": "https://www.arcgis.com/home/item.html?id=124f1607b57d4292af5c0dfc2ff8572c",
+      "url": "https://services5.arcgis.com/mgrvZxGU0bSJbVld/arcgis/rest/services/Quadras_Lotes_Edificacoes/FeatureServer/0"
+    },
+    {
+      "path": "streets.json",
+      "title": "Logradouros: the streets",
+      "page": "https://www.arcgis.com/home/item.html?id=899168c8feab4230a9f795ed07cdde7b",
+      "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/CadLog/Trechos_Logradouros/MapServer/0"
+    },
+    {
+      "path": "cover.json",
+      "title": "Cobertura Vegetal e Uso da Terra 2018: woods, rock, beaches, water",
+      "page": "https://www.arcgis.com/home/item.html?id=c32974e0db954842b7af9a4816d7a821",
+      "url": "https://pgeo3.rio.rj.gov.br/arcgis/rest/services/Meio_Ambiente/SIG_Floresta_2018/MapServer/0"
+    }
+  ],
+  "note": "Not kept here: scripts/rio-data.ts fetches the piece that is looked at into the git-ignored .cache/rio/.",
+  "usedIn": "content/stages/open-arms/textures/city-*.webp, ring-*.webp, terrace.webp and lights.json (scripts/build-rio.ts), models/summit.glb and summit.json (scripts/build-corcovado.ts)"
+}

@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Open Arms, Rio from its mountain — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages open-arms --settle 5000 --seconds 4` at `--progress 0.02` (night: every lamp of the city, the cars, the statue's floodlight, small fireworks now and then) and `--progress 1` (day: the sun, the player's shells as coloured smoke), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T18-02-23-625Z.json` and `perf-2026-12-26T18-04-06-377Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 628 (2.5) · 0.7 | 549 (2.8) · 1.1 | 251 (4.5) · 2.1 | 201 (8.0) · 2.8 |
+| Night | WebGL 2 | 277 (4.9) | 249 (5.5) | 126 (10.4) | 142 (9.3) |
+| Day | WebGPU | 428 (4.0) · 0.7 | 353 (4.6) · 1.1 | 190 (8.2) · 2.0 | 213 (6.2) · 2.4 |
+| Day | WebGL 2 | 250 (5.6) | 237 (6.3) | 147 (9.1) | 120 (11.7) |
+
+546,000 to 622,000 triangles in 55 to 66 draw calls. The city is two draw calls, however many houses it has: what is seen of it was worked out beforehand, and so were all shadows. Not measured: the Low and Medium presets, the great show of a QUAD.
+
 ## Dawn Patrol, balloons over the mist — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages dawn-patrol --settle 5000 --seconds 4` at `--progress 0.02` (night: the burners, the lights of the city, the light on the mist) and `--progress 1` (day: the sun, every balloon in the air), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T14-50-09-127Z.json` and `perf-2026-12-26T14-51-40-812Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

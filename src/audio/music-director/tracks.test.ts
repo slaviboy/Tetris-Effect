@@ -82,6 +82,30 @@ describe('CompositionPlayer', () => {
   });
 });
 
+describe('what the game plays into the music', () => {
+  it('goes up with a section whose parts are raised', () => {
+    const { ctx } = strictContext();
+    const section = { kind: 'drop', bars: 1, intensity: 0.9, chords: ['I'], parts: {} } as const;
+    const piece = composition({ id: 'raised', title: 'raised', bpm: 120, beatsPerBar: 4, key: 'D', scale: 'major', swing: 0, instruments: { bells: { kind: 'bell' } }, sections: [{ ...section, name: 'as written' }, { ...section, name: 'a tone higher', up: 2 }], loopFrom: 0 });
+    const p = new CompositionPlayer(ctx, piece, destination);
+    const heard: { inst: string; note: number }[] = [];
+    p.onNote = (inst, _, note) => heard.push({ inst, note });
+    p.start(0);
+    // A bar lasts two seconds: one touch of each kind in either section.
+    for (const at of [0.5, 2.5]) {
+      p.stinger(at, 1);
+      p.touch('clear', at, { lines: 4 });
+    }
+    for (const inst of ['stinger', 'touch']) {
+      const notes = heard.filter((h) => h.inst === inst).map((h) => h.note);
+      expect(notes.length % 2).toBe(0);
+      const [first, second] = [notes.slice(0, notes.length / 2), notes.slice(notes.length / 2)];
+      expect(first.length).toBeGreaterThan(2);
+      expect(second).toEqual(first.map((n) => n + 2));
+    }
+  });
+});
+
 describe('FileTrackPlayer beat clock', () => {
   const bpm = 120; // 0.5 s per beat, 2 s per bar
   it('counts beats from the first downbeat', () => {

@@ -211,6 +211,9 @@ export interface EnvironmentContext {
  *   per half gait cycle, when a set of legs lands).
  * - `silk` (SDK 1.4): a silk thread stretching or creaking, soft and airy.
  * - `webHum` (SDK 1.4): a web vibrating, a soft plucked-string shimmer, played in the music's key.
+ * - `firework` (SDK 1.17): a firework shell bursting a long way off, a soft low boom that the hills give
+ *   back (one call per burst).
+ * - `crackle` (SDK 1.17): the glitter of a golden shell, a hundred tiny pops that thin out.
  */
 export type WorldSoundName = WorldSoundId;
 
@@ -218,8 +221,8 @@ export interface WorldSounds {
   /**
    * Plays a world sound at a world position, if sound is on and the rate limits allow (each sound
    * has its own and all share one; extra calls are dropped, so emit only what should be heard).
-   * `gain` is the loudness (default 1, distance comes on top). For `skitter` and `crawl` it is also
-   * the weight: 0.2 a light, quiet contact from a smaller animal, 1 the heaviest and loudest.
+   * `gain` is the loudness (default 1, distance comes on top). For `skitter`, `crawl` and `firework` it is
+   * also the weight: 0.2 a light, quiet contact from a smaller animal, 1 the heaviest and loudest.
    */
   emit(sound: WorldSoundName, x: number, y: number, z: number, gain?: number): void;
   /**

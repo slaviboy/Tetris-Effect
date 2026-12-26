@@ -564,6 +564,38 @@ The trees along the river are pictures of five whole trees of PlantCatalog's bot
 | `content/stages/dawn-patrol/textures/poplars-facing.webp` | The same trees: which way they face at every point, and how much of it is leaf | CC BY 4.0 (attribution: PlantCatalog) |
 | `content/stages/dawn-patrol/`: `stage.json`, `living.json`, `relief.json`, `stage.ts` with its modules and their test | Dawn Patrol: manifest and SDK module (the hours and their light, sky, mist and droplets, the lights of the city, the fleet and the liveries of its balloons, line clear: all computed) | Original work for this project |
 
+### The statue of Christ and its city (Open Arms)
+
+The statue is the **third placeholder** of this private build, to be cleared or replaced before the game is ever shown to anybody else ([DEPLOYMENT.md](DEPLOYMENT.md), "Before ever publishing it"): it is "Cristo Redentor (Rio de Janeiro)" by Miguel Pynto (MiguelPynto), thing 714853 of Thingiverse, 8 March 2015, kept by the Internet Archive (https://archive.org/details/thingiverse-714853), under the GNU General Public License, version 2. That licence was written for programs and binds whoever passes the work on; its author calls the model "a remix from two models found on Google Earth", and whose those two were is not said. `assets/external/thingiverse/cristo-redentor/source.json` has the record. The statue itself, by the sculptor Paul Landowski (1875-1961) and the engineer Heitor da Silva Costa (1873-1947), has stood in a public place since 1931; the law of Brazil (Lei 9.610/98, article 48) lets works in public places be depicted freely.
+
+Everything else round it comes from measurements and photographs under free licences:
+
+- **The city** is Rio de Janeiro as its own administration has mapped it (data.rio), all CC BY 4.0: "Mosaico 2024", "Modelo Digital de Terreno (MDT)", "Edificações (2013)", "Logradouros" (Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro) and "Cobertura Vegetal e Uso da Terra 2018" (Secretaria do Meio Ambiente e Clima). What lies beyond its borders is the Copernicus DEM GLO-30: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. `scripts/build-rio.ts` turns them into what one sees from beside the statue.
+- **The stars** are those over the sea off Rio at midnight on the first of January, from the Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991), http://tdc-www.harvard.edu/catalogs/bsc5.html.
+- **The trees** round the terrace are pictures of seven whole trees of PlantCatalog's botanical series "Realistic HD", CC BY 4.0, drawn by `scripts/build-corcovado.ts trees`; in the table they have the short names of their folders in `assets/external/sketchfab/`:
+  - `orchid-tree-40`: "Realistic HD Hong Kong orchid tree (40/40)" (https://sketchfab.com/3d-models/realistic-hd-hong-kong-orchid-tree-4040-160de59f02b946b0aa51f1c0f34ecbdd);
+  - `fig-tree-2`: "Realistic HD Common fig tree (2/30)" (https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-230-e2e2c85754b1424cab4133d2ed155353);
+  - `frangipani-45`: "Realistic HD Frangipani tree (45/50)" (https://sketchfab.com/3d-models/realistic-hd-frangipani-tree-4550-eea2985deb204421a2122e6c6512ffe9);
+  - `lemon-tree-1`: "Realistic HD Lemon tree (1/30)" (https://sketchfab.com/3d-models/realistic-hd-lemon-tree-130-f7802d77b707411fb2843b3f604b16fe);
+  - `bamboo-palm-10`: "Realistic HD Bamboo palm (10/30)" (https://sketchfab.com/3d-models/realistic-hd-bamboo-palm-1030-3e4abcb771a04fca83074a47c2bb0346);
+  - `royal-palm-5`: "Realistic HD Royal palm (5/25)" (https://sketchfab.com/3d-models/realistic-hd-royal-palm-525-3573cfe8fc634f258bea88e3c9cd4f41);
+  - `flame-tree-16`: "Realistic HD Royal poinciana (16/40)" (https://sketchfab.com/3d-models/realistic-hd-royal-poinciana-1640-5046ae4088714df4b3b2f0c479a40d47).
+- **Lamps, wall and paving** are Poly Haven's, CC0: "Street Lamp 01" by Josh Dean (https://polyhaven.com/a/street_lamp_01), "Stone Brick Wall 001" by Dimitrios Savva and Rico Cilliers (https://polyhaven.com/a/stone_brick_wall_001) and "Granite Tile 04" by Amal Kumar (https://polyhaven.com/a/granite_tile_04).
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/open-arms/models/summit.glb` | The statue with fewer faces and round and sharp edges of its own; the terrace, built over the plan of the real one; the rock below, from the city's heights; in every corner the light of floodlamps, lamps and four heights of the sun | Statue: GPL 2 (Miguel Pynto), **placeholder**; the ground: CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); the rest: Original work for this project |
+| `content/stages/open-arms/models/lamp.glb` | The cast-iron lamp with fewer faces | CC0 (Poly Haven, Josh Dean) |
+| `content/stages/open-arms/textures/wall.webp`, `content/stages/open-arms/textures/paving.webp` | How the stones of wall and paving lean and how light they are, in grey (256 points) | CC0 (Poly Haven) |
+| `content/stages/open-arms/textures/terrace.webp` | The floors of the terrace from above, their colours evened out | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro) |
+| `content/stages/open-arms/textures/city-shape.webp`, `content/stages/open-arms/textures/city-paint.webp`, `content/stages/open-arms/textures/city-light.webp`, `content/stages/open-arms/textures/city-night.webp`, `content/stages/open-arms/textures/city-place.webp` | The city ahead of the viewer as five pictures of 4096 x 1024 points: which way every point faces, its colour, which light reaches it from sun and sky, what street lamps and windows make of it, how far away it is | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); Copernicus DEM beyond the borders |
+| `content/stages/open-arms/textures/ring-shape.webp`, `content/stages/open-arms/textures/ring-paint.webp`, `content/stages/open-arms/textures/ring-light.webp`, `content/stages/open-arms/textures/ring-night.webp`, `content/stages/open-arms/textures/ring-place.webp` | The same for the whole circle round the viewer, coarse (2048 x 256) | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); Copernicus DEM beyond the borders |
+| `content/stages/open-arms/lights.json` | Where the street lamps stand that can be seen, and the ways of ten avenues for their cars | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro) |
+| `content/stages/open-arms/textures/wood.webp`, `content/stages/open-arms/textures/wood-facing.webp` | The seven trees side by side, seen from a little above: their colour and how much of every point they cover; which way they face, and what is leaf (3584 x 512) | CC BY 4.0 (attribution: PlantCatalog) |
+| `content/stages/open-arms/summit.json` | Where the lamps and the trees stand, and how much light finds each tree | Original work for this project; the places of the trees follow the picture from above (CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro)) |
+| `content/stages/open-arms/stars.json` | Where 1,371 stars stand, how bright they are and in what colour | Original work for this project, from the measurements of the Bright Star Catalogue |
+| `content/stages/open-arms/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Open Arms: manifest and SDK module (the hours and their light, sky, sea, city, cars, floodlights, fireworks, line clear: all computed) | Original work for this project |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -715,6 +747,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/ozymandias/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/dawn-patrol/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/dawn-patrol/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/open-arms/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/open-arms/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 
 ## 7. Music, sound effects and ambience
 
@@ -792,6 +826,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/dawn-patrol/music/main.ts`, `content/stages/dawn-patrol/songs.ts` | "Lighter than Air", authored composition | Original work for this project |
 | `content/stages/dawn-patrol/music/balloon.ts` | "Up in a Balloon", words and music by G. W. Hunt (London, 1868), read off a printed edition of the time; authored setting | The song is in the public domain; the setting is original work for this project |
 | `content/stages/dawn-patrol/music/box.ts` | "The Box", authored composition | Original work for this project |
+| `content/stages/open-arms/music/main.ts`, `content/stages/open-arms/songs.ts` | "Open Arms", authored composition; `songs.ts` also holds the tunes of the next two | Original work for this project |
+| `content/stages/open-arms/music/abre-alas.ts` | "Ó Abre Alas", march by Chiquinha Gonzaga (Francisca Edwiges Neves Gonzaga, 1847-1935), written for the carnival of 1899, read off the score of the Acervo Digital Chiquinha Gonzaga (https://chiquinhagonzaga.com/acervo/?musica=o-abre-alas); authored setting | The march is in the public domain; the setting is original work for this project |
+| `content/stages/open-arms/music/odeon.ts` | "Odeon", tango brasileiro by Ernesto Nazareth (1863-1934), 1909, its notes read off the edition of Musica Brasilis (https://commons.wikimedia.org/wiki/File:Odeon,_Ernesto_Nazareth,_Piano,_Musica_Brasilis.pdf); authored arrangement for a band | The piece is in the public domain; the arrangement is original work for this project |
 
 ## 8. Other content data and code
 
@@ -853,6 +890,9 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/usgs/ius-chasma/source.json` (the heights, 172 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-mars.ts`) | Elevations of Ius Chasma on Mars out of eight maps: the download record | CC0 1.0 (USGS, NASA); the HRSC part of the coarse map CC BY-SA 3.0 IGO (ESA/DLR/FU Berlin) |
 | `assets/external/nasa/perseverance/source.json`, `assets/external/nasa/ingenuity/source.json` (the models, 13.5 MB, are git-ignored and downloaded again from the URLs in them) | NASA's models of the rover and its helicopter, unmodified: the download records | Public domain (NASA/JPL-Caltech) |
 | `assets/external/ingv/tinitaly-rome/source.json` (the heights, 44 MB, are kept in the git-ignored `.cache/city/`) | Elevations of Rome, TINITALY 1.1: the download record | CC BY 4.0 (Tarquini and others, INGV) |
+| `assets/external/data-rio/rio-de-janeiro/source.json`, `assets/external/copernicus/glo-30-rio/source.json` (the maps, 260 MB, are kept in the git-ignored `.cache/rio/` and fetched again by `scripts/rio-data.ts`) | The city of Rio de Janeiro and the coast beyond it: the download records | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); Copernicus DEM licence |
+| `assets/external/thingiverse/cristo-redentor/source.json` (the model, 54 MB, is git-ignored and downloaded again from the URL in it) | The statue of Open Arms, unmodified: the download record | GPL 2 (Miguel Pynto) |
+| `assets/external/polyhaven/street_lamp_01/`, `stone_brick_wall_001/`, `granite_tile_04/` | Poly Haven downloads for Open Arms, unmodified, with the download records | CC0 1.0 |
 | `assets/external/nasa/deep-star-maps-2020/source.json`, `assets/external/yale/bright-star-catalogue/source.json` (the map, 137 MB, and the list of stars are kept in the git-ignored `.cache/city/`) | Map of the Milky Way and catalogue of the bright stars, unmodified: the download records | Public domain (NASA's Scientific Visualization Studio); the catalogue is a list of measured facts |
 | `assets/external/pgc/geldingadalir-arctic-2m/source.json`, `assets/external/lmi/reykjanes-islandsdem-10m/source.json` (the heights, 42 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-eruption.ts`) | Elevations round Geldingadalir and of the Reykjanes peninsula, Iceland: the download records | CC BY 4.0 (Polar Geospatial Center; National Land Survey of Iceland) |
 | `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden, the snow of Christmas Eve and the lava of Ember Core; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |

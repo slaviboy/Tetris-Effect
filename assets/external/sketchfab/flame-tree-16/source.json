@@ -1,0 +1,25 @@
+{
+  "uid": "5046ae4088714df4b3b2f0c479a40d47",
+  "name": "Realistic HD Royal poinciana (16/40)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-royal-poinciana-1640-5046ae4088714df4b3b2f0c479a40d47",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Royal poinciana (16/40)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-royal-poinciana-1640-5046ae4088714df4b3b2f0c479a40d47), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 266168,
+  "vertices": 188501,
+  "animations": 0,
+  "files": [
+    {
+      "path": "flame-tree-16.gltf.zip",
+      "md5": "890b2a1d5f565ded328eabbd01825626",
+      "size": 17312937,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

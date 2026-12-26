@@ -297,7 +297,7 @@ export class AudioSystem {
   /**
    * A world sound requested by an environment component. Each sound has its own rate limit and all
    * share another (WORLD_SOUND_SPECS), and at most MAX_WORLD_VOICES play at once; extra requests
-   * are dropped. For weighted sounds (skitter, crawl) the gain also picks how heavy the variant
+   * are dropped. For weighted sounds (skitter, crawl, firework) the gain also picks how heavy the variant
    * is; tonal ones (webHum) are transposed into the music's key.
    */
   private readonly worldBudget = new WorldSoundBudget();

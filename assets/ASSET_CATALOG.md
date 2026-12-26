@@ -1283,3 +1283,15 @@ Downloaded on 2026-12-26. `scripts/build-giza.ts` made of them what is in `conte
 | `assets/external/usgs/sandia` | Elevations round Albuquerque and the Sandia Mountains, by the U.S. Geological Survey (3D Elevation Program) | https://www.usgs.gov/3d-elevation-program | Public domain | 60 MB of heights in three nested squares | the mountains behind the valley |
 
 Downloaded on 2026-12-25 and 2026-12-26. `scripts/build-balloon.ts`, `scripts/build-bosque.ts` and `scripts/build-relief.ts` made of them what the game uses (ASSET_LICENSES.md says which file comes from which).
+
+### Statue, city, trees and stones in Open Arms (Thingiverse, data.rio, Copernicus, Sketchfab, Poly Haven)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `assets/external/thingiverse/cristo-redentor` | Cristo Redentor (Rio de Janeiro), by Miguel Pynto | https://archive.org/details/thingiverse-714853 | GPL 2 (a placeholder: see DEPLOYMENT.md) | the statue |
+| `assets/external/data-rio/rio-de-janeiro` | Five open maps of the city: buildings, streets, land cover, heights of the ground, a picture from above; by the Instituto Pereira Passos and the Secretaria do Meio Ambiente e Clima | https://www.data.rio | CC BY 4.0 | the city, the plan of the terrace, the ground of the summit |
+| `assets/external/copernicus/glo-30-rio` | Copernicus DEM GLO-30, two tiles | https://copernicus-dem-30m.s3.amazonaws.com | free with its credit line (ASSET_LICENSES.md) | mountains and islands beyond the city's borders |
+| `orchid-tree-40`, `fig-tree-2`, `frangipani-45`, `lemon-tree-1`, `bamboo-palm-10`, `royal-palm-5`, `flame-tree-16` | Realistic HD trees, by PlantCatalog | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | the wood round the terrace, as pictures |
+| `street_lamp_01`, `stone_brick_wall_001`, `granite_tile_04` | Street Lamp 01 and two surfaces of stone, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | the lamps of the terrace, its walls and its paving |
+
+Downloaded on 2026-12-26. `scripts/build-rio.ts` and `scripts/build-corcovado.ts` made of them what the game uses.

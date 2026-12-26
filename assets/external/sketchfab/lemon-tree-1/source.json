@@ -1,0 +1,25 @@
+{
+  "uid": "f7802d77b707411fb2843b3f604b16fe",
+  "name": "Realistic HD Lemon tree (1/30)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-lemon-tree-130-f7802d77b707411fb2843b3f604b16fe",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Lemon tree (1/30)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-lemon-tree-130-f7802d77b707411fb2843b3f604b16fe), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 139606,
+  "vertices": 122141,
+  "animations": 0,
+  "files": [
+    {
+      "path": "lemon-tree-1.gltf.zip",
+      "md5": "f4051e9b202f3e17c337695e9654d991",
+      "size": 10124722,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

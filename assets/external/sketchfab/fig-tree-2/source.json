@@ -1,0 +1,25 @@
+{
+  "uid": "e2e2c85754b1424cab4133d2ed155353",
+  "name": "Realistic HD Common fig tree (2/30)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-230-e2e2c85754b1424cab4133d2ed155353",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Common fig tree (2/30)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-common-fig-tree-230-e2e2c85754b1424cab4133d2ed155353), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 162104,
+  "vertices": 111947,
+  "animations": 0,
+  "files": [
+    {
+      "path": "fig-tree-2.gltf.zip",
+      "md5": "a99dc5a60b26d1258e9f629121f5a348",
+      "size": 16535866,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "3e4abcb771a04fca83074a47c2bb0346",
+  "name": "Realistic HD Bamboo palm (10/30)",
+  "page": "https://sketchfab.com/3d-models/realistic-hd-bamboo-palm-1030-3e4abcb771a04fca83074a47c2bb0346",
+  "author": {
+    "name": "PlantCatalog",
+    "username": "PlantCatalog",
+    "profile": "https://sketchfab.com/PlantCatalog"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Realistic HD Bamboo palm (10/30)\" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-bamboo-palm-1030-3e4abcb771a04fca83074a47c2bb0346), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 77785,
+  "vertices": 60470,
+  "animations": 0,
+  "files": [
+    {
+      "path": "bamboo-palm-10.gltf.zip",
+      "md5": "c58cfe3fbc5221c937b32d1ca917bd3f",
+      "size": 5944673,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

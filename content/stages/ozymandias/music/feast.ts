@@ -169,6 +169,7 @@ export default composition({
       kind: 'drop',
       bars: 8,
       intensity: 0.96,
+      up: 2,
       chords: DANCE_CHORDS,
       parts: {
         voices: raised(2, melody(TUNE, { octave: 4, vel: 0.72, gate: 0.9 })),

@@ -164,6 +164,7 @@ export default composition({
       kind: 'drop',
       bars: 32,
       intensity: 0.96,
+      up: 2,
       chords: CHORUS_CHORDS,
       parts: {
         cornet: raised(2, sung(SONG, { octave: 4, vel: 0.74, gate: 0.84 })),
