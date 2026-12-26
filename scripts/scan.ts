@@ -151,9 +151,9 @@ export async function gather(piece: Soup, files: readonly string[], wide: number
 
 // ---------------------------------------------------------------- writing
 
-/** Packs a model's numbers and writes it. */
-export async function writeModel(doc: Document, file: string): Promise<void> {
-  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeGeneric: 10 }));
+/** Packs a model's numbers and writes it. `packed`: only the attributes of these names are given fewer bits (all, if left out). */
+export async function writeModel(doc: Document, file: string, packed?: RegExp): Promise<void> {
+  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }), quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 14, quantizeGeneric: 10, ...(packed ? { pattern: packed } : {}) }));
   doc.createExtension(KHRMeshQuantization).setRequired(true);
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   mkdirSync(dirname(file), { recursive: true });

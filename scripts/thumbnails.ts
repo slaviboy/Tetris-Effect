@@ -65,6 +65,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'dark-storm': { settle: 36, event: { handle: 'storm', call: 'force', args: [3, 16, 1300], before: 0.1 } },
   // The dead closing in from both sides, and a bat.
   'dead-acre': { settle: 66 },
+  // The first grey of the morning: the fountains leap, the lava still gives all the light on the ground.
+  'ember-core': { progress: 0.27, settle: 16, earned: true, event: { layer: 'land', action: 'burst', params: { power: 1.7, long: 1.8 }, before: 1.7 } },
   // By night: a hard blow of the hammer, sparks up to the rafters, and the furnace flares up.
   'ember-foundry': { progress: 0.1, settle: 20, earned: true, event: { layer: 'hall', action: 'burst', params: { power: 1.3, long: 1.6, blow: 1.35 }, before: 0.27 } },
   // Deer, the bear behind them, and fireflies.

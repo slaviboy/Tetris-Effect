@@ -2795,231 +2795,84 @@
   "layers": [
    {
     "id": "sky",
-    "type": "sky"
+    "type": "eruptionSky"
    },
    {
-    "id": "fire-streaks",
-    "type": "meteors"
+    "id": "land",
+    "type": "eruptionLand"
    },
    {
-    "id": "lava-fields",
-    "type": "terrain"
+    "id": "fountains",
+    "type": "eruptionFountains"
    },
    {
-    "id": "eruption",
-    "type": "emitter"
-   },
-   {
-    "id": "crater-burst",
-    "type": "emitter"
-   },
-   {
-    "id": "ash-plume",
-    "type": "clouds"
-   },
-   {
-    "id": "crater-glow",
-    "type": "clouds"
-   },
-   {
-    "id": "embers",
-    "type": "particles"
-   },
-   {
-    "id": "ash",
-    "type": "particles"
-   },
-   {
-    "id": "heat-smoke",
-    "type": "clouds"
+    "id": "smoke",
+    "type": "eruptionSmoke"
    }
   ],
   "targets": [
    {
     "layer": "sky",
-    "type": "sky",
+    "type": "eruptionSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "eruptionSky",
     "target": "glow",
     "cls": "light"
    },
    {
     "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
+    "type": "eruptionSky",
+    "target": "starlight",
     "cls": "none"
    },
    {
-    "layer": "fire-streaks",
-    "type": "meteors",
-    "target": "rate",
-    "cls": "events"
-   },
-   {
-    "layer": "fire-streaks",
-    "type": "meteors",
+    "layer": "land",
+    "type": "eruptionLand",
     "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "glow",
+    "layer": "land",
+    "type": "eruptionLand",
+    "target": "heat",
     "cls": "light"
    },
    {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "ripple",
+    "layer": "land",
+    "type": "eruptionLand",
+    "target": "pace",
     "cls": "motion"
    },
    {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "sparkle",
-    "cls": "light"
+    "layer": "fountains",
+    "type": "eruptionFountains",
+    "target": "height",
+    "cls": "particles"
    },
    {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "presence",
-    "cls": "none"
-   },
-   {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "music",
-    "cls": "none"
-   },
-   {
-    "layer": "lava-fields",
-    "type": "terrain",
-    "target": "light",
-    "cls": "light"
-   },
-   {
-    "layer": "eruption",
-    "type": "emitter",
+    "layer": "fountains",
+    "type": "eruptionFountains",
     "target": "amount",
     "cls": "particles"
    },
    {
-    "layer": "crater-burst",
-    "type": "emitter",
-    "target": "amount",
-    "cls": "particles"
-   },
-   {
-    "layer": "ash-plume",
-    "type": "clouds",
-    "target": "opacity",
-    "cls": "atmosphere"
-   },
-   {
-    "layer": "crater-glow",
-    "type": "clouds",
-    "target": "opacity",
-    "cls": "atmosphere"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
+    "layer": "fountains",
+    "type": "eruptionFountains",
     "target": "brightness",
     "cls": "particles"
    },
    {
-    "layer": "embers",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
+    "layer": "smoke",
+    "type": "eruptionSmoke",
     "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "brightness",
-    "cls": "particles"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "ash",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
-   },
-   {
-    "layer": "heat-smoke",
-    "type": "clouds",
-    "target": "opacity",
     "cls": "atmosphere"
    }
   ],
-  "events": [
-   "clear>=4 -> fire-streaks.burst",
-   "b2b -> fire-streaks.burst"
-  ],
+  "events": [],
   "warnings": []
  },
  "northern-lights": {

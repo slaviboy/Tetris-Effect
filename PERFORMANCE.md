@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Ember Core, the first night of a real volcano — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages ember-core --settle 5000 --seconds 4` at `--progress 0.02` (night: the lava is the only light) and `--progress 1` (morning sun), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T02-01-24-442Z.json` and `perf-2026-12-26T02-03-00-098Z.json`. The rows for this world in the older tables below and above are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 454 (2.6) · 1.4 | 420 (2.8) · 1.7 | 189 (5.6) · 3.7 | 188 (5.8) · 4.5 |
+| Night | WebGL 2 | 259 (4.9) | 263 (5.0) | 159 (6.9) | 164 (6.8) |
+| Morning | WebGPU | 477 (2.4) · 1.3 | 414 (3.0) · 1.7 | 190 (5.6) · 3.6 | 188 (5.9) · 4.4 |
+| Morning | WebGL 2 | 224 (5.1) | 229 (5.3) | 153 (7.5) | 161 (7.1) |
+
+About 406 thousand triangles in 31 to 40 draw calls: the land with the lava on it is one mesh of 178,000, the rest are the drops of the fountains and the smoke. The light the lava throws on the land is worked out beforehand. Not measured: the Low and Medium presets, the curtain of fire of a QUAD.
+
 ## Ember Foundry, rebuilt out of a scanned barn and its machines — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages ember-foundry --settle 5000 --seconds 4` at `--progress 0.02` (night: the light of its fires only) and `--progress 1` (morning: the sun lies through the smoke). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T00-55-27-093Z.json` and `perf-2026-12-26T01-13-17-838Z.json`. The rows for this world in the older tables below and above are of the hall it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

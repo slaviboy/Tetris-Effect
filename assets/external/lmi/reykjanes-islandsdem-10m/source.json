@@ -1,0 +1,15 @@
+{
+  "name": "reykjanes-islandsdem-10m",
+  "title": "IslandsDEM v1.0, 10 m, ISN93: heights of the Reykjanes peninsula, Iceland",
+  "author": "National Land Survey of Iceland (Landmælingar Íslands, now part of Náttúrufræðistofnun)",
+  "license": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "licenceSeenAt": "https://gatt.lmi.is/geonetwork/srv/eng/catalog.search#/metadata/e6712430-a63c-4ae5-9158-c89d16da6361 (otherConstraints: Attribution 4.0 International)",
+  "page": "https://gatt.lmi.is/geonetwork/srv/eng/catalog.search#/metadata/e6712430-a63c-4ae5-9158-c89d16da6361",
+  "attribution": "Based on data from the National Land Survey of Iceland (IslandsDEM v1.0, made from ArcticDEM with the Icelandic Meteorological Office and the Polar Geospatial Center)",
+  "url": "https://ftp.lmi.is/gisdata/raster/IslandsDEMv1.0_10x10m_isn93_zmasl.tif",
+  "window": "14 km to every side of 339398, 380266 (EPSG:3057), a height every 10 m, metres over the sea; read by scripts/geotiff.ts, which fetches only the strips it needs",
+  "kept": ".cache/relief/reykjanes-islandsdem-10m.* (git-ignored); scripts/build-eruption.ts fetches it again",
+  "downloaded": "2026-12-26",
+  "usedIn": "content/stages/ember-core/models/land.glb: the hills beyond 1.2 km"
+}

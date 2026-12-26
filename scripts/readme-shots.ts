@@ -33,6 +33,8 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'wardens-spire': { progress: 0.6, at: 30, pieces: 18 },
   'frozen-kingdom': { progress: 0.46, at: 30, pieces: 17 },
   'christmas-eve': { progress: 0.4, at: 34, pieces: 18 },
+  'ember-core': { progress: 0.24, at: 30, pieces: 17 },
+  'ember-foundry': { progress: 0.1, at: 30, pieces: 18 },
 };
 const SIZE = { width: 1600, height: 675 };
 

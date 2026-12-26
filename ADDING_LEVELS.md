@@ -173,6 +173,7 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a scan of a thing that lies on its own ground | `--lift 0.3` takes away everything lower than that over the ground and lays the ground level; then `--pieces`, `--stand`, and bury the cut edge a little |
 | needs more than flags can do (a house cut out of its hillside with its yard, a figure that has to sit down, two models in one file) | a small builder of its own beside `scripts/build-christmas.ts` and `scripts/build-cherry.ts`: `scripts/scan.ts` reads the download and writes the model, your script says in plain, tested numbers what stays |
 | is a room, or stands in one that is lit by its own fires and lamps | `scripts/build-forge.ts` and `scripts/light.ts`: they keep what is seen from the viewer's place and work the light of every lamp into the corners ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A room and its own fires") |
+| is a whole place out of doors, photographed from the air | `scripts/build-eruption.ts` and `scripts/geotiff.ts`: they lay it into the real country round it, whose heights they fetch from a public map ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A scanned place in real land, and lava that runs") |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |

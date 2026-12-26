@@ -1,0 +1,9 @@
+{
+  "name": "Lava005",
+  "title": "Lava 005",
+  "author": "Lennart Demes (ambientCG)",
+  "license": "CC0-1.0",
+  "page": "https://ambientcg.com/view?id=Lava005",
+  "download": "https://ambientcg.com/get?file=Lava005_1K-JPG.zip",
+  "usedIn": "content/stages/ember-core/textures/ropes.webp (scripts/build-eruption.ts stuff)"
+}

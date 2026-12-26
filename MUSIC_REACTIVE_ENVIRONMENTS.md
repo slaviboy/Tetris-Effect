@@ -1145,44 +1145,40 @@ Measured on "Anvil Pulse" (128 BPM, first 105 s):
 
 ## Ember Core (`ember-core`)
 
-Volcanic: the bass drives the lava glow and the crater, the mids stir the ash, the treble lights sparks and embers, builds thicken the heat haze and drops stoke the eruption.
+A volcano in its first night: the fountains leap with the middle of the music and stand higher in strong sections, the bass swells as heat in the rivers, energy makes the lava run faster and the treble throws more of it. At a drop the fountains shoot up, and now and then fresh lava comes down all channels by itself.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | lava-fields.glow | body | ×0.42 |
-| Large (bass, slow) | crater-glow.opacity | body | ×0.35 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | ash.turbulence | motion | ×0.3 |
-| Medium (mids) | embers.speed | energy | ×0.25 |
-| Fine (treble) | embers.brightness | detail | ×0.45 |
-| Song structure | heat-smoke.opacity | tension | ×0.3 |
-| Song structure | eruption.amount | intensity | ×0.4 |
-| Song structure | ash.brightness | intensity | ×0.3 |
-| Song structure | ash.density | calm | ×-0.35 |
-| Song structure | embers.brightness | intensity | ×0.3 |
-| Song structure | embers.density | calm | ×-0.35 |
+| Large (bass, slow) | land.heat | swell | ×0.07 |
+| Large (bass, slow) | sky.glow | swell | ×0.3 |
+| Medium (mids) | land.pace | energy | ×0.7 |
+| Medium (mids) | fountains.height | motion | ×0.4 |
+| Fine (treble) | fountains.amount | detail | ×0.22 |
+| Fine (treble) | sky.starlight | shimmer | ×0.4 |
+| Song structure | land.heat | intensity | ×0.04 |
+| Song structure | fountains.height | intensity | ×0.3 |
+| Song structure | smoke.density | intensity | ×0.2 |
 | Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
-| Song structure | lava-fields.light | intensity | ×0.12 |
 
 | When | What | Limits |
 |---|---|---|
-| music build | crater-glow.opacity swells ×0.5 | cooldown 40 s |
-| music drop | eruption.amount swells ×1 | cooldown 30 s |
-| music drop | a wave through the world (0.5) | cooldown 45 s |
-| music peak | fire-streaks burst {"count":3} | cooldown 45 s |
-| every 30–60 s | fire-streaks burst {"count":1} | cooldown 20 s |
+| music drop | land burst {"power":1.1,"long":1.8} | cooldown 30 s |
+| music drop | land pass {"power":0.6,"seconds":4,"tail":0.45} | cooldown 30 s |
+| every 40–80 s | land pass {"power":0.45,"seconds":7,"tail":0.5} | cooldown 20 s |
+| every 25–55 s | land burst {"power":0.7,"long":1.3} | cooldown 12 s |
+
+Class overrides: `land.heat` → light, `land.pace` → motion, `land.brightness` → light, `fountains` → particles, `smoke` → atmosphere.
 
 Measured on "Heart of the Mountain" (112 BPM, first 111 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| deep fire | intro | 0.20 | 0.68 / 0.94 | 0.64 / 0.89 | 0.34 / 0.64 | 0.26 / 0.33 | 0.00 / 0.00 | 0.85 / 1.00 | 45.5 |
-| magma | verse | 0.45 | 0.61 / 0.70 | 0.50 / 0.61 | 0.49 / 0.71 | 0.45 / 0.48 | 0.09 / 0.43 | 0.47 / 0.66 | 56 |
-| pressure | build | 0.68 | 0.37 / 0.56 | 0.56 / 0.68 | 0.51 / 0.79 | 0.48 / 0.52 | 0.67 / 0.78 | 0.40 / 0.44 | 28 |
-| eruption | drop | 0.90 | 0.63 / 0.72 | 0.53 / 0.65 | 0.58 / 0.76 | 0.72 / 0.74 | 0.00 / 0.00 | 0.03 / 0.11 | 56 |
+| deep fire | intro | 0.20 | 0.68 / 0.94 | 0.64 / 0.89 | 0.34 / 0.64 | 0.26 / 0.33 | 0.00 / 0.00 | 0.73 / 0.89 | 45.5 |
+| magma | verse | 0.45 | 0.61 / 0.70 | 0.50 / 0.61 | 0.49 / 0.71 | 0.45 / 0.48 | 0.09 / 0.43 | 0.47 / 0.66 | 57.8 |
+| pressure | build | 0.68 | 0.37 / 0.56 | 0.56 / 0.68 | 0.51 / 0.81 | 0.48 / 0.52 | 0.67 / 0.78 | 0.40 / 0.43 | 28 |
+| eruption | drop | 0.90 | 0.63 / 0.72 | 0.53 / 0.65 | 0.58 / 0.76 | 0.72 / 0.75 | 0.00 / 0.00 | 0.03 / 0.12 | 56 |
 | cooling | break | 0.28 | 0.39 / 0.66 | 0.39 / 0.66 | 0.14 / 0.30 | 0.28 / 0.48 | 0.00 / 0.00 | 0.84 / 0.98 | 0 |
-| **whole track** | | | 0.57 / 0.73 | 0.52 / 0.68 | 0.44 / 0.73 | 0.48 / 0.74 | 0.08 / 0.53 | 0.45 / 0.96 | 43.6 |
+| **whole track** | | | 0.57 / 0.73 | 0.52 / 0.68 | 0.44 / 0.73 | 0.48 / 0.74 | 0.08 / 0.53 | 0.43 / 0.90 | 44.2 |
 
 ## Northern Lights (`northern-lights`)
 

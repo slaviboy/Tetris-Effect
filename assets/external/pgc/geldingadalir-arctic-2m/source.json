@@ -1,0 +1,16 @@
+{
+  "name": "geldingadalir-arctic-2m",
+  "title": "ArcticDEM Mosaics, Version 4.1, tile 14_52_1_1: heights round Geldingadalir, Iceland, as they were before the eruption of 2021",
+  "author": "Polar Geospatial Center, University of Minnesota",
+  "license": "CC BY 4.0",
+  "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "licenceSeenAt": "https://registry.opendata.aws/pgc-arcticdem/",
+  "page": "https://www.pgc.umn.edu/data/arcticdem/",
+  "attribution": "DEM courtesy of the Polar Geospatial Center. DEMs provided by the Polar Geospatial Center under NSF-OPP awards 1043681, 1559691, 1542736, 1810976, and 2129685.",
+  "cite": "Porter, C., Howat, I., Noh, M.J., et al., 2023, \"ArcticDEM - Mosaics, Version 4.1\", https://doi.org/10.7910/DVN/3VDC4W, Harvard Dataverse, V1",
+  "url": "https://pgc-opendata-dems.s3.us-west-2.amazonaws.com/arcticdem/mosaics/v4.1/2m/14_52/14_52_1_1_2m_v4.1_dem.tif",
+  "window": "1.6 km to every side of 1111466, -2653181 (EPSG:3413), a height every 2 m, metres over the ellipsoid; read by scripts/geotiff.ts, which fetches only the tiles it needs",
+  "kept": ".cache/relief/geldingadalir-arctic-2m.* (git-ignored); scripts/build-eruption.ts fetches it again",
+  "downloaded": "2026-12-26",
+  "usedIn": "content/stages/ember-core/models/land.glb and content/stages/ember-core/textures/"
+}

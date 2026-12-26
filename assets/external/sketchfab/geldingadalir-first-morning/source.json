@@ -1,0 +1,25 @@
+{
+  "uid": "ec07c4c86cdd433e95277061d6f38150",
+  "name": "Geldingadalir eruption 20.03.2021 - 07:30 UTC",
+  "page": "https://sketchfab.com/3d-models/geldingadalir-eruption-20032021-0730-utc-ec07c4c86cdd433e95277061d6f38150",
+  "author": {
+    "name": "Náttúrufræðistofnun",
+    "username": "natturufraedistofnun",
+    "profile": "https://sketchfab.com/natturufraedistofnun"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Geldingadalir eruption 20.03.2021 - 07:30 UTC\" by Náttúrufræðistofnun (https://sketchfab.com/3d-models/geldingadalir-eruption-20032021-0730-utc-ec07c4c86cdd433e95277061d6f38150), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 499856,
+  "vertices": 256423,
+  "animations": 0,
+  "files": [
+    {
+      "path": "geldingadalir-first-morning.gltf.zip",
+      "md5": "3b7da8d233053e12f1a85a92bc01c08a",
+      "size": 31457072,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

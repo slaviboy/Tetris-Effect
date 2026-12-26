@@ -134,7 +134,7 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Northern Lights | Reindeer and light birds |
   | Alpine Horizon | Does along the shore, eagles and birds; a landing sends a ring over the lake, a clear a breeze; on a QUAD the clouds close and one shaft of sun walks along the range |
   | Ancient Garden | A landing sends a ring over the pond that parts the petals on it, a clear shakes petals out of the crown; on a QUAD the whole tree leans in the wind, petals whirl round it and stream over the pond at both sides, light runs through the blossom, and a toki flies past at each side of the board |
-  | Ember Core | Fire birds |
+  | Ember Core | No creatures: the volcano itself. Where a piece lands a ring of heat runs through the crust, a hard drop makes the fountains spurt, a clear sends fresh lava down every channel from the vents to the viewer; on a QUAD the whole fissure tears open into a curtain of fire |
   | Future Nights | Drones |
   | Folded Sky | Paper cranes |
   | Luminous Tide | No creatures: the water carries this world |

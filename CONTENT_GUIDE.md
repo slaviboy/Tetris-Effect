@@ -929,6 +929,21 @@ A place that is lit by what burns in it, with soft shadows from every flame, for
 - **A part that moves** (the ram) is a mesh of its own in the file, lifted by `positionNode`; its corners are packed, so `raised` works out what a metre is in their numbers.
 - **What strikes on the beat** is worked out from the place in the bar, not from a clock of its own: `strokes.ts` knows how long ago the last blow was and when the next one comes, for any tempo and bar.
 
+### A scanned place in real land, and lava that runs
+
+For a place that somebody has photographed from the air: its shape and its colours come from the scan, the country round it from public heights, and the light it throws on that country is worked out once. Ember Core is the example: the first night of the volcano at Geldingadalir in Iceland.
+
+1. **Heights from outside the United States.** `scripts/geotiff.ts` opens a map of many gigabytes on a public server and fetches only the window you need: `await (await HeightMap.open(onServer(url))).window(east, north, half)`, in the metres of the map's own projection. ArcticDEM has nearly all land north of 60° N, all of Iceland, Greenland and Alaska, at 2 m, under CC BY 4.0; many countries publish finer or older maps of their own. Look the licence up in the record of the map itself, and copy the words of thanks it asks for.
+2. **`place.ts`** says in the place's own metres where the viewer stands and which way they look. The builder and the shaders both read it, so it must not import `@prismfall/sdk`. `node scripts/build-eruption.ts look <name>:<x>,<z>,<up>:<bearing>` draws a quick picture from anywhere: choose the view before anything is built.
+3. **`maps`** lays the scan out from above, as pictures the ground is painted with: how hot (`heat.webp`), the ground without the glow (`ground.webp`), which way things flow and when they get there (`flow.png`), slopes and the shadow of the sun (`shape.webp`), the light of the lava (`light.webp`).
+4. **`land`** makes the country one mesh, as the eye sees it: as fine as a few points of the screen everywhere, 11 km to every side in 178,000 triangles (`fanOf`). It holds from where the viewer stands and some metres around.
+
+- **Read the state, not the colour.** `heatOf` turns the colour of a photograph into how hot the rock is (0 black .. 1 white-hot), and the level decides what that looks like now (`fire` in `air.ts`): red comes first, then green, blue only where it is white-hot. A heat that is a tenth higher shines half as bright again, so the music needs very little of it.
+- **What flows** needs two things: which way, and when. `arrival` lets a front run out from the vents through everything that is hot; `wayOf` is the direction it runs there. The threads of the photograph drift along it in two phases that fade into one another, and a surge of fresh lava is one comparison with the time a front needs (`surgeAt`): it comes down all channels at once and reaches the viewer last.
+- **Light from thousands of places** becomes a few hundred lamps (`gathered`), which every corner of the land adds up with the hills between (`lightAt`), in three groups that can flare on their own.
+- **Far land is drawn nearer.** The camera ends after 2.3 km and its stars stand at 1600 m: `drawnAt` puts what lies beyond 850 m closer on the line of sight, where it looks the same, and the shader takes that back for the haze (`trulyAt`).
+- **A fountain** is a `dotCloud` whose drops know their flight from the clock alone. How high the fountain stood when a drop was thrown is remembered for some seconds (`NOTES` in `air.ts`), so a change climbs with the drops and nothing jumps. By night they add their light to what is behind them; by day they hide it (`CustomBlending`, the alpha goes from 0 to 1), and one that has gone cold is a ragged dark clot.
+
 ### Built-in line-clear recipes
 
 `effects.lineClear.effect` names a recipe from `src/rendering/fx/lineClearEffects.ts`. `effects.lineClear.params` overrides any recipe field: `shape`, `perCell`, `speed`, `motion`, `spread`, `gravity`, `drag`, `life`, `size`, `color` (`piece`, `accent`, `white`, `mix`, `highlight`), `brightness`, `swirl`, `streak`, `wave`, `secondary`. Particle shapes are `soft`, `spark`, `shard`, `petal`, `bubble`, `square`, `ring` and `star`.

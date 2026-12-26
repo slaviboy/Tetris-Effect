@@ -412,6 +412,24 @@ Made by `scripts/build-cherry.ts` (`blossom` and `moss`).
 | `content/stages/ancient-garden/textures/blossom-strands.webp` | Sketchfab "CC0 ヨウコウ？ Youko Sakura, Prunus ”Yoko”" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-youko-sakura-prunus-yoko-428f55efa9734c0b8524430bb7e4c114): the flowers of the scanned twig, laid along strands as a weeping cherry bears them and photographed, 1536 x 1024 | CC0 |
 | `content/stages/ancient-garden/textures/moss-ground.webp` | ambientCG "Ground 037" (https://ambientcg.com/view?id=Ground037) by Lennart Demes: the colour of the moss, and its height in the fourth channel, 1024 px | CC0 1.0 |
 
+### The first night of a volcano (Ember Core)
+
+Made by `scripts/build-eruption.ts` out of a scan of the real thing and of the heights of the land before it:
+
+- Sketchfab "Geldingadalir eruption 20.03.2021 - 07:30 UTC" by Náttúrufræðistofnun (Icelandic Institute of Natural History) (https://sketchfab.com/3d-models/geldingadalir-eruption-20032021-0730-utc-ec07c4c86cdd433e95277061d6f38150), CC BY 4.0: the volcano in its first hours, photographed from the Coast Guard's helicopter; data by Ásta Rut Hjartardóttir, model by Nils Gies.
+- ArcticDEM Mosaics, Version 4.1, by the Polar Geospatial Center (https://www.pgc.umn.edu/data/arcticdem/), CC BY 4.0. DEM courtesy of the Polar Geospatial Center; DEMs provided by the Polar Geospatial Center under NSF-OPP awards 1043681, 1559691, 1542736, 1810976, and 2129685.
+- IslandsDEM v1.0 by the National Land Survey of Iceland (https://gatt.lmi.is/geonetwork/srv/eng/catalog.search#/metadata/e6712430-a63c-4ae5-9158-c89d16da6361), CC BY 4.0.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/ember-core/models/land.glb` | The land round the viewer, 11 km to every side, with the new lava of the scan laid on it: finer where the eye would see it (178,000 triangles); the light of the lava, the shadows of the sun and the colour of the hills in its corners | CC BY 4.0 (attribution: Náttúrufræðistofnun (Icelandic Institute of Natural History), Polar Geospatial Center, National Land Survey of Iceland) |
+| `content/stages/ember-core/textures/heat.webp` | How hot the lava is, read off the colours of the scan's photographs, from above, 10 cm a point | CC BY 4.0 (attribution: Náttúrufræðistofnun (Icelandic Institute of Natural History)) |
+| `content/stages/ember-core/textures/ground.webp` | The ground in the scan's photographs, from above, without the lava's glow and the smoke, brought from dawn to daylight | CC BY 4.0 (attribution: Náttúrufræðistofnun (Icelandic Institute of Natural History)) |
+| `content/stages/ember-core/textures/flow.png` | Which way the lava runs, and when it gets where from the vents | CC BY 4.0 (derived from the same scan) |
+| `content/stages/ember-core/textures/shape.webp`, `content/stages/ember-core/textures/light.webp`, `content/stages/ember-core/light.json` | Which way the ground leans, how high the land stands before the sun, and the light the lava throws on it | CC BY 4.0 (derived from the same scan and heights) |
+| `content/stages/ember-core/textures/close.webp` | Poly Haven "Dry Ground Rocks" (https://polyhaven.com/a/dry_ground_rocks) and "Rock Boulder Cracked" (https://polyhaven.com/a/rock_boulder_cracked): the grain of the stones, that of cracked rock, and which way the stones lean, one channel each | CC0 1.0 |
+| `content/stages/ember-core/textures/ropes.webp` | ambientCG "Lava 005" (https://ambientcg.com/view?id=Lava005) by Lennart Demes: the ropes of the crust on running lava, as one number that says how early each point of them glows, 1024 px | CC0 1.0 |
+
 ### Grain and shadow (Ember Foundry)
 
 Made by `scripts/build-forge.ts` (`stuff` and `models`).
@@ -670,6 +688,7 @@ All hand-authored for Prismfall; licence "Original work for Prismfall".
 | `content/stages/monarch-grove/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Monarch Grove manifest and SDK module: the butterflies on the trunks of the photographed wood, their sleep, waking, flight and return, the light that runs over the photograph and the mist on its ground (all computed); the pattern of their wings comes from `fluttering-butterfly.glb`, the wood from two pictures, all listed above. |
 | `content/stages/wall-of-sand/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Wall of Sand manifest and SDK module |
 | `content/stages/christmas-eve/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `carols.ts`, `relief.json`, `assets.json` | Christmas Eve manifest and SDK module: sky, snow, light, lamps, smoke, reins and the way of the sleigh (all computed); what stands in it is listed above |
+| `content/stages/ember-core/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Ember Core manifest and SDK module: how the lava runs and cools, the flight of the fountains, sky, clouds, gas (all computed) |
 | `content/stages/ember-foundry/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Ember Foundry manifest and SDK module: how the fires light the hall, the stroke of the hammer, flames, steam, smoke, sparks, the night and the morning outside the door (all procedural) |
 
 ## 9. Source assets that do not ship
@@ -695,7 +714,8 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ruth-gorge/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Great Gorge of the Ruth Glacier, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/gates-arctic-pass/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Gates of the Arctic, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
-| `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden and the snow of Christmas Eve; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
+| `assets/external/pgc/geldingadalir-arctic-2m/source.json`, `assets/external/lmi/reykjanes-islandsdem-10m/source.json` (the heights, 42 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-eruption.ts`) | Elevations round Geldingadalir and of the Reykjanes peninsula, Iceland: the download records | CC BY 4.0 (Polar Geospatial Center; National Land Survey of Iceland) |
+| `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden, the snow of Christmas Eve and the lava of Ember Core; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |
 | `assets/blender/exports/scans/<id>.glb`, `<id>.preview.png`, `<id>.report.json` | `import_external.py` output before glTF-Transform: decimated GLB (git-ignored), four-view contact sheet, import report | CC0 1.0 (derived from Poly Haven scans) |
 

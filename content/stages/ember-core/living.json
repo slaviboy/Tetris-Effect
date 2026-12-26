@@ -1,85 +1,70 @@
 {
   "schemaVersion": 1,
-  "description": "Volcanic: the bass drives the lava glow and the crater, the mids stir the ash, the treble lights sparks and embers, builds thicken the heat haze and drops stoke the eruption.",
+  "description": "A volcano in its first night: the fountains leap with the middle of the music and stand higher in strong sections, the bass swells as heat in the rivers, energy makes the lava run faster and the treble throws more of it. At a drop the fountains shoot up, and now and then fresh lava comes down all channels by itself.",
+  "classes": {
+    "land.heat": "light",
+    "land.pace": "motion",
+    "land.brightness": "light",
+    "fountains": "particles",
+    "smoke": "atmosphere"
+  },
   "music": [
     {
-      "layer": "lava-fields",
-      "target": "glow",
-      "drive": "body",
-      "amount": 0.42,
-      "role": "large"
+      "layer": "land",
+      "target": "heat",
+      "drive": "swell",
+      "amount": 0.07,
+      "role": "large",
+      "note": "a little goes a long way: rock a tenth hotter shines half as bright again"
     },
     {
-      "layer": "crater-glow",
-      "target": "opacity",
-      "drive": "body",
-      "amount": 0.35,
-      "role": "large"
+      "layer": "land",
+      "target": "heat",
+      "drive": "intensity",
+      "amount": 0.04,
+      "role": "section"
     },
     {
-      "layer": "ash",
-      "target": "turbulence",
-      "drive": "motion",
-      "amount": 0.3,
+      "layer": "land",
+      "target": "pace",
+      "drive": "energy",
+      "amount": 0.7,
       "role": "mid"
     },
     {
-      "layer": "embers",
-      "target": "brightness",
+      "layer": "fountains",
+      "target": "height",
+      "drive": "motion",
+      "amount": 0.4,
+      "role": "mid"
+    },
+    {
+      "layer": "fountains",
+      "target": "height",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "fountains",
+      "target": "amount",
       "drive": "detail",
-      "amount": 0.45,
+      "amount": 0.22,
       "role": "fine"
     },
     {
-      "layer": "embers",
-      "target": "speed",
-      "drive": "energy",
-      "amount": 0.25,
-      "role": "mid"
-    },
-    {
-      "layer": "heat-smoke",
-      "target": "opacity",
-      "drive": "tension",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "eruption",
-      "target": "amount",
-      "drive": "intensity",
-      "amount": 0.4,
-      "role": "section"
-    },
-    {
-      "layer": "ash",
-      "target": "brightness",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "ash",
+      "layer": "smoke",
       "target": "density",
-      "drive": "calm",
-      "amount": -0.35,
-      "role": "section",
-      "note": "fewer in calm passages"
-    },
-    {
-      "layer": "embers",
-      "target": "brightness",
       "drive": "intensity",
-      "amount": 0.3,
+      "amount": 0.2,
       "role": "section"
     },
     {
-      "layer": "embers",
-      "target": "density",
-      "drive": "calm",
-      "amount": -0.35,
-      "role": "section",
-      "note": "fewer in calm passages"
+      "layer": "sky",
+      "target": "glow",
+      "drive": "swell",
+      "amount": 0.3,
+      "role": "large"
     },
     {
       "layer": "sky",
@@ -90,91 +75,66 @@
     },
     {
       "layer": "sky",
-      "target": "exposure",
-      "drive": "intensity",
-      "amount": 0.14,
-      "role": "section",
-      "note": "the panorama follows the sections"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "swell",
-      "amount": 0.04,
-      "role": "large"
-    },
-    {
-      "layer": "lava-fields",
-      "target": "light",
-      "drive": "intensity",
-      "amount": 0.12,
-      "role": "section"
+      "target": "starlight",
+      "drive": "shimmer",
+      "amount": 0.4,
+      "role": "fine"
     }
   ],
   "events": [
     {
-      "layer": "crater-glow",
-      "on": "music:build",
-      "action": "pulse",
-      "quantize": "bar",
-      "cooldown": 40,
-      "params": {
-        "target": "opacity",
-        "amount": 0.5,
-        "attack": 6,
-        "hold": 4,
-        "release": 6
-      }
-    },
-    {
-      "layer": "eruption",
+      "layer": "land",
       "on": "music:drop",
-      "action": "pulse",
+      "action": "burst",
       "quantize": "bar",
       "cooldown": 30,
       "params": {
-        "target": "amount",
-        "amount": 1.0,
-        "attack": 0.5,
-        "hold": 3,
-        "release": 4
+        "power": 1.1,
+        "long": 1.8
       }
     },
     {
-      "layer": "sky",
+      "layer": "land",
       "on": "music:drop",
-      "action": "wave",
+      "action": "pass",
       "quantize": "bar",
-      "cooldown": 45,
+      "cooldown": 30,
       "params": {
-        "strength": 0.5
+        "power": 0.6,
+        "seconds": 4,
+        "tail": 0.45
       }
     },
     {
-      "layer": "fire-streaks",
-      "on": "music:peak",
-      "action": "burst",
-      "quantize": "bar",
-      "cooldown": 45,
-      "params": {
-        "count": 3
-      }
-    },
-    {
-      "layer": "fire-streaks",
+      "layer": "land",
       "on": "ambient",
       "every": [
-        30,
-        60
+        40,
+        80
       ],
-      "action": "burst",
+      "action": "pass",
       "quantize": "bar",
       "cooldown": 20,
       "params": {
-        "count": 1
-      },
-      "weight": 1,
-      "vary": 0.25
+        "power": 0.45,
+        "seconds": 7,
+        "tail": 0.5
+      }
+    },
+    {
+      "layer": "land",
+      "on": "ambient",
+      "every": [
+        25,
+        55
+      ],
+      "action": "burst",
+      "quantize": "bar",
+      "cooldown": 12,
+      "params": {
+        "power": 0.7,
+        "long": 1.3
+      }
     }
   ]
 }
