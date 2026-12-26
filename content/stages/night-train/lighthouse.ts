@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, cameraPosition, cos, exp, float, fract, mix, positionGeometry, pow, sin, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
-import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { REGION_COUNT, SEA, regionAt, shares } from './country';
 import { follow, mod, num, smooth, type Num } from './maths';
 import { as, asMeant, asShown, calm, inSight, lineOf, node, paint, real, regionNode, releaseLine, tick, type F, type V3 } from './shared';

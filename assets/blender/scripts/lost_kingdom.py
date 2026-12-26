@@ -2217,7 +2217,7 @@ def export_vegetation(plants, path):
 def bake_all(groups, plants, world, sun, gobo, samples):
     common.ensure_dir(OUT)
     use_gpu(bpy.context.scene)
-    meta = {"generator": "assets/blender/scripts/lost_kingdom.py", "license": "Original work for Prismfall (textures derived from CC0 Poly Haven photographs)", "groups": {}}
+    meta = {"generator": "assets/blender/scripts/lost_kingdom.py", "license": "Original work for this project (textures derived from CC0 Poly Haven photographs)", "groups": {}}
     meta_path = os.path.join(OUT, "lost_kingdom.meta.json")
     if os.path.exists(meta_path):
         # A partial bake (--groups) keeps the other groups' records.

@@ -1,6 +1,6 @@
 import { Box3, Color, DoubleSide, Euler, Group, InstancedMesh, Matrix4, Mesh, Quaternion, Vector3, type Material, type Object3D } from 'three/webgpu';
 import { float, instanceIndex, positionLocal, sin, vec3 } from 'three/tsl';
-import { floatUniform, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { castWorldShadows, frontier, litMaterial, releaseFrontier, tickFrontier, type F, type Frontier } from './shared';
 
 const zXZ = z.tuple([z.number(), z.number()]);

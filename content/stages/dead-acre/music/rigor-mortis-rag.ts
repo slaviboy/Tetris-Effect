@@ -1,11 +1,11 @@
-import { beat, composition, melody, once, riff, stab } from '@prismfall/sdk';
+import { beat, composition, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Rigor Mortis Rag": the dead keep time better than you would think, G harmonic minor at 84 BPM.
  * An out-of-tune upright piano plays a stiff-legged rag over a tuba and an off-beat banjo, a
  * xylophone rattles the second strain like loose bones, a muted trumpet tiptoes through the middle
  * with everything else holding its breath, and now and then something in the field groans along.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** First strain (8 bars: i V V i, iv i V i), sixteenth-eighth-sixteenth all the way down. */

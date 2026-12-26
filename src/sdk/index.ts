@@ -1,5 +1,5 @@
 /**
- * Prismfall Content SDK — the only module stage content (content/**) may import, besides three.
+ * Content SDK — the only module stage content (content/**) may import, besides three.
  *
  * A stage's optional `stage.ts` default-exports `defineStage({ sdkVersion, register(sdk) { … } })`
  * to add its own environment components or line-clear effects. Everything else is data in

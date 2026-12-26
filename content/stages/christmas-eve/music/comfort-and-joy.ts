@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 import { TIDINGS, later, slower, line, struck, sung, turnedBy, until } from '../carols';
 
 /**
@@ -9,7 +9,7 @@ import { TIDINGS, later, slower, line, struck, sung, turnedBy, until } from '../
  * only an echo; then a horn has it; and in the end two choirs stand opposite each other, one on the
  * left and one on the right, and neither can tell which of them began.
  *
- * The tune: English, 18th century or older. This setting was made for Prismfall.
+ * The tune: English, 18th century or older. This setting was made for this game.
  */
 
 /** Bars between a voice and its answer. */

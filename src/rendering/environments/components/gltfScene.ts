@@ -31,7 +31,7 @@ type Params = z.infer<typeof schema>;
 
 /**
  * A Blender-authored scene (GLB) placed in the world. Materials are remapped by name to
- * Prismfall presets; rotating parts and pistons animate procedurally in time with the music.
+ * the game's presets; rotating parts and pistons animate procedurally in time with the music.
  */
 export const gltfSceneComponent: ComponentFactory<Params> = {
   type: 'gltfScene',

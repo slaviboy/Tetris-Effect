@@ -1,8 +1,8 @@
 {
-  "name": "prismfall",
+  "name": "tetris-effect",
   "private": true,
   "version": "0.1.0",
-  "description": "Prismfall — an immersive, music-reactive 3D falling-tetromino game (personal project).",
+  "description": "Tetris Effect — an immersive, music-reactive 3D falling-tetromino game (personal project).",
   "type": "module",
   "engines": {
     "node": ">=22"

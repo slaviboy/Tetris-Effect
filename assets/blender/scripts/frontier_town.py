@@ -3469,7 +3469,7 @@ def write_meta(objs, stats, total):
         },
         "textures": sorted(tex.values(), key=lambda d: d["polyhaven"]),
         "fonts": [{"name": FONTFILES[k][1], "file": "assets/external/fonts/" + FONTFILES[k][0], "licence": FONTFILES[k][2]} for k in sorted(FONTS_USED)],
-        "license": "Original work for Prismfall; textures and scans CC0 Poly Haven",
+        "license": "Original work for this project; textures and scans CC0 Poly Haven",
     }
     common.write_metadata(CONTENT_META, data)
 

@@ -1,6 +1,6 @@
 import { Group, Matrix4, Vector3, type Mesh, type MeshBasicNodeMaterial } from 'three/webgpu';
 import { cameraPosition, dot, float, max, mix, normalize, smoothstep, vec3 } from 'three/tsl';
-import { bakedNoise, floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { f, forgeOf, inHall, inSmoke, lit, releaseForge, stepsOf, tick, v3, type F, type V3 } from './air';
 import { FILE, dressed, partOf, type DressOptions, type Shade, type Skin } from './models';
 import { IRON_AT } from './place';

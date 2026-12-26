@@ -1,7 +1,7 @@
 import { AnimationMixer, BufferAttribute, Group, Matrix4, Mesh, Quaternion, Vector3, type AnimationAction, type AnimationClip, type Material, type Node, type Object3D } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { abs, atan, attribute, clamp, dot, float, fract, length, max, mix, sin, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { dotCloud, floatUniform, linear, restOf, scaledCount, seeded, z, type ComponentFactory, type EnvFrame } from '@prismfall/sdk';
+import { dotCloud, floatUniform, linear, restOf, scaledCount, seeded, z, type ComponentFactory, type EnvFrame } from '@game/sdk';
 import { eveOf, f, lampColor, mirrored, nearLit, releaseEve, seenFrom, setOut, sideOf, snowOn, tick, v2, v3, type F, type V2, type V3 } from './air';
 import { AT_MOON, AT_TREE, LANDS, LASTS, LEAVES, greeting, onSnow } from './flight';
 import { groundAt, lerp, smooth } from './land';

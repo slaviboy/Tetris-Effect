@@ -1,6 +1,6 @@
 import { Color, Data3DTexture, DataUtils, HalfFloatType, LinearFilter, RGFormat, RepeatWrapping, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, atan, cameraPosition, exp, float, length, max, min, mix, normalize, smoothstep, sqrt, texture3D, uniform, uniformArray, vec3 } from 'three/tsl';
-import { bakedNoise, seeded, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { bakedNoise, seeded, type EnvFrame, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { HOURS, hourLight, skyDirection, type HourColor } from './hours';
 import { EYE, PLAIN, WALL, WIND } from './place';
 import { GLOWS, GUST, GUSTS, COURSE, Glows, Gusts, Storm, along, clamp01, glowAt, smooth, type Course } from './storm';

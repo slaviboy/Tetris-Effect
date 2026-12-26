@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scaledCount } from '@prismfall/sdk';
+import { scaledCount } from '@game/sdk';
 import { placeFigures } from './atlas';
 import { beastsSchema } from './beasts';
 import { angleBetween, direction, dot3, length3, offAxis, seen, type Vec3 } from './celestial';

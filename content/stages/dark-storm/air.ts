@@ -1,6 +1,6 @@
 import { Matrix4, Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, atan, dot, exp, float, length, max, mix, normalize, pow, smoothstep, sqrt, uniform, uniformArray, vec3 } from 'three/tsl';
-import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@prismfall/sdk';
+import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@game/sdk';
 import { StormDirector, apparentDistance, flashEnvelope, makeRng, strikeDuration, thunderDelay, type Strike } from './director';
 import { FIRE, LAMP, LIGHTNING, PASSED, RAIN, REAL, SUN_UP, THICK, along, hours, type HourName } from './hours';
 import { AHEAD, DOWNWIND, DRAWN, EYE, NEAR, OPPOSITE, SEA, SHIP, SPEED, drawnAt, toward } from './place';

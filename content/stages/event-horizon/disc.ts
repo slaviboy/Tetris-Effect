@@ -1,6 +1,6 @@
 import { Color, Group, Vector4 } from 'three/webgpu';
 import { acos, cos, exp, float, max, mix, sin, smoothstep, step, uniform, vec3 } from 'three/tsl';
-import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
+import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type StageGameEvent } from '@game/sdk';
 import { Clumps, clumpNode } from './clumps';
 import {
   Answer,

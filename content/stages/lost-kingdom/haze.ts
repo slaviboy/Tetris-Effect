@@ -1,6 +1,6 @@
 import { BackSide, CylinderGeometry, Group, Mesh, MeshBasicNodeMaterial, NormalBlending } from 'three/webgpu';
 import { asin, atan, clamp, float, mix, mx_fractal_noise_float, normalize, positionWorld, smoothstep, vec3 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 
 /**
  * Humid air between the plaza and the photographed forest: a few nested, open cylinders of haze

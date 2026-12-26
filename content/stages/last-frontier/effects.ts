@@ -1,4 +1,4 @@
-import { BASE_RECIPE, runRecipe, type ClearRecipe, type LineClearEffect } from '@prismfall/sdk';
+import { BASE_RECIPE, runRecipe, type ClearRecipe, type LineClearEffect } from '@game/sdk';
 
 const recipe = (r: Partial<ClearRecipe>): ClearRecipe => ({
   ...BASE_RECIPE,

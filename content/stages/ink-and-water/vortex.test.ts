@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { bloomInk, DropPool, fallHeight, fallSeconds, placeDrop, sideOf } from './drops';
 import { inkPlumes } from './plumes';
 import { DEG, seenAt } from './sheet';

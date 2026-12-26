@@ -1,6 +1,6 @@
 import { LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, TextureLoader, type Texture } from 'three/webgpu';
 import { abs, dot, exp, float, floor, fract, length, mix, normalize, sin, smoothstep, sqrt, step, texture, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory, type EnvironmentContext, type LakePoint } from '@prismfall/sdk';
+import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory, type EnvironmentContext, type LakePoint } from '@game/sdk';
 import { EYE, FACTS, ICE, NEAR_SUN, auroraLight, f, gorgeOf, inAir, nearLight, releaseGorge, ringLight, running, sideOf, tick, v2, v3, type F, type V2, type V3 } from './air';
 import { BERG, bergAt, groundAt } from './land';
 

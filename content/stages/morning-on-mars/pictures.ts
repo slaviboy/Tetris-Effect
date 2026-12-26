@@ -1,5 +1,5 @@
 import { LinearFilter, LinearMipmapLinearFilter, NoColorSpace, SRGBColorSpace, TextureLoader, type Texture } from 'three/webgpu';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 
 const loader = new TextureLoader();
 

@@ -1,5 +1,5 @@
 import { exp, float, fract, mix, smoothstep, step, uniform, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, environmentUniforms, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, currents, dotCloud, environmentUniforms, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { PERIOD, VIEW, shares } from './country';
 import { follow, lerp, mod } from './maths';
 import { as, calm, heightNode, inSight, lineOf, mapReader, node, paint, real, regionNode, releaseLine, seen, tick, wrapOf, type F, type V3 } from './shared';

@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3, type DataTexture, type Mesh, type MeshStandardNodeMaterial, type Object3D, type Texture } from 'three/webgpu';
 import { dot, float, mix, mx_fractal_noise_float, mx_noise_float, normalWorldGeometry, positionWorld, sin, smoothstep, vec3 } from 'three/tsl';
-import { floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { GROUND_Y, backdropTexture, envTexture, lin, release, shadeMaterial, stageTexture, triplanar, world, zHaze, type F, type Haze, type V3, type World } from './shared';
 
 /** Geometry of every named top-level object in a kit GLB, split by material, in object space. */

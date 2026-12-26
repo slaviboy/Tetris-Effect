@@ -1,6 +1,6 @@
 import { AdditiveBlending, InstancedBufferAttribute, Sprite, SpriteNodeMaterial } from 'three/webgpu';
 import { float, fract, instancedBufferAttribute, length, mix, mrt, normalize, sin, smoothstep, uniform, uv, vec3, vec4 } from 'three/tsl';
-import { additiveFog, clearFrontRaw, colorUniform, frameUniforms, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, clearFrontRaw, colorUniform, frameUniforms, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { COLORS, DEG, EYE, beamField, clearMask, release, shared } from './shared';
 
 /**

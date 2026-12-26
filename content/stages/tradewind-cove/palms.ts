@@ -23,7 +23,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { clearFrontMotion, colorUniform, floatUniform, frameUniforms, noBloom, seeded, z, zColor, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { clearFrontMotion, colorUniform, floatUniform, frameUniforms, noBloom, seeded, z, zColor, zVec3, type ComponentFactory } from '@game/sdk';
 import { loadTexture, sampleEnvironment, shadowCasters, shadowTime, skyDirection, windField, windVector, zEnvironment, zSkyDirection, zWind, type F, type V3 } from './env';
 
 /**

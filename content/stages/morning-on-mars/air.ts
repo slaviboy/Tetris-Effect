@@ -1,6 +1,6 @@
 import { DirectionalLight, Vector3, type Node } from 'three/webgpu';
 import { Fn, abs, atan, dot, exp, float, length, max, min, mix, normalize, pow, shadow, smoothstep, uniform, vec3 } from 'three/tsl';
-import { LakeRings, bakedNoise, loadRelief, throughHaze, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors, type Relief, type ReliefFacts } from '@prismfall/sdk';
+import { LakeRings, bakedNoise, loadRelief, throughHaze, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors, type Relief, type ReliefFacts } from '@game/sdk';
 import { DUST, FOG, LAMP, NIGHT_UP, PEARL, SUN_UP, along, hours, type HourName } from './hours';
 import { COPTER, EYE, METRE, NIGHT, ROVER, SUN, UP, inWorld, type Standing } from './place';
 import stands from './stands.json';

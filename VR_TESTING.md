@@ -1,6 +1,6 @@
 # VR testing
 
-This document covers what the automated tests prove about Prismfall's VR mode, how to run them, and what a person still has to check on a real headset. **No real headset has been tested yet.** Everything below the "Real headset checklist" heading is still open.
+This document covers what the automated tests prove about the VR mode, how to run them, and what a person still has to check on a real headset. **No real headset has been tested yet.** Everything below the "Real headset checklist" heading is still open.
 
 ## What is automated
 
@@ -22,7 +22,7 @@ The end-to-end tests use Meta's Immersive Web Emulation Runtime (IWER). `iwer` i
 
 `src/xr/xrEmulator.ts` creates an `XRDevice` with IWER's `metaQuest3` config: a Quest 3 with Touch Plus controllers. It installs the device with `installRuntime({ forceInstall: true })`, which replaces `navigator.xr` even if the browser has its own. It then tilts both controllers 80° towards the floor, so their rays miss the menu panel and the tests can drive the panel with the stick. Helpers `pressButton()` and `pushStick()` hold a control for 140 ms, release it, and wait 80 ms.
 
-The game never loads this module. It is reachable only through the debug hooks: `window.__PRISMFALL__.xrEmulator()` is a dynamic import, defined in `src/main.tsx` inside `if (__PRISMFALL_HOOKS__)`. Vite defines that flag as `true` in dev and test builds and `false` in production builds.
+The game never loads this module. It is reachable only through the debug hooks: `window.__GAME__.xrEmulator()` is a dynamic import, defined in `src/main.tsx` inside `if (__GAME_HOOKS__)`. Vite defines that flag as `true` in dev and test builds and `false` in production builds.
 
 With the emulator installed, the real WebXR code runs unchanged:
 

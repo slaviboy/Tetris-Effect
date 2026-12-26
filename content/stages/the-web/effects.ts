@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect, TransitionEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect, TransitionEffect } from '@game/sdk';
 
 /**
  * The Web's line clears, made of what is there: dew and silk.

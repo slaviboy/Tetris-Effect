@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, type InstancedBufferGeometry } from 'three/webgpu';
-import { frameUniforms, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
+import { frameUniforms, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@game/sdk';
 import { flatten, plainWings, wingImage } from './anatomy';
 import { clearHalf, TREES, type Size } from './grove';
 import { EYE } from './motion';

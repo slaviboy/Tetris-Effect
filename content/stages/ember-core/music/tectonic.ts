@@ -1,10 +1,10 @@
-import { bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Tectonic": heavy half-time in C# Phrygian at 150 BPM. A distorted kick and a snare on beat three
  * leave room for a huge sub and a growling, resonant bass; brass-like stabs, war toms and a choir
  * push toward the eruption, where the hats double and a driven lead takes over.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'ember-core-tectonic',

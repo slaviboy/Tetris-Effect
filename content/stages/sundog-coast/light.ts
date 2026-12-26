@@ -1,5 +1,5 @@
 import { Color } from 'three/webgpu';
-import { z, zColor } from '@prismfall/sdk';
+import { z, zColor } from '@game/sdk';
 
 /**
  * The light of the world from the moon at the start of a run to the low sun of day, both in the same

@@ -1,6 +1,6 @@
 import { Color, Group } from 'three/webgpu';
 import { dot, float, max, mix, normalize, smoothstep, vec3 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, landNoise, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, landNoise, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@game/sdk';
 import { calm, f, inAir, marsOf, nightDir, releaseMars, sunDir, sunOver, tick, v3, FACTS, type F, type V3 } from './air';
 import { EYE } from './place';
 import { NIGHT_UP } from './hours';

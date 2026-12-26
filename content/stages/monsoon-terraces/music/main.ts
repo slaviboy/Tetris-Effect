@@ -1,4 +1,4 @@
-import { bassline, beat, composition, melody, once, riff, type PartGenerator } from '@prismfall/sdk';
+import { bassline, beat, composition, melody, once, riff, type PartGenerator } from '@game/sdk';
 
 /**
  * "Water Steps": one stairway at four speeds, F in scale at 140 BPM. Two mallets, one on the left
@@ -14,7 +14,7 @@ import { bassline, beat, composition, melody, once, riff, type PartGenerator } f
  * Then the rain stops in the middle of a word, and what is left is the same interlocking four times
  * slower: the core tune, and the right hand's part as its reflection. From there the steps go up.
  * At the end the harp has the shape at half speed and the bass at an eighth, so that all four
- * stairways stand in the light together. Original composition for Prismfall.
+ * stairways stand in the light together. Original composition for this game.
  */
 
 /**

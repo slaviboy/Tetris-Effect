@@ -1,8 +1,8 @@
-# Prismfall: GitHub Pages deployment, PREPARED BUT DORMANT.
+# Tetris Effect: GitHub Pages deployment, PREPARED BUT DORMANT.
 #
 # The repository is private, but a GitHub Pages site is public on the internet even when its
 # repository is private (only an organisation on GitHub Enterprise Cloud can restrict a Pages site).
-# Prismfall is not deployed publicly (CLAUDE.md, DEPLOYMENT.md), so publishing takes three deliberate
+# The game is not deployed publicly (CLAUDE.md, DEPLOYMENT.md), so publishing takes three deliberate
 # steps, none of which is done:
 #   1. Settings -> Pages -> Source: GitHub Actions (Pages is disabled for this repository);
 #   2. Actions -> Deploy to GitHub Pages -> Run workflow;

@@ -52,7 +52,7 @@ const GAMES: Readonly<Record<string, Shot>> = {
 const SIZE = { width: 1600, height: 675 };
 
 interface Page extends ClockedPage {
-  __PRISMFALL__: {
+  __GAME__: {
     updateSection(section: string, patch: Record<string, unknown>): void;
     shell: {
       previewProgress: number | null;
@@ -80,7 +80,7 @@ mkdirSync(out, { recursive: true });
 async function enter(world: string, progress: number | null, live = true): Promise<Awaited<ReturnType<typeof openGame>>> {
   const game = await openGame(browser, port, SIZE);
   const shown = await game.page.evaluate(async ({ world, progress, live }) => {
-    const { __PRISMFALL__: h, __seed } = window as unknown as Page;
+    const { __GAME__: h, __seed } = window as unknown as Page;
     h.updateSection('audio', { enabled: false, musicPreview: false });
     h.updateSection('interface', { liveWorldPreviews: live });
     h.updateSection('setup', { stageId: world });
@@ -99,19 +99,19 @@ try {
   for (const [world, shot] of Object.entries(GAMES)) {
     if (!wanted(world)) continue;
     const { page, live } = await enter(world, shot.progress);
-    const status = (): Promise<string | undefined> => page.evaluate(() => (window as unknown as Page).__PRISMFALL__.shell.session?.status);
+    const status = (): Promise<string | undefined> => page.evaluate(() => (window as unknown as Page).__GAME__.shell.session?.status);
     const save = (): Promise<Buffer> => page.screenshot({ path: join(out, `${world}.jpg`), type: 'jpeg', quality: 82 });
     // The world lives on its own up to the game, which takes about half a second a piece.
     await live(Math.max(0, shot.at - shot.pieces * 0.5 - 6));
-    await page.evaluate((stageId) => (window as unknown as Page).__PRISMFALL__.shell.startGame({ modeId: 'marathon', variantId: '150', stageId, seed: 4242 }), world);
+    await page.evaluate((stageId) => (window as unknown as Page).__GAME__.shell.startGame({ modeId: 'marathon', variantId: '150', stageId, seed: 4242 }), world);
     while ((await status()) !== 'running') await live(0.2);
     for (let i = 0; i < shot.pieces; i++) {
-      await page.evaluate(() => (window as unknown as Page).__PRISMFALL__.shell.aiStep());
+      await page.evaluate(() => (window as unknown as Page).__GAME__.shell.aiStep());
       await live(0.5);
     }
     if (shot.quad === undefined) {
       // The next piece on its way down.
-      const press = (down: boolean): Promise<void> => page.evaluate((d) => (window as unknown as Page).__PRISMFALL__.shell.session?.handleAction('softDrop', d, performance.now()), down);
+      const press = (down: boolean): Promise<void> => page.evaluate((d) => (window as unknown as Page).__GAME__.shell.session?.handleAction('softDrop', d, performance.now()), down);
       await live(1.2);
       await press(true);
       await live(0.35);
@@ -120,7 +120,7 @@ try {
     } else {
       // Four rows that lack one column, and the long piece above it.
       await page.evaluate(() => {
-        const session = (window as unknown as Page).__PRISMFALL__.shell.session!;
+        const session = (window as unknown as Page).__GAME__.shell.session!;
         const { board } = session.engine;
         const heights = [7, 7, 6, 5, 5, 6, 6, 5, 4, 0];
         const cells = new Uint8Array(board.width * board.height);
@@ -130,7 +130,7 @@ try {
         session.engine.restore({ ...session.engine.snapshot(), cells, active: { type: 'I', rotation: 1, x: board.width - 3, y: 15 } });
       });
       await live(0.4);
-      await page.evaluate(() => (window as unknown as Page).__PRISMFALL__.shell.session?.handleAction('hardDrop', true, performance.now()));
+      await page.evaluate(() => (window as unknown as Page).__GAME__.shell.session?.handleAction('hardDrop', true, performance.now()));
       await live(shot.quad);
     }
     // Notes in the corner go by the wall clock; the game waits for them.

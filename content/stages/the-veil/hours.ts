@@ -1,4 +1,4 @@
-import { hourColors, type HourColors } from '@prismfall/sdk';
+import { hourColors, type HourColors } from '@game/sdk';
 
 /**
  * The light of the drowned wood, from the full moon in the mist to a golden morning. The mist is what

@@ -1,4 +1,4 @@
-import { Noise2, seeded, z } from '@prismfall/sdk';
+import { Noise2, seeded, z } from '@game/sdk';
 
 /**
  * The lie of the land at Painted Springs, in plain TypeScript: a geyser basin seen from the brow of

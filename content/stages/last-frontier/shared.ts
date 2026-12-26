@@ -23,7 +23,7 @@ import {
   vec4,
   vertexColor,
 } from 'three/tsl';
-import type { EnvFrame, EnvironmentContext, GroundField } from '@prismfall/sdk';
+import type { EnvFrame, EnvironmentContext, GroundField } from '@game/sdk';
 
 /**
  * Pieces every Last Frontier component shares: the time of day (golden afternoon, sunset, blue

@@ -1,5 +1,5 @@
 import { DynamicDrawUsage, Euler, InstancedMesh, Matrix4, Mesh, Quaternion, SkinnedMesh, Vector3, type BufferGeometry, type Material, type Object3D } from 'three/webgpu';
-import { z, zVec3 } from '@prismfall/sdk';
+import { z, zVec3 } from '@game/sdk';
 import type { Cave } from './field';
 
 /** Where the real things of the cave stand, how what floats rocks, and their bodies: the same for points and for solid models. */

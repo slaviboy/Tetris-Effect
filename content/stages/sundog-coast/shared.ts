@@ -1,6 +1,6 @@
 import { Vector3, Vector4 } from 'three/webgpu';
 import { clamp, exp, float, int, length, log, max, min, mix, mx_noise_float, pow, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { DayPalette, PALETTE, zKey } from './light';
 import { HaloDirector, comfortOf } from './director';
 import { IceField, WIND_TURN } from './iceField';

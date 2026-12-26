@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, RingGeometry, type BufferGeometry, type Texture } from 'three/webgpu';
 import { atan, float, floor, hash, length, mix, normalize, positionWorld, sin, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { COPTER_STANDS, FACTS, ROVER_STANDS, calm, f, marsOf, nearAir, nearLight, releaseMars, ringLight, seenAt, tick, v2, v3, v4, type F, type Mars, type Stand, type V2, type V3 } from './air';
 import { picture } from './pictures';
 import { EYE, METRE, NEAR, UP, WIND } from './place';

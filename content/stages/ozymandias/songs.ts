@@ -1,4 +1,4 @@
-import { riff, type PartGenerator } from '@prismfall/sdk';
+import { riff, type PartGenerator } from '@game/sdk';
 
 /**
  * What the three tracks of Ozymandias are made of.

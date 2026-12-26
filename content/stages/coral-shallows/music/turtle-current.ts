@@ -1,11 +1,11 @@
-import { beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Turtle Current": slow and weightless, Bb major in seven (four and three) at 80 BPM. A harp
  * climbs for four beats and sinks for three, like one long stroke of the flippers and the glide
  * after it; an electric piano lays the tune over a pad that hardly moves, a low sine voice follows
  * in long slides, and when the current takes hold the harp doubles its pace and a flute rides
- * along. Original composition for Prismfall.
+ * along. Original composition for this game.
  */
 
 /** One stroke: seven quarters, four up the chord and three back down. */

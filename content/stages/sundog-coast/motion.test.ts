@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import stage from './stage.json';
 import {
   BLOWHOLE,

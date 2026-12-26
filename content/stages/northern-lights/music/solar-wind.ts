@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Solar Wind": uplifting trance in Ab major at 134 BPM. Off-beat bass and open hats drive gated
  * saw arpeggios; a long beatless corona of choir and bells gives way to a supersaw drop and a
- * soaring lead. Original composition for Prismfall.
+ * soaring lead. Original composition for this game.
  */
 export default composition({
   id: 'northern-lights-solar-wind',

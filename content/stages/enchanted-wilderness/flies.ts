@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { float, mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { calm, f, lightAt, releaseWood, seenAt, smooth, tick, v3, woodOf, type F, type V3 } from './air';
 import { EYE, FLOOR, SCALE, groundAt, seen } from './place';
 

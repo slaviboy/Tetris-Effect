@@ -8,7 +8,7 @@ import { openSaveBackend } from './backend';
 import { HighScoreRepository, ProgressRepository, SettingsRepository, StatsRepository, exportSave, importSave, type HighScoreEntry } from './repositories';
 
 let dbCounter = 0;
-const fresh = () => openSaveBackend(new IDBFactory(), `prismfall-test-${dbCounter++}`);
+const fresh = () => openSaveBackend(new IDBFactory(), `save-test-${dbCounter++}`);
 
 function entry(id: string, score: number, timeMs = 60000): HighScoreEntry {
   return { id, key: 'marathon:150', score, timeMs, lines: 10, level: 2, stageId: 's', date: '2026-01-01', seed: 1, stats: emptyStats(), replayId: null };
@@ -170,12 +170,23 @@ describe('storage', () => {
     await new HighScoreRepository(a).add(entry('x', 1234), false);
     await a.put('replays', { id: 'r1', date: '2026-11-03', modeId: 'marathon', variantId: '150', pinned: true, data: 'replay-bytes' });
     const dump = JSON.parse(JSON.stringify(await exportSave(a)));
+    expect(dump.app).toBe('tetris-effect');
     const b = await fresh();
     await importSave(b, dump);
     expect((await new SettingsRepository(b).load()).settings.gameplay.dasMs).toBe(90);
     expect((await new HighScoreRepository(b).top('marathon:150', false))[0]?.score).toBe(1234);
     // Replays travel with the scores that link to them.
     expect(await b.get<{ data: string }>('replays', 'r1')).toMatchObject({ data: 'replay-bytes' });
+  });
+
+  it('imports a save from before the game was renamed, and nothing of other programs', async () => {
+    const a = await fresh();
+    await new HighScoreRepository(a).add(entry('x', 1234), false);
+    const dump = JSON.parse(JSON.stringify(await exportSave(a)));
+    const b = await fresh();
+    await importSave(b, { ...dump, app: 'prismfall' });
+    expect((await new HighScoreRepository(b).top('marathon:150', false))[0]?.score).toBe(1234);
+    await expect(importSave(b, { ...dump, app: 'another-program' })).rejects.toThrow();
   });
 
   it('falls back to web storage without IndexedDB', async () => {

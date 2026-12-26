@@ -64,8 +64,8 @@ test.describe('world tracks', () => {
     test.setTimeout(40 * 60_000);
     if (process.env.PW_DEV === '1') await page.route('**/@vite/client', (route) => route.fulfill({ contentType: 'text/javascript', body: STATIC_VITE_CLIENT }));
     await openMenu(page);
-    const shipped = await page.evaluate(async () => (await (await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab()).shippedCompositions()).map((c) => c.id));
-    const worlds = await page.evaluate(async () => (await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab()).worldTracks());
+    const shipped = await page.evaluate(async () => (await (await (window as unknown as { __GAME__: Lab }).__GAME__.lab()).shippedCompositions()).map((c) => c.id));
+    const worlds = await page.evaluate(async () => (await (window as unknown as { __GAME__: Lab }).__GAME__.lab()).worldTracks());
     const only = process.env.TRACKS?.split(',');
     const ids = only ? shipped.filter((id) => only.includes(id)) : shipped;
     // One track per call, so progress shows and a dev-server reload costs only the current track.
@@ -73,8 +73,8 @@ test.describe('world tracks', () => {
     for (const id of ids) {
       for (let attempt = 0; ; attempt++) {
         try {
-          await page.waitForFunction(() => !!(window as unknown as { __PRISMFALL__?: unknown }).__PRISMFALL__);
-          const [report] = await page.evaluate(async (track) => (await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab()).measureShippedTracks([track]), id);
+          await page.waitForFunction(() => !!(window as unknown as { __GAME__?: unknown }).__GAME__);
+          const [report] = await page.evaluate(async (track) => (await (window as unknown as { __GAME__: Lab }).__GAME__.lab()).measureShippedTracks([track]), id);
           if (!report) throw new Error(`no report for ${id}`);
           reports.push(report);
           console.log(`${id}: ${report.lufs.toFixed(1)} LUFS, peak ${report.peakDb.toFixed(1)} dBFS`);

@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { PATH_STEP, type Path } from './placing';
 
 /**

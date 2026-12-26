@@ -1,6 +1,6 @@
 import { DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, MeshBasicNodeMaterial, Vector3, type BufferGeometry, type Material, type Object3D, type Texture } from 'three/webgpu';
 import { abs, attribute, cross, dFdx, dFdy, dot, exp, float, floor, length, max, mix, normalize, positionLocal, positionWorld, smoothstep, step, texture, uv, varying, vec3 } from 'three/tsl';
-import { floatUniform, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, type EnvironmentContext } from '@game/sdk';
 import { EYE } from './field';
 import { cast, echoLight, other, returned, unmirror, type F, type Hollow, type V3, type V4 } from './shared';
 import { carried, inTheCave, towards, zStone } from './stone';

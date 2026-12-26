@@ -1,6 +1,6 @@
 import { DoubleSide, FrontSide, MeshBasicNodeMaterial, SRGBColorSpace, type BufferGeometry, type Material, type Mesh, type Node, type Object3D, type Texture } from 'three/webgpu';
 import { faceDirection, float, length, mix, modelWorldMatrix, mrt, normalGeometry, normalWorld, normalize, positionGeometry, positionWorld, smoothstep, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bodyDots, noBloom, revealMask } from '@prismfall/sdk';
+import { asShown, bodyDots, noBloom, revealMask } from '@game/sdk';
 import { EYE } from './place';
 import { f, v3, type F, type V3 } from './air';
 

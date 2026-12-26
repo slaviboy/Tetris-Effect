@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "Stars Underfoot": the flat at night, with the whole sky lying in a hand's depth of water, Db
@@ -7,7 +7,7 @@ import { arp, bassline, beat, composition, hold, melody, once, riff, strum } fro
  * low one, the reflection, sings it from the last note to the first, and the two meet in the
  * middle. Guitars ring and strum under them, the drums play a pattern that reads the same in both
  * directions, and the last time round the two voices change places. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** A phrase read backwards: its last note first, every note keeping its own length. */

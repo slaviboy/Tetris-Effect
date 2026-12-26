@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 import { bearing, EYE, project } from './basin';
 import { seedMotes, seedStrands, springsHeat } from './heat';
 import { joinSprings } from './shared';

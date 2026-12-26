@@ -2,155 +2,155 @@
   "files": [
     {
       "path": "stage.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "manifest: the silk, the mountains and where each stands, lake, drops of ink, cranes, and the figures"
     },
     {
       "path": "living.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "what of the world hears which part of the music"
     },
     {
       "path": "stage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "SDK module: registers the components of the world"
     },
     {
       "path": "sheet.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the shared sheet: the turning from silver on indigo to ink on gold, the pool of night behind the board, mist, the dry stroke, the wet brush, rings, clocks"
     },
     {
       "path": "paper.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "silk by night and by day, the moon that becomes the sun, the lake"
     },
     {
       "path": "cards.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "where the painted mountains stand, their likeness in the lake, the land for what is put on them"
     },
     {
       "path": "mountains.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the mountains drawn: silver on indigo, ink, mineral colours, mist"
     },
     {
       "path": "mountains.json",
-      "license": "Original work for Prismfall, derived from public-domain elevation data (USGS 3DEP)",
-      "author": "Prismfall",
+      "license": "Original work for this project, derived from public-domain elevation data (USGS 3DEP)",
+      "author": "This project",
       "source": "scripts/ink_and_water_mountains.py; assets/external/usgs/na-pali/source.json",
       "purpose": "where each mountain lies in the picture, its skyline, the places of the moss, the ways of the water"
     },
     {
       "path": "textures/mountains.avif",
-      "license": "Original work for Prismfall, derived from public-domain elevation data (USGS 3DEP)",
-      "author": "Prismfall",
+      "license": "Original work for this project, derived from public-domain elevation data (USGS 3DEP)",
+      "author": "This project",
       "source": "scripts/ink_and_water_mountains.py; assets/external/usgs/na-pali/source.json",
       "purpose": "nine views of the Na Pali cliffs painted with a brush: ink, silver, light and mist as four channels"
     },
     {
       "path": "moss.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "moss dots along the crests, and the stars"
     },
     {
       "path": "runs.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "water running down the flutes, and the falls"
     },
     {
       "path": "water.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the skin of the lake in level strokes"
     },
     {
       "path": "drops.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "which drop of ink falls where and when"
     },
     {
       "path": "vortex.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the rings and threads of a drop of ink in water"
     },
     {
       "path": "plumes.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "blooms of ink in the lake"
     },
     {
       "path": "body.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "how a body is painted: shell white and ink by day, silver by night"
     },
     {
       "path": "crane.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the crane model laid straight for flight"
     },
     {
       "path": "flight.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the way of the cranes, the dry stroke, the new towers"
     },
     {
       "path": "cranes.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "cranes in dots (their dots are sampled from content/shared/creatures/whooping-crane.glb)"
     },
     {
       "path": "way.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "ways through the picture for figures that swim or fly, and a model's shades turned into this world's paints"
     },
     {
       "path": "figures.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "any model painted in this world's ink: in dots, or as a surface laid on with a brush"
     },
     {
       "path": "brush.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "a model's own surface laid on with a brush, for what is known by its outline"
     },
@@ -198,15 +198,15 @@
     },
     {
       "path": "music/main.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "One Breath of Ink composition"
     },
     {
       "path": "previews/thumb.jpg",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "generated by npm run content:thumbnails",
       "purpose": "world artwork"
     }

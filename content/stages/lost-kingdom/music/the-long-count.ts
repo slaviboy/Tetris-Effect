@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "The Long Count": a driving rite in E phrygian at 102 BPM. A slit-drum ostinato and interlocking
  * hand drums keep a steady count, a low wooden marimba repeats a falling figure built on the
  * phrygian half step, rattles and a clave thicken the builds, and a breathy flute and a clay-flute
- * answer each other over dark strings. Original composition for Prismfall; no part imitates any
+ * answer each other over dark strings. Original composition for this game; no part imitates any
  * film or game score.
  */
 const FIGURE = '1:2 2:2 1:2 7,:2 5,:4 -:4 | 1:2 2:2 3:2 2:2 1:8';

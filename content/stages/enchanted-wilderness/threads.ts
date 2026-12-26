@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { CLUSTERS } from './air';
 import { free } from './planted';
 import { BOARD, TOADSTOOLS, TRUNKS, groundAt, type Spot } from './place';

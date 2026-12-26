@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Ninth Sun": dark industrial in B minor at 96 BPM, half-time. A driven kick and a heavy snare on
  * three under a grinding sequenced bass, anvil-like metallic strikes and rattling noise; a cold
  * minor arpeggio and a grim gliding lead climb over a low choir, and a beatless middle hangs on
- * the drone before the machine starts again. Original composition for Prismfall.
+ * the drone before the machine starts again. Original composition for this game.
  */
 export default composition({
   id: 'ashen-vigil-ninth-sun',

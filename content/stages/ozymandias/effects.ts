@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * The line clears of Ozymandias: cleared blocks go to gold leaf, beaten thin, that flutters away on the wind over the

@@ -69,7 +69,7 @@ const ASSETS = /\.(glb|gltf|png|jpe?g|webp|avif|ogg|mp3|wav|flac|m4a|opus)$/;
 /** Stands in for Vite's `import.meta.glob`, with this one world's files. */
 const oneWorld: Plugin = {
   name: 'one-world',
-  resolveId: (id) => (id === '@prismfall/sdk' ? `${ROOT}/src/sdk/index.ts` : null),
+  resolveId: (id) => (id === '@game/sdk' ? `${ROOT}/src/sdk/index.ts` : null),
   transform(code, id) {
     if (!/[\\/]src[\\/](stages[\\/]registry|rendering[\\/]board[\\/]blockLibrary)\.ts$/.test(id)) return null;
     const imports: string[] = [];
@@ -98,7 +98,7 @@ const oneWorld: Plugin = {
 // and is gone before the browser opens. The machine is shared.
 if (flag('bundle') !== undefined) {
   const { rolldown } = await import('rolldown');
-  const bundle = await rolldown({ input: `${ROOT}/src/devtools/worldViewer.ts`, platform: 'browser', plugins: [oneWorld], logLevel: 'silent', transform: { define: { __PRISMFALL_HOOKS__: 'true', 'import.meta.env.DEV': 'true', 'import.meta.env.PROD': 'false', 'import.meta.env.MODE': '"view"' } } });
+  const bundle = await rolldown({ input: `${ROOT}/src/devtools/worldViewer.ts`, platform: 'browser', plugins: [oneWorld], logLevel: 'silent', transform: { define: { __GAME_HOOKS__: 'true', 'import.meta.env.DEV': 'true', 'import.meta.env.PROD': 'false', 'import.meta.env.MODE': '"view"' } } });
   const { output } = await bundle.generate({ format: 'esm', codeSplitting: false });
   await new Promise<void>((done) => void process.stdout.write(output[0].code, () => done()));
   process.exit(0);

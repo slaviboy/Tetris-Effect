@@ -1,4 +1,4 @@
-import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory } from '@game/sdk';
 import { float, length, mix, smoothstep, vec3 } from 'three/tsl';
 import { dawned, f, inMist, metres, releaseWood, seenAt, sideOf, tick, v2, v3, wakeSlope, woodOf } from './air';
 import { EYE, SCALE, WATER } from './place';

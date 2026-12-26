@@ -1,6 +1,6 @@
 import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { asin, atan, clamp, cameraPosition, dot, exp, float, max, mix, normalize, positionWorld, sin, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, dotCloud, environmentUniforms, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, dotCloud, environmentUniforms, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { DEG, skyDirection } from './basin';
 import { zHours } from './hours';
 import { asSeen, calmNode, down, f, up, v3, type V3 } from './nodes';

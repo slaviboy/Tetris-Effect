@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 
 /**
  * The reusable optical-sensor controller every Red Horizon machine uses (humanoid heads, drone

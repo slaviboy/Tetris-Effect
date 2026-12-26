@@ -1,4 +1,4 @@
-import { noiseAt } from '@prismfall/sdk';
+import { noiseAt } from '@game/sdk';
 import grid from './cottage-ground.json';
 import { MOON } from './hours';
 import { COTTAGE, FACTS, FLOOR, PARKED, TREE, farOf, toCottage, type Spot } from './place';

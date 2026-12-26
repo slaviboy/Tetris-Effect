@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, Color, DoubleSide, DynamicDrawUsage, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type BufferGeometry, type Object3D } from 'three/webgpu';
 import { abs, attribute, cameraPosition, cameraWorldMatrix, dot, exp, faceDirection, float, floor, fract, fwidth, int, length, max, mix, mod, mrt, normalize, pow, smoothstep, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, clearFrontMotion, floatUniform, frameUniforms, z, zColor, type ComponentFactory, type StageGameEvent } from '@prismfall/sdk';
+import { bakedNoise, clearFrontMotion, floatUniform, frameUniforms, z, zColor, type ComponentFactory, type StageGameEvent } from '@game/sdk';
 import { EYE, LAMPS, airOf, as, releaseAir, type Air, type F, type V2, type V3, type V4 } from './air';
 import { Fleet, fleetSchema, type Balloon } from './fleet';
 import { clamp01 } from './hours';

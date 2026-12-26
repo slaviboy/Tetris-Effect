@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, RepeatWrapping, TextureLoader } from 'three/webgpu';
 import { abs, attribute, dot, exp, float, floor, fract, length, max, mix, normalize, positionWorld, sin, smoothstep, step, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, clearFrontMotion, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, clearFrontMotion, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { eveOf, f, lampLight, moonOut, nearLit, releaseEve, seenFrom, sideOf, tick, v2, v3, type F, type V2 } from './air';
 import { flightOf, inTracks, tracksOf } from './flight';
 import { groundAt, moonlitAt, openAt } from './land';

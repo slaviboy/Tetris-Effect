@@ -1,4 +1,4 @@
-import { hourColors, type HourColors } from '@prismfall/sdk';
+import { hourColors, type HourColors } from '@game/sdk';
 
 /**
  * The light of the gorge from the polar night to its short clear day. The moon stands at the left and

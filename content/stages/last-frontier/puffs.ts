@@ -1,6 +1,6 @@
 import { InstancedInterleavedBuffer, NormalBlending, Sprite, SpriteNodeMaterial } from 'three/webgpu';
 import { cameraPosition, clamp, dot, exp, float, instancedBufferAttribute, length, max, mix, mx_noise_float, normalize, pow, smoothstep, step, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { noBloom, type EnvironmentContext } from '@prismfall/sdk';
+import { noBloom, type EnvironmentContext } from '@game/sdk';
 import type { F, Frontier, U1, V3 } from './shared';
 
 /** One puff: smoke from the stack, steam from the cocks, dust from hooves and wheels, a gust cloud. */

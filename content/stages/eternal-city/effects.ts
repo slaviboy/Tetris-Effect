@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * The line clears of Eternal City: cleared blocks go to rose leaves, as the Romans strewed them at their

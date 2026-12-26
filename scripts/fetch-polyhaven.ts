@@ -41,7 +41,7 @@ function option(args: string[], name: string, fallback: string): string {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { headers: { 'User-Agent': 'prismfall-asset-pipeline' } });
+  const res = await fetch(url, { headers: { 'User-Agent': 'asset-browser/1.0' } });
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return (await res.json()) as T;
 }
@@ -59,7 +59,7 @@ function safeJoin(dir: string, rel: string): string {
 
 async function download(ref: FileRef, dest: string, force: boolean): Promise<'cached' | 'downloaded'> {
   if (!force && existsSync(dest) && md5(readFileSync(dest)) === ref.md5) return 'cached';
-  const res = await fetch(ref.url, { headers: { 'User-Agent': 'prismfall-asset-pipeline' } });
+  const res = await fetch(ref.url, { headers: { 'User-Agent': 'asset-browser/1.0' } });
   if (!res.ok) throw new Error(`${ref.url}: HTTP ${res.status}`);
   const data = new Uint8Array(await res.arrayBuffer());
   const hash = md5(data);

@@ -1,6 +1,6 @@
 import { BufferAttribute, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, NormalBlending, SRGBColorSpace, TextureLoader, type Texture } from 'three/webgpu';
 import { attribute, float, mix, mrt, normalize, positionGeometry, positionWorld, sin, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, seeded, z, type ComponentFactory } from '@game/sdk';
 import { f, meadowLit, meadowOf, releaseMeadow, sideOf, tick, toEye, v2, v3, v4 } from './air';
 import { CM, EYE, LIGHT_AT } from './place';
 import cells from './meadow.json';

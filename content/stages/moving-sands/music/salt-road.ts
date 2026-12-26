@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Salt Road": moonlit desert deep house in B Phrygian at 122 BPM. A four-on-the-floor kick and a
  * rolling filtered bass carry an oud hook; hand drums and camel bells answer, and a breathy
- * ney-like flute rises over the dunes after a beatless mirage. Original composition for Prismfall.
+ * ney-like flute rises over the dunes after a beatless mirage. Original composition for this game.
  */
 export default composition({
   id: 'moving-sands-salt-road',

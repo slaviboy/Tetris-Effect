@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Under the Ceiba": a slow ceremonial piece in A dorian at 84 BPM for a plaza the forest took
  * back. Deep frame drums and hand drums keep an unhurried procession under warm pads, a wooden
  * marimba circles the chords, a breathy flute sings a long-breathed tune in the treetops and a
  * low clay-flute drone answers it. Builds add rattles and a second drum voice; the drop opens the
- * strings. Original composition for Prismfall; no part imitates any film or game score.
+ * strings. Original composition for this game; no part imitates any film or game score.
  */
 const TUNE = "5:6 4:2 3:4 1:4 | 2:8 -:4 1:2 2:2 | 3:6 5:2 4:4 3:4 | 1:12 -:4 | 6,:4 1:4 2:6 3:2 | 4:4 3:2 2:2 1:8 | 2:6 3:2 5:4 4:4 | 3:16";
 const HIGH = "1':6 7:2 5:4 4:4 | 5:8 -:4 4:2 5:2 | 6:6 5:2 4:4 3:4 | 4:12 -:4 | 3:4 4:4 5:6 4:2 | 3:4 2:2 1:2 2:8 | 3:6 4:2 5:4 7:4 | 1':16";

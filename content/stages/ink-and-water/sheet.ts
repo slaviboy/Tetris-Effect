@@ -1,6 +1,6 @@
 import { ClampToEdgeWrapping, Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RepeatWrapping, RGBAFormat, UnsignedByteType, Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, atan, clamp, cos, exp, float, int, length, log, max, mix, sin, smoothstep, step, tan, texture, uniform, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms, Noise2, z, zColor, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms, Noise2, z, zColor, type EnvFrame, type EnvironmentContext, type GroundField } from '@game/sdk';
 
 /**
  * The sheet the world is painted on: what its layers share.

@@ -1,10 +1,10 @@
-import { beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "Tumbleweed Two-Step": Saturday night at the dance hall, G major at 132 BPM. The bass plays root
  * and fifth on one and three, a guitar strums the off-beats, a fiddle saws out the tune and a
  * second guitar picks runs between the lines; the middle section steps up to the four chord and
- * everybody claps. Original composition for Prismfall.
+ * everybody claps. Original composition for this game.
  */
 export default composition({
   id: 'last-frontier-tumbleweed-two-step',

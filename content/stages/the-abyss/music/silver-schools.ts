@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Silver Schools": deep dub techno in Eb minor at 114 BPM. Minor-ninth chord stabs dissolve in
  * long delays over a soft four-on-the-floor and a round sub, while bubbles flicker in a 3-against-4
- * pattern and a gliding lure melody turns like a school of fish. Original composition for Prismfall.
+ * pattern and a gliding lure melody turns like a school of fish. Original composition for this game.
  */
 export default composition({
   id: 'the-abyss-silver-schools',

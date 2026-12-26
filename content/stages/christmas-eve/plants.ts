@@ -1,4 +1,4 @@
-import { noiseAt, seeded } from '@prismfall/sdk';
+import { noiseAt, seeded } from '@game/sdk';
 import { flightOf } from './flight';
 import { fromHouse, groundAt, smooth } from './land';
 import { FACTS, TREE, farOf, placed, sideAt, type Spot } from './place';

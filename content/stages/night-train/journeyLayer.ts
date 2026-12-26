@@ -1,5 +1,5 @@
 import { Object3D } from 'three/webgpu';
-import { z, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { z, zVec3, type ComponentFactory } from '@game/sdk';
 import { HOURS, Palette, hourSchema } from './hours';
 import { TIMETABLE } from './journey';
 import { WEATHER, lineOf, releaseLine, tick } from './shared';

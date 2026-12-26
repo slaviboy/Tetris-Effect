@@ -1,9 +1,9 @@
-import { bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Maple Shade": an unhurried lo-fi groove in the C in-scale at 70 BPM, swung hard. Dusty kick and
  * soft snare, a rounded bass and e-piano sevenths under a koto riff and a breathy shakuhachi-like
- * flute, with a distant temple bell. Original composition for Prismfall.
+ * flute, with a distant temple bell. Original composition for this game.
  */
 export default composition({
   id: 'ancient-garden-maple-shade',

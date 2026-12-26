@@ -1,6 +1,6 @@
 import { BackSide, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, SphereGeometry, type Material } from 'three/webgpu';
 import { cameraPosition, exp, float, length, max, mix, normalize, positionWorld, smoothstep, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, revealMask, seeded, treeKinds, wood, z, type ComponentFactory, type CopySurface, type TreePlace } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, revealMask, seeded, treeKinds, wood, z, type ComponentFactory, type CopySurface, type TreePlace } from '@game/sdk';
 import { f, forgeOf, inHall, inSmoke, releaseForge, stepsOf, tick, v3, type F, type V3 } from './air';
 import { CAMERA, DOOR, EYE, HEADING, METRE, toWorld } from './place';
 

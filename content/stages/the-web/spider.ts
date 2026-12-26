@@ -1,7 +1,7 @@
 import { Group, Matrix4, MeshBasicNodeMaterial, Quaternion, Vector3, type Object3D } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { attribute, dot, float, mix, normalWorld, normalize, positionWorld, smoothstep, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, bodyDots, floatUniform, noBloom, restOf, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, bodyDots, floatUniform, noBloom, restOf, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { beam, dawned, f, lightDir, meadowLit, meadowOf, pluck, releaseMeadow, shaking, sideOf, smooth, tick, toEye, v3 } from './air';
 import { LEGS, Walker, legShape } from './gait';
 import { CM, HUB, OUT, RIGHT, UP, worldOf } from './place';

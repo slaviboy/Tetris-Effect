@@ -1,5 +1,5 @@
 import { abs, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, max, mix, normalize, pow, sin, smoothstep, sqrt, texture, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, clearFront, clearFrontMotion, frameUniforms } from '@prismfall/sdk';
+import { bakedNoise, clearFront, clearFrontMotion, frameUniforms } from '@game/sdk';
 import { LAMPS, PUFFS, as, type Air, type F, type V2, type V3, type V4 } from './air';
 
 /**

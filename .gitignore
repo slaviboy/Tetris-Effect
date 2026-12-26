@@ -17,6 +17,7 @@ perf-results/*.json
 *.log
 .DS_Store
 Thumbs.db
+__pycache__/
 .env
 .env.*
 .claude/*.lock

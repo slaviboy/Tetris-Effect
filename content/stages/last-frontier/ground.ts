@@ -35,7 +35,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@game/sdk';
 import { castWorldShadows, frontier, FrontierMaterial, haze, lampLight, releaseFrontier, tickFrontier, type F, type V3 } from './shared';
 
 const zXZ = z.tuple([z.number(), z.number()]);

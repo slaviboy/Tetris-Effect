@@ -1,5 +1,6 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Line, LineBasicNodeMaterial, MathUtils, Matrix4, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, PMREMGenerator, Ray, SphereGeometry, BackSide, Vector3, WebGPURenderer, type Object3D, type Texture } from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { BRAND } from '../config/branding';
 import type { InputManager } from '../input/inputManager';
 import type { ActionEvent, MenuAction } from '../input/types';
 import type { RenderSystem } from '../rendering/renderer/RenderSystem';
@@ -525,7 +526,7 @@ export class XRManager {
         { id: 'exit', label: 'Exit VR' },
       ];
     } else {
-      title = 'Prismfall VR';
+      title = `${BRAND.title} VR`;
       lines = ['Point and pull the trigger, or use a thumbstick.'];
       items = [
         { id: 'marathon', label: 'Marathon' },

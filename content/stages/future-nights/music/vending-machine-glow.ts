@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Vending Machine Glow": three in the morning under one buzzing light, C# major at 86 BPM with a
  * heavy swing. Dusty electric-piano sevenths, a soft kick that lands a little late, a round bass
  * walking between the chords and a sleepy whistle of a lead; the city only shows up as a distant
- * shimmer. Original composition for Prismfall.
+ * shimmer. Original composition for this game.
  */
 export default composition({
   id: 'future-nights-vending-machine-glow',

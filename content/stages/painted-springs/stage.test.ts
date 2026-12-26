@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { InstancedBufferAttribute, Mesh, Scene, Sprite, type Object3D } from 'three/webgpu';
-import { frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
+import { frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext, type QualityInfo } from '@game/sdk';
 import stage from './stage.json';
 import living from './living.json';
 import { springsCascade } from './cascade';

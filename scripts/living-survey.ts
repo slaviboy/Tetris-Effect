@@ -48,7 +48,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
 }
 
 type Hooks = {
-  __PRISMFALL__: {
+  __GAME__: {
     shell: { stageManager: { stages(): { id: string }[]; show(id: string, o: unknown): Promise<boolean>; activeId: string | null }; renderSystem: { environments: { current: { describeTargets(): unknown; manifest: { environment: { layers: { id?: string; type: string }[] }; events: { on: string; layer: string; action: string }[] }; warnings: string[] } | null } } };
     updateSection(s: string, p: unknown): void;
     lab(): Promise<{ measureWorldDrives(ids?: string[], o?: unknown): Promise<unknown[]> }>;
@@ -65,16 +65,16 @@ try {
   await page.getByTestId('boot-start').click();
   await page.getByTestId('main-menu').waitFor();
   await page.evaluate(() => {
-    const h = (window as unknown as Hooks).__PRISMFALL__;
+    const h = (window as unknown as Hooks).__GAME__;
     h.updateSection('audio', { musicPreview: false });
     h.updateSection('interface', { liveWorldPreviews: true });
   });
-  const ids = ((await page.evaluate(() => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.stages().map((s) => s.id))) as string[]).filter((id) => only.length === 0 || only.includes(id));
+  const ids = ((await page.evaluate(() => (window as unknown as Hooks).__GAME__.shell.stageManager.stages().map((s) => s.id))) as string[]).filter((id) => only.length === 0 || only.includes(id));
   if (doTargets) {
     const targets: Record<string, unknown> = existsSync(join(outDir, 'targets.json')) ? (JSON.parse(readFileSync(join(outDir, 'targets.json'), 'utf8')) as Record<string, unknown>) : {};
     for (const id of ids) {
       const info = await page.evaluate(async (stage) => {
-        const s = (window as unknown as Hooks).__PRISMFALL__.shell;
+        const s = (window as unknown as Hooks).__GAME__.shell;
         await s.stageManager.show(stage, { transition: 0 });
         const env = s.renderSystem.environments.current;
         if (!env) return null;
@@ -87,7 +87,7 @@ try {
   }
   if (doDrives) {
     const started = Date.now();
-    const reports = await page.evaluate(async (list) => (await (window as unknown as Hooks).__PRISMFALL__.lab()).measureWorldDrives(list, { maxSeconds: 300 }), ids);
+    const reports = await page.evaluate(async (list) => (await (window as unknown as Hooks).__GAME__.lab()).measureWorldDrives(list, { maxSeconds: 300 }), ids);
     const drives: Record<string, unknown> = existsSync(join(outDir, 'drives.json')) ? (JSON.parse(readFileSync(join(outDir, 'drives.json'), 'utf8')) as Record<string, unknown>) : {};
     for (const r of reports as { stage: string }[]) drives[r.stage] = r;
     writeFileSync(join(outDir, 'drives.json'), `${JSON.stringify(drives, null, 1)}\n`);

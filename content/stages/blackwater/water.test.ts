@@ -1,6 +1,6 @@
 import { Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { baitfish, HunterTrack } from './baitBall';
 import { shoals } from './lanterns';
 import stage from './stage.json';

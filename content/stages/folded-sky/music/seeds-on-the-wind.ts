@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Seeds on the Wind": an airy 3/4 in Ab major pentatonic at 102 BPM for a granite summit under
  * folded cirrus. Kalimba and music-box arpeggios drift over open quartal chords, a whistled melody
  * rides the gusts, and light paper-snap drums and wing-flutter hats lift it into the sky.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'folded-sky-seeds-on-the-wind',

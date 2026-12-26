@@ -1,6 +1,6 @@
 import { AdditiveBlending, BackSide, Color, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, SRGBColorSpace, SphereGeometry, TextureLoader, Vector3 } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, length, max, mix, mrt, normalize, pow, positionWorld, screenCoordinate, sin, smoothstep, step, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { skyDirection } from './hours';
 import { clamp01, smooth } from './maths';
 import { as, asShown, inSight, lineOf, releaseLine, tick, type F, type V3, type V4 } from './shared';

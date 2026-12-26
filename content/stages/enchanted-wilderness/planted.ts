@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { BACK, BED, BOARD, FALLEN, HALF, ROUND, STUMP, TOADSTOOLS, TRUNKS, offRound, seen, type Spot } from './place';
 
 /** Where the ferns stand. */

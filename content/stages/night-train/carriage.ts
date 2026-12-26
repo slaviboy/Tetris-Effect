@@ -1,6 +1,6 @@
 import { Color, Group, type Material, type Texture } from 'three/webgpu';
 import { abs, float, floor, instanceIndex, int, max, mix, normalGeometry, positionGeometry, sin, smoothstep, step, texture, uv, varying, vec3 } from 'three/tsl';
-import { disposeKinds, frameUniforms, modelKinds, type EnvironmentContext } from '@prismfall/sdk';
+import { disposeKinds, frameUniforms, modelKinds, type EnvironmentContext } from '@game/sdk';
 import { bodyMesh, plain, solidMaterial } from './bodies';
 import { FAR_TRACK, VIEW, farTrack } from './country';
 import { hash2 } from './maths';

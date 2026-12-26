@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * The line clears of Morning on Mars: cleared blocks go to sand, and the gust that a clear sends over the

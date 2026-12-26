@@ -1,4 +1,4 @@
-import { DAYLIGHT, z, zColor } from '@prismfall/sdk';
+import { DAYLIGHT, z, zColor } from '@game/sdk';
 
 /**
  * The light over the valley: what the manifest says about it, and the same light as plain numbers.

@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Long Shadows": a broad, nostalgic Western theme in D Mixolydian at 84 BPM, played on a triplet
@@ -7,7 +7,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * gaps, warm strings and a deep two-beat bass gather, and low drums and timpani tuned to the chord
  * roots carry the full orchestral statement with violins and horns. A quiet campfire break and a
  * darker blue-hour bridge lead to a second theme at nightfall. When play runs hot, violins, horns
- * and timpani also join the verses and the bridge. Original composition for Prismfall.
+ * and timpani also join the verses and the bridge. Original composition for this game.
  */
 
 /** Main motif (8 bars, verse chords). The flat seventh (C natural) gives the frontier colour. */

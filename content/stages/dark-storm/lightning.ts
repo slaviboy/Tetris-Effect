@@ -1,6 +1,6 @@
 import { AdditiveBlending, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Vector4 } from 'three/webgpu';
 import { Fn, abs, cross, exp, float, instancedBufferAttribute, int, length, max, mix, mrt, normalize, positionGeometry, screenSize, smoothstep, step, uniformArray, varyingProperty, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, pixelSize, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, pixelSize, z, type ComponentFactory } from '@game/sdk';
 import { LEADER, f, facing, galeOf, releaseGale, tick, v3, v4, type ActiveStrike } from './air';
 import { buildChannel } from './bolt';
 

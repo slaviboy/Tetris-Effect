@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 import { STILLE, later, plainHunt, strap, struck, sung } from '../carols';
 
 /**
@@ -8,7 +8,7 @@ import { STILLE, later, plainHunt, strap, struck, sung } from '../carols';
  * changes in fives across the song's threes and never disturb it. Nothing in it is in a hurry: a
  * track to breathe in.
  *
- * The tune: Franz Xaver Gruber, 1818. This setting was made for Prismfall.
+ * The tune: Franz Xaver Gruber, 1818. This setting was made for this game.
  */
 
 const CHORDS = ['I', 'I', 'I', 'I', 'V', 'V7', 'I', 'I', 'IV', 'IV', 'I', 'I', 'IV', 'IV', 'I', 'I', 'V', 'V7', 'I', 'vi', 'I', 'V7', 'I', 'I'];

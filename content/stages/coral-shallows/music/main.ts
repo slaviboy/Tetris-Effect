@@ -1,11 +1,11 @@
-import { arp, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Sunlit Shoal": a few metres down, where the light still moves, D lydian at 112 BPM. A marimba
  * rocks a six-note figure in long and short steps, a thumb piano darts between its notes like the
  * small fish, a round bass bounces underneath and a flute takes the tune; when the shoal turns
  * the whole figure flips over, and a shadow passing overhead leaves only bubbles and a few slow
- * notes. Original composition for Prismfall.
+ * notes. Original composition for this game.
  */
 
 /** The shoal: long, short, long, twice a bar; up the chord and back. */

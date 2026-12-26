@@ -349,7 +349,7 @@ def main():
         "triangles": tris,
         "placement": "origins at object bases; the game snaps each object to the dunes",
         "materials": list(MATS.keys()),
-        "license": "Original work for Prismfall",
+        "license": "Original work for this project",
     })
     common.save_blend(OUT_SRC)
     if "--no-preview" not in options:

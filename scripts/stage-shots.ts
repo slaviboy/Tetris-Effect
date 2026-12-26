@@ -54,7 +54,7 @@ type Shell = {
   quitToMenu(): void;
   session: { status: string } | null;
 };
-const shell = (page: Page) => (expr: (s: Shell, arg: string) => unknown, arg = '') => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: Shell } }).__PRISMFALL__.shell, a), { e: expr.toString(), a: arg });
+const shell = (page: Page) => (expr: (s: Shell, arg: string) => unknown, arg = '') => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __GAME__: { shell: Shell } }).__GAME__.shell, a), { e: expr.toString(), a: arg });
 
 const server = await ensureServer();
 const browser = await chromium.launch({
@@ -72,7 +72,7 @@ try {
     await page.goto(BASE);
     await page.getByTestId('boot-start').click();
     await page.getByTestId('main-menu').waitFor();
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('interface', { liveWorldPreviews: true }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('interface', { liveWorldPreviews: true }));
     const run = shell(page);
     const ids = (await run((s) => s.stageManager.stages().map((x) => x.id))) as string[];
     for (const id of ids) {

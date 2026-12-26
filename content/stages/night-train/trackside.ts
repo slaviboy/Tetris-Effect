@@ -1,6 +1,6 @@
 import { Group, Vector4 } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, floor, fract, int, max, mix, normalize, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec3, vec4 } from 'three/tsl';
-import { clearFront, dotCloud, environmentUniforms, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, dotCloud, environmentUniforms, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { PERIOD, VIEW, shares } from './country';
 import { glassHeight, lineside } from './lineside';
 import { clamp01, follow, hash2 } from './maths';

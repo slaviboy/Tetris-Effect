@@ -1,6 +1,6 @@
 import { BufferAttribute, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, NormalBlending, SRGBColorSpace, TextureLoader, type Material, type Texture } from 'three/webgpu';
 import { attribute, float, mix, mrt, normalize, positionGeometry, positionWorld, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, seeded, z, type ComponentFactory, type CopySurface } from '@prismfall/sdk';
+import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, seeded, z, type ComponentFactory, type CopySurface } from '@game/sdk';
 import { f, releaseWood, seenAt, sideOf, tick, v2, v3, v4, veilLit, woodOf, type F, type V3 } from './air';
 import { EYE, FREE, NEAR, SCALE, WATER, offRound, worldOf, type Kind, type Spot } from './place';
 import cells from './wood.json';

@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Chrome Rain": liquid drum and bass in B Dorian at 174 BPM. A beatless, rain-soaked intro of
  * e-piano ninths and droplet bells, then a rolling two-step break with ghost snares, a long reese
- * bass and sub, and a bright gliding lead in the drops. Original composition for Prismfall.
+ * bass and sub, and a bright gliding lead in the drops. Original composition for this game.
  */
 export default composition({
   id: 'future-nights-chrome-rain',

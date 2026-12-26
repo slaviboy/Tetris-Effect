@@ -1,6 +1,6 @@
 import { Group, Quaternion, Vector3, type Material, type Mesh, type Object3D } from 'three/webgpu';
 import { cameraPosition, exp, float, max, mix, normalize, smoothstep } from 'three/tsl';
-import { bakedNoise, disposeKinds, dotCloud, floatUniform, modelCopies, modelKinds, sampleModelDots, scaledCount, z, zColor, type ComponentFactory, type ModelKind } from '@prismfall/sdk';
+import { bakedNoise, disposeKinds, dotCloud, floatUniform, modelCopies, modelKinds, sampleModelDots, scaledCount, z, zColor, type ComponentFactory, type ModelKind } from '@game/sdk';
 import { WRECK, landHeight, wreckDrift } from './relief';
 import { castShade } from './shadows';
 import { airOf, f, inDust, lightOn, paint, releaseAir, sideOf, tick, v3, type V3 } from './shared';

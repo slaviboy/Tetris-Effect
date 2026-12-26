@@ -1,6 +1,6 @@
 import { Group, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, Vector4 } from 'three/webgpu';
 import { cameraPosition, exp, float, fract, instancedBufferAttribute, int, length, max, mix, smoothstep, step, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { f, forgeOf, outOfHall, releaseForge, shouldered, tick, v2, v3, v4, type F, type Forge, type V3, type V4 } from './air';
 import { DOOR, FIRES, GROUPS, IRON_AT, LUMP_AT, type Point } from './place';
 

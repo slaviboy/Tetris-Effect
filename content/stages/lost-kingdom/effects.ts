@@ -1,4 +1,4 @@
-import { linear, type ClearInfo, type EffectContext, type LineClearEffect, type TransitionEffect } from '@prismfall/sdk';
+import { linear, type ClearInfo, type EffectContext, type LineClearEffect, type TransitionEffect } from '@game/sdk';
 
 /**
  * The Lost Kingdom's board effects. Cleared rows behave like carved stone waking: each cell's

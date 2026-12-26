@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { cameraPosition, float, mrt, normalize, positionGeometry, positionWorld, uniform, varying, vec3, vec4 } from 'three/tsl';
-import { z, type ComponentFactory } from '@prismfall/sdk';
+import { z, type ComponentFactory } from '@game/sdk';
 import { EYE, airOf, as, releaseAir, type V2, type V3 } from './air';
 import { calmNode, distant, mistLight, mistTop } from './nodes';
 

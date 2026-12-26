@@ -1,4 +1,4 @@
-import type { ReliefFacts } from '@prismfall/sdk';
+import type { ReliefFacts } from '@game/sdk';
 import facts from './textures/relief.json';
 
 /** Where the level is: what the terrain tool has written down about it (scripts/build-relief.ts), the viewer's eye, the frozen lake. */

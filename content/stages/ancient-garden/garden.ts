@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, type Material, type Node } from 'three/webgpu';
 import { abs, attribute, cos, dot, exp, float, max, mix, mrt, normalWorld, normalize, positionWorld, sin, smoothstep, tan, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, clearFrontMotion, disposeKinds, floatUniform, modelCopies, modelKinds, noBloom, revealMask, z, type ComponentFactory, type CopyPlace, type ModelCopies, type ModelKind } from '@prismfall/sdk';
+import { asShown, bakedNoise, clearFrontMotion, disposeKinds, floatUniform, modelCopies, modelKinds, noBloom, revealMask, z, type ComponentFactory, type CopyPlace, type ModelCopies, type ModelKind } from '@game/sdk';
 import { f, gardenLit, gardenOf, inGarden, releaseGarden, seenAt, sideOf, tick, v2, v3, type F, type Garden, type V2, type V3 } from './air';
 import { groundAt, worldGround } from './land';
 import { petalTile, petalsAt } from './petalTile';

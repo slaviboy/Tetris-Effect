@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, RepeatWrapping, TextureLoader, type Texture } from 'three/webgpu';
 import { Fn, Loop, abs, cos, dot, exp, float, int, length, max, mix, mrt, normalize, positionGeometry, pow, reflect, rtt, sin, smoothstep, sqrt, texture, uv, varyingProperty, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { EARLIER, LAMPS, drawn, f, facing, flashOn, galeOf, gustOn, inGale, lampsOn, releaseGale, risen, sendGust, sideOf, sunDir, tick, v2, v3, v4, type F, type Gale, type PatchState, type V2, type V3, type V4 } from './air';
 import { cloudsOf, releaseClouds, skyColour } from './clouds';
 import { AHEAD, DOWNWIND, EYE, SEA, SHIP_AT } from './place';

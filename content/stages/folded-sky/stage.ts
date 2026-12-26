@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import { attribute, cos, float, instancedBufferAttribute, sin, vec3, vec4 } from 'three/tsl';
-import { defineStage, floatUniform, makeRecipeEffect, seeded, z, zColor, zVec3, type ComponentFactory, type TransitionEffect } from '@prismfall/sdk';
+import { defineStage, floatUniform, makeRecipeEffect, seeded, z, zColor, zVec3, type ComponentFactory, type TransitionEffect } from '@game/sdk';
 
 /**
  * Folded Sky: a content-only world. Everything here goes through the public SDK: a paper-crane

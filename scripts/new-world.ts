@@ -109,8 +109,8 @@ function main(): void {
   const dir = `content/stages/${id}`;
   const licences = join(ROOT, 'ASSET_LICENSES.md');
   let doc = readFileSync(licences, 'utf8');
-  doc = addRows(doc, '## 6. Stage thumbnails', ['thumb', 'backdrop'].map((p) => `| \`${dir}/previews/${p}.jpg\` | Rendered from the game by \`scripts/thumbnails.ts\` | Original work for Prismfall |`));
-  doc = addRows(doc, '## 7. Music, sound effects and ambience', [`| \`${dir}/music/main.ts\` | "${name}", authored composition | Original work for Prismfall |`]);
+  doc = addRows(doc, '## 6. Stage thumbnails', ['thumb', 'backdrop'].map((p) => `| \`${dir}/previews/${p}.jpg\` | Rendered from the game by \`scripts/thumbnails.ts\` | Original work for this project |`));
+  doc = addRows(doc, '## 7. Music, sound effects and ambience', [`| \`${dir}/music/main.ts\` | "${name}", authored composition | Original work for this project |`]);
   doc = addRows(doc, '## 8. Other content data and code', [`| \`${dir}/\`: \`stage.json\`, \`living.json\`, \`stage.ts\` with its modules and their tests, \`assets.json\` | ${name} manifest and SDK module |`]);
   writeFileSync(licences, doc);
 

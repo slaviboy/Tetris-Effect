@@ -1,4 +1,4 @@
-import { hourColors, type HourColors } from '@prismfall/sdk';
+import { hourColors, type HourColors } from '@game/sdk';
 
 /**
  * The light of the meadow, from a violet night under a moon the lens cannot hold to a green and

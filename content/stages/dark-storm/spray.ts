@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, NormalBlending, Vector4 } from 'three/webgpu';
 import { Fn, Loop, attribute, cos, cross, exp, float, floor, fract, int, length, max, mix, mrt, normalize, positionGeometry, sin, smoothstep, uniformArray, varying, varyingProperty, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, pixelSize, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, pixelSize, z, type ComponentFactory } from '@game/sdk';
 import { EARLIER, f, facing, flashOn, galeOf, inGale, lampsOn, releaseGale, risen, sideOf, sunDir, tick, v2, v3, v4, type F, type Gale, type V2, type V3 } from './air';
 import { AHEAD, DOWNWIND, EYE, SPEED } from './place';
 import { calmLevel, greatShare } from './sea';

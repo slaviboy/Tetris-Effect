@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Scene, Vector3, Vector4 } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import { Noise2, environmentUniforms, frameUniforms, type EnvironmentContext } from '@prismfall/sdk';
+import { Noise2, environmentUniforms, frameUniforms, type EnvironmentContext } from '@game/sdk';
 import { land } from './land';
 import {
   GROUND_WAVE,

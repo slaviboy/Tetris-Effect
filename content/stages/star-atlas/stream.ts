@@ -1,6 +1,6 @@
 import { Vector4, type Sprite } from 'three/webgpu';
 import { ceil, cos, cross, exp, float, floor, fract, int, max, min, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { currents, dotCloud, floatUniform, frameUniforms, seeded, type DotCloud } from '@prismfall/sdk';
+import { currents, dotCloud, floatUniform, frameUniforms, seeded, type DotCloud } from '@game/sdk';
 import { newStance, type Passage } from './pass';
 import { cast, gilt, hash, type F, type Tones, type V3, type V4 } from './shared';
 

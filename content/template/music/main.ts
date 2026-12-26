@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * The starter's track: short, and only here so that the level sounds from the first second. A

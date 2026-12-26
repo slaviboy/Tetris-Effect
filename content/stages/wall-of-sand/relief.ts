@@ -1,4 +1,4 @@
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import { EYE, PLAIN, WIND } from './place';
 import { clamp01, smooth } from './storm';
 

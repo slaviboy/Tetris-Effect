@@ -1,6 +1,6 @@
 import { BackSide, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, RepeatWrapping, SphereGeometry, SRGBColorSpace, TextureLoader, Vector3, type Texture } from 'three/webgpu';
 import { abs, asin, atan, clamp, dot, exp, float, floor, fract, max, mix, normalize, positionWorldDirection, sin, smoothstep, step, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
-import { colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 import { frontier, releaseFrontier, tickFrontier, skyDirection, type F, type V3 } from './shared';
 
 const schema = z.object({

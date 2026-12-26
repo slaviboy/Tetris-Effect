@@ -5,7 +5,7 @@ import type { FloatUniform } from '../../shaders/uniforms';
 import { colorUniform, zColor } from './common';
 import { revealMask } from './reveal';
 
-/** Maps a Blender material (by name) to a Prismfall look. Shared by gltfScene and scatter. */
+/** Maps a Blender material (by name) to a look of the game. Shared by gltfScene and scatter. */
 export const materialRuleSchema = z.object({
   /** Regex tested against the Blender material name. */
   match: z.string(),

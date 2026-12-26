@@ -1,5 +1,5 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RGFormat, RepeatWrapping, UnsignedByteType } from 'three/webgpu';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { BACK, BED, BOARD, CROWN, HALF, LIGHT, ROUND, STUMP, TRUNKS, UNSEEN, fallenAt, type Loop, type Spot, type Trunk } from './place';
 
 /**

@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Tarantella for the Bitten": the old cure for a spider's bite was to dance until you dropped,
@@ -7,7 +7,7 @@ import { beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
  * takes the second strain round and round, the third runs up and down the chords faster than is
  * wise, and then everybody plays the first one together. Halfway through the dancer runs out of
  * breath and the tune limps on at half speed, until the bite reminds them. Original composition
- * for Prismfall.
+ * for this game.
  */
 
 /** First strain (8 bars: i V i V, i iv V i), two bars of six-eight to each bar here: stamp, stamp, turn. */

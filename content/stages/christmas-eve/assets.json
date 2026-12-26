@@ -2,218 +2,218 @@
   "files": [
     {
       "path": "stage.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "manifest"
     },
     {
       "path": "living.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "how the level answers its music"
     },
     {
       "path": "stage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "SDK module: registers the level's own layers"
     },
     {
       "path": "place.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "where everything stands"
     },
     {
       "path": "land.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the lie of the snow, from the viewer down to the floor of the valley"
     },
     {
       "path": "hours.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the light of the night and of the polar night's noon"
     },
     {
       "path": "air.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the air, the lamps and the snowfall all layers share"
     },
     {
       "path": "range.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the mountains: snow, bare ribs of rock and the trees at their feet"
     },
     {
       "path": "sky.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "snow clouds, stars, the moon, and the earth's shadow under a belt of rose"
     },
     {
       "path": "snowfield.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the snow with its tracks, shadows and lamplight"
     },
     {
       "path": "plants.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "where the trees of the woods stand"
     },
     {
       "path": "woods.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the layer of the woods"
     },
     {
       "path": "models.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "how the single models take their light"
     },
     {
       "path": "cottage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the layer of the cottage: its windows and its smoke"
     },
     {
       "path": "lamps.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "where the lamps hang on the twigs of the tree"
     },
     {
       "path": "tree.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the layer of the Christmas tree: lamps, baubles and star"
     },
     {
       "path": "flight.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the way of Santa's sleigh"
     },
     {
       "path": "poses.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "how Santa holds the reins and waves"
     },
     {
       "path": "straps.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "reins and traces"
     },
     {
       "path": "team.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the layer of the sleigh and its reindeer"
     },
     {
       "path": "snowfall.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the layer of the falling snow"
     },
     {
       "path": "relief.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "which land is seen, and from where"
     },
     {
       "path": "carols.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the tunes of the three carols (all in the public domain) and the tools of their settings"
     },
     {
       "path": "music/main.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "composition: \"Jingle Bells\" (James Lord Pierpont, 1857), in a setting of our own"
     },
     {
       "path": "music/comfort-and-joy.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "composition: \"God Rest You Merry, Gentlemen\" (English, eighteenth century or older), in a setting of our own"
     },
     {
       "path": "music/silent-night.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "composition: \"Silent Night\" (Franz Xaver Gruber, 1818), in a setting of our own"
     },
     {
       "path": "textures/relief-shape.webp",
-      "license": "Original work for Prismfall, from public-domain data",
-      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "license": "Original work for this project, from public-domain data",
+      "author": "This project; elevations courtesy of the U.S. Geological Survey",
       "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
       "purpose": "which way the land leans, and where it ends and the sky begins"
     },
     {
       "path": "textures/relief-light.webp",
-      "license": "Original work for Prismfall, from public-domain data",
-      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "license": "Original work for this project, from public-domain data",
+      "author": "This project; elevations courtesy of the U.S. Geological Survey",
       "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
       "purpose": "how high the land stands before the sun and before the moon, and how open it lies"
     },
     {
       "path": "textures/relief-place.webp",
-      "license": "Original work for Prismfall, from public-domain data",
-      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "license": "Original work for this project, from public-domain data",
+      "author": "This project; elevations courtesy of the U.S. Geological Survey",
       "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
       "purpose": "how far away the land is"
     },
     {
       "path": "textures/relief-trees.json",
-      "license": "Original work for Prismfall, from public-domain data",
-      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "license": "Original work for this project, from public-domain data",
+      "author": "This project; elevations courtesy of the U.S. Geological Survey",
       "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
       "purpose": "9,000 places on those slopes that can bear a tree"
     },
     {
       "path": "textures/relief.json",
-      "license": "Original work for Prismfall, from public-domain data",
-      "author": "Prismfall; elevations courtesy of the U.S. Geological Survey",
+      "license": "Original work for this project, from public-domain data",
+      "author": "This project; elevations courtesy of the U.S. Geological Survey",
       "source": "https://www.usgs.gov/3d-elevation-program (scripts/build-relief.ts)",
       "purpose": "what the tool found out about the view"
     },
@@ -233,15 +233,15 @@
     },
     {
       "path": "previews/thumb.jpg",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "generated by npm run content:thumbnails",
       "purpose": "the picture on the level's card"
     },
     {
       "path": "previews/backdrop.jpg",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "generated by npm run content:thumbnails",
       "purpose": "the picture behind the menus"
     },

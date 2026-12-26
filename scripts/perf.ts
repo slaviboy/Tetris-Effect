@@ -83,7 +83,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
   throw new Error('preview server did not start');
 }
 
-/** Shape of the dev/test debug hooks used here (window.__PRISMFALL__). */
+/** Shape of the dev/test debug hooks used here (window.__GAME__). */
 interface Hooks {
   shell: { aiStep(): boolean; startGame(o: { modeId: string; variantId: string; stageId: string }): void; quitToMenu(): void; previewProgress: number | null; stageManager: { isShown(id: string): boolean }; renderSystem: { environments: { activeCount: number } } };
   perfStore: { getState(): Record<string, unknown> };
@@ -98,7 +98,7 @@ interface Hooks {
 async function worldShown(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
-      const { shell, getSettings } = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+      const { shell, getSettings } = (window as unknown as { __GAME__: Hooks }).__GAME__;
       return shell.stageManager.isShown(getSettings().setup.stageId) && shell.renderSystem.environments.activeCount === 1;
     },
     undefined,
@@ -108,7 +108,7 @@ async function worldShown(page: Page): Promise<void> {
 
 async function measure(page: Page): Promise<Omit<Result, 'stage' | 'backend' | 'preset' | 'resolution'>> {
   return page.evaluate(async (secs) => {
-    const h = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: Hooks }).__GAME__;
     const end = performance.now() + secs * 1000;
     // Measure while the AI keeps placing pieces (effects, clears and collapses included).
     while (performance.now() < end) {
@@ -149,7 +149,7 @@ try {
         for (const preset of presets) {
           await page.evaluate(
             ({ p, st }) => {
-              const h = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+              const h = (window as unknown as { __GAME__: Hooks }).__GAME__;
               h.updateSection('graphics', { preset: p, showPerfOverlay: false });
               if (st !== 'default') h.updateSection('setup', { stageId: st });
               h.updateSection('setup', { lastMode: 'zen' });
@@ -157,7 +157,7 @@ try {
             { p: preset, st: stage },
           );
           await page.evaluate((held) => {
-            const h = (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__;
+            const h = (window as unknown as { __GAME__: Hooks }).__GAME__;
             h.shell.previewProgress = held;
             h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: h.getSettings().setup.stageId });
           }, Number.isNaN(progress) ? null : progress);
@@ -167,7 +167,7 @@ try {
           const row: Result = { stage, backend, preset, resolution: res.name, ...m };
           results.push(row);
           console.log(`${backend.padEnd(7)} ${res.name.padEnd(10)} ${stage.padEnd(16)} ${preset.padEnd(7)} ${m.fps.toFixed(0).padStart(4)} fps  p95 ${m.p95Ms.toFixed(2)} ms  GPU ${m.gpuMs !== null ? m.gpuMs.toFixed(2) : ' n/a'} ms  draws ${m.drawCalls}`);
-          await page.evaluate(() => (window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__.shell.quitToMenu());
+          await page.evaluate(() => (window as unknown as { __GAME__: Hooks }).__GAME__.shell.quitToMenu());
         }
       }
       await context.close();

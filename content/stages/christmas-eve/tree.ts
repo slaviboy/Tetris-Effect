@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, Matrix4, Mesh, Quaternion, Vector3, type Material } from 'three/webgpu';
 import { attribute, dot, float, max, mix, normalize, sin, smoothstep, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, dotCloud, floatUniform, linear, modelCopies, modelKinds, seeded, z, type ComponentFactory, type CopyPlace, type ModelKind } from '@prismfall/sdk';
+import { asShown, dotCloud, floatUniform, linear, modelCopies, modelKinds, seeded, z, type ComponentFactory, type CopyPlace, type ModelKind } from '@game/sdk';
 import { eveOf, f, inAir, nearLit, releaseEve, seenFrom, sideOf, snowOn, tick, v3, type F, type V3 } from './air';
 import { lampLightOn, lampsOf } from './lamps';
 import { groundAt } from './land';

@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Rivet Line": the production line at full speed, C minor at 138 BPM. A resonant bass line
  * squelches through sixteenths under a hard four-on-the-floor, rivet guns answer in a tresillo, and
  * a stabbing chord hits where the hammers fall; the break strips it to the bass and a steam hiss
- * before the line starts again. Original composition for Prismfall.
+ * before the line starts again. Original composition for this game.
  */
 export default composition({
   id: 'ember-foundry-rivet-line',

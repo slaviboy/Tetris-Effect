@@ -46,7 +46,7 @@ TEXTURES = {
 }
 
 
-UA = {"User-Agent": "Prismfall-asset-pipeline/1.0"}
+UA = {"User-Agent": "asset-browser/1.0"}
 
 
 def fetch_json(url):

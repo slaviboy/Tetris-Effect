@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { abs, atan, attribute, cross, exp, float, length, mix, mrt, normalize, positionGeometry, smoothstep, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { f, facing, galeOf, releaseGale, tick, v2, v3, v4, type V3 } from './air';
 import rig from './rig.json';
 import { burning } from './ship';

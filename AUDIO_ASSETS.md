@@ -1,6 +1,6 @@
 # Audio assets
 
-An honest account of where Prismfall's soundtrack and sound design come from, how they are made, and what is in place for better audio later.
+An honest account of where the game's soundtrack and sound design come from, how they are made, and what is in place for better audio later.
 
 ## 1. Summary
 

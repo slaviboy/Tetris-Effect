@@ -1,6 +1,6 @@
 import { Group, Mesh, MeshBasicNodeMaterial, NormalBlending, PlaneGeometry } from 'three/webgpu';
 import { abs, cameraPosition, cos, exp, float, max, mix, positionWorld, sin, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
-import { clearFront, dotCloud, environmentUniforms, frameUniforms, noBloom, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, dotCloud, environmentUniforms, frameUniforms, noBloom, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { EDGE, MARGIN, PERIOD } from './country';
 import { masonry } from './masonry';
 import { as, asMeant, asShown, changeCountry, highest, lineOf, paint, releaseLine, tick, type F, type V3 } from './shared';

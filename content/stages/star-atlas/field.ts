@@ -1,6 +1,6 @@
 import type { Group } from 'three/webgpu';
 import { fract, mix, sin, smoothstep, step, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@game/sdk';
 import { addScaled3, direction, normalize3, offAxis, smooth, starColor, type Vec3 } from './celestial';
 import { Galaxy, colorIndexAt, fromGalactic, galaxyFrame, magnitudeAt } from './galaxy';
 import { cast, fullness, gildedAt, gilt, gleam, goldSchema, hash, light, onGold, overhead, skyOf, tonesOf, type F, type V3 } from './shared';

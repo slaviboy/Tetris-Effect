@@ -45,7 +45,7 @@ test.describe('music analysis acceptance corpus', () => {
   test('every style meets the onset, tempo, band and stability thresholds', async ({ page }) => {
     await openMenu(page);
     const reports = (await page.evaluate(async () => {
-      const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+      const lab = await (window as unknown as { __GAME__: Lab }).__GAME__.lab();
       return (await lab.runCorpus!(16)) as unknown[];
     })) as (StyleReport & { curves: Record<string, number[]> })[];
     mkdirSync('test-results', { recursive: true });
@@ -95,7 +95,7 @@ test.describe('music analysis acceptance corpus', () => {
     await openMenu(page);
     type Row = { material: string; id: string; rms: number; peakDb: number; centroid: number; seconds: number };
     const rows = await page.evaluate(async () => {
-      const lab = await (window as unknown as { __PRISMFALL__: { lab(): Promise<Record<string, (...a: unknown[]) => Promise<unknown>>> } }).__PRISMFALL__.lab();
+      const lab = await (window as unknown as { __GAME__: { lab(): Promise<Record<string, (...a: unknown[]) => Promise<unknown>>> } }).__GAME__.lab();
       return (await lab.impactReport!(['sandstone', 'ice', 'wood', 'cosmic', 'mineral', 'water', 'organic', 'obsidian', 'aurora', 'neon'])) as Row[];
     });
     const get = (material: string, id: string): Row => rows.find((r) => r.material === material && r.id === id) as Row;
@@ -116,7 +116,7 @@ test.describe('music analysis acceptance corpus', () => {
   test('every SFX in every preset keeps headroom without NaN', async ({ page }) => {
     await openQuietly(page);
     const effects = await page.evaluate(async () => {
-      const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+      const lab = await (window as unknown as { __GAME__: Lab }).__GAME__.lab();
       return (await lab.checkSfx!((await lab.sfxPresetNames!()) as string[])) as { id: string; preset: string; peakDb: number; nan: boolean }[];
     });
     expect(effects.length).toBeGreaterThan(20);
@@ -133,13 +133,13 @@ test.describe('music analysis acceptance corpus', () => {
       // Two 12 s renders per track: the time allowed follows the size of the soundtrack (it outgrew
       // a fixed ten minutes at 102 tracks).
       const shipped = await page.evaluate(async () => {
-        const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+        const lab = await (window as unknown as { __GAME__: Lab }).__GAME__.lab();
         return ((await lab.shippedCompositions!()) as unknown[]).length;
       });
       expect(shipped).toBeGreaterThanOrEqual(PARTS.length);
       test.setTimeout(180_000 + Math.ceil(shipped / PARTS.length) * 10_000);
       const tracks = await page.evaluate(async ([nth, parts]) => {
-        const lab = await (window as unknown as { __PRISMFALL__: Lab }).__PRISMFALL__.lab();
+        const lab = await (window as unknown as { __GAME__: Lab }).__GAME__.lab();
         const mine = ((await lab.shippedCompositions!()) as unknown[]).filter((_, i) => i % parts === nth - 1);
         return (await lab.checkCompositions!(mine, 24)) as { id: string; peakDb: number; dc: number; nan: boolean }[];
       }, [part, PARTS.length] as const);

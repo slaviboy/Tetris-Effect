@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Pressure and Light": deep, fluid underwater ambient in F# Dorian. Slow-swelling pads, liquid

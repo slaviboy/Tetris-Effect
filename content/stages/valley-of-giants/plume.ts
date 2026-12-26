@@ -1,5 +1,5 @@
 import { cos, exp, float, fract, mix, pow, sin, smoothstep, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { cast, firstLight, fullLight, fullness, giants, put3, put4, tint, type F, type V3 } from './shared';
 import { WIND, spotAt } from './valley';
 

@@ -1,6 +1,6 @@
 import { Color, DoubleSide, Group, InstancedBufferAttribute, Matrix4, MeshBasicNodeMaterial, Quaternion, Vector3, Box3, type BufferGeometry, type Material, type Mesh, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, cross, dFdx, dFdy, dot, float, max, mix, normalize, normalWorld, positionWorld, pow, smoothstep, texture, uv, varying, vec3 } from 'three/tsl';
-import { floatUniform, z, type EnvironmentComponent, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, z, type EnvironmentComponent, type EnvironmentContext } from '@game/sdk';
 import { litAt, settled } from './colony';
 import { answering, pulseLight } from './echo';
 import { EYE } from './field';

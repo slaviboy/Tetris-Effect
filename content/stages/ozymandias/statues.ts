@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, type BufferGeometry } from 'three/webgpu';
 import { abs, atan, attribute, float, fract, frontFacing, fwidth, mix, normalGeometry, normalize, positionGeometry, smoothstep, texture, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { CASTERS, byNight, calm, drawn, f, goldLit, inAir, lightOn, releaseSands, sandsOf, seenFrom, tick, v2, v3, v4, type F, type V2, type V3 } from './air';
 import { fallingSand, sideFor, type FallingSand } from './falling';
 import { FIGURES, sandAbout, stands } from './figures';

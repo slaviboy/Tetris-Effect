@@ -154,7 +154,7 @@ def main():
     tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in objects)
     common.ensure_dir(OUT_DIR)
     common.export_glb(objects, OUT_GLB, vertex_colors=True)
-    common.write_metadata(OUT_META, {"generator": "assets/blender/scripts/ice_kit.py", "objects": [o.name for o in objects], "triangles": tris, "materials": list(MATS.keys()), "license": "Original work for Prismfall"})
+    common.write_metadata(OUT_META, {"generator": "assets/blender/scripts/ice_kit.py", "objects": [o.name for o in objects], "triangles": tris, "materials": list(MATS.keys()), "license": "Original work for this project"})
     common.save_blend(OUT_SRC)
     if "--no-preview" not in options:
         common.render_preview(OUT_PREVIEW, camera_location=(0, -40, 30), target=(-20, 200, 15), lens=24, samples=16)

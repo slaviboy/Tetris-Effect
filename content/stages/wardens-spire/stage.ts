@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { ashComponent } from './ash';
 import { citadelComponent } from './citadel';
 import { wardenRend } from './effects';

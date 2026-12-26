@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "types": ["vite/client", "@webgpu/types"],
     "paths": {
-      "@prismfall/sdk": ["./src/sdk/index.ts"]
+      "@game/sdk": ["./src/sdk/index.ts"]
     }
   },
   "include": ["src", "content"],

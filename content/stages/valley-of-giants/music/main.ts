@@ -1,4 +1,4 @@
-import { beat, composition, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, melody, once, type PartGenerator } from '@game/sdk';
 
 /**
  * "Ferns and Thunder": the last morning of the Cretaceous on a misty river plain, E flat dorian at
@@ -17,7 +17,7 @@ import { beat, composition, melody, once, type PartGenerator } from '@prismfall/
  * comet: it knows one note of the question in the intro and one more in every section, two, three,
  * four, until in the outro it has all nine and sings them alone, ending on the sixth, and nobody
  * down there answers.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The gait in sixteenths, X and x the hind feet, x and o the fore feet, and the ferns closing behind each: seven eighths when it walks for itself ... */

@@ -1,6 +1,6 @@
 import { Group, type Material, type Mesh } from 'three/webgpu';
 import { float, max, mix, normalize, sin, smoothstep, vec3 } from 'three/tsl';
-import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, seeded, treeKinds, wood, z, type ComponentFactory, type CopySurface, type TreePlace } from '@prismfall/sdk';
+import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, seeded, treeKinds, wood, z, type ComponentFactory, type CopySurface, type TreePlace } from '@game/sdk';
 import { f, gardenLit, gardenOf, releaseGarden, seenAt, sideOf, tick, v3, type V3 } from './air';
 import { groundAt, shoreAt } from './land';
 import { EYE, PAGODA, SCALE, toTree, worldOf, type Spot } from './place';

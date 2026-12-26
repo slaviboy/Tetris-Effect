@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { float, max, mix, normalize, smoothstep, vec3 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, landLit, landNoise, linear, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, landLit, landNoise, linear, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@game/sdk';
 import { eveOf, f, inAir, moonDir, moonOut, releaseEve, sideOf, sunDir, tick, v3, type V3 } from './air';
 import { EYE, FLOOR_HIGH } from './place';
 import { riverAt } from './woods';

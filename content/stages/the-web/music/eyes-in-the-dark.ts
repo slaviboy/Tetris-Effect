@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Eyes in the Dark": F Phrygian at 68 BPM, more driven than the main theme. A low F pedal holds
@@ -8,7 +8,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * and a gliding cello line hold the middle; dry clicks and scrapes come and go like legs on stone;
  * deep drums and a limping kick gather into the climaxes, where a voice-like lead sings a falling
  * line over a low choir. The diminished fifth chord sounds only twice. The builds climb on a pedal
- * of the fifth and rising pairs of eyes. Original composition for Prismfall.
+ * of the fifth and rising pairs of eyes. Original composition for this game.
  */
 export default composition({
   id: 'the-web-eyes-in-the-dark',

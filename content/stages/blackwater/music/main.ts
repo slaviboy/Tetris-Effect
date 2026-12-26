@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "What Rises at Night": every night the deep sea climbs toward the surface, and by morning it is
@@ -8,7 +8,7 @@ import { arp, bassline, beat, composition, hold, melody, once, riff } from '@pri
  * low pluck and then a string of small bells run up every chord from the bottom, lights come on
  * one at a time far overhead, and nothing strikes the beat until the whole sea is moving; a second
  * voice, lower and slower, sinks through the same chords the other way. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** The climb (8 bars): the roots go up the scale from the keynote to its octave, then drop to the fifth to start again. */

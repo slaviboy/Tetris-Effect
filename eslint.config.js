@@ -25,7 +25,7 @@ export default tseslint.config(
     files: ['content/**/*.ts'],
     rules: {
       'no-restricted-imports': ['error', {
-        patterns: [{ group: ['../../src/*', '../../../src/*', '**/src/**', '@/*'], message: 'Content may only import @prismfall/sdk, three and three/tsl.' }],
+        patterns: [{ group: ['../../src/*', '../../../src/*', '**/src/**', '@/*'], message: 'Content may only import @game/sdk, three and three/tsl.' }],
       }],
     },
   },

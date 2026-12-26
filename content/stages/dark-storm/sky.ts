@@ -1,6 +1,6 @@
 import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { cameraPosition, float, mix, mrt, normalize, positionWorld, smoothstep, vec4 } from 'three/tsl';
-import { asShown, floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { f, galeOf, hazeColour, releaseGale, sideOf, tick, v3, type V3 } from './air';
 import { cloudsOf, curtains, rainbow, releaseClouds, skyColour } from './clouds';
 import { BOW, along } from './hours';

@@ -1,6 +1,6 @@
 import { Group, type Material } from 'three/webgpu';
 import { abs, atan, dot, exp, float, fract, max, mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { asShown, clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { eveOf, f, lampLight, moonDir, moonOut, releaseEve, seenFrom, tick, v3, type F } from './air';
 import { EYE } from './place';
 

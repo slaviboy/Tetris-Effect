@@ -1,6 +1,6 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, DoubleSide, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, Quaternion, TorusGeometry, Vector3 } from 'three/webgpu';
 import { attribute, float, fract, instanceIndex, mix, mx_noise_float, output, positionLocal, positionWorld, sin, smoothstep, vec3, vec4 } from 'three/tsl';
-import { floatUniform, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { excluded, zExclude } from './scatter';
 import { castWorldShadows, frontier, FrontierMaterial, haze, lampLight, releaseFrontier, tickFrontier, type F, type Frontier, type U1, type V3 } from './shared';
 

@@ -1,6 +1,6 @@
 import { Group, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, type BufferGeometry, type Object3D } from 'three/webgpu';
 import { attribute, float, mix, normalWorld, normalize, positionWorld, uniform, vec4, faceDirection } from 'three/tsl';
-import { asShown, floatUniform, noBloom, revealMask, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, noBloom, revealMask, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { f, meadowLit, meadowOf, releaseMeadow, sideOf, tick, toEye, v3, v4, type V3 } from './air';
 import { dropMaterial, dropQuads } from './dew';
 import { CM, THISTLE } from './place';

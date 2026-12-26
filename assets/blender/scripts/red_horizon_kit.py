@@ -381,7 +381,7 @@ def export_rigged(kit, path, rig_path=None, meta=None):
         rig = {
             "name": kit.name,
             "generator": "assets/blender/scripts/red_horizon_kit.py",
-            "license": "Original work for Prismfall",
+            "license": "Original work for this project",
             "forward": "-z",
             "bones": [{"name": b["name"], "id": b["id"], "parent": b["parent"], "pivot": to_game(b["pivot"])} for b in kit.bones],
             "pistons": [{"name": p["name"], "boneA": p["boneA"], "a": to_game(p["a"]), "boneB": p["boneB"], "b": to_game(p["b"]), "barrel": 100 + 2 * i, "rod": 101 + 2 * i} for i, p in enumerate(kit.pistons)],
@@ -716,7 +716,7 @@ def main():
                 "objects": [o.name for o in obs],
                 "triangles": {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs},
                 "materials": sorted({m.name for o in obs for m in o.data.materials}),
-                "license": "Original work for Prismfall",
+                "license": "Original work for this project",
             })
     print("RED_HORIZON_OK", json.dumps(report))
     save_blend(os.path.join(SRC, "red_horizon.blend"))

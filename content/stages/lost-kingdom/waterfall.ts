@@ -40,7 +40,7 @@ import {
   vec4,
   asin,
 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, noBloom, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, noBloom, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory } from '@game/sdk';
 import { canopyLight, loadTexture, zCanopy, zSun, type V3 } from './env';
 
 /**

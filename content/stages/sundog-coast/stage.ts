@@ -1,4 +1,4 @@
-import { defineStage } from '@prismfall/sdk';
+import { defineStage } from '@game/sdk';
 import { dust } from './dust';
 import { display } from './glints';
 import { ice } from './ice';

@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 
 /** The lamps of the Christmas tree in plain numbers: where they hang on its twigs, and how much of each comes to a needle. */
 

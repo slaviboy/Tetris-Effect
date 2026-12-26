@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PartGenerator, SectionSpec } from '@prismfall/sdk';
+import type { PartGenerator, SectionSpec } from '@game/sdk';
 import track from './music/main';
 
 type Note = ReturnType<PartGenerator>[number];

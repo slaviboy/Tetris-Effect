@@ -5,7 +5,7 @@ import { addScaled3, angleBetween, placeAt, plateOf, smooth, starOnPlate, type P
 import type { Director, DirectorInput } from './director';
 import { Pen, inkByProgress, script, type PenHand, type PenPace, type PenScript, type StretchInput } from './pen';
 import { cast, ease, type Sky, type V4 } from './shared';
-import { frameUniforms, seeded, type EnvFrame } from '@prismfall/sdk';
+import { frameUniforms, seeded, type EnvFrame } from '@game/sdk';
 
 /**
  * The atlas as a thing that happens: which constellations there are and where, what the two pens (one

@@ -1,5 +1,5 @@
 import { mix, sin, smoothstep } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import type { Atlas } from './atlas';
 import { addScaled3, cross3, direction, dot3, equatorial, normalize3, offAxis, seen, smooth, type Vec3 } from './celestial';
 import { cast, ease, fullness, gilt, gleam, goldSchema, overhead, skyOf, tonesOf, type F, type V3 } from './shared';

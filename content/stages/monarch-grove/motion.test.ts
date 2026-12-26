@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentsAt } from '@prismfall/sdk';
+import { currentsAt } from '@game/sdk';
 import { TREES, type Home } from './grove';
 import { along, clearOf, EYE, felt, FOLDED, GROUND, HABITS, nearestOn, Num, openness, place, pose, RIVER, RIVER_COMES, sinceTouched, SPREAD, STREAM, sunOn, trembling, wingAngle, type Flood, type Grove, type Insect, type Passing, type Placed, type Val, type Vec } from './motion';
 import { clusters, homes, monarchSwarm } from './swarm';

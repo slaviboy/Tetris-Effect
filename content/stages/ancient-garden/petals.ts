@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, type Node } from 'three/webgpu';
 import { abs, attribute, clamp, cos, cross, dot, exp, float, fract, fwidth, length, max, min, mix, normalize, positionGeometry, sin, smoothstep, uniform, varying, vec2, vec3 } from 'three/tsl';
-import { asShown, clearFrontMotion, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, clearFrontMotion, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { STORM, f, gardenOf, inGarden, lampOnPetals, releaseGarden, running, seenAt, sideOf, sunDir, sunOver, tick, v3, type F, type Garden, type V3 } from './air';
 import { FILE, HEART, hangAt, strandsOf, type Hanging } from './cherry';
 import { groundAt } from './land';

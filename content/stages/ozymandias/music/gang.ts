@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 import { GANG, GANG_CHORDS, LEADER, call, line, pulls, raised, struck } from '../songs';
 
 /**

@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Foxfire": a woodland dance in D dorian at 124 BPM. Marimbas lock into an interlocking pattern,
  * hand claps and a shaker keep a light, quick pulse, a flute darts over the top and a round bass
- * bounces on the off-beats; the break leaves two marimbas talking. Original composition for Prismfall.
+ * bounces on the off-beats; the break leaves two marimbas talking. Original composition for this game.
  */
 export default composition({
   id: 'enchanted-wilderness-foxfire',

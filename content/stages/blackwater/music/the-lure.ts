@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "The Lure": one small light, swaying, and something very patient behind it. A phrygian in five
@@ -7,7 +7,7 @@ import { beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
  * note below each root and back, an electric piano drops chords into the gaps and a slow
  * drum-kit beat leans on the fourth beat. The light flickers faster, goes out, and the jaws
  * close: low brass, a heavy kick and a voice that slides between its notes like something
- * swallowing. Then, a little way off, another light. Original composition for Prismfall.
+ * swallowing. Then, a little way off, another light. Original composition for this game.
  */
 
 /** The lure (2 bars): it bobs up a half step and back, waits, and bobs again a little lower. */

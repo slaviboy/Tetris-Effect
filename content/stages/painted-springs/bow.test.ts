@@ -4,7 +4,7 @@ import { bowAngle, bowAngleAt, bowColor, bowElevation, PRIMARY, SECONDARY, WATER
 import { carry, rise } from './eruption';
 import { GRAND, seedDroplets, springsGeysers, SUMMIT } from './geysers';
 import { joinSprings, leaveSprings, springsSchema } from './shared';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 
 const params = springsSchema.parse({});
 const basin = createBasin(basinSchema.parse({}));

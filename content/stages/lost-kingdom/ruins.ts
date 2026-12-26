@@ -1,6 +1,6 @@
 import { Group, Mesh, MeshBasicNodeMaterial, type Material, type MeshStandardMaterial, type Texture } from 'three/webgpu';
 import { float, mrt, positionWorld, texture, uv, vec4 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@game/sdk';
 import { canopyTime, leafFlicker, zSun } from './env';
 
 /**

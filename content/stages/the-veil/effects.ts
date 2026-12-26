@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * The Veil's line clears: the cleared blocks come apart into mist. Every block dissolves into delicate

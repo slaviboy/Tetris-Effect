@@ -1,6 +1,6 @@
 import { Color, Group, type Node } from 'three/webgpu';
 import { cos, exp, float, int, length, max, mix, pow, sin, smoothstep, sqrt, step, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { DRIP_SLOTS, dripSites, DripClock, type DripShape } from './drips';
 import { answering, landingFrom } from './echo';
 import { EYE, type Cave, type Hit } from './field';

@@ -1,6 +1,6 @@
 import { Group, Vector3, type Material, type Mesh } from 'three/webgpu';
 import { cameraPosition, float, max, mix, normalize, smoothstep, uniform, vec3 } from 'three/tsl';
-import { asShown, floatUniform, landLit, modelCopies, treeKinds, wood, z, type ComponentFactory, type CopyPlace, type CopySurface, type TreePlace } from '@prismfall/sdk';
+import { asShown, floatUniform, landLit, modelCopies, treeKinds, wood, z, type ComponentFactory, type CopyPlace, type CopySurface, type TreePlace } from '@game/sdk';
 import { eveOf, f, inAir, moonDir, moonOut, nearLit, releaseEve, seenFrom, sideOf, snowOn, sunDir, tick, v3, type F, type V3 } from './air';
 import { MOON } from './hours';
 import { groundAt } from './land';

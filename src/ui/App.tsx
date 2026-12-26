@@ -1,6 +1,7 @@
 import { LevelCreatorScreen } from './menus/LevelCreator';
 import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react';
 import { shell } from '../app/GameShell';
+import { BRAND } from '../config/branding';
 import { navigate, useApp } from '../app/stores';
 import { getSettings, updateSection, useSettings } from '../settings/store';
 import type { ModeId } from '../game/modes/modes';
@@ -50,7 +51,7 @@ export function App(): ReactNode {
   if (fatal) {
     return (
       <div className="fatal" role="alert">
-        <h1>Prismfall could not start</h1>
+        <h1>{BRAND.title} could not start</h1>
         <p>{fatal}</p>
       </div>
     );

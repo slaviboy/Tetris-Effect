@@ -1,6 +1,6 @@
 import { DynamicDrawUsage, Group, InstancedBufferAttribute, Matrix4, Mesh, Quaternion, Vector3, Euler } from 'three/webgpu';
 import { instancedBufferAttribute } from 'three/tsl';
-import { floatUniform, linear, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, linear, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { smokePool } from './atmosphere';
 import { SENTINEL_LOOK, machineMaterial } from './metal';
 import { BeamSet, GlintSet } from './optics';

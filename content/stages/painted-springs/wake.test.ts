@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Vector3, type Vector4 } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import { frameUniforms } from '@prismfall/sdk';
+import { frameUniforms } from '@game/sdk';
 import stage from './stage.json';
 import { createBasin, basinSchema, EYE } from './basin';
 import { v3, wakeNode } from './nodes';

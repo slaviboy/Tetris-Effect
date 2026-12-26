@@ -1,11 +1,11 @@
-import { arp, beat, composition, hold, melody, riff, strum } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff, strum } from '@game/sdk';
 
 /**
  * "Tall Grass": lying in it, looking up, A major in three at 88 BPM. A guitar rolls each chord
  * like one sway of the stems, a cello sings the tune low down and a flute takes it up an octave
  * the second time; strings swell and fall with the gusts, a dulcimer scatters seed over the top,
  * and somewhere off across the plain a single drum keeps a horse's walking pace. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** The sway: six eighths up the chord and back, one roll to the bar. */

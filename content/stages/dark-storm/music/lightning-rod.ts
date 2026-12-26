@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Lightning Rod": the storm overhead, in D minor at 140 BPM with the drums in half time. Low toms
  * roll like thunder under a tense string figure, a wide detuned bass swells in on the downbeats
  * and a high, sliding lead cuts across like a strike; the break is the held breath between two
- * flashes. Original composition for Prismfall.
+ * flashes. Original composition for this game.
  */
 export default composition({
   id: 'dark-storm-lightning-rod',

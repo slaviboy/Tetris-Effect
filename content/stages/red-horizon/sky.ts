@@ -27,7 +27,7 @@ import {
   vec4,
   viewZToPerspectiveDepth,
 } from 'three/tsl';
-import { floatUniform, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, z, zColor, type ComponentFactory } from '@game/sdk';
 import { PANO, bandTexture, lin, release, world, type F, type V3 } from './shared';
 
 const schema = z.object({

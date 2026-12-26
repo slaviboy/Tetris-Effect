@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, Mesh, MeshBasicNodeMaterial, Vector3, type BufferGeometry, type MeshStandardMaterial, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, dot, float, max, mix, modelWorldMatrix, normalLocal, normalize, positionWorld, pow, reflect, smoothstep, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, bodyDots, noBloom, type EnvironmentContext } from '@prismfall/sdk';
+import { asShown, bakedNoise, bodyDots, noBloom, type EnvironmentContext } from '@game/sdk';
 import { CASTERS, EDGE, calm, f, lampOn, nearAir, nightDir, seenAt, sunDir, sunOver, v3, v4, type F, type Mars, type Stand, type U1 } from './air';
 import { METRE, inWorld } from './place';
 

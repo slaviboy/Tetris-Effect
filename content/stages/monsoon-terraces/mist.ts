@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { cameraPosition, cameraWorldMatrix, dot, exp, float, fract, mix, mrt, normalize, positionView, sin, smoothstep, uv, varying, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { groundMap } from './groundMap';
 import { clock, gustNode, LAMPLIGHT, lampsNode, mistLight, now, once, rgb, tint, under, written } from './nodes';
 import { climbs, dewLines, type Climb } from './placing';

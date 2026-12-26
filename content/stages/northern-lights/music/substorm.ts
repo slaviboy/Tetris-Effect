@@ -1,4 +1,4 @@
-import { bassline, beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Substorm": a quiet green arc for a long time, and then the whole sky lets go, B minor in six at
@@ -6,7 +6,7 @@ import { bassline, beat, composition, hold, melody, once, riff } from '@prismfal
  * that climbs a little higher every two bars; a second guitar and soft drums set it moving, the
  * build tears, and the same tune comes back tremolo-picked on two guitars over crashing cymbals,
  * strings and voices. The second time the harmony lifts to the major and stays there. Beats are
- * eighth notes: two slow pulses of three to the bar. Original composition for Prismfall.
+ * eighth notes: two slow pulses of three to the bar. Original composition for this game.
  */
 
 /** Every note struck again on each step for as long as it lasts: a tremolo-picked line. */

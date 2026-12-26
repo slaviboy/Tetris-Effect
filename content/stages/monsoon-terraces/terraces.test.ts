@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three/webgpu';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { DEFAULT_LAND } from './landShape';
 import { sampleGround, groundAt } from './groundMap';
 import { cutStair, FACE_SCALE, MESH_DETAIL, MESH_RANGE, type StairMesh } from './stair';

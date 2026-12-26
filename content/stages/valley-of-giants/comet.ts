@@ -1,6 +1,6 @@
 import { Group, Vector3 } from 'three/webgpu';
 import { cameraPosition, exp, float, fract, max, mix, normalize, pow, sin, smoothstep, step, tan, uniform } from 'three/tsl';
-import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { AGE_POWER, GrowthClock, ION_RAYS, ION_WAVES, growthOf, layDust, type Growth } from './cometPhysics';
 import { cast, fullLight, fullness, giants, onWater, put3, put4, rgb, sq, vec, waterNod, type F, type V3 } from './shared';
 import { DEG, direction } from './valley';

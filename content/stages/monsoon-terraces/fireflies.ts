@@ -1,5 +1,5 @@
 import { float, fract, mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { bakedNoise, clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { clock, fall, now, once, tint } from './nodes';
 import { hours } from './light';
 import { overFields } from './placing';

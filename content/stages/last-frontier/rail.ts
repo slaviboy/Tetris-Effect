@@ -18,7 +18,7 @@ import {
   type Material,
 } from 'three/webgpu';
 import { mx_noise_float, output, positionWorld, smoothstep, uv, vec3, vec4 } from 'three/tsl';
-import { additiveFog, floatUniform, noBloom, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
+import { additiveFog, floatUniform, noBloom, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@game/sdk';
 import { PuffSystem } from './puffs';
 import { castWorldShadows, frontier, FrontierMaterial, haze, LAMP_COLOR, litMaterial, releaseFrontier, tickFrontier, type V3 } from './shared';
 

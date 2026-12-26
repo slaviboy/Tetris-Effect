@@ -1,4 +1,4 @@
-import { DAYLIGHT, z, zColor } from '@prismfall/sdk';
+import { DAYLIGHT, z, zColor } from '@game/sdk';
 import { clamp01, lerp, smooth } from './basin';
 import { light, type Rgb } from './thermal';
 

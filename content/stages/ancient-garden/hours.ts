@@ -1,4 +1,4 @@
-import { hourColors, type HourColors } from '@prismfall/sdk';
+import { hourColors, type HourColors } from '@game/sdk';
 
 /**
  * The light of the garden from the hour of the lanterns to a clear spring morning. The lanterns

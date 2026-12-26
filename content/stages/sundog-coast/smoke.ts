@@ -1,5 +1,5 @@
 import { cameraPosition, dot, exp, float, fract, mx_noise_float, normalize, smoothstep, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { PIXEL } from './crystals';
 import type { IceField } from './iceField';
 import { calmOf } from './motion';

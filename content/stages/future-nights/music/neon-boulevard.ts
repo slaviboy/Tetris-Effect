@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Neon Boulevard": a night-drive synthwave cruise in A minor at 104 BPM. Root-and-octave eighth
  * bass, a big roomy snare on two and four, sixteenth arpeggios and wide saw pads; the drops add
- * brassy stabs, tom fills and a gliding saw lead. Original composition for Prismfall.
+ * brassy stabs, tom fills and a gliding saw lead. Original composition for this game.
  */
 export default composition({
   id: 'future-nights-neon-boulevard',

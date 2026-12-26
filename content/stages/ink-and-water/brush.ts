@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, type MeshStandardMaterial, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, dot, float, instancedBufferAttribute, max, smoothstep, texture, uv, vec3, vec4 } from 'three/tsl';
-import { noBloom } from '@prismfall/sdk';
+import { noBloom } from '@game/sdk';
 import { as, asSeen, type F, type Sheet, type V2, type V3 } from './sheet';
 import { layFigure, PLAIN, REDNESS, type Point, type Tones } from './way';
 import { layOut } from './crane';

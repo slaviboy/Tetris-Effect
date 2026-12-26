@@ -1,4 +1,4 @@
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import { addScaled3, cross3, direction, dot3, normalize3, smooth, type Vec3 } from './celestial';
 
 /**

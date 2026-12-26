@@ -1,11 +1,11 @@
-import { beat, composition, melody, once, stab, strum } from '@prismfall/sdk';
+import { beat, composition, melody, once, stab, strum } from '@game/sdk';
 
 /**
  * "Kelpie": a jig danced in the rain, A dorian on a triplet grid at 116 BPM. A fiddle plays the
  * tune over a pipe drone on the fifth, a frame drum rattles the three-in-a-beat, a guitar chops the
  * chords and a whistle joins an octave above when the water-horse breaks the surface; the middle
  * goes as still as the loch, one guitar and a slow air, before the whole band comes back with the
- * thunder. Original composition for Prismfall.
+ * thunder. Original composition for this game.
  */
 
 /** The first part of the jig (8 bars: i VII i VII, then i VII v i), two jig bars to each bar here. */

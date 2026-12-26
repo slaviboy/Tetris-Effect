@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Polar Night": the dark half of the year, E minor at 60 BPM. Very slow bells over a pad that
  * hardly moves, a deep note once every two bars, and a single high flute line that rises as the
  * lights do; when they flare, glass mallets step through the chord in slow eighths over a faint
- * heartbeat, then fade. Original composition for Prismfall.
+ * heartbeat, then fade. Original composition for this game.
  */
 export default composition({
   id: 'northern-lights-polar-night',

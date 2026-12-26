@@ -30,7 +30,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, type EnvironmentContext } from '@game/sdk';
 import { GROUND_Y, hazeDepth, type F, type Haze, type V3 } from './shared';
 
 /**

@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { stormFront, stormSurge } from './effects';
 import { fireLayer } from './fire';
 import { lightningLayer } from './lightning';

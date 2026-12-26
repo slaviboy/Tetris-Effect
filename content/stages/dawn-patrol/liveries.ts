@@ -1,5 +1,5 @@
 import { Color, Vector4 } from 'three/webgpu';
-import { z, zColor } from '@prismfall/sdk';
+import { z, zColor } from '@game/sdk';
 
 /**
  * The patterns the envelopes are sewn in. An envelope is twenty gores from mouth to crown, each cut

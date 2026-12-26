@@ -1,7 +1,7 @@
 import type { Color, Object3D } from 'three/webgpu';
 import { AdditiveBlending, Box3, BufferAttribute, Group, Mesh, Sprite, SpriteNodeMaterial, Vector3, type BufferGeometry, type Material } from 'three/webgpu';
 import { attribute, cameraPosition, dot, exp, float, fract, max, mix, mx_noise_float, normalWorld, positionWorld, sin, smoothstep, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { additiveFog, floatUniform, noBloom, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, floatUniform, noBloom, seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { castWorldShadows, frontier, LAMP_COLOR, litMaterial, MAX_LAMPS, releaseFrontier, tickFrontier, type F, type Frontier, type V3 } from './shared';
 
 const schema = z.object({

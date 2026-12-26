@@ -1,11 +1,11 @@
-import { beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Salt Flat Serenade": a slow dance with nobody left to dance it, Eb major in a twelve-eight sway
  * at 76 BPM. An electric piano turns the same four chords in triplets, a round bass walks under
  * brushes, a vibraphone states the tune and a theremin sings it back, sweet and a little unsteady;
  * the band stops for the light on the horizon, then plays the last chorus as if nothing had
- * happened. Original composition for Prismfall.
+ * happened. Original composition for this game.
  */
 
 /** The tune (8 bars over I vi IV V twice): a falling third, then the same shape a step higher. */

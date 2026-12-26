@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Morning at the Waterhole": the sun is up and everybody has come down to drink, B major at
@@ -10,7 +10,7 @@ import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
  * below it, a flute fills the ends of the lines and a marimba takes long slow steps downward
  * underneath, like a neck going down to the water. Then the flute has a tune of its own in long
  * notes while the thumb piano runs zigzags, and the first tune comes back with everyone.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The guitar: thumb on the beats (root, fifth), fingers between (tenth, octave, twelfth). */

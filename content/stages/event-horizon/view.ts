@@ -1,6 +1,6 @@
 import { Vector3 } from 'three/webgpu';
 import { length, smoothstep, uniform, vec2 } from 'three/tsl';
-import { z, zVec3 } from '@prismfall/sdk';
+import { z, zVec3 } from '@game/sdk';
 import { SHADOW, type F, type V2, type V3 } from './optics';
 
 /**

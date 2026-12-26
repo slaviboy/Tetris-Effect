@@ -1,4 +1,4 @@
-import type { PartGenerator, SectionSpec } from '@prismfall/sdk';
+import type { PartGenerator, SectionSpec } from '@game/sdk';
 import { describe, expect, it } from 'vitest';
 import track, { AXLES, BELL, DESCENT, KNOCK, REACH, SLOW, WHOLE, WIRES } from './music/main';
 

@@ -195,8 +195,11 @@ export class StatsRepository {
 
 // ----------------------------------------------------------------------------- export / import
 
+/** The mark of a save file, and the one that files of before December 2026 carry. */
+const SAVE_MARKS = ['tetris-effect', 'prismfall'] as const;
+
 export interface SaveExport {
-  readonly app: 'prismfall';
+  readonly app: (typeof SAVE_MARKS)[0];
   readonly exportedAt: string;
   readonly settings: unknown;
   readonly progress: unknown;
@@ -208,7 +211,7 @@ export interface SaveExport {
 
 export async function exportSave(backend: SaveBackend): Promise<SaveExport> {
   return {
-    app: 'prismfall',
+    app: SAVE_MARKS[0],
     exportedAt: new Date().toISOString(),
     settings: await backend.getKV('settings'),
     progress: await backend.getKV('progress'),
@@ -220,7 +223,7 @@ export async function exportSave(backend: SaveBackend): Promise<SaveExport> {
 
 export async function importSave(backend: SaveBackend, data: unknown): Promise<void> {
   const parsed = z
-    .object({ app: z.literal('prismfall'), settings: z.unknown().optional(), progress: z.unknown().optional(), lifetimeStats: z.unknown().optional(), highscores: z.array(z.object({ id: z.string() }).passthrough()), replays: z.array(z.object({ id: z.string() }).passthrough()).optional() })
+    .object({ app: z.enum(SAVE_MARKS), settings: z.unknown().optional(), progress: z.unknown().optional(), lifetimeStats: z.unknown().optional(), highscores: z.array(z.object({ id: z.string() }).passthrough()), replays: z.array(z.object({ id: z.string() }).passthrough()).optional() })
     .parse(data);
   if (parsed.settings !== undefined) await backend.putKV('settings', migrateSettings(parsed.settings).settings);
   if (parsed.progress !== undefined) await backend.putKV('progress', progressSchema.parse(parsed.progress));

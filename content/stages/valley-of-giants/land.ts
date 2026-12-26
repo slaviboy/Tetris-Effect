@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { asin, atan, attribute, cameraPosition, dot, exp, float, floor, fract, int, length, max, mix, mx_noise_float, normalWorld, normalize, positionWorld, reflect, smoothstep, step, uniformArray, vec3, vec4 } from 'three/tsl';
-import { Noise2, floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { Noise2, floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { calmSlope, cast, firstLight, frontLight, fullLight, giants, groundWave, keepDark, ringSlope, riverShore, skyColour, sq, throughAir, throughTheNight, tint, wholeSky, type F, type Giants, type V2, type V3 } from './shared';
 import { DEFAULT_LAND, DEFAULT_RIVER, DEFAULT_VOLCANOES, DEG, EYE, createValley, direction, spotAt, type Valley } from './valley';
 

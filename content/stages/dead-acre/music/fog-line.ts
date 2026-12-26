@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Fog Line": slow dread in C# Phrygian at 64 BPM, the pace of a resting heart. A double-thump
@@ -6,7 +6,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * chords with a flattened second against the root; a detuned glass bell picks out a few notes and a
  * clock-like tick keeps time. The heartbeat thickens as the shapes come closer, a low pulse creeps
  * in, and a falling half-step figure sounds over the climax. Nothing flashes on the beat: it is the
- * tension that rises. Original composition for Prismfall.
+ * tension that rises. Original composition for this game.
  */
 export default composition({
   id: 'dead-acre-fog-line',

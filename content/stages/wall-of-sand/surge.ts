@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { Fn, cameraPosition, exp, float, max, mix, normalize, positionLocal, positionWorld, smoothstep, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { EYE, PLAIN, airOf, as, asShown, dustColor, f, inDust, lumpNode, releaseAir, sideOf, tick, v3, type F, type V3 } from './shared';
 
 const schema = z.object({

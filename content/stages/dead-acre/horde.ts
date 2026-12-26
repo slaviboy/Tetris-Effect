@@ -34,7 +34,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { floatUniform, linear, seeded, z, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, linear, seeded, z, zVec3, type ComponentFactory } from '@game/sdk';
 import { figureGeometry, JOINTS, LIMB } from './figure';
 import { backdropSampler, backdropTexture, fogDepth, hash, lampLight, release, revealMask, shared, zBackdrop, zFog, ORIGIN_Z, type F, type V3, type V4 } from './shared';
 

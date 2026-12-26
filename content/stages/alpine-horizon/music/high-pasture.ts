@@ -1,9 +1,9 @@
-import { beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "High Pasture": a village dance in A mixolydian, three beats to the bar at 132 BPM. A mallet
  * tune skips over a strummed waltz and a drone on the fifth; the flute answers it, and the second
- * time round the whole band stamps on the downbeats. Original composition for Prismfall.
+ * time round the whole band stamps on the downbeats. Original composition for this game.
  */
 export default composition({
   id: 'alpine-horizon-high-pasture',

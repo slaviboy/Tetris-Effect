@@ -1,4 +1,4 @@
-import { riff, type PartGenerator } from '@prismfall/sdk';
+import { riff, type PartGenerator } from '@game/sdk';
 
 /** What the three tracks of Eternal City are made of: an ancient song, an ancient metre and a thread. */
 

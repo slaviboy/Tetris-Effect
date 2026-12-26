@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "The Plain Wakes": the savanna from the last of the night to the sun clearing the horizon,
@@ -11,7 +11,7 @@ import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
  * under it. When the light breaks the xylophone dances a quicker figure with a second one tucked
  * in just ahead of each beat, over claps, a bell that counts in threes and three hand drums
  * tuned to the thumb piano's three notes, and one held note above for the width of the place.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The thumb piano: keynote, fifth, and the fifth above that, three eighths long against the bar's eight. */

@@ -1,6 +1,6 @@
 import { Group, Vector3, Vector4, type Object3D } from 'three/webgpu';
 import { abs, cameraPosition, clamp, cos, cross, dot, float, int, mix, normalize, sin, smoothstep, step, uniformArray, varying, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { bodyDot, bodyLight, bodyNodes, bodyOpacity, drawingOrder, surfaceNodes } from './body';
 import { brushFigures, layCrane, type BrushDot, type BrushPart } from './brush';
 import { layOut, shareOut, SHOULDER, WING, wingAt, type CraneDots } from './crane';

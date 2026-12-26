@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Sprite } from 'three/webgpu';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 import { groveMist, mistVeils } from './mist';
 import { EYE, GROUND } from './motion';
 import stage from './stage.json';

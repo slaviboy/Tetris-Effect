@@ -1,9 +1,9 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Rain on the Engawa": a slow three-in-a-bar in A (in scale) at 76 BPM. Plucked strings drip like
  * rain from the eaves, a bamboo flute breathes long phrases over them, and one low drum marks the
- * bar now and then. Sparse on purpose: the silences are part of it. Original composition for Prismfall.
+ * bar now and then. Sparse on purpose: the silences are part of it. Original composition for this game.
  */
 export default composition({
   id: 'ancient-garden-rain-on-the-engawa',

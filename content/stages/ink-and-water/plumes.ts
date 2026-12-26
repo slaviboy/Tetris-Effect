@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { clamp, cos, exp, float, int, max, min, mix, sin, smoothstep, sqrt, step, uniformArray, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { DropPool, fallSeconds, placeDrop, sideOf } from './drops';
 import { as, closeSheet, fieldAt, GLOW, openSheet, tickSheet, turnNodes, viewOf, WATER, type F, type V3, type V4 } from './sheet';
 import { headNode, veilNode, zVortex } from './vortex';

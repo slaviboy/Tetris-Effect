@@ -49,7 +49,7 @@ test.describe('audio engine', () => {
       page,
       '(() => { const s = h.shell.stageManager.stages().filter((x) => x.available && x.manifest.music.tracks.length > 1).sort((a, b) => b.manifest.music.tracks.length - a.manifest.music.tracks.length)[0]; const m = s.manifest.music; return { id: s.id, tracks: m.tracks.map((t) => t.id), first: m.defaultTrack ?? m.tracks[0].id }; })()',
     );
-    const setup = (patch: Record<string, unknown>): Promise<void> => page.evaluate((p) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', p), patch);
+    const setup = (patch: Record<string, unknown>): Promise<void> => page.evaluate((p) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('setup', p), patch);
     await setup({ stageId: world.id, music: 'stage' });
     const playing = (): Promise<string | undefined> => hooks<string | undefined>(page, 'h.shell.audio.director.current?.id');
     const startZen = async (): Promise<void> => {
@@ -107,18 +107,18 @@ test.describe('audio engine', () => {
       return sum / 20;
     };
     const loud = await measure();
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('audio', { master: 0.3 }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('audio', { master: 0.3 }));
     await page.waitForTimeout(400);
     const quiet = await measure();
     expect(quiet).toBeLessThan(loud * 0.5);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('audio', { muted: true }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('audio', { muted: true }));
     await page.waitForTimeout(400);
     expect(await measure()).toBeLessThan(0.0005);
   });
 
   test('pausing in stop mode freezes the musical position; resuming continues it', async ({ page }) => {
     await openMenu(page);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('audio', { pauseBehavior: 'stop' }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('audio', { pauseBehavior: 'stop' }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-zen').click();
     await page.getByTestId('setup-start').click();
@@ -143,7 +143,7 @@ test.describe('audio engine', () => {
     const ids = await hooks<string[]>(page, 'h.shell.stageManager.stages().map((s) => s.id)');
     const current = await hooks<string>(page, 'h.shell.audio.stageId');
     const other = ids.find((i) => i !== current) as string;
-    await page.evaluate((id) => (window as unknown as { __PRISMFALL__: { shell: { stageManager: { show(i: string, o: unknown): Promise<boolean> } } } }).__PRISMFALL__.shell.stageManager.show(id, { transition: 1 }), other);
+    await page.evaluate((id) => (window as unknown as { __GAME__: { shell: { stageManager: { show(i: string, o: unknown): Promise<boolean> } } } }).__GAME__.shell.stageManager.show(id, { transition: 1 }), other);
     await expect.poll(() => hooks<string | null>(page, 'h.shell.audio.stageId'), { timeout: 15_000 }).toBe(other);
     // The crossfade is scheduled once the new stage's sound palette has been rendered.
     await expect.poll(() => hooks<boolean>(page, 'h.shell.audio.director.lastTransition !== null'), { timeout: 15_000 }).toBe(true);
@@ -159,7 +159,7 @@ test.describe('user music files', () => {
     await openMenu(page);
     await expect.poll(() => hooks<string>(page, 'h.shell.audio.engine.state'), { timeout: 10_000 }).toBe('running');
     const track = await page.evaluate(async () => {
-      const h = (window as unknown as { __PRISMFALL__: { lab: () => Promise<{ makeTestFileTrack: () => Promise<{ url: string; bpm: number; offset: number; bars: number }> }>; shell: { audio: { setOverride(t: unknown): Promise<void> } } } }).__PRISMFALL__;
+      const h = (window as unknown as { __GAME__: { lab: () => Promise<{ makeTestFileTrack: () => Promise<{ url: string; bpm: number; offset: number; bars: number }> }>; shell: { audio: { setOverride(t: unknown): Promise<void> } } } }).__GAME__;
       const t = await (await h.lab()).makeTestFileTrack();
       await h.shell.audio.setOverride({
         id: 'user-file-test',

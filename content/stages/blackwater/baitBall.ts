@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, Vector3, type Node, type Object3D } from 'three/webgpu';
 import { abs, attribute, cameraPosition, dot as product, exp, float, max, mix, mrt, normalize, positionWorld, reflect, sin, smoothstep, step as from, uniform, varying, vec3, vec4 } from 'three/tsl';
-import { dotCloud, environmentUniforms, fishBody, fishPicture, floatUniform, linear, poseFish, revealMask, scaledCount, seeded, shoalOf, z, zColor, zVec3, type ComponentFactory, type FishBody } from '@prismfall/sdk';
+import { dotCloud, environmentUniforms, fishBody, fishPicture, floatUniform, linear, poseFish, revealMask, scaledCount, seeded, shoalOf, z, zColor, zVec3, type ComponentFactory, type FishBody } from '@game/sdk';
 import { ballPoint, inShader as m, shyFrom, type F, type Hunter, type V3, type Vec } from './water';
 
 type V2 = Node<'vec2'>;

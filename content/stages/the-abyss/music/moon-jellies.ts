@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Moon Jellies": a slow, swaying 6/8 in G# Phrygian that pulses like drifting jellyfish. Deep sine
  * pads and a heavy drum on every dotted beat, sonar pings, water swishes and a long gliding call
  * over a dark choir. Beats are eighth notes (120 BPM): two slow pulses of three per bar.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'the-abyss-moon-jellies',

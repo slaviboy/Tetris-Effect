@@ -1,6 +1,6 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
-/** "Orbit of Glass" — floating, bright space synth in Lydian. Original composition for Prismfall. */
+/** "Orbit of Glass" — floating, bright space synth in Lydian. Original composition for this game. */
 export default composition({
   id: 'celestial-drift-orbit-of-glass',
   title: 'Orbit of Glass',

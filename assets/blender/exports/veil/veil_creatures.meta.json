@@ -1,6 +1,6 @@
 {
   "generator": "assets/blender/scripts/veil_creatures.py",
-  "license": "Original work for Prismfall",
+  "license": "Original work for this project",
   "creatures": {
     "strider": {
       "triangles": 25422,

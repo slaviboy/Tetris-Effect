@@ -1,6 +1,6 @@
 import { Group, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, Sprite, SpriteNodeMaterial, type Material, type Object3D } from 'three/webgpu';
 import { cameraPosition, clamp, dot, exp, float, fract, instancedBufferAttribute, length, mix, mrt, mx_noise_float, normalWorldGeometry, normalize, positionWorld, sin, smoothstep, texture3D, uniform, uv, vec3, vec4 } from 'three/tsl';
-import { seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { CITADEL_FIT, COLORS, beamField, clearMask, duskLight, lavaUplight, macro, noise3D, release, revealMask, shared, siteCentre, siteYaw, spireLight, stageTexture, towerFit, triplanar, zSite, type TowerFit } from './shared';
 
 /**

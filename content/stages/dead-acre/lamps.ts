@@ -14,7 +14,7 @@ import {
   CircleGeometry,
 } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, instancedBufferAttribute, int, length, mix, mrt, normalize, normalWorld, positionLocal, positionWorld, pow, smoothstep, step, uv, vec3, vec4 } from 'three/tsl';
-import { additiveFog, floatUniform, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { additiveFog, floatUniform, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { backdropSampler, backdropTexture, fogDepth, frontCrossing, lampLight, release, revealMask, shared, zBackdrop, zFog, MAX_LAMPS, type F, type V3, type V4 } from './shared';
 
 const lampSchema = z.object({

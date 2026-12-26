@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { EDGE, MARGIN, PERIOD, REGION_COUNT, VIEW, regionAtNumber } from './country';
 import { mod } from './maths';
 

@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { crowsComponent } from './crows';
 import { fogComponent } from './fog';
 import { hordeComponent } from './horde';

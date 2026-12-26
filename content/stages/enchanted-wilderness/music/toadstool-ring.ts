@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, stab, strum } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, stab, strum } from '@game/sdk';
 
 /**
  * "Toadstool Ring": a circle dance for small feet, nine to the bar counted two, two, two and
@@ -7,7 +7,7 @@ import { arp, beat, composition, hold, melody, stab, strum } from '@prismfall/sd
  * boom-tick-tick; a fiddle answers with a second tune from the fifth of the scale, and when the
  * ring is full both play together with three hand claps on the hop. A thumb piano keeps the dance
  * going quietly while everyone gets their breath back. Beats are eighth notes. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** First tune (8 bars: I I VII I, I IV VII I): three pairs and a hop, then the same a step lower. */

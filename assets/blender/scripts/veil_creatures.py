@@ -846,7 +846,7 @@ def main():
         objs = [hull] + ([rig] if rig else [])
         export(objs, os.path.join(OUT_DIR, f"{name}.glb"))
     common.save_blend(SRC)
-    common.write_metadata(os.path.join(OUT_DIR, "veil_creatures.meta.json"), {"generator": "assets/blender/scripts/veil_creatures.py", "license": "Original work for Prismfall", "creatures": report})
+    common.write_metadata(os.path.join(OUT_DIR, "veil_creatures.meta.json"), {"generator": "assets/blender/scripts/veil_creatures.py", "license": "Original work for this project", "creatures": report})
     if not no_preview:
         if "strider" in built:
             preview([built["strider"][0]], os.path.join(PREVIEW_DIR, "veil_strider.png"), (16, -12, 7), (0, 0, 5.5), 35)

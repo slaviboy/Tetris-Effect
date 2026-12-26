@@ -162,7 +162,7 @@ const WORLD_MESHES = `(s, hide) => {
 }`;
 
 type Run = (expr: string, arg?: unknown) => Promise<unknown>;
-const runner = (page: Page): Run => (expr, arg = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: unknown } }).__PRISMFALL__.shell, a), { e: expr, a: arg });
+const runner = (page: Page): Run => (expr, arg = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __GAME__: { shell: unknown } }).__GAME__.shell, a), { e: expr, a: arg });
 
 interface StageInfo {
   readonly id: string;
@@ -223,7 +223,7 @@ try {
   // No music (the blocks' music glow would follow the audio clock), no audio reactivity, the
   // default graphics and the owner's accessibility defaults.
   await page.evaluate(() => {
-    const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__;
     h.updateSection('audio', { enabled: false, musicPreview: false });
     h.updateSection('reactivity', { enabled: false });
     h.updateSection('interface', { liveWorldPreviews: false });

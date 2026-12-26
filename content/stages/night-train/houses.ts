@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { cameraPosition, dot, float, floor, fract, fwidth, max, mix, normalize, positionGeometry, smoothstep, step, uv, varying, vec3 } from 'three/tsl';
-import { disposeKinds, floatUniform, frameUniforms, modelCopies, modelKinds, z, zColor, type ComponentFactory, type CopyNodes, type CopyPlace, type CopySurface, type KindOptions } from '@prismfall/sdk';
+import { disposeKinds, floatUniform, frameUniforms, modelCopies, modelKinds, z, zColor, type ComponentFactory, type CopyNodes, type CopyPlace, type CopySurface, type KindOptions } from '@game/sdk';
 import { solidLight } from './bodies';
 import { SEA, VIEW, groundHeight, regionAtNumber, swellAt } from './country';
 import { hash2, num, type Num } from './maths';

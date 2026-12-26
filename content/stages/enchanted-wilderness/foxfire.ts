@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, type Object3D } from 'three/webgpu';
 import { attribute, cameraPosition, cos, cross, dot, exp, float, max, mix, mrt, normalGeometry, normalize, positionGeometry, positionWorld, sin, smoothstep, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, pixelSize, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, pixelSize, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { CLUSTERS, RUNS, blow, calledAgain, f, releaseWood, runOut, seenAt, tick, v3, v4, woodLit, woodOf, type F, type V3, type V4 } from './air';
 import seats from './fungi.json';
 import { EYE, FLOOR, SCALE } from './place';

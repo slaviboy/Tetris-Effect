@@ -13,7 +13,7 @@ interface Options {
  * fixed hop (512 samples ≈ 10.7 ms), independent of the render frame rate. Frames are stamped
  * with audio-clock time and posted to the main thread in small batches.
  */
-class PrismfallAnalysisProcessor extends AudioWorkletProcessor {
+class GameAnalysisProcessor extends AudioWorkletProcessor {
   private analyzer: FrameAnalyzer;
   private hop: number;
   private buffer: Float32Array;
@@ -62,4 +62,4 @@ class PrismfallAnalysisProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('prismfall-analysis', PrismfallAnalysisProcessor);
+registerProcessor('game-analysis', GameAnalysisProcessor);

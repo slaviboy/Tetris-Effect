@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { colonies, easeGrowth, growthFor, litAt, settle } from './colony';
 import { DRIP_ROOM, DRIP_SLOTS, DripClock, dripSeen, dripSites, dropHeight, fallTime, type DripShape } from './drips';
 import { atOnce, Cave, EYE, type Hit } from './field';

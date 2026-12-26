@@ -62,7 +62,7 @@ test.describe('music room', () => {
 
     // Choose it for free play, leave, and start Zen: it plays instead of the world's music.
     const id = await hooks<string>(page, 'h.shell.currentTrackId');
-    await page.evaluate((trackId) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('setup', { music: trackId }), id);
+    await page.evaluate((trackId) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('setup', { music: trackId }), id);
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('main-menu')).toBeVisible();
     await expect.poll(() => hooks<string | null>(page, 'h.shell.currentTrackId')).toBeNull();

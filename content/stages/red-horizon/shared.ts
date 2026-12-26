@@ -50,7 +50,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { floatUniform, linear, z, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { floatUniform, linear, z, type EnvironmentContext, type GroundField } from '@game/sdk';
 
 export type F = Node<'float'>;
 export type V2 = Node<'vec2'>;

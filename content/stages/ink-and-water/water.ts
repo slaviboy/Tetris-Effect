@@ -1,5 +1,5 @@
 import { clamp, exp, float, max, mix, sin, smoothstep, step, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { as, closeSheet, EYE, fieldAt, GLOW, grainAt, mistNode, openSheet, PIXEL, ringNodes, tickSheet, turnNodes, valleyNode, viewOf, WATER, wetNode, type F, type V3 } from './sheet';
 
 /**

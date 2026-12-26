@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Color, DataUtils } from 'three/webgpu';
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import { arrivalAt, bakeField, bakeGrain, BRUSH, colouredBy, DEG, EYE, FIELD, followLight, frontFor, glassAt, GRAIN, lagAt, paintedBy, pointAt, restOf, seenAt, shoreAt, turned, valleyAt, washShare, WATER, wetAt, zInk, zSheet } from './sheet';
 import stage from './stage.json';
 

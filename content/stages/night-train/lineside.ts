@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, cameraPosition, dot, float, floor, fract, length, max, mix, normalize, positionGeometry, pow, screenCoordinate, sin, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
-import { disposeKinds, environmentUniforms, floatUniform, frameUniforms, modelCopies, modelKinds, noBloom, pixelSize, type CopyNodes, type CopyPlace, type EnvironmentContext, type ModelCopies } from '@prismfall/sdk';
+import { disposeKinds, environmentUniforms, floatUniform, frameUniforms, modelCopies, modelKinds, noBloom, pixelSize, type CopyNodes, type CopyPlace, type EnvironmentContext, type ModelCopies } from '@game/sdk';
 import { solidLight, throughAir, AIR } from './bodies';
 import { PERIOD, VIEW, shares } from './country';
 import { hash2 } from './maths';

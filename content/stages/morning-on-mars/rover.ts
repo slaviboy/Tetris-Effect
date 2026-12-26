@@ -1,5 +1,5 @@
 import { Vector3 } from 'three/webgpu';
-import { floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { COPTER_STANDS, ROVER_STANDS, marsOf, releaseMars, smooth, sunward, tick, type Stand } from './air';
 import { craftOf } from './craft';
 import { EYE, METRE, UP } from './place';

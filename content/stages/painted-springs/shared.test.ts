@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3, Vector4 } from 'three/webgpu';
-import type { EnvFrame, EnvironmentContext } from '@prismfall/sdk';
+import type { EnvFrame, EnvironmentContext } from '@game/sdk';
 import { DEG } from './basin';
 import { joinSprings, leaveSprings, RIPPLES, springsSchema } from './shared';
 

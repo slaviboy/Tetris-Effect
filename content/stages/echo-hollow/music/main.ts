@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, type PartGenerator } from '@game/sdk';
 
 /**
  * "What the Dark Says Back": a canon with a cave, C Phrygian at 86 BPM. A voice close by sings a
@@ -12,7 +12,7 @@ import { beat, composition, hold, melody, once, type PartGenerator } from '@pris
  * something is thinking about them. At the end the cave speaks first, the ground comes down a step
  * instead of up, and the near voice follows in the cave's words, which for the first time let every
  * phrase end at home; a small bell in the roof joins as the third voice. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** Every phrase lasts six beats, over bars of four. */

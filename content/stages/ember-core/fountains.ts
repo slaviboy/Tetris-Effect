@@ -1,6 +1,6 @@
 import { AddEquation, CustomBlending, Group, OneFactor, OneMinusSrcAlphaFactor, type SpriteNodeMaterial } from 'three/webgpu';
 import { abs, atan, cos, float, floor, fract, int, length, max, min, mix, mrt, sin, smoothstep, sqrt, step, uv, varying, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type DotCloud } from '@game/sdk';
 import { GRAVITY, HEIGHT, NOTES, RATE, f, fire, releaseVolcano, tick, v3, v4, volcanoOf, type F, type V3, type V4, type Volcano } from './air';
 import { VENTS, inWorld } from './place';
 

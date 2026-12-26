@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import { ferns, layFerns } from './ferns';
 import { land } from './land';
 import { layMist, mist } from './mist';

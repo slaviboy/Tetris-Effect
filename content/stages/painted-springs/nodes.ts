@@ -1,6 +1,6 @@
 import type { Node } from 'three/webgpu';
 import { abs, acos, atan, cameraPosition, clamp, cos, dot, exp, float, fract, int, length, log, max, mix, mx_noise_float, normalize, positionWorld, pow, sin, smoothstep, step, uniform, vec2, vec3 } from 'three/tsl';
-import { environmentUniforms, frameUniforms } from '@prismfall/sdk';
+import { environmentUniforms, frameUniforms } from '@game/sdk';
 import { CALM, DEG, EYE } from './basin';
 import { BOW, PRIMARY, SECONDARY } from './bow';
 import { JET, SLOTS } from './eruption';

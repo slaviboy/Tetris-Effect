@@ -1,11 +1,11 @@
-import { arp, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "First Light": the flat holds the whole sky, so everything is said twice, Gb major at 76 BPM. An
  * electric piano plays a three-note phrase and a second, softer piano answers with the same
  * phrase upside down, a bar later and an octave lower, the way the water returns the clouds;
  * strings come up slowly underneath, a guitar starts the ripples, and when the sun clears the rim
- * a flute takes a long tune over all of it. Original composition for Prismfall.
+ * a flute takes a long tune over all of it. Original composition for this game.
  */
 
 /** The phrase (8 bars: I V vi IV, I V I V): three notes in every other bar. */

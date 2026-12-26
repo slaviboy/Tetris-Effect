@@ -1,6 +1,6 @@
 import { Color } from 'three/webgpu';
 import { cos, float, fract, max, mix, pow, sin, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame } from '@game/sdk';
 import { throughNode } from './gas';
 import type { F, V2, V3 } from './optics';
 import { DEG, fullness, holeSchema, picture, placing } from './view';

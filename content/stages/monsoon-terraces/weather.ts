@@ -1,5 +1,5 @@
 import { Group } from 'three/webgpu';
-import { floatUniform, frameUniforms, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, frameUniforms, type ComponentFactory } from '@game/sdk';
 import { directorSchema, gustAt, MonsoonDirector, type DirectorParams, type Gust } from './director';
 import { stepValley, tellValley, valley } from './valley';
 

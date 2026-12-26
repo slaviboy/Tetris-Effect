@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { cameraPosition, dot, exp, float, fract, length, max, mix, mrt, normalize, pow, sin, smoothstep, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, clearFront, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { bakedNoise, clearFront, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { EYE, airOf, as, releaseAir, type F, type V2, type V3, type V4 } from './air';
 import { lerp } from './hours';
 import { calmNode, clearAir, lampLight, mistLight, mistTop, type Top } from './nodes';

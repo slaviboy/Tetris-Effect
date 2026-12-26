@@ -2,148 +2,148 @@
   "files": [
     {
       "path": "stage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "SDK module: registers the seven layers of Star Atlas and the way a cleared row comes apart"
     },
     {
       "path": "catalogue.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the main stars of fourteen constellations (places, brightness, colours) and their lines, written down from general knowledge; no catalogue file was copied"
     },
     {
       "path": "celestial.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the geometry of the sky: the viewer’s eye, rigid constellations, star colours"
     },
     {
       "path": "galaxy.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the Milky Way as a density with dark lanes; counts and colours of the random stars"
     },
     {
       "path": "pen.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the gilt pen as time and distance"
     },
     {
       "path": "atlas.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the constellations in their places, the two pens, who stands in front"
     },
     {
       "path": "director.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the choreography of the beasts"
     },
     {
       "path": "pass.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "how a beast passes the board at a QUAD"
     },
     {
       "path": "fit.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "sets an animal into its stars"
     },
     {
       "path": "bake.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "an animal model as dots, followed through its clips"
     },
     {
       "path": "beastTable.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "packs the dots of the animals into a texture"
     },
     {
       "path": "shared.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the one sky all layers share; the golds, the front of a clear over the sky"
     },
     {
       "path": "vault.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasVault: the night air and the painted sheet of the day"
     },
     {
       "path": "field.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasField: the random stars and the Milky Way"
     },
     {
       "path": "figures.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasFigures: the lines and stars of the constellations"
     },
     {
       "path": "grid.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasGrid: the engraved grid of the finished atlas"
     },
     {
       "path": "beasts.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasBeasts: the animals in gold dust, taken off the models of the shared creatures"
     },
     {
       "path": "stream.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the gold a beast loses on its run"
     },
     {
       "path": "engraving.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasEngraving: the engraver’s hatching over the land"
     },
     {
       "path": "leaf.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "layer starAtlasLeaf: flakes of gold leaf in the air"
     },
     {
       "path": "music/main.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "Compass and Gold Leaf composition"
     }

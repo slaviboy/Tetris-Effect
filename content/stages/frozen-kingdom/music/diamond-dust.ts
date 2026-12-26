@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Diamond Dust": wintry future-garage in G minor at 132 BPM. A shuffled 2-step beat and a deep,
  * bouncing bass under minor-ninth e-piano stabs, chopped choir and a glitter of random high bells,
- * with a cold flute-like lead in the drops. Original composition for Prismfall.
+ * with a cold flute-like lead in the drops. Original composition for this game.
  */
 export default composition({
   id: 'frozen-kingdom-diamond-dust',

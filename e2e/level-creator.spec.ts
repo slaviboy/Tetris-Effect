@@ -38,7 +38,7 @@ test.describe('level creator', () => {
     expect(await hooks<string | null>(page, 'h.shell.renderSystem.blockOverride')).toBe('marble');
 
     // Back in the setup, the world can be played as it is again.
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { quitToMenu: () => void } } }).__PRISMFALL__.shell.quitToMenu());
+    await page.evaluate(() => (window as unknown as { __GAME__: { shell: { quitToMenu: () => void } } }).__GAME__.shell.quitToMenu());
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-clear-level').click();

@@ -42,7 +42,7 @@ test('the game stays stable over a long session', async ({ page }, info) => {
 
   const start = async (stageId: string): Promise<void> => {
     await page.evaluate((id) => {
-      const h = (window as unknown as { __PRISMFALL__: { shell: { quitToMenu: () => void; startGame: (o: unknown) => void; session: unknown } } }).__PRISMFALL__;
+      const h = (window as unknown as { __GAME__: { shell: { quitToMenu: () => void; startGame: (o: unknown) => void; session: unknown } } }).__GAME__;
       if (h.shell.session) h.shell.quitToMenu();
       h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: id });
     }, stageId);
@@ -52,12 +52,12 @@ test('the game stays stable over a long session', async ({ page }, info) => {
   const samples: Sample[] = [];
   const sample = async (t: number, stage: string): Promise<void> => {
     const s = await page.evaluate(() => {
-      const w = window as unknown as { __frames: number[]; __PRISMFALL__: { shell: { renderSystem: { renderer: { info: { memory: { geometries: number; textures: number } } } }; session: { engine: { stats: { pieces: number } } } } } };
+      const w = window as unknown as { __frames: number[]; __GAME__: { shell: { renderSystem: { renderer: { info: { memory: { geometries: number; textures: number } } } }; session: { engine: { stats: { pieces: number } } } } } };
       const frames = w.__frames.splice(0).sort((a, b) => a - b);
       const q = (p: number): number => frames[Math.min(frames.length - 1, Math.floor(frames.length * p))] ?? 0;
       const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
-      const info = w.__PRISMFALL__.shell.renderSystem.renderer.info.memory;
-      return { heapMb: mem ? mem.usedJSHeapSize / 1048576 : null, geometries: info.geometries, textures: info.textures, frameP50: q(0.5), frameP95: q(0.95), pieces: w.__PRISMFALL__.shell.session.engine.stats.pieces };
+      const info = w.__GAME__.shell.renderSystem.renderer.info.memory;
+      return { heapMb: mem ? mem.usedJSHeapSize / 1048576 : null, geometries: info.geometries, textures: info.textures, frameP50: q(0.5), frameP95: q(0.95), pieces: w.__GAME__.shell.session.engine.stats.pieces };
     });
     samples.push({ t, stage, ...s });
   };
@@ -71,7 +71,7 @@ test('the game stays stable over a long session', async ({ page }, info) => {
   while ((Date.now() - t0) / 1000 < MINUTES * 60) {
     // About six placements a second through the normal input path.
     await page.evaluate(async () => {
-      const h = (window as unknown as { __PRISMFALL__: { shell: { aiStep: () => boolean } } }).__PRISMFALL__;
+      const h = (window as unknown as { __GAME__: { shell: { aiStep: () => boolean } } }).__GAME__;
       for (let i = 0; i < 12; i++) {
         h.shell.aiStep();
         await new Promise((r) => setTimeout(r, 160));

@@ -1,6 +1,6 @@
 import { Color, Vector4 } from 'three/webgpu';
 import { cos, float, length, max, mix, sin, smoothstep, step, uniform } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@game/sdk';
 import { heatColorNode, type HeatColors } from './gas';
 import { beamingNode, seenNode, shiftNode, type F, type SeenNodes, type V2, type V3, type V4 } from './optics';
 import { besideNode, drawn, layTide, streamWidth, stretched, threaded, tideAt, tideNode, tideTexture, type TideSpec } from './tide';

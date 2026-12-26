@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Cenote": the still water under the forest, B pentatonic minor at 78 BPM. Mallet notes fall like
  * drops and ring off the walls in long echoes, a sub note moves once every two bars, a choir opens
  * above it like light through the roof and a slow heartbeat only joins near the end. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 export default composition({
   id: 'lost-kingdom-cenote',

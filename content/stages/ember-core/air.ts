@@ -1,6 +1,6 @@
 import { Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
 import { abs, atan, cameraPosition, dot, exp, float, length, max, mix, smoothstep, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, noiseAt, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@prismfall/sdk';
+import { bakedNoise, noiseAt, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@game/sdk';
 import { CLOUDS, FIRE_BY, SUN_UP, along, hours, type HourName } from './hours';
 import { CAMERA, COS, GROUND, LAVA, SIN, SUN, VENTS, VIEW, inWorld } from './place';
 

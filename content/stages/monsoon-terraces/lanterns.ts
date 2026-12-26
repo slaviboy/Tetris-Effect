@@ -1,5 +1,5 @@
 import { cameraPosition, float, fract, int, max, mix, normalize, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { light, type Rgb } from './light';
 import { clock, fall, gustNode, mirrored, once } from './nodes';
 import { lanternSites, walkingPaths } from './placing';

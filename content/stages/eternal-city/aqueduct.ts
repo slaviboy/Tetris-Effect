@@ -1,6 +1,6 @@
 import { DoubleSide, Group, InstancedMesh, MeshBasicNodeMaterial, Matrix4, type BufferGeometry, type Mesh, type Object3D } from 'three/webgpu';
 import { dot, positionWorld, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { FLAME, TORCH, calm, cityOf, f, inAir, releaseCity, seenAt, signalAt, tick, v3, v4 } from './air';
 import { shapeOf } from './city';
 import { sunOf } from './galley';

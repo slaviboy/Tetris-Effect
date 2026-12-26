@@ -23,7 +23,7 @@ const WORLD = new URL('content/stages/valley-of-giants/', ROOT);
 
 registerHooks({
   resolve(name, context, next) {
-    if (name === '@prismfall/sdk') return { url: new URL('src/sdk/index.ts', ROOT).href, shortCircuit: true };
+    if (name === '@game/sdk') return { url: new URL('src/sdk/index.ts', ROOT).href, shortCircuit: true };
     if (/^\.\.?\//.test(name) && context.parentURL && !/\.(ts|js|mjs|json)$/.test(name)) {
       for (const tail of ['.ts', '/index.ts', '.tsx']) {
         const url = new URL(name + tail, context.parentURL);
@@ -69,7 +69,7 @@ const [what = '', ...flags] = process.argv.slice(2);
 
 async function dots(): Promise<void> {
   const { Mesh, Scene, Sprite } = await import('three/webgpu');
-  const { frameUniforms } = await import('@prismfall/sdk');
+  const { frameUniforms } = await import('@game/sdk');
   const parts = new Map();
   for (const file of ['land', 'sky', 'plume', 'comet', 'fragments', 'herds', 'ferns', 'mist', 'spores']) {
     const component = (await load(`${file}.ts`))[file];

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Vector3, Vector4, type Scene } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import { frameUniforms, seeded, type EnvironmentContext } from '@prismfall/sdk';
+import { frameUniforms, seeded, type EnvironmentContext } from '@game/sdk';
 import { windAt } from './iceField';
 import { blowAt, bodyAt, breathAt, liftAt, passingLight, puffAt, ribbonAt, smokeAt, strikeLight, type WhalePose } from './motion';
 import { blowNode, bodyNode, liftNode, puffNode, ribbonNode, smokeNode } from './motionNodes';

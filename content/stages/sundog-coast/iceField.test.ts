@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { ICE_DEFAULTS, IceField, onIce, windAt } from './iceField';
 import { buildIce } from './ice';
 import { CALM, EYE, direction, openness } from './optics';

@@ -1,6 +1,6 @@
 import { Color } from 'three/webgpu';
 import { float, fract, length, max, min, mix, pow, sin, smoothstep, sqrt } from 'three/tsl';
-import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@prismfall/sdk';
+import { Noise2, clearFront, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvFrame, type StageGameEvent } from '@game/sdk';
 import { Answer } from './gas';
 import { lensed, lensedNode, type F, type V2, type V3 } from './optics';
 import { DEG, holeSchema, picture } from './view';

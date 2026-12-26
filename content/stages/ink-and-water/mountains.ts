@@ -1,6 +1,6 @@
 import { AdditiveBlending, ClampToEdgeWrapping, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, TextureLoader, type Node, type Texture } from 'three/webgpu';
 import { attribute, exp, float, max, mix, positionWorld, sin, smoothstep, tan, texture, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, frameUniforms, noBloom, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, frameUniforms, noBloom, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { cardGeometry, groupsOf, landAt, mistOn, placeCards, zPlace, type Placed } from './cards';
 import { mossCloud, zMoss, zStars } from './moss';
 import { moonSide, sheetTones, turningNode } from './paper';

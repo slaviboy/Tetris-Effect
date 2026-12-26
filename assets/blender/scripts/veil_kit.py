@@ -777,7 +777,7 @@ def main():
         path, tris = export(group, name)
         summary[name] = {"objects": [o.name for o in group], "triangles": tris, "perObject": {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in group}}
     common.save_blend(os.path.join(SRC_DIR, "veil_kit.blend"))
-    common.write_metadata(os.path.join(OUT_DIR, "veil_kit.meta.json"), {"generator": "assets/blender/scripts/veil_kit.py", "textures": "Poly Haven (CC0): bark_willow_02, dark_planks, rough_wood, old_stone_wall", "license": "Original work for Prismfall", "assets": summary})
+    common.write_metadata(os.path.join(OUT_DIR, "veil_kit.meta.json"), {"generator": "assets/blender/scripts/veil_kit.py", "textures": "Poly Haven (CC0): bark_willow_02, dark_planks, rough_wood, old_stone_wall", "license": "Original work for this project", "assets": summary})
     if not no_preview:
         groups = [(trees, "veil_trees", [i * 10.0 - 35 for i in range(len(trees))], (0, -75, 12), (0, 0, 9)), (ruins, "veil_ruins", [-16, -4, 6, 20], (2, -30, 10), (2, 0, 4)), (monuments, "veil_monuments", [0, 70, 100, -70], (10, -300, 60), (10, 0, 55))]
         everything = trees + ruins + monuments

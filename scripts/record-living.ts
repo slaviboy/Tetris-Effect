@@ -51,7 +51,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
   throw new Error('preview server did not start');
 }
 
-const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: unknown } }).__PRISMFALL__.shell, a), { e: expr, a: arg });
+const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __GAME__: { shell: unknown } }).__GAME__.shell, a), { e: expr, a: arg });
 
 /** Moves the playing composition to six bars before its first build (or drop); returns the plan. */
 const SEEK = `(s) => {
@@ -128,7 +128,7 @@ try {
   await page.getByTestId('boot-start').click();
   await page.getByTestId('main-menu').waitFor();
   await page.evaluate((bg) => {
-    const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__;
     h.updateSection('setup', { music: 'stage' });
     h.updateSection('audio', { enabled: true, muted: false, master: 0.8, music: 0.8 });
     h.updateSection('background', { preset: bg });

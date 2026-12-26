@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Lullaby for a Welding Arm": the last machine on the night shift hums to itself, F major in a
@@ -7,7 +7,7 @@ import { arp, beat, composition, hold, melody, once, riff } from '@prismfall/sdk
  * the bridge leans on the fourth chord, and then the whole yard takes it up, strings, a hall full
  * of voices and slow heavy drums, as gently as that much steel can. It ends where it began, with
  * the box and the ticking. Beats are eighth notes: two slow pulses of three to the bar. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** The cradle tune (8 bars: I vi IV V, I vi IV I): long-short, long-short, rocking on a third. */

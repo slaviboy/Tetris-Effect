@@ -1,6 +1,6 @@
 import { Vector3, Vector4 } from 'three/webgpu';
 import { cameraPosition, clamp, exp, float, int, max, mix, normalize, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { BREAK_UP, FALL_BOUNDS, FALL_POWER, glowLight, planBreakUp, type BreakUp } from './breakup';
 import { cometFrame } from './comet';
 import { WAVE_OVER, cast, fullLight, fullness, giants, put3, put4, tint, vec, type F, type V3, type V4 } from './shared';

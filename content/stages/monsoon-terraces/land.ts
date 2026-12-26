@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import { z, type ComponentFactory } from '@prismfall/sdk';
+import { z, type ComponentFactory } from '@game/sdk';
 import { earthMaterial, earthSchema } from './earth';
 import { landShape } from './landShape';
 import { DROP_REACH, openWaters } from './placing';

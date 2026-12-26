@@ -394,7 +394,7 @@ def main():
         "triangles": tris,
         "materials": list(MATS.keys()),
         "placement": "each object at the origin, base at z=0, for instancing",
-        "license": "Original work for Prismfall",
+        "license": "Original work for this project",
     })
     common.save_blend(OUT_SRC)
     if "--no-preview" not in options:

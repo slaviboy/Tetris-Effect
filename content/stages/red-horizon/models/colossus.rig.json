@@ -1,7 +1,7 @@
 {
   "name": "colossus",
   "generator": "assets/blender/scripts/red_horizon_kit.py",
-  "license": "Original work for Prismfall",
+  "license": "Original work for this project",
   "forward": "-z",
   "bones": [
     {

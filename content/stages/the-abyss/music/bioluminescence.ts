@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Bioluminescence": small lights in deep water, C lydian at 96 BPM. Glass arpeggios blink in
  * threes over a two-step kick, a sub swells once a bar, and a soft lead moves in long slides like
- * something large passing; the second half doubles the lights. Original composition for Prismfall.
+ * something large passing; the second half doubles the lights. Original composition for this game.
  */
 export default composition({
   id: 'the-abyss-bioluminescence',

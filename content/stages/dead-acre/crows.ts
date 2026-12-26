@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, InstancedBufferAttribute, Mesh, MeshBasicNodeMaterial, Vector2 } from 'three/webgpu';
 import { Fn, abs, atan, attribute, cameraPosition, cos, dot, exp, float, instancedBufferAttribute, mix, mrt, normalGeometry, normalize, positionGeometry, pow, select, sin, smoothstep, step, uniform, varyingProperty, vec3, vec4 } from 'three/tsl';
-import { floatUniform, seeded, z, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, seeded, z, zVec3, type ComponentFactory } from '@game/sdk';
 import { backdropSampler, backdropTexture, fogDepth, frontCrossing, lampLight, release, revealMask, shared, zBackdrop, zFog, type F, type V3 } from './shared';
 
 const groupSchema = z.object({

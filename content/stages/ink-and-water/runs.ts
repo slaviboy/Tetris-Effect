@@ -1,5 +1,5 @@
 import { cos, clamp, float, fract, max, mix, sin, smoothstep, step, tan, uniform, vec2, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, scaledCount, seeded, z, type DotCloud, type DotNodes, type EnvironmentContext } from '@prismfall/sdk';
+import { dotCloud, floatUniform, scaledCount, seeded, z, type DotCloud, type DotNodes, type EnvironmentContext } from '@game/sdk';
 import { edgeAt, runsOf, type Placed, type Run } from './cards';
 import { as, asPaint, DEG, EYE, fieldAt, GLOW, grainAt, lagNode, mistNode, paintedNode, PIXEL, turnNodes, wetNode, type F, type Sheet, type V2, type V3, type V4 } from './sheet';
 

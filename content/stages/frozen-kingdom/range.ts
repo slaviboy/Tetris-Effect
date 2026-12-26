@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { float, max, mix, normalize, smoothstep, vec3 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, landLit, landNoise, linear, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, landLit, landNoise, linear, reliefDome, z, type ComponentFactory, type Covered, type ReliefPoint } from '@game/sdk';
 import { EYE, auroraLight, f, gorgeOf, inAir, moonDir, releaseGorge, sideOf, sunDir, tick, underClouds, v3, type F, type V3 } from './air';
 
 const schema = z.object({

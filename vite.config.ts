@@ -8,11 +8,11 @@ export default defineConfig(({ mode }) => ({
   plugins: [react()],
   base: './',
   resolve: {
-    alias: { '@prismfall/sdk': sdkEntry },
+    alias: { '@game/sdk': sdkEntry },
   },
   define: {
-    // Debug hooks (window.__PRISMFALL__) exist only in dev and test builds.
-    __PRISMFALL_HOOKS__: JSON.stringify(mode !== 'production'),
+    // Debug hooks (window.__GAME__) exist only in dev and test builds.
+    __GAME_HOOKS__: JSON.stringify(mode !== 'production'),
   },
   server: { host: 'localhost', port: 5173, strictPort: true },
   preview: { host: 'localhost', port: mode === 'test' ? 4174 : 4173, strictPort: true },

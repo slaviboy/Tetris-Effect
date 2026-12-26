@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Quench": the end of the shift, A dorian at 92 BPM with a lazy swing. An electric piano turns
  * four warm chords over a head-nod beat and a round bass; a muted lead hums the tune, steam sighs
- * at the phrase ends and the drops only add a clap and a second keyboard. Original composition for Prismfall.
+ * at the phrase ends and the drops only add a clap and a second keyboard. Original composition for this game.
  */
 export default composition({
   id: 'ember-foundry-quench',

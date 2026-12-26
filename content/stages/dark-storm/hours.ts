@@ -1,4 +1,4 @@
-import { hourColors, type HourColors } from '@prismfall/sdk';
+import { hourColors, type HourColors } from '@game/sdk';
 
 /**
  * The light of the storm, from the blackest hour of the night to the morning after it. The sun comes

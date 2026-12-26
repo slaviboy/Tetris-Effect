@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import { comet, cometFrame } from './comet';
 import { land, skyline, SKYLINE } from './land';
 import { EYE, azimuthOf, createValley, direction, distanceOf, mirroredOn, offAxis, spotAt } from './valley';

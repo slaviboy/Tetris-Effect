@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, type PartGenerator } from '@game/sdk';
 
 /**
  * "Sleeper to the Coast": the drum kit is the train, G Mixolydian at 152 BPM, and so is the tune.
@@ -14,7 +14,7 @@ import { beat, composition, hold, melody, once, type PartGenerator } from '@pris
  * right across the bars and climb, until the two notes hang at the summit the wrong way up and the
  * tunnel swallows all but the knock and the hum. At the coast both come to rest on the first beat:
  * the harmony opens and the tune is whole, its last answer the same two notes an octave higher;
- * and the second time a horn comes down the scale to meet it. Original composition for Prismfall.
+ * and the second time a horn comes down the scale to meet it. Original composition for this game.
  */
 
 const BAR = 16;

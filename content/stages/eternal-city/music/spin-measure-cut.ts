@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff, stab, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, stab, type PartGenerator } from '@game/sdk';
 import { SILENCE, chordsOf, cut, cuts, strand, struck } from '../songs';
 
 /**
@@ -9,7 +9,7 @@ import { SILENCE, chordsOf, cut, cuts, strand, struck } from '../songs';
  * six bars, four, three, two, one.
  *
  * In E phrygian, which the Greeks called Dorian and held to be the most manly of all. Original composition
- * for Prismfall.
+ * for this game.
  */
 
 const SHORTER = [6, 4, 3, 2, 1] as const;

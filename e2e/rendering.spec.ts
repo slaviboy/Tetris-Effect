@@ -12,7 +12,7 @@ test.describe('renderer backends', () => {
     expect(stats.stdDev).toBeGreaterThan(8);
     expect(stats.colorful).toBeGreaterThan(0.002);
     // Depth-based passes and motion vectors also work on WebGL 2.
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('graphics', { motionBlur: 0.8, depthOfField: true }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('graphics', { motionBlur: 0.8, depthOfField: true }));
     await page.waitForTimeout(800);
     expect((await canvasStats(page)).stdDev).toBeGreaterThan(8);
   });
@@ -85,7 +85,7 @@ test('post-processing and quality options apply live without errors', async ({ p
     { preset: 'ultra' },
   ];
   for (const v of variants) {
-    await page.evaluate((patch) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('graphics', patch), v);
+    await page.evaluate((patch) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('graphics', patch), v);
     await page.waitForTimeout(500);
     const stats = await canvasStats(page);
     expect(stats.stdDev, JSON.stringify(v)).toBeGreaterThan(6);
@@ -103,7 +103,7 @@ test('a change of quality builds the world on screen again, and a game started r
   expect(await shown()).toBe(`${first} high`);
 
   // The world itself, not only the picture: more or fewer points, copies and layers.
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('graphics', { preset: 'low' }));
+  await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('graphics', { preset: 'low' }));
   await expect.poll(shown, { timeout: 30_000 }).toBe(`${first} low`);
   await settled();
   expect(await hooks<string>(page, 'h.shell.session?.status')).toBe('running');
@@ -111,7 +111,7 @@ test('a change of quality builds the world on screen again, and a game started r
   // The rebuild is due 0.4 seconds after a change: a game started in another world by then must stay in it.
   const other = first === 'mirror-flats' ? 'golden-steppe' : 'mirror-flats';
   await page.evaluate((stageId) => {
-    const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void; shell: { startGame(o: unknown): void } } }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void; shell: { startGame(o: unknown): void } } }).__GAME__;
     h.updateSection('graphics', { preset: 'high' });
     h.shell.startGame({ modeId: 'zen', variantId: 'still', stageId });
   }, other);
@@ -127,7 +127,7 @@ test('a world with a mirror takes over from one with shadows of its own, and bac
   await openMenu(page);
   // While they cross, the mirror shows the outgoing world as well, and that one draws its shadow map inside the mirrored view.
   for (const stageId of ['last-frontier', 'frozen-kingdom', 'last-frontier', 'mirror-flats']) {
-    await page.evaluate((id) => (window as unknown as { __PRISMFALL__: { shell: { startGame(o: unknown): void } } }).__PRISMFALL__.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: id }), stageId);
+    await page.evaluate((id) => (window as unknown as { __GAME__: { shell: { startGame(o: unknown): void } } }).__GAME__.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: id }), stageId);
     await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 45_000 }).toBe(stageId);
     await expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.environments.activeCount'), { timeout: 15_000 }).toBe(1);
   }
@@ -140,7 +140,7 @@ test('level up shifts the frame tint and surges its glow', async ({ page }) => {
   await page.getByTestId('setup-start').click();
   await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 15_000 }).toBe('running');
   const before = await hooks<number[]>(page, '[...h.shell.renderSystem.board.frame.accent.value.toArray()]');
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { session: { engine: { setLevel(l: number): void } } } } }).__PRISMFALL__.shell.session.engine.setLevel(5));
+  await page.evaluate(() => (window as unknown as { __GAME__: { shell: { session: { engine: { setLevel(l: number): void } } } } }).__GAME__.shell.session.engine.setLevel(5));
   await expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.board.frame.glow.value')).toBeGreaterThan(1.5);
   const after = await hooks<number[]>(page, '[...h.shell.renderSystem.board.frame.accent.value.toArray()]');
   expect(after.some((v, i) => Math.abs(v - (before[i] as number)) > 0.02)).toBe(true);

@@ -1,5 +1,5 @@
 import { clamp, float, fract, max, mix, sin, smoothstep, sqrt, step, vec3 } from 'three/tsl';
-import { dotCloud, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { dotCloud, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { clock, LAMPLIGHT, lampsNode, now, once, rgb, tint, under } from './nodes';
 import { lips, type Lip } from './placing';
 import { spillNode } from './spillNodes';

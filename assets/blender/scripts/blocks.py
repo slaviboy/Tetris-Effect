@@ -1,4 +1,4 @@
-"""Prismfall block library generator.
+"""Block library generator.
 
 Builds five original block designs, each exactly 1 x 1 x 1 unit (the game rescales to its
 cell size), saves the editable source and exports one GLB per variant.

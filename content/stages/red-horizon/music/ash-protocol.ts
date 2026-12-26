@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Ash Protocol": driving electronic body music for the assembly lines. A sixteenth-note bass
  * sequence over four-on-the-floor kicks, snare and clap on the backbeat, clanking metal
  * percussion, filtered square sequences, and a terse saw lead in the drop. Original composition
- * for Prismfall.
+ * for this game.
  */
 export default composition({
   id: 'red-horizon-ash-protocol',

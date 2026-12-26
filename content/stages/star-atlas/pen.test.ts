@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { Pen, handAt, inkByProgress, inkTime, pressure, script, timeAlong, type PenPace, type StretchInput } from './pen';
 
 const HAND = { speed: 2.2, rest: 0.2, lift: 0.5 };

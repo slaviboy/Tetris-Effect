@@ -1,4 +1,4 @@
-import { Noise2, seeded } from '@prismfall/sdk';
+import { Noise2, seeded } from '@game/sdk';
 import { LAST_STABLE } from './optics';
 
 /**

@@ -1,5 +1,5 @@
 import { cameraPosition, float, fract, int, length, max, mix, pow, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { ASKED, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, parted, put3, put4, riverCentre, riverHalf, tint, walkersAt, type F, type Track, type V2, type V3 } from './shared';
 import { EYE, WIND, azimuthOf, smooth, spotAt, type Valley } from './valley';
 

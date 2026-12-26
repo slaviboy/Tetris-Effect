@@ -1632,7 +1632,7 @@ def main():
                 "pyramidSand": "sand drifts (colour x COLOR_0)",
             },
             "textures": {"baseColor": f"{TEX} px", "normal": f"{TEX // 2} px", "roughness": f"{TEX // 2} px"},
-            "license": "Original work for Prismfall",
+            "license": "Original work for this project",
         })
         common.save_blend(OUT_SRC)
     if "--no-preview" not in options:

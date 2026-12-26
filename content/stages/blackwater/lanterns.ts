@@ -1,6 +1,6 @@
 import { Group, Vector3 } from 'three/webgpu';
 import { exp, fract, mix, sin, uniform, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, linear, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotCloud, type DotNodes } from '@prismfall/sdk';
+import { dotCloud, floatUniform, linear, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotCloud, type DotNodes } from '@game/sdk';
 import { aroundWell, between, clearOfWell, inShader as m, ramp, ringPoint, riverPoint, type F, type Ring, type River, type V3, type Vec } from './water';
 
 const river = z.object({

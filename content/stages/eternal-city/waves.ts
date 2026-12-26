@@ -1,5 +1,5 @@
 import { exp, float, vec2, vec3 } from 'three/tsl';
-import { bakedNoise } from '@prismfall/sdk';
+import { bakedNoise } from '@game/sdk';
 import { f, v2, v3, type F, type V2 } from './air';
 
 /**

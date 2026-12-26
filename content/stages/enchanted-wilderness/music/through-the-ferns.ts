@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Through the Ferns": a light-footed triplet shuffle in Bb Lydian at 110 BPM for a misty pine
  * forest. Swung marimba arpeggios, a bouncing bass and brushed drums carry a playful flute;
- * pizzicato, woodblocks and celesta glints flit between the trunks. Original composition for Prismfall.
+ * pizzicato, woodblocks and celesta glints flit between the trunks. Original composition for this game.
  */
 export default composition({
   id: 'enchanted-wilderness-through-the-ferns',

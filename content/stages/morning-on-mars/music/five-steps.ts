@@ -1,4 +1,4 @@
-import { composition, once } from '@prismfall/sdk';
+import { composition, once } from '@game/sdk';
 import { named, ticking } from '../notes';
 
 /**
@@ -10,7 +10,7 @@ import { named, ticking } from '../notes';
  * after four of these steps it is back where it began, an octave up.
  *
  * The rhythm and the three notes are his ("The Planets", in the public domain); everything else, the
- * harmony, the other voices and the way it goes, was made for Prismfall. Five beats in a bar, at 138.
+ * harmony, the other voices and the way it goes, was made for this game. Five beats in a bar, at 138.
  */
 
 /** Sixteenths in a bar of five. */

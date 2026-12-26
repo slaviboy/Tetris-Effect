@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Scene, type Sprite } from 'three/webgpu';
-import { frameUniforms, type EnvFrame, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
+import { frameUniforms, type EnvFrame, type EnvironmentContext, type QualityInfo } from '@game/sdk';
 import stage from './stage.json';
 import living from './living.json';
 import { EYE, fieldLayer, fieldSchema, strew, waveAt } from './field';

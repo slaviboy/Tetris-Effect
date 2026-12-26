@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Trade Winds": an unhurried island groove in E major at 90 BPM for a lagoon in the afternoon
  * breeze. A fingerpicked guitar rolls over an alternating bass, a ukulele-like strum and soft
  * hand drums keep the sway, and a breathy flute, marimba and a steel-pan-like bell take turns
- * with the tune as the wind picks up. Original composition for Prismfall.
+ * with the tune as the wind picks up. Original composition for this game.
  */
 const TUNE = '5:4 6:2 5:2 3:4 2:4 | 1:6 2:2 3:8 | 5:4 6:2 1\':2 6:4 5:4 | 3:12 -:4 | 2:4 3:2 5:2 6:4 5:4 | 3:6 2:2 1:8 | 2:4 1:2 6,:2 1:4 2:4 | 1:16';
 const ANSWER = "3':4 2':2 1':2 6:4 5:4 | 6:6 5:2 3:8 | 2:4 3:2 5:2 6:4 1':4 | 2':12 -:4 | 3':4 2':2 1':2 6:4 5:4 | 6:6 1':2 5:8 | 3:4 2:2 1:2 2:4 3:4 | 2:16";

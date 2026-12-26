@@ -1,6 +1,6 @@
 import { CylinderGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry } from 'three/webgpu';
 import { abs, asin, cos, dot, exp, float, max, mix, mrt, normalize, positionWorld, sin, smoothstep, sqrt, uv, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, dotCloud, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, dotCloud, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { EDGE, calm, f, gustAt, marsOf, nearAir, releaseMars, seenAt, sendGust, smooth, sunDir, sunOver, tick, v3, type F, type Mars, type V3 } from './air';
 import { EYE, METRE, UP, WIND, inWorld } from './place';
 

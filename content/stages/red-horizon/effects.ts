@@ -1,4 +1,4 @@
-import { BASE_RECIPE, runRecipe, type ClearInfo, type EffectContext, type LineClearEffect, type TransitionEffect } from '@prismfall/sdk';
+import { BASE_RECIPE, runRecipe, type ClearInfo, type EffectContext, type LineClearEffect, type TransitionEffect } from '@game/sdk';
 
 /**
  * Red Horizon's board effects. The background never reacts to them: the machines keep their own

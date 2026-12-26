@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Witness": a slow elegy in D minor at 66 BPM for a dusk that will not end. A low drone and a
  * tolling bell open it; strings and a cello-like line carry the lament over a distant heartbeat,
  * low war drums roll in like far thunder, and a choir and a solo lead rise over metallic strikes
- * before the music falls back to the drone and the bell. Original composition for Prismfall.
+ * before the music falls back to the drone and the bell. Original composition for this game.
  */
 export default composition({
   id: 'ashen-vigil-witness',

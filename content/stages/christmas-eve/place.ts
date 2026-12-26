@@ -1,4 +1,4 @@
-import type { ReliefFacts } from '@prismfall/sdk';
+import type { ReliefFacts } from '@game/sdk';
 import facts from './textures/relief.json';
 
 /**

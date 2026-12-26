@@ -1,6 +1,6 @@
 import { Vector3, Vector4, type Object3D } from 'three/webgpu';
 import { exp, float, int, mix, sin, smoothstep, sqrt, step, uniformArray, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, zVec3, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { cometGrowth } from './cometPhysics';
 import { FEET, Followed, Planted, Treads, Walk, type Gait, type OnTread, type WalkPlan } from './gait';
 import { MAX_WALKERS, addRing, addStep, cast, fullness, giants, put3, put4, tint, type F, type V3, type V4 } from './shared';

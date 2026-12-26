@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, FrontSide, Mesh, MeshBasicNodeMaterial, RepeatWrapping } from 'three/webgpu';
 import { attribute, cameraPosition, clamp, dot, exp, float, length, max, mix, normalize, normalWorld, positionWorld, sin, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, noBloom, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { DEG, EYE, lerp, smooth, type Basin } from './basin';
 import { appear, asSeen, calmNode, f, heatNode, rampNode, truthNode, up, v3, wakeNode, type F, type V3 } from './nodes';
 import { joinSprings, leaveSprings, springsSchema, type Springs } from './shared';

@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial, Vector3, Vector4, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, cameraPosition, clamp, cos, dot, exp, float, fract, max, mix, mx_noise_float, normalize, positionWorld, pow, select, sin, smoothstep, sqrt, step, texture, uniform, varying, vec3, vec4 } from 'three/tsl';
-import { clearFront, currents, dotCloud, floatUniform, noBloom, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFront, currents, dotCloud, floatUniform, noBloom, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { PIXEL, spectrum } from './crystals';
 import type { IceField } from './iceField';
 import { BLOWHOLE, BLOW_AT, BREATH_TIME, HEAD, TAIL, bodyAt, breathAt, calmOf, type WhalePose } from './motion';

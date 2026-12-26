@@ -1,6 +1,6 @@
 # Deployment
 
-Prismfall is played locally on the owner's PC and laptop. **Nothing is deployed, and nothing should be deployed publicly.** This document covers five things:
+The game is played locally on the owner's PC and laptop. **Nothing is deployed, and nothing should be deployed publicly.** This document covers five things:
 
 - how to play locally;
 - how to get the game onto another PC, such as the laptop;
@@ -37,7 +37,7 @@ Play.cmd --rebuild   :: rebuild first, after updating the code
 1. Runs `npm install` if `node_modules\` is missing.
 2. Runs `npm run build` if `dist\index.html` is missing. The build validates content and typechecks first.
 3. Starts `vite preview` on http://localhost:4173, unless something already answers there.
-4. Opens Chrome, or Edge if Chrome is not found, in app mode with the profile `%LOCALAPPDATA%\Prismfall\chrome-profile`. If neither browser is found, it opens the default browser.
+4. Opens Chrome, or Edge if Chrome is not found, in app mode with the profile `%LOCALAPPDATA%\Tetris Effect\chrome-profile`. If neither browser is found, it opens the default browser.
 
 Without the launcher, the same steps are `npm install`, `npm run build`, `npm run preview`, then open http://localhost:4173.
 
@@ -75,8 +75,8 @@ npm run build        # prebuild: content validation; then typecheck; then vite b
 - `dist/` is a plain static site: HTML, hashed JS, CSS, GLB models, images, an audio worklet and web workers.
   - It needs no server-side code, no special headers and no cross-origin isolation.
   - There is no service worker.
-- `vite.config.ts` sets `base: './'`, so asset URLs are relative and the bundle works from any path, for example `https://host/` or `https://host/prismfall/`.
-- Production builds compile out the debug hooks (`window.__PRISMFALL__`) and contain no source maps.
+- `vite.config.ts` sets `base: './'`, so asset URLs are relative and the bundle works from any path, for example `https://host/` or `https://host/game/`.
+- Production builds compile out the debug hooks (`window.__GAME__`) and contain no source maps.
 - **Only ever serve `dist/` remotely.**
   - Never expose the dev server: it serves the source tree and has the debug hooks.
   - Never expose the test build in `dist-test/`: it has the debug hooks and source maps.
@@ -101,9 +101,10 @@ Run with the box unticked, it is a clean-machine check that the pushed code inst
 2. The two fan-made placeholders are replaced, because their licence covers this personal build only ([ASSET_LICENSES.md](ASSET_LICENSES.md)):
    - the T-800 walking machines in Red Horizon;
    - the Barad-dûr tower in The Warden's Spire.
-3. Every other entry in [ASSET_LICENSES.md](ASSET_LICENSES.md) is checked for terms that rule out public redistribution.
-4. Settings → Pages → Source: **GitHub Actions**.
-5. Actions → Deploy to GitHub Pages → Run workflow, with **deploy** ticked. The site is then at `https://slaviboy.github.io/Tetris-Effect/`. `base: './'` already makes the build work from that subpath.
+3. The game gets a name of its own ([branding.ts](src/config/branding.ts) says where it stands): "Tetris Effect" is the title of a commercial game and a trademark of its owners, fine on one private machine and not beyond it.
+4. Every other entry in [ASSET_LICENSES.md](ASSET_LICENSES.md) is checked for terms that rule out public redistribution.
+5. Settings → Pages → Source: **GitHub Actions**.
+6. Actions → Deploy to GitHub Pages → Run workflow, with **deploy** ticked. The site is then at `https://slaviboy.github.io/Tetris-Effect/`. `base: './'` already makes the build work from that subpath.
 
 To deploy on every push instead, as the other projects do, add the commented `push` trigger at the top of the workflow.
 
@@ -153,7 +154,7 @@ Every device must run the Tailscale client and be signed in to your tailnet. Not
 
 Use this if a device cannot run Tailscale. It needs a domain on Cloudflare.
 
-1. **First**, in Cloudflare Zero Trust, create an **Access application** for the hostname, for example `prismfall.example.com`. Give it a policy that allows only your own identity: your e-mail via one-time PIN, or your identity provider.
+1. **First**, in Cloudflare Zero Trust, create an **Access application** for the hostname, for example `game.example.com`. Give it a policy that allows only your own identity: your e-mail via one-time PIN, or your identity provider.
 2. **Then** run a named tunnel (`cloudflared`) that routes that hostname to `http://localhost:4173`.
 3. Confirm from a private browser window that the hostname shows the Cloudflare login, not the game.
 

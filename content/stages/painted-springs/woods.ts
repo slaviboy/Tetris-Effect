@@ -1,6 +1,6 @@
 import { BufferAttribute, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, Vector2 } from 'three/webgpu';
 import { attribute, exp, float, length, sin, texture, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, noBloom, Noise2, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, noBloom, Noise2, seeded, z, type ComponentFactory } from '@game/sdk';
 import { DEG, EYE, lerp, smooth, type Basin } from './basin';
 import { GRAND } from './geysers';
 import { inAir } from './ground';

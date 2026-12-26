@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, Vector4, type Material } from 'three/webgpu';
 import { attribute, cameraPosition, cos, exp, float, fract, int, max, mix, mod, normalize, positionWorld, sin, smoothstep, uniformArray, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, dotCloud, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { bakedNoise, dotCloud, floatUniform, noBloom, scaledCount, seeded, z, type ComponentFactory, type DotCloud } from '@game/sdk';
 import { crests } from './crests';
 import { EYE, PLAIN, WIND, airOf, as, asShown, dustColor, f, inDust, releaseAir, sideOf, tick, v3, windNode, type F, type V3, type V4 } from './shared';
 

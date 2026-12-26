@@ -1,10 +1,10 @@
-import { beat, composition, melody, once, riff, stab } from '@prismfall/sdk';
+import { beat, composition, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Hammock Hour": the hot part of the afternoon, C major at 84 BPM. An organ skanks on the
  * off-beats, the bass waits for the third beat and then says its piece, steel pans carry a tune
  * that never hurries and a rim click sits where a snare would; nothing builds, it just sways.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'tradewind-cove-hammock-hour',

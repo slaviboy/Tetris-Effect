@@ -1,6 +1,6 @@
 {
   "generator": "assets/blender/scripts/frontier_train.py",
-  "license": "Original work for Prismfall; textures Poly Haven CC0 (see materials)",
+  "license": "Original work for this project; textures Poly Haven CC0 (see materials)",
   "units": "metres",
   "frame": "per vehicle: origin on the track centre line at rail top, midway between the coupler faces; Blender +X right (side R), +Y forward, +Z up. glTF/three.js: x = X, y = Z, z = -Y (forward is -z).",
   "hierarchy": "each vehicle and kit item is a top-level empty at the world origin; static parts are one mesh <name>_body; animated parts are empties (pivot) with the mesh child <name>_mesh",

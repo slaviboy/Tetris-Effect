@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Silk and Shadow": G harmonic minor at 58 BPM, slow and cavernous, for a moonlit ruin strung
@@ -9,7 +9,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * gliding cello line carry the harmony; dry chitin clicks pick their way across stone in small
  * clusters, then stop. A sine voice like a far theremin sings over the climaxes, pizzicato and dew-drop
  * bells add motion, and a slow, limping kick sounds under them. Everything swells and recedes;
- * nothing is struck hard. Original composition for Prismfall.
+ * nothing is struck hard. Original composition for this game.
  */
 export default composition({
   id: 'the-web-silk-and-shadow',

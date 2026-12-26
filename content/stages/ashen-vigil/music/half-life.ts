@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Half-Life": a cold machine pulse in F# phrygian at 110 BPM. A dry kick and a ticking counter
  * hold a pattern that never quite resolves, an organ drone hangs over it and a bare bell figure
- * counts down; the drops let a distorted bass and metal hits through. Original composition for Prismfall.
+ * counts down; the drops let a distorted bass and metal hits through. Original composition for this game.
  */
 export default composition({
   id: 'ashen-vigil-half-life',

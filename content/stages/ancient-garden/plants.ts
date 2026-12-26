@@ -1,4 +1,4 @@
-import { noiseAt, seeded, type CopyPlace } from '@prismfall/sdk';
+import { noiseAt, seeded, type CopyPlace } from '@game/sdk';
 import { POINT, groundAt, shoreAt } from './land';
 import { LANTERNS, SCALE, fromTree, toTree, worldOf, type Spot } from './place';
 

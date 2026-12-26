@@ -1,6 +1,6 @@
 import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { asin, atan, cameraPosition, max, mix, normalize, positionWorld, sin, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { calm, cityOf, f, releaseCity, skyIn, tick, v2, v3, v4, type F } from './air';
 import { picture } from './pictures';
 import { EYE, NIGHT, towardsSky } from './place';

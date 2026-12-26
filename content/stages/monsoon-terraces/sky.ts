@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { attribute, dot, exp, float, fract, mix, mrt, normalize, positionWorld, positionWorldDirection, screenCoordinate, uniform, vec2, vec3, vec4, cameraPosition } from 'three/tsl';
-import { bakedNoise, clearFront, frameUniforms, Noise2, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, clearFront, frameUniforms, Noise2, type ComponentFactory } from '@game/sdk';
 import { skySchema, type SkyParams } from './light';
 import { calmHour, calmNode, clock, hourColor, hushed, mistLight, now, sideOf, skyNode, tint, written } from './nodes';
 import { EYE } from './terraces';

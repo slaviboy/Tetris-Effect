@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { boughAt, boughsOf, clearHalf, FLOOR, PHOTO, plant, promote, PUDDLES, stand, TREES, trunkRadius, WINGSPAN, type Home, type Planting, type Size, type Tree } from './grove';
 import { EYE } from './motion';
 import { towards } from './swarm';

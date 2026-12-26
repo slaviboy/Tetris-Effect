@@ -54,7 +54,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
 
 type Hooks = { shell: Record<string, unknown>; updateSection(section: string, patch: unknown): void };
 const run = (page: Page) => <T>(expr: (w: Hooks, arg: unknown) => T, arg: unknown = null) =>
-  page.evaluate(({ e, a }) => new Function('w', 'a', `return (${e})(w, a)`)((window as unknown as { __PRISMFALL__: Hooks }).__PRISMFALL__, a), { e: expr.toString(), a: arg }) as Promise<T>;
+  page.evaluate(({ e, a }) => new Function('w', 'a', `return (${e})(w, a)`)((window as unknown as { __GAME__: Hooks }).__GAME__, a), { e: expr.toString(), a: arg }) as Promise<T>;
 
 const server = await ensureServer();
 const browser = await chromium.launch({

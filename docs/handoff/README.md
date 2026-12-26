@@ -55,5 +55,5 @@ Since 25 December 2026 (SDK 1.11) animals and things are **solid 3D models by de
 - Real models only, never creatures, plants, rocks or buildings made in code; the low-poly kit is never used.
 - Moving Sands is the owner's favourite: it is not touched, and shared code must leave it as it is.
 - Nothing on or over the board: no beams, rings or flares, no flashes; light stays inside the blocks.
-- Nothing is taken from Tetris Effect or any other game, neither a level's look nor a tune.
+- Nothing is taken from the original Tetris Effect (the commercial game) or any other game, neither a level's look nor a tune.
 - The owner's private data and the project's name never go into requests to other services.

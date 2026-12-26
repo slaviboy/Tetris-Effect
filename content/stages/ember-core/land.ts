@@ -1,6 +1,6 @@
 import { Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three/webgpu';
 import { abs, attribute, cameraPosition, dot, float, fract, length, log, max, min, mix, mrt, normalGeometry, normalize, positionWorld, smoothstep, sqrt, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, overTheLand, revealMask, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, overTheLand, revealMask, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { f, fire, inAir, inGround, inLava, lift, releaseVolcano, ringsAt, send, shouldered, sideOf, siteAt, sunDir, surgeAt, tick, touch, v2, v3, v4, volcanoOf, within, type F, type V2, type V3, type Volcano } from './air';
 import facts from './light.json';
 import { AS_IS, GROUPS, ROOM, SOFT, drawnAt } from './place';

@@ -1,6 +1,6 @@
 import { Vector3, type Mesh, type Node, type Object3D } from 'three/webgpu';
 import { float, mix, normalize, sin, smoothstep, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { f, releaseWood, seenAt, through, tick, v3, woodOf, type F, type V3, type V4 } from './air';
 import { LANTERNS, SCALE, WATER, worldOf } from './place';
 import { STAG_FILE, antlersOf } from './stag';

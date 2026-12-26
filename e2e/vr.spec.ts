@@ -11,12 +11,12 @@ import { test, expect, hooks, openMenu, autoplay, canvasStats } from './fixtures
 async function installHeadset(page: Page): Promise<void> {
   await page.evaluate(async () => {
     const w = window as unknown as {
-      __PRISMFALL__: { xrEmulator: () => Promise<{ installXREmulator: () => unknown }>; shell: { xr: { detect: () => Promise<string> } } };
+      __GAME__: { xrEmulator: () => Promise<{ installXREmulator: () => unknown }>; shell: { xr: { detect: () => Promise<string> } } };
       __xr: { device: unknown; mod: unknown };
     };
-    const mod = await w.__PRISMFALL__.xrEmulator();
+    const mod = await w.__GAME__.xrEmulator();
     w.__xr = { device: mod.installXREmulator(), mod };
-    await w.__PRISMFALL__.shell.xr.detect();
+    await w.__GAME__.shell.xr.detect();
   });
 }
 

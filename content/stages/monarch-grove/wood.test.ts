@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { Vector4, type Mesh } from 'three/webgpu';
 import { uniform } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms } from '@game/sdk';
 import { clearHalf, FLOOR, PHOTO, stand, TREES } from './grove';
 import { EYE } from './motion';
 import { against, againstNode, BEHIND, behindNode, buildWood, firstSun, lightBehind, linear, placeAt, SKIN, skinSheet, spent, trunkStrips, wayTo } from './wood';

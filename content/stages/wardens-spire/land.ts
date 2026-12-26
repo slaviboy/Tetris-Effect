@@ -51,7 +51,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, clearFront, colorUniform, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, clearFront, colorUniform, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import {
   COLORS,
   duskLight,

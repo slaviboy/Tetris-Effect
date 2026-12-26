@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once, riff, stab, type PartGenerator } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab, type PartGenerator } from '@game/sdk';
 import { JINGLE, later, line, own, plainHunt, slower, strap, struck, sung, until } from '../carols';
 
 /**
@@ -12,7 +12,7 @@ import { JINGLE, later, line, own, plainHunt, slower, strap, struck, sung, until
  * other ground.
  *
  * Written as the song was printed: two beats in a bar. The hooves click, as those of reindeer do.
- * The tune: James Lord Pierpont, 1857. This setting was made for Prismfall.
+ * The tune: James Lord Pierpont, 1857. This setting was made for this game.
  */
 
 const VERSE = line(JINGLE.verse);

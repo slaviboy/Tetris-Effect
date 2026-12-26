@@ -1,4 +1,4 @@
-import { seeded, z } from '@prismfall/sdk';
+import { seeded, z } from '@game/sdk';
 import { clamp01, lerp, smooth } from './basin';
 
 /**

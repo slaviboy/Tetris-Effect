@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, BufferGeometry, DataTexture, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, RedFormat, SphereGeometry, UnsignedByteType, type Texture } from 'three/webgpu';
 import { float, mix, normalLocal, normalize, positionLocal, positionWorld, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { FAR_MIST, calm, f, inMist, mistColour, pastBodies, releaseWood, seenAt, tick, v2, v3, v4, woodLit, woodOf, type V2 } from './air';
 import { fernsOf } from './planted';
 import { picture } from './pictures';

@@ -27,7 +27,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { clearFront, clearFrontMotion, colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 import { loadTexture, palmShade, sampleEnvironment, sampleEnvironmentLevel, skyDirection, windVector, zEnvironment, zSkyDirection, zWind, type F, type V2, type V3 } from './env';
 
 /**

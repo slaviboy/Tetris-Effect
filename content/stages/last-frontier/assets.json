@@ -2,120 +2,120 @@
   "files": [
     {
       "path": "stage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "SDK module: registers the sky, ground, town, railway, scatter, rocks and dust components and the line clear"
     },
     {
       "path": "shared.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "time of day, the world's own sun (with shadows) and sky lights, haze, lamp light, glTF material conversion"
     },
     {
       "path": "sky.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "photographic sky graded from golden afternoon to sunset, blue hour and a moonlit night"
     },
     {
       "path": "ground.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "textured desert terrain: town bench, railway grade, roads, creek; melts into the photograph far away"
     },
     {
       "path": "town.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the Blender town: lit windows with passing silhouettes, lanterns, wind pump, swaying signs, saloon doors"
     },
     {
       "path": "rail.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "railway line, poles and water tower; the steam train with wheels, rods, smoke, steam, dust and headlight"
     },
     {
       "path": "puffs.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "sun-lit GPU puffs (smoke, steam, dust)"
     },
     {
       "path": "dust.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "ground drifts, gusts, dust devils, dust under hooves and wheels"
     },
     {
       "path": "scatter.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "instanced scanned shrubs and boulders; placed scanned outcrops"
     },
     {
       "path": "effects.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "dustAndTimber line clear"
     },
     {
       "path": "clutter.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "instanced grass tufts, stones, fence lines and broken wagon wheels"
     },
     {
       "path": "music/long-shadows.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "Long Shadows composition"
     },
     {
       "path": "music/iron-horse.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "Iron Horse composition"
     },
     {
       "path": "models/town.glb",
-      "license": "Original work for Prismfall (textures CC0 Poly Haven)",
-      "author": "Prismfall",
+      "license": "Original work for this project (textures CC0 Poly Haven)",
+      "author": "This project",
       "source": "assets/blender/scripts/frontier_town.py",
       "purpose": "Copper Wells"
     },
     {
       "path": "models/town.meta.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/frontier_town.py",
       "purpose": "town metadata"
     },
     {
       "path": "models/train.glb",
-      "license": "Original work for Prismfall (textures CC0 Poly Haven)",
-      "author": "Prismfall",
+      "license": "Original work for this project (textures CC0 Poly Haven)",
+      "author": "This project",
       "source": "assets/blender/scripts/frontier_train.py",
       "purpose": "4-4-0 locomotive, tender, cars, water tower, telegraph pole"
     },
     {
       "path": "models/train.meta.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/frontier_train.py",
       "purpose": "train kinematics metadata"
     },
@@ -247,8 +247,8 @@
     },
     {
       "path": "previews/thumb.jpg",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "generated by scripts/thumbnails.ts",
       "purpose": "world artwork"
     }

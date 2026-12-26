@@ -1,5 +1,5 @@
 import { Group } from 'three/webgpu';
-import { frameUniforms, z, type ComponentFactory } from '@prismfall/sdk';
+import { frameUniforms, z, type ComponentFactory } from '@game/sdk';
 import { WALL, airOf, releaseAir, tick } from './shared';
 import { COURSE } from './storm';
 

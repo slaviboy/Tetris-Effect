@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Iron Meridian": slow, heavy industrial electronica for a city run by machines. Half-time
  * drums with a distorted kick, metallic percussion ticking like servos, a sub and a gritty
  * sawtooth ostinato, cold bell figures over dark detuned pads, and long builds into a weighty
- * drop. Original composition for Prismfall.
+ * drop. Original composition for this game.
  */
 export default composition({
   id: 'red-horizon-iron-meridian',

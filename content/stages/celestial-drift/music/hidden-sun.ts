@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Hidden Sun": vast, slow space music in Bb minor at 64 BPM. A heartbeat kick and a deep sub under
  * wide drones and a pulsing sixteenth sequence; star bells and a gliding lead climb as the hidden
- * sun rises over the rim of the ringed giant. Original composition for Prismfall.
+ * sun rises over the rim of the ringed giant. Original composition for this game.
  */
 export default composition({
   id: 'celestial-drift-hidden-sun',

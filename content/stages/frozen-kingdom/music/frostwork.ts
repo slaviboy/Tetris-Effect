@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Frostwork": an invention for two hands, the way frost draws ferns on a window, A major at 100
@@ -7,7 +7,7 @@ import { beat, composition, hold, melody, once } from '@prismfall/sdk';
  * the subject to the fifth degree and to the minor sixth, climb a step at a time and meet over a
  * long held bass note. A celesta begins it alone at half speed, strings and voices lay a slow
  * line over the full statements, and kettledrums mark the cadences. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** A note: a scale degree (8 is the octave, 0 the step below the keynote; null rests) and its length in sixteenths. */

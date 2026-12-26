@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { ALONG, ARCS, DEG, azimuthFrom, bend, climbOf, direction, dot3, iceIndex, inPicture, minDeviation, openness, smooth, trace, type Arc, type Calm, type Lens, type Rgb, type Vec } from './optics';
 
 /**

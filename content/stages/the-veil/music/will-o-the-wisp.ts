@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Will-o'-the-Wisp": a light that keeps its distance, F# minor in three at 92 BPM. A bell figure
  * circles without landing, a breathy flute follows it a bar behind, low strings sway underneath and
  * a single soft drum marks every other bar; in the middle the light splits in two and they dance.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'the-veil-will-o-the-wisp',

@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { goldAway } from './effects';
 import { pyramidLayer } from './pyramid';
 import { sandLayer } from './sand';

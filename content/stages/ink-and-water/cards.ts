@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry } from 'three/webgpu';
-import { z } from '@prismfall/sdk';
+import { z } from '@game/sdk';
 import table from './mountains.json';
 import { GROUPS, pointAt, seenAt, shoreAt, WATER, type MistFoot } from './sheet';
 

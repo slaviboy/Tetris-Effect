@@ -1,5 +1,5 @@
 import type { DataTexture } from 'three/webgpu';
-import type { EnvironmentContext, GroundField } from '@prismfall/sdk';
+import type { EnvironmentContext, GroundField } from '@game/sdk';
 import { coverOf, shadeMap, shadeTexture, type Caster } from './shade';
 
 /**

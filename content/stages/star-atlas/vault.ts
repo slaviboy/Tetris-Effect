@@ -1,6 +1,6 @@
 import { AdditiveBlending, BackSide, ClampToEdgeWrapping, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh, MeshBasicNodeMaterial, RedFormat, SphereGeometry } from 'three/webgpu';
 import { asin, atan, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, dot, float, mix, modelWorldMatrix, mx_cell_noise_float, mx_fractal_noise_float, mx_noise_float, normalize, positionLocal, positionWorld, screenCoordinate, smoothstep, texture, uniform, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, frameUniforms, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, frameUniforms, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 import { VIEW_AXIS } from './celestial';
 import { Galaxy, galaxyFrame } from './galaxy';
 import { againstNight, asSeen, cast, light, skyOf, v3, type F, type V3 } from './shared';

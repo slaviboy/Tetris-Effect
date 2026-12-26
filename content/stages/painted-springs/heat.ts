@@ -1,5 +1,5 @@
 import { cos, exp, fract, mix, sin, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { clearFrontMotion, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { DEG, EYE, lerp, streamAngle, type Basin } from './basin';
 import { poolShares } from './pools';
 import { calmNode, down, f, heatNode, rampNode, up, v3, wakeNode } from './nodes';

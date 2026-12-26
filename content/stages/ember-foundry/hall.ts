@@ -1,6 +1,6 @@
 import { Group, LinearMipmapLinearFilter, NoColorSpace, RepeatWrapping, TextureLoader, type Texture } from 'three/webgpu';
 import { abs, float, length, max, mix, smoothstep, step, texture, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, floatUniform, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { bakedNoise, floatUniform, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { f, flareUp, forgeOf, hit, inSmoke, lit, releaseForge, stepsOf, strike, tick, v2, v3, v4, type F, type V3 } from './air';
 import { FILE, dressed, partOf, type Skin } from './models';
 import { EYE, GRAIN, POSTS, SHEET } from './place';

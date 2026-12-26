@@ -1,6 +1,6 @@
 import { AdditiveBlending, BackSide, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { cameraPosition, clamp, dot, exp, float, floor, fract, length, log, max, min, mix, normalize, positionWorld, sin, smoothstep, vec2, vec3, vec4 } from 'three/tsl';
-import { floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { as, asSeen, closeSheet, EYE, fieldAt, glassAt, glassNode, grainAt, laySheet, LOOK, openMistNode, ringNodes, shoreAt, streakNode, tickSheet, turnNodes, valleyNode, viewOf, washNode, WATER, wetNode, zInk, zSheet, type F, type Sheet, type Turned, type V3 } from './sheet';
 
 /**

@@ -305,7 +305,7 @@ How to read the Evidence column:
 
 ### Worlds
 
-| Brief world | Prismfall world (folder) | Environment highlights | Creatures | Blocks / clear / entrance | Status |
+| Brief world | Our world (folder) | Environment highlights | Creatures | Blocks / clear / entrance | Status |
 |---|---|---|---|---|---|
 | 1 Ice | Frozen Kingdom (`frozen-kingdom`) | The Great Gorge of the Ruth Glacier in Alaska from its measured heights, a wall of glacier ice across it and an iceberg (aerial scans) that light goes through, a frozen lake one looks down into, aurora, a low sun, drifting snow | A polar bear and her cub, a snowy owl | `frozenCrystal` / frost wave / frost | Done / Manual check |
 | 2 Japan | Ancient Garden (`ancient-garden`) | The thousand-year-old weeping cherry of Miharu (scanned) in full blossom over a pond that mirrors it, scanned stone lanterns with fire, a pagoda over conifer woods, a thin moon, mist, sunrise; petals on the water, in the air and on the moss | Two toki (crested ibis) | `carvedWood` / petal shatter / petals | Done / Manual check |

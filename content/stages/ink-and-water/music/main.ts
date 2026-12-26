@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, type PartGenerator } from '@game/sdk';
 
 /**
  * "One Breath of Ink": every section is a single brush stroke, A major pentatonic at 56 BPM. A
@@ -13,7 +13,7 @@ import { beat, composition, hold, melody, once, type PartGenerator } from '@pris
  * here, and as the sheet turns to paper both rise by a half step and the piece is in colour. The
  * break is the same brush gone nearly dry, and at the end two strokes cross: the flute comes down
  * the mountain while the bow climbs out of the water, and when the flute has no ink left the bow
- * takes the same way down, an octave lower. Original composition for Prismfall.
+ * takes the same way down, an octave lower. Original composition for this game.
  */
 
 /** The notes of a line, written "degree:length:pressure"; `melody` reads the first two, `brush` all three. */

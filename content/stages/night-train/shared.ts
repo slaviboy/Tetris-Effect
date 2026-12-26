@@ -1,6 +1,6 @@
 import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { abs, cameraPosition, dot, exp, float, max, min, mix, smoothstep, sqrt, texture, uniform, vec2, vec3 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type ViewInfo } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type ViewInfo } from '@game/sdk';
 import { Country, FRONTS, ICE, NO_FRONT, PERIOD, REGION_COUNT, SEA, VIEW, groundAt, groundHeight, regionAt, shares, wrapShare } from './country';
 import { HOURS, Palette, moonShare, skyDirection, sunHeight, type HourColor } from './hours';
 import { Journey, topSpeed } from './journey';

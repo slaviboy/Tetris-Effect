@@ -1,6 +1,6 @@
 import { Vector2, Vector4, type Node } from 'three/webgpu';
 import { uniform, uniformArray } from 'three/tsl';
-import { environmentUniforms, frameUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type StageGameEvent } from '@prismfall/sdk';
+import { environmentUniforms, frameUniforms, type EnvFrame, type EnvironmentContext, type GroundField, type StageGameEvent } from '@game/sdk';
 import { DROPS, SPILLS, directorSchema, MonsoonDirector, type Place } from './director';
 import type { SkyParams } from './light';
 import type { RingRules } from './rings';

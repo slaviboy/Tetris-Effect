@@ -134,7 +134,7 @@ const trackSchema = z.object({
   meta: z.string().optional(),
   /** Tempo shown in the Music Room when it differs from the world's `music.bpm`. */
   bpm: z.number().min(30).max(300).optional(),
-  artist: z.string().default('Prismfall'),
+  artist: z.string().optional(),
 });
 
 /** The themes a world can stand under in the chooser, in the order of its tabs (src/ui/menus/themes.ts names them). */

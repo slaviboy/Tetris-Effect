@@ -1,5 +1,5 @@
 import { cameraPosition, float, length, max, mix, smoothstep, vec2 } from 'three/tsl';
-import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { bent, cast, firstLight, frontLight, fullLight, fullness, giants, groundWave, meadowWind, put3, put4, throughAir, throughTheNight, tint, tremor, walkersAt, type F, type Sway, type Tip, type V2, type V3 } from './shared';
 import { distanceOf, ramp, spotAt, type Valley } from './valley';
 import { fernPlants, plantSchema } from './fernPlants';

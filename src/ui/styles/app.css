@@ -1,4 +1,4 @@
-/* Prismfall interface. Typography on light: the 3D world is the hero, the UI is type over a soft scrim. */
+/* The interface. Typography on light: the 3D world is the hero, the UI is type over a soft scrim. */
 
 :root {
   --night: #120f2a;
@@ -151,7 +151,8 @@ kbd {
   margin: 0 0 clamp(8px, 2vh, 24px);
   font-family: var(--font-display);
   font-weight: 200;
-  font-size: clamp(54px, 10vh, 128px);
+  /* The name stands in one line in the column of the menu. */
+  font-size: clamp(36px, min(10vh, 4.2vw), 128px);
   letter-spacing: 0.01em;
   line-height: 0.95;
 }
@@ -612,7 +613,7 @@ kbd {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 200;
-  font-size: clamp(64px, 15vh, 196px);
+  font-size: clamp(44px, min(15vh, 8.6vw), 196px);
   line-height: 0.9;
   letter-spacing: 0.01em;
 }

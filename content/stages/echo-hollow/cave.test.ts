@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { BANKS, Cave, COLUMNS, EYE, FAR, GALLERIES, seenAt, type Hit } from './field';
 import { colorAt, dotPixels, dress, linearStops, rockParams, standingLight } from './rock';
 import { acrossOf, surveyNow, waterReturns, type Scan, type ScanOptions } from './scan';

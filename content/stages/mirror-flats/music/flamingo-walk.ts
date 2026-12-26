@@ -1,11 +1,11 @@
-import { beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Flamingo Walk": one leg, then the other, F major on a swing at 108 BPM. A clarinet struts a
  * tune full of stops and small hops over a walking bass and plucked chords off the beat, two
  * wood blocks tick like knees, a vibraphone answers in the gaps, and now and then something honks;
  * the bridge puts its head down and glides, and when the whole flock walks a muted trumpet joins
- * the line. Original composition for Prismfall.
+ * the line. Original composition for this game.
  */
 
 /** The strut (8 bars: I vi ii V twice): step, a stop, two quick steps and a hop. */

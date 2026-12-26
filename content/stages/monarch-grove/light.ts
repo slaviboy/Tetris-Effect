@@ -8,7 +8,7 @@
  * side of a wing shines through it, deeper and more saturated than sun on the near side. Under the
  * moon there is next to no colour; what warmth is left is a faint glow along the wing edges.
  */
-import { DAYLIGHT } from '@prismfall/sdk';
+import { DAYLIGHT } from '@game/sdk';
 import type { Val, Vec } from './motion';
 
 export type Rgb = readonly [number, number, number];

@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Perihelion": the fast swing past the sun, in E dorian at 122 BPM. An octave bass and a
  * four-on-the-floor kick drive glassy arpeggios, brass stabs punch the off-beats and a gliding
  * lead takes the long way round; the break drops to the arpeggio alone before the last pass.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'celestial-drift-perihelion',

@@ -1,5 +1,5 @@
 import { atan, dot, float, floor, fract, fwidth, length, max, mix, normalize, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { floatUniform, frameUniforms, landNoise, loadRelief, overTheLand, reliefDome, throughHaze, z, zColor, type ComponentFactory, type ReliefFacts, type ReliefPoint } from '@prismfall/sdk';
+import { floatUniform, frameUniforms, landNoise, loadRelief, overTheLand, reliefDome, throughHaze, z, zColor, type ComponentFactory, type ReliefFacts, type ReliefPoint } from '@game/sdk';
 import { EYE, airOf, as, releaseAir, type Air, type F, type V2, type V3 } from './air';
 import { colorOf } from './hours';
 import { calmNode, rgb, skyLight } from './nodes';

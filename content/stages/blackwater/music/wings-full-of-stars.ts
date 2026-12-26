@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, strum } from '@game/sdk';
 
 /**
  * "Wings Full of Stars": a manta comes up out of the dark with its whole underside lit like a
@@ -8,7 +8,7 @@ import { arp, beat, composition, hold, melody, once, strum } from '@prismfall/sd
  * leaps that keeps landing on the raised fourth, the one note that makes the scale float. When it
  * passes directly over, the kick comes on every beat and a flute rides an octave above; the
  * second strain banks through the darker chords and climbs back out. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** The pass (8 bars: I I II II vi vi II II): a fifth up, then higher still; each phrase leans on the raised fourth or lands beside it. */

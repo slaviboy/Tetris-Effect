@@ -1,4 +1,4 @@
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 
 /**
  * The land of Monsoon Terraces (pure TypeScript, tested in terraces.test.ts): two hillsides and the

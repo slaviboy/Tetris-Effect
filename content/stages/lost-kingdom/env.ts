@@ -1,6 +1,6 @@
 import { LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader, type Node, type Texture } from 'three/webgpu';
 import { clamp, float, mx_noise_float, texture, uniform, vec2, vec3 } from 'three/tsl';
-import { z, type EnvironmentContext } from '@prismfall/sdk';
+import { z, type EnvironmentContext } from '@game/sdk';
 
 /**
  * Shared pieces of The Lost Kingdom. Everything is world space; the player's eye is at about

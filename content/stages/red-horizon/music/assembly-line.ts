@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Assembly Line": the factory never stops, F minor at 132 BPM. A motorik beat that does not
  * change, a two-note bass that does not change either, and over them a row of small machines
  * coming on one by one: a ticking arpeggio, a servo whine, a clanking fifth; the drops add a
- * square-wave announcement nobody is left to hear. Original composition for Prismfall.
+ * square-wave announcement nobody is left to hear. Original composition for this game.
  */
 export default composition({
   id: 'red-horizon-assembly-line',

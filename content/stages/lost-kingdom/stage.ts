@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { lostKingdomRuins } from './ruins';
 import { jungleFoliage } from './foliage';
 import { jungleWaterfall } from './waterfall';

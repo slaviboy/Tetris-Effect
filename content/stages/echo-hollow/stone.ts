@@ -1,6 +1,6 @@
 import { BackSide, BufferAttribute, Color, DataTexture, FrontSide, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, type BufferGeometry, type Object3D, type Texture } from 'three/webgpu';
 import { abs, attribute, dot, exp, float, fract, length, log, max, mix, normalLocal, normalize, positionLocal, positionWorld, pow, sign, sin, smoothstep, step, texture, varying, vec2, vec3 } from 'three/tsl';
-import { clearFront, floatUniform, z, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, floatUniform, z, type EnvironmentContext } from '@game/sdk';
 import { settled } from './colony';
 import { EYE } from './field';
 import { at4, cast, echoLight, GLOWS, lampLight, returned, water, type EchoNodes, type F, type Hollow, type Stops, type V3, type V4 } from './shared';

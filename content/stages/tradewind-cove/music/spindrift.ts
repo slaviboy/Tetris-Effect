@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Spindrift": a bright, breezy island dance in A Mixolydian at 112 BPM. A soft four-on-the-floor
  * with log-drum toms and off-beat chord plucks carries a marimba hook; a whistled lead and a
  * kalimba sparkle ride over it, and a beatless lagoon break opens out before the last chorus.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 const HOOK = "1':2 5:2 6:2 1':2 -:2 6:2 5:4 | 4:2 5:2 6:2 5:2 -:2 4:2 2:4 | 1':2 5:2 6:2 1':2 -:2 2':2 1':4 | 7:2 6:2 5:4 -:8";
 const WHISTLE = "5:6 6:2 1':8 | 7:4 6:4 5:8 | 4:6 5:2 6:4 5:4 | 3:16 | 5:6 6:2 1':6 2':2 | 3':4 2':4 1':8 | 7:6 1':2 2':4 7:4 | 1':16";

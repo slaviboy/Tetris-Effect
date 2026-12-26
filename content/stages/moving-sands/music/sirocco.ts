@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Sirocco": a galloping 6/8 desert storm in A harmonic minor. Darbuka, doum and riq drive a fast
  * compound groove under an oud ostinato and qanun-like runs; a nasal reed lead and a choir ride the
  * wind into a sandstorm. Beats are eighth notes (168 BPM): two pulses of three per bar.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'moving-sands-sirocco',

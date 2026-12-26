@@ -1,6 +1,6 @@
 # Visual reference audit
 
-Benchmark: Tetris Effect: Connected, installed locally and owned by the project owner. The goal is to reach (and exceed) its presentation quality with **original** content: nothing here is copied, extracted or traced — no assets, music, models, shaders or stage designs. Controls and gameplay rules are out of scope; this audit is about the rendered experience.
+Benchmark: the commercial game Tetris Effect: Connected, installed locally and owned by the project owner. The goal is to reach (and exceed) its presentation quality with **original** content: nothing here is copied, extracted or traced — no assets, music, models, shaders or stage designs. Controls and gameplay rules are out of scope; this audit is about the rendered experience.
 
 ## Sources
 
@@ -19,7 +19,7 @@ Not covered yet: the Zone mechanic, a mid-run stage transition inside Journey mo
 
 ### 1. Stages reveal themselves over time
 
-Every stage starts almost empty and builds up as lines are cleared and the music progresses. The abyssal stage stays nearly black for its first ~100 s (only small creature formations appear); its large creatures arrive later. The balloon stage starts in daylight and ends at night with lit balloons. The reveal is part of the experience — but it also hides a stage's full look until you have played into it. (Prismfall will add a way to skip straight to a world's full visual state for review.)
+Every stage starts almost empty and builds up as lines are cleared and the music progresses. The abyssal stage stays nearly black for its first ~100 s (only small creature formations appear); its large creatures arrive later. The balloon stage starts in daylight and ends at night with lit balloons. The reveal is part of the experience — but it also hides a stage's full look until you have played into it. (Our game will add a way to skip straight to a world's full visual state for review.)
 
 ### 2. Value structure: either very dark or deliberately overexposed — never murky
 
@@ -87,7 +87,7 @@ The recording runs at 60 fps; motion in the extracted sequences is even (no visi
 
 ## The playfield, frame by frame (2026-12-22)
 
-A second pass over the same material, made because Prismfall's own clear effects had drifted away from it. Sources: the 16 key frames in `reference-capture\frames` and every frame (60 fps) around the line clears in the clips in `reference-capture\te-clips` (found by scanning for rows of the well that turn white).
+A second pass over the same material, made because our own clear effects had drifted away from it. Sources: the 16 key frames in `reference-capture\frames` and every frame (60 fps) around the line clears in the clips in `reference-capture\te-clips` (found by scanning for rows of the well that turn white).
 
 ### Blocks
 
@@ -119,7 +119,7 @@ There are **no beams across the screen, no rings, no flares and no pillars**. A 
 
 ### A landing, at 60 fps (third pass, 2026-12-22)
 
-Made after the owner found Prismfall's hard drop "an extreme flash", and then its glow "too big" and "outside the blocks". Sources: 60 fps strips of the well around ten landings in `reference-capture\te-clips\deep-run-v0.mp4` (found by scanning for light that jumps in the upper well), and the key frame `deep-fish` at full size.
+Made after the owner found our hard drop "an extreme flash", and then its glow "too big" and "outside the blocks". Sources: 60 fps strips of the well around ten landings in `reference-capture\te-clips\deep-run-v0.mp4` (found by scanning for light that jumps in the upper well), and the key frame `deep-fish` at full size.
 
 | Frames | Seconds | What is on screen |
 |---|---|---|
@@ -143,11 +143,11 @@ Made after the owner found Prismfall's hard drop "an extreme flash", and then it
 - It never stops for the player: creatures, balloons and dunes keep their own slow motion.
 - What the player does makes it **more vivid, not different**: on a clear the stage's own particles flare, swell and multiply across the whole screen for about a second (large soft orbs and bright points on the abyssal stage, gold sparks from the ground in the desert), then settle.
 
-### What Prismfall does with it
+### What our game does with it
 
 Built as original work to those observations, none of it copied:
 
-| Observation | Prismfall |
+| Observation | Our game |
 |---|---|
 | White rows, hold, dust, then the fall | `FeedbackDirector` (cleared blocks as light, `clearDust`), `clearHold` and `clearSettle` in `BoardView` time it inside each mode's clear delay |
 | No beams, rings or flares | Removed (they were added on 2026-12-22 and looked wrong) |
@@ -165,7 +165,7 @@ Built as original work to those observations, none of it copied:
 | The world gets more vivid with play | The play kick (`living/playKick.ts`) on the music drives, and the `particles` layer's `play` |
 | Stages begin dark and build as the run goes on (finding 1) | Daylight (`rendering/environments/daylight.ts`): every run begins at night, with only what shines of itself showing, and the light comes up with the run's progress |
 
-## Implications for Prismfall (principles, not designs)
+## Implications for our game (principles, not designs)
 
 1. Give each world a decisive value key: near black, or bright with a dark board interior. Remove the murky mid-tone haze.
 2. Replace the heavy 3D board frame with a single thin luminous line in the world's accent colour, over a black or dark-gradient interior.

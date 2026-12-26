@@ -1,10 +1,10 @@
 # Audio analysis and reactivity
 
-How Prismfall listens to its music and turns it into motion: the research behind the design, the signal path, the algorithms, and the measurements that set the defaults. Brief §24.
+How the game listens to its music and turns it into motion: the research behind the design, the signal path, the algorithms, and the measurements that set the defaults. Brief §24.
 
 ## 1. VLC research
 
-VLC's visualisation modules were read for technique only. **No VLC code, constants tables or rendering is reused**, so their licences don't apply to Prismfall.
+VLC's visualisation modules were read for technique only. **No VLC code, constants tables or rendering is reused**, so their licences don't apply to this game.
 
 Source: `videolan/vlc` master at `8a47770f6333df6b60181329db5fdaad318bdb44` (2026-11-02), `modules/visualization/`.
 
@@ -26,7 +26,7 @@ Source: `videolan/vlc` master at `8a47770f6333df6b60181329db5fdaad318bdb44` (202
 - **Decay:** applied per call (5 px per block for bars, 1 px for peaks), so animation speed depends on block size and frame rate.
 - **Rhythm:** no onset, beat or tempo analysis.
 
-### What Prismfall keeps and changes
+### What this game keeps and changes
 
 Ideas kept:
 - fast-attack, slow-release bars with separate peak markers;
@@ -35,7 +35,7 @@ Ideas kept:
 
 Changed:
 
-| VLC | Prismfall |
+| VLC | This game |
 |---|---|
 | Channel 0, int16 | Float stereo downmix |
 | 512-point FFT, no overlap | Two FFTs every 512 samples: 4096 for the bass bands, 2048 for flux and highs |
@@ -71,9 +71,9 @@ music sources ─→ musicPre ─┬─→ analysisTap ─→ AudioWorklet (defa
 | Level | `waveformRms`, `overallEnergy`, `dynamicRange` (dB), `quiet` |
 | Spectrum | `spectralFlux`, `spectralCentroid` (brightness), `transientIntensity`, 64 log-spaced `spectrum` bars |
 | Detected rhythm | `estimatedBpm`, plus tempo confidence and phase in `processor.tempo` |
-| Music timeline (authoritative for Prismfall's own tracks) | `bpm`, `beat`, `bar`, `beatInBar`, `beatPhase`, `barPhase`, `beatPulse`, `barPulse`, `beatDetected`, `beatConfidence`, `section` (the composition's section name), `sectionKind` (intro, verse, build, drop, break, bridge or outro; empty without sections), `sectionIntensity`, `nextEvent`, `timeToNextEvent`, `anticipation` |
+| Music timeline (authoritative for the game's own tracks) | `bpm`, `beat`, `bar`, `beatInBar`, `beatPhase`, `barPhase`, `beatPulse`, `barPulse`, `beatDetected`, `beatConfidence`, `section` (the composition's section name), `sectionKind` (intro, verse, build, drop, break, bridge or outro; empty without sections), `sectionIntensity`, `nextEvent`, `timeToNextEvent`, `anticipation` |
 
-**Beats never come from loudness.** For Prismfall's tracks the beat grid comes from the composition itself: the sequencer knows exactly where every beat is. Detected tempo and phase are used for music without that metadata, and they are always reported with a confidence value.
+**Beats never come from loudness.** For the game's tracks the beat grid comes from the composition itself: the sequencer knows exactly where every beat is. Detected tempo and phase are used for music without that metadata, and they are always reported with a confidence value.
 
 ## 4. Algorithms
 
@@ -263,7 +263,7 @@ Sliders tune sensitivity, treble scale and per-band attack and release live; **C
 ## 10. Limitations
 
 - **Other applications' audio can't be analysed.** A browser page can't inspect audio from another program, such as a video player. The only route is a user-granted tab or screen capture with audio (`getDisplayMedia`). This exists as an experimental developer option: the audio dashboard's "Analyse shared audio" button (`src/audio/analysis/externalCapture.ts`) replaces the game music as the analysis input until sharing stops; the shared sound is never played back.
-- **The corpus is synthetic.** It is rendered by Prismfall's own synthesiser, so it tests the engine against exact ground truth, not against mastered commercial recordings.
-- **Octave errors on ambiguous tempos.** Very slow (≈60 BPM) or very fast (≈174 BPM) music may be detected at double or half tempo. Phase still aligns with the true grid, and Prismfall's own tracks use their exact grid.
+- **The corpus is synthetic.** It is rendered by the game's own synthesiser, so it tests the engine against exact ground truth, not against mastered commercial recordings.
+- **Octave errors on ambiguous tempos.** Very slow (≈60 BPM) or very fast (≈174 BPM) music may be detected at double or half tempo. Phase still aligns with the true grid, and the game's own tracks use their exact grid.
 - **Syncopated grooves take longer to lock.** Phase can need up to about six seconds when off-beat accents compete with the backbeat; the first estimate may sit on the off-beat.
 - **The analyser fallback has unreliable beat phase**, as measured above. It is used only when AudioWorklet is unavailable.

@@ -2,7 +2,7 @@ import type { PieceType } from '../game/pieces/pieces';
 
 export type PiecePalette = Readonly<Record<PieceType, string>>;
 
-/** Familiar genre hue families in Prismfall's own tones. Stages may tint, never swap, these. */
+/** Familiar genre hue families in the game's own tones. Stages may tint, never swap, these. */
 export const DEFAULT_PALETTE: PiecePalette = {
   I: '#4de3ff',
   O: '#ffd54d',

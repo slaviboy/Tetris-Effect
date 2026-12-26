@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Vector3, type Mesh, type Object3D, type SkinnedMesh } from 'three/webgpu';
 import { attribute, float, mix, normalLocal, normalize, positionLocal, smoothstep, varying, vec3 } from 'three/tsl';
-import { bakedNoise, restOf } from '@prismfall/sdk';
+import { bakedNoise, restOf } from '@game/sdk';
 import { f, v3, type F, type V3 } from './air';
 
 /**

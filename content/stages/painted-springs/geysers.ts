@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { clamp, cos, dot, exp, floor, max, mix, normalize, sin, sqrt, step, uniformArray, vec3 } from 'three/tsl';
-import { clearFront, currents, dotCloud, floatUniform, scaledCount, seeded, z, type CallInfo, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
+import { clearFront, currents, dotCloud, floatUniform, scaledCount, seeded, z, type CallInfo, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@game/sdk';
 import { lerp, type Vent } from './basin';
 import { EruptionClock, habitSchema, type Habit } from './eruption';
 import { bowAngleNode, bowNode, calmNode, chance, down, element, f, flightNode, heatNode, throwNode, up, v3 } from './nodes';

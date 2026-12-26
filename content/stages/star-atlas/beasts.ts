@@ -1,6 +1,6 @@
 import { Vector3, Vector4, type AnimationClip, type DataTexture, type Group, type Object3D } from 'three/webgpu';
 import { abs, clamp, dot as inner, float, floor, fract, int, ivec2, max, min, mix, normalize, sign, sin, smoothstep, step, textureLoad, uniform, uniformArray, vec3 } from 'three/tsl';
-import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud, type DotNodes, type EnvFrame } from '@prismfall/sdk';
+import { currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud, type DotNodes, type EnvFrame } from '@game/sdk';
 import type { Atlas, Company, Figure } from './atlas';
 import { bakeBody } from './bake';
 import { BeastTable, FACE_STEPS, TABLE_WIDTH, skyPlaces, type TableEntry } from './beastTable';

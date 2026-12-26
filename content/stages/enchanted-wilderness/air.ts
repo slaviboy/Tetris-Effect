@@ -1,6 +1,6 @@
 import { ClampToEdgeWrapping, HalfFloatType, LinearFilter, RepeatWrapping, Vector2, Vector4, type DataTexture, type Node, type Texture } from 'three/webgpu';
 import { Fn, Loop, abs, atan, asin, cos, dot, exp, float, floor, fract, int, length, log2, max, mix, normalize, pow, rtt, sin, smoothstep, sqrt, tan, texture, uniform, uniformArray, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@prismfall/sdk';
+import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@game/sdk';
 import { LEAVES, SHADING, leafMap } from './canopy';
 import { LOW, MIST, TO, UP, along, handOver, hours, type HourName } from './hours';
 import { BOARD, CROWN, EYE, FLOOR, OVER, ROUND, SCALE, groundAt } from './place';

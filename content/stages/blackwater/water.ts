@@ -1,6 +1,6 @@
 import type { Node } from 'three/webgpu';
 import { cos, exp, float, fract, max, min, pow, sin, sqrt, vec3 } from 'three/tsl';
-import { currents, currentsAt } from '@prismfall/sdk';
+import { currents, currentsAt } from '@game/sdk';
 
 /**
  * How things move in black water. Every motion here is a closed form of time: nothing is simulated,

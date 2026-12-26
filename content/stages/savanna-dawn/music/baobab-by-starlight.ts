@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Baobab by Starlight": the hours before any light, C# dorian in a slow rocking six at 132
@@ -8,7 +8,7 @@ import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
  * night bird repeats the end of each line from further off, and an owl says its two notes.
  * When the east starts to pale the harmony climbs by fifths, a drum counts three over the two
  * slow beats and far voices come up under the bird, which has the tune by then while the harp
- * answers it going the other way. Beats are eighth notes. Original composition for Prismfall.
+ * answers it going the other way. Beats are eighth notes. Original composition for this game.
  */
 
 /** The six eighths of the bar. The low thumb piano's figure has four notes, so it takes two bars to come round. */

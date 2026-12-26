@@ -219,5 +219,5 @@ Methods and measured results are in [PERFORMANCE.md](PERFORMANCE.md), including 
   - the `Play.cmd` window (its own Chrome profile on port 4173) does **not** share saves with a normal Chrome window, `npm run dev` (5173) or the e2e build (4174);
   - this is expected, and Settings → Data says so.
 - [ ] **Export / import:** a file exported in one place restores settings, progress, lifetime stats and high scores in another. Replays and added music files are not included.
-- [ ] Importing a non-Prismfall file shows "That file is not a Prismfall save" and changes nothing.
+- [ ] Importing a file that is no save shows "That file is not a Tetris Effect save" and changes nothing. A save exported before the game was renamed (December 2026) still imports.
 - [ ] "Erase progress" and "Restore all settings" ask for confirmation and do only what they say.

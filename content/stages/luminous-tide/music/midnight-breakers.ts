@@ -1,11 +1,11 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Midnight Breakers": the surf lit from inside, E minor at 156 BPM. A guitar soaked in reverb
  * runs the riff down three chords and back, a second guitar chugs the low strings, the snare hits
  * twice where you expect it once and the toms roll in like a set; the chorus is one long
  * tremolo-picked line over an organ, with small bells glowing on top of the wave. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** Tremolo picking: every note of a phrase restruck on each sixteenth of its length. */

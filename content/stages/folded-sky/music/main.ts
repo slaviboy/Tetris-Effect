@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /** "Paper Wind": a bright breakbeat piece in the yo scale, koto-like FM plucks over chopped drums. */
 export default composition({

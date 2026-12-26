@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Sea Glass": slow and wide, E major in six at 68 BPM. A harp rolls a figure that rises for three
  * beats and falls for three, a choir holds one chord per bar and a bell marks where the wave turns;
  * a low string line arrives in the second half. Almost no percussion: one low drum, twice a bar,
- * when the tide is highest. Original composition for Prismfall.
+ * when the tide is highest. Original composition for this game.
  */
 export default composition({
   id: 'luminous-tide-sea-glass',

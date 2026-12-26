@@ -1,6 +1,6 @@
 import { BufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, NormalBlending, Vector4, type Vector3 } from 'three/webgpu';
 import { cameraPosition, cross, dot, exp, float, instanceIndex, length, mix, mrt, normalize, positionGeometry, smoothstep, uniformArray, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, type floatUniform } from '@prismfall/sdk';
+import { asShown, bakedNoise, type floatUniform } from '@game/sdk';
 import { f, inMist, lightDir, seenAt, v2, v3, v4, type V4, type Wood } from './air';
 import { SCALE } from './place';
 

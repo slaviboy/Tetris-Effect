@@ -1,6 +1,6 @@
 import { Color, Vector3, Vector4, type Node } from 'three/webgpu';
 import { asin, atan, cameraPosition, clamp, cos, dot, exp, float, int, length, log, max, min, mix, normalize, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { clearFrontMotion, currents, DAYLIGHT, environmentUniforms, floatUniform, frameUniforms, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { clearFrontMotion, currents, DAYLIGHT, environmentUniforms, floatUniform, frameUniforms, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { EYE, NARROWS, WANDER, WIND, createValley, ramp, type RiverParams, type Valley } from './valley';
 
 /**

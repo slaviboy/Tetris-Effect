@@ -3,7 +3,7 @@ import { test, expect, openMenu, hooks, autoplay, restPointer } from './fixtures
 test('boots to the title screen and opens the main menu', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByTestId('boot-screen')).toBeVisible();
-  await expect(page.locator('.boot-title')).toHaveText('Prismfall');
+  await expect(page.locator('.boot-title')).toHaveText('Tetris Effect');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('main-menu')).toBeVisible();
 });

@@ -26,7 +26,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, colorUniform, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, colorUniform, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { COLORS, DEG, EYE, beamField, clearMask, noise3D, release, shared, type V3 } from './shared';
 
 /**

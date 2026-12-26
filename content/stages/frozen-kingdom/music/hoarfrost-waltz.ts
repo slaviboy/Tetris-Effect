@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Hoarfrost Waltz": a brisk 3/4 waltz in C# harmonic minor for an ice palace ballroom. A music
  * box states the theme over oom-pah-pah pizzicato and a waltz bass; strings, a violin-like lead,
  * choir and timpani turn it into a grand ballroom before it thins back to the music box.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'frozen-kingdom-hoarfrost-waltz',

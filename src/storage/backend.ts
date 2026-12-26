@@ -15,6 +15,7 @@ export interface SaveBackend {
   clearAll(): Promise<void>;
 }
 
+/** The game's first name (until December 2026). Every save lies under it in the player's browser, so it stays. */
 const DB_NAME = 'prismfall';
 const DB_VERSION = 1;
 

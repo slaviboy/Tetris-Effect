@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
 import { attribute, cameraPosition, cross, dot, exp, float, mx_noise_float, normalize, positionWorld, smoothstep, vec3, vec4, abs, mrt } from 'three/tsl';
-import { additiveFog, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { additiveFog, colorUniform, floatUniform, z, zColor, type ComponentFactory } from '@game/sdk';
 import { canopyTime, zSun } from './env';
 
 /**

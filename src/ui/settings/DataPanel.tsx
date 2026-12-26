@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { progressStore } from '../../app/progressStore';
 import { toast } from '../../app/stores';
+import { BRAND } from '../../config/branding';
 import { defaultSettings } from '../../settings/schema';
 import { replaceSettings, updateSection, useSettings } from '../../settings/store';
 import { emptyProgress, exportSave, importSave } from '../../storage/repositories';
@@ -17,7 +18,7 @@ export function DataPanel(): ReactNode {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `prismfall-save-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `${BRAND.slug}-save-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('Save exported', 'success');
@@ -32,7 +33,7 @@ export function DataPanel(): ReactNode {
       toast('Save imported', 'success');
     } catch (err) {
       console.error(err);
-      toast('That file is not a Prismfall save.', 'warning');
+      toast(`That file is not a ${BRAND.title} save.`, 'warning');
     }
   };
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { Director, type Act, type BeastPlan, type Phase, type Timing } from './director';
 
 const TIMING: Timing = { first: [1, 13], rise: 3, sink: 4, gather: 4.5, dissolve: 4.5, stand: [9, 14], walk: 6, rest: [3, 6], clear: 1.8, call: 1.4, run: 6.5, cooldown: 14 };

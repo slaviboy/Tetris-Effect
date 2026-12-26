@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, BufferAttribute, Group, Mesh, MeshStandardMaterial, Scene, Sprite, type InstancedBufferGeometry, type Object3D } from 'three/webgpu';
-import { frameUniforms, type EnvFrame, type EnvironmentContext, type QualityInfo } from '@prismfall/sdk';
+import { frameUniforms, type EnvFrame, type EnvironmentContext, type QualityInfo } from '@game/sdk';
 import { baitBall } from './baitBall';
 import stage from './stage.json';
 

@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Red Optics": something large walks the skyline on an uneven count, Bb phrygian in seven
  * (two, two, three) at 176 eighths a minute. A driven kick and a snare that lands a step early, a
  * bass riff that crawls up and back down the half step, horn blasts on the three footfalls and a
  * square lead that sweeps like a searchlight; the scanner's seven pings are all that is left in the
- * blind spot. Beats are eighth notes. Original composition for Prismfall.
+ * blind spot. Beats are eighth notes. Original composition for this game.
  */
 
 /**

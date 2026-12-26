@@ -1,6 +1,6 @@
 {
   "generator": "assets/blender/scripts/lost_kingdom.py",
-  "license": "Original work for Prismfall (textures derived from CC0 Poly Haven photographs)",
+  "license": "Original work for this project (textures derived from CC0 Poly Haven photographs)",
   "groups": {
     "plaza": {
       "sunEff": 3.334,

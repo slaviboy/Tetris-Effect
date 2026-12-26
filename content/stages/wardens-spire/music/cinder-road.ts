@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Cinder Road": a driving dark march in E Phrygian at 96 BPM. A pulsing low synth ostinato and a
  * sub bass push under hammered drums; low strings and a choir swell on the flattened second;
  * brass stabs answer each other across the bars and a horn line climbs over the drops. Gritty
  * rather than grand: the road under the storm, with the lava running beside it. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 export default composition({
   id: 'wardens-spire-cinder-road',

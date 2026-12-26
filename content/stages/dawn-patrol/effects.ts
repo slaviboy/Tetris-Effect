@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * The line clears of Dawn Patrol: what is cleared becomes lighter than air. The blocks go to sparks, as they fly

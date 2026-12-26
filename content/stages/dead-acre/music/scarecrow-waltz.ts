@@ -1,9 +1,9 @@
-import { arp, beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "Scarecrow Waltz": a crooked little waltz in E minor at 108 BPM. A music box picks out the tune
  * over an oom-pah-pah on a wheezing organ, the bass drags its feet, and when the fog thickens a
- * second, lower voice shadows the melody a third below. Original composition for Prismfall.
+ * second, lower voice shadows the melody a third below. Original composition for this game.
  */
 export default composition({
   id: 'dead-acre-scarecrow-waltz',

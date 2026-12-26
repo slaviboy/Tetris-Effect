@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { batShape, trailed } from './bats';
 import { Cave } from './field';
 import { huntAt, huntingWay, laneOf, LANES, LEFT, MOUTHS, RIGHT, roomAlong, seen, STREAM, StreamClock, streamAt, type P3 } from './flight';

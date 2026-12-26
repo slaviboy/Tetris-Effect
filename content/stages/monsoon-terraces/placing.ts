@@ -1,4 +1,4 @@
-import { Noise2, seeded } from '@prismfall/sdk';
+import { Noise2, seeded } from '@game/sdk';
 import type { Place } from './director';
 import { FIELD } from './field';
 import { cellOf, inCell, RING, type RingLayer, type RingRules } from './rings';

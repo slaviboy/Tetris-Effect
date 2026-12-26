@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for AI-assisted work on Prismfall, a personal browser 3D falling-block game. Brief: `prompt.md`. Overview: [README.md](README.md). Design: [ARCHITECTURE.md](ARCHITECTURE.md). Requirement status: [FEATURES.md](FEATURES.md).
+Guidance for AI-assisted work on Tetris Effect, a personal browser 3D falling-block game. The owner named it after the commercial game, which these documents call "the reference game" or "the original Tetris Effect": nothing in here comes from it. Brief: `prompt.md`. Overview: [README.md](README.md). Design: [ARCHITECTURE.md](ARCHITECTURE.md). Requirement status: [FEATURES.md](FEATURES.md).
 
 ## Commands
 
@@ -45,7 +45,7 @@ npm run build              # content validation + typecheck + vite build → dis
 - Playwright reuses any server already listening on 4174 (`reuseExistingServer: true`). After changing code, **stop the 4174 preview server**; otherwise the tests run the old build. With the server stopped, Playwright rebuilds `dist-test/` and restarts it.
 - `scripts/perf.ts`, `content:thumbnails`, `content:shots` and `content:record` also reuse 4174 and only build `dist-test/` when it is missing. Run `npm run build:test`, with no stale server, before using them on new code.
 
-**E2E behaviour:** tests fail on any console error or page error (`e2e/fixtures.ts`). They drive the game through the `window.__PRISMFALL__` debug hooks and the built-in AI (`shell.aiStep()`).
+**E2E behaviour:** tests fail on any console error or page error (`e2e/fixtures.ts`). They drive the game through the `window.__GAME__` debug hooks and the built-in AI (`shell.aiStep()`).
 
 ## Architecture pointers
 
@@ -63,7 +63,7 @@ npm run build              # content validation + typecheck + vite build → dis
 - **Rendering reads engine state only.**
   - `src/rendering` never mutates the engine and never touches audio nodes. It consumes the `AudioFeatures` interface.
   - React is never in the frame loop. The HUD updates through a zustand vanilla store.
-- **Content goes through `@prismfall/sdk` only** (`src/sdk`).
+- **Content goes through `@game/sdk` only** (`src/sdk`).
   - Worlds live in `content/stages/<id>/`: a `stage.json` manifest, plus an optional `stage.ts` that registers components, effects or materials through the SDK.
   - They are discovered with `import.meta.glob`, at build time.
   - ESLint forbids `content/**` from importing `src/**`.
@@ -85,7 +85,7 @@ npm run build              # content validation + typecheck + vite build → dis
   - Stage manifests carry `schemaVersion`.
   - Keep the old-save fixture tests in `src/storage/storage.test.ts` passing.
 - **Tests sit next to their modules** (`foo.ts` → `foo.test.ts`). Browser flows go in `e2e/*.spec.ts`.
-- **Debug hooks** (`window.__PRISMFALL__`) exist only in dev and test builds, behind the `__PRISMFALL_HOOKS__` define. Never rely on them in game code, and never ship them in production.
+- **Debug hooks** (`window.__GAME__`) exist only in dev and test builds, behind the `__GAME_HOOKS__` define. Never rely on them in game code, and never ship them in production.
 - **Walking creatures** (`model` layers with `walk`): the clip's ground speed must match the distance walked, or feet slide and legs race. Leave `animation.stride` out when the clip has root motion, set `"feet"` when it plays on the spot, and pick `walk.speed` so the clip rate stays near 1 (`inspect-world.ts --strides`). A model's `yaw` of 0 means "face the way the clip walks".
 - **Every run begins at night.** The host grades every world material by `environmentUniforms.daylight` (`src/rendering/environments/daylight.ts`), so a world needs no work for it; what must shine through the night has to be an additive layer or brighter than white (HDR). Review worlds in both states: `inspect-world.ts --game --board --shot --progress 0` and `--progress 1`. Judge a creature's brightness there as well, in the game's own camera beside what stands around it: a close-up filmstrip shows its gait but flatters its light (Dead Acre's solid zombies looked right close up and pasted-on in the game). A world that wants more than the grade binds the same light, `game.daylight` or `game.night` (SDK 1.9): stars, fireflies and a sun that rises, as in Savanna Dawn ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 6.1).
 - **Pictures of the game in README.md** come from `npm run content:readme` (test build first): take them again when a world or a menu they show changes its look.
@@ -115,7 +115,7 @@ npm run build              # content validation + typecheck + vite build → dis
 
 ## Hard rules
 
-- No assets, audio or code from Tetris Effect or any other game. Do not imitate specific copyrighted compositions.
+- No assets, audio or code from the original Tetris Effect (the commercial game) or any other game. Do not imitate specific copyrighted compositions.
 - No VLC code. VLC was studied for research only, and its visualisers are GPL.
 - Never deploy publicly. Remote access needs HTTPS plus real server-side access control; see [DEPLOYMENT.md](DEPLOYMENT.md). Never disable browser security features as a workaround.
   - `.github/workflows/deploy.yml` is prepared but dormant: manual runs only, its `deploy` box off by default, and GitHub Pages disabled for the repository. A Pages site is public even from a private repository. Never enable Pages or run with `deploy` ticked without the owner's explicit decision, and only after the fan-made placeholder models are swapped out.

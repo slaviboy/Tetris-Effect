@@ -1,4 +1,4 @@
-import { beat, composition, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, melody, once, riff } from '@game/sdk';
 
 /**
  * "Estampie for the Night Watch": the garrison dances to keep warm, D dorian at 116 BPM. It is
@@ -7,7 +7,7 @@ import { beat, composition, melody, once, riff } from '@prismfall/sdk';
  * recorder has the first strain over a lute, a drone and a small drum; a reed pipe takes the
  * second, higher, and the third runs in eighths; then everyone plays, the low horns hold the
  * drone, and an organ shadows the tune a fourth below, as they did before anyone thought of
- * chords. Original composition for Prismfall.
+ * chords. Original composition for this game.
  */
 
 /** The refrain (2 bars), open: it stops on the second note of the scale. And closed: it comes home. */

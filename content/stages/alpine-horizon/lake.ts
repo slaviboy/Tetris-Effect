@@ -1,4 +1,4 @@
-import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, clearFrontMotion, floatUniform, stillLake, z, type ComponentFactory } from '@game/sdk';
 import { exp, float, mix, smoothstep, texture, vec2, vec3 } from 'three/tsl';
 import { DEPTHS, depthPicture } from './depths';
 import { EYE, FACTS, LAKE, f, gapAt, inAir, releaseValley, sideOf, tick, v3, valleyOf } from './air';

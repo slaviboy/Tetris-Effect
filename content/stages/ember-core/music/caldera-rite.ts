@@ -1,10 +1,10 @@
-import { bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Caldera Rite": a fire ritual in 6/8, Bb harmonic minor. Taiko and tuned toms roll in a compound
  * groove under a chanting choir; brass stabs and a horn line climb over a dark drone as the rite
  * grows. Beats are eighth notes (144 BPM): two pulses of three per bar.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'ember-core-caldera-rite',

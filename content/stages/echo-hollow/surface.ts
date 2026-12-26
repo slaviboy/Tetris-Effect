@@ -1,6 +1,6 @@
 import { AdditiveBlending, BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { abs, cos, dot, exp, float, length, max, mix, normalize, positionLocal, positionWorld, pow, sin, smoothstep, varying, vec2, vec3 } from 'three/tsl';
-import { clearFront, floatUniform, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, floatUniform, type EnvironmentContext } from '@game/sdk';
 import { EYE } from './field';
 import { paletteAt } from './stone';
 import { cast, echoLight, lampLight, slope, type F, type Hollow, type V2, type V3, type V4 } from './shared';

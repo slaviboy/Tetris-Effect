@@ -1,11 +1,11 @@
-import { beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "Obsidian Fandango": a dance on black glass, B phrygian dominant in three at 132 BPM, counted in
  * twelves: two threes, then three twos. A guitar strums the count and another runs the tune over
  * hand claps and a wooden box drum; when the mountain joins in, a trumpet takes the long notes over
  * great drums, and in the middle a flute is left alone with the heat. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** The count of twelve over two bars: two beats of three, then three beats of two. */

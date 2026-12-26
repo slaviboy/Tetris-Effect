@@ -1,4 +1,4 @@
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { longOf, roundAt, type Loop, type Spot } from './place';
 
 /**

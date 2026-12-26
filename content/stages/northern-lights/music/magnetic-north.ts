@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Magnetic North": a luminous 5/4 piece in F# Lydian at 100 BPM, grouped three plus two. An
  * electric-piano ostinato that shifts against the bar, a broken five-beat groove, wide strings and
- * glassy bells under a slow, gliding lead. Original composition for Prismfall.
+ * glassy bells under a slow, gliding lead. Original composition for this game.
  */
 export default composition({
   id: 'northern-lights-magnetic-north',

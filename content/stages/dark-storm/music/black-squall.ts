@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Black Squall": C# minor at 68 BPM, dark and wide, written to sit under rain and let thunder
@@ -8,7 +8,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * like rain on a roof, and a cello-like gliding line sings over the heights. The build rises on a
  * riser and the toms into a heavy, slow drop with a choir; the break falls back to drone and bell.
  * The mix leaves the mids open for the rain and keeps sharp attacks rare. Original composition for
- * Prismfall.
+ * this game.
  */
 export default composition({
   id: 'dark-storm-black-squall',

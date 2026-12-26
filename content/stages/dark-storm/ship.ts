@@ -1,6 +1,6 @@
 import { BufferAttribute, DoubleSide, FrontSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NormalBlending, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector3, type Object3D, type Side, type Texture } from 'three/webgpu';
 import { abs, attribute, cos, cross, distance, dot, float, max, mix, mrt, normalize, positionGeometry, sin, smoothstep, sqrt, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, bodyDots, floatUniform, pixelSize, restOf, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, bodyDots, floatUniform, pixelSize, restOf, z, type ComponentFactory } from '@game/sdk';
 import { BLAZE, STRUCK, f, facing, flashOn, galeOf, inGale, lampsOn, releaseGale, risen, sunDir, tick, v3, v4, type F, type Gale, type V2, type V3 } from './air';
 import rig from './rig.json';
 import { Sailing } from './sailing';

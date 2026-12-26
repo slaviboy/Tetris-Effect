@@ -1,6 +1,6 @@
 import type { Object3D } from 'three/webgpu';
 import { Group, Vector3 } from 'three/webgpu';
-import { floatUniform, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
+import { floatUniform, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@game/sdk';
 import { PuffSystem } from './puffs';
 import { frontier, releaseFrontier, tickFrontier } from './shared';
 

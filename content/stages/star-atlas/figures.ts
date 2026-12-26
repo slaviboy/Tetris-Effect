@@ -1,6 +1,6 @@
 import type { Group } from 'three/webgpu';
 import { exp, int, max, mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@prismfall/sdk';
+import { dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotCloud } from '@game/sdk';
 import { Atlas, stretchesOf, type Figure } from './atlas';
 import { addScaled3, cross3, length3, normalize3, starColor, starLight, type Vec3 } from './celestial';
 import { inkTime, pressure, type PenScript } from './pen';

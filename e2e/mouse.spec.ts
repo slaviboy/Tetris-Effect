@@ -10,7 +10,7 @@ interface Rect {
 test.describe('mouse control', () => {
   test('the piece follows the pointer; clicks hard drop, rotate and hold; the setting turns it off', async ({ page }) => {
     await openMenu(page);
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection: (s: string, v: object) => void } }).__PRISMFALL__.updateSection('gameplay', { mouseControl: true }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection: (s: string, v: object) => void } }).__GAME__.updateSection('gameplay', { mouseControl: true }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-start').click();
@@ -49,7 +49,7 @@ test.describe('mouse control', () => {
     }
 
     // Turned off, the mouse no longer plays.
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection: (s: string, v: object) => void } }).__PRISMFALL__.updateSection('gameplay', { mouseControl: false }));
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection: (s: string, v: object) => void } }).__GAME__.updateSection('gameplay', { mouseControl: false }));
     const before = await minX();
     await page.mouse.move(r.x + r.w * 0.96, y, { steps: 3 });
     await page.mouse.click(r.x + r.w * 0.96, y);

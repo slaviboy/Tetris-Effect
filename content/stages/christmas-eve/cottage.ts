@@ -1,6 +1,6 @@
 import { Group, Mesh, Quaternion, Vector3, type Material } from 'three/webgpu';
 import { abs, dot, float, fract, max, min, mix, normalize, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { asShown, bakedNoise, dotCloud, floatUniform, linear, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, dotCloud, floatUniform, linear, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { eveOf, f, inAir, moonOut, nearLit, releaseEve, seenFrom, sideOf, tick, v3, type Eve, type F, type V3 } from './air';
 import { FLOOR, FLOOR_HIGH, COTTAGE, fromCottage } from './place';
 import { dressed, meshesOf } from './models';

@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three/webgpu';
-import { z, zColor } from '@prismfall/sdk';
+import { z, zColor } from '@game/sdk';
 import { clamp01, lerp } from './maths';
 
 /**

@@ -1,6 +1,6 @@
 import { Color, DataTexture, LinearFilter, LinearMipmapLinearFilter, MirroredRepeatWrapping, RGBAFormat, UnsignedByteType, Vector3, Vector4 } from 'three/webgpu';
 import { uniform, uniformArray } from 'three/tsl';
-import { Noise2, seeded, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { Noise2, seeded, z, type EnvFrame, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { basinSchema, createBasin, DEG, skyDirection, smooth, type Basin } from './basin';
 import { airTime, arrivalAt, Fountains, launchSpeed, SLOTS } from './eruption';
 import { atHour, hourWeights, linearHours, restOf, zHours, type Hours } from './hours';

@@ -1,5 +1,5 @@
 import { Color, Vector3 } from 'three/webgpu';
-import { z, zColor } from '@prismfall/sdk';
+import { z, zColor } from '@game/sdk';
 
 /**
  * The hour before sunrise and the hour after it, as a row of small palettes: what the sky, the mist

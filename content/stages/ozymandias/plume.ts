@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, float, mix, smoothstep, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, noBloom } from '@prismfall/sdk';
+import { asShown, bakedNoise, noBloom } from '@game/sdk';
 import { calm, drawn, f, inAir, lightOn, seenFrom, v3, type F, type Sands, type U1 } from './air';
 import { EDGE, LINE, WAY, ground } from './dunes';
 import { WIND } from './place';

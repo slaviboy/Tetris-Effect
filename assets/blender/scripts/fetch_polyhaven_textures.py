@@ -19,7 +19,7 @@ SHORT = {"Diffuse": "diffuse", "nor_gl": "nor_gl", "arm": "arm", "Displacement":
 
 
 def get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "prismfall-asset-pipeline"})
+    req = urllib.request.Request(url, headers={"User-Agent": "asset-browser/1.0"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read()
 

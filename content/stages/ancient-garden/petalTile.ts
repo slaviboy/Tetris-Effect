@@ -1,6 +1,6 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, RGBAFormat, RepeatWrapping, UnsignedByteType, type Node } from 'three/webgpu';
 import { float, mix, smoothstep, texture, vec2 } from 'three/tsl';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { f, v2, type F, type V2 } from './air';
 
 /**

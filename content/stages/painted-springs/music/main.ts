@@ -1,4 +1,4 @@
-import { beat, composition, melody, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, melody, type PartGenerator } from '@game/sdk';
 
 /**
  * "Sulphur and Sky": a hot spring under a blue morning, F# mixolydian at 102 BPM on a lazy swing.
@@ -12,7 +12,7 @@ import { beat, composition, melody, type PartGenerator } from '@prismfall/sdk';
  * eruption there is only steam, two chords of it, and out of the steam the tune comes back upside
  * down; after the second one the tune and its reflection are played together, one under the other,
  * as the spring holds the sky.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 type Note = ReturnType<PartGenerator>[number];

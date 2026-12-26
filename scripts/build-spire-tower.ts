@@ -21,7 +21,7 @@
  *    rebuilds normals with a crease angle per group (hard edges on the stonework, smooth rock).
  * 5. Measures where the Warden fits (the largest free sphere on the axis between the horns) and
  *    a coarse height grid for the beam's reach, and stores them in the scene's extras
- *    (`prismfall.summit`, `cageRoom`, `heights`), which citadel.ts and warden.ts read.
+ *    (`towerPlan.summit`, `cageRoom`, `heights`), which citadel.ts and warden.ts read.
  * 6. Writes models/tower.glb (near) and tower_lod1.glb (low detail): quantised,
  *    meshopt-compressed, materials spireStone / spireRock / spireGlow.
  */
@@ -475,7 +475,7 @@ for (const lod of LODS) {
   }
   const grid = heightGrid(parts, best.y - best.r);
   scene.setExtras({
-    prismfall: {
+    towerPlan: {
       source: 'scripts/build-spire-tower.ts from Sketchfab "Barad Dur_ No Base" by phillipRivers (CC BY 4.0)',
       unit: 'site units (the site scale turns them into metres)',
       summit: Math.round(best.y * 10) / 10,

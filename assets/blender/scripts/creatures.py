@@ -1,4 +1,4 @@
-"""Creature models for Prismfall's living-creature system.
+"""Creature models for the living-creature system.
 
 Each creature is built from metaballs (capsules and ellipsoids along a stick figure), converted to
 a mesh and given per-vertex joint attributes (_JA, _JB: primary and secondary joint index,

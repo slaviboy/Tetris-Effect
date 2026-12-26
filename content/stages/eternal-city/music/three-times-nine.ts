@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 import { ADONIC, SAPPHIC, line, struck, sung } from '../songs';
 
 /**
@@ -8,7 +8,7 @@ import { ADONIC, SAPPHIC, line, struck, sung } from '../songs';
  * and short: three lines of eleven and one of five. The boys stand on the left and the girls on the right;
  * they take the lines in turn, as they were taught to, and sing the short one together.
  *
- * In D dorian, in a walking four. Original composition for Prismfall.
+ * In D dorian, in a walking four. Original composition for this game.
  */
 
 const LINES = ['1 1 3 4 5 5 4 5 6 5 4', "5 5 1' 7 6 6 5 6 7 6 5", "1' 7 6 5 4 4 5 4 3 2 3"].map((l) => sung(l, SAPPHIC));

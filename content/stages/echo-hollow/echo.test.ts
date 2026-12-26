@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { answering, clearPulse, EchoRing, landingFrom, PULSE_SLOTS, pulseLife, pulseLight, PULSES, wallOf, type EchoShape, type Pulse } from './echo';
 import { Cave } from './field';
 import { rockParams } from './rock';

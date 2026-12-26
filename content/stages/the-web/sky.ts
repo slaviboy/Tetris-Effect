@@ -1,6 +1,6 @@
 import { AdditiveBlending, BackSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, BufferAttribute, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { attribute, cameraPosition, dot, exp, float, length, max, mix, mrt, normalize, positionGeometry, positionWorld, sin, smoothstep, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { backdrop, dawned, f, inPicture, lightDir, meadowOf, releaseMeadow, sideOf, tick, toEye, v2, v3, v4, type V3 } from './air';
 import { EYE, LIGHT_AT, spread } from './place';
 

@@ -1,6 +1,6 @@
 import { Group, Vector3, type Material, type Mesh } from 'three/webgpu';
 import { cameraPosition, cos, float, max, mix, normalize, sin, uniform, vec3 } from 'three/tsl';
-import { asShown, floatUniform, landLit, linear, modelCopies, treeKinds, z, type ComponentFactory, type CopyPlace, type CopySurface } from '@prismfall/sdk';
+import { asShown, floatUniform, landLit, linear, modelCopies, treeKinds, z, type ComponentFactory, type CopyPlace, type CopySurface } from '@game/sdk';
 import { EYE, FACTS, byMoon, f, gapAt, inAir, moonDir, opened, releaseValley, sideOf, sunDir, tick, underClouds, v3, valleyOf, type F, type V3 } from './air';
 import rows from './textures/relief-trees.json';
 

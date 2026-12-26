@@ -1,6 +1,6 @@
 import { AnimationMixer, BoxGeometry, BufferAttribute, BufferGeometry, Group, Vector4, type AnimationClip, type Material, type Object3D } from 'three/webgpu';
 import { attribute, cameraPosition, cos, dot, exp, float, floor, instanceIndex, int, mix, normalGeometry, normalize, positionGeometry, pow, sin, smoothstep, sqrt, step, texture, uniformArray, uv, varying, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, dotCloud, floatUniform, frameUniforms, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { behind, bodyMaterial, bodyMesh, plain, solidMaterial, unitSurfaces, type Surface } from './bodies';
 import { EDGE, FAR_TRACK, MARGIN, PERIOD, REGION_COUNT, SEA, VIEW, farTrack, shares } from './country';
 import { hash2 } from './maths';

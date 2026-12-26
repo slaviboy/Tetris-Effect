@@ -5,7 +5,7 @@
  */
 import { AdditiveBlending, Color, InstancedBufferAttribute, Sprite, SpriteNodeMaterial, type Node } from 'three/webgpu';
 import { abs, cameraPosition, cameraWorldMatrix, exp, instancedBufferAttribute, length, mix, mrt, mx_noise_float, sin, smoothstep, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFront, environmentUniforms, frameUniforms, seeded, z, zColor, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, environmentUniforms, frameUniforms, seeded, z, zColor, zVec3, type ComponentFactory } from '@game/sdk';
 import { EYE, GROUND } from './motion';
 
 type F = Node<'float'>;

@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Night Swim": warm water after dark, Ab lydian at 100 BPM. Soft plucked chords on the off-beats,
  * a rounded bass that waits for the second beat, rim clicks and a shaker instead of a snare, and a
  * breathy lead that floats a long tune over the top; the drops add a second pluck an octave up.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'luminous-tide-night-swim',

@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { exp, float, fract, int, mix, sin, smoothstep, step, uniformArray, vec3 } from 'three/tsl';
-import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, currents, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { EYE, addScaled3, direction, offAxis, type Vec3 } from './celestial';
 import { cast, gilt, goldSchema, hash, skyOf, tonesOf, type F, type V3, type V4 } from './shared';
 

@@ -1,6 +1,6 @@
 import { Color } from 'three/webgpu';
 import { float, length, mix, smoothstep, step, vec3 } from 'three/tsl';
-import { clearFront, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, currents, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { EYE, type Cave, type Hit } from './field';
 import { cast, echoLight, hollow, inSlices, pixelsAt, release, type F, type V3 } from './shared';
 

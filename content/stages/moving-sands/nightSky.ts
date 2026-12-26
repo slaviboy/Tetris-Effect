@@ -39,7 +39,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { colorUniform, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;

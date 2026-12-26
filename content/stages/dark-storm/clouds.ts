@@ -1,6 +1,6 @@
 import { ClampToEdgeWrapping, Data3DTexture, HalfFloatType, LinearFilter, LinearMipmapLinearFilter, RGFormat, RepeatWrapping, UnsignedByteType, type Texture } from 'three/webgpu';
 import { Break, Fn, If, Loop, acos, asin, atan, dot, exp, float, int, max, mix, rtt, smoothstep, texture3D, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { bakedNoise, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { ROOF, f, flashIn, gleam, hazeColour, risen, sideOf, sunDir, v2, v3, v4, type F, type Gale, type V2, type V3, type V4 } from './air';
 import { OPPOSITE, SHIP, toward } from './place';
 

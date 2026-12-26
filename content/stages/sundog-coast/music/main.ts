@@ -1,4 +1,4 @@
-import { beat, composition, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, melody, once, type PartGenerator } from '@game/sdk';
 
 /**
  * "Three Suns": diamond dust in dead calm air at forty below, and a low sun with a mock sun on
@@ -17,7 +17,7 @@ import { beat, composition, melody, once, type PartGenerator } from '@prismfall/
  * else keeps clear of the places where the tune had its notes, so that the hole has its shape. In
  * the last drop a flute draws a long arc overhead and the images close in, a sixteenth nearer with
  * every phrase, until for the last one all three strike as one.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The tune in four phrases of four bars: notes of two beats laid across the bars, three quick ones, and a breath. */

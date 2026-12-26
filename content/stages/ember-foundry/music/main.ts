@@ -1,6 +1,6 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
-/** "Anvil Pulse" — driving industrial techno for the forge. Original composition for Prismfall. */
+/** "Anvil Pulse" — driving industrial techno for the forge. Original composition for this game. */
 export default composition({
   id: 'ember-foundry-anvil-pulse',
   title: 'Anvil Pulse',

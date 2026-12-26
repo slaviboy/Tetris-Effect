@@ -1,6 +1,6 @@
 import { Color, Group, type Object3D } from 'three/webgpu';
 import { abs, clamp, exp, float, floor, fract, length, max, mix, pow, sin, smoothstep, step, vec3 } from 'three/tsl';
-import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, currents, dotCloud, floatUniform, scaledCount, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { settled } from './colony';
 import { answering, clearPulse, landingFrom, type Answers } from './echo';
 import { EYE } from './field';

@@ -1,6 +1,6 @@
 import { AdditiveBlending, Box3, Color, DynamicDrawUsage, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, Vector3, Vector4, type MeshStandardMaterial, type Object3D, type Texture } from 'three/webgpu';
 import { cameraPosition, cameraWorldMatrix, clamp, cross, dot, float, int, mix, mrt, normalMap, normalView, normalize, positionWorld, smoothstep, step, texture, transformDirection, uniform, uniformArray, vec2, vec4 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type ModelDots } from '@prismfall/sdk';
+import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes, type EnvFrame, type ModelDots } from '@game/sdk';
 import { throughNode } from './gas';
 import type { F, V3, V4 } from './optics';
 import { DEG, axes, fullness, holeSchema, placing, worldAt } from './view';

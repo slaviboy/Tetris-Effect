@@ -1,8 +1,8 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Caravan of Embers" — warm cinematic desert music in D Phrygian dominant: low drones, hand-drum
- * grooves, plucked strings and a slowly unfolding melody. Original composition for Prismfall.
+ * grooves, plucked strings and a slowly unfolding melody. Original composition for this game.
  */
 export default composition({
   id: 'moving-sands-caravan-of-embers',

@@ -1,7 +1,7 @@
 import { AnimationMixer, Group, MeshBasicNodeMaterial, Quaternion, SRGBColorSpace, Vector3, type AnimationAction, type AnimationClip, type Material, type Mesh, type Node, type Object3D, type Texture } from 'three/webgpu';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { attribute, dot, float, mix, normalWorld, positionWorld, smoothstep, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, bodyDots, floatUniform, noBloom, restOf, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, bodyDots, floatUniform, noBloom, restOf, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { clearAir, dawned, f, lightDir, releaseWood, seenAt, sideOf, smooth, tick, v3, veilLit, wake, woodOf } from './air';
 import { Giant, PACE } from './giant';
 import { EYE, GIANT, SCALE, WATER, worldOf } from './place';

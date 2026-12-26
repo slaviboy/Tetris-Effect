@@ -1,4 +1,4 @@
-import type { BurstParticle, ClearInfo, EffectContext, LineClearEffect } from '@prismfall/sdk';
+import type { BurstParticle, ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
 
 /**
  * Line clears of The Warden's Spire. Molten energy runs through each cleared row as a hot front

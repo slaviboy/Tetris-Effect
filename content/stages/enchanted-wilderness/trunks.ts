@@ -1,6 +1,6 @@
 import { DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, type BufferGeometry, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, cross, dot, mix, normalWorld, normalize, positionWorld, smoothstep, texture, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { calm, f, releaseWood, seenAt, tick, v3, v4, woodLit, woodOf } from './air';
 import { picture } from './pictures';
 import { shapeOf } from './shapes';

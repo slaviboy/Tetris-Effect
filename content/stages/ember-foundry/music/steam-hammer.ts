@@ -1,9 +1,9 @@
-import { bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Steam Hammer": a lurching 5/4 machine groove in G Phrygian at 112 BPM, grouped three plus two.
  * A driven kick and low hammer strikes, a resonant sequenced bass, tuned metal clanks and bursts of
- * steam; anvil strikes and a square lead take over at full pressure. Original composition for Prismfall.
+ * steam; anvil strikes and a square lead take over at full pressure. Original composition for this game.
  */
 export default composition({
   id: 'ember-foundry-steam-hammer',

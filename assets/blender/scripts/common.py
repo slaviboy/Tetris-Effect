@@ -1,4 +1,4 @@
-"""Shared helpers for Prismfall's Blender asset generators (run headless with Blender 5.x).
+"""Shared helpers for the Blender asset generators (run headless with Blender 5.x).
 
 Every generator is deterministic: running it again reproduces the same .blend and GLB files.
 """

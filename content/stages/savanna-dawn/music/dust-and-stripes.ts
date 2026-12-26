@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Dust and Stripes": one zebra's head comes up, and then the whole herd is running, G# dorian
@@ -9,7 +9,7 @@ import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
  * four. A whistle calls over the trot; at the gallop the xylophone stamps a tune of falling
  * triplets and landings, the second xylophone takes the six, the hand drums put two quick
  * strokes in front of the first and third beats, and at the last the whistle rides above it all
- * in long notes. Original composition for Prismfall.
+ * in long notes. Original composition for this game.
  */
 
 /** The bell: seven strokes over the twelve pulses (2 2 1 2 2 2 1), the first one high. */

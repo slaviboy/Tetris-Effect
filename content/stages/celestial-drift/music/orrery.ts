@@ -1,11 +1,11 @@
-import { arp, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Orrery": a brass model of the heavens, wound up and let go, Ab major in six at 108 BPM. A harp
  * turns one arpeggio per bar like the big wheel, a celesta plays the tune in long-short steps, and
  * the smaller wheels run at their own rates: a music box whose five notes take five bars to come
  * round, a sparkle that takes seven, ticks every five and seven sixteenths; a horn holds one note
- * a bar for the slow planets. Original composition for Prismfall.
+ * a bar for the slow planets. Original composition for this game.
  */
 
 /** The tune (8 bars: I IV V I, vi IV ii V): a long note and a short one, twice a bar. */

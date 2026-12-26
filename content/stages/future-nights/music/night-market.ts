@@ -1,11 +1,11 @@
-import { bassline, beat, composition, hold, melody, once, riff, stab, strum } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, riff, stab, strum } from '@game/sdk';
 
 /**
  * "Night Market": the stalls are open and everybody is out, F# dorian at 126 BPM. A kick on every
  * beat and an open hat between them, a bass that jumps the octave and waits a beat before it says
  * the rest, a guitar scratching sixteenths against a clavinet, and a horn section with one lick it
  * is very pleased with; the chorus lifts to the major chords and a lead sings over disco strings.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The horn lick (4 bars over i7 IV7 twice): a pickup, a held note, three notes up; then the answer from the top. */

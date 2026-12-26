@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { abs, cameraPosition, cos, dot, exp, float, floor, fract, length, log2, max, mix, normalize, positionGeometry, pow, screenCoordinate, sin, smoothstep, sqrt, step, varying, vec3, vec4 } from 'three/tsl';
-import { clearFront, clearFrontMotion, dotCloud, environmentUniforms, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, clearFrontMotion, dotCloud, environmentUniforms, floatUniform, frameUniforms, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { EDGE, GORGE, ICE, LAND_FAR, LEDGE, MARGIN, PERIOD, PIXEL, RIVER, VIEW, mixOf, regionAtNumber, onDam, rowsAt, shares, swellAt, toContour, toCrack, toRow, wallAway } from './country';
 import { EYE_LEVEL, glade, landGrid, onSnow } from './landMesh';
 import { countrySurface } from './landSurface';

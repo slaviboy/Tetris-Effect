@@ -1,12 +1,17 @@
 @echo off
-rem Prismfall launcher: serves the production build on http://localhost:4173 and opens it in
+rem Launcher of the game: serves the production build on http://localhost:4173 and opens it in
 rem Chrome (or Edge) app mode with its own profile, so saves stay separate from normal browsing.
 rem   Play.cmd            build once if needed, then play
 rem   Play.cmd --rebuild  rebuild first (after updating the game)
 setlocal
 cd /d "%~dp0"
 set "URL=http://localhost:4173/"
-set "PROFILE=%LOCALAPPDATA%\Prismfall\chrome-profile"
+set "PROFILE=%LOCALAPPDATA%\Tetris Effect\chrome-profile"
+rem Until December 2026 the game was called Prismfall: its profile, with the saves in it, moves along.
+rem While that profile is open it cannot be moved, and is used where it is.
+if not exist "%LOCALAPPDATA%\Tetris Effect\" if exist "%LOCALAPPDATA%\Prismfall\chrome-profile\" (
+  ren "%LOCALAPPDATA%\Prismfall" "Tetris Effect" 2>nul || set "PROFILE=%LOCALAPPDATA%\Prismfall\chrome-profile"
+)
 
 where node >nul 2>nul || (echo Node.js is required: https://nodejs.org/ & goto :fail)
 
@@ -17,12 +22,12 @@ if not exist node_modules\ (
 
 if /i "%~1"=="--rebuild" if exist dist\ rmdir /s /q dist
 if not exist dist\index.html (
-  echo Building Prismfall...
+  echo Building the game...
   call npm run build || goto :fail
 )
 
 rem Start the server unless one is already answering on the port.
-call :ping || start "Prismfall server" /min cmd /c "npx vite preview"
+call :ping || start "Tetris Effect server" /min cmd /c "npx vite preview"
 set /a tries=0
 :wait
 call :ping && goto :open

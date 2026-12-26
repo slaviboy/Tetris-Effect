@@ -1,6 +1,6 @@
 import { LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector4, type Node, type Texture } from 'three/webgpu';
 import { asin, atan, clamp, float, max, mix, mx_noise_float, sin, smoothstep, texture, uniform, vec2, vec3 } from 'three/tsl';
-import { z, type EnvironmentContext } from '@prismfall/sdk';
+import { z, type EnvironmentContext } from '@game/sdk';
 
 /**
  * Shared pieces of Tradewind Cove: the photograph's sun, the photographic environment map used for

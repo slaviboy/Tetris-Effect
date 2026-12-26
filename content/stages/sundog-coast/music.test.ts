@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type * as Sdk from '@prismfall/sdk';
-import type { PartGenerator, SectionSpec } from '@prismfall/sdk';
+import type * as Sdk from '@game/sdk';
+import type { PartGenerator, SectionSpec } from '@game/sdk';
 import track from './music/main';
 
 /** What a part was written from: the phrase or the pattern, and how many sixteenths it lasts. */
@@ -20,7 +20,7 @@ function lengthOf(phrase: string): number {
 }
 
 // Every melody and pattern keeps the text it was written from, so that the tests can count it.
-vi.mock('@prismfall/sdk', async (importOriginal) => {
+vi.mock('@game/sdk', async (importOriginal) => {
   const sdk = await importOriginal<typeof Sdk>();
   const melody: typeof sdk.melody = (phrase, opts) => Object.assign(sdk.melody(phrase, opts), { text: phrase, sixteenths: lengthOf(phrase) });
   const beat: typeof sdk.beat = (pattern, opts) => Object.assign(sdk.beat(pattern, opts), { text: pattern, sixteenths: pattern.replace(/[\s|]/g, '').length });

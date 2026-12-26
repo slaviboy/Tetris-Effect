@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Reef Rush Hour": dusk on the reef, when the day fish hurry home and the night fish come out,
@@ -6,7 +6,7 @@ import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfa
  * bounces from root to fifth to octave under an iron bell, shakers and two small drums, a flute
  * sings the verse off the beat, and when the whole reef is on the move a horn section answers the
  * chorus with the one lick it knows. In the middle the cleaner station is open and only the two
- * guitars talk. Original composition for Prismfall.
+ * guitars talk. Original composition for this game.
  */
 
 /** The high guitar: three hits in the space of two beats, twice a bar; two shapes that alternate. */

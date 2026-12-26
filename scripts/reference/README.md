@@ -8,7 +8,7 @@ Tools for studying the installed reference game on this machine. They were used 
 | `te.ps1` | Small front end: `-Cmd audio`, `keys`, `focus`, `shot`. |
 | `record.ps1` | Records the screen (ffmpeg `ddagrab`) and the system audio together, optionally while `bot.py` plays. Desktop Duplication drops when the game reloads, so the video is taken in segments with their wall-clock starts. |
 | `bot.py` | Plays for observation. It reads the well from the screen at 20 Hz (cropped and averaged to one pixel per cell), recognises the falling piece by its shape and places it with a height and holes heuristic. Its cell thresholds suit bright, saturated blocks; stages whose blocks darken towards the bottom need other thresholds (arguments 6 and 7). |
-| `analyze.py` | Background motion and brightness against the audio for the recorded segments (the study's measurements). For Prismfall's own clips, use `scripts/music_coupling.py`. |
+| `analyze.py` | Background motion and brightness against the audio for the recorded segments (the study's measurements). For the game's own clips, use `scripts/music_coupling.py`. |
 
 Typical session (PowerShell, with the game running):
 

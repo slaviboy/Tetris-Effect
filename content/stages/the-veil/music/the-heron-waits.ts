@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "The Heron Waits": five beats to the bar, three and then two, C dorian at 104 BPM. A low harp
  * steps through the shallows on the same five notes, a thumb piano answers in the gaps and frogs
  * plop in pairs; a flute calls, finds its tune and, when the bird finally opens its wings,
  * carries it up over strings while something far larger sounds a horn out in the mist. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** The gait: root, fifth, tenth, octave, seventh; two steps, a pause, a quick one, and two more. */

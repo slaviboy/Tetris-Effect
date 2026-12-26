@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Eye of the Storm": G harmonic minor at 84 BPM, more motion than Black Squall. A filtered
@@ -7,7 +7,7 @@ import { arp, bassline, beat, composition, hold, melody, once, stab } from '@pri
  * and a dark choir open the drops, low brass-like stabs push the builds, and a gliding lead with
  * the raised seventh of the harmonic minor rises over them. The bridge drops to drone, bell and
  * ostinato alone, the calm at the centre, before the second wall of the storm. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 export default composition({
   id: 'dark-storm-eye-of-the-storm',

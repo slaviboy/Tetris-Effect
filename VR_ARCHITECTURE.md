@@ -1,6 +1,6 @@
-# Prismfall VR architecture
+# VR architecture
 
-Prismfall supports WebXR `immersive-vr`. Entering VR changes how the game is presented, never the game itself. This document explains how that works. Player settings are covered in VR_SETTINGS.md and testing in VR_TESTING.md.
+The game supports WebXR `immersive-vr`. Entering VR changes how the game is presented, never the game itself. This document explains how that works. Player settings are covered in VR_SETTINGS.md and testing in VR_TESTING.md.
 
 ## Files
 

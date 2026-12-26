@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { horizonDisc } from './disc';
 import { horizonDust } from './dust';
 import { horizonRocks } from './rocks';

@@ -17,7 +17,7 @@ interface FftTradeoff {
   bassRiseMs: number;
 }
 
-type Hooks = { __PRISMFALL__: { labProfile: () => Promise<{ profilePaths: (s: number) => Promise<{ runs: PathRun[]; fft: FftTradeoff[] }> }> } };
+type Hooks = { __GAME__: { labProfile: () => Promise<{ profilePaths: (s: number) => Promise<{ runs: PathRun[]; fft: FftTradeoff[] }> }> } };
 
 /**
  * Worklet vs. analyser path and long-FFT-size profiling over the rhythmic corpus styles.
@@ -26,7 +26,7 @@ type Hooks = { __PRISMFALL__: { labProfile: () => Promise<{ profilePaths: (s: nu
 test('analysis path profiling: the default (worklet, 4096) is at least as accurate as the alternatives', async ({ page }) => {
   test.setTimeout(300_000);
   await openMenu(page);
-  const result = await page.evaluate(async () => (await (window as unknown as Hooks).__PRISMFALL__.labProfile()).profilePaths(16));
+  const result = await page.evaluate(async () => (await (window as unknown as Hooks).__GAME__.labProfile()).profilePaths(16));
   mkdirSync('test-results', { recursive: true });
   writeFileSync('test-results/analysis-profile.json', JSON.stringify(result, null, 2));
 

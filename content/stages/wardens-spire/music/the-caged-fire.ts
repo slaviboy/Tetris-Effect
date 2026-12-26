@@ -1,11 +1,11 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "The Caged Fire": a passacaglia, F harmonic minor in three at 84 BPM. An organ pedal walks the
  * same eight notes down the scale from start to finish, and each time round something more is
  * built on them: a harp, a flute with the tune, strings turning like the stone rings, then the
  * full organ with brass, choir and kettledrums; it burns down to flute and harp once, and comes
- * back larger. Original composition for Prismfall.
+ * back larger. Original composition for this game.
  */
 
 /** The ground (8 bars): the whole scale downward from the keynote, then the dominant. */

@@ -49,7 +49,7 @@ async function ensureServer(): Promise<ChildProcess | null> {
   throw new Error('preview server did not start');
 }
 
-const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: unknown } }).__PRISMFALL__.shell, a), { e: expr, a: arg });
+const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __GAME__: { shell: unknown } }).__GAME__.shell, a), { e: expr, a: arg });
 
 /**
  * Replaces the board with a played-looking stack: two garbage rows, `n` rows full except the right

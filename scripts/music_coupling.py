@@ -1,6 +1,6 @@
 """
 How a world's background moves with its music, measured from a recording with sound (the method of
-BACKGROUND_VISUAL_REFERENCE.md §2, so Prismfall's worlds can be compared with the reference).
+BACKGROUND_VISUAL_REFERENCE.md §2, so our worlds can be compared with the reference).
 
 For background regions left and right of the board (the board and HUD columns are left out) it
 takes, at 30 Hz, the mean brightness and the motion energy (mean absolute frame difference), and

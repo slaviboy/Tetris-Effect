@@ -1,5 +1,5 @@
 import { exp, float, mix, pow, sin, smoothstep, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, clearFront, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { bakedNoise, clearFront, dotCloud, floatUniform, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { clock, gustNode, LAMPLIGHT, lampsNode, now, once, rgb, tint, under } from './nodes';
 import { dewLines, glitterPlaces } from './placing';
 import { as, landOf, valley, type F, type V3 } from './valley';

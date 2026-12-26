@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Beacon Fire": the watch is called out, C minor at 126 BPM. War drums in a dotted march, low
  * brass in open fifths, a choir on the off-phrases and strings sawing eighth notes underneath; the
  * theme climbs the scale one step per phrase and the last drop sets it an octave higher over the
- * full ranks. Original composition for Prismfall.
+ * full ranks. Original composition for this game.
  */
 export default composition({
   id: 'wardens-spire-beacon-fire',

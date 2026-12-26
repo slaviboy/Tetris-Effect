@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Group, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
 import { dot, float, mix, normalWorld, normalize, positionWorld, sin, smoothstep, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, clearFrontMotion, disposeKinds, floatUniform, linear, modelCopies, modelKinds, noBloom, z, type ComponentFactory, type CopySurface, type ModelCopies, type ModelKind } from '@prismfall/sdk';
+import { asShown, bakedNoise, clearFrontMotion, disposeKinds, floatUniform, linear, modelCopies, modelKinds, noBloom, z, type ComponentFactory, type CopySurface, type ModelCopies, type ModelKind } from '@game/sdk';
 import { EYE, f, nearLit, releaseValley, sideOf, tick, v3, valleyOf, type F, type V3 } from './air';
 import { BANK, POINT, TONGUE, banksAlong, groundAt, spruces, tufts } from './land';
 import { LAKE } from './place';

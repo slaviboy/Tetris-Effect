@@ -22,7 +22,7 @@ for (const part of PARTS) test(`stage load/unload cycles return GPU memory to ba
   test.setTimeout(120_000 + ids.length * (CYCLES + 1) * 5_000);
   const settle = async (): Promise<MemoryInfo> => {
     await page.evaluate(async () => {
-      const h = (window as unknown as { __PRISMFALL__: { shell: { renderSystem: { environments: { deactivate(s: number): void; clearCache(): void; activeCount: number } } } } }).__PRISMFALL__;
+      const h = (window as unknown as { __GAME__: { shell: { renderSystem: { environments: { deactivate(s: number): void; clearCache(): void; activeCount: number } } } } }).__GAME__;
       const env = h.shell.renderSystem.environments;
       env.deactivate(0.001);
       // The fade-out finishes on the next rendered frame, which can wait for a world's first shader
@@ -36,7 +36,7 @@ for (const part of PARTS) test(`stage load/unload cycles return GPU memory to ba
   };
   const visitAll = async (): Promise<void> => {
     for (const id of ids) {
-      const ok = await page.evaluate((stageId) => (window as unknown as { __PRISMFALL__: { shell: { stageManager: { show(id: string, o: unknown): Promise<boolean> } } } }).__PRISMFALL__.shell.stageManager.show(stageId, { transition: 0 }), id);
+      const ok = await page.evaluate((stageId) => (window as unknown as { __GAME__: { shell: { stageManager: { show(id: string, o: unknown): Promise<boolean> } } } }).__GAME__.shell.stageManager.show(stageId, { transition: 0 }), id);
       expect(ok, id).toBe(true);
       await page.waitForTimeout(120);
       await collectGarbage(page);

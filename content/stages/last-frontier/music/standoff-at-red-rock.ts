@@ -1,11 +1,11 @@
-import { bassline, beat, composition, hold, melody, once, riff, stab, strum } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, riff, stab, strum } from '@game/sdk';
 
 /**
  * "Standoff at Red Rock": two shadows and a long street, C# harmonic minor at 100 BPM. A bell, a
  * low twanging guitar with the tune and nothing else for a while; a whistle takes it up over a
  * slow strum and a far snare, the drums find the gallop, and a trumpet rides out over cellos,
  * shouted voices and a tremolo guitar. It stops dead for the wind once, and then somebody draws.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The lonely tune (8 bars: i i VI V, i iv V i): up a fifth and hold, then the turn around the fifth. */

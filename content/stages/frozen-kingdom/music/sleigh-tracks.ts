@@ -1,9 +1,9 @@
-import { arp, beat, composition, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Sleigh Tracks": a brisk trot across the frozen lake, Bb major at 118 BPM. Plucked strings step
  * out a walking figure, jingles ride every eighth, bells ring the tune and a choir warms the
- * second half; the horns join for the last run home. Original composition for Prismfall.
+ * second half; the horns join for the last run home. Original composition for this game.
  */
 export default composition({
   id: 'frozen-kingdom-sleigh-tracks',

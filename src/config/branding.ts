@@ -1,6 +1,6 @@
-/** Product identity in one place — rename the game by editing this file. */
+/** The game's name in one place. What cannot read it carries its own: index.html, package.json, Play.cmd, README.md. */
 export const BRAND = {
-  title: 'Prismfall',
+  title: 'Tetris Effect',
   tagline: 'Falling light, shaped by music',
-  slug: 'prismfall',
+  slug: 'tetris-effect',
 } as const;

@@ -222,7 +222,7 @@ export function createHotContext() { return { data: {}, accept() {}, acceptExpor
 export class ErrorOverlay extends HTMLElement {}
 `;
 
-const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __PRISMFALL__: { shell: unknown } }).__PRISMFALL__.shell, a), { e: expr, a: arg });
+const shell = (page: Page) => (expr: string, arg: unknown = null) => page.evaluate(({ e, a }) => new Function('s', 'a', `return (${e})(s, a)`)((window as unknown as { __GAME__: { shell: unknown } }).__GAME__.shell, a), { e: expr, a: arg });
 
 const server = await ensureServer();
 const browser = await chromium.launch({
@@ -243,14 +243,14 @@ try {
   await page.getByTestId('main-menu').waitFor({ timeout: 120_000 });
   // Without a game the world itself is to stand behind the menu, not its picture.
   await page.evaluate((live) => {
-    const h = (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__;
     h.updateSection('interface', { liveWorldPreviews: live });
   }, !has('game'));
   for (const pair of opt('set', '').split(',').filter(Boolean)) {
     const [path, raw = ''] = pair.split('=');
     const [section, key] = (path as string).split('.');
     const value = raw === 'true' ? true : raw === 'false' ? false : raw !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
-    await page.evaluate(([sec, k, v]) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection(sec as string, { [k as string]: v }), [section, key, value]);
+    await page.evaluate(([sec, k, v]) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection(sec as string, { [k as string]: v }), [section, key, value]);
   }
   const run = shell(page);
   mkdirSync(outDir, { recursive: true });

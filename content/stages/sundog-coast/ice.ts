@@ -26,7 +26,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 import { CARVED_FROM, CARVED_TO, ICE_DEFAULTS, IceField, LEADS, RIDGES, zLead, zRidge } from './iceField';
 import { Landings, turningOf } from './motion';
 import { DEG, EYE } from './optics';

@@ -1,5 +1,5 @@
 import { cos, exp, float, floor, mix, pow, sin, smoothstep, vec3 } from 'three/tsl';
-import { z } from '@prismfall/sdk';
+import { z } from '@game/sdk';
 import { as, smooth, type F, type V3 } from './sheet';
 
 /**

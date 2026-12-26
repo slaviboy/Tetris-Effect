@@ -1,6 +1,6 @@
 import { AdditiveBlending, Group, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, Vector4 } from 'three/webgpu';
 import { cameraPosition, clamp, cos, exp, float, floor, fract, instancedBufferAttribute, length, mix, sin, sqrt, step, texture, uniformArray, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { clearFrontMotion, currents, floatUniform, noBloom, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { clearFrontMotion, currents, floatUniform, noBloom, seeded, z, type ComponentFactory } from '@game/sdk';
 import { DEG, lerp } from './basin';
 import { inAir } from './ground';
 import { zHours } from './hours';

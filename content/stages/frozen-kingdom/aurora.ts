@@ -1,5 +1,5 @@
 import { float, length, max, min, mix, smoothstep, sqrt, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, linear } from '@prismfall/sdk';
+import { bakedNoise, linear } from '@game/sdk';
 import { f, v2, v3, type F, type Gorge, type V2, type V3 } from './air';
 
 /**

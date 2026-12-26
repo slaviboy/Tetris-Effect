@@ -1,6 +1,6 @@
 import { Group, type Material, type Mesh } from 'three/webgpu';
 import { dot, float, max, mix, normalize, smoothstep, vec3 } from 'three/tsl';
-import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, z, type ComponentFactory, type CopySurface } from '@prismfall/sdk';
+import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, z, type ComponentFactory, type CopySurface } from '@game/sdk';
 import { EYE, ICE, f, gorgeOf, nearLit, releaseGorge, running, sideOf, tick, v3, type V3 } from './air';
 import { BERG, FRONT, bergAt, placeOf } from './land';
 

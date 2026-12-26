@@ -1,6 +1,6 @@
 # Content guide
 
-How to add a world (a stage) to Prismfall without touching engine code. Folded Sky (`content/stages/folded-sky/`) was added this way as a scalability test: every file it needs lives in its own folder, and no file under `src/` was changed for it. This guide uses it as the worked example from start to finish.
+How to add a world (a stage) to the game without touching engine code. Folded Sky (`content/stages/folded-sky/`) was added this way as a scalability test: every file it needs lives in its own folder, and no file under `src/` was changed for it. This guide uses it as the worked example from start to finish.
 
 For the richest data-only example, read `content/stages/moving-sands/stage.json`: procedural dunes (`terrain`), Blender ruins snapped to the dunes (`gltfScene`), a camel caravan built from a Blender model and rig (`creatureHerd`), a themed line clear (`sandSpiral`) and a themed entrance (`sand`). Moving Sands has no `scatter` layer (instanced props of the project's own kit); real trees, stones and houses are copies of real models ("Copies of real models" in section 9). Its far background is the one part that is not data-only: the stage module (`content/stages/moving-sands/stage.ts`) registers `sandsNightSky` (a generated night sky: airglow, a Milky Way with dust lanes, coloured twinkling stars, the slow turn of the sky) and `sandsFarDunes` (receding ridgelines of a generated dune sea, scanned kopjes and spindrift), with the dune geometry in plain TypeScript in `duneField.ts`.
 
@@ -75,16 +75,16 @@ content/stages/folded-sky/
 
 ## 3. What content may import
 
-`stage.ts` and `music/*.ts` may import only the public Content SDK (`@prismfall/sdk`) and three.js. `eslint.config.js` enforces this for `content/**/*.ts`:
+`stage.ts` and `music/*.ts` may import only the public Content SDK (`@game/sdk`) and three.js. `eslint.config.js` enforces this for `content/**/*.ts`:
 
 ```js
 'no-restricted-imports': ['error', {
   patterns: [{ group: ['../../src/*', '../../../src/*', '**/src/**', '@/*'],
-               message: 'Content may only import @prismfall/sdk, three and three/tsl.' }],
+               message: 'Content may only import @game/sdk, three and three/tsl.' }],
 }],
 ```
 
-The rule blocks anything that reaches into `src/`; it does not list allowed modules. three.js entry points are therefore fine: Folded Sky imports node materials from `three/webgpu` and TSL functions from `three/tsl`. `@prismfall/sdk` is an alias for `src/sdk/index.ts`, configured in `vite.config.ts`, `vitest.config.ts` and `tsconfig.app.json`.
+The rule blocks anything that reaches into `src/`; it does not list allowed modules. three.js entry points are therefore fine: Folded Sky imports node materials from `three/webgpu` and TSL functions from `three/tsl`. `@game/sdk` is an alias for `src/sdk/index.ts`, configured in `vite.config.ts`, `vitest.config.ts` and `tsconfig.app.json`.
 
 The SDK exports:
 
@@ -224,7 +224,7 @@ The top of Folded Sky's manifest:
 | `unlock` | No longer read: every world is always open (section 10). Still parsed, so older manifests stay valid; default `{ "type": "always" }`. |
 | `thumbnail` | Stage-relative image path. |
 | `requires` | `sdk` range (default `^1.0.0`) and `components` (list). |
-| `placeholder` | Marks unfinished content; validation warns, and release builds (`PRISMFALL_RELEASE=1`) fail the content test. |
+| `placeholder` | Marks unfinished content; validation warns, and release builds (`GAME_RELEASE=1`) fail the content test. |
 
 A search of `src/` found no code that reads `tags`, `intensity`, `recommendedQuality`, `palette.pieceTint`, `effects.landing` or `requires.components`. The schema accepts these fields and gives them defaults, but they have no effect today.
 
@@ -619,14 +619,14 @@ A `model` layer whose `render` is `"particles"` or `"surface"` is drawn as the m
 }
 ```
 
-A track has `id`, `title`, `kind` (`composition` or `file`), `src`, optional `meta` (file tracks) and `artist` (default `Prismfall`). Keep `music.bpm` equal to the default track's tempo. It is the fallback tempo when the composition cannot be loaded. Give any other track whose tempo differs its own `bpm`, which the Music Room and world selection show. `content.test.ts` checks that each composition's `id` and `bpm` match its entry.
+A track has `id`, `title`, `kind` (`composition` or `file`), `src`, optional `meta` (file tracks) and `artist`. Keep `music.bpm` equal to the default track's tempo. It is the fallback tempo when the composition cannot be loaded. Give any other track whose tempo differs its own `bpm`, which the Music Room and world selection show. `content.test.ts` checks that each composition's `id` and `bpm` match its entry.
 
 ### Composition tracks
 
 A composition module default-exports `composition({ … })` (`src/audio/sequencer/composition.ts`). The synthesizer in `src/audio/synth/instruments.ts` plays it live; nothing is pre-rendered. Abridged from `content/stages/folded-sky/music/main.ts`:
 
 ```ts
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 export default composition({
   id: 'folded-sky-paper-wind',
@@ -742,7 +742,7 @@ A stage module default-exports `defineStage({ sdkVersion, register(sdk) })`. `re
 ```ts
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import { attribute, cos, float, instancedBufferAttribute, sin, vec3, vec4 } from 'three/tsl';
-import { defineStage, floatUniform, makeRecipeEffect, seeded, z, zColor, zVec3, type ComponentFactory, type TransitionEffect } from '@prismfall/sdk';
+import { defineStage, floatUniform, makeRecipeEffect, seeded, z, zColor, zVec3, type ComponentFactory, type TransitionEffect } from '@game/sdk';
 
 const craneSchema = z.object({
   count: z.number().int().min(1).max(600).default(80),
@@ -947,7 +947,7 @@ const dome = reliefDome(relief, (point, dir) => {
 
 A place that is lit by what burns in it, with soft shadows from every flame, for the price of reading a few numbers: the light is worked out once, off line, and the level only says how strong each fire burns just now. Ember Foundry is the example, and its tools take any scanned room.
 
-1. **`place.ts`** says in the room's own metres where the viewer, the machines, the lights and the door are. Both the builder and the shaders read it, so it must not import `@prismfall/sdk`.
+1. **`place.ts`** says in the room's own metres where the viewer, the machines, the lights and the door are. Both the builder and the shaders read it, so it must not import `@game/sdk`.
 2. **`scripts/build-forge.ts`** cuts the scans down to what is seen from there (`hall`, then one step a machine), takes the daylight of the photographs out of their colours, and keeps what a machine loses of its shape as a picture of its surface.
 3. **`light`** follows rays from every corner to every lamp, and once more to the walls that throw light back (`scripts/light.ts`, about half a minute in several threads). `GROUPS` in `place.ts` names the lights that burn on their own: up to eight, stored as two times four bytes at every corner.
 4. **The level** multiplies each group by its colour of the moment (`air.ts`: `glow`, one colour a group) and adds what a fire close by does to the relief of a surface. A clear that lets the fires flare from near to far, or iron that lights up under the hammer, are then a few numbers a frame.
@@ -963,7 +963,7 @@ A place that is lit by what burns in it, with soft shadows from every flame, for
 For a place that somebody has photographed from the air: its shape and its colours come from the scan, the country round it from public heights, and the light it throws on that country is worked out once. Ember Core is the example: the first night of the volcano at Geldingadalir in Iceland.
 
 1. **Heights from outside the United States.** `scripts/geotiff.ts` opens a map of many gigabytes on a public server and fetches only the window you need: `await (await HeightMap.open(onServer(url))).window(east, north, half)`, in the metres of the map's own projection. ArcticDEM has nearly all land north of 60° N, all of Iceland, Greenland and Alaska, at 2 m, under CC BY 4.0; many countries publish finer or older maps of their own. Look the licence up in the record of the map itself, and copy the words of thanks it asks for.
-2. **`place.ts`** says in the place's own metres where the viewer stands and which way they look. The builder and the shaders both read it, so it must not import `@prismfall/sdk`. `node scripts/build-eruption.ts look <name>:<x>,<z>,<up>:<bearing>` draws a quick picture from anywhere: choose the view before anything is built.
+2. **`place.ts`** says in the place's own metres where the viewer stands and which way they look. The builder and the shaders both read it, so it must not import `@game/sdk`. `node scripts/build-eruption.ts look <name>:<x>,<z>,<up>:<bearing>` draws a quick picture from anywhere: choose the view before anything is built.
 3. **`maps`** lays the scan out from above, as pictures the ground is painted with: how hot (`heat.webp`), the ground without the glow (`ground.webp`), which way things flow and when they get there (`flow.png`), slopes and the shadow of the sun (`shape.webp`), the light of the lava (`light.webp`).
 4. **`land`** makes the country one mesh, as the eye sees it: as fine as a few points of the screen everywhere, 11 km to every side in 178,000 triangles (`fanOf`). It holds from where the viewer stands and some metres around.
 
@@ -1223,9 +1223,9 @@ Record the origin of every file in the stage folder in `assets.json`. Folded Sky
 ```json
 {
   "files": [
-    { "path": "stage.ts", "license": "Original work for Prismfall", "author": "Prismfall", "source": "authored", "purpose": "SDK module: paper cranes, fold-into-cranes clear, paper-fold transition" },
-    { "path": "music/main.ts", "license": "Original work for Prismfall", "author": "Prismfall", "source": "authored", "purpose": "Paper Wind composition" },
-    { "path": "previews/thumb.jpg", "license": "Original work for Prismfall", "author": "Prismfall", "source": "generated by npm run content:thumbnails", "purpose": "world artwork" }
+    { "path": "stage.ts", "license": "Original work for this project", "author": "This project", "source": "authored", "purpose": "SDK module: paper cranes, fold-into-cranes clear, paper-fold transition" },
+    { "path": "music/main.ts", "license": "Original work for this project", "author": "This project", "source": "authored", "purpose": "Paper Wind composition" },
+    { "path": "previews/thumb.jpg", "license": "Original work for this project", "author": "This project", "source": "generated by npm run content:thumbnails", "purpose": "world artwork" }
   ]
 }
 ```
@@ -1262,7 +1262,7 @@ This runs `vitest run src/stages/content.test.ts`. `npm run build` runs it first
 - every layer that uses a built-in component has params that parse against that component's schema;
 - every shared reactivity profile matches the profile schema;
 - the Voyage campaign is valid and every leg names an available stage;
-- with `PRISMFALL_RELEASE=1`, no stage is marked `placeholder`.
+- with `GAME_RELEASE=1`, no stage is marked `placeholder`.
 
 The full suite (`npm test`) also runs `src/stages/assetLicenses.test.ts`.
 

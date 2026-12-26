@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Afterglow District": original night-city electronica in F minor. A deep sub-and-saw bass,

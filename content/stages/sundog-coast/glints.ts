@@ -1,5 +1,5 @@
 import { cameraPosition, clamp, cos, cross, dot, float, floor, fract, int, length, max, min, mix, normalize, sin, step, vec2, vec3 } from 'three/tsl';
-import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { clearFront, currents, dotCloud, environmentUniforms, floatUniform, scaledCount, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { SHARES, growCrystals } from './crystals';
 import { turningOf } from './motion';
 import { ARCS, DEG, ICE_RED, ICE_VIOLET, type Arc } from './optics';

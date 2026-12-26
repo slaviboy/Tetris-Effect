@@ -1,4 +1,4 @@
-import { composition, melody, type PartGenerator } from '@prismfall/sdk';
+import { composition, melody, type PartGenerator } from '@game/sdk';
 
 /**
  * "The Trees Are Breathing": a cold forest under a million closed wings, C# lydian, six eighths to
@@ -14,7 +14,7 @@ import { composition, melody, type PartGenerator } from '@prismfall/sdk';
  * backwards, and only breaths out), and in the night one tree is left: one breath, four voices, a
  * chord that opens from a single note and folds up again. In the last flight a flute follows the
  * tune a bar behind, and at the end the wings settle in smaller and smaller groups.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 type Note = ReturnType<PartGenerator>[number];

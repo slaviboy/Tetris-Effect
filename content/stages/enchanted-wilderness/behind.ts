@@ -1,6 +1,6 @@
 import { BufferAttribute, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, MeshBasicNodeMaterial, NormalBlending } from 'three/webgpu';
 import { attribute, float, mix, mrt, normalize, positionGeometry, positionWorld, sqrt, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, seeded, z, type ComponentFactory } from '@game/sdk';
 import { calm, f, releaseWood, seenAt, tick, v2, v3, v4, woodLit, woodOf } from './air';
 import { picture } from './pictures';
 import { BACK, EYE, FLOOR, ROUND, SCALE, TRUNKS, groundAt, offRound, type Spot } from './place';

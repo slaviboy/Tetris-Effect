@@ -1,4 +1,4 @@
-import { z } from '@prismfall/sdk';
+import { z } from '@game/sdk';
 
 /**
  * What happens in the valley and when (pure TypeScript, tested in director.test.ts): the rain

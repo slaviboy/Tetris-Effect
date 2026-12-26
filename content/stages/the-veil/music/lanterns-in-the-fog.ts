@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Lanterns in the Fog": A minor at 72 BPM, with more motion than the main theme. A muted piano
@@ -6,7 +6,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * and suspended chords; a slow, heavy drum pattern sounds like something enormous walking far
  * away, two steps and a pause. A gliding lead sings a long falling line, glass bells answer it,
  * and in the last section a choir and a widening arpeggio open the harmony to the major sixth chord
- * before it all settles back to the ostinato. Original composition for Prismfall.
+ * before it all settles back to the ostinato. Original composition for this game.
  */
 export default composition({
   id: 'the-veil-lanterns',

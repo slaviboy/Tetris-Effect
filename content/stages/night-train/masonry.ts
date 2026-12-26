@@ -1,6 +1,6 @@
 import { Group, LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader, type Texture } from 'three/webgpu';
 import { cameraPosition, cos, exp, float, floor, fract, max, mix, normalize, sin, smoothstep, step, texture, vec2, vec3 } from 'three/tsl';
-import { disposeKinds, environmentUniforms, modelCopies, modelKinds, type CopyNodes, type EnvironmentContext } from '@prismfall/sdk';
+import { disposeKinds, environmentUniforms, modelCopies, modelKinds, type CopyNodes, type EnvironmentContext } from '@game/sdk';
 import { asMeant, asShown, as, type F, type Line, type V3 } from './shared';
 
 /**

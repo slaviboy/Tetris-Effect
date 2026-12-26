@@ -1,4 +1,4 @@
-import { z } from '@prismfall/sdk';
+import { z } from '@game/sdk';
 import type { LandShape } from './terraces';
 
 const pair = (l: number, r: number) => z.tuple([z.number(), z.number()]).default([l, r]);

@@ -1,4 +1,4 @@
-import { beat, composition, melody, riff } from '@prismfall/sdk';
+import { beat, composition, melody, riff } from '@game/sdk';
 
 /**
  * "Slower Near the Edge": F phrygian at 130, and time that stretches as you fall. One figure of
@@ -14,7 +14,7 @@ import { beat, composition, melody, riff } from '@prismfall/sdk';
  * two tunes of the piece turn out to fit each other. The flat second is its gravity: the tune and
  * every round of the bass come to rest by falling from it. The end is weightless: no drums, the
  * figure in half notes, the first five notes of the tune spread over eight bars. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 
 /** The figure: F minor, D flat, B flat minor and G flat, four notes each, the lowest note a third further down every time. */

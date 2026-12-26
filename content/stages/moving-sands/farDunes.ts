@@ -26,7 +26,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, noBloom, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, noBloom, seeded, z, zColor, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { buildDuneMesh, createDuneField, type DuneField } from './duneField';
 
 type F = Node<'float'>;

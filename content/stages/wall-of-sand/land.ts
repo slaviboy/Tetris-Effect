@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector4, type Texture } from 'three/webgpu';
 import { cameraPosition, exp, float, int, length, max, mix, normalize, normalWorld, positionWorld, sin, smoothstep, texture, uniformArray, vec2, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, clearFront, clearFrontMotion, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, clearFront, clearFrontMotion, floatUniform, noBloom, z, zColor, type ComponentFactory } from '@game/sdk';
 import { landHeight } from './relief';
 import { SHADED } from './shade';
 import { dropShade, shadePicture } from './shadows';

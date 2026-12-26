@@ -1,6 +1,6 @@
 import { BufferGeometry, Color, DataTexture, DoubleSide, Group, LinearFilter, Matrix3, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, RedFormat, SkinnedMesh, Vector3, Vector4, type BufferAttribute, type Node, type Object3D } from 'three/webgpu';
 import { abs, cross, dFdx, dFdy, dot, float, instanceIndex, int, length, mix, normalize, positionWorld, pow, sign, sin, smoothstep, step, texture, uniformArray, varying, vec2, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zVec3, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
+import { clearFront, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, zVec3, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@game/sdk';
 import { litAt } from './colony';
 import { answering } from './echo';
 import { EYE, type Hit } from './field';

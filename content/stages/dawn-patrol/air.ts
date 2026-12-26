@@ -1,6 +1,6 @@
 import { DataTexture, DataUtils, Group, HalfFloatType, LinearFilter, RGBAFormat, RepeatWrapping, Vector2, Vector3, Vector4, type Node } from 'three/webgpu';
 import { uniform, uniformArray } from 'three/tsl';
-import { floatUniform, z, type ComponentFactory, type EnvFrame, type EnvironmentContext, type GroundField, type StageGameEvent } from '@prismfall/sdk';
+import { floatUniform, z, type ComponentFactory, type EnvFrame, type EnvironmentContext, type GroundField, type StageGameEvent } from '@game/sdk';
 import { HOURS, Palette, clamp01, ease, hourSchema, lerp, skyDirection, type HourColor } from './hours';
 import { buildRelief } from './relief';
 

@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Hanami Drums": a festive blossom-viewing drum procession in the F yo scale at 116 BPM. A big
  * drum and a tight high drum lead a straight taiko groove with a shamisen-like riff and a bright
  * bamboo-flute melody, crowned by bursts of cymbal and sparkling bells.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'ancient-garden-hanami-drums',

@@ -1,9 +1,9 @@
-import { arp, beat, composition, hold, melody, riff, strum } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff, strum } from '@game/sdk';
 
 /**
  * "Campfire Embers": a slow waltz in A minor at 66 BPM, out past the last fence. One guitar picks
  * the chords, a reed organ carries a tune that keeps coming back to the same sad note, and a low
- * drum falls once a bar like a horse shifting its weight. Original composition for Prismfall.
+ * drum falls once a bar like a horse shifting its weight. Original composition for this game.
  */
 export default composition({
   id: 'last-frontier-campfire-embers',

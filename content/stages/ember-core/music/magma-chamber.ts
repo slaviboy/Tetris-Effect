@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Magma Chamber": heavy and slow in G minor at 100 BPM, the drums in half time. A long sub note
  * swells under each bar like rock giving way, brass answers in low fifths, a cinquillo of hot
- * metal ticks over it and a square lead bends upward through the drops. Original composition for Prismfall.
+ * metal ticks over it and a square lead bends upward through the drops. Original composition for this game.
  */
 export default composition({
   id: 'ember-core-magma-chamber',

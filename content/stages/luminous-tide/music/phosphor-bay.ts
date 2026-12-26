@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Phosphor Bay": a warm bossa groove in F major at 124 BPM for a glowing twilight shore. Nylon-like
  * comping on major-seventh chords, a root-and-fifth bass, rim clave and brushed shakers carry a
  * flute melody; vibraphone, strings and glimmering bells rise with the tide.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'luminous-tide-phosphor-bay',

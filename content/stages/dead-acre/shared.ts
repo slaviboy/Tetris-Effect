@@ -1,6 +1,6 @@
 import { ClampToEdgeWrapping, DataTexture, LinearFilter, RepeatWrapping, RGBAFormat, SRGBColorSpace, UnsignedByteType, Vector4, type Node } from 'three/webgpu';
 import { asin, atan, cameraPosition, clamp, exp, float, int, length, mx_noise_float, positionWorld, select, smoothstep, step, texture, uniformArray, vec2, vec3 } from 'three/tsl';
-import { z, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { z, type EnvironmentContext, type GroundField } from '@game/sdk';
 
 /**
  * Pieces the Dead Acre components share: the photo backdrop (for fog that matches what is behind a

@@ -1,4 +1,4 @@
-import type { PartGenerator } from '@prismfall/sdk';
+import type { PartGenerator } from '@game/sdk';
 
 /** What the tracks of Morning on Mars share: parts written in the names of their notes, for harmony that leaves the scale. */
 

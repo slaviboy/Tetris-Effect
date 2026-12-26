@@ -1,4 +1,4 @@
-import type { PartGenerator, SectionSpec } from '@prismfall/sdk';
+import type { PartGenerator, SectionSpec } from '@game/sdk';
 import { describe, expect, it } from 'vitest';
 import track, { ANSWERING, CALLS, DROPS, DROPS_CHANGED, LAST_WORDS, OVERLAPPED, THOUGHTS, spaced } from './music/main';
 

@@ -1,6 +1,6 @@
 import { DirectionalLight, Vector3, type Node, type Object3D } from 'three/webgpu';
 import { Fn, abs, atan, dot, exp, float, length, max, mix, normalize, pow, shadow, sin, smoothstep, uniform, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@prismfall/sdk';
+import { bakedNoise, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@game/sdk';
 import { FIRES_BURN, MIST, SUN_UP, along, hours, type HourName } from './hours';
 import { EYE, HOUSES, METRE, RIGHT, SUN, UP, inWorld, sunSide, type Fire } from './place';
 

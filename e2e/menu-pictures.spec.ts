@@ -4,7 +4,7 @@ import { test, expect, openMenu, hooks, restPointer } from './fixtures';
 /** How many times the world is drawn within `ms`. */
 async function draws(page: Page, ms: number): Promise<number> {
   return page.evaluate(async (len) => {
-    const view = (window as unknown as { __PRISMFALL__: { shell: { view: { render(f: unknown): void } } } }).__PRISMFALL__.shell.view;
+    const view = (window as unknown as { __GAME__: { shell: { view: { render(f: unknown): void } } } }).__GAME__.shell.view;
     const own = view.render;
     let n = 0;
     view.render = function (frame) {
@@ -24,7 +24,7 @@ async function pictured(page: Page): Promise<string | null> {
 }
 
 const setSetting = (page: Page, section: string, patch: unknown): Promise<void> =>
-  page.evaluate(([s, p]) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection(s as string, p), [section, patch] as const);
+  page.evaluate(([s, p]) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection(s as string, p), [section, patch] as const);
 
 test.describe('menus over a still picture', () => {
   test('the menus show the chosen world as a picture from the start: nothing is drawn or built under it', async ({ page }) => {
@@ -83,7 +83,7 @@ test.describe('menus over a still picture', () => {
   test('a heavy world waits while the menus are open, with its music, and is built for the game', async ({ page }) => {
     await openMenu(page);
     await setSetting(page, 'setup', { stageId: 'savanna-dawn' });
-    await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { flushSettings(): void } } }).__PRISMFALL__.shell.flushSettings());
+    await page.evaluate(() => (window as unknown as { __GAME__: { shell: { flushSettings(): void } } }).__GAME__.shell.flushSettings());
     await page.waitForTimeout(400);
     await page.reload();
     await page.getByTestId('boot-start').click();

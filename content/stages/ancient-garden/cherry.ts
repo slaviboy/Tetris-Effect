@@ -16,7 +16,7 @@ import {
   type Points,
 } from 'three/webgpu';
 import { attribute, cameraPosition, clamp, cos, cross, dot, exp, float, floor, length, max, mix, normalize, positionGeometry, positionWorld, sin, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, noBloom, revealMask, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, disposeKinds, floatUniform, modelCopies, modelKinds, noBloom, revealMask, z, type ComponentFactory } from '@game/sdk';
 import { f, gardenLit, gardenOf, inGarden, lampOnPetals, releaseGarden, running, seenAt, sideOf, sunDir, sunOver, tick, v3, windAt, type F, type Garden, type V3 } from './air';
 import { EYE, POND, SCALE, TREE, TURN, fromTree, worldOf } from './place';
 import { hang } from './strand';

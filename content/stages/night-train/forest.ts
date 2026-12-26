@@ -1,6 +1,6 @@
 import { Group } from 'three/webgpu';
 import { dot, mix, smoothstep, vec3 } from 'three/tsl';
-import { createGroundShadows, floatUniform, modelCopies, scaledCount, seeded, treeKinds, z, zColor, type ComponentFactory, type CopyNodes, type CopyPlace, type CopyStand, type CopySurface, type ModelCopies, type ModelKind } from '@prismfall/sdk';
+import { createGroundShadows, floatUniform, modelCopies, scaledCount, seeded, treeKinds, z, zColor, type ComponentFactory, type CopyNodes, type CopyPlace, type CopyStand, type CopySurface, type ModelCopies, type ModelKind } from '@game/sdk';
 import { AIR, solidLight } from './bodies';
 import { EDGE, FAR_TRACK, LAND_FAR, MARGIN, PERIOD, REGION_COUNT, VIEW, groundHeight, regionAtNumber, wrapShare } from './country';
 import { num, smooth, type Num } from './maths';

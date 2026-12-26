@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { echoBats } from './bats';
 import { echoFigures } from './figures';
 import { echoLake } from './lake';

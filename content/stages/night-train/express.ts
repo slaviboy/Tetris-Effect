@@ -1,6 +1,6 @@
 import { Group, Mesh, Vector4, type Material } from 'three/webgpu';
 import { abs, exp, float, floor, fract, instanceIndex, int, max, mix, normalGeometry, positionGeometry, pow, sin, smoothstep, sqrt, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { clearFront, dotCloud, floatUniform, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, dotCloud, floatUniform, frameUniforms, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { behind, bodyMaterial, bodyMesh, coachBody } from './bodies';
 import { CARRIAGE, carriages, windowLight, windowsAlong } from './carriage';
 import { FAR_TRACK, VIEW, farTrack, shares } from './country';

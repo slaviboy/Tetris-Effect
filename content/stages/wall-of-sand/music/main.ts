@@ -1,4 +1,4 @@
-import { beat, composition, melody, once, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, melody, once, type PartGenerator } from '@game/sdk';
 
 type NoteEvent = ReturnType<PartGenerator>[number];
 
@@ -15,7 +15,7 @@ type NoteEvent = ReturnType<PartGenerator>[number];
  * all the faster ones are just then on the same note, so that the four speeds are always one tune and
  * never four. B Phrygian over a drone, seven beats in a bar, three and two and two as the frame drum
  * has them; and through all of it gusts pass over the players from the right to the left, as they do
- * in the picture. Original composition for Prismfall.
+ * in the picture. Original composition for this game.
  */
 
 const BAR = 28;

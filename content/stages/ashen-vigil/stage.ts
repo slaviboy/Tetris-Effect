@@ -86,7 +86,7 @@ import {
   viewportSharedTexture,
   viewZToPerspectiveDepth,
 } from 'three/tsl';
-import { clearFront, clearFrontRaw, colorUniform, defineStage, floatUniform, frameUniforms, linear, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentComponent, type EnvironmentContext } from '@prismfall/sdk';
+import { clearFront, clearFrontRaw, colorUniform, defineStage, floatUniform, frameUniforms, linear, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentComponent, type EnvironmentContext } from '@game/sdk';
 
 /**
  * Ashen Vigil: a dry salt pan at dusk (a real photograph) under a smoke-reddened sky, with distant

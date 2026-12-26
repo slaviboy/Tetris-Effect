@@ -1,6 +1,6 @@
 import { Group, Quaternion, Vector3, type Material, type Mesh, type Object3D } from 'three/webgpu';
 import { acos, clamp, cos, dot, float, length, max, mix, normalize, sin, smoothstep, vec3 } from 'three/tsl';
-import { disposeKinds, dotCloud, floatUniform, modelCopies, modelKinds, sampleModelDots, scaledCount, z, zColor, type ComponentFactory, type CopyPlace, type ModelKind } from '@prismfall/sdk';
+import { disposeKinds, dotCloud, floatUniform, modelCopies, modelKinds, sampleModelDots, scaledCount, z, zColor, type ComponentFactory, type CopyPlace, type ModelKind } from '@game/sdk';
 import { FILES, PALMS, crownOf, footOf, type Palm } from './grove';
 import { castShade } from './shadows';
 import { WIND, airOf, f, inDust, lightOn, paint, releaseAir, sideOf, tick, v3, windNode, type F, type V3, type V4 } from './shared';

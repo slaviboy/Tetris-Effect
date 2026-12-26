@@ -1,6 +1,6 @@
-# Prismfall Architecture
+# Architecture
 
-Prismfall is a browser game. Its systems are built in these languages and libraries:
+Tetris Effect is a personal browser game (not the commercial game of that name). Its systems are built in these languages and libraries:
 
 | Part | Built with |
 |---|---|
@@ -43,7 +43,7 @@ This document covers how the systems fit together. Gameplay rules are described 
 | Settings | `src/settings` | zod, zustand | subsystems (they subscribe to it) |
 | Persistence | `src/storage` | idb | UI |
 | UI | `src/ui` | zustand stores, GameShell commands | engine internals, three |
-| Content | `content/` | **only** `@prismfall/sdk`, three, three/tsl (ESLint-enforced) | everything in `src` |
+| Content | `content/` | **only** `@game/sdk`, three, three/tsl (ESLint-enforced) | everything in `src` |
 
 ## 2. Frame loop
 

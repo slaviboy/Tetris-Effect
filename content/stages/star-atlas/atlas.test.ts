@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { frameUniforms, seeded, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
+import { frameUniforms, seeded, type EnvFrame, type EnvironmentContext } from '@game/sdk';
 import { Atlas, gildByProgress, runShare, stretchesOf } from './atlas';
 import { Director, type Timing } from './director';
 import { atlasSchema, lineDots, starTimes } from './figures';

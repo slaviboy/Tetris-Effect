@@ -43,7 +43,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@prismfall/sdk';
+import { additiveFog, seeded, z, type ComponentFactory, type EnvironmentContext, type StageGameEvent } from '@game/sdk';
 import { WardenController, type WardenOutput } from './controller';
 import { beamDirection, gazeRules, gazeTowards } from './gaze';
 import { wardenPosition } from './citadel';

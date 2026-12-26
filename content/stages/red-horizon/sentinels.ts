@@ -1,5 +1,5 @@
 import { DynamicDrawUsage, Euler, Group, InstancedBufferAttribute, Matrix4, Mesh, Quaternion, Vector3 } from 'three/webgpu';
-import { floatUniform, linear, seeded, z, zColor, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, linear, seeded, z, zColor, zVec3, type ComponentFactory } from '@game/sdk';
 import { ROBOT_LOOK, robotMaterial } from './metal';
 import { BeamSet, GlintSet } from './optics';
 import { BoneTexture, RigSolver, blendSkinNode, mergeSkinned, parseRig, slotCount, twoBone, wrapAngle, type BonePose } from './rig';

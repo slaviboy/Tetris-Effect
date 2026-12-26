@@ -1,6 +1,6 @@
 # VR settings and controls
 
-This guide covers how to start VR in Prismfall, what each setting in **Settings → VR** does, and how the controller buttons work. The VR tab is also available from the pause menu's Settings. How VR works internally is described in VR_ARCHITECTURE.md.
+This guide covers how to start VR, what each setting in **Settings → VR** does, and how the controller buttons work. The VR tab is also available from the pause menu's Settings. How VR works internally is described in VR_ARCHITECTURE.md.
 
 ## Starting VR
 

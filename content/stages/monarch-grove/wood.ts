@@ -13,7 +13,7 @@
  */
 import { BufferAttribute, BufferGeometry, Color, CustomBlending, DoubleSide, DstColorFactor, Group, Mesh, MeshBasicNodeMaterial, OneFactor, ZeroFactor, type Node, type Vector4 } from 'three/webgpu';
 import { attribute, dot, exp, float, log, max, mix, mrt, pow, smoothstep, sqrt, step, uniform, uniformArray, varying, vec3, vec4 } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms } from '@game/sdk';
 import { FLOOR, PHOTO, stand, TREES, type Seen } from './grove';
 import { EYE } from './motion';
 

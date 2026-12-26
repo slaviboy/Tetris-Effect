@@ -2,134 +2,134 @@
   "files": [
     {
       "path": "stage.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "SDK module: registers the sky, scenery, smoke, fires, explosions, sparks, factory, sentinels, drones and colossi, the line-clear effect and the entrance"
     },
     {
       "path": "shared.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "shared world state: haze model, backdrop colour, local lights, reflection environment, PBR material, triplanar textures"
     },
     {
       "path": "rig.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "machine rigs: merged rigid-segment and blended-skin geometry, bone-matrix texture, GPU skinning (rigid and four-bone blend), CPU pose solver with pistons, two-bone IK"
     },
     {
       "path": "sensor.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the reusable optical-sensor controller (scan, hold, focus, track, turn)"
     },
     {
       "path": "sensor.test.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "tests for the sensor controller and rig helpers"
     },
     {
       "path": "optics.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "lens glints and fog-scattered beams with ground spots"
     },
     {
       "path": "metal.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "machine shading by material id; the textured robot material"
     },
     {
       "path": "sentinels.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "humanoid machines: patrols, sentries, columns, the factory line; gait, leg IK, spine, fingers, sensors"
     },
     {
       "path": "shadows.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "soft ground shadows for the robots: body and foot contact shadows, and shadows cast away from the nearest fire or explosion"
     },
     {
       "path": "drones.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "recon drones: patrol loops and searchlight scanners"
     },
     {
       "path": "colossus.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "hexapod walking refineries: wave gait, leg IK, gondola sensor, stacks"
     },
     {
       "path": "scenery.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "ruined city placement and photographed PBR scenery materials"
     },
     {
       "path": "factory.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "assembly factory: welding arms, gantry crane, fans, chimneys, interior light"
     },
     {
       "path": "atmosphere.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "smoke pool, fires, explosions, sparks and electrical arcs"
     },
     {
       "path": "ground.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "the scorched foreground yard: photographed asphalt and burnt ground, craters, puddles reflecting the sky and fires, rail tracks"
     },
     {
       "path": "sky.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "graded photographic sky with drifting smoke, horizon fires, explosion glow and land occlusion"
     },
     {
       "path": "effects.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "line-clear effect and entrance transition"
     },
     {
       "path": "music/iron-meridian.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "Iron Meridian composition"
     },
     {
       "path": "music/ash-protocol.ts",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "authored",
       "purpose": "Ash Protocol composition"
     },
@@ -149,50 +149,50 @@
     },
     {
       "path": "models/drone.glb",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "recon drone"
     },
     {
       "path": "models/colossus.glb",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "hexapod walking refinery"
     },
     {
       "path": "models/ruins.glb",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "ruined city kit"
     },
     {
       "path": "models/factory.glb",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "assembly factory kit"
     },
     {
       "path": "models/robot.rig.json",
       "license": "CC BY 4.0 (attribution: rendysix)",
-      "author": "rendysix (Sketchfab); rig fold by Prismfall",
+      "author": "rendysix (Sketchfab); rig fold by this project",
       "source": "scripts/build-red-horizon-robot.ts",
       "purpose": "rig sidecar: bones, pivots, eye lenses, finger curl axes"
     },
     {
       "path": "models/drone.rig.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "rig sidecar"
     },
     {
       "path": "models/colossus.rig.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "rig sidecar"
     },
@@ -331,22 +331,22 @@
     },
     {
       "path": "previews/thumb.jpg",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "generated by scripts/thumbnails.ts",
       "purpose": "world artwork"
     },
     {
       "path": "models/ruins.meta.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "kit metadata"
     },
     {
       "path": "models/factory.meta.json",
-      "license": "Original work for Prismfall",
-      "author": "Prismfall",
+      "license": "Original work for this project",
+      "author": "This project",
       "source": "assets/blender/scripts/red_horizon_kit.py",
       "purpose": "kit metadata"
     }

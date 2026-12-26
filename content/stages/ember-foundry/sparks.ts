@@ -1,6 +1,6 @@
 import { Group, Vector4 } from 'three/webgpu';
 import { cos, float, int, max, min, mix, sin, smoothstep, sqrt, step, uniformArray, vec3 } from 'three/tsl';
-import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, dotCloud, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { doorLight, f, forgeOf, outOfHall, releaseForge, tick, v3, v4, type F, type V3 } from './air';
 import { DOOR, FIRES, IRON_AT, SUN_WAY } from './place';
 

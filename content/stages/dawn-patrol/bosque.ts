@@ -1,6 +1,6 @@
 import { BufferAttribute, DoubleSide, InstancedBufferAttribute, InstancedBufferGeometry, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, SRGBColorSpace, TextureLoader, type Texture } from 'three/webgpu';
 import { attribute, cameraPosition, float, max, mix, mrt, normalize, positionGeometry, pow, sin, smoothstep, sqrt, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { Noise2, bakedNoise, clearFront, clearFrontMotion, floatUniform, frameUniforms, seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { Noise2, bakedNoise, clearFront, clearFrontMotion, floatUniform, frameUniforms, seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { EYE, airOf, as, releaseAir, type F, type V2, type V3, type V4 } from './air';
 import { lerp } from './hours';
 import { calmNode, distant, inMist, lampLight, skyLight } from './nodes';

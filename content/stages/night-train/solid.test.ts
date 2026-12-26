@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BoxGeometry, Group, Mesh, MeshStandardNodeMaterial, Scene, Sprite, type InstancedBufferGeometry, type Object3D } from 'three/webgpu';
-import { Noise2, frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext } from '@prismfall/sdk';
+import { Noise2, frameUniforms, type ComponentFactory, type EnvFrame, type EnvironmentComponent, type EnvironmentContext } from '@game/sdk';
 import stage from './stage.json';
 import { CARRIAGE, windowsAlong } from './carriage';
 import { EDGE, FAR_TRACK, FRONT, MARGIN, PERIOD, SEA, VIEW } from './country';

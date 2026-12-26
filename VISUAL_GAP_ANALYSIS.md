@@ -1,6 +1,6 @@
 # Visual gap analysis
 
-How the current build of Prismfall looks next to the reference game. The findings for the reference are in [VISUAL_REFERENCE_AUDIT.md](VISUAL_REFERENCE_AUDIT.md). Everything here was judged from recordings of the running game, not from reading code.
+How the current build of the game looks next to the reference game. The findings for the reference are in [VISUAL_REFERENCE_AUDIT.md](VISUAL_REFERENCE_AUDIT.md). Everything here was judged from recordings of the running game, not from reading code.
 
 ## How the build was captured
 

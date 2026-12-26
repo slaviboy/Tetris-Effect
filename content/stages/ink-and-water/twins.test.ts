@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { DataUtils, Vector2, Vector3, Vector4, type DataTexture } from 'three/webgpu';
 import { uniform, uniformArray } from 'three/tsl';
-import { DAYLIGHT, environmentUniforms, frameUniforms, seeded, type EnvironmentContext } from '@prismfall/sdk';
+import { DAYLIGHT, environmentUniforms, frameUniforms, seeded, type EnvironmentContext } from '@game/sdk';
 import { bodyLight, bodyNodes, bodyOpacity } from './body';
 import { placeCards, runAt, runsOf } from './cards';
 import { inkMountains } from './mountains';

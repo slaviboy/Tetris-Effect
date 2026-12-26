@@ -30,13 +30,13 @@ export async function openMenu(page: Page, query = ''): Promise<void> {
  * that look at a world without a game. Under a picture none is built.
  */
 export async function showLiveWorlds(page: Page): Promise<void> {
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection('interface', { liveWorldPreviews: true }));
+  await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('interface', { liveWorldPreviews: true }));
 }
 
 /** Evaluates against the dev/test debug hooks. */
 export async function hooks<T>(page: Page, fn: string): Promise<T> {
   // Undefined until the app has installed its hooks, so early polls retry instead of throwing.
-  return page.evaluate(`(() => { const h = window.__PRISMFALL__; if (!h) return undefined; return ${fn}; })()`) as Promise<T>;
+  return page.evaluate(`(() => { const h = window.__GAME__; if (!h) return undefined; return ${fn}; })()`) as Promise<T>;
 }
 
 /**
@@ -80,14 +80,14 @@ export async function collectGarbage(page: Page): Promise<void> {
 
 /** Lets go of the worlds that are kept ready off the screen, and of everything they held. */
 export async function letGoOfWorlds(page: Page): Promise<void> {
-  await page.evaluate(() => (window as unknown as { __PRISMFALL__: { shell: { renderSystem: { environments: { clearCache(): void } } } } }).__PRISMFALL__.shell.renderSystem.environments.clearCache());
+  await page.evaluate(() => (window as unknown as { __GAME__: { shell: { renderSystem: { environments: { clearCache(): void } } } } }).__GAME__.shell.renderSystem.environments.clearCache());
   await collectGarbage(page);
 }
 
 /** Lets the built-in AI play the current session quickly by injecting timed inputs. */
 export async function autoplay(page: Page, pieces: number): Promise<void> {
   await page.evaluate(async (n) => {
-    const h = (window as unknown as { __PRISMFALL__: { shell: { session: unknown; aiStep: () => boolean } } }).__PRISMFALL__;
+    const h = (window as unknown as { __GAME__: { shell: { session: unknown; aiStep: () => boolean } } }).__GAME__;
     for (let i = 0; i < n; i++) {
       if (!h.shell.aiStep()) break;
       await new Promise((r) => setTimeout(r, 20));

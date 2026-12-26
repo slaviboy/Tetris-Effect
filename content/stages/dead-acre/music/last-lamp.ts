@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Last Lamp": a driving nocturne in F harmonic minor at 96 BPM. A muffled eighth-note bass and a
  * low, filtered arpeggio keep moving like someone walking fast and not looking back; a cracked bell
  * tolls on the downbeats, the augmented second of the scale colours the strings, and war-drum toms
  * and a choir gather for the moment the last lamp dies. A long dark break lets the drone and the
- * bell speak alone before the second climb. Original composition for Prismfall.
+ * bell speak alone before the second climb. Original composition for this game.
  */
 export default composition({
   id: 'dead-acre-last-lamp',

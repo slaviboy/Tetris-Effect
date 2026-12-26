@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Moss and Moonlight": a lullaby for the forest in F major at 72 BPM. A soft guitar rocks between
  * two chords, a flute sings the tune and a wordless choir hums underneath; small bells answer from
  * the trees, and there are no drums at all until a heartbeat in the last verse. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 export default composition({
   id: 'enchanted-wilderness-moss-and-moonlight',

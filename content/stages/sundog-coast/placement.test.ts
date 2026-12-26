@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { SHARES, crystals, spectrum } from './crystals';
 import { dust, placeDust } from './dust';
 import { display } from './glints';

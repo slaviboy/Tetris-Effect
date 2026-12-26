@@ -14,7 +14,7 @@ import {
   zColor,
   type ComponentFactory,
   type DotNodes,
-} from '@prismfall/sdk';
+} from '@game/sdk';
 
 /**
  * The starter layer: a sea of dots around and below the board. It is here to be replaced by what

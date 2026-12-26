@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 import { CHORUS, CHORUS_CHORDS, FLOATING, UPBEAT, VERSE, VERSE_CHORDS, line, raised, slower, sung } from '../songs';
 
 /**

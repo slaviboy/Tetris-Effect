@@ -1,6 +1,6 @@
 import { Color, Group, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { abs, clamp, cos, cross, float, floor, int, length, max, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { currents, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@prismfall/sdk';
+import { currents, dotCloud, floatUniform, sampleModelDots, scaledCount, seeded, z, type ComponentFactory, type EnvironmentContext, type ModelDots } from '@game/sdk';
 import { EYE } from './field';
 import { huntAt, huntingWay, LANE_POINTS, laneOf, LANES, LEFT, MOUTHS, RIGHT, STREAM, StreamClock, type Hunt, type P3 } from './flight';
 import { cast, echoLight, hollow, other, release, returned, seenFrom, water, type F, type V3, type V4 } from './shared';

@@ -1,10 +1,10 @@
-import { arp, beat, composition, euclid, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, euclid, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Flying Fish": carnival on the water, G major at 128 BPM. Steel pans in parallel thirds over a
  * rolling bass, a brass section punching the turnarounds, iron and shakers on every sixteenth and a
  * kick that pushes the second half of each bar; the bridge moves up to the four and the whole band
- * answers itself. Original composition for Prismfall.
+ * answers itself. Original composition for this game.
  */
 export default composition({
   id: 'tradewind-cove-flying-fish',

@@ -22,7 +22,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, clearFront, floatUniform, linear, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { additiveFog, clearFront, floatUniform, linear, seeded, z, zColor, zVec3, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { GROUND_Y, VIEWER, backdropDir, backdropTexture, claimLight, hazeDepth, lin, notice, release, setLight, world, zHaze, type F, type Haze, type V3, type World } from './shared';
 
 /**

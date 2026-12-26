@@ -8,24 +8,24 @@ This document covers brief §2, the reference-game investigation.
 |---|---|
 | Reference game location (per user) | `F:\SteamLibrary\steamapps\common\Tetris Effect Connected` |
 | Launched / played / navigated | **No.** This development session has no desktop-control or screen-capture tools, so the game could not be operated. |
-| Game files read or extracted | **No.** Nothing was opened, copied or extracted from the installation. The brief forbids extracting music and SFX, and Prismfall is independently designed. |
+| Game files read or extracted | **No.** Nothing was opened, copied or extracted from the installation. The brief forbids extracting music and SFX, and this game is independently designed. |
 | Screenshots / clips captured | **None.** No reference screenshots exist in this repository. |
 
 Every row in the checklists below that mentions the reference game is marked **Not observed**.
 
-The **Prismfall design** column records the decision this project made and where it came from:
+The **Our design** column records the decision this project made and where it came from:
 
 - **Genre convention** — widely documented rules shared by modern guideline-style tetromino games (SRS, 7-bag, lock delay, etc.).
 - **Brief** — a requirement from `prompt.md`.
 - **Original** — an independent design choice.
 
-Prismfall deliberately does **not** recreate any specific commercial game. It has its own title, stages, music, UI, art and naming: the campaign is "Voyage" and the four-line clear is called "QUAD". Only the genre's gameplay rules are shared, because they are the gameplay the brief asks for.
+This game deliberately does **not** recreate any specific commercial game. Its owner has given it the title of the reference game (December 2026); it has its own stages, music, UI, art and naming: the campaign is "Voyage" and the four-line clear is called "QUAD". Only the genre's gameplay rules are shared, because they are the gameplay the brief asks for.
 
 ---
 
 ## A. Gameplay
 
-| Topic | Reference | Prismfall design (source) |
+| Topic | Reference | Our design (source) |
 |---|---|---|
 | Board dimensions | Not observed | 10 columns × 20 visible rows, plus 20 hidden buffer rows (configurable, minimum 4) (genre convention) |
 | Piece spawning | Not observed | **Columns (0-indexed):** J/L/S/T/Z spawn in a 3×3 box with its left edge at column 3; I spans columns 3–6; O occupies columns 4–5.<br>**Rows:** pieces appear in rows 21–22, counted from the bottom, then drop one row at once if that space is free (genre convention). |
@@ -48,7 +48,7 @@ Prismfall deliberately does **not** recreate any specific commercial game. It ha
 
 ## B. User interface
 
-| Topic | Reference | Prismfall design |
+| Topic | Reference | Our design |
 |---|---|---|
 | Title screen | Not observed | Logo over a picture of the chosen world; "Press Enter / Click", which also unlocks audio (original) |
 | Main menu | Not observed | Play, Voyage, High Scores, Music Room, Settings, Credits (original) |
@@ -65,9 +65,9 @@ Prismfall deliberately does **not** recreate any specific commercial game. It ha
 
 The brief asks for a feature-parity checklist between the reference's visible settings and this project. **No reference setting was observed**, so no parity is claimed.
 
-The table below lists every setting category from the brief, with Prismfall's implementation. The live status of each item is tracked in FEATURES.md.
+The table below lists every setting category from the brief, with this game's implementation. The live status of each item is tracked in FEATURES.md.
 
-| Category | Reference | Prismfall |
+| Category | Reference | This game |
 |---|---|---|
 | Graphics quality | Not observed | Low / Medium / High / Ultra / Custom presets, plus "Recommended" |
 | Resolution / display | Not observed | Render scale (0.5–2.0), FSR1 upscaling, dynamic resolution. Display resolution and render resolution are shown separately. The browser can't change the monitor's resolution, and the settings screen explains this. |
@@ -82,7 +82,7 @@ The table below lists every setting category from the brief, with Prismfall's im
 
 ## D. Visual feedback
 
-| Event | Reference | Prismfall design (original) |
+| Event | Reference | Our design (original) |
 |---|---|---|
 | Spawn | Not observed | Quick materialize (≤ 80 ms) with a soft glint at the spawn position |
 | Move | Not observed | Instant; faint afterimage trail |

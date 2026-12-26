@@ -1,5 +1,5 @@
 import { ClampToEdgeWrapping, DataTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, TextureLoader, type Texture, type Wrapping } from 'three/webgpu';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 
 /** A picture from this world's folder, with mipmaps; one grey-green point where there is none (tests). The caller disposes it. */
 export async function picture(ctx: EnvironmentContext, src: string, o: { readonly colour?: boolean; readonly wrap?: Wrapping } = {}): Promise<Texture> {

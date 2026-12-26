@@ -1,10 +1,10 @@
-import { arp, beat, composition, hold, melody, riff } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff } from '@game/sdk';
 
 /**
  * "Thousand Cranes": patient and bright, G pentatonic major at 88 BPM. A music box folds the same
  * small figure over and over while strings open underneath it a little wider each time; a second
  * box joins a fourth above, and a soft pulse arrives only once the paper is nearly a bird. Original
- * composition for Prismfall.
+ * composition for this game.
  */
 export default composition({
   id: 'folded-sky-thousand-cranes',

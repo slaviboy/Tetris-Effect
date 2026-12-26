@@ -72,7 +72,7 @@ export class AnalysisEngine {
     if (preference !== 'analyser' && typeof AudioWorkletNode !== 'undefined') {
       try {
         await ctx.audioWorklet.addModule(workletUrl);
-        const node = new AudioWorkletNode(ctx, 'prismfall-analysis', {
+        const node = new AudioWorkletNode(ctx, 'game-analysis', {
           numberOfInputs: 1,
           numberOfOutputs: 0,
           channelCount: 2,

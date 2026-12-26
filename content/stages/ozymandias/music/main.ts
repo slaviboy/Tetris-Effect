@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 import { KING_CHORDS, KING_OF_KINGS, KING_UNDER, TRAVELLER, TRAVELLER_CHORDS, call, line, raised, struck } from '../songs';
 
 /**

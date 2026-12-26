@@ -1,6 +1,6 @@
 import type { NodeMaterial } from 'three/webgpu';
 import { abs, atan, cameraPosition, clamp, dot, exp, float, floor, fract, int, length, max, mix, normalize, positionWorld, pow, sin, smoothstep, sqrt, step, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, environmentUniforms, frameUniforms } from '@prismfall/sdk';
+import { bakedNoise, environmentUniforms, frameUniforms } from '@game/sdk';
 import { GUST } from './director';
 import { FIELD } from './field';
 import { BACK, CLOUD_LIGHT, DUSK, HALO, HOURS, light, NIGHT, SUN_HALO, toward, WATER_LEAD, type Hour, type Rgb, type SkyParams } from './light';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three/webgpu';
-import { Noise2 } from '@prismfall/sdk';
+import { Noise2 } from '@game/sdk';
 import stage from './stage.json';
 import { EDGE, MARGIN, NO_FRONT, PERIOD, VIEW } from './country';
 import { HOURS, Palette, moonShare, skyDirection, sunHeight } from './hours';

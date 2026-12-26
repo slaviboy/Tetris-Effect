@@ -855,7 +855,7 @@ def main():
             "objects": {"citadel": [o.name for o in citadel], "warden": [o.name for o in warden], "ruins": [o.name for o in ruins]},
             "triangles": tris,
             "materials": sorted(mats.keys()),
-            "license": "Original work for Prismfall",
+            "license": "Original work for this project",
         },
     )
     common.save_blend(SOURCE)

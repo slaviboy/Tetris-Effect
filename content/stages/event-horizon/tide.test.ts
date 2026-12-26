@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { orbitSpeed } from './gas';
 import { seen } from './optics';
 import manifest from './stage.json';

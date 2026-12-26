@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff, type PartGenerator } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, type PartGenerator } from '@game/sdk';
 import type { NoteEvent } from '../notes';
 
 /**
@@ -10,7 +10,7 @@ import type { NoteEvent } from '../notes';
  * as a foreboding of the other. After thirty-seven days, which are thirty-six sols, they strike as one
  * again. That is where the sun rises.
  *
- * In D lydian, in three: 111 bars of night and dusk, and then the morning. Original composition for Prismfall.
+ * In D lydian, in three: 111 bars of night and dusk, and then the morning. Original composition for this game.
  */
 
 /** Sixteenths in a day, and in a sol. */

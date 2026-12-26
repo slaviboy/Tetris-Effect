@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { BREAK_UP, FALL_BOUNDS, fallTime, fallen, glowLight, planBreakUp } from './breakup';
 import { fragments } from './fragments';
 import stage from './stage.json';

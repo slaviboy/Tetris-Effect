@@ -1,6 +1,6 @@
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import { attribute, cameraPosition, clamp, dot, exp, float, int, length, max, mix, mrt, normalize, positionWorld, pow, smoothstep, step, vec3, vec4 } from 'three/tsl';
-import { bakedNoise, clearFront, pixelSize, z, zColor } from '@prismfall/sdk';
+import { bakedNoise, clearFront, pixelSize, z, zColor } from '@game/sdk';
 import { toward, type SkyParams } from './light';
 import { calmHour, calmNode, clock, fall, hourColor, hushed, LAMPLIGHT, mistNode, now, reveal, rgb, sideOf, skyLight, tint, written } from './nodes';
 import { spillNode } from './spillNodes';

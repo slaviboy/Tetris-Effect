@@ -278,7 +278,7 @@ def main():
         "triangles": tris,
         "animated": {"rotate": "gear_*", "pistons": "piston_rod_*"},
         "materials": list(MATS.keys()),
-        "license": "Original work for Prismfall",
+        "license": "Original work for this project",
     })
     common.save_blend(OUT_SRC)
     if "--no-preview" not in options:

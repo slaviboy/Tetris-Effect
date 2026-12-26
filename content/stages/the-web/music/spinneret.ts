@@ -1,10 +1,10 @@
-import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Spinneret": eight legs, never in a hurry, C# harmonic minor at 108 BPM. Plucked strings spin a
  * sixteenth-note figure that climbs a step and drops back, a creeping bass answers on the off-beats
  * and a celesta lets down one thread at a time; the drops pull the web tight with low brass.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'the-web-spinneret',

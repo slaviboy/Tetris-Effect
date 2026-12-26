@@ -1,6 +1,6 @@
 import { Color, DataTexture, FloatType, NearestFilter, RGBAFormat, Vector4, type Node } from 'three/webgpu';
 import { abs, clamp, cos, dot, exp, float, floor, int, ivec2, length, max, min, mix, pow, sin, smoothstep, step, textureLoad, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { floatUniform, z, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
+import { floatUniform, z, type EnvFrame, type EnvironmentContext } from '@game/sdk';
 import { colonies, easeGrowth, growthFor, LIT_OVER, type Colony } from './colony';
 import { DRIP_SLOTS, type Drip } from './drips';
 import { EchoRing, PULSE_SLOTS, PULSES, RETURN, type EchoShape } from './echo';

@@ -1,6 +1,6 @@
 import { Box3, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, Vector3, type BufferGeometry, type Texture } from 'three/webgpu';
 import { abs, cameraPosition, clamp, dot, exp, float, mix, mrt, mx_noise_float, normalWorldGeometry, normalize, positionWorld, smoothstep, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { seeded, z, type ComponentFactory, type EnvironmentContext } from '@prismfall/sdk';
+import { seeded, z, type ComponentFactory, type EnvironmentContext } from '@game/sdk';
 import { COLORS, DEG, EYE, clearMask, duskLight, macro, release, revealMask, shared, spireLight, stageTexture, triplanar, type V3 } from './shared';
 
 /**

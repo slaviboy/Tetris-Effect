@@ -120,7 +120,7 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
 };
 
 interface Page extends ClockedPage {
-  __PRISMFALL__: {
+  __GAME__: {
     updateSection(section: string, patch: Record<string, unknown>): void;
     shell: {
       previewProgress: number | null;
@@ -145,7 +145,7 @@ try {
     const { page, live } = await openGame(browser, port, { width: 1280, height: 540 });
     await page.addStyleTag({ content: '.ui-layer { display: none !important; }' });
     const shown = await page.evaluate(async ({ id, progress, earned }) => {
-      const { __PRISMFALL__: game, __seed } = window as unknown as Page;
+      const { __GAME__: game, __seed } = window as unknown as Page;
       // Music plays in real time and calls creatures in; without it the world's own clock decides.
       game.updateSection('audio', { enabled: false, musicPreview: false });
       // The world itself behind the menu, not the picture this is about to take.
@@ -168,7 +168,7 @@ try {
         await live(quiet);
         lived += quiet;
         await page.evaluate(({ event, time }) => {
-          const { scene, environments } = (window as unknown as Page).__PRISMFALL__.shell.renderSystem;
+          const { scene, environments } = (window as unknown as Page).__GAME__.shell.renderSystem;
           if ('handle' in event) return scene.traverse((o) => o.userData[event.handle]?.[event.call]?.(...event.args));
           const layer = environments.current?.layers().find((l) => l.id === event.layer);
           if (!layer) throw new Error(`no layer "${event.layer}"`);

@@ -1,11 +1,11 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "The Sleepless Watch": slow dark-fantasy dread in D harmonic minor at 70 BPM. A low saw drone
  * and a hummed male choir sit under evolving low strings; great drums answer one another in a
  * 3-3-2 swing; a muted brass line rises over the drops and an anvil-like bell rings far off. The
  * builds are long and the drops heavy, but nothing is tied to the Warden: it watches at its own
- * pace. Original composition for Prismfall.
+ * pace. Original composition for this game.
  */
 export default composition({
   id: 'wardens-spire-sleepless-watch',

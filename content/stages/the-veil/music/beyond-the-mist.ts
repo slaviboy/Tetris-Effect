@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Beyond the Mist": D Dorian at 58 BPM, slow and wide. A low drone breathes under air pads; a soft
@@ -7,7 +7,7 @@ import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall
  * the middle, a muffled low drum walks like distant footfalls, a choir rises at the height of the
  * piece and the harmony turns to the bright fourth chord as if the mist were lifting, then
  * everything thins back to the piano. Nothing is struck on the beat for effect: the music only
- * swells and recedes. Original composition for Prismfall.
+ * swells and recedes. Original composition for this game.
  */
 export default composition({
   id: 'the-veil-beyond-the-mist',

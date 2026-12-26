@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, Matrix3, Matrix4, Mesh, MeshBasicNodeMaterial, Vector3, type Material, type Object3D, type Texture } from 'three/webgpu';
 import { cameraPosition, dot, exp, float, length, mix, mrt, normalize, pow, screenCoordinate, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
-import { clearFront, noBloom } from '@prismfall/sdk';
+import { clearFront, noBloom } from '@game/sdk';
 import { onSnow } from './landMesh';
 import { as, asMeant, asShown, calm, type F, type Line, type V3 } from './shared';
 

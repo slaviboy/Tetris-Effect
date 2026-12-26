@@ -1,10 +1,10 @@
-import { arp, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Jaguar Sun": drums first, D pentatonic minor at 118 BPM. Three hand drums in crossing patterns
  * (a tresillo, a cinquillo and a slow five against them), shakers and a log drum, with a cane
  * flute calling over the top and a marimba answering; the temple horns come in for the drops.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 export default composition({
   id: 'lost-kingdom-jaguar-sun',

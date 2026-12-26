@@ -1,4 +1,4 @@
-import { beat, melody, type PartGenerator } from '@prismfall/sdk';
+import { beat, melody, type PartGenerator } from '@game/sdk';
 
 /**
  * The carols of Christmas Eve, note for note as they are sung, and what a few reindeer, a mountain

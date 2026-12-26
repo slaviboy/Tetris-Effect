@@ -21,7 +21,7 @@ describe('Rng', () => {
   });
 
   it('hashes strings stably', () => {
-    expect(hashString('prismfall')).toBe(hashString('prismfall'));
+    expect(hashString('seven pieces')).toBe(hashString('seven pieces'));
     expect(hashString('a')).not.toBe(hashString('b'));
   });
 });

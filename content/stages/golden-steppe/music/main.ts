@@ -1,11 +1,11 @@
-import { beat, composition, hold, melody, once, riff, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff, strum } from '@game/sdk';
 
 /**
  * "Open Country": the herd at a gallop and nothing in the way, E mixolydian in six at 132 BPM.
  * Low strings drum the gallop, a guitar strums two big strokes to the bar, a fiddle runs the tune
  * out over the grass, and when the ground drops away the horns take the theme in long strides
  * with the flat seventh ringing in it; an eagle's flute hangs over the quiet middle, and the last
- * ride adds a trumpet on top. Original composition for Prismfall.
+ * ride adds a trumpet on top. Original composition for this game.
  */
 
 /** The gallop: an eighth and two sixteenths on each of the six beats. */

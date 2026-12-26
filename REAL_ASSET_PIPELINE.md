@@ -1,6 +1,6 @@
 # Real asset pipeline
 
-How real-world imagery and scanned models get into Prismfall's worlds. The rule from the visual brief is "real model first, particle enhancement second": anything that should read as a real place, rock, tree or creature comes from photography or photogrammetry. Procedural geometry is kept only for things that are procedural by nature (water, aurora, particles, the board).
+How real-world imagery and scanned models get into the game's worlds. The rule from the visual brief is "real model first, particle enhancement second": anything that should read as a real place, rock, tree or creature comes from photography or photogrammetry. Procedural geometry is kept only for things that are procedural by nature (water, aurora, particles, the board).
 
 Every external asset is CC0 or another licence that allows this use. Each is recorded in [ASSET_LICENSES.md](ASSET_LICENSES.md) (checked by `src/stages/assetLicenses.test.ts`) and described in [assets/ASSET_CATALOG.md](assets/ASSET_CATALOG.md). Original downloads are kept in `assets/external/` as sources of record. The exception is the full-resolution HDRs, which are too large for the repository; their URLs and MD5s are in each `source.json`. Nothing is fetched at runtime.
 

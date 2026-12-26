@@ -1,6 +1,6 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
-/** "Moonwater" — warm downtempo for a night ocean. Original composition for Prismfall. */
+/** "Moonwater" — warm downtempo for a night ocean. Original composition for this game. */
 export default composition({
   id: 'luminous-tide-moonwater',
   title: 'Moonwater',

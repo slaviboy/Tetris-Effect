@@ -1,5 +1,5 @@
 import { Euler, Group, InstancedMesh, Matrix4, Quaternion, Vector3, type BufferGeometry, type MeshStandardNodeMaterial } from 'three/webgpu';
-import { floatUniform, linear, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, linear, seeded, z, type ComponentFactory } from '@game/sdk';
 import { smokePool } from './atmosphere';
 import { bakeKit, loadSceneryTextures, sceneryMaterials, type Kit } from './scenery';
 import { GROUND_Y, backdropTexture, claimLight, envTexture, hum, release, setLight, world, zHaze, type F } from './shared';

@@ -1,6 +1,6 @@
 import { Vector4, type Node } from 'three/webgpu';
 import { Fn, Loop, dot, exp, float, inverseSqrt, length, max, min, mix, smoothstep, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, floatUniform, pixelSize, stillLake, z, type ComponentFactory } from '@prismfall/sdk';
+import { bakedNoise, floatUniform, pixelSize, stillLake, z, type ComponentFactory } from '@game/sdk';
 import { SIGNAL, TORCH, calm, cityOf, f, gainOf, releaseCity, signalNow, tick, v2, v3, v4, type F, type V2, type V3 } from './air';
 import { EYE, FIRES, LANTERNS, METRE, SIGNALS, SIGNAL_FIRES, UP, WATER, aboard, signalPlace } from './place';
 import { roughAt, wavesAt } from './waves';

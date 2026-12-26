@@ -1,6 +1,6 @@
 # Background visual reference
 
-What makes the reference game's worlds feel alive around the well, and the techniques Prismfall takes from it. Brief §40.2. The reference is Tetris Effect: Connected, installed locally and owned by the project owner. Nothing here is copied: no assets, music, models, shaders or stage designs. Only the observed behaviour is translated into Prismfall's own systems ([LIVING_ENVIRONMENT_ARCHITECTURE.md](LIVING_ENVIRONMENT_ARCHITECTURE.md)).
+What makes the reference game's worlds feel alive around the well, and the techniques this game takes from it. Brief §40.2. The reference is the commercial game Tetris Effect: Connected, installed locally and owned by the project owner. Nothing here is copied: no assets, music, models, shaders or stage designs. Only the observed behaviour is translated into this game's own systems ([LIVING_ENVIRONMENT_ARCHITECTURE.md](LIVING_ENVIRONMENT_ARCHITECTURE.md)).
 
 ## 1. Sessions
 
@@ -58,11 +58,11 @@ What the numbers say:
 - Set pieces frame the well left and right and come close to the camera; the playfield itself stays clear.
 - Many recognisable forms are made of points on a solid shape (fish, mantas, whales, feathers). They read as creatures because the underlying form is right, not because of detail.
 
-## 4. Techniques for Prismfall
+## 4. Techniques for this game
 
 Every row is implemented in the living-environment system ([LIVING_ENVIRONMENT_ARCHITECTURE.md](LIVING_ENVIRONMENT_ARCHITECTURE.md), [MUSIC_REACTIVE_ENVIRONMENTS.md](MUSIC_REACTIVE_ENVIRONMENTS.md)).
 
-| Observation | Prismfall technique |
+| Observation | Our technique |
 |---|---|
 | Section-scale coupling is the backbone | The Environment Music Director publishes slow drives: `intensity` (about 3 s), `swell` (about 4 s), `tension` and `release` (seconds). Each world drives its large elements from these. |
 | No beat strobing | There is no global beat pulse in the world. `beat` fires only on selected beats (downbeats, accented beats, busy sections) with a soft envelope, and `accent` is governed: at least a beat apart, at most a few per second, softened with Reduce flashing. |

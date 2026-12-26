@@ -1,5 +1,5 @@
 import { mix, sin, smoothstep, vec3 } from 'three/tsl';
-import { Noise2, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { Noise2, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { EYE, direction, dot3, normalize3, offAxis, smooth, type Vec3 } from './celestial';
 import { cast, fullness, gildedAt, gilt, gleam, goldSchema, hash, light, onGold, skyOf, tonesOf, type F, type V3 } from './shared';
 

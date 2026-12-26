@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, strum } from '@game/sdk';
 
 /**
  * "Meltwater": a spring morning in D major at 104 BPM. A finger-picked guitar runs like a stream
  * under a flute tune; a soft kick and brushed shaker come in with the thaw, and the choruses add a
- * strummed guitar and the tune an octave up. Original composition for Prismfall.
+ * strummed guitar and the tune an octave up. Original composition for this game.
  */
 export default composition({
   id: 'alpine-horizon-meltwater',

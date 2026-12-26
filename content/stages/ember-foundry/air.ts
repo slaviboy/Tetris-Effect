@@ -1,6 +1,6 @@
 import { NearestFilter, NoColorSpace, TextureLoader, Vector3, type Node, type Texture } from 'three/webgpu';
 import { Fn, If, Loop, abs, atan, attribute, cameraPosition, dot, exp, float, floor, fract, int, length, max, min, mix, normalize, positionWorld, screenCoordinate, smoothstep, sqrt, step, texture, uniform, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, noiseAt, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@prismfall/sdk';
+import { bakedNoise, noiseAt, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors } from '@game/sdk';
 import { FIRES_BY, SMOKE, along, hours, type HourName } from './hours';
 import { CAMERA, DOOR, EYE, FIRES, GROUPS, HEADING, IRON_AT, LUMP_AT, METRE, SHADOW, SUN_WAY, type Group, type Point } from './place';
 import { FALL, RISE, between, ramAt, workOf } from './strokes';

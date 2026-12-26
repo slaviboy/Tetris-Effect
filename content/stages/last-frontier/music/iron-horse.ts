@@ -1,4 +1,4 @@
-import { arp, bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Iron Horse": a driving frontier ride in E Dorian at 116 BPM for the steam train crossing the
@@ -7,7 +7,7 @@ import { arp, bassline, beat, composition, hold, melody, once, stab } from '@pri
  * harmonica-like lead plays a riff that climbs from chord to chord. Strings swell on the grade,
  * big drums and timpani open the full-steam drop with a fiddle line soaring over the riff, and
  * after the second climb fiddle and harmonica play the second theme in thirds. Swells, big drums
- * and timpani also join the verses when play runs hot. Original composition for Prismfall.
+ * and timpani also join the verses when play runs hot. Original composition for this game.
  */
 
 /** Main riff (8 bars over the verse chords): a tresillo call answered straight, sequenced from Em to D to A. */

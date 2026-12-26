@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, RingGeometry, Vector3 } from 'three/webgpu';
 import { abs, atan, cos, float, length, mrt, positionGeometry, positionWorld, smoothstep, vec3, vec4 } from 'three/tsl';
-import { asShown, floatUniform, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, floatUniform, z, type ComponentFactory } from '@game/sdk';
 import { COPTER_STANDS, EDGE, calm, f, lampOn, marsOf, releaseMars, seenAt, smooth, sunOver, tick, v3 } from './air';
 import { craftOf } from './craft';
 import { Flight } from './flight';

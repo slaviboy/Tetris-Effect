@@ -81,7 +81,7 @@ describe('shipped content', () => {
 
   it('contains no placeholder content in release builds', () => {
     const env = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env;
-    if (env?.PRISMFALL_RELEASE !== '1') return;
+    if (env?.GAME_RELEASE !== '1') return;
     expect(stages.filter((s) => s.manifest?.placeholder).map((s) => s.id)).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import { floatUniform, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { floatUniform, seeded, z, type ComponentFactory } from '@game/sdk';
 import { loadSceneryTextures } from './scenery';
 import { GROUND_Y, MAX_LIGHTS, VIEWER, backdropTexture, bandDir, bandTexture, envTexture, release, revealMask, shadeMaterial, stageTexture, triplanar, world, zHaze, type F, type V3, type V4 } from './shared';
 

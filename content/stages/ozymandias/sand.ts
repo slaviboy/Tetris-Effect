@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, type Texture } from 'three/webgpu';
 import { attribute, exp, float, floor, fract, length, max, mix, normalGeometry, normalize, positionGeometry, sin, smoothstep, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { CASTERS, calm, chance, drawn, f, inAir, lightOn, releaseSands, sandsOf, seenFrom, tick, v2, v3, v4, type F, type Sands, type V2, type V3 } from './air';
 import { LINE, crestAlong, ground, heap } from './dunes';
 import { picture } from './pictures';

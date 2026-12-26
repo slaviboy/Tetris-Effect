@@ -1,11 +1,11 @@
-import { arp, beat, composition, hold, melody, riff, stab } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, riff, stab } from '@game/sdk';
 
 /**
  * "Widow's Tango": she leads, D harmonic minor at 120 BPM. A squeezebox takes the first theme over
  * a bass that walks the old dotted step, a piano marks the four and a violin answers with the slow
  * second theme; plucked strings scurry up to every other downbeat on eight quick legs, the room
  * holds still while something is wrapped, and the last time round ends the way these dances do:
- * two chords and silence. Original composition for Prismfall.
+ * two chords and silence. Original composition for this game.
  */
 
 /** First theme (8 bars: i iv V i, twice): a dotted pickup, a flourish up, and a stepwise way back down. */

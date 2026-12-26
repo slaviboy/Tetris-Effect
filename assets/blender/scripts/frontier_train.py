@@ -1,4 +1,4 @@
-"""Prismfall, The Last Frontier: an original 1870s American-type (4-4-0) wood-burning steam train.
+"""The Last Frontier: an original 1870s American-type (4-4-0) wood-burning steam train.
 
 Builds, in Blender 5.x headless:
   loco         the locomotive (boiler, wagon-top firebox, balloon stack, box headlight, brass domes and bell,
@@ -2667,7 +2667,7 @@ def main():
         meta.pop("shift", None)
         out = {
             "generator": "assets/blender/scripts/frontier_train.py",
-            "license": "Original work for Prismfall; textures Poly Haven CC0 (see materials)",
+            "license": "Original work for this project; textures Poly Haven CC0 (see materials)",
             "units": "metres",
             "frame": ("per vehicle: origin on the track centre line at rail top, midway between the coupler faces; Blender +X right "
                       "(side R), +Y forward, +Z up. glTF/three.js: x = X, y = Z, z = -Y (forward is -z)."),

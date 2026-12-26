@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EnvironmentContext } from '@prismfall/sdk';
+import type { EnvironmentContext } from '@game/sdk';
 import { bearing, EYE } from './basin';
 import { airTime, carry, rise } from './eruption';
 import { answer, FAN, GRAND, seedDroplets, SPOUTER, springsGeysers, SUMMIT, type Play } from './geysers';

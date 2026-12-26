@@ -1,5 +1,5 @@
 import { cameraPosition, dot, float, length, max, mix, normalize, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { bakedNoise, clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { bakedNoise, clearFront, clearFrontMotion, dotCloud, floatUniform, frameUniforms, scaledCount, seeded, z, zColor, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { light } from './light';
 import { clock, gustNode, LAMPLIGHT, lampsNode, mistNode, now, once, rgb, skyLight, tint, under, written } from './nodes';
 import { fringe, mirroredPlants, seedlings, type Plants } from './placing';

@@ -10,7 +10,7 @@ async function setUpOneLineClear(page: Page, linesBefore: number): Promise<void>
       activeCells(): { x: number; y: number }[];
       lines: number;
     }
-    const e = (window as unknown as { __PRISMFALL__: { shell: { session: { engine: TestEngine } } } }).__PRISMFALL__.shell.session.engine;
+    const e = (window as unknown as { __GAME__: { shell: { session: { engine: TestEngine } } } }).__GAME__.shell.session.engine;
     e.board.clear();
     const cells = e.activeCells();
     const low = Math.min(...cells.map((c) => c.y));

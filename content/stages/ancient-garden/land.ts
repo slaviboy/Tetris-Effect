@@ -1,4 +1,4 @@
-import { noiseAt } from '@prismfall/sdk';
+import { noiseAt } from '@game/sdk';
 import grid from './cherry-ground.json';
 import { EYE, POND, SCALE, TREE, toTree, type Spot } from './place';
 

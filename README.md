@@ -1,6 +1,6 @@
-# Prismfall
+# Tetris Effect
 
-Prismfall is an original 3D, music-reactive falling-block puzzle game for the browser, built as a personal project to play daily on one PC. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser; only Christmas Eve plays old carols, in settings of our own, one track of Morning on Mars is built on a rhythm and three notes by Gustav Holst, one of Eternal City on the song of Seikilos, the oldest one that has come down whole, and one of Dawn Patrol sets a song of 1868. There are no recorded stems and no DAW projects. The modes are **Voyage** (the campaign, which travels through the worlds mid-game), **Marathon**, **Sprint**, **Ultra**, **Zen** and **Practice**. There are 44 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
+A personal 3D, music-reactive falling-block puzzle game for the browser, made to be played daily on one PC. It carries the name of the commercial game it was inspired by and nothing else of it: worlds, music, sounds, blocks and code are its own. It stays private. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser; only Christmas Eve plays old carols, in settings of our own, one track of Morning on Mars is built on a rhythm and three notes by Gustav Holst, one of Eternal City on the song of Seikilos, the oldest one that has come down whole, and one of Dawn Patrol sets a song of 1868. There are no recorded stems and no DAW projects. The modes are **Voyage** (the campaign, which travels through the worlds mid-game), **Marathon**, **Sprint**, **Ultra**, **Zen** and **Practice**. There are 44 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
 
 Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with automatic WebGL 2 fallback, materials in TSL), Web Audio, Zustand, zod, idb (IndexedDB), Vitest and Playwright.
 
@@ -42,9 +42,9 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 1. installs dependencies if `node_modules/` is missing;
 2. builds the game if `dist/` is missing (`Play.cmd --rebuild` forces a fresh build after updating the code);
 3. serves the production build with `vite preview` on http://localhost:4173;
-4. opens Chrome (or Edge) in app mode with its own profile under `%LOCALAPPDATA%\Prismfall\chrome-profile`.
+4. opens Chrome (or Edge) in app mode with its own profile under `%LOCALAPPDATA%\Tetris Effect\chrome-profile` (the profile of the game's first name, Prismfall, moves there by itself).
 
-That profile keeps its own saves, separate from your normal browser window. See [Saves and data](#saves-and-data). The server keeps running in a minimised "Prismfall server" window after you close the game; close that window to stop it (the next `Play.cmd` starts it again).
+That profile keeps its own saves, separate from your normal browser window. See [Saves and data](#saves-and-data). The server keeps running in a minimised "Tetris Effect server" window after you close the game; close that window to stop it (the next `Play.cmd` starts it again).
 
 **On another PC (the laptop):** clone the private GitHub repository (`gh repo clone slaviboy/Tetris-Effect`), then run `Play.cmd` there. See [DEPLOYMENT.md](DEPLOYMENT.md#on-another-pc-the-laptop).
 
@@ -72,7 +72,7 @@ All three ports use `strictPort`. If a port is taken, the server refuses to star
 |---|---|
 | `dev` | Vite dev server on http://localhost:5173 with hot reload. The dev/test debug hooks are enabled. |
 | `typecheck` | `tsc --noEmit` for the app, the Node-side files (scripts, configs) and the audio worklet. |
-| `lint` | ESLint over the repository. It also enforces that `content/` imports only `@prismfall/sdk`, `three` and `three/tsl`. |
+| `lint` | ESLint over the repository. It also enforces that `content/` imports only `@game/sdk`, `three` and `three/tsl`. |
 | `test` | Vitest unit tests (`src/**/*.test.ts`, `content/**/*.test.ts`, `scripts/**/*.test.ts`). |
 | `test:watch` | Vitest in watch mode. |
 | `test:e2e` | Playwright end-to-end tests in the installed Chrome. They run against a test build served on http://localhost:4174, which is built and started automatically when nothing is listening there. `PW_DEV=1` targets the dev server instead. |
@@ -133,7 +133,7 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
 
 ## Saves and data
 
-- **Where saves live:** in the browser's IndexedDB (database `prismfall`). If IndexedDB is unavailable, web storage is used instead.
+- **Where saves live:** in the browser's IndexedDB (database `prismfall`, the game's first name: it stays, so that no save is lost). If IndexedDB is unavailable, web storage is used instead.
 - **Saves are per origin**, meaning scheme, host and port. Each of the following has its own, separate save:
   - http://localhost:5173 (dev);
   - http://localhost:4173 (preview and `Play.cmd`);

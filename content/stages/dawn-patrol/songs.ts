@@ -1,4 +1,4 @@
-import { melody, type PartGenerator } from '@prismfall/sdk';
+import { melody, type PartGenerator } from '@game/sdk';
 
 /**
  * What the three tracks of Dawn Patrol are made of: a theme of the level's own that keeps rising, the most famous

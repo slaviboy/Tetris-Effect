@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { silkUnravel, webArrival } from './effects';
 import { meadowLayer } from './meadow';
 import { thistleLayer } from './plants';

@@ -1,6 +1,6 @@
 import { Vector2, type Node } from 'three/webgpu';
 import { abs, atan, dot, exp, float, length, max, mix, smoothstep, uniform, vec3 } from 'three/tsl';
-import { bakedNoise, levelCloud, loadRelief, overTheLand, throughHaze, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors, type Relief } from '@prismfall/sdk';
+import { bakedNoise, levelCloud, loadRelief, overTheLand, throughHaze, towards, type EnvFrame, type EnvironmentContext, type GroundField, type HourColors, type Relief } from '@game/sdk';
 import { MIST, MOON_UP, SCARF, SUN_UP, along, hours, type HourName } from './hours';
 import { EYE, FACTS, LAKE } from './place';
 

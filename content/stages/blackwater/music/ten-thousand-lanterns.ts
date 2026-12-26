@@ -1,4 +1,4 @@
-import { arp, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Ten Thousand Lanterns": a school of lanternfish moves as one animal, F dorian at 132 BPM. A
@@ -7,7 +7,7 @@ import { arp, beat, composition, hold, melody, once } from '@prismfall/sdk';
  * dark, then it is unbroken, a second school joins a third below, and a slow voice sings one long
  * tune through the middle of it all. A soft kick on every beat and a bass that leaps its octave
  * keep it swimming; the second strain climbs to the brighter chords before the last pass.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** One bar of the run: sixteen scale degrees (8 is the octave, 0 the step below the keynote). */

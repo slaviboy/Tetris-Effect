@@ -1,4 +1,4 @@
-import { Noise2, z } from '@prismfall/sdk';
+import { Noise2, z } from '@game/sdk';
 import { DEG, EYE, smooth } from './optics';
 
 /**

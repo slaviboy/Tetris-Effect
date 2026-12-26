@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, melody, once, riff, stab } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, melody, once, riff, stab } from '@game/sdk';
 
 /**
  * "Kite Festival": everything in the air at once, C major at 150 BPM. Square-wave leads trade a
  * bouncing tune in thirds, a pulse bass runs in octaves and the drums are small and quick; the
- * second tune climbs a step each bar like a kite taking line. Original composition for Prismfall.
+ * second tune climbs a step each bar like a kite taking line. Original composition for this game.
  */
 export default composition({
   id: 'folded-sky-kite-festival',

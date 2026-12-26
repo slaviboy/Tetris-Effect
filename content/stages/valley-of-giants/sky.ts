@@ -1,6 +1,6 @@
 import { BackSide, Group, Mesh, MeshBasicNodeMaterial, SphereGeometry } from 'three/webgpu';
 import { Fn, If, asin, atan, cameraPosition, clamp, exp, float, max, mix, mx_cell_noise_float, mx_fractal_noise_float, mx_noise_float, normalize, positionWorld, screenCoordinate, sin, smoothstep, vec3, vec4 } from 'three/tsl';
-import { dotCloud, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { cast, firstLight, fullLight, giants, onWater, put3, put4, rgb, skyColour, sq, throughTheNight, tint, waterNod, type F, type Giants, type V3 } from './shared';
 import { DEG, direction, mirroredOn, ramp } from './valley';
 

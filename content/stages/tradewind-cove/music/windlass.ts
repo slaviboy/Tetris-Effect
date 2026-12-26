@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, strum } from '@game/sdk';
 
 /**
  * "Windlass": the cove after dark, and a crew heaving the anchor up by hand, E minor at 104 BPM.
@@ -7,7 +7,7 @@ import { beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
  * fifth and a guitar chopping the chords. Everybody has the chorus, which starts up on the major
  * chord and comes down; a whistle takes the call the second time and floats over the last chorus,
  * and in the middle the squeezebox plays it once, slowly, to the water. Original composition for
- * Prismfall.
+ * this game.
  */
 
 /** The verse, bar by bar (8 bars: i VII i v, i VII iv i): bars one, two, five and six are the call, the others the answer. */

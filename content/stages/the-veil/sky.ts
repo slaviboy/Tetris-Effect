@@ -1,6 +1,6 @@
 import { BackSide, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, SRGBColorSpace, SphereGeometry, TextureLoader } from 'three/webgpu';
 import { acos, cameraPosition, cross, dot, exp, float, max, mix, mrt, normalize, positionWorld, sin, smoothstep, sqrt, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, scaledCount, starField, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, dotCloud, floatUniform, frameUniforms, scaledCount, starField, z, type ComponentFactory } from '@game/sdk';
 import { dawned, f, lampGlow, mistColour, moonDir, releaseWood, sideOf, sunDir, throughSky, tick, v3, v4, woodOf, type F, type V3 } from './air';
 import { EYE, MOON } from './place';
 

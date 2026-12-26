@@ -1,6 +1,6 @@
 # Adding a level
 
-How a level of Prismfall is made, from an idea to a pushed commit. Written for an AI (or a person) who has never seen this repository. Follow it from top to bottom and you end with a level that plays, looks like the others, passes every test and may be shipped.
+How a level of this game is made, from an idea to a pushed commit. Written for an AI (or a person) who has never seen this repository. Follow it from top to bottom and you end with a level that plays, looks like the others, passes every test and may be shipped.
 
 **One word for three things:** the owner says *level*, the documents say *world*, the code says *stage*. They are the same: a folder in `content/stages/`.
 
@@ -33,7 +33,7 @@ content/shared/creatures/*.glb   the 3D models, shared by all levels
 ```
 
 - **Layers** are drawn in the order of `environment.layers`. A layer is a built-in one (`sky`, `terrain`, `water`, `grass`, `particles`, `model`, `godRays`, `aurora` …: [CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 5) or one of your own.
-- **Your own code imports only `@prismfall/sdk` and `three`.** ESLint refuses anything from `src/`. If the SDK lacks something, it can grow (a minor version, a row in CONTENT_GUIDE.md's table), but no level needs that to be good.
+- **Your own code imports only `@game/sdk` and `three`.** ESLint refuses anything from `src/`. If the SDK lacks something, it can grow (a minor version, a row in CONTENT_GUIDE.md's table), but no level needs that to be good.
 - **The game drives a layer** through a few hooks: `update(frame)`, `onGameEvent` (a landing, a clear), `onCall` (something the level calls in), and *reactive targets* the music and the run turn up and down.
 - **Materials are TSL** (three.js' shader language), so one source runs on WebGPU and on WebGL 2.
 
@@ -64,7 +64,7 @@ These are the owner's own wishes, gathered over 44 levels. They decide whether a
 - **Night first.** Every run begins in the dark and earns its daylight. The night is a picture of its own, full of things that shine, never a dimmed day; the day must be worth earning.
 - **The board is untouchable.** Nothing on it, over it or around its blocks: no beams, rings, flares, halos or flashes. What stands behind it is always darker than the blocks.
 - **It must run fast** on the owner's machine (2560×1080 at 144 Hz) while other programs use it too.
-- **Original.** No level, look, sound or tune of Tetris Effect or any other game. A theme such as "balloons" or "the Moon" is free; its realisation there is not. If your level begins to resemble one, turn away from it.
+- **Original.** No level, look, sound or tune of the original Tetris Effect (the commercial game this one is named after) or any other game. A theme such as "balloons" or "the Moon" is free; its realisation there is not. If your level begins to resemble one, turn away from it.
 - **Every number that decides how it looks is a parameter** in a schema, with a comment that says what it is and in which unit, so that anyone can tune the level without reading shaders.
 
 Ask the owner before you build something large that they did not ask for, and one question at a time. They like short answers, pictures and links to try things.

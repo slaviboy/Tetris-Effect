@@ -21,7 +21,7 @@ import {
   vec4,
   frontFacing,
 } from 'three/tsl';
-import { clearFront, colorUniform, floatUniform, noBloom, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { clearFront, colorUniform, floatUniform, noBloom, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { canopyLight, canopyTime, loadTexture, zCanopy, zSun } from './env';
 
 /**

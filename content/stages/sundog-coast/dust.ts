@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { cameraPosition, float, floor, fract, int, length, log, max, mix, mod, normalize, smoothstep, step, uniformArray, vec3 } from 'three/tsl';
-import { currents, dotCloud, environmentUniforms, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { currents, dotCloud, environmentUniforms, floatUniform, frameUniforms, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { PIXEL, spectrum } from './crystals';
 import { hashNode } from './glints';
 import { onIce, type IceField } from './iceField';

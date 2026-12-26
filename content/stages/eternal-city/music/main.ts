@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, riff } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, riff } from '@game/sdk';
 import { SHINE, SHINE_CHORDS, line, raised, struck } from '../songs';
 
 /**

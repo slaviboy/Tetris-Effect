@@ -1,4 +1,4 @@
-import { arp, beat, composition, euclid, hold, melody, once, riff } from '@prismfall/sdk';
+import { arp, beat, composition, euclid, hold, melody, once, riff } from '@game/sdk';
 
 /**
  * "Fear and Dread": the two little moons of Mars bear the names of the war god's sons, Phobos and Deimos.
@@ -7,7 +7,7 @@ import { arp, beat, composition, euclid, hold, melody, once, riff } from '@prism
  * here, and one sings it four times while the other gets through it once: an old kind of canon, in which
  * the slow voice is the bass of the quick one. Drums as on a long march over hard sand.
  *
- * D dorian at 126. Original composition for Prismfall.
+ * D dorian at 126. Original composition for this game.
  */
 
 /** The tune, sixteen notes. */

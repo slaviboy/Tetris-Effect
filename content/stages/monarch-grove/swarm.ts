@@ -32,7 +32,7 @@ import {
   type Object3D,
 } from 'three/webgpu';
 import { attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, dot, exp, float, floor, fwidth, int, length, log, log2, max, mix, modelWorldMatrix, mrt, smoothstep, step, texture, uniform, uniformArray, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { currents, environmentUniforms, frameUniforms, pixelSize, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvironmentComponent, type EnvironmentContext } from '@prismfall/sdk';
+import { currents, environmentUniforms, frameUniforms, pixelSize, sampleModelDots, scaledCount, seeded, z, zColor, type ComponentFactory, type EnvironmentComponent, type EnvironmentContext } from '@game/sdk';
 import { flatten, plainWings, wingImage, type FlatButterfly, type WingImage } from './anatomy';
 import { CLEAR_SLOTS, Director, LOCK_SLOTS, TEMPER, type Spot, type Temper } from './director';
 import { FLOOR, plant, promote, TREES, type Home, type Size } from './grove';

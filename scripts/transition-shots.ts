@@ -20,7 +20,7 @@ const out = resolve(ROOT, opt('out', 'docs/acceptance/transitions'));
 const times = opt('times', '0.5,1.1,1.8').split(',').map(Number);
 mkdirSync(out, { recursive: true });
 
-type Hooks = { __PRISMFALL__: { shell: { stageManager: { show(id: string, o: unknown): Promise<boolean> } }; updateSection(s: string, p: unknown): void } };
+type Hooks = { __GAME__: { shell: { stageManager: { show(id: string, o: unknown): Promise<boolean> } }; updateSection(s: string, p: unknown): void } };
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 680 } });
@@ -28,13 +28,13 @@ try {
   await page.getByTestId('boot-start').click();
   await page.getByTestId('main-menu').waitFor();
   await page.addStyleTag({ content: '.ui-layer { visibility: hidden !important; }' });
-  await page.evaluate(() => (window as unknown as Hooks).__PRISMFALL__.updateSection('interface', { liveWorldPreviews: true }));
-  await page.evaluate((id) => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.show(id, { transition: 0 }), from);
+  await page.evaluate(() => (window as unknown as Hooks).__GAME__.updateSection('interface', { liveWorldPreviews: true }));
+  await page.evaluate((id) => (window as unknown as Hooks).__GAME__.shell.stageManager.show(id, { transition: 0 }), from);
   await page.waitForTimeout(4000);
   // Preload the target so the crossfade starts immediately when shown.
-  await page.evaluate((id) => (window as unknown as Hooks & { __PRISMFALL__: { shell: { stageManager: { prepare(id: string): Promise<unknown> } } } }).__PRISMFALL__.shell.stageManager.prepare(id), to);
+  await page.evaluate((id) => (window as unknown as Hooks & { __GAME__: { shell: { stageManager: { prepare(id: string): Promise<unknown> } } } }).__GAME__.shell.stageManager.prepare(id), to);
   const start = Date.now();
-  void page.evaluate((id) => (window as unknown as Hooks).__PRISMFALL__.shell.stageManager.show(id, { transition: 2.5 }), to);
+  void page.evaluate((id) => (window as unknown as Hooks).__GAME__.shell.stageManager.show(id, { transition: 2.5 }), to);
   for (const t of times) {
     const wait = start + t * 1000 - Date.now();
     if (wait > 0) await page.waitForTimeout(wait);

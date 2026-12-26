@@ -1,5 +1,5 @@
 import { clamp, float, fract, max, mix, sin, step, vec3 } from 'three/tsl';
-import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, environmentUniforms, floatUniform, scaledCount, seeded, z, type ComponentFactory } from '@game/sdk';
 import { bearing, DEG, EYE, lerp, streamAngle, type Basin } from './basin';
 import { calmNode, down, f, heatNode, rampNode, truthNode, up, v3, wakeNode } from './nodes';
 import { joinSprings, leaveSprings } from './shared';

@@ -21,7 +21,7 @@ import {
   step,
   vec3,
 } from 'three/tsl';
-import { colorUniform, floatUniform, noBloom, seeded, z, zColor, zVec3, type ComponentFactory } from '@prismfall/sdk';
+import { colorUniform, floatUniform, noBloom, seeded, z, zColor, zVec3, type ComponentFactory } from '@game/sdk';
 import { canopyLight, canopyTime, loadTexture, zCanopy, zSun, type F, type V3 } from './env';
 
 /**

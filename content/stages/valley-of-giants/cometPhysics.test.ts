@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { comet, cometFrame } from './comet';
 import { GrowthClock, ION_RAYS, ION_WAVES, cometGrowth, grainAge, grainPlace, growthOf, ionPlace, layDust, synchroneAngle, type DustLayout, type Grain, type Growth, type Place } from './cometPhysics';
 import stage from './stage.json';

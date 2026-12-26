@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { test, expect, openMenu, showLiveWorlds, hooks, installFakePad, padPress, restPointer } from './fixtures';
 
 const setSetting = (page: Page, section: string, patch: unknown): Promise<void> =>
-  page.evaluate(([s, p]) => (window as unknown as { __PRISMFALL__: { updateSection(s: string, p: unknown): void } }).__PRISMFALL__.updateSection(s as string, p), [section, patch] as const);
+  page.evaluate(([s, p]) => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection(s as string, p), [section, patch] as const);
 
 /** From the main menu to the worlds; the pointer rests, so that only what the test does moves the focus. */
 async function openWorlds(page: Page, mode = 'marathon'): Promise<void> {

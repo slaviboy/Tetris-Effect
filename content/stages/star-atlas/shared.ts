@@ -1,6 +1,6 @@
 import { Color, Group, Quaternion, Vector3, Vector4, type Node, type Object3D } from 'three/webgpu';
 import { acos, clamp, dot, exp, float, fract, length, mix, normalize, sin, smoothstep, step, uniform, uniformArray, vec3 } from 'three/tsl';
-import { DAYLIGHT, clearFront, environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@prismfall/sdk';
+import { DAYLIGHT, clearFront, environmentUniforms, frameUniforms, z, zColor, type EnvFrame, type EnvironmentContext } from '@game/sdk';
 import { EYE, VIEW_AXIS, direction, type Vec3 } from './celestial';
 import type { Atlas } from './atlas';
 

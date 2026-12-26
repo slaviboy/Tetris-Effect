@@ -1,4 +1,4 @@
-import { defineStage, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, type ComponentFactory } from '@game/sdk';
 import { fountainsLayer } from './fountains';
 import { landLayer } from './land';
 import { skyLayer } from './sky';

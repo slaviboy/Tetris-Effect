@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect, TransitionEffect } from '@prismfall/sdk';
+import type { ClearInfo, EffectContext, LineClearEffect, TransitionEffect } from '@game/sdk';
 
 /**
  * Dark Storm's line clears: the gale takes the cleared rows with it.

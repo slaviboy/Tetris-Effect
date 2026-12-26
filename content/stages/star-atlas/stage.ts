@@ -1,4 +1,4 @@
-import { defineStage, makeRecipeEffect, type ComponentFactory } from '@prismfall/sdk';
+import { defineStage, makeRecipeEffect, type ComponentFactory } from '@game/sdk';
 import { starAtlasBeasts } from './beasts';
 import { starAtlasEngraving } from './engraving';
 import { starAtlasField } from './field';

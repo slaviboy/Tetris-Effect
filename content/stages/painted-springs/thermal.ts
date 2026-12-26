@@ -1,4 +1,4 @@
-import { Noise2, seeded, z, zColor } from '@prismfall/sdk';
+import { Noise2, seeded, z, zColor } from '@game/sdk';
 import { clamp01, lerp, smooth, turnBetween } from './basin';
 
 /**

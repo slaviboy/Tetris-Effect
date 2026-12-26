@@ -1,4 +1,4 @@
-import { seeded, z } from '@prismfall/sdk';
+import { seeded, z } from '@game/sdk';
 import { EYE } from './air';
 import { clamp01, ease, lerp } from './hours';
 

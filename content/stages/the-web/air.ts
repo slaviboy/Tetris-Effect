@@ -1,6 +1,6 @@
 import { Vector4, type Node } from 'three/webgpu';
 import { abs, acos, asin, atan, cos, cross, dot, exp, float, length, max, min, mix, normalize, sin, smoothstep, sqrt, uniform, uniformArray, vec2, vec3 } from 'three/tsl';
-import type { EnvFrame, EnvironmentContext, GroundField, HourColors } from '@prismfall/sdk';
+import type { EnvFrame, EnvironmentContext, GroundField, HourColors } from '@game/sdk';
 import { DEW, MIST, SHINE, SUN_UP, along, hours, type HourName } from './hours';
 import { EYE, HUB, LENS, LIGHT_AT, OUT, RIGHT, TAUT, UP, behind } from './place';
 import { PLUCK, type Swinging } from './swing';

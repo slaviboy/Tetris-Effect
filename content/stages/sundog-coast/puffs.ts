@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { clamp, int, step, uniformArray, vec3 } from 'three/tsl';
-import { currents, dotCloud, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@prismfall/sdk';
+import { currents, dotCloud, scaledCount, seeded, z, type ComponentFactory, type DotNodes } from '@game/sdk';
 import { PIXEL } from './crystals';
 import { Landings, puffPlace } from './motion';
 import { puffNode } from './motionNodes';

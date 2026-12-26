@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DAYLIGHT } from '@prismfall/sdk';
+import { DAYLIGHT } from '@game/sdk';
 import { HOURS, Palette } from './hours';
 import { TIMETABLE, morningOf, storyOf } from './journey';
 import { luminanceAsMeant, shownFrom } from './shared';

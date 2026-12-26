@@ -1,6 +1,6 @@
 import { LinearMipmapLinearFilter, RepeatWrapping, SRGBColorSpace, TextureLoader, Vector3, type Data3DTexture, type Node, type Texture } from 'three/webgpu';
 import { abs, cameraPosition, clamp, dot, exp, float, length, mix, mx_noise_float, normalize, positionWorld, smoothstep, step, texture, uniform, vec3 } from 'three/tsl';
-import { z, type EnvironmentContext, type GroundField } from '@prismfall/sdk';
+import { z, type EnvironmentContext, type GroundField } from '@game/sdk';
 import { cloudNoise } from './noise';
 
 /**
@@ -76,9 +76,9 @@ export const CITADEL_FIT: TowerFit = {
   },
 };
 
-/** A tower's fit from its GLB scene extras (`prismfall`, written by scripts/build-spire-tower.ts); null when it has none. */
+/** A tower's fit from its GLB scene extras (`towerPlan`, written by scripts/build-spire-tower.ts); null when it has none. */
 export function towerFit(extras: unknown): TowerFit | null {
-  const e = (extras as { prismfall?: { summit?: unknown; cageRoom?: unknown; heights?: { half?: unknown; n?: unknown; h?: unknown } } } | null)?.prismfall;
+  const e = (extras as { towerPlan?: { summit?: unknown; cageRoom?: unknown; heights?: { half?: unknown; n?: unknown; h?: unknown } } } | null)?.towerPlan;
   if (!e || typeof e.summit !== 'number') return null;
   const g = e.heights;
   const half = typeof g?.half === 'number' ? g.half : 0;

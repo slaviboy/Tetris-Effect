@@ -1,6 +1,6 @@
 import { Group, InstancedBufferAttribute, NormalBlending, Sprite, SpriteNodeMaterial, Vector4 } from 'three/webgpu';
 import { abs, dot, float, instancedBufferAttribute, max, min, mix, mrt, pow, smoothstep, sqrt, uniform, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, seeded, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, seeded, z, type ComponentFactory } from '@game/sdk';
 import { burning, f, forgeOf, outOfHall, releaseForge, tick, v2, v3, v4, type V3 } from './air';
 import { FIRES, METRE } from './place';
 

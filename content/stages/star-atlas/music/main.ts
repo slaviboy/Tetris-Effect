@@ -1,4 +1,4 @@
-import { beat, composition, melody, once } from '@prismfall/sdk';
+import { beat, composition, melody, once } from '@game/sdk';
 
 /**
  * "Compass and Gold Leaf": a page of a star atlas engraved by candlelight, in B flat dorian at 62.
@@ -13,7 +13,7 @@ import { beat, composition, melody, once } from '@prismfall/sdk';
  * the beast steps out of the page: a bowed tune that is those four leaps written large, in phrases
  * of three bars over a ground of four, sung once in full; a bell touches each star before the tune
  * reaches it, and from the third phrase a low bowed voice moves as its reflection. At the end only
- * its first notes are left in the plucks. Original composition for Prismfall.
+ * its first notes are left in the plucks. Original composition for this game.
  */
 
 /** The ground: keynote, 2, 7, 3, 6, 4, 5 and home. Never changed. */

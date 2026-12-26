@@ -22,7 +22,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { dotCloud, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@prismfall/sdk';
+import { dotCloud, floatUniform, noBloom, scaledCount, seeded, z, zColor, type ComponentFactory } from '@game/sdk';
 import { DEG, direction } from './optics';
 import { altitudeNode, azimuthFromNode, cast, type F, type V3 } from './opticsNodes';
 import { nightUndone, quietNode, release, skyNode, softNode, sundog, tick, veilNode, zWorld } from './shared';

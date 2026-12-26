@@ -1,9 +1,9 @@
-import { arp, bassline, beat, composition, hold, melody, once } from '@prismfall/sdk';
+import { arp, bassline, beat, composition, hold, melody, once } from '@game/sdk';
 
 /**
  * "Thermals": a soaring orchestral chase in Eb major at 146 BPM. Galloping cello and sixteenth
  * spiccato strings under timpani and snare; dotted horn calls climb with the eagles, and a choir
- * and cymbals open up over the summit. Original composition for Prismfall.
+ * and cymbals open up over the summit. Original composition for this game.
  */
 export default composition({
   id: 'alpine-horizon-thermals',

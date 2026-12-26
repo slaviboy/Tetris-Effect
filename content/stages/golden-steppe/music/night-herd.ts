@@ -1,4 +1,4 @@
-import { beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
+import { beat, composition, hold, melody, once, strum } from '@game/sdk';
 
 /**
  * "Night Herd": the horses brought in at a trot after dark, G minor at 98 BPM. A low voice holds
@@ -6,7 +6,7 @@ import { beat, composition, hold, melody, once, strum } from '@prismfall/sdk';
  * long five-note tune of pick-ups and held tones, a two-string lute strums the trot and hooves
  * answer each other on and off the beat; a flute takes the second tune when the moon comes up, and
  * in the middle there is only the fire, a whistled overtone and something calling a long way off.
- * Original composition for Prismfall.
+ * Original composition for this game.
  */
 
 /** The long song (8 bars: i i VII i, iv iv VII i): a short note that leans into a long one, three times, each time higher. */

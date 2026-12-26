@@ -1,5 +1,5 @@
 import { cameraPosition, dot, float, length, max, mix, mx_noise_float, smoothstep, vec3 } from 'three/tsl';
-import { disposeKinds, floatUniform, modelCopies, modelKinds, scaledCount, seeded, z, zColor, type CopyPlace, type EnvironmentComponent, type EnvironmentContext } from '@prismfall/sdk';
+import { disposeKinds, floatUniform, modelCopies, modelKinds, scaledCount, seeded, z, zColor, type CopyPlace, type EnvironmentComponent, type EnvironmentContext } from '@game/sdk';
 import { bent, cast, firstLight, frontLight, fullLight, giants, groundWave, keepDark, meadowWind, throughAir, throughTheNight, tint, tremor, walkersAt, type F, type Sway, type Tip, type V2, type V3 } from './shared';
 import { azimuthOf, direction, distanceOf, ramp, spotAt, type Valley } from './valley';
 

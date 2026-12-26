@@ -1,4 +1,4 @@
-import { bassline, beat, composition, hold, melody, once, stab } from '@prismfall/sdk';
+import { bassline, beat, composition, hold, melody, once, stab } from '@game/sdk';
 
 /**
  * "Heart of the Mountain": dark, driving cinematic electronica in D Phrygian. War-drum toms, a

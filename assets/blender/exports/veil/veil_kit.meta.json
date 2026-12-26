@@ -1,7 +1,7 @@
 {
   "generator": "assets/blender/scripts/veil_kit.py",
   "textures": "Poly Haven (CC0): bark_willow_02, dark_planks, rough_wood, old_stone_wall",
-  "license": "Original work for Prismfall",
+  "license": "Original work for this project",
   "assets": {
     "trees": {
       "objects": [

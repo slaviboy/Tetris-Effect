@@ -1,6 +1,6 @@
 import { Vector4 } from 'three/webgpu';
 import { exp, float, log, max, pow, smoothstep } from 'three/tsl';
-import { seeded } from '@prismfall/sdk';
+import { seeded } from '@game/sdk';
 import { orbitSpeed } from './gas';
 import { LAST_STABLE, type F, type V4 } from './optics';
 

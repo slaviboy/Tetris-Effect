@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, type Object3D, type Texture } from 'three/webgpu';
 import { attribute, dot, float, frontFacing, max, mix, normalize, positionWorld, smoothstep, texture, uv, varying, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@prismfall/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
 import { CASTERS, FLAME, TORCH, alongQuay, calm, cityOf, f, flareAltars, flareVesta, flicker, inAir, releaseCity, seenAt, sendGust, sendWave, tick, v3, v4, waveAt, type City, type V3 } from './air';
 import { HOUSES, METRE, PANE, WINDOWS, inWorld } from './place';
 import { picture } from './pictures';
