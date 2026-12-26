@@ -1,0 +1,25 @@
+{
+  "uid": "c2d7164e11544537b68a46e1afd1e9bf",
+  "name": "Barn Interior and Exterior",
+  "page": "https://sketchfab.com/3d-models/barn-interior-and-exterior-c2d7164e11544537b68a46e1afd1e9bf",
+  "author": {
+    "name": "Beer Knight",
+    "username": "dontshootnow",
+    "profile": "https://sketchfab.com/dontshootnow"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Barn Interior and Exterior\" by Beer Knight (https://sketchfab.com/3d-models/barn-interior-and-exterior-c2d7164e11544537b68a46e1afd1e9bf), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 401115,
+  "vertices": 200144,
+  "animations": 0,
+  "files": [
+    {
+      "path": "flint-barn.gltf.zip",
+      "md5": "c7f5b564dca8ee776c4d7767c864a7f8",
+      "size": 30604431,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

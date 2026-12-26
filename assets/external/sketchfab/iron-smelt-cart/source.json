@@ -1,0 +1,25 @@
+{
+  "uid": "78683c34ef394476a5d7cd4c79e4aae0",
+  "name": "Iron Smelt Transfer Cart",
+  "page": "https://sketchfab.com/3d-models/iron-smelt-transfer-cart-78683c34ef394476a5d7cd4c79e4aae0",
+  "author": {
+    "name": "Skebobruks museum",
+    "username": "skebobruks_museum",
+    "profile": "https://sketchfab.com/skebobruks_museum"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Iron Smelt Transfer Cart\" by Skebobruks museum (https://sketchfab.com/3d-models/iron-smelt-transfer-cart-78683c34ef394476a5d7cd4c79e4aae0), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 515598,
+  "vertices": 257753,
+  "animations": 0,
+  "files": [
+    {
+      "path": "iron-smelt-cart.gltf.zip",
+      "md5": "70d18609a153c0c3ca4b6755343d6d7e",
+      "size": 31406504,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

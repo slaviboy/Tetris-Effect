@@ -1112,38 +1112,36 @@ Measured on "The Trees Are Breathing" (184 BPM, first 219 s):
 
 ## Ember Foundry (`ember-foundry`)
 
-Machine hall: the bass heats the molten channel, the mids light the hall, the treble throws sparks, sections set the machines working harder, and now and then the arms strike on a downbeat.
+A forge at work: the bass makes the furnace breathe, the iron on the anvil answers the mids, the treble throws more sparks, strong sections thicken the smoke. The hammer itself needs no drive: it strikes on the beat, and rests in the breaks. At a drop, and now and then, the furnace flares up by itself.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | molten-channel.heat | body | ×0.42 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | hall.emissive | motion | ×0.3 |
-| Fine (treble) | anvil-sparks.amount | detail | ×0.4 |
-| Fine (treble) | embers.brightness | detail | ×0.4 |
-| Song structure | smoke.opacity | intensity | ×0.2 |
-| Song structure | robot-arms.pace | intensity | ×0.3 |
-| Song structure | embers.brightness | intensity | ×0.3 |
-| Song structure | embers.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | hall.fires | swell | ×0.3 |
+| Medium (mids) | machines.iron | motion | ×0.26 |
+| Fine (treble) | sparks.amount | detail | ×0.6 |
+| Fine (treble) | sparks.embers | shimmer | ×0.8 |
+| Song structure | hall.fires | intensity | ×0.24 |
+| Song structure | hall.smoke | intensity | ×0.22 |
+| Song structure | steam.density | calm | ×0.3 |
 
 | When | What | Limits |
 |---|---|---|
-| music downbeat | robot-arms clip {"clip":"Take 001","speed":2,"fade":0.3,"stagger":0.12} | chance 0.25, cooldown 6 s |
-| music drop | hall.emissive swells ×0.6 | cooldown 30 s |
-| music drop | a wave through the world (0.4) | cooldown 45 s |
+| music drop | hall burst {"power":0.9,"long":1.6,"blow":1.1} | cooldown 30 s |
+| every 35–70 s | hall burst {"power":0.65,"long":1.1} | cooldown 12 s |
+| music accent | sparks.embers swells ×0.9 | chance 0.35, cooldown 6 s |
+
+Class overrides: `hall.fires` → light, `hall.smoke` → atmosphere, `machines.iron` → light, `sparks` → particles, `steam` → particles.
 
 Measured on "Anvil Pulse" (128 BPM, first 105 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| ignition | intro | 0.30 | 0.79 / 0.91 | 0.60 / 0.69 | 0.55 / 0.69 | 0.31 / 0.42 | 0.00 / 0.00 | 0.83 / 1.00 | 68.1 |
-| press | verse | 0.55 | 0.67 / 0.71 | 0.59 / 0.75 | 0.69 / 0.82 | 0.55 / 0.58 | 0.09 / 0.41 | 0.25 / 0.48 | 68 |
-| heat | build | 0.75 | 0.69 / 0.78 | 0.61 / 0.70 | 0.65 / 0.76 | 0.65 / 0.68 | 0.73 / 0.89 | 0.07 / 0.19 | 68 |
+| ignition | intro | 0.30 | 0.79 / 0.91 | 0.60 / 0.69 | 0.54 / 0.68 | 0.31 / 0.42 | 0.00 / 0.00 | 0.70 / 0.84 | 68.1 |
+| press | verse | 0.55 | 0.67 / 0.71 | 0.59 / 0.75 | 0.69 / 0.81 | 0.55 / 0.58 | 0.09 / 0.41 | 0.25 / 0.48 | 68 |
+| heat | build | 0.75 | 0.69 / 0.78 | 0.61 / 0.70 | 0.65 / 0.75 | 0.65 / 0.68 | 0.73 / 0.89 | 0.07 / 0.19 | 68 |
 | molten | drop | 0.95 | 0.65 / 0.70 | 0.54 / 0.65 | 0.59 / 0.73 | 0.77 / 0.79 | 0.01 / 0.00 | 0.00 / 0.00 | 64 |
 | cooling | break | 0.40 | 0.36 / 0.65 | 0.47 / 0.67 | 0.27 / 0.65 | 0.50 / 0.72 | 0.00 / 0.00 | 0.61 / 0.70 | 44 |
-| **whole track** | | | 0.64 / 0.77 | 0.56 / 0.69 | 0.57 / 0.77 | 0.58 / 0.77 | 0.13 / 0.67 | 0.28 / 0.72 | 63.4 |
+| **whole track** | | | 0.64 / 0.77 | 0.56 / 0.69 | 0.57 / 0.77 | 0.58 / 0.77 | 0.13 / 0.67 | 0.27 / 0.70 | 63.4 |
 
 ## Ember Core (`ember-core`)
 

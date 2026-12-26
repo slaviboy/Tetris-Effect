@@ -41,6 +41,10 @@
     {
       "path": "content/stages/red-horizon/textures/burnt_nr.webp",
       "how": "1k OpenGL normal (R, G) and roughness (B) packed into one WebP, quality 92 (scripts/red_horizon_assets.py)"
+    },
+    {
+      "path": "content/stages/ember-foundry/textures/close.webp",
+      "how": "1k diffuse JPG: its grain alone, in the red channel (scripts/build-forge.ts stuff)"
     }
   ]
 }

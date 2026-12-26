@@ -914,6 +914,21 @@ const dome = reliefDome(relief, (point, dir) => {
 - **Light behind ice, leaves or cloth**: add the light's colour times what comes through (`nearLight` with `thin` in Frozen Kingdom's `air.ts`): more of it the straighter one looks towards the light, and only where the thing is thin.
 - **Order of drawing**: land dome -10, far trees -9, lake -8, what stands before it from -7 up.
 
+### A room and its own fires
+
+A place that is lit by what burns in it, with soft shadows from every flame, for the price of reading a few numbers: the light is worked out once, off line, and the level only says how strong each fire burns just now. Ember Foundry is the example, and its tools take any scanned room.
+
+1. **`place.ts`** says in the room's own metres where the viewer, the machines, the lights and the door are. Both the builder and the shaders read it, so it must not import `@prismfall/sdk`.
+2. **`scripts/build-forge.ts`** cuts the scans down to what is seen from there (`hall`, then one step a machine), takes the daylight of the photographs out of their colours, and keeps what a machine loses of its shape as a picture of its surface.
+3. **`light`** follows rays from every corner to every lamp, and once more to the walls that throw light back (`scripts/light.ts`, about half a minute in several threads). `GROUPS` in `place.ts` names the lights that burn on their own: up to eight, stored as two times four bytes at every corner.
+4. **The level** multiplies each group by its colour of the moment (`air.ts`: `glow`, one colour a group) and adds what a fire close by does to the relief of a surface. A clear that lets the fires flare from near to far, or iron that lights up under the hammer, are then a few numbers a frame.
+5. **`models`** writes one file for the level, and a small picture of how far the light gets that comes in by the door: the shaft of sun or moon in the smoke, with the shadow of the hammer in it.
+
+- **Keep glowing things below white.** The tone curve pales what is brighter than about 1: iron and flames are drawn at a peak of 1.0 to 1.2 in a deep orange (linear 1, 0.26, 0.02), and the bloom makes them bright.
+- **What stands closest to the viewer** is where a scan goes soft: `close.webp` lays the grain of a photographed surface over its own colour there. A torn post gets a new, straight heart (`heart` in `scripts/forge-shape.ts`).
+- **A part that moves** (the ram) is a mesh of its own in the file, lifted by `positionNode`; its corners are packed, so `raised` works out what a metre is in their numbers.
+- **What strikes on the beat** is worked out from the place in the bar, not from a clock of its own: `strokes.ts` knows how long ago the last blow was and when the next one comes, for any tempo and bar.
+
 ### Built-in line-clear recipes
 
 `effects.lineClear.effect` names a recipe from `src/rendering/fx/lineClearEffects.ts`. `effects.lineClear.params` overrides any recipe field: `shape`, `perCell`, `speed`, `motion`, `spread`, `gravity`, `drag`, `life`, `size`, `color` (`piece`, `accent`, `white`, `mix`, `highlight`), `brightness`, `swirl`, `streak`, `wave`, `secondary`. Particle shapes are `soft`, `spark`, `shard`, `petal`, `bubble`, `square`, `ring` and `star`.

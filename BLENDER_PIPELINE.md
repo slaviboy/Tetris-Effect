@@ -49,7 +49,7 @@ assets/blender/
 | Script | Export folder | Optimised into |
 |---|---|---|
 | `blocks.py` | `assets/blender/exports/blocks` | `content/shared/blocks` |
-| `foundry_kit.py` | `assets/blender/exports/foundry` | `content/stages/ember-foundry/models` |
+| `foundry_kit.py` (not run any more) | `assets/blender/exports/foundry` | nothing: Ember Foundry is made of scans since December 2026 (`scripts/build-forge.ts`) |
 | `creatures.py` | `assets/blender/exports/creatures` | `content/shared/creatures` |
 | `desert_kit.py` | `assets/blender/exports/desert` | `content/stages/moving-sands/models` |
 | `flora_kit.py` | `assets/blender/exports/flora` | `content/shared/flora` |
@@ -67,7 +67,7 @@ assets/blender/
 | `creatures.py` | Camel, deer and whale bodies from metaballs, with per-vertex joint attributes and a rig file each (section 6). | `creatures/{camel,deer,whale}.glb`, `creatures/{camel,deer,whale}.rig.json`, `source/creatures.blend`, `previews/{camel,deer,whale}.png` | `CreatureSand`, `CreatureFur`, `CreatureSkin` |
 | `desert_kit.py` | Moving Sands formations and ruins: `ring_gate`, `mesa_a`…`mesa_d`, `arch`, `hoodoo_0`…`hoodoo_5`, `colonnade`, `gateway`, `monolith_0`…`monolith_2` (17 objects). | `desert/desert.glb`, `desert.meta.json`, `source/environments/moving_sands.blend`, `previews/moving_sands.png` | `sandstone`, `sandstoneRed`, `paleStone`, `darkStone`, `glyphGlow` |
 | `flora_kit.py` | Shared instancing kit: `pine`, `pine_snow`, `cherry`, `giant_tree`, `mushroom_glow`, `mushroom_red`, `kelp`, `coral_branch`, `coral_brain`, `rock_a`, `rock_b`, `asteroid`, `crystal_cluster`, `stone_lantern`, `ice_spire`, `iceberg`. Each sits at the origin with its base at z = 0. | `flora/flora.glb`, `flora.meta.json`, `source/flora.blend`, `previews/flora.png` | `bark`, `barkDark`, `needles`, `leaves`, `blossom`, `snow`, `rock`, `crystal`, `glow`, `capRed`, `stem`, `kelp`, `coral`, `stone`, `lanternGlow`, `ice` |
-| `foundry_kit.py` | Ember Foundry hall behind the playfield (156 objects): floor slabs, back wall and vents, arches, columns, beams, gears (`gear_*`), pistons (`piston_rod_*`), crucible and pour, pipe runs, catwalk, chains. | `foundry/foundry.glb`, `foundry.meta.json`, `source/environments/ember_foundry.blend`, `previews/ember_foundry.png` | `darkMetal`, `steel`, `brass`, `hotMetal`, `furnaceGlow`, `molten` |
+| `foundry_kit.py` | The hall that Ember Foundry had until December 2026 (156 objects): floor slabs, back wall and vents, arches, columns, beams, gears (`gear_*`), pistons (`piston_rod_*`), crucible and pour, pipe runs, catwalk, chains. | `foundry/foundry.glb`, `foundry.meta.json`, `source/environments/ember_foundry.blend`, `previews/ember_foundry.png` | `darkMetal`, `steel`, `brass`, `hotMetal`, `furnaceGlow`, `molten` |
 | `ice_kit.py` | Frozen Kingdom `citadel`, `crystal_arch`, `rune_a`, `rune_b`, `rune_c`. | `ice/ice.glb`, `ice.meta.json`, `source/environments/frozen_kingdom.blend`, `previews/frozen_kingdom.png` | `iceWall`, `iceDeep`, `iceGlow`, `snowCap` |
 | `japan_kit.py` | Ancient Garden `pagoda` (five tiers), `shrine_hall`, `gate`, `bridge`, `gate_far`. | `japan/japan.glb`, `japan.meta.json`, `source/environments/ancient_garden.blend`, `previews/ancient_garden.png` | `lacquer`, `woodDark`, `roofTile`, `plaster`, `gold`, `lanternPaper` |
 | `spire_kit.py` | The Warden's Spire: the citadel (`citadel_base`, `citadel_towers`, `citadel_spire`, `citadel_crown`) and a low-detail copy, the Warden's cage (`cage_ring_a`/`b`/`c`, `cage_collar`, `cage_shutter_0`..`3`, pivoting at the cage centre) and the ruins (`ruin_tower_a`, `ruin_tower_b`, `ruin_wall_a`, `ruin_wall_b`, `ruin_bridge`, `ruin_spire`, `ruin_gate`). No textures or vertex colours; the game's TSL materials light them. | `spire/citadel.glb`, `citadel_lod1.glb`, `warden.glb`, `ruins.glb`, `spire.meta.json`, `source/environments/wardens_spire.blend`, `previews/wardens_spire.png`, `wardens_spire_crown.png` | `spireStone`, `spireMetal`, `spireGlow`, `wardenStone`, `wardenMetal`, `ruinStone`, `ruinGlow` |
@@ -153,7 +153,7 @@ Blender materials are placeholders. In game, the `gltfScene` and `scatter` compo
 { "match": "^hotMetal", "preset": "hot", "color": "#2a0a04", "emissive": "#ff7a2a", "emissiveIntensity": 0.85, "musicGlow": 0.8 }
 ```
 
-(from the Ember Foundry `hall` layer)
+(from the `hall` layer that Ember Foundry had until December 2026)
 
 | Rule field | Meaning |
 |---|---|
@@ -190,7 +190,7 @@ Example mappings from shipped stages:
 
 | Stage layer | Rules |
 |---|---|
-| Ember Foundry `hall` | `^darkMetal` → `darkMetal`, `^steel` → `metal`, `^brass` → `metal`, `^hotMetal` → `hot`, `^furnaceGlow` → `emissive`, `^molten` → `emissive` |
+| Ember Foundry `hall`, until December 2026 | `^darkMetal` → `darkMetal`, `^steel` → `metal`, `^brass` → `metal`, `^hotMetal` → `hot`, `^furnaceGlow` → `emissive`, `^molten` → `emissive` |
 | Frozen Kingdom `citadel` | `^iceWall` → `ice`, `^iceDeep` → `ice`, `^snowCap` → `stone`, `^iceGlow` → `emissive` |
 | Ancient Garden `temple` | `^lacquer`, `^woodDark`, `^roofTile`, `^plaster` → `stone`; `^gold` → `metal`; `^lanternPaper` → `emissive` |
 | Moving Sands `ruins` | `^sandstoneRed`, `^sandstone`, `^paleStone`, `^darkStone` → `stone`; `^glyphGlow` → `emissive` |

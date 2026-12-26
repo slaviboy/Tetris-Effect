@@ -1,124 +1,105 @@
 {
   "schemaVersion": 1,
-  "description": "Machine hall: the bass heats the molten channel, the mids light the hall, the treble throws sparks, sections set the machines working harder, and now and then the arms strike on a downbeat.",
+  "description": "A forge at work: the bass makes the furnace breathe, the iron on the anvil answers the mids, the treble throws more sparks, strong sections thicken the smoke. The hammer itself needs no drive: it strikes on the beat, and rests in the breaks. At a drop, and now and then, the furnace flares up by itself.",
+  "classes": {
+    "hall.fires": "light",
+    "hall.smoke": "atmosphere",
+    "machines.iron": "light",
+    "sparks": "particles",
+    "steam": "particles"
+  },
   "music": [
     {
-      "layer": "molten-channel",
-      "target": "heat",
-      "drive": "body",
-      "amount": 0.42,
+      "layer": "hall",
+      "target": "fires",
+      "drive": "swell",
+      "amount": 0.3,
       "role": "large"
     },
     {
       "layer": "hall",
-      "target": "emissive",
+      "target": "fires",
+      "drive": "intensity",
+      "amount": 0.24,
+      "role": "section"
+    },
+    {
+      "layer": "hall",
+      "target": "smoke",
+      "drive": "intensity",
+      "amount": 0.22,
+      "role": "section"
+    },
+    {
+      "layer": "machines",
+      "target": "iron",
       "drive": "motion",
-      "amount": 0.3,
+      "amount": 0.26,
       "role": "mid"
     },
     {
-      "layer": "anvil-sparks",
+      "layer": "sparks",
       "target": "amount",
       "drive": "detail",
-      "amount": 0.4,
+      "amount": 0.6,
       "role": "fine"
     },
     {
-      "layer": "embers",
-      "target": "brightness",
-      "drive": "detail",
-      "amount": 0.4,
+      "layer": "sparks",
+      "target": "embers",
+      "drive": "shimmer",
+      "amount": 0.8,
       "role": "fine"
     },
     {
-      "layer": "smoke",
-      "target": "opacity",
-      "drive": "intensity",
-      "amount": 0.2,
-      "role": "section"
-    },
-    {
-      "layer": "robot-arms",
-      "target": "pace",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "embers",
-      "target": "brightness",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "embers",
+      "layer": "steam",
       "target": "density",
       "drive": "calm",
-      "amount": -0.35,
-      "role": "section",
-      "note": "fewer in calm passages"
-    },
-    {
-      "layer": "sky",
-      "target": "glow",
-      "drive": "intensity",
-      "amount": 0.2,
+      "amount": 0.3,
       "role": "section"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "intensity",
-      "amount": 0.14,
-      "role": "section",
-      "note": "the panorama follows the sections"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "swell",
-      "amount": 0.04,
-      "role": "large"
     }
   ],
   "events": [
     {
-      "layer": "robot-arms",
-      "on": "music:downbeat",
-      "action": "clip",
-      "quantize": "none",
-      "cooldown": 6,
-      "params": {
-        "clip": "Take 001",
-        "speed": 2,
-        "fade": 0.3,
-        "stagger": 0.12
-      },
-      "chance": 0.25
-    },
-    {
       "layer": "hall",
       "on": "music:drop",
-      "action": "pulse",
+      "action": "burst",
       "quantize": "bar",
       "cooldown": 30,
       "params": {
-        "target": "emissive",
-        "amount": 0.6,
-        "attack": 0.5,
-        "hold": 3,
-        "release": 5
+        "power": 0.9,
+        "long": 1.6,
+        "blow": 1.1
       }
     },
     {
-      "layer": "sky",
-      "on": "music:drop",
-      "action": "wave",
+      "layer": "hall",
+      "on": "ambient",
+      "every": [
+        35,
+        70
+      ],
+      "action": "burst",
       "quantize": "bar",
-      "cooldown": 45,
+      "cooldown": 12,
       "params": {
-        "strength": 0.4
+        "power": 0.65,
+        "long": 1.1
+      }
+    },
+    {
+      "layer": "sparks",
+      "on": "music:accent",
+      "action": "pulse",
+      "quantize": "none",
+      "cooldown": 6,
+      "chance": 0.35,
+      "params": {
+        "target": "embers",
+        "amount": 0.9,
+        "attack": 0.05,
+        "hold": 0.15,
+        "release": 1.2
       }
     }
   ]

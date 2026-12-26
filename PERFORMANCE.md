@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Ember Foundry, rebuilt out of a scanned barn and its machines — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages ember-foundry --settle 5000 --seconds 4` at `--progress 0.02` (night: the light of its fires only) and `--progress 1` (morning: the sun lies through the smoke). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T00-55-27-093Z.json` and `perf-2026-12-26T01-13-17-838Z.json`. The rows for this world in the older tables below and above are of the hall it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 338 (3.4) · 1.9 | 296 (3.8) · 2.5 | 158 (6.8) · 4.6 | 117 (10.9) · 7.0 |
+| Night | WebGL 2 | 210 (6.5) | 168 (8.1) | 116 (14.7) | 107 (10.4) |
+| Morning | WebGPU | 337 (3.5) · 1.9 | 287 (4.0) · 2.6 | 158 (6.7) · 4.6 | 124 (8.7) · 7.0 |
+| Morning | WebGL 2 | 234 (5.4) | 192 (6.1) | 122 (9.3) | 116 (9.5) |
+
+About 520 thousand triangles in 47 to 55 draw calls: the barn and its three machines are nearly all of it. The light of the fires on them is worked out beforehand; what costs time is the smoke with the light of the door in it. Not measured: the Low and Medium presets, the four blows of a QUAD.
+
 ## The 26 older worlds, built for their preset — 2026-12-24
 
 The first measurement of these worlds at their real Ultra (see "What 'Ultra' means in the older tables" above). `node scripts/perf.ts --stages <the 26 worlds> --backends webgpu --resolutions 2560x1080 --presets high,ultra --settle 5000 --seconds 4 --progress 1`, WebGPU only, at the owner's display size; 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-24T06-15-07-293Z.json` (not committed).

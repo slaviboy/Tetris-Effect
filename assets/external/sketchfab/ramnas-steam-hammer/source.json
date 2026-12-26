@@ -1,0 +1,25 @@
+{
+  "uid": "826ae4cfad1f4db3a9d0eafc5c034dd1",
+  "name": "Heavy Duty Steam Hammer",
+  "page": "https://sketchfab.com/3d-models/heavy-duty-steam-hammer-826ae4cfad1f4db3a9d0eafc5c034dd1",
+  "author": {
+    "name": "Skebobruks museum",
+    "username": "skebobruks_museum",
+    "profile": "https://sketchfab.com/skebobruks_museum"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Heavy Duty Steam Hammer\" by Skebobruks museum (https://sketchfab.com/3d-models/heavy-duty-steam-hammer-826ae4cfad1f4db3a9d0eafc5c034dd1), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 1283351,
+  "vertices": 642666,
+  "animations": 0,
+  "files": [
+    {
+      "path": "ramnas-steam-hammer.gltf.zip",
+      "md5": "684abc9431870e58f25bde26d2f3b2ab",
+      "size": 76899633,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

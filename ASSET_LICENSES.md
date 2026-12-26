@@ -182,7 +182,6 @@ Imported from the owner's downloads with `scripts/fetch-sketchfab.ts <uid> <name
 | `content/shared/creatures/donkey.glb` | Sketchfab "Realistic Animated Donkey 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/realistic-animated-donkey-3d-model-2b4086035df94d9e88fd0f18d34b3872); specular-glossiness materials converted to metal-roughness; 15 of its 117 clips kept (walks, trot, canter, gallop, idles, eating, drinking, neigh, sleep, turns); its rest pose set to the first frame of its idle; used in Last Frontier, walking by the corral | CC BY 4.0 (attribution: WildMesh 3D) |
 | `content/shared/creatures/whooping-crane.glb` | Sketchfab "Whooping Crane – Flying Rigged Bird" by Pigcraft (https://sketchfab.com/3d-models/whooping-crane-flying-rigged-bird-c207f839b5ad4f8eb5605c166fe6d790); a static mesh (the download has no rig or clip); simplified from 1,983,590 to 30,000 triangles, normals rebuilt; used in Ink and Water, six of them, in dots of ink, on QUADs | CC BY 4.0 (attribution: Pigcraft) |
 | `content/shared/creatures/snowy-owl.glb` | Sketchfab "Snowy Owl - Gliding 3D Bird Model" by Pigcraft (https://sketchfab.com/3d-models/snowy-owl-gliding-3d-bird-model-22ccf3e782484f968e4c1be1e78deffa); a static mesh (the download has no rig or clip); simplified from 1,898,520 to 39,998 triangles, normals rebuilt; used in Enchanted Wilderness and Frozen Kingdom, gliding past on QUADs | CC BY 4.0 (attribution: Pigcraft) |
-| `content/shared/creatures/robot-arm.glb` | Sketchfab "Industrial robot arm" by olofunot (https://sketchfab.com/3d-models/industrial-robot-arm-b4b5931851754747a734f72234c87e38); simplified from 85,156 to 60,338 triangles; textures capped at 512 px; includes the bottle crate and bottle it picks from; used in Ember Foundry as two working arms that keep time with the music | CC BY 4.0 (attribution: olofunot) |
 | `content/shared/creatures/bat.glb` | Sketchfab "Bat" by ice9 (https://sketchfab.com/3d-models/bat-8719886cf8f645ca9d53d766976baf9c; the licence file in the download names the author Dzimge, https://sketchfab.com/Dzimge, while the page now shows ice9); simplified from 131,692 to 10,088 triangles; used in The Web, Dead Acre (passes out of the fog) and around The Warden's Spire; in Echo Hollow its shape in dots, a stream of them on QUADs | CC BY 4.0 (attribution: ice9 / Dzimge) |
 | `content/shared/creatures/crow.glb` | Sketchfab "Crow" by Alexei Ostapenko (https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2); its rest pose set to the first frame of its clip | CC BY 4.0 (attribution: Alexei Ostapenko) |
 
@@ -259,6 +258,7 @@ Every level since the ten of 24 December 2026; `scripts/models.ts record` writes
 | `content/shared/creatures/norway-spruce.glb` | Sketchfab "Realistic HD Norway spruce (2/43)" by PlantCatalog (https://sketchfab.com/3d-models/realistic-hd-norway-spruce-243-522f917e745a4cfc89ba12e2d7c88d76); simplified from 76,941 to 62,755 triangles, without its dead wood (`scripts/build-christmas.ts tree`); used in Christmas Eve, the Christmas tree, with our snow and lamps on its twigs | CC BY 4.0 (attribution: PlantCatalog) |
 | `content/shared/creatures/santa-sleigh.glb` | Sketchfab "Christmas Sleigh" by Phil Gornall (https://sketchfab.com/3d-models/christmas-sleigh-52df21b7acba42b5b9ba97d2f228210a) and "Santa Claus" by andrettia (https://sketchfab.com/3d-models/santa-claus-83daad8419594199969362c5a5199235); the figure sat down in the sleigh and given arms that move, the paint of both in one picture, simplified from 69,306 to 31,224 triangles together (`scripts/build-christmas.ts sleigh`); used in Christmas Eve, drawn by four deer, with our reins and light | CC BY 4.0 (attribution: Phil Gornall, andrettia) |
 | `content/shared/creatures/christmas-trim.glb` | Sketchfab "Christmas Star" by Criistinaa (https://sketchfab.com/3d-models/christmas-star-de23837809ab4afa92e73bc3244100d4) and "Christmas Bauble" by Phil Gornall (https://sketchfab.com/3d-models/christmas-bauble-d7cccc81d91c41a5aa86be9a2d88ec20); their forms alone, 2,636 and 420 triangles, the level gives them their colours (`scripts/build-christmas.ts trim`); used in Christmas Eve, the star on the tree and the baubles in it | CC BY 4.0 (attribution: Criistinaa, Phil Gornall) |
+| `content/stages/ember-foundry/models/forge.glb` | Sketchfab "Barn Interior and Exterior" by Beer Knight (https://sketchfab.com/3d-models/barn-interior-and-exterior-c2d7164e11544537b68a46e1afd1e9bf): the hall, its inside as far as the player sees it, 401,115 triangles made 118,639, the daylight of its photographs taken out, two of its posts made whole and a tarpaulin on its floor pressed flat; "Heavy Duty Steam Hammer" (https://sketchfab.com/3d-models/heavy-duty-steam-hammer-826ae4cfad1f4db3a9d0eafc5c034dd1), "Wood Gas Furnace (Vällugn)" (https://sketchfab.com/3d-models/wood-gas-furnace-vallugn-28239e956b5c430c8069d851df86ee18) and "Iron Smelt Transfer Cart" (https://sketchfab.com/3d-models/iron-smelt-transfer-cart-78683c34ef394476a5d7cd4c79e4aae0) by Skebobruks museum: the machines, their fronts, 2,883,165 triangles made 192,538, the ram of the hammer cut out so that it can strike; the light of the fires, of the night sky and of the sun is worked out into every corner of all that; made by `scripts/build-forge.ts`; used in Ember Foundry | CC BY 4.0 (attribution: Beer Knight, Skebobruks museum) |
 
 ### Sketchfab reef models used by Coral Shallows
 
@@ -300,8 +300,6 @@ Imported on 2026-12-23 from the owner's downloads, the same way (`scripts/fetch-
 |---|---|---|
 | `content/stages/ancient-garden/models/japan.glb` | `assets/blender/scripts/japan_kit.py` | Original work for Prismfall |
 | `content/stages/ancient-garden/models/japan.meta.json` | `japan_kit.py` metadata | Original work for Prismfall (stated in the file) |
-| `content/stages/ember-foundry/models/foundry.glb` | `assets/blender/scripts/foundry_kit.py` | Original work for Prismfall |
-| `content/stages/ember-foundry/models/foundry.meta.json` | `foundry_kit.py` metadata | Original work for Prismfall (stated in the file) |
 | `content/stages/frozen-kingdom/models/ice.glb` | `assets/blender/scripts/ice_kit.py` | Original work for Prismfall |
 | `content/stages/frozen-kingdom/models/ice.meta.json` | `ice_kit.py` metadata | Original work for Prismfall (stated in the file) |
 | `content/stages/moving-sands/models/desert.glb` | `assets/blender/scripts/desert_kit.py` | Original work for Prismfall |
@@ -413,6 +411,15 @@ Made by `scripts/build-cherry.ts` (`blossom` and `moss`).
 |---|---|---|
 | `content/stages/ancient-garden/textures/blossom-strands.webp` | Sketchfab "CC0 ヨウコウ？ Youko Sakura, Prunus ”Yoko”" by ffish.asia / floraZia.com (https://sketchfab.com/3d-models/cc0-youko-sakura-prunus-yoko-428f55efa9734c0b8524430bb7e4c114): the flowers of the scanned twig, laid along strands as a weeping cherry bears them and photographed, 1536 x 1024 | CC0 |
 | `content/stages/ancient-garden/textures/moss-ground.webp` | ambientCG "Ground 037" (https://ambientcg.com/view?id=Ground037) by Lennart Demes: the colour of the moss, and its height in the fourth channel, 1024 px | CC0 1.0 |
+
+### Grain and shadow (Ember Foundry)
+
+Made by `scripts/build-forge.ts` (`stuff` and `models`).
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/ember-foundry/textures/close.webp` | Poly Haven "Burned Ground 01" (https://polyhaven.com/a/burned_ground_01) and "Rough Wood" (https://polyhaven.com/a/rough_wood), both by Rob Tuytel: the grain of each alone, without its colour, one channel each, for what stands close to the viewer | CC0 1.0 |
+| `content/stages/ember-foundry/textures/door-shadow.png` | how far the light gets that comes in by the great door: the shadow of the steam hammer, worked out from the models | Original work for Prismfall |
 
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
@@ -663,6 +670,7 @@ All hand-authored for Prismfall; licence "Original work for Prismfall".
 | `content/stages/monarch-grove/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `slots.json`, `assets.json` | Monarch Grove manifest and SDK module: the butterflies on the trunks of the photographed wood, their sleep, waking, flight and return, the light that runs over the photograph and the mist on its ground (all computed); the pattern of their wings comes from `fluttering-butterfly.glb`, the wood from two pictures, all listed above. |
 | `content/stages/wall-of-sand/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `assets.json` | Wall of Sand manifest and SDK module |
 | `content/stages/christmas-eve/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests, `carols.ts`, `relief.json`, `assets.json` | Christmas Eve manifest and SDK module: sky, snow, light, lamps, smoke, reins and the way of the sleigh (all computed); what stands in it is listed above |
+| `content/stages/ember-foundry/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Ember Foundry manifest and SDK module: how the fires light the hall, the stroke of the hammer, flames, steam, smoke, sparks, the night and the morning outside the door (all procedural) |
 
 ## 9. Source assets that do not ship
 
@@ -670,7 +678,7 @@ These files live in `assets/` and are never bundled. They are listed for complet
 
 | Files | Origin | Licence |
 |---|---|---|
-| `assets/blender/scripts/*.py` (`common.py`, `blocks.py`, `creatures.py`, `desert_kit.py`, `flora_kit.py`, `foundry_kit.py`, `ice_kit.py`, `japan_kit.py`, `import_external.py`, `smoke_test.py`) | authored generator and import scripts | Original work for Prismfall |
+| `assets/blender/scripts/*.py` (`common.py`, `blocks.py`, `creatures.py`, `desert_kit.py`, `flora_kit.py`, `foundry_kit.py` (the hall that Ember Foundry had until December 2026; no longer shipped), `ice_kit.py`, `japan_kit.py`, `import_external.py`, `smoke_test.py`) | authored generator and import scripts | Original work for Prismfall |
 | `assets/blender/source/blocks/block_library.blend`, `assets/blender/source/creatures.blend`, `assets/blender/source/flora.blend`, `assets/blender/source/environments/ancient_garden.blend`, `ember_foundry.blend`, `frozen_kingdom.blend`, `moving_sands.blend` (each with a `.blend1` backup) | saved by the generator scripts | Original work for Prismfall |
 | `assets/blender/exports/**` (`*.glb`, `*.rig.json`, `*.meta.json`) | raw Blender exports before optimisation | Original work for Prismfall |
 | `assets/blender/scripts/spire_kit.py`, `assets/blender/source/environments/wardens_spire.blend`, `assets/blender/previews/wardens_spire.png`, `wardens_spire_crown.png`, `scripts/panorama_grade.py` | The Warden's Spire: Blender generator, saved scene and preview renders; the panorama grading script | Original work for Prismfall |

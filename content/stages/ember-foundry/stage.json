@@ -2,33 +2,35 @@
   "schemaVersion": 1,
   "id": "ember-foundry",
   "name": "Ember Foundry",
-  "description": "A forge hall deep underground. Gears turn, pistons strike on the downbeat and every clear throws sparks.",
+  "description": "An old forge by night, lit by nothing but its fires. The steam hammer strikes on the beat, every clear lets the furnace flare, and in the morning the sun comes in through the great door.",
   "order": 48,
   "tags": [
-    "industrial",
+    "forge",
     "fire",
-    "machines"
+    "machines",
+    "night"
   ],
   "intensity": 0.8,
   "recommendedQuality": "high",
+  "module": "stage.ts",
   "requires": {
-    "sdk": "^1.5.0"
+    "sdk": "^1.13.0"
   },
   "palette": {
     "accent": "#ff7a2a",
     "secondary": "#ffb347",
     "highlight": "#ffe2b0",
-    "fog": "#120604",
-    "plate": "#0a0402"
+    "fog": "#0b0605",
+    "plate": "#090403"
   },
   "fog": {
-    "color": "#120604",
-    "density": 0.0034
+    "color": "#0b0605",
+    "density": 0.0007
   },
   "backdrop": {
-    "top": "#0c0503",
-    "bottom": "#010000",
-    "glow": "#6a220a"
+    "top": "#0a0504",
+    "bottom": "#030101",
+    "glow": "#4a1c08"
   },
   "lighting": {
     "key": {
@@ -65,24 +67,24 @@
     "beatResponse": 0.5
   },
   "grade": {
-    "exposure": 0.88,
-    "saturation": 1.1,
-    "contrast": 1.08,
+    "exposure": 1,
+    "saturation": 1.08,
+    "contrast": 1.05,
     "tint": [
-      1.06,
-      0.98,
-      0.92
+      1,
+      1,
+      1
     ],
-    "vignette": 0.5,
-    "bloomThreshold": 0.22,
-    "bloomRadius": 0.45,
+    "vignette": 0.36,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.5,
     "toneMapping": "neutral",
     "envIntensity": 0.22
   },
   "camera": {
-    "pitch": 6,
-    "yaw": 5,
-    "sway": 0.5,
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.3,
     "targetY": 0
   },
   "blocks": {
@@ -99,233 +101,51 @@
     }
   },
   "clearWave": {
-    "far": 420,
-    "travel": 3.0
+    "near": 6,
+    "far": 260,
+    "travel": 2.2
   },
   "sectionStates": {
-    "fade": 3,
-    "states": [
-      {"section": ["drop"], "layer": "robot-arms", "target": "pace", "scale": 1.45, "anticipate": 0.4},
-      {"section": ["drop"], "layer": "embers", "target": "brightness", "scale": 1.3, "anticipate": 0.5},
-      {"section": ["drop"], "layer": "embers", "target": "density", "scale": 1.3},
-      {"section": ["drop"], "layer": "smoke", "target": "opacity", "scale": 1.2},
-      {"section": ["break"], "layer": "robot-arms", "target": "pace", "scale": 0.6},
-      {"section": ["break"], "layer": "embers", "target": "brightness", "scale": 0.7},
-      {"section": ["break"], "layer": "molten-channel", "target": "heat", "scale": 0.85}
-    ]
+    "fade": 4,
+    "states": []
   },
-  "events": [
-    {"layer": "robot-arms", "on": "clear>=3", "quantize": "beat", "cooldown": 5, "action": "clip", "params": {"clip": "Take 001", "speed": 2.2, "fade": 0.3, "stagger": 0.12}},
-    {"layer": "robot-arms", "on": "b2b", "quantize": "beat", "cooldown": 8, "action": "clip", "params": {"clip": "Take 001", "speed": 2.8, "fade": 0.25, "stagger": 0.08}}
-  ],
+  "events": [],
   "environment": {
     "layers": [
       {
-        "id": "sky",
-        "type": "sky",
-        "params": {
-          "top": "#0a0403",
-          "horizon": "#5a1a08",
-          "bottom": "#000000",
-          "horizonGlow": 0.7,
-          "horizonWidth": 0.2,
-          "stars": 0,
-          "nebula": 0
-        }
-      },
-      {
         "id": "hall",
-        "type": "gltfScene",
-        "params": {
-          "src": "models/foundry.glb",
-          "materials": [
-            {"match": "^darkMetal", "preset": "darkMetal", "color": "#4e4239", "roughness": 0.6, "metalness": 0.3},
-            {"match": "^steel", "preset": "metal", "color": "#81818c", "roughness": 0.4, "metalness": 0.55},
-            {"match": "^brass", "preset": "metal", "color": "#c38c42", "roughness": 0.3, "metalness": 0.6},
-            {"match": "^hotMetal", "preset": "hot", "color": "#2a0a04", "emissive": "#ff7a2a", "emissiveIntensity": 0.97, "musicGlow": 0.8},
-            {"match": "^furnaceGlow", "preset": "emissive", "color": "#3a1206", "emissive": "#ff8a3a", "emissiveIntensity": 0.8, "musicGlow": 0.5},
-            {"match": "^molten", "preset": "emissive", "color": "#4a1a06", "emissive": "#ffb34a", "emissiveIntensity": 1.25, "musicGlow": 0.4}
-          ],
-          "rotate": [
-            {"match": "^gear_", "axis": "z", "speed": 0.22, "alternate": true, "beatSync": 0.8}
-          ],
-          "pistons": [
-            {"match": "^piston_rod_", "axis": "y", "distance": 9.6, "beats": 4, "stagger": 0.1667}
-          ]
-        },
-        "bind": [
-          {"target": "emissive", "feature": "bass", "amount": 0.5, "category": "lighting", "attackMs": 30, "releaseMs": 450}
-        ]
+        "type": "forgeHall",
+        "params": {}
       },
       {
-        "id": "robot-arms",
-        "type": "model",
-        "params": {
-          "src": "/content/shared/creatures/robot-arm.glb",
-          "instances": [
-            {"position": [-48, -14, -74], "yaw": 40, "scale": 0.15, "snapToGround": false},
-            {"position": [52, -14, -80], "yaw": -40, "scale": 0.15, "snapToGround": false}
-          ],
-          "animation": {"clip": "Take 001", "speed": 1, "vary": 0.1},
-          "render": "solid",
-          "exposure": 0.97
-        }
+        "id": "machines",
+        "type": "forgeMachines",
+        "params": {}
       },
       {
-        "id": "molten-channel",
-        "type": "lava",
-        "params": {
-          "position": [0, -14.4, -150],
-          "rotation": [-1.5708, 0, 0],
-          "width": 37,
-          "depth": 250,
-          "heat": 1.35,
-          "scale": 0.07,
-          "flow": [0, 0, 0.9]
-        },
-        "bind": []
+        "id": "outside",
+        "type": "forgeOutside",
+        "params": {}
       },
       {
-        "id": "anvil-sparks",
-        "type": "emitter",
-        "params": {
-          "positions": [
-            [
-              -75,
-              -10,
-              -120
-            ],
-            [
-              -45,
-              -10,
-              -120
-            ],
-            [
-              -15,
-              -10,
-              -120
-            ],
-            [
-              15,
-              -10,
-              -120
-            ],
-            [
-              45,
-              -10,
-              -120
-            ],
-            [
-              75,
-              -10,
-              -120
-            ]
-          ],
-          "trigger": "beat",
-          "count": 55,
-          "shape": "spark",
-          "color": "#ffb050",
-          "colorB": "#fff0c0",
-          "intensity": 3.2,
-          "size": 0.5,
-          "speed": 14,
-          "direction": [
-            0,
-            1,
-            0.4
-          ],
-          "spread": 0.9,
-          "gravity": -24,
-          "drag": 0.4,
-          "life": 1.3
-        }
+        "id": "fire",
+        "type": "forgeFire",
+        "params": {}
       },
       {
-        "id": "pour-sparks",
-        "type": "emitter",
-        "params": {
-          "positions": [
-            [
-              -115,
-              -13.5,
-              -150
-            ]
-          ],
-          "trigger": "rate",
-          "rate": 24,
-          "count": 30,
-          "shape": "spark",
-          "color": "#ffcf6a",
-          "intensity": 2.6,
-          "size": 0.45,
-          "speed": 10,
-          "direction": [
-            0,
-            1,
-            0.2
-          ],
-          "spread": 0.7,
-          "gravity": -18,
-          "drag": 0.5,
-          "life": 1.1
-        }
+        "id": "steam",
+        "type": "forgeSteam",
+        "params": {}
       },
       {
-        "id": "embers",
-        "type": "particles",
-        "params": {
-          "clearWave": {"brightness": 1.4, "stir": 1.8},
-          "count": 4500,
-          "center": [0, 5, -110],
-          "size": [300, 90, 200],
-          "color": "#ff7a2a",
-          "colorB": "#ffd27a",
-          "minSize": 0.08,
-          "maxSize": 0.3,
-          "velocity": [0.2, 1.4, 0.3],
-          "turbulence": 0.9,
-          "twinkle": 0.8,
-          "brightness": 1.9,
-          "shape": "spark",
-          "seed": 31
-        },
-        "bind": [
-          {"target": "brightness", "feature": "bass", "amount": 0.8, "category": "particles", "attackMs": 30, "releaseMs": 400},
-          {"target": "speed", "feature": "spectralFlux", "amount": 0.8, "category": "particles"}
-        ]
-      },
-      {
-        "id": "smoke",
-        "type": "clouds",
-        "params": {
-          "clearWave": {"glow": 0.12, "color": "#ff7a30"},
-          "count": 34,
-          "center": [0, 25, -190],
-          "spread": [420, 70, 160],
-          "size": [70, 160],
-          "color": "#3a1e14",
-          "colorB": "#6a2a14",
-          "opacity": 0.3,
-          "drift": [0.6, 0.4, 0],
-          "additive": false,
-          "seed": 7
-        },
-        "minDetail": "medium"
+        "id": "sparks",
+        "type": "forgeSparks",
+        "params": {}
       }
     ]
   },
   "reactivity": {
-    "profiles": [
-      {"name": "mid-architecture", "layers": ["molten-channel"]},
-      {"name": "transient-strike", "layers": ["hall"]},
-      {"name": "clear-gust", "layers": ["embers", "smoke"]}
-    ],
-    "bindings": [
-      {"layer": "molten-channel", "target": "heat", "feature": "game.clearWave", "amount": 0.3, "attackMs": 300, "releaseMs": 3000},
-      {"layer": "pour-sparks", "target": "amount", "feature": "game.clearWave", "amount": 1.0, "category": "particles", "attackMs": 150, "releaseMs": 2500},
-      {"layer": "robot-arms", "target": "pace", "feature": "game.heat", "amount": 0.35, "attackMs": 2000, "releaseMs": 6000},
-      {"layer": "embers", "target": "brightness", "feature": "game.clearWave", "amount": 0.4, "category": "particles", "attackMs": 200, "releaseMs": 2600}
-    ]
+    "bindings": []
   },
   "effects": {
     "lineClear": {
@@ -357,8 +177,20 @@
         "src": "music/steam-hammer.ts",
         "bpm": 112
       },
-      {"id": "ember-foundry-rivet-line", "title": "Rivet Line", "kind": "composition", "src": "music/rivet-line.ts", "bpm": 138},
-      {"id": "ember-foundry-quench", "title": "Quench", "kind": "composition", "src": "music/quench.ts", "bpm": 92}
+      {
+        "id": "ember-foundry-rivet-line",
+        "title": "Rivet Line",
+        "kind": "composition",
+        "src": "music/rivet-line.ts",
+        "bpm": 138
+      },
+      {
+        "id": "ember-foundry-quench",
+        "title": "Quench",
+        "kind": "composition",
+        "src": "music/quench.ts",
+        "bpm": 92
+      }
     ],
     "defaultTrack": "ember-foundry-anvil-pulse"
   },

@@ -1,0 +1,25 @@
+{
+  "uid": "28239e956b5c430c8069d851df86ee18",
+  "name": "Wood Gas Furnace (Vällugn)",
+  "page": "https://sketchfab.com/3d-models/wood-gas-furnace-vallugn-28239e956b5c430c8069d851df86ee18",
+  "author": {
+    "name": "Skebobruks museum",
+    "username": "skebobruks_museum",
+    "profile": "https://sketchfab.com/skebobruks_museum"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Wood Gas Furnace (Vällugn)\" by Skebobruks museum (https://sketchfab.com/3d-models/wood-gas-furnace-vallugn-28239e956b5c430c8069d851df86ee18), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 1084216,
+  "vertices": 544750,
+  "animations": 0,
+  "files": [
+    {
+      "path": "stromsberg-furnace.gltf.zip",
+      "md5": "b2bbdedb19701fd41cee48ea8cec1b5d",
+      "size": 209809350,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -137,7 +137,8 @@ For every world, check a fresh board and a **tall stack** (15+ rows) under the d
   | Ember Core | Fire birds |
   | Future Nights | Drones |
   | Folded Sky | Paper cranes |
-  | Luminous Tide, Ember Foundry | No creatures: the water and the hall carry these worlds |
+  | Luminous Tide | No creatures: the water carries this world |
+  | Ember Foundry | No creatures: the steam hammer strikes on the beat and rests in the quiet parts; a hard drop is a blow of its own, a clear lets the fires flare one after another, from near to far; on a QUAD four blows shake the hall, the flames stand two metres high and sparks fly up to the rafters |
   | Savanna Dawn | Elephants, giraffes, zebras, a rhinoceros and a lion, all in dots: each walks, halts and grazes on a round of its own, feet do not slide, stripes and manes read |
   | Blackwater | The bait ball, the lanterns and the comb jellies move with the water; the moonlight is many thin shafts, never one stripe |
 

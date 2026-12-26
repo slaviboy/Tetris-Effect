@@ -317,7 +317,8 @@ How to read the Evidence column:
 | 8 Volcanic | Ember Core (`ember-core`) | Volcano terrain with flowing lava, obsidian spires, eruption, ash plume, embers | Fire birds | `volcanicObsidian` / ignite-quench / embers | Done / Manual check |
 | 9 Aurora | Northern Lights (`northern-lights`) | Two aurora layers, tundra, mirror lake, frozen arches, taiga, light streams | Reindeer, light birds | `auroraCrystal` / frost wave (mixed colour) / aurora | Done / Manual check |
 | 10 Neon city | Future Nights (`future-nights`) | Streets and skyline (city component), wet street, traffic, rain and splashes | Drones | `neonGlass` / glitch slice / digital | Done / Manual check |
-| Extra | Luminous Tide, Ember Foundry, Folded Sky | Night ocean; Blender foundry hall with molten channel; paper world | Paper cranes in Folded Sky only | `pearlGlass`, `forgedMetal`, `washiSheet` | Done / Manual check |
+| Extra | Luminous Tide, Folded Sky | Night ocean; paper world | Paper cranes in Folded Sky only | `pearlGlass`, `washiSheet` | Done / Manual check |
+| Extra | Ember Foundry (`ember-foundry`) | An old forge in a scanned timber hall, lit by its fires alone: a steam hammer that strikes on the beat, a furnace of eight fires, hot iron, sparks and smoke; moonlight, then the morning sun through the great door | None; the hammer is what moves | `litGlass` / ignite and quench / embers | Done / Manual check |
 
 ### Systems
 

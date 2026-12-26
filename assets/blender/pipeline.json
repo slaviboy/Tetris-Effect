@@ -11,15 +11,6 @@
       ]
     },
     {
-      "script": "foundry_kit.py",
-      "outputs": [
-        {
-          "from": "assets/blender/exports/foundry",
-          "to": "content/stages/ember-foundry/models"
-        }
-      ]
-    },
-    {
       "script": "creatures.py",
       "outputs": [
         {

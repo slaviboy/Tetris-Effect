@@ -2696,158 +2696,99 @@
  "ember-foundry": {
   "layers": [
    {
-    "id": "sky",
-    "type": "sky"
-   },
-   {
     "id": "hall",
-    "type": "gltfScene"
+    "type": "forgeHall"
    },
    {
-    "id": "robot-arms",
-    "type": "model"
+    "id": "machines",
+    "type": "forgeMachines"
    },
    {
-    "id": "molten-channel",
-    "type": "lava"
+    "id": "outside",
+    "type": "forgeOutside"
    },
    {
-    "id": "anvil-sparks",
-    "type": "emitter"
+    "id": "fire",
+    "type": "forgeFire"
    },
    {
-    "id": "pour-sparks",
-    "type": "emitter"
+    "id": "steam",
+    "type": "forgeSteam"
    },
    {
-    "id": "embers",
-    "type": "particles"
-   },
-   {
-    "id": "smoke",
-    "type": "clouds"
+    "id": "sparks",
+    "type": "forgeSparks"
    }
   ],
   "targets": [
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "glow",
+    "layer": "hall",
+    "type": "forgeHall",
+    "target": "brightness",
     "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
-    "cls": "none"
    },
    {
     "layer": "hall",
-    "type": "gltfScene",
-    "target": "emissive",
+    "type": "forgeHall",
+    "target": "fires",
     "cls": "light"
    },
    {
-    "layer": "robot-arms",
-    "type": "model",
+    "layer": "hall",
+    "type": "forgeHall",
+    "target": "smoke",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "machines",
+    "type": "forgeMachines",
     "target": "brightness",
     "cls": "light"
    },
    {
-    "layer": "robot-arms",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "robot-arms",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "molten-channel",
-    "type": "lava",
-    "target": "heat",
+    "layer": "machines",
+    "type": "forgeMachines",
+    "target": "iron",
     "cls": "light"
    },
    {
-    "layer": "anvil-sparks",
-    "type": "emitter",
-    "target": "amount",
-    "cls": "particles"
-   },
-   {
-    "layer": "pour-sparks",
-    "type": "emitter",
-    "target": "amount",
-    "cls": "particles"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
+    "layer": "outside",
+    "type": "forgeOutside",
     "target": "brightness",
-    "cls": "particles"
+    "cls": "light"
    },
    {
-    "layer": "embers",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
+    "layer": "fire",
+    "type": "forgeFire",
+    "target": "brightness",
+    "cls": "light"
    },
    {
-    "layer": "embers",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "embers",
-    "type": "particles",
+    "layer": "steam",
+    "type": "forgeSteam",
     "target": "density",
     "cls": "particles"
    },
    {
-    "layer": "embers",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
+    "layer": "sparks",
+    "type": "forgeSparks",
+    "target": "amount",
+    "cls": "particles"
    },
    {
-    "layer": "smoke",
-    "type": "clouds",
-    "target": "opacity",
-    "cls": "atmosphere"
+    "layer": "sparks",
+    "type": "forgeSparks",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "sparks",
+    "type": "forgeSparks",
+    "target": "embers",
+    "cls": "particles"
    }
   ],
-  "events": [
-   "clear>=3 -> robot-arms.clip",
-   "b2b -> robot-arms.clip"
-  ],
+  "events": [],
   "warnings": []
  },
  "ember-core": {
