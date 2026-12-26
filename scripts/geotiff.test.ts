@@ -52,37 +52,41 @@ interface Way {
   readonly little?: boolean;
   readonly bits?: 16 | 32;
   readonly drop?: number;
+  /** Rows of a strip: the file then lies in strips and not in tiles. */
+  readonly strip?: number;
 }
 
-/** A small tiled GeoTIFF: 40 x 24 squares of 2 m, its corner at 1000 east, 5000 north. */
-function file({ packed, predictor, big = false, little = true, bits = 32, drop = -1 }: Way): Uint8Array {
+/** A small GeoTIFF: 40 x 24 squares of 2 m, its corner at 1000 east, 5000 north. */
+function file({ packed, predictor, big = false, little = true, bits = 32, drop = -1, strip }: Way): Uint8Array {
   const each = bits / 8;
-  const [across, down] = [Math.ceil(W / T), Math.ceil(H / T)];
+  const [tw, full] = strip ? [W, strip] : [T, T];
+  const [across, down] = [Math.ceil(W / tw), Math.ceil(H / full)];
   const tiles: Uint8Array[] = [];
   for (let ty = 0; ty < down; ty++)
     for (let tx = 0; tx < across; tx++) {
-      const raw = new Uint8Array(T * T * each);
+      const th = strip ? Math.min(full, H - ty * full) : full;
+      const raw = new Uint8Array(tw * th * each);
       const v = new DataView(raw.buffer);
-      for (let y = 0; y < T; y++)
-        for (let x = 0; x < T; x++) {
-          const h = truth(tx * T + x, ty * T + y);
-          if (bits === 16) v.setInt16((y * T + x) * 2, Math.round(h), little);
-          else v.setFloat32((y * T + x) * 4, h, predictor === 3 ? false : little);
+      for (let y = 0; y < th; y++)
+        for (let x = 0; x < tw; x++) {
+          const h = truth(tx * tw + x, ty * full + y);
+          if (bits === 16) v.setInt16((y * tw + x) * 2, Math.round(h), little);
+          else v.setFloat32((y * tw + x) * 4, h, predictor === 3 ? false : little);
         }
       if (predictor === 2)
-        for (let y = 0; y < T; y++)
-          for (let x = T - 1; x > 0; x--) {
-            const p = (y * T + x) * each;
+        for (let y = 0; y < th; y++)
+          for (let x = tw - 1; x > 0; x--) {
+            const p = (y * tw + x) * each;
             if (each === 4) v.setUint32(p, (v.getUint32(p, little) - v.getUint32(p - 4, little)) >>> 0, little);
             else v.setUint16(p, (v.getUint16(p, little) - v.getUint16(p - 2, little)) & 65_535, little);
           }
       if (predictor === 3)
-        for (let y = 0; y < T; y++) {
-          const row = raw.slice(y * T * 4, (y + 1) * T * 4);
-          const sorted = new Uint8Array(T * 4);
-          for (let x = 0; x < T; x++) for (let b = 0; b < 4; b++) sorted[b * T + x] = row[x * 4 + b]!;
-          for (let x = T * 4 - 1; x > 0; x--) sorted[x] = (sorted[x]! - sorted[x - 1]!) & 255;
-          raw.set(sorted, y * T * 4);
+        for (let y = 0; y < th; y++) {
+          const row = raw.slice(y * tw * 4, (y + 1) * tw * 4);
+          const sorted = new Uint8Array(tw * 4);
+          for (let x = 0; x < tw; x++) for (let b = 0; b < 4; b++) sorted[b * tw + x] = row[x * 4 + b]!;
+          for (let x = tw * 4 - 1; x > 0; x--) sorted[x] = (sorted[x]! - sorted[x - 1]!) & 255;
+          raw.set(sorted, y * tw * 4);
         }
       const done = packed === 1 ? raw : packed === 5 ? pack(raw) : packed === 8 ? new Uint8Array(deflateSync(raw)) : new Uint8Array(zstdCompressSync(raw));
       tiles.push(tiles.length === drop ? new Uint8Array(0) : done);
@@ -97,8 +101,9 @@ function file({ packed, predictor, big = false, little = true, bits = 32, drop =
   });
   const none = [...'-9999\0'].map((c) => c.charCodeAt(0));
   const tags: Tag[] = [
-    [256, 3, [W]], [257, 3, [H]], [258, 3, [bits]], [259, 3, [packed]], [277, 3, [1]], [317, 3, [predictor]], [322, 3, [T]], [323, 3, [T]],
-    [324, 4, offsets], [325, 4, tiles.map((t) => t.length)], [339, 3, [bits === 16 ? 2 : 3]], [33550, 12, [2, 2, 0]], [33922, 12, [0, 0, 0, 1000, 5000, 0]], [42113, 2, none],
+    [256, 3, [W]], [257, 3, [H]], [258, 3, [bits]], [259, 3, [packed]], [277, 3, [1]], [317, 3, [predictor]],
+    ...(strip ? ([[273, 4, offsets], [278, 3, [strip]], [279, 4, tiles.map((t) => t.length)]] as const) : ([[322, 3, [T]], [323, 3, [T]], [324, 4, offsets], [325, 4, tiles.map((t) => t.length)]] as const)),
+    [339, 3, [bits === 16 ? 2 : 3]], [33550, 12, [2, 2, 0]], [33922, 12, [0, 0, 0, 1000, 5000, 0]], [42113, 2, none],
   ];
   const size = { 2: 1, 3: 2, 4: 4, 12: 8 } as const;
   const [entry, room] = big ? [20, 8] : [12, 4];
@@ -143,7 +148,7 @@ function file({ packed, predictor, big = false, little = true, bits = 32, drop =
 
 const reader = (bytes: Uint8Array): Bytes => async (from, to) => bytes.slice(from, Math.min(bytes.length, to + 1));
 
-describe('a window of a tiled GeoTIFF', () => {
+describe('a window of a GeoTIFF', () => {
   const ways: Way[] = [
     { packed: 1, predictor: 1 },
     { packed: 8, predictor: 1, big: true },
@@ -151,6 +156,9 @@ describe('a window of a tiled GeoTIFF', () => {
     { packed: 8, predictor: 3, big: true },
     { packed: 50000, predictor: 2 },
     { packed: 5, predictor: 2, little: false },
+    { packed: 1, predictor: 1, strip: 1, big: true },
+    { packed: 1, predictor: 1, strip: 5 },
+    { packed: 8, predictor: 3, strip: 7 },
   ];
   for (const way of ways)
     it(`gives back the heights: ${JSON.stringify(way)}`, async () => {
@@ -165,6 +173,25 @@ describe('a window of a tiled GeoTIFF', () => {
     const map = await HeightMap.open(reader(file({ packed: 8, predictor: 2, bits: 16 })));
     const w = await map.window(1020, 4980, 10);
     expect(w.h[0]).toBe(Math.round(truth(5, 5)));
+  });
+
+  it('asks a map in unpacked strips only for the piece of every row that is wanted', async () => {
+    const bytes = file({ packed: 1, predictor: 1, strip: 1 });
+    const asked: number[] = [];
+    const map = await HeightMap.open(reader(bytes));
+    const read = reader(bytes);
+    const counted = await HeightMap.open((from, to) => {
+      asked.push(to - from + 1);
+      return read(from, to);
+    });
+    asked.length = 0;
+    const [a, b] = [await map.window(1010, 4990, 8), await counted.window(1010, 4990, 8)];
+    expect([...b.h]).toEqual([...a.h]);
+    expect(asked).toEqual(new Array(8).fill(8 * 4));
+    // Half of this one lies outside the map.
+    const edge = await map.window(1000, 5000, 8);
+    expect(edge.h[0]).toBeNaN();
+    expect(edge.h[4 * 8 + 4]).toBe(truth(0, 0));
   });
 
   it('knows nothing beyond the edge of the map and where a tile is missing', async () => {

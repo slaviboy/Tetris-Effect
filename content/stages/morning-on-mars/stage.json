@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "morning-on-mars",
+  "name": "Morning on Mars",
+  "description": "The rover Perseverance on the floor of the greatest canyon of Mars. Clouds of mother-of-pearl light the night, the sun rises small in a blue glow, and by day the sky turns the colour of butterscotch.",
+  "order": 33,
+  "tags": [
+    "space",
+    "desert",
+    "night",
+    "dawn"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "requires": {
+    "sdk": "^1.14.0"
+  },
+  "palette": {
+    "accent": "#3cc4ff",
+    "secondary": "#ff9a5c",
+    "highlight": "#e8f8ff",
+    "fog": "#5a3c32",
+    "plate": "#0a0605"
+  },
+  "fog": {
+    "color": "#a87a58",
+    "density": 0.0008
+  },
+  "backdrop": {
+    "top": "#0a1028",
+    "bottom": "#3a2018",
+    "glow": "#6fb2ff"
+  },
+  "lighting": {
+    "key": {
+      "color": "#ffeedd",
+      "intensity": 1.6,
+      "azimuth": -18,
+      "elevation": 55
+    },
+    "rim": {
+      "color": "#8fd8ff",
+      "intensity": 1.2
+    },
+    "ambient": {
+      "sky": "#7a7ea6",
+      "ground": "#4a2c1c",
+      "intensity": 0.85
+    },
+    "accents": [
+      {
+        "color": "#ff9a5c",
+        "intensity": 9,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#7fd0ff",
+        "intensity": 9,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.22
+  },
+  "grade": {
+    "saturation": 1.05,
+    "contrast": 1.06,
+    "tint": [
+      1.01,
+      1,
+      0.99
+    ],
+    "vignette": 0.36,
+    "bloomThreshold": 0.32,
+    "bloomRadius": 0.55,
+    "toneMapping": "neutral",
+    "envIntensity": 0.35,
+    "exposure": 1
+  },
+  "camera": {
+    "pitch": 1,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "palette": {
+      "I": "#34c4ff",
+      "O": "#3fbfff",
+      "T": "#2bcbff",
+      "S": "#46bbff",
+      "Z": "#24ceff",
+      "J": "#30c7ff",
+      "L": "#42bdff"
+    }
+  },
+  "clearWave": {
+    "far": 420,
+    "travel": 3
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "sky",
+        "type": "marsSky",
+        "params": {}
+      },
+      {
+        "id": "canyon",
+        "type": "marsCanyon",
+        "params": {}
+      },
+      {
+        "id": "ground",
+        "type": "marsGround",
+        "params": {}
+      },
+      {
+        "id": "rover",
+        "type": "marsRover",
+        "params": {}
+      },
+      {
+        "id": "helicopter",
+        "type": "marsHelicopter",
+        "params": {}
+      },
+      {
+        "id": "dust",
+        "type": "marsDust",
+        "params": {}
+      }
+    ]
+  },
+  "reactivity": {
+    "profiles": [],
+    "bindings": []
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "marsSandAway",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "sand",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 108,
+    "beatsPerBar": 3,
+    "tracks": [
+      {
+        "id": "morning-on-mars-a-sol-is-longer",
+        "title": "A Sol Is Longer Than a Day",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "morning-on-mars-fear-and-dread",
+        "title": "Fear and Dread",
+        "kind": "composition",
+        "src": "music/fear-and-dread.ts",
+        "bpm": 126
+      },
+      {
+        "id": "morning-on-mars-five-steps",
+        "title": "Five Steps in the Dust",
+        "kind": "composition",
+        "src": "music/five-steps.ts",
+        "bpm": 138
+      }
+    ],
+    "defaultTrack": "morning-on-mars-a-sol-is-longer"
+  },
+  "ambience": {
+    "preset": "horizon",
+    "level": 0.7
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg",
+  "module": "stage.ts"
+}

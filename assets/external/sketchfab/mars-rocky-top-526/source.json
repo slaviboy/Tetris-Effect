@@ -1,0 +1,25 @@
+{
+  "uid": "4977e91c2ae948a18636365047679a1a",
+  "name": "M2020 ZCAM -- Rocky Top, Sol 526",
+  "page": "https://sketchfab.com/3d-models/m2020-zcam-rocky-top-sol-526-4977e91c2ae948a18636365047679a1a",
+  "author": {
+    "name": "Mastcam-Z",
+    "username": "Mastcam-Z",
+    "profile": "https://sketchfab.com/Mastcam-Z"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"M2020 ZCAM -- Rocky Top, Sol 526\" by Mastcam-Z (https://sketchfab.com/3d-models/m2020-zcam-rocky-top-sol-526-4977e91c2ae948a18636365047679a1a), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 800000,
+  "vertices": 411046,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mars-rocky-top-526.gltf.zip",
+      "md5": "85cfdaa62c09529ebb5582aeb4623a25",
+      "size": 63706019,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

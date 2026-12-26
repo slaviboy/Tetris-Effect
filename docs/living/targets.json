@@ -8417,5 +8417,127 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "morning-on-mars": {
+  "layers": [
+   {
+    "id": "sky",
+    "type": "marsSky"
+   },
+   {
+    "id": "canyon",
+    "type": "marsCanyon"
+   },
+   {
+    "id": "ground",
+    "type": "marsGround"
+   },
+   {
+    "id": "rover",
+    "type": "marsRover"
+   },
+   {
+    "id": "helicopter",
+    "type": "marsHelicopter"
+   },
+   {
+    "id": "dust",
+    "type": "marsDust"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "sky",
+    "type": "marsSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "marsSky",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "marsSky",
+    "target": "pearl",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "marsSky",
+    "target": "starlight",
+    "cls": "particles"
+   },
+   {
+    "layer": "canyon",
+    "type": "marsCanyon",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ground",
+    "type": "marsGround",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ground",
+    "type": "marsGround",
+    "target": "glitter",
+    "cls": "light"
+   },
+   {
+    "layer": "rover",
+    "type": "marsRover",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "rover",
+    "type": "marsRover",
+    "target": "lamp",
+    "cls": "none"
+   },
+   {
+    "layer": "helicopter",
+    "type": "marsHelicopter",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "helicopter",
+    "type": "marsHelicopter",
+    "target": "sway",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "marsDust",
+    "target": "drift",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "dust",
+    "type": "marsDust",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "dust",
+    "type": "marsDust",
+    "target": "spark",
+    "cls": "particles"
+   },
+   {
+    "layer": "dust",
+    "type": "marsDust",
+    "target": "grains",
+    "cls": "none"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

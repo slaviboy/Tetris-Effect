@@ -1,0 +1,25 @@
+{
+  "uid": "4163c55044a34d9aa63407adf4b3a240",
+  "name": "M2020 ZCAM -- Caille, Brac, and Cheiron, sol 239",
+  "page": "https://sketchfab.com/3d-models/m2020-zcam-caille-brac-and-cheiron-sol-239-4163c55044a34d9aa63407adf4b3a240",
+  "author": {
+    "name": "Mastcam-Z",
+    "username": "Mastcam-Z",
+    "profile": "https://sketchfab.com/Mastcam-Z"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"M2020 ZCAM -- Caille, Brac, and Cheiron, sol 239\" by Mastcam-Z (https://sketchfab.com/3d-models/m2020-zcam-caille-brac-and-cheiron-sol-239-4163c55044a34d9aa63407adf4b3a240), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 488565,
+  "vertices": 252246,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mars-caille.gltf.zip",
+      "md5": "18c1b41a7f66221f9cbece9a88aff38c",
+      "size": 42252182,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "23ec4b6a176545cb8f41fd973dcac3f9",
+  "name": "M2020 ZCAM -- Rio Chiquito Site, Sol 1337",
+  "page": "https://sketchfab.com/3d-models/m2020-zcam-rio-chiquito-site-sol-1337-23ec4b6a176545cb8f41fd973dcac3f9",
+  "author": {
+    "name": "Mastcam-Z",
+    "username": "Mastcam-Z",
+    "profile": "https://sketchfab.com/Mastcam-Z"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"M2020 ZCAM -- Rio Chiquito Site, Sol 1337\" by Mastcam-Z (https://sketchfab.com/3d-models/m2020-zcam-rio-chiquito-site-sol-1337-23ec4b6a176545cb8f41fd973dcac3f9), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 499999,
+  "vertices": 255284,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mars-rio-chiquito.gltf.zip",
+      "md5": "db521c8c6f6d731e7502505fd57a59c2",
+      "size": 86812740,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

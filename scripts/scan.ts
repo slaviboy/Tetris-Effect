@@ -78,6 +78,8 @@ export function readScan(name: string, shift = new Vector3()): { readonly soup: 
     const m = node.matrix ? above.clone().multiply(new Matrix4().fromArray(node.matrix)) : above;
     if (node.mesh !== undefined)
       for (const p of json.meshes[node.mesh]!.primitives) {
+        // The line of a scale bar has no faces.
+        if (p.attributes.NORMAL === undefined || p.attributes.TEXCOORD_0 === undefined) continue;
         const position = read(p.attributes.POSITION!) as Float32Array;
         const normal = read(p.attributes.NORMAL!) as Float32Array;
         for (let k = 0; k < position.length; k += 3) {

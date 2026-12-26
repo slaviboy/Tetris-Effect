@@ -1,0 +1,25 @@
+{
+  "uid": "46280442d34043988469aa7434e62abb",
+  "name": "M2020 ZCAM -- Caille Village Martra, sol 205",
+  "page": "https://sketchfab.com/3d-models/m2020-zcam-caille-village-martra-sol-205-46280442d34043988469aa7434e62abb",
+  "author": {
+    "name": "Mastcam-Z",
+    "username": "Mastcam-Z",
+    "profile": "https://sketchfab.com/Mastcam-Z"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"M2020 ZCAM -- Caille Village Martra, sol 205\" by Mastcam-Z (https://sketchfab.com/3d-models/m2020-zcam-caille-village-martra-sol-205-46280442d34043988469aa7434e62abb), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 997777,
+  "vertices": 506792,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mars-caille-village.gltf.zip",
+      "md5": "c95e67a7b499897eeee82875f40b0ada",
+      "size": 64834781,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

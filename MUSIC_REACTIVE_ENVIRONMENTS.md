@@ -747,6 +747,50 @@ Measured on "Slower Near the Edge" (130 BPM, first 207 s):
 | weightless | outro | 0.24 | 0.41 / 0.64 | 0.48 / 0.63 | 0.39 / 0.71 | 0.44 / 0.71 | 0.00 / 0.00 | 0.61 / 0.72 | 44.7 |
 | **whole track** | | | 0.54 / 0.66 | 0.54 / 0.70 | 0.54 / 0.74 | 0.54 / 0.78 | 0.13 / 0.67 | 0.33 / 0.81 | 69.6 |
 
+## Morning on Mars (`morning-on-mars`)
+
+The wind of Mars blows with the bass: sand streams over the ground, and grains glint in it with the treble. The clouds of mother-of-pearl and the light low over the canyon swell with the music, and every phrase sends light through the sand. When the music changes the helicopter goes up for a look round, and at its height a whirlwind walks through the canyon.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sky.glow | swell | +0.2 |
+| Large (bass, slow) | sky.pearl | swell | ×0.25 |
+| Large (bass, slow) | dust.wind | body | +0.75 |
+| Medium (mids) | sky.pearl | motion | ×0.2 |
+| Medium (mids) | ground.glitter | flux | ×0.6 |
+| Medium (mids) | helicopter.sway | motion | +0.9 |
+| Fine (treble) | sky.starlight | shimmer | ×0.5 |
+| Fine (treble) | dust.spark | detail | ×0.9 |
+| Song structure | sky.glow | intensity | +0.35 |
+| Song structure | dust.drift | intensity | ×0.6 |
+
+| When | What | Limits |
+|---|---|---|
+| music phrase | ground pass {"column":2} | cooldown 7 s |
+| music accent | ground pass {"column":8} | cooldown 9 s |
+| music accent | dust pass | cooldown 14 s |
+| music drop | dust reveal | cooldown 60 s |
+| every 35–75 s | dust pass | cooldown 12 s |
+| music section | helicopter pass | cooldown 45 s |
+| music drop | helicopter reveal | cooldown 60 s |
+| every 70–130 s | helicopter pass | cooldown 40 s |
+
+Class overrides: `sky.glow` → light, `sky.pearl` → light, `sky.starlight` → particles, `ground.glitter` → light, `dust.wind` → motion, `dust.drift` → atmosphere, `dust.spark` → particles, `helicopter.sway` → motion.
+
+Measured on "A Sol Is Longer Than a Day" (108 BPM, first 268 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| the same hour | intro | 0.20 | 0.49 / 0.69 | 0.62 / 0.93 | 0.47 / 0.75 | 0.20 / 0.24 | 0.00 / 0.00 | 0.85 / 0.94 | 0 |
+| an echo | verse | 0.36 | 0.51 / 0.77 | 0.52 / 0.65 | 0.38 / 0.71 | 0.33 / 0.35 | 0.00 / 0.00 | 0.73 / 0.84 | 7.5 |
+| an answer | verse | 0.50 | 0.55 / 0.65 | 0.55 / 0.67 | 0.45 / 0.72 | 0.46 / 0.48 | 0.00 / 0.00 | 0.43 / 0.58 | 37.5 |
+| the cold before the sun | break | 0.22 | 0.31 / 0.52 | 0.51 / 0.62 | 0.44 / 0.73 | 0.28 / 0.40 | 0.11 / 0.49 | 0.81 / 0.93 | 0 |
+| blue | build | 0.55 | 0.56 / 0.80 | 0.54 / 0.67 | 0.44 / 0.75 | 0.44 / 0.48 | 0.83 / 1.00 | 0.51 / 0.83 | 19.2 |
+| they draw near | verse | 0.64 | 0.54 / 0.63 | 0.53 / 0.66 | 0.41 / 0.64 | 0.57 / 0.59 | 0.07 / 0.29 | 0.19 / 0.30 | 57 |
+| sunrise | drop | 0.86 | 0.59 / 0.67 | 0.53 / 0.63 | 0.47 / 0.71 | 0.69 / 0.71 | 0.00 / 0.00 | 0.01 / 0.05 | 57.4 |
+| the long shadows | bridge | 0.44 | 0.47 / 0.62 | 0.45 / 0.66 | 0.22 / 0.58 | 0.40 / 0.55 | 0.00 / 0.00 | 0.51 / 0.65 | 0 |
+| **whole track** | | | 0.52 / 0.67 | 0.53 / 0.66 | 0.41 / 0.71 | 0.46 / 0.70 | 0.10 / 0.59 | 0.43 / 0.90 | 28.4 |
+
 ## Alpine Horizon (`alpine-horizon`)
 
 Mountains over a lake: the bass lifts the light of the sky slowly, the mids draw a breeze over the water and stir what floats over the meadow, the treble lets the stars twinkle and catches the pollen; sections change the light, and visitors come and go: an eagle, the does.

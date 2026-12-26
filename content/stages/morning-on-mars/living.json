@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "description": "The wind of Mars blows with the bass: sand streams over the ground, and grains glint in it with the treble. The clouds of mother-of-pearl and the light low over the canyon swell with the music, and every phrase sends light through the sand. When the music changes the helicopter goes up for a look round, and at its height a whirlwind walks through the canyon.",
+  "classes": {
+    "sky.glow": "light",
+    "sky.pearl": "light",
+    "sky.starlight": "particles",
+    "ground.glitter": "light",
+    "dust.wind": "motion",
+    "dust.drift": "atmosphere",
+    "dust.spark": "particles",
+    "helicopter.sway": "motion"
+  },
+  "music": [
+    { "layer": "sky", "target": "glow", "drive": "intensity", "amount": 0.35, "mode": "add", "role": "section" },
+    { "layer": "sky", "target": "glow", "drive": "swell", "amount": 0.2, "mode": "add", "role": "large" },
+    { "layer": "sky", "target": "pearl", "drive": "swell", "amount": 0.25, "role": "large" },
+    { "layer": "sky", "target": "pearl", "drive": "motion", "amount": 0.2, "role": "mid" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.5, "role": "fine" },
+    { "layer": "ground", "target": "glitter", "drive": "flux", "amount": 0.6, "role": "mid" },
+    { "layer": "dust", "target": "wind", "drive": "body", "amount": 0.75, "mode": "add", "role": "large" },
+    { "layer": "dust", "target": "drift", "drive": "intensity", "amount": 0.6, "role": "section" },
+    { "layer": "dust", "target": "spark", "drive": "detail", "amount": 0.9, "role": "fine" },
+    { "layer": "helicopter", "target": "sway", "drive": "motion", "amount": 0.9, "mode": "add", "role": "mid" }
+  ],
+  "events": [
+    { "layer": "ground", "on": "music:phrase", "action": "pass", "quantize": "beat", "cooldown": 7, "params": { "column": 2 } },
+    { "layer": "ground", "on": "music:accent", "action": "pass", "quantize": "beat", "cooldown": 9, "params": { "column": 8 } },
+    { "layer": "dust", "on": "music:accent", "action": "pass", "quantize": "beat", "cooldown": 14 },
+    { "layer": "dust", "on": "music:drop", "action": "reveal", "quantize": "bar", "cooldown": 60 },
+    { "layer": "dust", "on": "ambient", "every": [35, 75], "action": "pass", "quantize": "bar", "cooldown": 12 },
+    { "layer": "helicopter", "on": "music:section", "action": "pass", "quantize": "bar", "cooldown": 45 },
+    { "layer": "helicopter", "on": "music:drop", "action": "reveal", "quantize": "bar", "cooldown": 60 },
+    { "layer": "helicopter", "on": "ambient", "every": [70, 130], "action": "pass", "quantize": "bar", "cooldown": 40 }
+  ]
+}

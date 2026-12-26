@@ -1,0 +1,20 @@
+{
+  "id": "ingenuity",
+  "kind": "3D model",
+  "name": "Mars Ingenuity Helicopter, 3D Model",
+  "page": "https://science.nasa.gov/resource/mars-ingenuity-helicopter-3d-model/",
+  "credit": "NASA/JPL-Caltech",
+  "licence": "Public domain (NASA media usage guidelines: NASA content, 3D models included, is generally not subject to copyright in the United States; the NASA insignia and the JPL logo are protected by law and are painted out)",
+  "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "downloaded": "2026-12-26",
+  "files": [
+    {
+      "path": "25043_Ingenuity_v3.glb",
+      "url": "https://assets.science.nasa.gov/content/dam/science/psd/mars/resources/gltf_files/25043_Ingenuity_v3.glb",
+      "md5": "220b256af45d3c7b6db69aaec3db90df",
+      "size": 1809044,
+      "note": "git-ignored; download again from the URL"
+    }
+  ],
+  "usedIn": "content/stages/morning-on-mars/models/copter.glb and textures/copter-shade.webp (scripts/build-mars.ts copter)"
+}

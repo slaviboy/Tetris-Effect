@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Morning on Mars — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages morning-on-mars --settle 5000 --seconds 4` at `--progress 0.02` (night: the shining clouds, stars, the rover's lamp) and `--progress 1` (day: the sun and its shadows), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T09-37-20-214Z.json` and `perf-2026-12-26T09-38-53-088Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 580 (2.0) · 1.0 | 490 (2.4) · 1.4 | 221 (4.8) · 2.9 | 241 (4.5) · 3.3 |
+| Night | WebGL 2 | 309 (3.7) | 301 (3.8) | 183 (6.4) | 182 (6.0) |
+| Day | WebGPU | 555 (2.1) · 1.0 | 486 (2.5) · 1.4 | 216 (5.0) · 2.8 | 245 (4.5) · 3.2 |
+| Day | WebGL 2 | 280 (4.2) | 283 (4.3) | 182 (6.1) | 186 (6.0) |
+
+0.65 to 0.78 million triangles in 56 to 66 draw calls: the ground (150,000) and the rover (131,000), which by day is drawn a second time for its shadow. The canyon costs the least of all: it is a picture on a dome. Not measured: the Low and Medium presets, a QUAD.
+
 ## Enchanted Wilderness, an old oak wood — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages enchanted-wilderness --settle 5000 --seconds 4` at `--progress 0.02` (night: moonlit mist, the mushrooms at their brightest) and `--progress 1` (day), on a build with two worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T07-09-37-046Z.json` and `perf-2026-12-26T07-11-18-180Z.json`. The rows for this world in the older tables are of the world it was before, a photograph with fireflies. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

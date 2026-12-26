@@ -984,6 +984,38 @@ Hundreds of real trees with all their twigs, and mist between them that shines r
 - **What he does** is a class of plain numbers without three.js (`giant.ts`), so that a test can live an hour with him in a moment. `stag.ts` only draws it. Whoever turns a bone after the mixer has moved it must put it back before the next `mixer.update`: the mixer writes only what has changed, and the turn would add up from frame to frame.
 - **A fine dark coat before a bright mist**: a rim of light on the side of the moon, and no more. A body that is as bright as the mist before which it stands looks like a ghost.
 
+### Another planet, as it has been photographed
+
+The floor of a canyon on Mars, from a night under shining clouds to a blue sunrise and the day, with a rover and its little helicopter. Nobody has ever stood there, and still nothing in it is made up: the walls come out of heights that were measured from orbit, the ground out of photographs the rover took, the machines out of NASA's own models. Morning on Mars is the example.
+
+1. **`place.ts`** says where the viewer stands on Mars, where the sun comes up, and where rover, helicopter and cliff are, in metres from the ground under the viewer's feet. A metre is 5.5 units of the game, and the eye is 2.1 m up, as high as the cameras on the rover's mast. Builder, shaders and tests read it. Nothing in it imports the SDK, so `scripts/build-mars.ts` can.
+2. **`scripts/build-mars.ts`** makes everything else out of the downloads. Its header lists the commands; `look` and `try` are quick views, the others write into the level. Run `land` again when the viewer or a light moves, `ground` when a piece of the foreground does (it looks after `light` and `stand` too), `rover` or `copter` when something about a machine changes.
+
+The canyon (`canyon.ts`) is a `reliefDome`, like the mountains in "Real land and a still lake". What is new about it:
+
+- **Heights from any map on the web.** `scripts/geotiff.ts` reads a window out of a cloud-optimised GeoTIFF of any size without fetching the rest. Of Mars there is a coarse map of the whole planet, a height every 200 m, and narrow strips with one every 20 m. `scripts/mars-shape.ts` lays the strips over the coarse map: `laidOver` brings them to its height without a step, `bridged` closes the holes they have wherever a wall hid the ground from the camera. A hole filled from the coarse map looks like a box stuck to the slope.
+- **A small planet curves away sooner.** What lies far off sinks behind the horizon as it does there (`bentAway` in the builder, `ROUNDER` in `canyon.ts`).
+- **Read the licence of every map.** The coarse one is published by the U.S. Geological Survey, but half of its heights are the European Space Agency's and CC BY-SA, so the pictures made from it are too.
+
+The ground (`ground.ts`) is **a picture painted for one eye**. A scan is sharp where the camera stood and soft everywhere else, it has a hole behind every stone and one where the rover itself stood, and each scan has the light of its own day. `scripts/mars-ground.ts` deals with all of that at once:
+
+- It lays five scans side by side on one gentle ground, looks at them from the place of the viewer's eye, and writes down for every direction what is seen there: the colour, the way it faces, and how high stands what is before the sun. The picture covers 120 degrees with 5120 points, more than a screen has there, and as many of them for what lies forty metres away as for what lies at the viewer's feet. The mesh that carries it has 150,000 triangles; it was simplified by how far a change moves in the picture, not by how far it moves in metres.
+- What no camera has seen is painted again from the layers of the rock beside it (`scripts/mars-mend.ts`). It finds such places by itself: they have no fine detail, or colours that rock does not have. For a smear that only an eye finds there is a list of boxes in `SITES` (`smears`).
+- Light moves over it as over a relief: the shader compares how high the sun stands with how high stands what is before it. So the shadow of the cliff draws back over the sand as the morning goes on.
+- As with every such picture, it is right from the viewer's place and a few steps around, and from nowhere else.
+
+The machines (`craft.ts`, `rover.ts`, `helicopter.ts`):
+
+- **`scripts/mars-craft.ts`** turns a model of hundreds of parts into one mesh for every part that moves and one picture for all of them, and writes into every corner how much of the sky and of the lit ground it sees, how much it is metal, and how rough. That is all the shader needs to show metal, paint and dust in the light of any hour. The logos of NASA and JPL are protected by law: `paint` covers them.
+- **A real shadow, and no lamp in the scene.** A lamp in the scene would light the blocks as well. `castOf` in `air.ts` makes a `DirectionalLight` that is never added to anything and asks `shadow(light)` in the shader how much of it arrives. What throws the shadow is a copy of each machine on a layer of its own (`CASTERS`) that no camera sees. It works on both backends.
+- **A machine moves like a machine.** `Joint` speeds up, and slows down before it is there; the head never jumps to what it looks at. `Flight` is a class of plain numbers, so a test can fly for minutes in a moment and look whether the helicopter always comes home.
+- **Test what the player sees, not only what the thing does.** All tests of the flight were right, and still the best one, the flight of a QUAD, went out at the top of the picture. A screenshot showed it. Now a test holds that every flight stays inside a 16:9 picture, beside the board and clear of the held piece, over the crest of the cliff, and never in the rock.
+
+The light of another sky (`hours.ts`, `sky.ts`):
+
+- **Look the facts up first.** They are stranger and better than what one would invent. Dust does with light the opposite of what air does: by day the sky of Mars is the colour of butterscotch, and round the rising sun it is blue. Long before sunrise high clouds of ice shine there like mother-of-pearl. The morning star is the earth, with the moon close beside it. The rotors of a helicopter may glow blue in the dusk, because dust charges them: that has been worked out, not yet seen, and here it is what lets one follow it at night.
+- **The same goes for the music.** A day on Mars is longer than ours by one part in thirty-six, so two clocks that play the same notes, one a little slower, meet again after thirty-seven days: that is the first track. Its two moons race round it at a rate of four to one: that is the second, a canon.
+
 ### A wood against the light, and what lives in it
 
 An old oak wood in the mist, with a stag and his hinds in a glade. What makes it one is that everything stands *against* the light: the moon, and after it the sun, comes through the crowns behind the glade, so trunks and animals are dark, the mist is bright, and an edge of light runs round whatever lives there. Enchanted Wilderness is the example.

@@ -1,6 +1,8 @@
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Soup } from './cherry-shape.ts';
-import { joined, simpler } from './scan.ts';
+import { ROOT, joined, readScan, simpler } from './scan.ts';
 
 /** A sheet of `n` by `n` squares, flat or with a hill in its middle, every triangle with three corners of its own, as many scans have them. */
 function sheet(n: number, hill = 0): Soup {
@@ -23,6 +25,41 @@ function sheet(n: number, hill = 0): Soup {
       }
   return { position: Float32Array.from(position), normal: Float32Array.from(normal), uv: Float32Array.from(uv), index: Uint32Array.from(index), picture: new Uint8Array(index.length / 3) };
 }
+
+describe('reading a scan', () => {
+  it('takes its surfaces, and leaves out lines that have no faces (the scale bar in it)', () => {
+    // As a download lies there: a folder with the model's text and its numbers.
+    const name = `scan-test-${process.pid}`;
+    const dir = join(ROOT, 'test-results', name);
+    mkdirSync(join(dir, 'gltf'), { recursive: true });
+    try {
+      const numbers = Float32Array.of(0, 0, 0, 1, 0, 0, 0, 1, 0, /* faces */ 0, 0, 1, 0, 0, 1, 0, 0, 1, /* picture */ 0, 0, 1, 0, 0, 1);
+      const corners = Uint32Array.of(0, 1, 2);
+      writeFileSync(join(dir, 'gltf', 'scene.bin'), Buffer.concat([Buffer.from(numbers.buffer), Buffer.from(corners.buffer)]));
+      const view = (byteOffset: number): object => ({ buffer: 0, byteOffset });
+      const list = (bufferView: number, type: string, componentType = 5126): object => ({ bufferView, componentType, count: 3, type });
+      writeFileSync(
+        join(dir, 'gltf', 'scene.gltf'),
+        JSON.stringify({
+          scenes: [{ nodes: [0] }],
+          nodes: [{ mesh: 0, matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 5, 0, 0, 1] }],
+          meshes: [{ primitives: [{ attributes: { POSITION: 0 }, indices: 3, material: 0 }, { attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }] }],
+          accessors: [list(0, 'VEC3'), list(1, 'VEC3'), list(2, 'VEC2'), list(3, 'SCALAR', 5125)],
+          bufferViews: [view(0), view(36), view(72), view(96)],
+          buffers: [{ uri: 'scene.bin' }],
+          materials: [{ name: 'sand' }],
+        }),
+      );
+      const { soup, materials } = readScan(join('..', '..', '..', 'test-results', name));
+      expect(materials).toEqual(['sand']);
+      expect([...soup.index]).toEqual([0, 1, 2]);
+      expect([...soup.position]).toEqual([5, 0, 0, 6, 0, 0, 5, 1, 0]);
+      expect([...soup.normal]).toEqual([0, 0, 1, 0, 0, 1, 0, 0, 1]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
 
 describe('joining the corners of a scan', () => {
   it('makes one corner of those in the same place', () => {

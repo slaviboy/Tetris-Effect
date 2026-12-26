@@ -52,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 40 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 41 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -144,7 +144,7 @@ Only **CC0, CC BY and CC BY-SA** can be used (never NonCommercial or NoDerivativ
 
 Look for: realistic, under about 500,000 faces, textures that hold up at the size you need, and for an animal a skeleton with a walk and something to do when it stands. A clean model without a skeleton beats a rigged one of unclear origin (7.4).
 
-Other clean sources, with a script each: **Poly Haven** (CC0: `fetch-polyhaven.ts`, `fetch-polyhaven-textures.ts`, `fetch-panorama.ts`), **NASA** and **USGS** (public domain; `space_assets.py`, `ink_and_water_mountains.py`). Every download goes into `assets/external/<source>/<name>/` with a `source.json` (address, author, licence, date, MD5); git keeps the `source.json`, not the archive.
+Other clean sources, with a script each: **Poly Haven** (CC0: `fetch-polyhaven.ts`, `fetch-polyhaven-textures.ts`, `fetch-panorama.ts`), **NASA** and **USGS** (public domain; `space_assets.py`, `ink_and_water_mountains.py`; NASA has 3D models of its spacecraft at science.nasa.gov/3d-resources, whose logos must be painted out, and USGS has the heights of other planets too, where every map has a licence of its own). Every download goes into `assets/external/<source>/<name>/` with a `source.json` (address, author, licence, date, MD5); git keeps the `source.json`, not the archive.
 
 ### 7.2 Download it
 
@@ -179,10 +179,12 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a wood of bare trees, all fine twigs | `scripts/build-veil.ts` and `scripts/tree-cards.ts`: the near ones as light models, all others as pictures that keep the finest twig and take the light of the level ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A wood in mist, and a giant in it") |
 | is a tree in leaf, or a trunk whose scan ends at the height of a man | `scripts/build-wilderness.ts` with `scripts/trunk-shape.ts`: bark laid flat, trunks as high as you want them out of it, whole trees as pictures that know which of their points are leaf ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A wood against the light") |
 | is an animal whose coat looks like plastic | `fur.ts` of Enchanted Wilderness: its skin several times over itself, with hair in it (the same section) |
+| is the ground under the player's feet: a scan that is sharp in one place and soft in another, with holes behind the stones | `scripts/mars-ground.ts` and `scripts/mars-mend.ts`: several scans side by side, painted into one picture for the player's eye, what no camera saw painted again ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Another planet, as it has been photographed") |
+| is a machine of hundreds of parts, some of which turn | `scripts/mars-craft.ts`: one mesh for every part that moves, one picture for all of them, and in every corner how metal it is and how much of the sky it sees (the same section) |
 | is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |
 | shows a net of fine seams once it is made lighter: its picture is cut into thousands of scraps | the same script writes the colours of the picture into the corners of the model, which then needs no picture |
 | has ropes, wires or rails thinner than a point of the screen from where the player sees them | as a mesh they break into crawling dots: `scripts/ship-ropes.ts` finds the line through the middle of each, and the level draws ribbons that are never thinner than a point ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Weather worlds, and a ship on real waves") |
-| bears a name or other lettering | read it and look it up. The ship of Dark Storm bore the name of a real slave ship: the builder paints the board over (`withoutName` in `scripts/build-storm.ts`) |
+| bears a name or other lettering | read it and look it up. The ship of Dark Storm bore the name of a real slave ship: the builder paints the board over (`withoutName` in `scripts/build-storm.ts`). The logos of NASA and JPL on the rover are protected by law and are painted out as well (`paint` in `scripts/mars-craft.ts`) |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |

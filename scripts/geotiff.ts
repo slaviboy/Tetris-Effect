@@ -2,7 +2,9 @@
  * Reads a window out of a large map of heights that lies on a public server as a tiled GeoTIFF (a "cloud
  * optimised" one), without fetching the rest of it: its header says where every tile begins, and only the
  * tiles under the window are asked for. Plain and big TIFF, both byte orders; tiles that are stored as they
- * are or packed with LZW, deflate or zstd; the horizontal and the floating-point predictor.
+ * are or packed with LZW, deflate or zstd; the horizontal and the floating-point predictor. A map in strips,
+ * each as wide as the map (the survey's map of all of Mars), is read as well: of an unpacked one only the
+ * piece of every row that is wanted.
  *
  * `scripts/build-eruption.ts` reads Iceland with it (ArcticDEM, IslandsDEM); `geotiff.test.ts` holds it.
  */
@@ -23,17 +25,23 @@ export interface HeightWindow {
 export type Bytes = (from: number, to: number) => Promise<Uint8Array>;
 
 /** The bytes of a file on a server, asked for piece by piece. */
-export const onServer = (url: string): Bytes => async (from, to) => {
-  for (let tries = 1; ; tries++) {
-    try {
-      const answer = await fetch(url, { headers: { Range: `bytes=${from}-${to}`, 'User-Agent': 'asset-browser/1.0' }, signal: AbortSignal.timeout(90_000) });
-      if (answer.status !== 206) throw new Error(`the server answers ${answer.status} to a request for a part of ${url}`);
-      return new Uint8Array(await answer.arrayBuffer());
-    } catch (error) {
-      if (tries >= 4) throw error;
-      await new Promise((r) => setTimeout(r, 1500 * tries));
+export const onServer = (url: string): Bytes => {
+  // Where the server has sent us once, the next piece is asked for at once.
+  let at = url;
+  return async (from, to) => {
+    for (let tries = 1; ; tries++) {
+      try {
+        const answer = await fetch(at, { headers: { Range: `bytes=${from}-${to}`, 'User-Agent': 'asset-browser/1.0' }, signal: AbortSignal.timeout(90_000) });
+        if (answer.status !== 206) throw new Error(`the server answers ${answer.status} to a request for a part of ${url}`);
+        at = answer.url || at;
+        return new Uint8Array(await answer.arrayBuffer());
+      } catch (error) {
+        if (tries >= 4) throw error;
+        at = url;
+        await new Promise((r) => setTimeout(r, 1500 * tries));
+      }
     }
-  }
+  };
 };
 
 /** The LZW of TIFF: codes from the highest bit on, which grow one entry before the table is full. */
@@ -109,14 +117,17 @@ const KINDS: Readonly<Record<number, readonly [bytes: number, read: (v: DataView
 
 const viewOf = (b: Uint8Array): DataView => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
-/** A tiled GeoTIFF of heights, opened: only its header has been read. */
+/** A GeoTIFF of heights, in tiles or in strips, opened: only its header has been read. */
 export class HeightMap {
   readonly wide: number;
   readonly high: number;
   readonly res: number;
   readonly west: number;
   readonly north: number;
+  /** Points across and down of one piece of the file: a tile, or a strip as wide as the map. */
   private readonly tile: readonly [number, number];
+  private readonly at: readonly number[];
+  private readonly long: readonly number[];
   private readonly bits: number;
   private readonly format: number;
   private readonly packed: number;
@@ -124,12 +135,10 @@ export class HeightMap {
   private readonly nothing: number;
   private readonly bytes: Bytes;
   private readonly little: boolean;
-  private readonly tags: ReadonlyMap<number, readonly number[]>;
 
   private constructor(bytes: Bytes, little: boolean, tags: ReadonlyMap<number, readonly number[]>) {
     this.bytes = bytes;
     this.little = little;
-    this.tags = tags;
     const one = (tag: number, or?: number): number => {
       const v = tags.get(tag)?.[0] ?? or;
       if (v === undefined) throw new Error(`the file has no tag ${tag}`);
@@ -137,7 +146,10 @@ export class HeightMap {
     };
     this.wide = one(256);
     this.high = one(257);
-    this.tile = [one(322), one(323)];
+    const strips = !tags.has(322);
+    this.tile = strips ? [this.wide, one(278, this.high)] : [one(322), one(323)];
+    this.at = tags.get(strips ? 273 : 324) ?? [];
+    this.long = tags.get(strips ? 279 : 325) ?? [];
     this.bits = one(258);
     this.packed = one(259);
     this.predictor = one(317, 1);
@@ -191,9 +203,11 @@ export class HeightMap {
 
   /** One tile as heights, or undefined where the file has left it out. */
   private async read(tx: number, ty: number): Promise<Float32Array | undefined> {
-    const [tw, th] = this.tile;
+    const [tw, full] = this.tile;
+    // The last strip of a map ends where the map does; a tile is always whole.
+    const th = tw === this.wide ? Math.min(full, this.high - ty * full) : full;
     const k = ty * Math.ceil(this.wide / tw) + tx;
-    const [at, long] = [this.tags.get(324)![k]!, this.tags.get(325)![k]!];
+    const [at, long] = [this.at[k]!, this.long[k]!];
     if (!long) return undefined;
     const raw = await this.bytes(at, at + long - 1);
     let data: Uint8Array;
@@ -229,11 +243,26 @@ export class HeightMap {
         }
       }
     }
-    for (let k2 = 0; k2 < n; k2++) {
-      const p = k2 * each;
-      out[k2] = this.format === 3 ? (each === 8 ? v.getFloat64(p, little) : v.getFloat32(p, little)) : each === 4 ? (this.format === 2 ? v.getInt32(p, little) : v.getUint32(p, little)) : this.format === 2 ? v.getInt16(p, little) : v.getUint16(p, little);
-      if (out[k2] === Math.fround(this.nothing)) out[k2] = NaN;
+    this.numbers(v, little, out);
+    return out;
+  }
+
+  /** The heights that stand one after the other in `v`. */
+  private numbers(v: DataView, little: boolean, out: Float32Array): void {
+    const each = this.bits / 8;
+    for (let k = 0; k < out.length; k++) {
+      const p = k * each;
+      out[k] = this.format === 3 ? (each === 8 ? v.getFloat64(p, little) : v.getFloat32(p, little)) : each === 4 ? (this.format === 2 ? v.getInt32(p, little) : v.getUint32(p, little)) : this.format === 2 ? v.getInt16(p, little) : v.getUint16(p, little);
+      if (out[k] === Math.fround(this.nothing)) out[k] = NaN;
     }
+  }
+
+  /** A piece of one row of a map that lies in unpacked strips: a strip goes round the whole planet, and only this much of it is asked for. */
+  private async row(j: number, from: number, to: number): Promise<Float32Array> {
+    const each = this.bits / 8;
+    const at = this.at[Math.floor(j / this.tile[1])]! + ((j % this.tile[1]) * this.wide + from) * each;
+    const out = new Float32Array(to - from);
+    this.numbers(viewOf(await this.bytes(at, at + out.length * each - 1)), this.little, out);
     return out;
   }
 
@@ -244,6 +273,15 @@ export class HeightMap {
     const [i0, j0] = [from(east - half - this.west), from(this.north - north - half)];
     const side = Math.round((2 * half) / res);
     const h = new Float32Array(side * side).fill(NaN);
+    if (tw === this.wide && this.packed === 1) {
+      const [a, b] = [Math.max(0, i0), Math.min(this.wide, i0 + side)];
+      const rows = Array.from({ length: side }, (_, j) => j0 + j).filter((j) => j >= 0 && j < this.high && b > a);
+      const work = async (): Promise<void> => {
+        for (let j = rows.pop(); j !== undefined; j = rows.pop()) h.set(await this.row(j, a, b), (j - j0) * side + a - i0);
+      };
+      await Promise.all(Array.from({ length: 12 }, work));
+      return { res, west: this.west + i0 * res, north: this.north - j0 * res, wide: side, high: side, h };
+    }
     const jobs: [number, number][] = [];
     for (let ty = Math.floor(Math.max(0, j0) / th); ty * th < Math.min(this.high, j0 + side); ty++)
       for (let tx = Math.floor(Math.max(0, i0) / tw); tx * tw < Math.min(this.wide, i0 + side); tx++) jobs.push([tx, ty]);

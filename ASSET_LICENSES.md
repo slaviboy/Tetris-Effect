@@ -468,6 +468,31 @@ Made by `scripts/build-wilderness.ts` out of fifteen scans and models of real tr
 | `content/stages/enchanted-wilderness/textures/floor-moss.webp`, `content/stages/enchanted-wilderness/textures/floor-moss-facing.webp` | ambientCG "Moss 001" (https://ambientcg.com/view?id=Moss001) by Lennart Demes, 1024 px: its colour; which way it faces and how high it lies | CC0 1.0 |
 | `content/stages/enchanted-wilderness/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Enchanted Wilderness: manifest and SDK module (the hours and their light, the leaves it comes through, the mist and its shafts, moss and threads, how the deer live, their fur, fireflies, falling leaves, line clear: all computed) | Original work for Prismfall |
 
+### A canyon on Mars, its ground and its machines (Morning on Mars)
+
+Made by `scripts/build-mars.ts` out of what has really been there. Each of the three parts has a licence of its own:
+
+- **The canyon** is Ius Chasma in Valles Marineris. Round the viewer it comes out of seven terrain models that the U.S. Geological Survey made from pairs of photographs by the Context Camera of NASA's Mars Reconnaissance Orbiter, CC0 1.0: Laura, J.R., Adoram-Kershner, L.A., Meyer, D.P., Wheeler, B.H., Bauck, K.H. and Fergason, R.L. (2023), https://doi.org/10.5066/P9JKVWR3. The country further off, and what the seven leave out, comes out of the "HRSC and MOLA Blended Digital Elevation Model at 200m v2" (https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m) by Fergason, R.L., Hare, T.M. and Laura, J. (2018). Its heights are those of MOLA (NASA/JPL/GSFC), CC0 1.0, and of HRSC (ESA/DLR/FU Berlin), **CC BY-SA 3.0 IGO** (https://creativecommons.org/licenses/by-sa/3.0/igo/), so the pictures made from both have that licence.
+- **The ground** is five scans that the team of the camera Mastcam-Z made from the photographs of NASA's rover Perseverance in Jezero crater. All five are models by Mastcam-Z on Sketchfab, CC BY 4.0, and have the short names of their folders in `assets/external/sketchfab/`:
+  - `mars-rocky-top-526`: "M2020 ZCAM -- Rocky Top, Sol 526" (https://sketchfab.com/3d-models/m2020-zcam-rocky-top-sol-526-4977e91c2ae948a18636365047679a1a), the layered cliff at the left;
+  - `mars-rio-chiquito`: "M2020 ZCAM -- Rio Chiquito Site, Sol 1337" (https://sketchfab.com/3d-models/m2020-zcam-rio-chiquito-site-sol-1337-23ec4b6a176545cb8f41fd973dcac3f9), the ground near the viewer, with the ripples and the tracks of the wheels;
+  - `mars-caille`: "M2020 ZCAM -- Caille, Brac, and Cheiron, sol 239" (https://sketchfab.com/3d-models/m2020-zcam-caille-brac-and-cheiron-sol-239-4163c55044a34d9aa63407adf4b3a240), rocks in front of the cliff;
+  - `mars-caille-village`: "M2020 ZCAM -- Caille Village Martra, sol 205" (https://sketchfab.com/3d-models/m2020-zcam-caille-village-martra-sol-205-46280442d34043988469aa7434e62abb), the rise further off;
+  - `mars-seitah`: "M2020 ZCAM -- Seitah Toe-Dip, sol 200-300" (https://sketchfab.com/3d-models/m2020-zcam-seitah-toe-dip-sol-200-300-174e3f2cb9244cc4b11f46762d18d09e), the stones behind the rover.
+- **The rover and the helicopter** are NASA's own models, credit NASA/JPL-Caltech: "Mars Perseverance Rover, 3D Model" (https://science.nasa.gov/resource/mars-perseverance-rover-3d-model/) and "Mars Ingenuity Helicopter, 3D Model" (https://science.nasa.gov/resource/mars-ingenuity-helicopter-3d-model/). NASA's content, 3D models included, is generally not subject to copyright in the United States (NASA media usage guidelines, https://www.nasa.gov/nasa-brand-center/images-and-media/). The logos of NASA and JPL are protected by law: they are painted out.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/morning-on-mars/models/ground.glb`, `content/stages/morning-on-mars/textures/ground-color.webp`, `content/stages/morning-on-mars/textures/ground-lean.webp` | The five scans laid side by side: the shape of what the viewer sees of them (150,000 triangles out of 3.8 million), its colour as seen from there (5120 x 1536), and which way it faces | CC BY 4.0 (attribution: Mastcam-Z) |
+| `content/stages/morning-on-mars/textures/ground-light.webp` | The same view: how high the ground stands before the sun and before the light of the night, and how much of the sky it sees | CC BY 4.0 (derived from the same scans) |
+| `content/stages/morning-on-mars/textures/relief-shape.webp`, `content/stages/morning-on-mars/textures/relief.json` | Ius Chasma as seen from its floor: which way the land leans, and where land ends and sky begins (5120 x 800) | CC BY-SA 3.0 IGO (attribution: ESA/DLR/FU Berlin, NASA/JPL/GSFC, USGS) |
+| `content/stages/morning-on-mars/textures/relief-light.webp` | The same view: how high the land stands before the sun and before the light of the night, and how open it lies | CC BY-SA 3.0 IGO (attribution: ESA/DLR/FU Berlin, NASA/JPL/GSFC, USGS) |
+| `content/stages/morning-on-mars/textures/relief-place.webp` | The same view: how far away the land is | CC BY-SA 3.0 IGO (attribution: ESA/DLR/FU Berlin, NASA/JPL/GSFC, USGS) |
+| `content/stages/morning-on-mars/models/rover.glb`, `content/stages/morning-on-mars/textures/rover-shade.webp` | Perseverance: 131,000 triangles out of 199,000, its 24 pictures in one, mast, head, dish and the tool on its arm each with a joint of its own, at every corner how much of the sky and of the ground it sees; and its shade on the ground | Public domain (NASA/JPL-Caltech; logos painted out) |
+| `content/stages/morning-on-mars/models/copter.glb`, `content/stages/morning-on-mars/textures/copter-shade.webp` | Ingenuity, made in the same way, its two rotors each with a joint; and its shade on the ground | Public domain (NASA/JPL-Caltech; logos painted out) |
+| `content/stages/morning-on-mars/stands.json` | How high the ground lies under the two and how it leans, worked out by the builder | Original work for Prismfall |
+| `content/stages/morning-on-mars/`: `stage.json`, `living.json`, `stage.ts` with its modules and their test | Morning on Mars: manifest and SDK module (the hours and their light, sky, clouds, dust, wind and whirlwind, how the canyon's rock is coloured, how the rover looks about and the helicopter flies, line clear: all computed) | Original work for Prismfall |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -611,6 +636,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/wall-of-sand/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/christmas-eve/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 | `content/stages/christmas-eve/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/morning-on-mars/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
+| `content/stages/morning-on-mars/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for Prismfall |
 
 ## 7. Music, sound effects and ambience
 
@@ -676,6 +703,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/christmas-eve/music/main.ts` | "One Horse Open", a setting of our own of "Jingle Bells" (James Lord Pierpont, printed in Boston in 1857 as "The One Horse Open Sleigh") | Original setting for Prismfall; the tune is in the public domain |
 | `content/stages/christmas-eve/music/comfort-and-joy.ts` | "Comfort and Joy", a setting of our own of "God Rest You Merry, Gentlemen" (English, eighteenth century or older) | Original setting for Prismfall; the tune is in the public domain |
 | `content/stages/christmas-eve/music/silent-night.ts` | "Silent Night, 1818", a setting of our own of "Stille Nacht" (Franz Xaver Gruber, 1818) | Original setting for Prismfall; the tune is in the public domain |
+| `content/stages/morning-on-mars/music/main.ts` | "A Sol Is Longer Than a Day", authored composition | Original work for Prismfall |
+| `content/stages/morning-on-mars/music/fear-and-dread.ts` | "Fear and Dread", authored composition | Original work for Prismfall |
+| `content/stages/morning-on-mars/music/five-steps.ts` | "Five Steps in the Dust", authored composition over the rhythm and three notes of "Mars, the Bringer of War" from "The Planets" by Gustav Holst (1914; he died in 1934) | Original work for Prismfall; the rhythm and the three notes are in the public domain |
 
 ## 8. Other content data and code
 
@@ -733,6 +763,8 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/usgs/jenny-lake/source.json` (the heights themselves, 60 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-relief.ts`) | Elevations round Jenny Lake, Wyoming, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/ruth-gorge/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Great Gorge of the Ruth Glacier, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
 | `assets/external/usgs/gates-arctic-pass/source.json` (the heights, 60 MB, are kept and fetched in the same way) | Elevations round the Gates of the Arctic, Alaska, in three nested squares: the download record | Public domain (USGS 3DEP) |
+| `assets/external/usgs/ius-chasma/source.json` (the heights, 172 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-mars.ts`) | Elevations of Ius Chasma on Mars out of eight maps: the download record | CC0 1.0 (USGS, NASA); the HRSC part of the coarse map CC BY-SA 3.0 IGO (ESA/DLR/FU Berlin) |
+| `assets/external/nasa/perseverance/source.json`, `assets/external/nasa/ingenuity/source.json` (the models, 13.5 MB, are git-ignored and downloaded again from the URLs in them) | NASA's models of the rover and its helicopter, unmodified: the download records | Public domain (NASA/JPL-Caltech) |
 | `assets/external/pgc/geldingadalir-arctic-2m/source.json`, `assets/external/lmi/reykjanes-islandsdem-10m/source.json` (the heights, 42 MB, are kept in the git-ignored `.cache/relief/` and fetched again by `scripts/build-eruption.ts`) | Elevations round Geldingadalir and of the Reykjanes peninsula, Iceland: the download records | CC BY 4.0 (Polar Geospatial Center; National Land Survey of Iceland) |
 | `assets/external/ambientcg/<id>/source.json` | Download records of the photographed ice and snow of Frozen Kingdom, the moss of Ancient Garden, the snow of Christmas Eve and the lava of Ember Core; the pictures themselves are not kept here | CC0 1.0 (ambientCG) |
 | `assets/external/polyhaven/<id>/` (`*.gltf`, `*.bin`, `textures/*.jpg`, `source.json`) | Poly Haven downloads for section 5, unmodified, with the download record. Only `source.json` is committed; the rest is git-ignored and downloaded again by the pipeline | CC0 1.0 (Poly Haven) |

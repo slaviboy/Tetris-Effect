@@ -1,0 +1,34 @@
+{
+  "name": "ius-chasma",
+  "title": "Heights of Ius Chasma, Valles Marineris, Mars, around 7.205 S, 82.612 W",
+  "maps": [
+    {
+      "what": "Seven digital terrain models from pairs of photographs by the Context Camera (CTX) of NASA's Mars Reconnaissance Orbiter, a height every 20 m",
+      "author": "Laura, J.R., Adoram-Kershner, L.A., Meyer, D.P., Wheeler, B.H., Bauck, K.H. and Fergason, R.L. (2023), U.S. Geological Survey Astrogeology Science Center",
+      "doi": "https://doi.org/10.5066/P9JKVWR3",
+      "license": "CC0 1.0",
+      "page": "https://stac.astrogeology.usgs.gov/docs/data/mars/ctxdtms/",
+      "files": [
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/P16_007430_1727_XN_07S083W__P22_009645_1730_XN_07S083W/P16_007430_1727_XN_07S083W__P22_009645_1730_XN_07S083W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/P07_003949_1738_XN_06S083W__P08_004305_1732_XI_06S083W/P07_003949_1738_XN_06S083W__P08_004305_1732_XI_06S083W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/K12_058079_1721_XN_07S081W__K14_058725_1720_XN_08S081W/K12_058079_1721_XN_07S081W__K14_058725_1720_XN_08S081W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/J06_047279_1723_XN_07S081W__J07_047345_1716_XN_08S081W/J06_047279_1723_XN_07S081W__J07_047345_1716_XN_08S081W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/G02_018928_1717_XN_08S082W__G03_019350_1717_XN_08S082W/G02_018928_1717_XN_08S082W__G03_019350_1717_XN_08S082W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/F14_041121_1727_XN_07S083W__J09_048136_1728_XN_07S083W/F14_041121_1727_XN_07S083W__J09_048136_1728_XN_07S083W_dtm.tif",
+        "https://astrogeo-ard.s3-us-west-2.amazonaws.com/mars/mro/ctx/controlled/usgs/B01_010146_1738_XI_06S082W__B02_010568_1726_XN_07S082W/B01_010146_1738_XI_06S082W__B02_010568_1726_XN_07S082W_dtm.tif"
+      ]
+    },
+    {
+      "what": "HRSC and MOLA Blended Digital Elevation Model at 200m v2: the country further off, and what the seven leave out",
+      "author": "Fergason, R.L., Hare, T.M. and Laura, J. (2018), Astrogeology PDS Annex, U.S. Geological Survey; heights by MOLA (NASA/JPL/GSFC) and HRSC (ESA/DLR/FU Berlin)",
+      "license": "MOLA: CC0 1.0; HRSC: CC BY-SA 3.0 IGO",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/",
+      "page": "https://astrogeology.usgs.gov/search/map/mars_mgs_mola_mex_hrsc_blended_dem_global_200m",
+      "files": [
+        "https://planetarymaps.usgs.gov/mosaic/Mars/HRSC_MOLA_Blend/Mars_HRSC_MOLA_BlendDEM_Global_200mp_v2.tif"
+      ]
+    }
+  ],
+  "kept": ".cache/relief/ (git-ignored); scripts/build-mars.ts land reads the pieces it needs again from the files' addresses",
+  "usedIn": "content/stages/morning-on-mars/textures/relief-*.webp"
+}

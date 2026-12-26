@@ -1,0 +1,25 @@
+{
+  "uid": "174e3f2cb9244cc4b11f46762d18d09e",
+  "name": "M2020 ZCAM -- Seitah Toe-Dip, sol 200-300",
+  "page": "https://sketchfab.com/3d-models/m2020-zcam-seitah-toe-dip-sol-200-300-174e3f2cb9244cc4b11f46762d18d09e",
+  "author": {
+    "name": "Mastcam-Z",
+    "username": "Mastcam-Z",
+    "profile": "https://sketchfab.com/Mastcam-Z"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"M2020 ZCAM -- Seitah Toe-Dip, sol 200-300\" by Mastcam-Z (https://sketchfab.com/3d-models/m2020-zcam-seitah-toe-dip-sol-200-300-174e3f2cb9244cc4b11f46762d18d09e), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 1365299,
+  "vertices": 694854,
+  "animations": 0,
+  "files": [
+    {
+      "path": "mars-seitah.gltf.zip",
+      "md5": "0614e5de19b9a7576121669c62bd21da",
+      "size": 53362013,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
