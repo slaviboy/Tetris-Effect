@@ -1641,25 +1641,43 @@ Measured on "Silk and Shadow" (58 BPM, first 281 s):
 
 ## Dark Storm (`dark-storm`)
 
-Dark Storm: the storm follows the song's sections in its own director; peaks add a strike, and rare distant flickers answer strong accents.
+The Flying Dutchman in the storm: the bass lifts the sea and fills her sails, the middle of the music is in the foam, the spray and the rain, the treble trembles in the cold fire on her mastheads, which leaps up at the music's accents. The storm follows the song's sections by its own director; a drop of the music calls a strike down on the sea, and strong accents light the clouds now and then.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | sea.swell | swell | ×0.08 |
+| Large (bass, slow) | ship.billow | swell | ×0.7 |
+| Medium (mids) | sea.foam | motion | ×0.22 |
+| Medium (mids) | ship.fire | motion | ×0.35 |
+| Medium (mids) | spray.density | motion | ×0.35 |
+| Fine (treble) | sea.rough | detail | ×0.2 |
+| Fine (treble) | fire.flicker | shimmer | ×1.4 |
+| Fine (treble) | fire.brightness | shimmer | ×0.3 |
+| Fine (treble) | rain.brightness | detail | ×0.4 |
+| Song structure | sea.swell | intensity | ×0.14 |
+| Song structure | sky.flash | intensity | ×0.3 |
 
 | When | What | Limits |
 |---|---|---|
-| music peak | lightning burst {"level":3} | cooldown 30 s |
+| music accent | fire show {"power":0.7} | chance 0.6, cooldown 2 s |
+| music drop | lightning burst {"level":3} | cooldown 30 s |
+| music peak | lightning burst {"level":2} | cooldown 30 s |
 | music accent | lightning burst {"level":1} | chance 0.15, cooldown 14 s |
+
+Class overrides: `sea.swell` → motion, `sea.rough` → motion, `sea.foam` → atmosphere, `sky.flash` → light, `ship.billow` → motion, `ship.fire` → light, `fire.flicker` → light, `fire.brightness` → light, `spray.density` → particles, `rain.brightness` → particles.
 
 Measured on "Black Squall" (68 BPM, first 300 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| the sky closes | intro | 0.12 | 0.57 / 0.97 | 0.51 / 0.90 | 0.05 / 0.17 | 0.17 / 0.22 | 0.00 / 0.00 | 0.99 / 1.00 | 2.1 |
+| the sky closes | intro | 0.12 | 0.57 / 0.97 | 0.51 / 0.90 | 0.05 / 0.17 | 0.17 / 0.22 | 0.00 / 0.00 | 0.92 / 1.00 | 2.1 |
 | first rain | verse | 0.30 | 0.51 / 0.73 | 0.53 / 0.74 | 0.11 / 0.42 | 0.28 / 0.30 | 0.00 / 0.00 | 0.82 / 0.94 | 7.4 |
-| the front arrives | verse | 0.46 | 0.52 / 0.71 | 0.51 / 0.68 | 0.34 / 0.52 | 0.39 / 0.42 | 0.10 / 0.49 | 0.58 / 0.63 | 6.4 |
-| pressure falls | build | 0.70 | 0.57 / 0.71 | 0.54 / 0.68 | 0.34 / 0.54 | 0.51 / 0.56 | 0.86 / 1.00 | 0.33 / 0.52 | 8.5 |
-| the storm breaks | drop | 0.88 | 0.53 / 0.72 | 0.55 / 0.68 | 0.34 / 0.54 | 0.64 / 0.66 | 0.00 / 0.00 | 0.04 / 0.11 | 14.9 |
+| the front arrives | verse | 0.46 | 0.52 / 0.71 | 0.51 / 0.68 | 0.34 / 0.52 | 0.39 / 0.41 | 0.10 / 0.49 | 0.58 / 0.63 | 4.3 |
+| pressure falls | build | 0.70 | 0.57 / 0.71 | 0.54 / 0.68 | 0.34 / 0.53 | 0.51 / 0.55 | 0.86 / 1.00 | 0.34 / 0.54 | 6.4 |
+| the storm breaks | drop | 0.88 | 0.53 / 0.72 | 0.55 / 0.68 | 0.34 / 0.53 | 0.64 / 0.66 | 0.00 / 0.00 | 0.04 / 0.11 | 15.9 |
 | between flashes | break | 0.20 | 0.45 / 0.67 | 0.44 / 0.76 | 0.04 / 0.12 | 0.28 / 0.49 | 0.00 / 0.00 | 0.83 / 1.00 | 0 |
-| the long night | verse | 0.56 | 0.50 / 0.69 | 0.53 / 0.68 | 0.35 / 0.52 | 0.44 / 0.48 | 0.00 / 0.00 | 0.48 / 0.66 | 6.5 |
-| **whole track** | | | 0.52 / 0.73 | 0.52 / 0.72 | 0.24 / 0.50 | 0.41 / 0.64 | 0.10 / 0.61 | 0.55 / 0.99 | 7.4 |
+| the long night | verse | 0.56 | 0.50 / 0.69 | 0.53 / 0.68 | 0.35 / 0.52 | 0.44 / 0.47 | 0.00 / 0.00 | 0.49 / 0.68 | 2.6 |
+| **whole track** | | | 0.52 / 0.73 | 0.52 / 0.72 | 0.24 / 0.50 | 0.40 / 0.64 | 0.10 / 0.61 | 0.55 / 0.97 | 6.4 |
 
 ## Worlds named in the brief that do not exist yet
 

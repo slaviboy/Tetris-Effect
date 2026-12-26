@@ -179,6 +179,8 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a wood of bare trees, all fine twigs | `scripts/build-veil.ts` and `scripts/tree-cards.ts`: the near ones as light models, all others as pictures that keep the finest twig and take the light of the level ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A wood in mist, and a giant in it") |
 | is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |
 | shows a net of fine seams once it is made lighter: its picture is cut into thousands of scraps | the same script writes the colours of the picture into the corners of the model, which then needs no picture |
+| has ropes, wires or rails thinner than a point of the screen from where the player sees them | as a mesh they break into crawling dots: `scripts/ship-ropes.ts` finds the line through the middle of each, and the level draws ribbons that are never thinner than a point ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Weather worlds, and a ship on real waves") |
+| bears a name or other lettering | read it and look it up. The ship of Dark Storm bore the name of a real slave ship: the builder paints the board over (`withoutName` in `scripts/build-storm.ts`) |
 | has a sign, a flag or a colour that does not fit | `--without <material>`, `--paint <material>=#rrggbb` (a name with `*` means meshes) |
 | has a window that should be lit | `--pane <box>` |
 | shows white corners on its fur or leaves (the mask is missing) | `--cards <material>` |

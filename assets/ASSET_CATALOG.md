@@ -1212,3 +1212,15 @@ Three of the ten worlds added on 2026-12-24 brought new outside files with them,
 | Modifications | Nine views of the fluted cliffs, drawn steeper than they are, with brush strokes traced down the slopes (`scripts/ink_and_water_mountains.py`: fetch, land, paint, pack) |
 | Final files | `content/stages/ink-and-water/textures/mountains.avif`, `content/stages/ink-and-water/mountains.json` (record of the 96 tiles, which are git-ignored: `assets/external/usgs/na-pali/source.json`) |
 | Used by | Ink and Water: its mountains |
+
+### Ship Pinnace (Poly Haven model)
+
+| Field | Value |
+|---|---|
+| Source URL | https://polyhaven.com/a/ship_pinnace |
+| Authors | James Ray Cock (model, textures, cleanup), Rico Cilliers (sails), Nicolò Zubbini (original model), Yann Kervran (rigging) |
+| Licence | CC0 1.0 |
+| Downloaded | 2026-12-26 (glTF, 2k textures) |
+| Modifications | `scripts/build-storm.ts ship`: 183,837 triangles to 67,257, the ropes out of the mesh and into lines, six pictures into two, how much of the sky and of the sun reaches each corner, the name on the stern board painted over (it was the name of a real slave ship) |
+| Final files | `content/stages/dark-storm/models/ship.glb`, `textures/ship.webp`, `textures/sails.webp`, `rig.json` (source record: `assets/external/polyhaven/ship_pinnace/source.json`) |
+| Used by | Dark Storm: the Flying Dutchman |

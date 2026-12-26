@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## Dark Storm, the Flying Dutchman — 2026-12-26
+
+Measured with `node scripts/perf.ts --quick --stages dark-storm --settle 5000 --seconds 4` at `--progress 0.02` (night: rain, the storm at its worst) and `--progress 1` (morning: the storm drawn away, the bow in the rain), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it; the lightning strikes when it likes, so a cell may hold a strike or not. Raw data: `perf-results/perf-2026-12-26T05-08-48-671Z.json` and `perf-2026-12-26T05-10-25-939Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 402 (3.1) · 1.3 | 352 (4.0) · 1.5 | 188 (5.9) · 3.3 | 213 (5.1) · 3.4 |
+| Night | WebGL 2 | 237 (5.3) | 297 (4.1) | 172 (6.3) | 182 (6.0) |
+| Morning | WebGPU | 415 (2.8) · 1.4 | 370 (3.7) · 1.5 | 200 (5.7) · 3.0 | 213 (5.2) · 3.7 |
+| Morning | WebGL 2 | 201 (6.4) | 203 (6.2) | 176 (6.8) | 168 (6.6) |
+
+620 to 730 thousand triangles in 37 to 51 draw calls: most of them are the sea's mesh, 67 thousand the ship, who is drawn twice at night, first into the depth alone. What is dear is worked out into small pictures of its own and not for every point of the screen: the smaller waves of the sea into three of 256 points a side, once a frame, and the clouds, through which a ray has to march, into one picture of the whole sky, 24 times a second. The loch that was here before made 379 and 308 frames a second at the owner's screen size, on the same card. Not measured: the Low and Medium presets, a QUAD (the fire runs over the whole ship).
+
 ## The Web, a meadow in the dew — 2026-12-26
 
 Measured with `node scripts/perf.ts --quick --stages the-web --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon and little dew) and `--progress 1` (morning: the sun in every drop), on a build with three worlds in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T03-41-19-882Z.json` and `perf-2026-12-26T03-42-53-625Z.json`. The rows for this world in the older tables are of the world it was before. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
@@ -346,9 +359,9 @@ Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
 - **The Veil (84 fps) is held by its ray-marched fog**, 9.9 ms of GPU time at Ultra; at High it makes 121 (it was rebuilt without that fog two days later, see above). **The Last Frontier (112 fps) is held by the CPU**, which encodes 1,230 draw calls; the preset makes no difference to it. Both were so in November ([BACKGROUND_PERFORMANCE_REPORT.md](BACKGROUND_PERFORMANCE_REPORT.md): 126 and 111 at High).
 - These worlds look as they did before the work of December: the old and the new build were photographed beside each other on a stepped clock with a seeded `Math.random`, by night and by day, and compared pixel by pixel on both backends. What differs was changed on purpose (the great white of The Abyss, the fireflies' halos of Enchanted Wilderness). Red Horizon was compared on WebGPU only: its machines never stand the same way twice, and its old and new pictures differ no more than two of the old.
 
-## Dark Storm
+## Dark Storm until December 2026: the loch
 
-Measured 2026-11-04 with `node scripts/perf.ts --port 4195 --dist dist-storm --stages dark-storm --presets high,ultra --resolutions 2560x1080,2560x1440,3840x2160 --seconds 8` (a private test build; `--port`, `--dist` and `--resolutions` were added to the script for parallel work), the AI playing Zen, uncapped frame rate, the storm running on its own (strikes, rain and flashes as they come). Raw data: `perf-results/perf-2026-11-04T00-36-01-973Z.json` (not committed). Each cell is **fps (p95 frame time in ms)**, WebGPU cells add **· GPU time in ms**.
+The world of this name was built anew on 2026-12-26 (see above); what follows is about the one before it. Measured 2026-11-04 with `node scripts/perf.ts --port 4195 --dist dist-storm --stages dark-storm --presets high,ultra --resolutions 2560x1080,2560x1440,3840x2160 --seconds 8` (a private test build; `--port`, `--dist` and `--resolutions` were added to the script for parallel work), the AI playing Zen, uncapped frame rate, the storm running on its own (strikes, rain and flashes as they come). Raw data: `perf-results/perf-2026-11-04T00-36-01-973Z.json` (not committed). Each cell is **fps (p95 frame time in ms)**, WebGPU cells add **· GPU time in ms**.
 
 | Backend | 2560×1080 High | 2560×1080 Ultra | 2560×1440 High | 2560×1440 Ultra | 3840×2160 High | 3840×2160 Ultra |
 |---|---|---|---|---|---|---|

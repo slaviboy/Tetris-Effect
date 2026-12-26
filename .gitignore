@@ -64,6 +64,9 @@ assets/external/polyhaven/tree_stump_02/*
 !assets/external/polyhaven/tree_stump_02/source.json
 assets/external/polyhaven/dry_branches_medium_01/*
 !assets/external/polyhaven/dry_branches_medium_01/source.json
+# Dark Storm's ship: `node scripts/fetch-polyhaven.ts ship_pinnace --res 2k` downloads it again.
+assets/external/polyhaven/ship_pinnace/*
+!assets/external/polyhaven/ship_pinnace/source.json
 # The Veil raw Blender exports (rebuilt by veil_kit.py / veil_creatures.py; the optimised GLBs ship).
 assets/blender/exports/veil/*.glb
 

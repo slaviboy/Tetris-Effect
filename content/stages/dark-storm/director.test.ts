@@ -103,6 +103,38 @@ describe('the Dark Storm director', () => {
     expect(off.every((s) => s.level <= 2)).toBe(true);
   });
 
+  it('ebbs away as the morning comes: what still strikes is rare, small and far off', () => {
+    const night = run(37, 1800).strikes;
+    const d = new StormDirector(37);
+    d.ebb = 0.2;
+    const morning: Strike[] = [];
+    for (let t = 0; t < 1800; t += 0.05) morning.push(...d.update(0.05));
+    expect(morning.length).toBeLessThan(night.length * 0.4);
+    expect(morning.length).toBeGreaterThan(3);
+    for (const s of morning) {
+      expect(s.level).toBeLessThanOrEqual(2);
+      expect(s.distance).toBeGreaterThan(1400);
+    }
+  });
+
+  it('strikes mostly over the open sea to the left, where no ship stands before it, and never behind the board', () => {
+    const bolts = run(43, 7200).strikes.filter((s) => s.kind !== 'intracloud' && Math.abs(s.azimuth) <= 40);
+    expect(bolts.length).toBeGreaterThan(100);
+    const left = bolts.filter((s) => s.azimuth < 0).length / bolts.length;
+    expect(left).toBeGreaterThan(0.54);
+    expect(left).toBeLessThan(0.74);
+    expect(bolts.every((s) => Math.abs(s.azimuth) >= 13)).toBe(true);
+  });
+
+  it('sends a strike that is asked for at a place down to the sea there', () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const d = new StormDirector(seed);
+      d.force(3, -27, 850);
+      const [s] = d.update(0.05);
+      expect(s).toMatchObject({ level: 3, kind: 'cloudToGround', azimuth: -27, distance: 850, accent: false });
+    }
+  });
+
   it('the storm intensity setting scales the lightning and the rain', () => {
     const subtle = run(61, 1800, { intensity: 0.55 });
     const extreme = run(61, 1800, { intensity: 1.7 });

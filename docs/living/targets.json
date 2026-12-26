@@ -4187,35 +4187,115 @@
  "dark-storm": {
   "layers": [
    {
+    "id": "sea",
+    "type": "stormSea"
+   },
+   {
+    "id": "ship",
+    "type": "stormShip"
+   },
+   {
     "id": "sky",
     "type": "stormSky"
-   },
-   {
-    "id": "land",
-    "type": "stormLand"
-   },
-   {
-    "id": "props",
-    "type": "stormProps"
-   },
-   {
-    "id": "grass",
-    "type": "stormGrass"
    },
    {
     "id": "lightning",
     "type": "stormLightning"
    },
    {
+    "id": "fire",
+    "type": "stormFire"
+   },
+   {
+    "id": "spray",
+    "type": "stormSpray"
+   },
+   {
     "id": "rain",
-    "type": "stormRain"
+    "type": "stormDrops"
    }
   ],
-  "targets": [],
-  "events": [
-   "section:drop -> lightning.burst",
-   "combo>=4 -> lightning.burst"
+  "targets": [
+   {
+    "layer": "sea",
+    "type": "stormSea",
+    "target": "foam",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sea",
+    "type": "stormSea",
+    "target": "rough",
+    "cls": "motion"
+   },
+   {
+    "layer": "sea",
+    "type": "stormSea",
+    "target": "swell",
+    "cls": "motion"
+   },
+   {
+    "layer": "ship",
+    "type": "stormShip",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "ship",
+    "type": "stormShip",
+    "target": "billow",
+    "cls": "motion"
+   },
+   {
+    "layer": "ship",
+    "type": "stormShip",
+    "target": "fire",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "stormSky",
+    "target": "exposure",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "stormSky",
+    "target": "bow",
+    "cls": "none"
+   },
+   {
+    "layer": "sky",
+    "type": "stormSky",
+    "target": "flash",
+    "cls": "light"
+   },
+   {
+    "layer": "fire",
+    "type": "stormFire",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "fire",
+    "type": "stormFire",
+    "target": "flicker",
+    "cls": "light"
+   },
+   {
+    "layer": "spray",
+    "type": "stormSpray",
+    "target": "density",
+    "cls": "particles"
+   },
+   {
+    "layer": "rain",
+    "type": "stormDrops",
+    "target": "brightness",
+    "cls": "particles"
+   }
   ],
+  "events": [],
   "warnings": []
  },
  "monsoon-terraces": {

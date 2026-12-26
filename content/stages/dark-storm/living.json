@@ -1,8 +1,119 @@
 {
   "schemaVersion": 1,
-  "description": "Dark Storm: the storm follows the song's sections in its own director; peaks add a strike, and rare distant flickers answer strong accents.",
-  "music": [],
+  "description": "The Flying Dutchman in the storm: the bass lifts the sea and fills her sails, the middle of the music is in the foam, the spray and the rain, the treble trembles in the cold fire on her mastheads, which leaps up at the music's accents. The storm follows the song's sections by its own director; a drop of the music calls a strike down on the sea, and strong accents light the clouds now and then.",
+  "classes": {
+    "sea.swell": "motion",
+    "sea.rough": "motion",
+    "sea.foam": "atmosphere",
+    "sky.flash": "light",
+    "ship.billow": "motion",
+    "ship.fire": "light",
+    "fire.flicker": "light",
+    "fire.brightness": "light",
+    "spray.density": "particles",
+    "rain.brightness": "particles"
+  },
+  "music": [
+    {
+      "layer": "sea",
+      "target": "swell",
+      "drive": "intensity",
+      "amount": 0.14,
+      "role": "section"
+    },
+    {
+      "layer": "sea",
+      "target": "swell",
+      "drive": "swell",
+      "amount": 0.08,
+      "role": "large"
+    },
+    {
+      "layer": "sea",
+      "target": "foam",
+      "drive": "motion",
+      "amount": 0.22,
+      "role": "mid"
+    },
+    {
+      "layer": "sea",
+      "target": "rough",
+      "drive": "detail",
+      "amount": 0.2,
+      "role": "fine"
+    },
+    {
+      "layer": "sky",
+      "target": "flash",
+      "drive": "intensity",
+      "amount": 0.3,
+      "role": "section"
+    },
+    {
+      "layer": "ship",
+      "target": "billow",
+      "drive": "swell",
+      "amount": 0.7,
+      "role": "large"
+    },
+    {
+      "layer": "ship",
+      "target": "fire",
+      "drive": "motion",
+      "amount": 0.35,
+      "role": "mid"
+    },
+    {
+      "layer": "fire",
+      "target": "flicker",
+      "drive": "shimmer",
+      "amount": 1.4,
+      "role": "fine"
+    },
+    {
+      "layer": "fire",
+      "target": "brightness",
+      "drive": "shimmer",
+      "amount": 0.3,
+      "role": "fine"
+    },
+    {
+      "layer": "spray",
+      "target": "density",
+      "drive": "motion",
+      "amount": 0.35,
+      "role": "mid"
+    },
+    {
+      "layer": "rain",
+      "target": "brightness",
+      "drive": "detail",
+      "amount": 0.4,
+      "role": "fine"
+    }
+  ],
   "events": [
+    {
+      "layer": "fire",
+      "on": "music:accent",
+      "action": "show",
+      "quantize": "beat",
+      "cooldown": 2,
+      "chance": 0.6,
+      "params": {
+        "power": 0.7
+      }
+    },
+    {
+      "layer": "lightning",
+      "on": "music:drop",
+      "action": "burst",
+      "quantize": "bar",
+      "cooldown": 30,
+      "params": {
+        "level": 3
+      }
+    },
     {
       "layer": "lightning",
       "on": "music:peak",
@@ -10,7 +121,7 @@
       "quantize": "beat",
       "cooldown": 30,
       "params": {
-        "level": 3
+        "level": 2
       }
     },
     {

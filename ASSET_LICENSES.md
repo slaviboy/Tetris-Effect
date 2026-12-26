@@ -763,14 +763,20 @@ External programs used by the content pipelines are not part of the build. Blend
 
 ## 11. Dark Storm
 
-Everything in `content/stages/dark-storm/` is original work for Prismfall: the landscape, the props (standing stones, bothy ruin, dead tree, fence, boulders, grass), the clouds, the rain and the lightning are all procedural geometry and shaders written for this world, and its sound is synthesised at runtime (no recorded audio, no textures, no models). Its two pictures are renders of the game.
+The ship is made by `scripts/build-storm.ts` out of one model, Poly Haven's "Ship Pinnace" (https://polyhaven.com/a/ship_pinnace) by James Ray Cock (model, textures, cleanup), Rico Cilliers (sails), Nicolò Zubbini (the original model) and Yann Kervran (rigging), CC0. Its download is in `assets/external/polyhaven/ship_pinnace/` (only `source.json` is committed). The model bears the name of a real ship on her stern board, the Leusden, a slave ship on which hundreds of captives were left to drown in 1738: the board is blank in the game.
+
+All the rest is original work for Prismfall and computed: the sea and its foam, the clouds, the rain and its bow, the lightning, the fire on her mastheads and the spray; its sound is synthesised at runtime (no recorded audio). Its two pictures are renders of the game.
 
 | File | Origin | Licence |
 |---|---|---|
-| `content/stages/dark-storm/previews/thumb.jpg` | render of the game (960×540, JPEG quality 84, the sizes `scripts/thumbnails.ts` uses), captured during a lightning strike forced through the world's review handle (also recorded in `content/stages/dark-storm/assets.json`) | Original work for Prismfall |
-| `content/stages/dark-storm/previews/backdrop.jpg` | wide render of the game (2560×1080, JPEG quality 80, the picture behind world select), captured the same way | Original work for Prismfall |
-| `content/stages/dark-storm/music/black-squall.ts` | "Black Squall", authored composition (recorded in `assets.json`) | Original work for Prismfall |
-| `content/stages/dark-storm/music/eye-of-the-storm.ts` | "Eye of the Storm", authored composition (recorded in `assets.json`) | Original work for Prismfall |
+| `content/stages/dark-storm/models/ship.glb` | Poly Haven "Ship Pinnace": her timber and her sails, from 183,837 triangles down to about a third; for every corner how much of the sky and of the sun reaches it past sails and masts (`scripts/light.ts`); her ropes left out, which are drawn as lines; the name on her stern board painted over | CC0 1.0 |
+| `content/stages/dark-storm/textures/ship.webp`, `content/stages/dark-storm/textures/sails.webp` | The same model's colour pictures, brought together into one for the timber and one for the sails; in their alpha where a lamp shines out of a window, and where the sails have holes | CC0 1.0 |
+| `content/stages/dark-storm/rig.json` | Where the ropes and rope ladders of the same model run (`scripts/ship-ropes.ts`), and the tips of her masts and yards | CC0 1.0 |
+| `content/stages/dark-storm/textures/foam.webp` | The net of foam on the sea, computed by `scripts/sea-foam.ts` | Original work for Prismfall |
+| `content/stages/dark-storm/previews/thumb.jpg` | render of the game (960×540, JPEG quality 84), by night, the ship on fire and a second bolt over the sea, both called for through the world's review handle (`scripts/thumbnails.ts`) | Original work for Prismfall |
+| `content/stages/dark-storm/previews/backdrop.jpg` | wide render of the game (2560×1080, JPEG quality 80, the picture behind world select), the same moment | Original work for Prismfall |
+| `content/stages/dark-storm/music/black-squall.ts` | "Black Squall", authored composition | Original work for Prismfall |
+| `content/stages/dark-storm/music/eye-of-the-storm.ts` | "Eye of the Storm", authored composition | Original work for Prismfall |
 | `content/stages/alpine-horizon/music/meltwater.ts` | "Meltwater", authored composition | Original work for Prismfall |
 | `content/stages/alpine-horizon/music/high-pasture.ts` | "High Pasture", authored composition | Original work for Prismfall |
 | `content/stages/ancient-garden/music/rain-on-the-engawa.ts` | "Rain on the Engawa", authored composition | Original work for Prismfall |
@@ -847,5 +853,5 @@ Everything in `content/stages/dark-storm/` is original work for Prismfall: the l
 | `content/stages/night-train/music/main.ts` | "Sleeper to the Coast", authored composition | Original work for Prismfall |
 | `content/stages/monsoon-terraces/music/main.ts` | "Water Steps", authored composition | Original work for Prismfall |
 | `content/stages/monarch-grove/music/main.ts` | "The Trees Are Breathing", authored composition | Original work for Prismfall |
-| `content/stages/dark-storm/stage.json`, `stage.ts`, `shared.ts`, `director.ts`, `director.test.ts`, `bolt.ts`, `terrain.ts`, `terrain.test.ts`, `sky.ts`, `land.ts`, `props.ts`, `grass.ts`, `lightning.ts`, `rain.ts`, `effects.ts`, `assets.json` | Dark Storm manifest and SDK module: the storm director, procedural lightning channels, terrain, ray-marched cloud deck, wet ground and loch, props, grass, GPU rain, line clear and transition | Original work for Prismfall |
+| `content/stages/dark-storm/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Dark Storm: manifest and SDK module (the course of the storm and its lightning, the waves and how a ship goes over them, the clouds, the light of the hours, fire, rain, spray, line clear and transition: all computed) | Original work for Prismfall |
 | `src/audio/weather/stormSynth.ts`, `stormJobs.ts`, `stormRender.worker.ts`, `StormAudio.ts` | The weather sound engine: synthesised thunder, lightning cracks, rain droplet loops and noise beds | Original work for Prismfall |

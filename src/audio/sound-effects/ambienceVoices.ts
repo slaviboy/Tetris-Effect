@@ -280,3 +280,95 @@ export function webEvent(ctx: BaseAudioContext, dry: AudioNode, t: number, env: 
     distant(ctx, o, t, env.sample('webHum'), rand(0.12, 0.2), side(0.7), 1800, Math.pow(2, semis / 12), 0.5);
   }
 }
+
+/** A crest that breaks: it rises, falls over, and its foam seethes away. */
+export function breaker(ctx: BaseAudioContext, o: AmbienceOut, t: number, level: number, pan: number): void {
+  const nodes: AudioNode[] = [];
+  const out = outlet(ctx, o, pan, 0, nodes);
+  const rise = rand(0.7, 1.5);
+  const fall = rand(1.3, 2.4);
+  out.pan.setValueAtTime(pan, t);
+  out.pan.linearRampToValueAtTime(Math.max(-1, pan - 0.35), t + rise + fall);
+  const body = noise(ctx, true);
+  const lp = ctx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.Q.value = 0.6;
+  lp.frequency.setValueAtTime(240, t);
+  lp.frequency.exponentialRampToValueAtTime(rand(1100, 1700), t + rise);
+  lp.frequency.exponentialRampToValueAtTime(320, t + rise + fall);
+  const bg = ctx.createGain();
+  bg.gain.setValueAtTime(0, t);
+  bg.gain.linearRampToValueAtTime(level, t + rise);
+  bg.gain.setTargetAtTime(0, t + rise, fall / 3.2);
+  body.connect(lp).connect(bg).connect(out);
+  const foam = noise(ctx);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(2300, t);
+  bp.frequency.linearRampToValueAtTime(rand(3800, 5200), t + rise + fall);
+  bp.Q.value = 0.5;
+  const fg = ctx.createGain();
+  fg.gain.setValueAtTime(0, t);
+  fg.gain.linearRampToValueAtTime(level * 0.16, t + rise * 1.15);
+  fg.gain.setTargetAtTime(0, t + rise * 1.15, fall / 2.2);
+  foam.connect(bp).connect(fg).connect(out);
+  body.start(t, Math.random());
+  foam.start(t, Math.random());
+  const end = t + rise + fall * 2.4;
+  body.stop(end);
+  foam.stop(end);
+  nodes.push(body, lp, bg, foam, bp, fg);
+  freeAfter(foam, nodes);
+}
+
+/** Timber under load: beam slips on beam a few dozen times a second, and the wood round it answers in its own pitches. */
+export function creak(ctx: BaseAudioContext, o: AmbienceOut, t: number, level: number, pan: number): void {
+  const nodes: AudioNode[] = [];
+  const out = outlet(ctx, o, pan, 0, nodes);
+  const long = rand(0.5, 1.6);
+  const slips = ctx.createOscillator();
+  slips.type = 'sawtooth';
+  // It starts slowly, hurries as the strain gives, and stops.
+  const base = rand(17, 34);
+  const pace = new Float32Array(24).map((_, i) => base * (0.7 + 0.75 * Math.sin((Math.PI * i) / 23) + 0.16 * Math.random()));
+  slips.frequency.setValueCurveAtTime(pace, t, long);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, t);
+  env.gain.linearRampToValueAtTime(level, t + long * 0.3);
+  env.gain.linearRampToValueAtTime(level * 0.55, t + long * 0.7);
+  env.gain.linearRampToValueAtTime(0, t + long);
+  const size = rand(0.8, 1.25);
+  for (const [hz, q, share] of [
+    [235, 9, 1],
+    [480, 12, 0.7],
+    [860, 14, 0.4],
+    [1430, 12, 0.16],
+  ] as const) {
+    const wood = ctx.createBiquadFilter();
+    wood.type = 'bandpass';
+    wood.frequency.value = hz * size * rand(0.96, 1.04);
+    wood.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.value = share;
+    slips.connect(wood).connect(g).connect(env);
+    nodes.push(wood, g);
+  }
+  env.connect(out);
+  slips.start(t);
+  slips.stop(t + long + 0.02);
+  nodes.push(slips, env);
+  freeAfter(slips, nodes);
+}
+
+/** The events of `storm` (Dark Storm): seas that break round the ship, most of them on her side, and her timbers working. */
+export function shipEvent(ctx: BaseAudioContext, dry: AudioNode, t: number, env: AmbienceEnv): void {
+  const o: AmbienceOut = { dry, wet: env.space };
+  const r = Math.random();
+  if (r < 0.5) breaker(ctx, o, t, rand(0.26, 0.62), rand(-0.6, 0.9));
+  else if (r < 0.88) {
+    const pan = rand(0.15, 0.7);
+    creak(ctx, o, t, rand(0.45, 0.95), pan);
+    // She rolls back, and it answers from the other side of the hull.
+    if (Math.random() < 0.45) creak(ctx, o, t + rand(1.4, 2.6), rand(0.25, 0.55), pan - 0.2);
+  }
+}

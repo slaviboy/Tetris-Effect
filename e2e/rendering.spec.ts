@@ -126,7 +126,7 @@ test('a world with a mirror takes over from one with shadows of its own, and bac
   test.setTimeout(120_000);
   await openMenu(page);
   // While they cross, the mirror shows the outgoing world as well, and that one draws its shadow map inside the mirrored view.
-  for (const stageId of ['dark-storm', 'the-veil', 'dark-storm', 'mirror-flats']) {
+  for (const stageId of ['last-frontier', 'frozen-kingdom', 'last-frontier', 'mirror-flats']) {
     await page.evaluate((id) => (window as unknown as { __PRISMFALL__: { shell: { startGame(o: unknown): void } } }).__PRISMFALL__.shell.startGame({ modeId: 'zen', variantId: 'still', stageId: id }), stageId);
     await expect.poll(() => hooks<string | null>(page, 'h.shell.stageManager.activeId'), { timeout: 45_000 }).toBe(stageId);
     await expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.environments.activeCount'), { timeout: 15_000 }).toBe(1);

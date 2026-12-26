@@ -1,0 +1,179 @@
+{
+  "id": "ship_pinnace",
+  "name": "Ship Pinnace",
+  "source": "Poly Haven",
+  "page": "https://polyhaven.com/a/ship_pinnace",
+  "api": {
+    "info": "https://api.polyhaven.com/info/ship_pinnace",
+    "files": "https://api.polyhaven.com/files/ship_pinnace"
+  },
+  "authors": {
+    "James Ray Cock": "model, textures, cleanup",
+    "Rico Cilliers": "sails model, textures",
+    "Nicolò Zubbini": "original model",
+    "Yann Kervran": "Rigging"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "polycount": 183837,
+  "dimensionsMm": [
+    9606.00757598877,
+    39788.970947265625,
+    32575.069665908813
+  ],
+  "resolution": "2k",
+  "format": "glTF 2.0 (.gltf + .bin + JPEG textures)",
+  "gltf": "ship_pinnace_2k.gltf",
+  "gltfUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/ship_pinnace/ship_pinnace_2k.gltf",
+  "filesHash": "98d53486acdd9e5d17bdc7f81ff61f88954704a8",
+  "files": [
+    {
+      "path": "ship_pinnace_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/ship_pinnace/ship_pinnace_2k.gltf",
+      "size": 17175,
+      "md5": "fa46bd69709260a917caee488d9a112e"
+    },
+    {
+      "path": "textures/ship_pinnace_hull_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_hull_arm_2k.jpg",
+      "size": 2675855,
+      "md5": "f3f3252c83ee9b7d9bd49f13bfa682e2"
+    },
+    {
+      "path": "textures/ship_pinnace_details_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_details_diff_2k.jpg",
+      "size": 2200920,
+      "md5": "6148d5eda39610a75b16116bf92fc482"
+    },
+    {
+      "path": "textures/ship_pinnace_details_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_details_arm_2k.jpg",
+      "size": 3398274,
+      "md5": "84ea961ad4a3998fde1ac80776752f7d"
+    },
+    {
+      "path": "textures/ship_pinnace_interior_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_interior_diff_2k.jpg",
+      "size": 2722014,
+      "md5": "9b1a8503a95d9e48afe047e6a6ed8f8b"
+    },
+    {
+      "path": "textures/ship_pinnace_hull_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_hull_diff_2k.jpg",
+      "size": 2131324,
+      "md5": "74a3fa35813811bb080577b6a9e68d24"
+    },
+    {
+      "path": "textures/ship_pinnace_aft_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_aft_diff_2k.jpg",
+      "size": 2329237,
+      "md5": "a60d05a200ea8b06e167092ca33c99e2"
+    },
+    {
+      "path": "ship_pinnace.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ship_pinnace/ship_pinnace.bin",
+      "size": 7127428,
+      "md5": "154e557f7ecc84a31a213bf176581801"
+    },
+    {
+      "path": "textures/ship_pinnace_interior_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_interior_nor_gl_2k.jpg",
+      "size": 1753161,
+      "md5": "c65735aaebd5a1a5afe05da9f36696dd"
+    },
+    {
+      "path": "textures/ship_pinnace_aft_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_aft_nor_gl_2k.jpg",
+      "size": 2632186,
+      "md5": "73f120384d51a7ff8e7fa1b1f8197fb1"
+    },
+    {
+      "path": "textures/ship_pinnace_details_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_details_nor_gl_2k.jpg",
+      "size": 2502873,
+      "md5": "703d975cf7bcd5cc09af0922f1045e48"
+    },
+    {
+      "path": "textures/ship_pinnace_deck_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_deck_arm_2k.jpg",
+      "size": 3135239,
+      "md5": "7c4e114c77884eca07ce8482ebca7326"
+    },
+    {
+      "path": "textures/ship_pinnace_deck_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_deck_nor_gl_2k.jpg",
+      "size": 1705580,
+      "md5": "cc01b85d576e51b2f9f182763b181f5d"
+    },
+    {
+      "path": "textures/ship_pinnace_deck_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_deck_diff_2k.jpg",
+      "size": 3035662,
+      "md5": "5c0fc40dec5cb09651879a468f349d5b"
+    },
+    {
+      "path": "textures/ship_pinnace_aft_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_aft_arm_2k.jpg",
+      "size": 1809290,
+      "md5": "cfe9cad8a153b7bb7daa1f57681d79d2"
+    },
+    {
+      "path": "textures/ship_pinnace_rigging_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_rigging_diff_2k.jpg",
+      "size": 2623891,
+      "md5": "f2d27dda25c0de69000bbe9cd63397ba"
+    },
+    {
+      "path": "textures/ship_pinnace_sails_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_sails_diff_2k.jpg",
+      "size": 2714575,
+      "md5": "5f305edeeba953a1dc17f27af942bf36"
+    },
+    {
+      "path": "textures/ship_pinnace_sails_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_sails_arm_2k.jpg",
+      "size": 2513397,
+      "md5": "0c9c3ce8b9bc23fd9d10da1ce5ffb80c"
+    },
+    {
+      "path": "textures/ship_pinnace_rigging_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_rigging_nor_gl_2k.jpg",
+      "size": 3000379,
+      "md5": "65dff002a8c92c3891b3356e7f5b6b38"
+    },
+    {
+      "path": "textures/ship_pinnace_sails_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_sails_nor_gl_2k.jpg",
+      "size": 3313641,
+      "md5": "7dd8690cc40a2c53d66b96dd8d9016c9"
+    },
+    {
+      "path": "textures/ship_pinnace_hull_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_hull_nor_gl_2k.jpg",
+      "size": 2408241,
+      "md5": "ba2e3a660d6f16b0d1d48c82d9f23b63"
+    },
+    {
+      "path": "textures/ship_pinnace_interior_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_interior_arm_2k.jpg",
+      "size": 2711026,
+      "md5": "a8158967c0da2e649a308d5fccf1ac52"
+    },
+    {
+      "path": "textures/ship_pinnace_rigging_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ship_pinnace/ship_pinnace_rigging_arm_2k.jpg",
+      "size": 2711138,
+      "md5": "49bf586ac8d8e814f5ce8b67cd9a4e77"
+    },
+    {
+      "path": "textures/ship_pinnace_sails_alpha_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/ship_pinnace/ship_pinnace_sails_alpha_2k.png",
+      "size": 41569,
+      "md5": "e9a5b8386602f26000f0a3c782ee1d7a"
+    }
+  ],
+  "alphaMaps": {
+    "sails_alpha": "textures/ship_pinnace_sails_alpha_2k.png"
+  },
+  "downloaded": "2026-12-26"
+}

@@ -278,6 +278,8 @@ export class StormDirector {
   private pendingAccent: number | null = null;
   private lastAccent = -100;
   private sectionAvg = 0.5;
+  /** How much of the storm's lightning is left, 1 at night .. 0: in the morning what strikes is rare and far away. */
+  ebb = 1;
   /** States visited (tests, review tools). */
   readonly visited: { state: StormState; at: number }[] = [];
 
@@ -312,7 +314,7 @@ export class StormDirector {
     const c = this.comfort;
     const k = c.mode === 'off' ? 0.35 : c.mode === 'calm' ? 0.5 : 1;
     const intensity = 0.45 + 0.55 * c.intensity;
-    return this.levels.lightning * k * intensity;
+    return this.levels.lightning * k * intensity * this.ebb;
   }
 
   /** The highest level the comfort settings allow. */
@@ -394,7 +396,8 @@ export class StormDirector {
 
   /**
    * Queues a strike for the next update (review captures and tests): any level the comfort settings
-   * allow, optionally at a given azimuth and distance; the flash governor still applies.
+   * allow, optionally at a given azimuth and distance, where it then goes down for all to see; the flash
+   * governor still applies.
    */
   force(level: StrikeLevel, azimuth?: number, distance?: number): void {
     this.forced.push({ level: Math.min(level, this.maxLevel()) as StrikeLevel, azimuth, distance });
@@ -416,7 +419,7 @@ export class StormDirector {
     const k = this.comfort.intensity;
     w[2] = w[2]! * (0.6 + 0.4 * k);
     w[3] = w[3]! * Math.max(0, 0.25 + 0.75 * (k - 0.4));
-    const max = this.maxLevel();
+    const max = this.ebb < 0.6 ? 2 : this.maxLevel();
     for (let i = max; i < 4; i++) w[i] = 0;
     const total = w.reduce((s, v) => s + v, 0);
     let r = this.rng() * total;
@@ -429,19 +432,22 @@ export class StormDirector {
 
   private makeStrike(level: StrikeLevel, accent: boolean, place?: { azimuth?: number; distance?: number }): Strike | null {
     const kindRoll = this.rng();
-    const kind: StrikeKind = level === 1 ? (kindRoll < 0.7 ? 'intracloud' : 'cloudToCloud') : level === 2 ? (kindRoll < 0.6 ? 'cloudToGround' : 'cloudToCloud') : level === 3 ? (kindRoll < 0.8 ? 'cloudToGround' : 'cloudToCloud') : 'cloudToGround';
+    // One that is asked for at a certain place is one to be seen there.
+    const seen = place?.azimuth !== undefined && level > 1;
+    const kind: StrikeKind = level === 1 ? (kindRoll < 0.7 ? 'intracloud' : 'cloudToCloud') : seen || level === 4 ? 'cloudToGround' : kindRoll < (level === 2 ? 0.6 : 0.8) ? 'cloudToGround' : 'cloudToCloud';
     const range = LEVEL_DISTANCE[level];
     const d1 = range[1];
     let d0 = range[0];
     if (this.comfort.mode === 'calm') d0 = Math.max(d0, 1000);
-    if (this.state === 'distant') d0 = d0 + (d1 - d0) * 0.5;
+    if (this.state === 'distant' || this.ebb < 0.6) d0 = d0 + (d1 - d0) * 0.5;
     const distance = place?.distance ?? d0 + (d1 - d0) * Math.pow(this.rng(), 0.8);
     // Most visible bolts fall in view to either side of the playfield (never right behind it);
     // the rest anywhere around (seen in VR, felt as light from the side on the desktop).
     let azimuth: number;
     if (this.rng() < 0.78) {
-      const side = this.rng() < 0.5 ? -1 : 1;
-      azimuth = side * (13 + this.rng() * 47);
+      // More of them to the left, where nothing stands before them: the ship is on the right.
+      const side = this.rng() < 0.64 ? -1 : 1;
+      azimuth = side * (13 + this.rng() * 27);
     } else {
       azimuth = -170 + this.rng() * 340;
       if (kind !== 'intracloud' && Math.abs(azimuth) < 13) azimuth = Math.sign(azimuth || 1) * (13 + this.rng() * 10);

@@ -37,8 +37,9 @@ interface Moment {
   /** In the light a run has earned by then, for a world whose best hour is an early one; without it the picture has the full day. */
   readonly earned?: boolean;
   /** Something that only happens now and then, set off so many seconds before the picture. */
-  readonly event?: (HandleEvent | LayerEvent) & { readonly before: number };
+  readonly event?: Happening | readonly Happening[];
 }
+type Happening = (HandleEvent | LayerEvent) & { readonly before: number };
 /** A call to the handle that a world's component keeps in test builds (`userData[handle]`). */
 interface HandleEvent {
   readonly handle: string;
@@ -61,8 +62,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'christmas-eve': { progress: 0.4, settle: 26, earned: true, event: { layer: 'team', action: 'pass', before: 18.3 } },
   // The star whale above the planet.
   'celestial-drift': { settle: 73 },
-  // A bolt over the loch, caught while it is bright.
-  'dark-storm': { settle: 36, event: { handle: 'storm', call: 'force', args: [3, 16, 1300], before: 0.1 } },
+  // By night: the lightning has found the ship and the cold fire runs over her rigging, while a second bolt goes into the open sea.
+  'dark-storm': { progress: 0.03, settle: 14, earned: true, event: [{ handle: 'storm', call: 'find', args: [], before: 3 }, { handle: 'storm', call: 'force', args: [3, -27, 850], before: 0.1 }] },
   // The dead closing in from both sides, and a bat.
   'dead-acre': { settle: 66 },
   // The first grey of the morning: the fountains leap, the lava still gives all the light on the ground.
@@ -149,12 +150,13 @@ try {
     }, { id, progress: Number(opt('progress', String(moment.progress))), earned: moment.earned === true });
     if (!shown) throw new Error(`${id} could not be shown`);
     let lived = 0;
-    /** Brings the world to this second of its own time, its event set off before it. */
+    const events = [moment.event ?? []].flat().sort((a, b) => b.before - a.before);
+    /** Brings the world to this second of its own time, its events set off before it. */
     const at = async (second: number): Promise<void> => {
-      const { event } = moment;
-      const quiet = Math.max(0, second - lived - (event?.before ?? 0));
-      await live(quiet);
-      if (event) {
+      for (const event of events) {
+        const quiet = Math.max(0, second - event.before - lived);
+        await live(quiet);
+        lived += quiet;
         await page.evaluate(({ event, time }) => {
           const { scene, environments } = (window as unknown as Page).__PRISMFALL__.shell.renderSystem;
           if ('handle' in event) return scene.traverse((o) => o.userData[event.handle]?.[event.call]?.(...event.args));
@@ -163,7 +165,7 @@ try {
           layer.call({ action: event.action, params: event.params ?? {}, trigger: 'review', strength: 1, time });
         }, { event, time: second - event.before });
       }
-      await live(second - lived - quiet);
+      await live(second - lived);
       lived = second;
     };
     if (candidates.length > 0) {

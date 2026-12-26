@@ -1,6 +1,6 @@
 import { playNote } from '../synth/instruments';
 import { longPinkNoise, noiseBuffers } from '../synth/resources';
-import { localCreatureSample, webEvent, type AmbienceEnv } from './ambienceVoices';
+import { localCreatureSample, shipEvent, webEvent, type AmbienceEnv } from './ambienceVoices';
 
 /**
  * Procedural ambience beds per world: filtered noise layers with slow LFO motion plus sparse
@@ -265,14 +265,19 @@ const PRESETS: Record<string, Preset> = {
   },
 };
 
-// Dark Storm: the low base under the world's live weather (its rain, wind and thunder come from the
-// weather engine): far rain across a glen and a deep wind roar, slowly surging.
+// Dark Storm: what one hears on a ship in a storm, under the world's live weather (its rain, wind and
+// thunder come from the weather engine): the wash of great waves in two rhythms that never fall in step,
+// so that they come in uneven groups as they do at sea, the deep roar of the open water and the seething
+// of its foam. Now and then a crest breaks close by, or her timbers work in the seaway
+// (ambienceVoices.shipEvent).
 PRESETS.storm = {
   layers: [
-    { noise: 'pink', filter: 'lowpass', freq: 700, q: 0.5, gain: 0.3, lfo: [0.05, 0.4], sweep: 200 },
-    { noise: 'pink', filter: 'lowpass', freq: 110, q: 0.8, gain: 0.42, lfo: [0.03, 0.5] },
-    { noise: 'white', filter: 'highpass', freq: 3500, q: 0.4, gain: 0.035, lfo: [0.07, 0.5] },
+    { noise: 'longPink', filter: 'lowpass', freq: 400, q: 0.5, gain: 0.31, lfo: [0.103, 0.8], sweep: 170, sweepRate: 0.103 },
+    { noise: 'longPink', rate: 0.81, filter: 'lowpass', freq: 520, q: 0.5, gain: 0.29, lfo: [0.067, 0.92], sweep: 230, sweepRate: 0.067 },
+    { noise: 'longPink', rate: 0.93, filter: 'lowpass', freq: 110, q: 0.8, gain: 0.42, lfo: [0.029, 0.5] },
+    { noise: 'white', filter: 'bandpass', freq: 3000, q: 0.45, gain: 0.034, lfo: [0.067, 0.9] },
   ],
+  event: { every: [2.2, 6], rest: [0.2, 4, 9], play: shipEvent },
 };
 
 export const AMBIENCE_PRESETS = Object.keys(PRESETS);
