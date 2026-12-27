@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { goBack, navigate, useApp } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
-import { MODES, getMode, getVariant, highScoreKey, type ModeId } from '../../game/modes/modes';
+import { MODES, getMode, getVariant, highScoreKey, rankingOf, type ModeId } from '../../game/modes/modes';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
 import type { HighScoreEntry } from '../../storage/repositories';
 import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
@@ -147,7 +147,7 @@ export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }):
   const variantId = getVariant(mode, variants[mode.id] ?? mode.defaultVariant).id;
   const [best, setBest] = useState<HighScoreEntry | null>(null);
   useEffect(() => {
-    void shell.highScores.top(highScoreKey(mode.id, variantId), mode.lowerIsBetter, 1).then((t) => setBest(t[0] ?? null));
+    void shell.highScores.top(highScoreKey(mode.id, variantId), rankingOf(mode), 1).then((t) => setBest(t[0] ?? null));
   }, [mode, variantId]);
   const variant = getVariant(mode, variantId);
   return (
@@ -268,8 +268,8 @@ export function HighScoresScreen(): ReactNode {
   const entries = loaded?.key === key ? loaded.list : null;
   const hints = useHints([{ keys: 'Q / E', label: 'Change table' }]);
   useEffect(() => {
-    void shell.highScores.top(key, current.mode.lowerIsBetter).then((list) => setLoaded({ key, list }));
-  }, [key, current.mode.lowerIsBetter]);
+    void shell.highScores.top(key, rankingOf(current.mode)).then((list) => setLoaded({ key, list }));
+  }, [key, current.mode]);
   const step = (d: number): void => setIndex((i) => (i + d + ranked.length) % ranked.length);
   return (
     <MenuScreen title="High scores" onBack={() => goBack()} onTab={step} wide testId="highscores-screen" footer={<ControlHints hints={hints} />}>

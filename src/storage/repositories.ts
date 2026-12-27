@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { SessionStats } from '../game/core/types';
 import { emptyStats } from '../game/core/types';
+import type { Ranking } from '../game/modes/modes';
 import type { ReplayData } from '../game/simulation/replay';
 import { deserializeReplay, serializeReplay } from '../game/simulation/replay';
 import { migrateSettings, type Settings } from '../settings/schema';
@@ -93,9 +94,10 @@ export interface HighScoreEntry {
 
 export const HIGH_SCORE_LIMIT = 10;
 
-export function compareEntries(lowerIsBetter: boolean) {
+export function compareEntries(ranking: Ranking) {
   return (a: HighScoreEntry, b: HighScoreEntry): number => {
-    if (lowerIsBetter) return a.timeMs - b.timeMs || b.score - a.score;
+    if (ranking === 'fastest') return a.timeMs - b.timeMs || b.score - a.score;
+    if (ranking === 'longest') return b.timeMs - a.timeMs || b.score - a.score;
     return b.score - a.score || a.timeMs - b.timeMs;
   };
 }
@@ -103,15 +105,15 @@ export function compareEntries(lowerIsBetter: boolean) {
 export class HighScoreRepository {
   constructor(private readonly backend: SaveBackend) {}
 
-  async top(key: string, lowerIsBetter: boolean, limit = HIGH_SCORE_LIMIT): Promise<HighScoreEntry[]> {
+  async top(key: string, ranking: Ranking, limit = HIGH_SCORE_LIMIT): Promise<HighScoreEntry[]> {
     const all = await this.backend.getAll<HighScoreEntry>('highscores');
-    return all.filter((e) => e.key === key).sort(compareEntries(lowerIsBetter)).slice(0, limit);
+    return all.filter((e) => e.key === key).sort(compareEntries(ranking)).slice(0, limit);
   }
 
   /** Inserts the entry; returns its 1-based rank, or null if it didn't make the table. */
-  async add(entry: HighScoreEntry, lowerIsBetter: boolean): Promise<number | null> {
+  async add(entry: HighScoreEntry, ranking: Ranking): Promise<number | null> {
     const all = (await this.backend.getAll<HighScoreEntry>('highscores')).filter((e) => e.key === entry.key);
-    const ranked = [...all, entry].sort(compareEntries(lowerIsBetter));
+    const ranked = [...all, entry].sort(compareEntries(ranking));
     const rank = ranked.findIndex((e) => e.id === entry.id) + 1;
     if (rank > HIGH_SCORE_LIMIT) return null;
     await this.backend.put('highscores', entry);

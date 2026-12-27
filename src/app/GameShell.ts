@@ -5,7 +5,7 @@ import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
 import { GAME_ACTIONS } from '../game/core/types';
-import { getMode, highScoreKey, type ModeId } from '../game/modes/modes';
+import { getMode, highScoreKey, rankingOf, usesPower, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
 import type { ActionEvent } from '../input/types';
@@ -682,7 +682,7 @@ export class GameShell {
     const config: SessionConfig = {
       ...options,
       handling: handlingFromSettings(s),
-      rules: { ...this.rulesForMode(options.modeId), ...voyageRules },
+      rules: { ...this.rulesForMode(options.modeId, options.variantId), ...voyageRules },
     };
     const session = new GameSession(config);
     session.heldAtStart = () => this.heldGameActions();
@@ -714,7 +714,7 @@ export class GameShell {
       voyage: this.voyage ? { leg: 1, legs: this.voyage.plan.legs.length, stage: getStage(this.voyage.current.stage)?.manifest?.name ?? this.voyage.current.stage } : null,
     });
     if (this.voyage) hudStore.setState({ linesGoal: this.voyage.current.endLines });
-    void this.highScores.top(highScoreKey(mode.id, options.variantId), mode.lowerIsBetter, 1).then((top) => {
+    void this.highScores.top(highScoreKey(mode.id, options.variantId), rankingOf(mode), 1).then((top) => {
       const best = top[0];
       hudStore.setState({ best: best ? (mode.metric === 'time' ? best.timeMs : best.score) : null });
     });
@@ -724,10 +724,10 @@ export class GameShell {
     session.begin(performance.now());
   }
 
-  /** Practice settings -> rule overrides. Other modes use their definitions unchanged. */
-  private rulesForMode(modeId: ModeId): SessionConfig['rules'] {
+  /** What the settings add to a mode's own rules: the power-ups that go along, and Practice as a whole. */
+  private rulesForMode(modeId: ModeId, variantId: string): SessionConfig['rules'] {
     const s = getSettings();
-    const base = { rotation180: s.gameplay.rotation180 };
+    const base: SessionConfig['rules'] = { rotation180: s.gameplay.rotation180, ...(usesPower(modeId, variantId) ? { mods: { list: [], abilities: s.setup.loadout } } : {}) };
     if (modeId !== 'practice') return base;
     const p = s.practice;
     return {
@@ -870,7 +870,8 @@ export class GameShell {
     const mode = session.mode;
     const replay = session.runner.started ? session.runner.exportReplay() : null;
     const timeMs = engine.tick;
-    const ranked = outcome !== 'quit' && mode.metric !== 'none' && (mode.metric !== 'time' || outcome === 'complete');
+    // A race that was not finished has no time; where lasting long is the point, every end counts.
+    const ranked = outcome !== 'quit' && mode.metric !== 'none' && (rankingOf(mode) !== 'fastest' || outcome === 'complete');
     let rank: number | null = null;
     let replayId: string | null = null;
     let firstAreaCleared = false;
@@ -881,7 +882,7 @@ export class GameShell {
         replayId = `r-${Date.now().toString(36)}-${session.seed.toString(36)}`;
         await this.replays.save(replayId, replay, false);
       }
-      const previousBest = (await this.highScores.top(key, mode.lowerIsBetter, 1))[0] ?? null;
+      const previousBest = (await this.highScores.top(key, rankingOf(mode), 1))[0] ?? null;
       if (ranked) {
         const entry: HighScoreEntry = {
           id: `h-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`,
@@ -896,7 +897,7 @@ export class GameShell {
           stats: { ...engine.stats },
           replayId,
         };
-        rank = await this.highScores.add(entry, mode.lowerIsBetter);
+        rank = await this.highScores.add(entry, rankingOf(mode));
         if (rank !== null && replayId) await this.replays.pin(replayId);
       }
       if (engine.stats.pieces > 0) {
@@ -917,7 +918,7 @@ export class GameShell {
         await this.saveProgress(progress);
       }
       if (showResults) {
-        const best = (await this.highScores.top(key, mode.lowerIsBetter, 1))[0] ?? null;
+        const best = (await this.highScores.top(key, rankingOf(mode), 1))[0] ?? null;
         const results: GameResults = {
           modeId: mode.id,
           variantId: session.config.variantId,

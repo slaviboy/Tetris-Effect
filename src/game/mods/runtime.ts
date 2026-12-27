@@ -140,6 +140,11 @@ export class ModRuntime {
     if (entry) this.end(entry);
   }
 
+  /** Whether a modifier of this kind acts right now. */
+  has(id: ModId): boolean {
+    return this.running.some((r) => !r.done && r.mod.id === id);
+  }
+
   isRunning(mod: Modifier): boolean {
     return this.running.some((r) => r.mod === mod && !r.done);
   }

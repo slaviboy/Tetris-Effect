@@ -20,6 +20,8 @@ export interface AbilityDefinition {
 export const ENERGY_MAX = 100;
 export const ENERGY_START = 30;
 export const ABILITY_SLOTS = 3;
+/** What goes along until a player chooses. */
+export const DEFAULT_LOADOUT: readonly AbilityId[] = ['slow', 'bomb', 'lineCleaner'];
 
 export const ABILITIES: Readonly<Record<AbilityId, AbilityDefinition>> = {
   slow: { cost: 25, cooldownMs: 20_000, ms: 9000, flags: { fall: 30, lock: 220 } },

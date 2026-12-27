@@ -60,8 +60,8 @@ export interface ModParams {
   chainReaction: { filled: number; most: number };
   /** Blocks crack and fall out of the stack. */
   unstable: { everyMs: number; warnMs: number; blocks: number };
-  /** Puzzles: empty the well with the pieces given. */
-  perfectClear: { gainMs: number };
+  /** Puzzles: empty the well with the pieces given. With `lives`, so many may go wrong. */
+  perfectClear: { gainMs: number; lives: number };
   /** Things to do, one after another. */
   objectives: { set: ObjectiveSet; lives: number };
   hideNext: Record<never, never>;
@@ -106,7 +106,7 @@ export const MOD_DEFAULTS: { readonly [K in ModId]: Readonly<ModParams[K]> } = {
   doubleTrouble: { delayMs: 350 },
   chainReaction: { filled: 8, most: 4 },
   unstable: { everyMs: 9000, warnMs: 2600, blocks: 3 },
-  perfectClear: { gainMs: 12_000 },
+  perfectClear: { gainMs: 12_000, lives: 0 },
   objectives: { set: 'attack', lives: 0 },
   hideNext: {},
   noHold: {},

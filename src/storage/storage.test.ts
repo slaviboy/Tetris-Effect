@@ -141,16 +141,19 @@ describe('storage', () => {
   it('ranks and caps high scores', async () => {
     const backend = await fresh();
     const repo = new HighScoreRepository(backend);
-    for (let i = 0; i < 12; i++) await repo.add(entry(`e${i}`, i * 100), false);
-    const top = await repo.top('marathon:150', false);
+    for (let i = 0; i < 12; i++) await repo.add(entry(`e${i}`, i * 100), 'score');
+    const top = await repo.top('marathon:150', 'score');
     expect(top).toHaveLength(10);
     expect(top[0]?.score).toBe(1100);
-    expect(await repo.add(entry('low', 50), false)).toBeNull();
-    expect(await repo.add(entry('best', 9999), false)).toBe(1);
+    expect(await repo.add(entry('low', 50), 'score')).toBeNull();
+    expect(await repo.add(entry('best', 9999), 'score')).toBe(1);
     // Sprint ranks by time, lower is better.
     const sprint = [entry('a', 0, 50000), entry('b', 0, 40000)].map((e) => ({ ...e, key: 'sprint:40' }));
-    for (const e of sprint) await repo.add(e, true);
-    expect((await repo.top('sprint:40', true))[0]?.id).toBe('b');
+    for (const e of sprint) await repo.add(e, 'fastest');
+    expect((await repo.top('sprint:40', 'fastest'))[0]?.id).toBe('b');
+    // Survival ranks by time as well, but the longest game is the best one.
+    for (const e of sprint) await repo.add({ ...e, id: `long-${e.id}`, key: 'survival:rising' }, 'longest');
+    expect((await repo.top('survival:rising', 'longest')).map((e) => e.id)).toEqual(['long-a', 'long-b']);
   });
 
   it('accumulates lifetime stats', async () => {
@@ -167,25 +170,25 @@ describe('storage', () => {
   it('exports and imports a save', async () => {
     const a = await fresh();
     await new SettingsRepository(a).save({ ...defaultSettings(), gameplay: { ...defaultSettings().gameplay, dasMs: 90 } });
-    await new HighScoreRepository(a).add(entry('x', 1234), false);
+    await new HighScoreRepository(a).add(entry('x', 1234), 'score');
     await a.put('replays', { id: 'r1', date: '2026-11-03', modeId: 'marathon', variantId: '150', pinned: true, data: 'replay-bytes' });
     const dump = JSON.parse(JSON.stringify(await exportSave(a)));
     expect(dump.app).toBe('tetris-effect');
     const b = await fresh();
     await importSave(b, dump);
     expect((await new SettingsRepository(b).load()).settings.gameplay.dasMs).toBe(90);
-    expect((await new HighScoreRepository(b).top('marathon:150', false))[0]?.score).toBe(1234);
+    expect((await new HighScoreRepository(b).top('marathon:150', 'score'))[0]?.score).toBe(1234);
     // Replays travel with the scores that link to them.
     expect(await b.get<{ data: string }>('replays', 'r1')).toMatchObject({ data: 'replay-bytes' });
   });
 
   it('imports a save from before the game was renamed, and nothing of other programs', async () => {
     const a = await fresh();
-    await new HighScoreRepository(a).add(entry('x', 1234), false);
+    await new HighScoreRepository(a).add(entry('x', 1234), 'score');
     const dump = JSON.parse(JSON.stringify(await exportSave(a)));
     const b = await fresh();
     await importSave(b, { ...dump, app: 'prismfall' });
-    expect((await new HighScoreRepository(b).top('marathon:150', false))[0]?.score).toBe(1234);
+    expect((await new HighScoreRepository(b).top('marathon:150', 'score'))[0]?.score).toBe(1234);
     await expect(importSave(b, { ...dump, app: 'another-program' })).rejects.toThrow();
   });
 

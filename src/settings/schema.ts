@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { ABILITY_IDS, ABILITY_SLOTS, DEFAULT_LOADOUT } from '../game/mods/abilities';
+import { MODE_IDS } from '../game/modes/types';
 
 /**
  * Persistent settings. Every field has a default so partial or older data parses
@@ -346,8 +348,17 @@ export const settingsSchema = z.object({
     .prefault({}),
   setup: z
     .object({
-      lastMode: e(['voyage', 'marathon', 'sprint', 'ultra', 'zen', 'practice'] as const, 'marathon'),
+      lastMode: e(MODE_IDS, 'marathon'),
+      /** What each mode is set to, as a variant id ("soft+length.short"). */
       variants: z.record(z.string(), z.string()).catch({}).default({}),
+      /** Worlds picked for single modes; the others are played in their own world, or in `stageId`. */
+      worlds: z.record(z.string(), z.string()).catch({}).default({}),
+      /** The power-ups that go along. */
+      loadout: z
+        .array(z.enum(ABILITY_IDS))
+        .transform((ids) => [...new Set(ids)].slice(0, ABILITY_SLOTS))
+        .catch([...DEFAULT_LOADOUT])
+        .default([...DEFAULT_LOADOUT]),
       stageId: z.string().catch('luminous-tide').default('luminous-tide'),
       /** 'stage' = stage default, 'shuffle', or a track id. */
       music: z.string().catch('stage').default('stage'),

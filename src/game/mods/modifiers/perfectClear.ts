@@ -15,7 +15,7 @@ const PER_LEVEL = 3;
  * over.
  */
 export function perfectClear(m: ModRuntime, spec: ModSpec): Modifier {
-  const { gainMs } = paramsOf('perfectClear', spec);
+  const { gainMs, lives } = paramsOf('perfectClear', spec);
   let solved = 0;
   let streak = 0;
   let current: { cells: readonly BlockPut[]; pieces: readonly PieceType[] } | null = null;
@@ -44,6 +44,8 @@ export function perfectClear(m: ModRuntime, spec: ModSpec): Modifier {
 
   const fail = (): void => {
     streak = 0;
+    m.loseLife();
+    if (m.engine.isOver) return;
     m.remove(m.filled(), 'retry', false);
     set();
   };
@@ -51,6 +53,7 @@ export function perfectClear(m: ModRuntime, spec: ModSpec): Modifier {
   return {
     id: 'perfectClear',
     begin: () => {
+      if (lives > 0) m.lives = { left: lives, of: lives };
       pick();
       set();
     },
@@ -66,7 +69,7 @@ export function perfectClear(m: ModRuntime, spec: ModSpec): Modifier {
       }
       if ((m.engine.queue.left ?? 0) > 0) return 0;
       fail();
-      return 450;
+      return m.engine.isOver ? 0 : 450;
     },
     toppedOut: () => {
       fail();
