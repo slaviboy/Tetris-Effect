@@ -1,5 +1,5 @@
 import type { AbilityId } from '../mods/abilities';
-import type { BombKind, ModId } from '../mods/config';
+import type { BombKind, ModId, ModSpec } from '../mods/config';
 import type { PieceType, Rotation } from '../pieces/pieces';
 import type { PieceSize } from '../pieces/shapes';
 import type { ClearKind, ClearScore, SpinKind } from '../scoring/scoring';
@@ -123,7 +123,7 @@ export type GameEvent =
   | { readonly type: 'boardReset'; readonly tick: number }
   // ---- games with modifiers only
   /** A modifier begins to act, for `ms` (0: at once and over, -1: until further notice). */
-  | { readonly type: 'modStart'; readonly tick: number; readonly id: ModId; readonly ms: number; readonly surprise: boolean }
+  | { readonly type: 'modStart'; readonly tick: number; readonly id: ModId; readonly spec: ModSpec; readonly ms: number; readonly surprise: boolean }
   | { readonly type: 'modEnd'; readonly tick: number; readonly id: ModId }
   /** Something of this modifier happens in `ms`. */
   | { readonly type: 'modWarn'; readonly tick: number; readonly id: ModId; readonly ms: number }
@@ -133,6 +133,8 @@ export type GameEvent =
   | { readonly type: 'cellsRemoved'; readonly tick: number; readonly cause: 'crumble' | 'ability' | 'retry'; readonly cells: readonly GoneCell[] }
   /** Blocks set into the well by the mode: they come `from` above, or are simply there. */
   | { readonly type: 'cellsAdded'; readonly tick: number; readonly from: 'above' | 'place'; readonly cells: readonly CellPos[] }
+  /** Blocks of the stack were infected: a new wave, or handed on by their neighbors (`spread`). */
+  | { readonly type: 'infect'; readonly tick: number; readonly spread: boolean; readonly cells: readonly CellPos[] }
   | { readonly type: 'explosion'; readonly tick: number; readonly kind: BombKind; readonly x: number; readonly y: number; /** 0 for the first bomb, 1 for one it set off, … */ readonly order: number; readonly cells: readonly GoneCell[] }
   | { readonly type: 'garbage'; readonly tick: number; readonly rows: number; /** A shield took them. */ readonly blocked: boolean }
   | { readonly type: 'rowShift'; readonly tick: number; readonly shifts: readonly { readonly y: number; readonly dx: number }[] }

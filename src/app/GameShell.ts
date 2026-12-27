@@ -2,7 +2,7 @@ import { Vector3 } from 'three/webgpu';
 import { emitCue, hasCueListeners } from '../audio/cues';
 import { onStormSound, onWeather, onWorldDrone, onWorldRoar, onWorldSound } from '../audio/worldSounds';
 import { XRManager, type XRHost } from '../xr/XRManager';
-import type { GameAction, GameEvent } from '../game/core/types';
+import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
 import { GAME_ACTIONS } from '../game/core/types';
 import { getMode, highScoreKey, rankingOf, usesPower, type ModeId } from '../game/modes/modes';
@@ -26,7 +26,7 @@ import { DebugView } from '../rendering/debug/DebugView';
 import { RenderSystem } from '../rendering/renderer/RenderSystem';
 import type { GameView } from '../rendering/view';
 import { GameSession, ReplaySession, type SessionConfig } from './GameSession';
-import { appStore, goBack, hudStore, navigate, pushCallout, toast, type GameResults } from './stores';
+import { appStore, goBack, hudStore, modHudStore, navigate, pushCallout, toast, type GameResults } from './stores';
 import { progressStore } from './progressStore';
 import { describeEvents } from './feedback';
 import { choosePlacement } from '../game/ai/bot';
@@ -45,13 +45,21 @@ import { UserMusicLibrary } from '../audio/library/UserMusic';
 import type { FileTrackMeta } from '../audio/music-director/tracks';
 import { TrackRotation } from '../audio/music-director/trackRotation';
 import { activeLevel, levelBlocks, levelMusic } from './levels';
+import { describeEnding, verdictOf } from './ending';
+import { worldFor } from './modeWorlds';
+import { nextShown } from '../game/mods/modifiers/pieces';
+import { timeLeft } from '../game/simulation/clock';
+import { formatTime } from '../ui/format';
 import { resolveMaterialAudio, type MaterialAudioInput } from '../audio/sound-effects/materialAudio';
 import type { StageManifest } from '../stages/schema';
 
-/** A playable track: a world's own music or one of the player's files. */
-/** How long the stack's game-over collapse plays before the results screen. */
+/** How long the end of a game plays before the results screen: the stack collapses, or rises as light. */
 const GAME_OVER_COLLAPSE_MS = 2600;
+const WIN_MS = 1900;
+/** How often the HUD reads what the modifiers are up to. */
+const MODS_EVERY_MS = 100;
 
+/** A playable track: a world's own music or one of the player's files. */
 export interface CatalogTrack {
   /** "stage:<stageId>:<trackId>" or "user:<id>". */
   readonly id: string;
@@ -84,7 +92,7 @@ export class GameShell {
     columnAt: (x, y) => this.renderSystem?.boardColumnAt(x, y) ?? null,
     piece: () => {
       const e = this.session?.engine;
-      return e?.active ? { piece: e.active, serial: e.stats.pieces } : null;
+      return e?.active ? { piece: e.active, serial: e.stats.pieces, columns: e.board.width } : null;
     },
     pending: () => this.session?.runner.hasPendingInputs ?? false,
     send: (action, time) => {
@@ -134,8 +142,14 @@ export class GameShell {
   private readonly voyagePreloaded = new Set<string>();
   private voyageTimer: ReturnType<typeof setTimeout> | null = null;
   private finishing = false;
-  /** Game over: the results wait (frame time, ms) while the stack collapses; 0 = not waiting. */
+  /** The game is over: the results wait (frame time, ms) while its end plays; 0 = not waiting. */
   private resultsAt = 0;
+  private lostBy: GameOverReason | null = null;
+  private modsReadAt = 0;
+  private modsReadTick = -1;
+  /** The last second that was counted aloud. */
+  private lastSecond = 0;
+  private gains = 0;
   private rafId = 0;
   private lastFrame = 0;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -462,6 +476,10 @@ export class GameShell {
         this.rumble(0.3 + k * 0.6, 0.4 + k * 0.4, 90 + k * 260);
       } else if (e.type === 'gameOver') this.rumble(0.8, 0.6, 600);
       else if (e.type === 'levelUp') this.rumble(0.2, 0.5, 160);
+      else if (e.type === 'explosion' && e.order === 0) this.rumble(0.75, 0.6, 220);
+      else if (e.type === 'rowShift') this.rumble(0.7, 0.3, 380);
+      else if (e.type === 'garbage' && !e.blocked) this.rumble(0.45, 0.2, 110);
+      else if (e.type === 'ability' && e.state === 'used') this.rumble(0.2, 0.5, 120);
     }
   }
 
@@ -690,6 +708,9 @@ export class GameShell {
     this.session = session;
     this.finishing = false;
     this.resultsAt = 0;
+    this.lostBy = null;
+    this.modsReadTick = -1;
+    this.syncMods(session.engine, performance.now());
     const linesGoal = session.engine.rules.goal.kind === 'lines' ? session.engine.rules.goal.lines : null;
     const timeLimit = session.engine.rules.goal.kind === 'time' ? session.engine.rules.goal.ms : null;
     hudStore.setState({
@@ -706,11 +727,14 @@ export class GameShell {
       holdUsed: false,
       next: session.engine.preview(6),
       pieces: 0,
+      piecesGoal: session.engine.rules.goal.kind === 'pieces' ? session.engine.rules.goal.pieces : null,
       inputs: 0,
       callouts: [],
       intro: 'ready',
       countdown: null,
       danger: false,
+      timeGain: null,
+      ending: null,
       best: null,
       voyage: this.voyage ? { leg: 1, legs: this.voyage.plan.legs.length, stage: getStage(this.voyage.current.stage)?.manifest?.name ?? this.voyage.current.stage } : null,
     });
@@ -723,6 +747,11 @@ export class GameShell {
     navigate('game');
     this.input.setContext('gameplay');
     session.begin(performance.now());
+  }
+
+  /** The world a mode is played in now: the player's pick for it, its home, or the one chosen for play in general. */
+  worldFor(modeId: ModeId): string {
+    return worldFor(getSettings().setup, modeId, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
   }
 
   /** What the settings add to a mode's own rules: the power-ups that go along, and Practice as a whole. */
@@ -840,7 +869,9 @@ export class GameShell {
     if (info?.manifest && this.audio.stage?.trackId !== GameShell.defaultTrackId(info.manifest)) void this.loadStageAudio(info);
     this.session = null;
     this.stopReplay();
-    hudStore.setState({ visible: false, callouts: [] });
+    this.audio.leaveGame();
+    modHudStore.setState({ status: null });
+    hudStore.setState({ visible: false, callouts: [], ending: null });
     appStore.setState({ paused: false });
     this.input.setContext('menu');
   }
@@ -925,6 +956,7 @@ export class GameShell {
           variantId: session.config.variantId,
           stageId: session.config.stageId,
           outcome,
+          verdict: verdictOf(mode, session.config.variantId, engine.rules, outcome === 'complete' ? null : (this.lostBy ?? 'blockOut')),
           score: engine.score,
           timeMs,
           lines: engine.lines,
@@ -966,7 +998,8 @@ export class GameShell {
     this.replaySession = new ReplaySession(replay, stageId);
     const { look } = this.replaySession.mode;
     this.renderSystem?.setGameLook(look.blocks, look.pieceColors);
-    hudStore.setState({ visible: true, modeId: this.replaySession.mode.id, intro: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null });
+    this.modsReadTick = -1;
+    hudStore.setState({ visible: true, modeId: this.replaySession.mode.id, intro: null, countdown: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null, timeGain: null, ending: null });
     navigate('replay');
     this.input.setContext('menu');
   }
@@ -986,6 +1019,8 @@ export class GameShell {
   stopReplay(): void {
     if (!this.replaySession) return;
     this.replaySession = null;
+    this.audio.leaveGame();
+    modHudStore.setState({ status: null });
     hudStore.setState({ visible: false });
   }
 
@@ -1003,6 +1038,21 @@ export class GameShell {
 
   get elapsedMs(): number {
     return this.session?.elapsedMs ?? this.replaySession?.engine.tick ?? 0;
+  }
+
+  /** What the clock beside the well shows, ms: the time that is left where it runs out, the time gone by elsewhere. */
+  get clockMs(): number {
+    const engine = this.session?.engine ?? this.replaySession?.engine;
+    return (engine ? timeLeft(engine) : null) ?? this.elapsedMs;
+  }
+
+  /** Uses the power-up in this slot (0 to 2): the HUD's buttons. */
+  useAbility(slot: number): void {
+    const action = (['ability1', 'ability2', 'ability3'] as const)[slot];
+    const now = performance.now();
+    if (!action) return;
+    this.session?.handleAction(action, true, now);
+    this.session?.handleAction(action, false, now);
   }
 
   /** Forces the world progression (0..1) for previews: a world's full evolution at once. */
@@ -1089,7 +1139,7 @@ export class GameShell {
         if (mode === 'voyage') {
           const area = getCampaign('voyage').campaign?.areas[0];
           if (area) this.startGame({ modeId: 'voyage', variantId: `standard@${area.id}`, stageId: area.legs[0]?.stage ?? '', voyage: { areaId: area.id, difficulty: 'standard' } });
-        } else this.startGame({ modeId: mode, variantId: s.setup.variants[mode] ?? getMode(mode).defaultVariant, stageId: s.setup.stageId });
+        } else this.startGame({ modeId: mode, variantId: s.setup.variants[mode] ?? getMode(mode).defaultVariant, stageId: this.worldFor(mode) });
       },
       pause: () => this.pause(),
       resume: () => this.resume(),
@@ -1129,13 +1179,18 @@ export class GameShell {
     else if (this.replaySession) events = this.replaySession.update(t);
     const engine = session?.engine ?? this.replaySession?.engine ?? null;
     if (events.length > 0) {
-      for (const c of describeEvents(events)) pushCallout(c);
+      for (const c of describeEvents(events, engine?.mods?.has('comboWell'))) pushCallout(c);
+      this.tellModes(events);
       this.eventListeners.forEach((l) => l(events));
       this.hapticsFor(events);
     }
     if (session && this.voyage && session.status === 'running') this.updateVoyage(session.engine);
     if (engine) this.audio.onGameEvents(events, engine, dt);
-    if (engine) this.syncHud(t);
+    if (engine) {
+      this.syncHud(t);
+      this.syncMods(engine, t);
+      this.countDown(engine);
+    }
     this.renderSystem?.tickPerf(t);
     const cam = this.renderSystem?.cameraRig.camera;
     const lp = this.listenerPose;
@@ -1172,9 +1227,12 @@ export class GameShell {
     this.frameListeners.forEach((l) => l(now, dt));
     if (session && session.status === 'finished' && !this.finishing) {
       const outcome = session.engine.phase === 'complete' ? 'complete' : 'gameOver';
-      // On a game over the stack collapses first; the results follow once it has fallen.
-      if (outcome === 'gameOver' && this.resultsAt === 0) this.resultsAt = t + GAME_OVER_COLLAPSE_MS;
-      if (outcome !== 'gameOver' || t >= this.resultsAt) {
+      // First the stack collapses, or rises as light; the results follow once that is over.
+      if (this.resultsAt === 0) {
+        this.resultsAt = t + (outcome === 'gameOver' ? GAME_OVER_COLLAPSE_MS : WIN_MS);
+        hudStore.setState({ ending: describeEnding(session.engine, session.mode, this.lostBy, hudStore.getState().best, formatTime) });
+      }
+      if (t >= this.resultsAt) {
         this.resultsAt = 0;
         void this.finishSession(outcome, true).then(() => {
           this.input.setContext('menu');
@@ -1184,13 +1242,42 @@ export class GameShell {
     }
   };
 
+  /** What the HUD keeps on show of single moments: time that was won, and why a game was lost. */
+  private tellModes(events: readonly GameEvent[]): void {
+    for (const e of events) {
+      if (e.type === 'gameOver') this.lostBy = e.reason;
+      else if (e.type === 'clock') hudStore.setState({ timeGain: { id: ++this.gains, ms: e.addedMs } });
+    }
+  }
+
+  /** What the modifiers are up to, for the panel beside the well. */
+  private syncMods(engine: Engine, now: number): void {
+    if (!engine.mods) {
+      if (modHudStore.getState().status) modHudStore.setState({ status: null });
+      return;
+    }
+    if (engine.tick === this.modsReadTick || (now - this.modsReadAt < MODS_EVERY_MS && engine.tick > this.modsReadTick && this.modsReadTick >= 0)) return;
+    this.modsReadAt = now;
+    this.modsReadTick = engine.tick;
+    modHudStore.setState({ status: engine.mods.status() });
+  }
+
+  /** The last ten seconds are counted aloud. */
+  private countDown(engine: Engine): void {
+    const left = engine.isOver ? null : timeLeft(engine);
+    const second = left === null || left > 10_000 || left <= 0 ? 0 : Math.ceil(left / 1000);
+    if (second > 0 && second !== this.lastSecond) this.audio.play('tick', { gain: second <= 3 ? 1 : 0.6, semitones: second <= 3 ? 5 : 0 });
+    this.lastSecond = second;
+  }
+
   private syncHud(now: number): void {
     const e = (this.session?.engine ?? this.replaySession?.engine)!;
     const h = hudStore.getState();
     const next = e.preview(6);
     const intro = this.session?.introPhase(now) ?? null;
     const countdown = this.session?.countdownValue(now) ?? null;
-    const danger = e.board.stackHeight() >= e.board.visibleRows - 3;
+    const shown = getSettings().gameplay.showNext ? nextShown(e, getSettings().gameplay.nextCount) : 0;
+    const danger = !e.isOver && e.dangerHeight >= e.board.visibleRows - 3;
     if (intro !== h.intro && intro !== null) this.audio.play(intro === 'go' ? 'go' : 'countdown');
     if (countdown !== h.countdown && countdown !== null) this.audio.play('countdown');
     if (
@@ -1205,6 +1292,7 @@ export class GameShell {
       h.next.join('') !== next.join('') ||
       h.intro !== intro ||
       h.countdown !== countdown ||
+      h.nextShown !== shown ||
       h.danger !== danger
     ) {
       hudStore.setState({
@@ -1218,6 +1306,7 @@ export class GameShell {
         pieces: e.stats.pieces,
         inputs: e.stats.inputs,
         next,
+        nextShown: shown,
         intro,
         countdown,
         danger,

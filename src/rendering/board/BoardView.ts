@@ -14,11 +14,12 @@ import {
 } from 'three/webgpu';
 import type { Engine } from '../../game/core/engine';
 import type { ActivePiece, CellPos, GameEvent } from '../../game/core/types';
-import { REVERSED_WINDOW } from '../../game/mods/modifiers/pieces';
+import { REVERSED_WINDOW, nextShown } from '../../game/mods/modifiers/pieces';
 import { noFlags, type LiveFlags } from '../../game/mods/modifier';
 import { PIECE_TYPES, pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
 import { shapeCells, type PieceSize } from '../../game/pieces/shapes';
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
+import { blastDelay, winDelay } from '../../config/timing';
 import { BLOCK_STRIDE, createBlockMaterial, packState, type BlockMaterialHandle } from '../materials/blockMaterial';
 import { clearLandings, flipWell, frameUniforms } from '../shaders/uniforms';
 import { createDarknessMaterial, createDimMaterial, createFrameLineMaterial, createFrameMaterial, createGhostDepthMaterial, createGhostMaterial, createPlateMaterial, createTargetMaterial, createWarningMaterial } from '../materials/boardMaterials';
@@ -70,11 +71,6 @@ export function clearSettle(lineClearDelayMs: number): number {
 
 /** A blasted block turns white for this long before it breaks up. */
 export const BLAST_HOLD = 0.09;
-
-/** One bomb sets off the next a moment later: seconds from the first to the `order`-th in line. */
-export function blastDelay(order: number): number {
-  return order * 0.075;
-}
 
 class InstanceSet {
   readonly data: Float32Array;
@@ -177,7 +173,13 @@ const MOODS = {
   shield: [0.12, 1, 0.62],
   fast: [1.3, 0.42, 0.1],
   gold: [1.25, 0.8, 0.16],
+  slow: [0.5, 0.36, 1.35],
+  rising: [0.3, 1.05, 1],
 } as const;
+
+/** Seconds a piece beside the well takes to turn over into another one, and how much later the next one starts. */
+const CARD_TURN = 0.26;
+const CARD_STEP = 0.055;
 
 interface Target extends CellPos {
   born: number;
@@ -233,6 +235,8 @@ export class BoardView {
   showHold = true;
   showNext = true;
   nextCount = 5;
+  /** The held piece stands on the right and the next ones on the left, like the texts of a mirrored HUD. */
+  podsSwapped = false;
   lockIndicator = true;
   /** The board may tremble (an earthquake); off, it stands still and only the rows move. */
   shakes = true;
@@ -253,6 +257,9 @@ export class BoardView {
   private engineRef: Engine | null = null;
   /** Frame time the game-over collapse began; -1000 while the stack stands. */
   private collapseAt = -1000;
+  /** When the game was won, and how many rows have turned to light since; the stack does not fall then. */
+  private wonAt = -1000;
+  private litRows = 0;
   private collapseSpin = 1;
   /** The state the well is in, and how far its colour has come. */
   private mood: readonly [number, number, number] = MOODS.shield;
@@ -263,6 +270,8 @@ export class BoardView {
   private readonly spring = { x: 0, y: 0, vx: 0, vy: 0 };
   private springFor = -1;
   private blastEnds = 0;
+  /** When the queue was shuffled or turned round: its pieces turn over like cards. */
+  private cardsAt = -1000;
 
   private readonly m = new Matrix4();
   private readonly v = new Vector3();
@@ -475,8 +484,10 @@ export class BoardView {
     this.blastEnds = 0;
     for (const e of events) if (e.type === 'explosion') this.blastEnds = Math.max(this.blastEnds, blastDelay(e.order) + BLAST_HOLD);
     for (const e of events) this.handleEvent(engine, e, nowSec);
-    // Game over: the settled stack collapses (block material); the piece that failed is hidden.
-    if (engine.isOver && this.collapseAt < 0) this.collapseAt = frameUniforms.time.value;
+    // Game over: the settled stack collapses (block material); the piece that failed is hidden. A
+    // game that was won ends the other way round: row by row, from the bottom up, it turns to light.
+    if (engine.phase === 'gameOver' && this.collapseAt < 0) this.collapseAt = frameUniforms.time.value;
+    if (engine.phase === 'complete') this.syncWin(engine.board.stackHeight(), nowSec);
     this.settled.handle.collapseAt.value = this.collapseAt;
     this.settled.handle.collapseSpin.value = this.collapseSpin;
     this.active.mesh.visible = !engine.isOver;
@@ -493,9 +504,20 @@ export class BoardView {
       this.pieceVersion = engine.pieceVersion;
       this.rebuildActive(engine, live);
     }
-    this.syncPods(engine, live, dt);
+    this.syncPods(engine, live, nowSec, dt);
     const flicker = this.flicker(engine.active, nowSec);
     this.active.handle.intensity.value = (this.lockIndicator ? 1 - engine.lockProgress * 0.45 : 1) * flicker;
+  }
+
+  /** The rows whose light has gone up are no longer there as blocks. */
+  private syncWin(height: number, now: number): void {
+    if (this.wonAt < 0) this.wonAt = now;
+    let lit = this.litRows;
+    // The white light of a row (FeedbackDirector) covers its blocks before they go.
+    while (lit < height && now >= this.wonAt + winDelay(lit, height) + 0.03) lit++;
+    if (lit === this.litRows) return;
+    this.litRows = lit;
+    this.boardVersion = -1;
   }
 
   /** Another game: a fresh board of its size, one colour, no tone yet. */
@@ -504,6 +526,8 @@ export class BoardView {
     frameUniforms.stackTone.value.set(0, -1000, 0, 0);
     clearLandings();
     this.collapseAt = -1000;
+    this.wonAt = -1000;
+    this.litRows = 0;
     const { cols, rows } = getWell();
     if (engine && (engine.board.width !== cols || engine.board.visibleRows !== rows)) {
       setWell({ cols: engine.board.width, rows: engine.board.visibleRows });
@@ -521,6 +545,7 @@ export class BoardView {
     this.plate.u.frost.value = 0;
     this.warning.strength.value = 0;
     this.settled.handle.revealAt.value = -1000;
+    this.cardsAt = -1000;
     this.podAt = podX(getWell(), (mods?.live.turnMs ?? 0) > 0);
     this.springFor = -1;
     this.applyLevelTint();
@@ -548,6 +573,12 @@ export class BoardView {
         break;
       case 'boardReset':
         clearLandings();
+        break;
+      case 'ability':
+        if (e.id === 'shuffle' && e.state === 'used') this.cardsAt = now;
+        break;
+      case 'queueTurn':
+        this.cardsAt = now;
         break;
       default:
         break;
@@ -578,7 +609,7 @@ export class BoardView {
     this.syncSpring(engine, live, dt);
 
     // The colour of the well's state.
-    const mood = live.frozen ? MOODS.frozen : live.shield ? MOODS.shield : live.fall >= 300 ? MOODS.fast : live.score >= 200 ? MOODS.gold : null;
+    const mood = live.frozen ? MOODS.frozen : live.shield ? MOODS.shield : live.fall >= 300 ? MOODS.fast : live.score >= 200 ? MOODS.gold : live.rising ? MOODS.rising : mods?.abilities?.isActing('slow') ? MOODS.slow : null;
     if (mood) this.mood = mood;
     const mix = ease(this.moodMix, mood ? 1 : 0, 0.16);
     if (mix !== this.moodMix || mood) {
@@ -702,7 +733,7 @@ export class BoardView {
     const { cols, mirrored } = getWell();
     let n = 0;
     const rows = Math.min(board.height, board.visibleRows + ROWS_ABOVE, MAX_ROWS);
-    for (let y = 0; y < rows; y++) {
+    for (let y = this.litRows; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const cell = board.get(x, y);
         if (cell === 0) continue;
@@ -767,21 +798,21 @@ export class BoardView {
 
   // ------------------------------------------------------------------ beside the well
 
-  private syncPods(engine: Engine, live: LiveFlags, dt: number): void {
+  private syncPods(engine: Engine, live: LiveFlags, now: number, dt: number): void {
     const to = podX(getWell(), live.turnMs > 0);
     const moved = Math.abs(to - this.podAt) > 0.002;
     this.podAt = moved ? this.podAt + (to - this.podAt) * (1 - Math.exp(-dt / 0.18)) : to;
-    // A queue that runs backwards and the pieces of a puzzle are shown whole, whatever the setting.
     const reversible = engine.mods?.has('reverseQueue') ?? false;
-    const count = reversible ? REVERSED_WINDOW : engine.queue.left !== null ? 6 : this.nextCount;
-    const next = this.showNext && !live.hideNext ? engine.preview(count) : [];
-    const key = `${engine.hold ?? '-'}${engine.holdUsed || live.noHold ? 1 : 0}|${next.join('')}|${this.showHold}${reversible}${engine.mods?.queueReversed ?? ''}${live.size}${count}`;
-    if (key === this.podsKey && !moved) return;
+    const count = nextShown(engine, this.nextCount);
+    const next = this.showNext && count > 0 ? engine.preview(count) : [];
+    const key = `${engine.hold ?? '-'}${engine.holdUsed || live.noHold ? 1 : 0}|${next.join('')}|${this.showHold}${this.podsSwapped}${reversible}${engine.mods?.queueReversed ?? ''}${live.size}${count}`;
+    const turning = now - this.cardsAt < CARD_TURN + CARD_STEP * 6 + 0.1;
+    if (key === this.podsKey && !moved && !turning) return;
     this.podsKey = key;
-    this.rebuildPods(engine, next, live, reversible);
+    this.rebuildPods(engine, next, live, reversible, this.calm ? CARD_TURN * 9 : now - this.cardsAt);
   }
 
-  private placeMini(type: PieceType, size: PieceSize, cx: number, cy: number, scale: number, start: number, dim: boolean): number {
+  private placeMini(type: PieceType, size: PieceSize, cx: number, cy: number, scale: number, start: number, dim: boolean, open = 1): number {
     // A giant piece looks like an ordinary one, only bigger; tiny ones have fewer blocks.
     const cells = shapeCells(type, 0, size === 'tiny' ? 'tiny' : 'normal');
     const xs = cells.map((c) => c.x);
@@ -793,24 +824,27 @@ export class BoardView {
     const glyph = this.glyphsOn ? PIECE_TYPES.indexOf(type) + 1 : 0;
     cells.forEach((c, i) => {
       this.pods.write(start + i, color, glyph, packState(0), 0, -1000, -1000);
-      this.v.set(cx + (c.x - midX) * scale, cy + (c.y - midY) * scale, 0);
-      this.m.compose(this.v, this.q.identity(), this.s.set(scale, scale, scale));
+      this.v.set(cx + (c.x - midX) * scale * open, cy + (c.y - midY) * scale, 0);
+      this.m.compose(this.v, this.q.identity(), this.s.set(scale * open, scale, scale));
       this.pods.mesh.setMatrixAt(start + i, this.m);
     });
     return start + cells.length;
   }
 
-  private rebuildPods(engine: Engine, next: readonly PieceType[], live: LiveFlags, reversible: boolean): void {
+  private rebuildPods(engine: Engine, next: readonly PieceType[], live: LiveFlags, reversible: boolean, sinceTurn: number): void {
     let n = 0;
+    const nextX = this.podsSwapped ? -this.podAt : this.podAt;
     const big = live.size === 'giant' ? 1.3 : 1;
-    if (this.showHold && engine.hold) n = this.placeMini(engine.hold, live.size, -this.podAt, POD_TOP, POD_SCALE * big, n, engine.holdUsed || live.noHold);
+    if (this.showHold && engine.hold) n = this.placeMini(engine.hold, live.size, -nextX, POD_TOP, POD_SCALE * big, n, engine.holdUsed || live.noHold);
     // A queue that runs backwards is dealt from below: its pieces stay where they are, and the end they leave from changes.
     const last = REVERSED_WINDOW - 1;
     const emphasis = reversible ? 1.25 : 1.08;
     next.forEach((t, i) => {
       const slot = engine.mods?.queueReversed ? last - i : i;
       const scale = POD_SCALE * (i === 0 ? emphasis : 0.94) * (i === 0 ? big : 1);
-      n = this.placeMini(t, live.size, this.podAt, POD_TOP - slot * POD_SPACING, scale, n, false);
+      // Turned over from the top down, each seen from its edge first.
+      const open = Math.sin(Math.min(1, Math.max(0.03, (sinceTurn - slot * CARD_STEP) / CARD_TURN)) * (Math.PI / 2));
+      n = this.placeMini(t, live.size, nextX, POD_TOP - slot * POD_SPACING, scale, n, false, open);
     });
     this.pods.commit(n);
   }

@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import type { PieceType } from '../game/pieces/pieces';
 import type { ModeId } from '../game/modes/modes';
 import type { SessionStats } from '../game/core/types';
+import type { ModStatus } from '../game/mods/modifier';
 import type { HighScoreEntry } from '../storage/repositories';
 import type { PadInfo } from '../input/types';
 
@@ -35,6 +36,8 @@ export interface GameResults {
   readonly variantId: string;
   readonly stageId: string;
   readonly outcome: 'complete' | 'gameOver' | 'quit';
+  /** How it ended, in words. */
+  readonly verdict: string;
   readonly score: number;
   readonly timeMs: number;
   readonly lines: number;
@@ -128,7 +131,14 @@ export interface Callout {
   readonly detail: string;
   /** 0..1+ — drives size/emphasis. */
   readonly intensity: number;
-  readonly tone: 'clear' | 'spin' | 'combo' | 'b2b' | 'pc' | 'level' | 'info';
+  readonly tone: 'clear' | 'spin' | 'combo' | 'b2b' | 'pc' | 'level' | 'info' | 'mod' | 'warn' | 'power' | 'reward';
+}
+
+/** What stands over the well when a game is over, until the results come. */
+export interface Ending {
+  readonly title: string;
+  readonly detail: string;
+  readonly tone: 'won' | 'lost' | 'record';
 }
 
 export interface HudState {
@@ -145,12 +155,19 @@ export interface HudState {
   readonly hold: PieceType | null;
   readonly holdUsed: boolean;
   readonly next: readonly PieceType[];
+  /** How many of them stand beside the well. */
+  readonly nextShown: number;
   readonly pieces: number;
+  /** Pieces the game is over after, where it counts them. */
+  readonly piecesGoal: number | null;
   readonly inputs: number;
   readonly callouts: readonly Callout[];
   readonly intro: 'ready' | 'go' | null;
   readonly countdown: number | null;
   readonly danger: boolean;
+  /** Time just won on the clock; `id` tells one gain from the next. */
+  readonly timeGain: { readonly id: number; readonly ms: number } | null;
+  readonly ending: Ending | null;
   /** Board rectangle in CSS pixels for anchoring the HUD (from the view). */
   readonly boardRect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } | null;
   readonly stageName: string;
@@ -172,12 +189,16 @@ export const hudStore = createStore<HudState>(() => ({
   hold: null,
   holdUsed: false,
   next: [],
+  nextShown: 1,
   pieces: 0,
+  piecesGoal: null,
   inputs: 0,
   callouts: [],
   intro: null,
   countdown: null,
   danger: false,
+  timeGain: null,
+  ending: null,
   boardRect: null,
   stageName: '',
   voyage: null,
@@ -185,6 +206,16 @@ export const hudStore = createStore<HudState>(() => ({
 
 export function useHud<T>(selector: (s: HudState) => T): T {
   return useStore(hudStore, selector);
+}
+
+/**
+ * What the modifiers of the running game are up to, read by the shell some ten times a second; null in
+ * games without them. It has a store of its own, so that its clocks do not redraw the rest of the HUD.
+ */
+export const modHudStore = createStore<{ readonly status: ModStatus | null }>(() => ({ status: null }));
+
+export function useModHud<T>(selector: (s: ModStatus | null) => T): T {
+  return useStore(modHudStore, (s) => selector(s.status));
 }
 
 let calloutId = 0;

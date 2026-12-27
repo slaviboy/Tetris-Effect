@@ -13,6 +13,7 @@ type Device = 'keyboard' | 'gamepad';
 const GROUPS: readonly { label: string; actions: readonly InputAction[] }[] = [
   { label: 'Movement', actions: ['moveLeft', 'moveRight', 'softDrop', 'hardDrop'] },
   { label: 'Rotation and hold', actions: ['rotateCW', 'rotateCCW', 'rotate180', 'hold'] },
+  { label: 'Power-ups', actions: ['ability1', 'ability2', 'ability3'] },
   { label: 'Game', actions: ['pause', 'practiceUndo', 'practiceReset'] },
   { label: 'Menus', actions: ['confirm', 'back'] },
 ];

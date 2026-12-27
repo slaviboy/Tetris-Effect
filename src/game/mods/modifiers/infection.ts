@@ -1,3 +1,4 @@
+import type { CellPos } from '../../core/types';
 import { MARK, paramsOf, type ModSpec } from '../config';
 import type { Modifier } from '../modifier';
 import type { ModRuntime } from '../runtime';
@@ -25,12 +26,17 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
     if (infected >= limit) m.control.lose('infected');
   };
 
+  const tell = (cells: readonly CellPos[], spreading: boolean): void => {
+    if (cells.length > 0) m.control.emit({ type: 'infect', tick: m.tickNow, spread: spreading, cells: cells.map(({ x, y }) => ({ x, y })) });
+  };
+
   const infect = (n: number): void => {
     const healthy = shuffled(m.rng, m.filled().filter((c) => (c.mark ?? 0) === 0));
     // Spread over as many rows as there are, so that one clear never heals a whole wave by luck.
     const rows = new Set<number>();
     const chosen = [...healthy.filter((c) => !rows.has(c.y) && rows.add(c.y)), ...healthy].slice(0, n);
     for (const c of chosen) m.board.setMark(c.x, c.y, MARK.infected);
+    tell(chosen, false);
   };
 
   const nextWave = (): void => {
@@ -63,7 +69,10 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
         m.rng,
         m.filled().filter((c) => (c.mark ?? 0) === 0 && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => m.board.markAt(c.x + dx, c.y + dy) === MARK.infected)),
       )[0];
-      if (next) m.board.setMark(next.x, next.y, MARK.infected);
+      if (next) {
+        m.board.setMark(next.x, next.y, MARK.infected);
+        tell([next], true);
+      }
       count();
     },
     cleared: (clear) => {
@@ -79,7 +88,7 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
     },
     status: (s) => {
       s.gauges.push({ id: 'infection', unit: 'count', value: infected, max: limit, warn: infected >= limit * 0.6 });
-      s.gauges.push({ id: 'infection', unit: 'ms', value: left, max: everyMs, warn: infected > 0 && left <= 4000 });
+      s.gauges.push({ id: 'infection', unit: 'ms', value: left, max: everyMs, warn: infected > 0 && left <= 4000, warnMs: 4000 });
     },
     state: () => [wave, cleansed, left, spread, infected],
   };

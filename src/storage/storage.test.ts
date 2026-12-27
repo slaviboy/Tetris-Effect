@@ -52,6 +52,21 @@ describe('settings schema', () => {
     expect('unlockAll' in defaultSettings().setup).toBe(false);
   });
 
+  it('v8 gives the power-ups keys, but none the player already uses for something else', () => {
+    const plain = migrateSettings({ version: 7 }).settings;
+    expect(plain.keyboard.ability1).toEqual(['Digit1', 'KeyQ']);
+    const own = migrateSettings({ version: 7, keyboard: { hold: ['KeyW'], rotateCCW: ['Digit1', 'KeyQ'], hardDrop: ['Space'] }, gamepad: { hold: ['button:6'] } }).settings;
+    expect(own.keyboard.hold).toEqual(['KeyW']);
+    expect(own.keyboard.rotateCCW).toEqual(['Digit1', 'KeyQ']);
+    expect(own.keyboard.ability1).toEqual([]);
+    expect(own.keyboard.ability2).toEqual(['Digit2']);
+    expect(own.keyboard.ability3).toEqual(['Digit3', 'KeyE']);
+    expect(own.gamepad.ability1).toEqual([]);
+    expect(own.gamepad.ability2).toEqual(['button:7']);
+    // Once chosen, they stay: a second start changes nothing.
+    expect(migrateSettings(own).settings.keyboard).toEqual(own.keyboard);
+  });
+
   it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {
     expect(defaultSettings().gameplay.nextCount).toBe(1);
     const old = migrateSettings({ version: 5, gameplay: { nextCount: 5, dasMs: 120 } });

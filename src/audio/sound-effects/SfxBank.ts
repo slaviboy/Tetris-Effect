@@ -51,6 +51,28 @@ export const SFX_IDS = [
   'webHum',
   'firework',
   'crackle',
+  // the special modes
+  'squish',
+  'wobble',
+  'blast',
+  'flip',
+  'rumble',
+  'grind',
+  'slide',
+  'crack',
+  'freeze',
+  'slowdown',
+  'surprise',
+  'warn',
+  'tick',
+  'infect',
+  'purify',
+  'target',
+  'objective',
+  'missed',
+  'ability',
+  'abilityReady',
+  'swap',
 ] as const;
 export type SfxId = (typeof SFX_IDS)[number];
 
@@ -63,6 +85,11 @@ const BUS: Partial<Record<SfxId, SfxBus>> = {
   hardDropHeavy: 'impacts',
   land: 'impacts',
   lock: 'impacts',
+  squish: 'impacts',
+  blast: 'impacts',
+  rumble: 'impacts',
+  grind: 'impacts',
+  crack: 'impacts',
   signature: 'stage',
   impactResponse: 'stage',
   footstep: 'stage',
@@ -129,6 +156,26 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 
 const tone = (length: number, pitchVar: number, render: Recipe['render']): Recipe => ({ length, pitchVar, render });
 const materialOnly = (pitchVar: number): Recipe => ({ length: 0, pitchVar });
+
+/** A plain tone that slides from one note to another and dies away on the way. */
+function glide(ctx: OfflineAudioContext, out: AudioNode, from: number, to: number, seconds: number, level: number, at = 0): void {
+  const hz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
+  const osc = ctx.createOscillator();
+  const soft = ctx.createBiquadFilter();
+  const g = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(hz(from), at);
+  osc.frequency.exponentialRampToValueAtTime(hz(to), at + seconds);
+  soft.type = 'lowpass';
+  soft.frequency.setValueAtTime(3200, at);
+  soft.frequency.exponentialRampToValueAtTime(500, at + seconds);
+  g.gain.setValueAtTime(0, at);
+  g.gain.linearRampToValueAtTime(level, at + 0.02);
+  g.gain.setTargetAtTime(0, at + seconds * 0.45, seconds * 0.22);
+  osc.connect(soft).connect(g).connect(out);
+  osc.start(at);
+  osc.stop(at + seconds * 1.6);
+}
 
 const RECIPES: Record<SfxId, Recipe> = {
   spawn: materialOnly(1),
@@ -250,6 +297,50 @@ const RECIPES: Record<SfxId, Recipe> = {
   webHum: materialOnly(0.12),
   firework: materialOnly(1.5),
   crackle: materialOnly(1),
+  squish: materialOnly(1.2),
+  wobble: materialOnly(0.6),
+  blast: materialOnly(0.8),
+  flip: materialOnly(0.4),
+  rumble: materialOnly(0.4),
+  grind: materialOnly(0.8),
+  slide: materialOnly(1),
+  crack: materialOnly(1.5),
+  // Needles of frost, and the last warm notes going out one by one.
+  freeze: tone(1.8, 0, (c, o, s, r) => [28, 24, 19, 16].forEach((n, i) => playNote(c, o, s.shimmer, r + 24 + n, 0.05 + i * 0.09, 0.4, 0.3 - i * 0.03))),
+  // Everything is slowed down as if somebody had laid a hand on the record.
+  slowdown: tone(1.5, 0, (c, o, _s, r) => [0, 7, 12].forEach((n, i) => glide(c, o, r + 36 + n, r + 17 + n, 1.05, 0.13 - i * 0.03))),
+  surprise: tone(1.4, 0, (c, o, s, r) => {
+    playNote(c, o, { kind: 'riser' }, 60, 0, 0.16, 0.34);
+    [14, 9, 19].forEach((n, i) => playNote(c, o, s.tone, r + 24 + n, 0.13 + i * 0.075, 0.14, 0.42));
+    playNote(c, o, s.shimmer, r + 50, 0.36, 0.3, 0.2);
+  }),
+  warn: tone(0.8, 0, (c, o, s, r) => [9, 7, 9, 7].forEach((n, i) => playNote(c, o, s.tone, r + 36 + n, i * 0.12, 0.06, 0.32 - i * 0.03))),
+  tick: tone(0.25, 0, (c, o, s, r) => void playNote(c, o, s.tick, r + 43, 0, 0.03, 0.36)),
+  // A half step too low, and sinking.
+  infect: tone(0.7, 0.3, (c, o, _s, r) => [15, 13].forEach((n, i) => glide(c, o, r + 12 + n, r + 9 + n, 0.42, 0.13, i * 0.07))),
+  purify: tone(1.6, 0, (c, o, s, r) => [12, 16, 19, 24, 28].forEach((n, i) => playNote(c, o, s.shimmer, r + 24 + n, i * 0.05, 0.3, 0.32))),
+  target: tone(1.2, 0, (c, o, s, r) => {
+    playNote(c, o, s.shimmer, r + 43, 0, 0.2, 0.34);
+    playNote(c, o, s.shimmer, r + 48, 0.07, 0.3, 0.36);
+  }),
+  objective: tone(2.2, 0, (c, o, s, r) => {
+    [7, 12, 16].forEach((n, i) => playNote(c, o, s.tone, r + 36 + n, i * 0.09, 0.12, 0.42));
+    [0, 7, 12, 16].forEach((n) => playNote(c, o, s.chord, r + 24 + n, 0.3, 0.7, 0.36));
+  }),
+  missed: tone(1.4, 0, (c, o, s, r) => [7, 3, 0].forEach((n, i) => playNote(c, o, s.tone, r + 24 + n, i * 0.13, 0.2, 0.42))),
+  ability: tone(1.5, 0, (c, o, s, r) => {
+    playNote(c, o, { kind: 'riser' }, 60, 0, 0.12, 0.3);
+    [0, 7, 14].forEach((n, i) => playNote(c, o, s.chord, r + 24 + n, 0.08 + i * 0.03, 0.3, 0.44));
+    playNote(c, o, s.shimmer, r + 48, 0.16, 0.3, 0.24);
+  }),
+  abilityReady: tone(0.9, 0, (c, o, s, r) => {
+    playNote(c, o, s.shimmer, r + 40, 0, 0.12, 0.2);
+    playNote(c, o, s.shimmer, r + 45, 0.08, 0.16, 0.2);
+  }),
+  swap: tone(0.35, 0.1, (c, o, s, r) => {
+    playNote(c, o, s.tick, r + 36, 0, 0.03, 0.28);
+    playNote(c, o, s.tick, r + 43, 0.045, 0.03, 0.3);
+  }),
 };
 
 /** Peak ceiling of every rendered effect (dBFS): layered transients never clip before the mix. */
@@ -326,7 +417,9 @@ export interface PlayOptions {
   minGapMs?: number;
   /** Force a variant (tests, audio test screen). */
   variant?: number;
-  /** 0..1: chooses among variants ordered light to heavy (creature contacts) instead of at random. */
+  /** Seconds until it sounds: one bomb sets off the next. */
+  delay?: number;
+  /** 0..1: chooses among variants ordered light to heavy (creature contacts, blasts) instead of at random. */
   weight?: number;
   /** playAt: distance within which the sound plays at full level (default 30 world units). */
   refDistance?: number;
@@ -457,7 +550,7 @@ export class SfxBank {
   /** Plays an effect. `semitones` transposes (combo ladder); `minGapMs` limits rapid repeats. */
   play(id: SfxId, options: PlayOptions = {}): void {
     const ctx = this.getContext();
-    const buffer = this.pick(id, options.variant);
+    const buffer = this.pick(id, options.variant, options.weight);
     const bus = this.bus(busOf(id));
     if (!ctx || !buffer || !bus || ctx.state !== 'running') return;
     const now = performance.now();
@@ -478,7 +571,7 @@ export class SfxBank {
       g.disconnect();
       if (out !== g) out.disconnect();
     };
-    src.start();
+    src.start(options.delay ? ctx.currentTime + options.delay : 0);
   }
 
   /** Positional sounds sounding right now (the world-sound budget caps them). */

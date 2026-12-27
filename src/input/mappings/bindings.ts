@@ -3,7 +3,7 @@ import type { InputContext, InputDevice, MenuAction } from '../types';
 
 export type Bindings = Readonly<Record<InputAction, readonly string[]>>;
 
-export const GAMEPLAY_ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'pause', 'practiceUndo', 'practiceReset'];
+export const GAMEPLAY_ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'ability1', 'ability2', 'ability3', 'pause', 'practiceUndo', 'practiceReset'];
 export const MENU_BINDABLE: readonly InputAction[] = ['confirm', 'back'];
 /** Actions that must always keep at least one binding so the player can't lock themselves out. */
 export const REQUIRED_ACTIONS: readonly InputAction[] = ['pause', 'confirm', 'back'];
@@ -20,6 +20,9 @@ export const ACTION_LABELS: Record<InputAction, string> = {
   pause: 'Pause',
   practiceUndo: 'Practice: Undo',
   practiceReset: 'Practice: Reset Board',
+  ability1: 'Power-up 1',
+  ability2: 'Power-up 2',
+  ability3: 'Power-up 3',
   confirm: 'Confirm',
   back: 'Back',
 };

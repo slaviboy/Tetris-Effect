@@ -6,7 +6,7 @@ import { MODE_IDS } from '../game/modes/types';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 7;
+export const SETTINGS_VERSION = 8;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -20,6 +20,9 @@ export const INPUT_ACTIONS = [
   'pause',
   'practiceUndo',
   'practiceReset',
+  'ability1',
+  'ability2',
+  'ability3',
   'confirm',
   'back',
 ] as const;
@@ -46,6 +49,9 @@ export const DEFAULT_KEYBOARD: Record<InputAction, string[]> = {
   pause: ['Escape', 'KeyP'],
   practiceUndo: ['Backspace'],
   practiceReset: ['KeyR'],
+  ability1: ['Digit1', 'KeyQ'],
+  ability2: ['Digit2', 'KeyW'],
+  ability3: ['Digit3', 'KeyE'],
   confirm: ['Enter', 'NumpadEnter'],
   back: ['Escape', 'Backspace'],
 };
@@ -63,6 +69,9 @@ export const DEFAULT_GAMEPAD: Record<InputAction, string[]> = {
   pause: ['button:9'],
   practiceUndo: ['button:8'],
   practiceReset: [],
+  ability1: ['button:6'],
+  ability2: ['button:7'],
+  ability3: ['button:11', 'button:10'],
   confirm: ['button:0'],
   back: ['button:1'],
 };
@@ -84,6 +93,9 @@ export const DEFAULT_XR: Record<InputAction, string[]> = {
   pause: ['xr:left:y', 'xr:left:stick-press'],
   practiceUndo: ['xr:left:x'],
   practiceReset: [],
+  ability1: ['xr:right:b'],
+  ability2: ['xr:right:stick-press'],
+  ability3: ['xr:left:stick-up'],
   confirm: ['xr:right:trigger', 'xr:right:a'],
   back: ['xr:right:b', 'xr:left:y'],
 };
@@ -397,6 +409,15 @@ export function defaultSettings(): Settings {
 }
 
 /** Brings any stored object (possibly older/corrupt) to the current schema. */
+const ABILITY_ACTIONS = ['ability1', 'ability2', 'ability3'] as const;
+
+function withAbilityKeys(bindings: unknown, defaults: Record<InputAction, string[]>): unknown {
+  if (!bindings || typeof bindings !== 'object') return bindings;
+  // Keys of the menus do not count: they mean something else there.
+  const taken = new Set(Object.entries(bindings).flatMap(([action, keys]) => (action !== 'confirm' && action !== 'back' && Array.isArray(keys) ? (keys as unknown[]) : [])));
+  return { ...bindings, ...Object.fromEntries(ABILITY_ACTIONS.map((a) => [a, defaults[a].filter((k) => !taken.has(k))])) };
+}
+
 export function migrateSettings(raw: unknown): { settings: Settings; migrated: boolean; valid: boolean } {
   if (raw === null || typeof raw !== 'object') return { settings: defaultSettings(), migrated: false, valid: raw === undefined || raw === null };
   const data = { ...(raw as Record<string, unknown>) };
@@ -412,6 +433,8 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
   // is gone (old saves still carry `setup.unlockAll`, which is dropped on parsing).
   // v6: one next piece is shown by default; saves still on the old default of five follow it.
   if (from < 6 && data.gameplay && typeof data.gameplay === 'object' && (data.gameplay as Record<string, unknown>).nextCount === 5) data.gameplay = { ...(data.gameplay as Record<string, unknown>), nextCount: 1 };
+  // v8: keys for the three power-ups. A key the player already uses for something else stays theirs.
+  if (from < 8) for (const [device, defaults] of [['keyboard', DEFAULT_KEYBOARD], ['gamepad', DEFAULT_GAMEPAD], ['xr', DEFAULT_XR]] as const) data[device] = withAbilityKeys(data[device], defaults);
   data.version = SETTINGS_VERSION;
   const parsed = settingsSchema.safeParse(data);
   if (!parsed.success) return { settings: defaultSettings(), migrated: false, valid: false };

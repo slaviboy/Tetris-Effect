@@ -7,6 +7,7 @@ import { guidelineGravity, makeRules, type RuleConfig } from '../rules/rules';
 import { playWithBot, tap } from '../testing/play';
 import { ABILITIES, ENERGY_START } from './abilities';
 import { MARK, mergeMods, type ModSpec, type ModsConfig } from './config';
+import { REVERSED_WINDOW, nextShown } from './modifiers/pieces';
 import { PUZZLES } from './puzzles';
 import { solvePuzzle } from './puzzleSolver';
 import { BLAST } from './runtime';
@@ -669,7 +670,7 @@ describe('modifiers that take turns', () => {
     const seen = new Set<string>();
     for (let t = 1000; t < 100_000; t += 1000) {
       e.advanceTo(t);
-      const acting = mods(e).status().acting.map((a) => a.id);
+      const acting = mods(e).status().acting.map((a) => a.spec.id);
       expect(acting).toHaveLength(2);
       for (const id of acting) seen.add(id);
     }
@@ -770,5 +771,26 @@ describe('putting modifiers together', () => {
     const merged = mergeMods({ list: [{ id: 'clock', startMs: 1 }, { id: 'jelly' }] }, undefined, { list: [{ id: 'clock', maxMs: 5 }], controls: 'board' });
     expect(merged).toEqual({ list: [{ id: 'clock', startMs: 1, maxMs: 5 }, { id: 'jelly' }], controls: 'board' });
     expect(mergeMods(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe('what a player is shown', () => {
+  it('as many next pieces as they want, but a whole puzzle and a queue that turns round', () => {
+    const plain = new Engine({ rules: makeRules({}), seed: 1 });
+    plain.start();
+    expect(nextShown(plain, 1)).toBe(1);
+    expect(nextShown(plain, 4)).toBe(4);
+    expect(nextShown(game([{ id: 'reverseQueue' }]), 1)).toBe(REVERSED_WINDOW);
+    expect(nextShown(game([{ id: 'hideNext' }]), 3)).toBe(0);
+    expect(nextShown(game([{ id: 'perfectClear' }]), 1)).toBeGreaterThan(3);
+  });
+
+  it('walls that belong to a mode are no danger', () => {
+    const e = game([{ id: 'comboWell' }]);
+    expect(e.board.stackHeight()).toBeGreaterThan(12);
+    expect(e.dangerHeight).toBeLessThan(6);
+    const plain = game([]);
+    plain.board.loadRows(['X.........', 'X.........', 'X.........']);
+    expect(plain.dangerHeight).toBe(3);
   });
 });

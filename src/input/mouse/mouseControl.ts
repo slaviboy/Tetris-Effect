@@ -1,33 +1,36 @@
 import type { GameAction } from '../../game/core/types';
-import { pieceCells, type PieceType, type Rotation } from '../../game/pieces/pieces';
-
-const BOARD_COLUMNS = 10;
+import type { PieceType, Rotation } from '../../game/pieces/pieces';
+import { shapeCells, type PieceSize } from '../../game/pieces/shapes';
 
 export interface MousePiece {
   readonly type: PieceType;
   readonly rotation: Rotation;
   readonly x: number;
+  readonly size?: PieceSize;
 }
 
 /**
  * Signed number of one-cell shifts that centres `piece` under a fractional board column
- * (0 = left wall, 10 = right wall), clamped so the piece stays inside the walls.
+ * (0 = left wall, `columns` = right wall), clamped so the piece stays inside the walls.
  */
-export function shiftToward(column: number, piece: MousePiece): number {
-  const xs = pieceCells(piece.type, piece.rotation).map((c) => c.x);
+export function shiftToward(column: number, piece: MousePiece, columns = 10): number {
+  const xs = shapeCells(piece.type, piece.rotation, piece.size).map((c) => c.x);
   const min = Math.min(...xs);
   const width = Math.max(...xs) - min + 1;
-  const left = Math.max(0, Math.min(BOARD_COLUMNS - width, Math.round(column - width / 2)));
+  const left = Math.max(0, Math.min(columns - width, Math.round(column - width / 2)));
   return left - (piece.x + min);
 }
 
 export interface MouseControlHost {
   /** Whether a game is running and taking input. */
   playing(): boolean;
-  /** Fractional board column under a viewport point, or null. */
+  /**
+   * Fractional board column under a viewport point, or null: counted as the game counts them, also
+   * where the well is seen in a mirror or upside down.
+   */
   columnAt(clientX: number, clientY: number): number | null;
-  /** The falling piece, plus a value that changes with each new piece. */
-  piece(): { piece: MousePiece; serial: number } | null;
+  /** The falling piece, a value that changes with each new piece, and how wide the well is. */
+  piece(): { piece: MousePiece; serial: number; columns: number } | null;
   /** True while inputs are queued but not yet simulated (the piece position is stale). */
   pending(): boolean;
   send(action: GameAction, time: number): void;
@@ -75,16 +78,16 @@ export class MouseControl {
     if (!this.enabled || !this.steering || !this.hasPointer || !this.host.playing() || this.host.pending()) return;
     const current = this.host.piece();
     if (!current) return;
-    const { piece, serial } = current;
+    const { piece, serial, columns } = current;
     // Re-aim only when the pointer moved or the piece changed (new piece, rotation, hold), so a
     // blocked shift is not retried every frame.
-    const key = `${serial}:${piece.type}:${piece.rotation}`;
+    const key = `${serial}:${piece.type}:${piece.rotation}:${piece.size ?? ''}`;
     if (!this.moved && key === this.lastKey) return;
     const column = this.host.columnAt(this.x, this.y);
     if (column === null) return;
     this.moved = false;
     this.lastKey = key;
-    const n = shiftToward(column, piece);
+    const n = shiftToward(column, piece, columns);
     const action: GameAction = n < 0 ? 'nudgeLeft' : 'nudgeRight';
     for (let i = 0; i < Math.abs(n); i++) this.host.send(action, time);
   }

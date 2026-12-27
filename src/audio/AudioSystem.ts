@@ -5,7 +5,8 @@ import { AnalysisEngine, type AnalysisPath } from './analysis/AnalysisEngine';
 import { emitCue, hasCueListeners } from './cues';
 import { DEFAULT_TUNING, type ProcessorTuning } from './analysis/dsp/featureProcessor';
 import { createAudioFeatures, MetronomeFeatureSource, type AudioFeatureSource, type AudioFeatures, type BeatEvent } from './analysis/features';
-import { AudioEngine } from './engine/AudioEngine';
+import { AudioEngine, OPEN_HZ } from './engine/AudioEngine';
+import { playModeEvents } from './modeSounds';
 import { MusicDirector } from './music-director/MusicDirector';
 import { CompositionPlayer, FileTrackPlayer, type FileTrackMeta } from './music-director/tracks';
 import type { Composition } from './sequencer/composition';
@@ -396,20 +397,30 @@ export class AudioSystem {
     emitCue({ kind: 'caption', text, tone });
   }
 
+  /** The game is over and gone: what its power-ups did to the music with it. */
+  leaveGame(): void {
+    this.engine.setMusicTone(OPEN_HZ);
+  }
+
   onGameEvents(events: readonly GameEvent[], engine: Engine | null, dt: number): void {
     let hardDropped = false;
+    const mods = engine?.mods ?? null;
+    const columns = engine?.board.width ?? 10;
+    // Where a column stands on the screen, 0 (left wall) .. 1 (right wall).
+    const across = (x: number): number => {
+      const at = Math.max(0, Math.min(1, x / Math.max(1, columns - 1)));
+      return mods?.swapped ? 1 - at : at;
+    };
+    const middle = (cells: readonly { readonly x: number }[]): number => across(cells.reduce((sum, c) => sum + c.x, 0) / Math.max(1, cells.length));
+    // Jelly takes the edge off everything that hits something.
+    const hit = mods?.live.jelly ? 0.35 : 1;
     // Play-along: the music answers the player's own moves with notes of its chord, on its grid.
     const playAlong = this.settings?.audio.playAlong ?? 0.7;
     const accents = this.settings?.audio.sfxAccentLayer ?? true;
     const musical = playAlong > 0.001 && this.hub.playing && this.director.canTouch;
-    // Where the piece is across the well, 0 (left wall) .. 1 (right wall): sets how high its notes are.
-    const column = (): number => {
-      const cells = engine?.active ? engine.activeCells() : [];
-      if (cells.length === 0) return 0.5;
-      let sum = 0;
-      for (const c of cells) sum += c.x;
-      return Math.max(0, Math.min(1, sum / cells.length / 9));
-    };
+    // Where the piece is across the well: sets how high its notes are, and where it is heard.
+    const column = (): number => (engine?.active ? middle(engine.activeCells()) : 0.5);
+    const side = (width: number): number => (column() - 0.5) * 2 * width;
     for (const e of events) {
       switch (e.type) {
         case 'spawn':
@@ -417,12 +428,12 @@ export class AudioSystem {
           break;
         case 'move':
           // With play-along notes the mechanical tick steps back and the note carries the move.
-          this.sfx.play('move', { gain: (e.auto ? 0.55 : 0.9) * (musical ? 0.6 : 1), pan: engine?.active ? (engine.active.x - 4) / 8 : 0 });
-          if (musical) this.director.touch('move', { column: column(), direction: e.dx, level: playAlong * (e.auto ? 0.7 : 1) });
+          this.sfx.play('move', { gain: (e.auto ? 0.55 : 0.9) * (musical ? 0.6 : 1), pan: side(0.55) });
+          if (musical) this.director.touch('move', { column: column(), direction: mods?.swapped ? -e.dx : e.dx, level: playAlong * (e.auto ? 0.7 : 1) });
           break;
         case 'rotate': {
           const turn = (e.to - e.from + 4) % 4;
-          this.sfx.play(turn === 3 ? 'rotateCcw' : 'rotate', { gain: musical ? 0.7 : 1, pan: engine?.active ? (engine.active.x - 4) / 10 : 0 });
+          this.sfx.play(turn === 3 ? 'rotateCcw' : 'rotate', { gain: musical ? 0.7 : 1, pan: side(0.45) });
           if (musical) this.director.touch('rotate', { column: column(), direction: turn === 3 ? -1 : 1, level: playAlong });
           break;
         }
@@ -438,18 +449,18 @@ export class AudioSystem {
           hardDropped = true;
           // Distance dropped sets the strength: short taps stay light, full-height slams go heavy.
           const heavy = e.rows >= 10;
-          const pan = e.cells.length > 0 ? (e.cells.reduce((sum, c) => sum + c.x, 0) / e.cells.length - 4.5) / 9 : 0;
-          this.sfx.play(heavy ? 'hardDropHeavy' : 'hardDrop', { gain: Math.min(1, 0.6 + e.rows * 0.025), pan });
+          const at = e.cells.length > 0 ? middle(e.cells) : 0.5;
+          this.sfx.play(heavy ? 'hardDropHeavy' : 'hardDrop', { gain: Math.min(1, 0.6 + e.rows * 0.025) * hit, pan: at - 0.5 });
           if (e.rows >= 6) this.sfx.play('impactResponse', { gain: Math.min(1, e.rows / 18) });
-          if (musical) this.director.touch('hardDrop', { column: e.cells.length > 0 ? Math.max(0, Math.min(1, e.cells.reduce((sum, c) => sum + c.x, 0) / e.cells.length / 9)) : 0.5, strength: Math.min(1, e.rows / 16), level: playAlong });
+          if (musical) this.director.touch('hardDrop', { column: at, strength: Math.min(1, e.rows / 16), level: playAlong });
           break;
         }
         case 'land':
-          if (!hardDropped) this.sfx.play('land', { gain: 0.7 });
+          if (!hardDropped) this.sfx.play('land', { gain: 0.7 * hit });
           break;
         case 'lock':
           if (!hardDropped) {
-            this.sfx.play('lock');
+            this.sfx.play('lock', { gain: hit });
             if (musical) this.director.touch('lock', { level: playAlong });
           }
           break;
@@ -472,7 +483,7 @@ export class AudioSystem {
             this.caption(`Combo chime, rising (${e.combo})`, 'info', 'combo');
           }
           if (e.backToBack) this.sfx.play('b2b', { gain: 0.8 });
-          if (e.perfectClear) {
+          if (e.perfectClear && !mods?.has('perfectClear')) {
             this.sfx.play('perfect');
             this.caption('Perfect clear fanfare', 'music', 'perfect');
           }
@@ -519,15 +530,19 @@ export class AudioSystem {
       }
     }
     if (!engine) return;
+    if (mods) {
+      playModeEvents(events, engine, { play: (id, options) => this.sfx.play(id, options), caption: (text, tone, key) => this.caption(text, tone, key), pan: (x) => across(x) - 0.5 });
+      this.engine.setMusicTone(engine.isOver ? OPEN_HZ : mods.live.frozen ? 480 : mods.abilities?.isActing('slow') ? 1500 : OPEN_HZ);
+    }
     // Music follows the game: level, combos, recent clears and danger raise intensity. With
     // adaptive music off the arrangement holds steady; the intensity setting scales the build-up.
     this.clearEnergy = Math.max(0, this.clearEnergy - dt * 0.12);
-    const height = engine.board.stackHeight();
-    this.danger = height >= 16;
+    const height = engine.dangerHeight;
+    this.danger = height >= engine.board.visibleRows - 4;
     const a = this.settings?.audio;
     const adaptive = a?.adaptiveMusic ?? true;
     const scale = a?.musicIntensity ?? 1;
-    const dynamic = Math.min(0.35, (engine.level - 1) * 0.025) + Math.min(0.2, Math.max(0, engine.combo) * 0.04) + this.clearEnergy * 0.25 + (this.danger ? 0.15 : 0);
+    const dynamic = Math.min(0.35, (engine.level - 1) * 0.025) + Math.min(0.2, Math.max(0, engine.combo) * 0.04) + this.clearEnergy * 0.25 + (this.danger ? 0.15 : 0) + (mods?.has('speedBurst') && mods.live.fall > 100 ? 0.15 : 0);
     const intensity = adaptive ? 0.3 + dynamic * scale : 0.45 * scale;
     this.director.setIntensity(Math.max(0.1, Math.min(1, intensity)));
     if (this.danger && !engine.isOver) {

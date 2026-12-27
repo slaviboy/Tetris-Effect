@@ -1,3 +1,4 @@
+import type { Engine } from '../../core/engine';
 import type { ActivePiece } from '../../core/types';
 import { PIECE_TYPES, type PieceType } from '../../pieces/pieces';
 import { paramsOf, type ModSpec } from '../config';
@@ -39,6 +40,16 @@ export function randomizer(m: ModRuntime, spec: ModSpec): Modifier {
 
 /** How many of the next pieces are shown, and turn round together. */
 export const REVERSED_WINDOW = 5;
+
+/**
+ * How many of the next pieces are shown: as many as the player wants. A queue that runs backwards and
+ * the pieces of a puzzle are shown whole, whatever the setting.
+ */
+export function nextShown(engine: Engine, wanted: number): number {
+  if (engine.mods?.live.hideNext) return 0;
+  if (engine.mods?.has('reverseQueue')) return REVERSED_WINDOW;
+  return engine.queue.left !== null ? 6 : wanted;
+}
 
 /** Every few pieces the queue runs the other way: the piece shown last comes first. */
 export function reverseQueue(m: ModRuntime, spec: ModSpec): Modifier {

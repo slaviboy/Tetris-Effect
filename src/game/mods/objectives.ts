@@ -22,7 +22,7 @@ export type ObjectiveKind =
   | 'piece'
   /** Clear `target` lines without using Hold in between. */
   | 'noHold'
-  /** Bring the stack down to `target` rows. */
+  /** Bring the stack down to `target` rows, from LOW_FROM or more. */
   | 'low'
   /** Empty the well, `target` times. */
   | 'empty';
@@ -38,6 +38,9 @@ export interface Objective {
   /** Time it gives back in modes with a clock, ms. */
   readonly gainMs: number;
 }
+
+/** A stack has to have been this high before it counts as brought down. */
+export const LOW_FROM = 5;
 
 /** What one clear adds to an objective. `combo` and `low` are states, not sums: they are read elsewhere. */
 export function progressOf(objective: Objective, clear: Clear): number {

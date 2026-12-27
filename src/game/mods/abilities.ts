@@ -56,6 +56,10 @@ export class Abilities {
     this.slots = [...new Set(loadout)].slice(0, ABILITY_SLOTS).map((id) => ({ id, cooldown: 0, acting: 0 }));
   }
 
+  isActing(id: AbilityId): boolean {
+    return this.slots.some((s) => s.id === id && s.acting > 0);
+  }
+
   /** What the abilities in use switch on. */
   *flags(): Iterable<ModFlags> {
     for (const s of this.slots) {

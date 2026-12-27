@@ -58,6 +58,10 @@ export function mirror(m: ModRuntime, spec: ModSpec): Modifier {
       left = next();
       flip();
     },
+    // Nobody knows when it comes: it shows only once the warning has been given.
+    status: (s) => {
+      if (everyMs > 0 && left <= warnMs) s.gauges.push({ id: 'mirror', unit: 'ms', value: left, max: warnMs, warn: true, warnMs });
+    },
     state: () => [left, over ? 1 : 0],
   };
 }
@@ -102,7 +106,7 @@ export function gravityFlip(m: ModRuntime, spec: ModSpec): Modifier {
     },
     status: (s) => {
       if (byPieces) s.gauges.push({ id: 'gravityFlip', unit: 'pieces', value: leftPieces, max: everyPieces, warn: leftPieces <= 2 });
-      else if (everyMs > 0) s.gauges.push({ id: 'gravityFlip', unit: 'ms', value: leftMs, max: everyMs, warn: leftMs <= warnMs });
+      else if (everyMs > 0) s.gauges.push({ id: 'gravityFlip', unit: 'ms', value: leftMs, max: everyMs, warn: leftMs <= warnMs, warnMs });
     },
     state: () => [leftMs, leftPieces, flips],
   };

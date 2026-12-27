@@ -2,7 +2,7 @@ import type { ActivePiece, CellPos, GoneCell } from '../core/types';
 import type { PieceSize } from '../pieces/shapes';
 import type { SpinKind } from '../scoring/scoring';
 import type { AbilityId } from './abilities';
-import type { ModId } from './config';
+import type { ModId, ModSpec } from './config';
 import type { Objective } from './objectives';
 
 /**
@@ -143,6 +143,8 @@ export interface Modifier {
   settled?(): number;
   /** There is no room for the next piece. True: the modifier made some, the game goes on. */
   toppedOut?(): boolean;
+  /** How high the stack is, where walls of the mode's own stand higher. */
+  height?(): number;
   /** Adds what a player has to know to the status. */
   status?(status: ModStatus): void;
   /** Numbers that belong to the state of the game, for its hash. */
@@ -157,6 +159,8 @@ export interface ModGauge {
   readonly max: number;
   /** It is about to happen (or about to be too much). */
   readonly warn: boolean;
+  /** How long before it happens the player is warned with a sign over the well, ms. */
+  readonly warnMs?: number;
 }
 
 export interface AbilitySlot {
@@ -173,8 +177,8 @@ export interface AbilitySlot {
 
 /** What the HUD shows of the modifiers, put together on demand. */
 export interface ModStatus {
-  /** Modifiers that act for a limited time, with the time left. */
-  acting: { readonly id: ModId; readonly left: number; readonly ms: number }[];
+  /** Modifiers that act for now, with the time left out of `ms` (-1: until another takes their place). */
+  acting: { readonly spec: ModSpec; readonly left: number; readonly ms: number }[];
   gauges: ModGauge[];
   objective: { readonly objective: Objective; readonly progress: number; readonly index: number; readonly of: number; /** Pieces left for it; -1: no limit. */ readonly piecesLeft: number } | null;
   /** ms on the clock of the mode. */
@@ -182,11 +186,13 @@ export interface ModStatus {
   lives: { readonly left: number; readonly of: number } | null;
   /** The chain of a combo mode, and how many pieces may still miss. */
   chain: { readonly count: number; readonly grace: number } | null;
+  /** The well stands on its head. */
+  turned: boolean;
   /** Rows waiting to push up. */
   pendingRows: number;
   energy: { readonly value: number; readonly max: number; readonly slots: readonly AbilitySlot[] } | null;
 }
 
 export function emptyStatus(): ModStatus {
-  return { acting: [], gauges: [], objective: null, clock: null, lives: null, chain: null, pendingRows: 0, energy: null };
+  return { acting: [], gauges: [], objective: null, clock: null, lives: null, chain: null, turned: false, pendingRows: 0, energy: null };
 }

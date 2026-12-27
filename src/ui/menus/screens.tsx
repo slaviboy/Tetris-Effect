@@ -2,7 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { goBack, navigate, useApp } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
-import { MODES, getMode, getVariant, highScoreKey, rankingOf, type ModeId } from '../../game/modes/modes';
+import { timeCounts } from '../../app/ending';
+import { MODES, getMode, getVariant, highScoreKey, rankingOf, variantLabel, type ModeId } from '../../game/modes/modes';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
 import type { HighScoreEntry } from '../../storage/repositories';
 import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
@@ -197,26 +198,14 @@ export function ResultsScreen(): ReactNode {
   const hints = useHints();
   if (!r) return null;
   const mode = getMode(r.modeId);
-  const variant = getVariant(mode, r.variantId);
-  const headline =
-    r.outcome === 'complete' ? (mode.metric === 'time' ? formatTime(r.timeMs) : formatScore(r.score)) : formatScore(r.score);
-  const verdict =
-    r.voyage
-      ? r.outcome === 'complete'
-        ? 'Voyage complete'
-        : `The voyage ended in ${r.voyage.lastStage}`
-      : r.outcome === 'complete'
-      ? mode.id === 'sprint'
-        ? `${variant.label} cleared`
-        : mode.id === 'ultra'
-          ? 'Time is up'
-          : 'Goal reached'
-      : 'The stack reached the top';
+  const label = variantLabel(mode, r.variantId);
+  const headline = timeCounts(mode, r.outcome === 'complete') ? formatTime(r.timeMs) : formatScore(r.score);
+  const verdict = r.voyage ? (r.outcome === 'complete' ? 'Voyage complete' : `The voyage ended in ${r.voyage.lastStage}`) : r.verdict;
   const s = r.stats;
   return (
     <MenuScreen
       title={verdict}
-      subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${variant.label}` : `${mode.name}, ${variant.label}`}
+      subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${label}` : `${mode.name}, ${label}`}
       onBack={() => shell.quitToMenu()}
       testId="results-screen"
       // The world stays as the game left it.

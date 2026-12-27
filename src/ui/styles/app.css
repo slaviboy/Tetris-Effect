@@ -870,8 +870,26 @@ kbd {
   color: transparent;
 }
 
-.callout.tone-combo .callout-title {
+.callout.tone-combo .callout-title,
+.callout.tone-reward .callout-title {
   color: #b8fff0;
+}
+
+.callout.tone-mod .callout-title {
+  color: #e2c8ff;
+}
+
+/* What a mode has to say can be long: it stays about as wide as the well. */
+.callout:is(.tone-mod, .tone-warn, .tone-power, .tone-reward) .callout-title {
+  font-size: calc((20px + 18px * var(--intensity, 0.5)) * max(0.62, var(--fit, 1)) * var(--hud-scale, 1));
+}
+
+.callout.tone-warn .callout-title {
+  color: var(--amber);
+}
+
+.callout.tone-power .callout-title {
+  color: #c9d3ff;
 }
 
 @keyframes callout-in {
@@ -946,6 +964,518 @@ kbd {
   height: 14px;
   border-radius: 2px;
   background: var(--starlight);
+}
+
+/* ------------------------------------------------- HUD of the special modes */
+
+.time-gain {
+  position: absolute;
+  margin-left: 0.4em;
+  font-size: calc(19px * var(--hud-scale, 1));
+  color: var(--aqua);
+  opacity: 0;
+}
+
+.hud-column.end .time-gain {
+  right: 100%;
+  margin: 0 0.5em 0 0;
+}
+
+.animated .time-gain {
+  animation: time-gain 1500ms var(--ease-out);
+}
+
+:not(.animated) > .hud .time-gain {
+  animation: time-gain-still 1500ms linear;
+}
+
+@keyframes time-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  18%,
+  65% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes time-gain-still {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hud-value {
+  position: relative;
+  white-space: nowrap;
+}
+
+.hud-value .is-short {
+  color: var(--amber);
+}
+
+.mod-panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16px * var(--hud-scale, 1));
+  width: calc(210px * var(--hud-scale, 1));
+  text-shadow: 0 0 2px rgba(var(--night-rgb), 0.95), 0 1px 3px rgba(var(--night-rgb), 0.9), 0 0 10px rgba(var(--night-rgb), 0.85), 0 1px 18px rgba(var(--night-rgb), 0.7);
+}
+
+.hud-column.end .mod-panel {
+  align-items: flex-end;
+}
+
+.mod-task,
+.mod-gauge,
+.mod-acting,
+.mod-chain,
+.mod-lives {
+  display: flex;
+  flex-direction: column;
+  align-items: inherit;
+  gap: calc(4px * var(--hud-scale, 1));
+  width: 100%;
+}
+
+.mod-task-text {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(19px * var(--hud-scale, 1));
+  line-height: 1.22;
+  text-wrap: balance;
+}
+
+.mini-piece {
+  height: calc(17px * var(--hud-scale, 1));
+  margin-right: 0.45em;
+  vertical-align: -0.08em;
+  filter: drop-shadow(0 0 3px rgba(var(--night-rgb), 0.9));
+}
+
+.animated .mod-task {
+  animation: mod-in 420ms var(--ease-out);
+}
+
+@keyframes mod-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.mod-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  font-size: calc(15px * var(--hud-scale, 1));
+  font-variant-numeric: tabular-nums;
+  color: #d5daf0;
+}
+
+.mod-line .is-short {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.mod-value {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(18px * var(--hud-scale, 1));
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-gauge.is-warn .mod-value {
+  color: var(--amber);
+}
+
+.mod-bar {
+  display: block;
+  width: 100%;
+  height: calc(4px * var(--hud-scale, 1));
+  border-radius: 2px;
+  background: rgba(var(--night-rgb), 0.55);
+  box-shadow: 0 0 0 1px rgba(238, 240, 255, 0.16);
+  overflow: hidden;
+}
+
+.mod-bar > span {
+  display: block;
+  height: 100%;
+  background: #c3cbf5;
+  transform-origin: 0 50%;
+  transition: transform 110ms linear;
+}
+
+.hud-column.end .mod-bar > span {
+  transform-origin: 100% 50%;
+}
+
+.mod-gauge.is-warn .mod-bar > span {
+  background: var(--amber);
+}
+
+.mod-bar.is-goal > span {
+  background: var(--aqua);
+  transition: transform 320ms var(--ease-out);
+}
+
+.mod-bar.is-acting > span {
+  background: var(--violet);
+}
+
+.mod-acting-name {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(21px * var(--hud-scale, 1));
+  line-height: 1.15;
+  color: #e2c8ff;
+}
+
+.mod-acting-text {
+  font-size: calc(15px * var(--hud-scale, 1));
+  line-height: 1.3;
+  color: #d5daf0;
+}
+
+.animated .mod-acting {
+  animation: mod-in 420ms var(--ease-out);
+}
+
+.mod-chain-count {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: calc((74px + 46px * var(--heat, 0)) * var(--hud-scale, 1));
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 100%;
+}
+
+.hud-column.end .mod-chain-count {
+  transform-origin: 100% 100%;
+}
+
+.animated .mod-chain-count {
+  animation: chain-pop 380ms var(--ease-out);
+}
+
+.mod-chain.is-1 .mod-chain-count {
+  color: #b8fff0;
+}
+
+.mod-chain.is-2 .mod-chain-count {
+  color: var(--amber);
+}
+
+.mod-chain.is-3 .mod-chain-count {
+  background: var(--spectrum-h);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 6px rgba(var(--night-rgb), 0.8));
+}
+
+@keyframes chain-pop {
+  0% {
+    transform: scale(1.32);
+  }
+  45% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.mod-lives-row {
+  display: flex;
+  gap: calc(6px * var(--hud-scale, 1));
+}
+
+.mod-lives-row > span {
+  width: calc(17px * var(--hud-scale, 1));
+  height: calc(17px * var(--hud-scale, 1));
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1.5px rgba(238, 240, 255, 0.4), 0 0 6px rgba(var(--night-rgb), 0.8);
+}
+
+.mod-lives-row > span.is-left {
+  background: var(--rose);
+  box-shadow: inset 0 0 0 1.5px #ffb0c2, 0 0 6px rgba(var(--night-rgb), 0.8);
+}
+
+/* the sign on the rim of the well */
+
+.mod-sign {
+  position: absolute;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px rgba(255, 200, 92, 0.75), 0 0 0 5px rgba(var(--night-rgb), 0.35);
+  pointer-events: none;
+}
+
+.animated .mod-sign {
+  animation: sign-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes sign-pulse {
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 200, 92, 0.3), 0 0 0 5px rgba(var(--night-rgb), 0.35);
+  }
+}
+
+.mod-sign-label {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+  padding: 0.3em 0.9em 0.36em;
+  border-radius: 999px;
+  background: var(--amber);
+  color: #241a02;
+  font-weight: 700;
+  font-size: calc(16px * var(--hud-scale, 1));
+  white-space: nowrap;
+}
+
+.mod-sign-label b {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.mod-sign.at-top .mod-sign-label {
+  top: 0;
+}
+
+.mod-sign.at-top .mod-sign-bar {
+  bottom: auto;
+  top: -3px;
+}
+
+.mod-sign-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--amber);
+  transition: transform 110ms linear;
+}
+
+/* power-ups */
+
+.hud-power {
+  position: absolute;
+  display: flex;
+}
+
+.power-bar {
+  display: flex;
+  flex-direction: column;
+  gap: calc(9px * var(--hud-scale, 1));
+}
+
+.power-slots {
+  display: flex;
+  gap: calc(8px * var(--hud-scale, 1));
+}
+
+.power-slot {
+  --rim: rgba(238, 240, 255, 0.35);
+  position: relative;
+  width: calc(66px * var(--hud-scale, 1));
+  height: calc(66px * var(--hud-scale, 1));
+  padding: 0;
+  border: 0;
+  border-radius: calc(14px * var(--hud-scale, 1));
+  background: rgba(var(--night-rgb), 0.62);
+  color: var(--starlight);
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  isolation: isolate;
+}
+
+/* the ring: how much is left of it, or how far it has come */
+.power-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: calc(3px * var(--hud-scale, 1));
+  background: conic-gradient(var(--rim) calc(var(--ring) * 360deg), rgba(238, 240, 255, 0.13) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.power-slot .ability-icon {
+  position: absolute;
+  left: 50%;
+  top: 41%;
+  width: 46%;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+}
+
+.power-slot.is-ready {
+  --rim: var(--aqua);
+}
+
+.power-slot.is-ready .ability-icon {
+  opacity: 1;
+}
+
+.power-slot.is-acting {
+  --rim: var(--amber);
+  background: rgba(74, 52, 8, 0.85);
+}
+
+.power-slot.is-acting .ability-icon {
+  opacity: 1;
+  color: var(--amber);
+}
+
+.power-slot:hover {
+  background: rgba(52, 46, 104, 0.85);
+}
+
+.power-slot:active .ability-icon {
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.power-name {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 9%;
+  font-size: calc(12px * var(--hud-scale, 1));
+  line-height: 1.1;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  color: #d5daf0;
+}
+
+.power-key {
+  position: absolute;
+  right: calc(-5px * var(--hud-scale, 1));
+  top: calc(-7px * var(--hud-scale, 1));
+  min-width: calc(20px * var(--hud-scale, 1));
+  padding: 0 0.35em;
+  border-radius: 6px;
+  background: #e9eef5;
+  color: var(--night);
+  font-size: calc(13px * var(--hud-scale, 1));
+  font-weight: 700;
+  line-height: calc(20px * var(--hud-scale, 1));
+  text-align: center;
+}
+
+.power-key .glyph {
+  display: block;
+  width: calc(20px * var(--hud-scale, 1));
+}
+
+.power-energy {
+  position: relative;
+  height: calc(9px * var(--hud-scale, 1));
+  border-radius: 5px;
+  background: rgba(var(--night-rgb), 0.62);
+  box-shadow: 0 0 0 1px rgba(238, 240, 255, 0.24);
+  overflow: hidden;
+}
+
+.power-energy-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--blue), var(--aqua));
+  transform-origin: 0 50%;
+  transition: transform 260ms var(--ease-out);
+}
+
+/* what each of the three costs */
+.power-energy > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(var(--night-rgb), 0.85);
+}
+
+/* the last words */
+
+.hud-ending {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  max-width: 96vw;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  /* Its type is measured by the well, whatever the screen. */
+  text-shadow: 0 0 30px rgba(var(--night-rgb), 0.95), 0 2px 6px rgba(var(--night-rgb), 0.9);
+}
+
+.hud-ending-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2.9em;
+  line-height: 1.05;
+}
+
+.hud-ending.tone-lost .hud-ending-title {
+  font-weight: 300;
+}
+
+.hud-ending-detail {
+  font-size: max(1.15em, 16px);
+  font-weight: 600;
+}
+
+.hud-ending.tone-record .hud-ending-detail {
+  color: var(--amber);
+}
+
+.animated .hud-ending-title {
+  animation: ending-in 700ms var(--ease-out) both;
+}
+
+.animated .hud-ending-detail {
+  animation: ending-in 700ms 220ms var(--ease-out) both;
+}
+
+.animated .hud-ending.tone-lost .hud-ending-title {
+  animation-duration: 1200ms;
+}
+
+@keyframes ending-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
 }
 
 /* ----------------------------------------------------------------- pause */

@@ -21,7 +21,7 @@ function setup(): { e: Engine; mouse: MouseControl; sent: GameAction[]; host: Mo
     isPlaying: true,
     playing: () => host.isPlaying,
     columnAt: (x: number) => x / 100,
-    piece: () => (e.active ? { piece: e.active, serial: e.stats.pieces } : null),
+    piece: () => (e.active ? { piece: e.active, serial: e.stats.pieces, columns: e.board.width } : null),
     pending: () => false,
     send: (a: GameAction) => {
       sent.push(a);

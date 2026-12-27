@@ -45,6 +45,7 @@ export interface BlockPut extends CellPos {
 }
 
 interface Running {
+  readonly spec: ModSpec;
   readonly mod: Modifier;
   /** How long it acts in all; -1: until further notice. */
   readonly ms: number;
@@ -128,8 +129,8 @@ export class ModRuntime {
   /** Lets a modifier act, for `ms` or until further notice. A surprise is announced to the player. */
   run(spec: ModSpec, ms = -1, surprise = false): Modifier {
     const mod = createModifier(spec, this);
-    this.running.push({ mod, ms, left: ms, surprise, done: false });
-    if (surprise) this.control.emit({ type: 'modStart', tick: this.tickNow, id: spec.id, ms, surprise });
+    this.running.push({ spec, mod, ms, left: ms, surprise, done: false });
+    if (surprise) this.control.emit({ type: 'modStart', tick: this.tickNow, id: spec.id, spec, ms, surprise });
     mod.begin?.();
     this.refresh();
     return mod;
@@ -639,16 +640,26 @@ export class ModRuntime {
 
   status(): ModStatus {
     const s = emptyStatus();
+    s.turned = this.turned;
     s.pendingRows = this.pendingRows;
     if (this.clock) s.clock = { left: this.clock.left, warn: this.clock.left <= 10_000 };
     if (this.lives) s.lives = { left: this.lives.left, of: this.lives.of };
     if (this.abilities) s.energy = this.abilities.status();
     for (const r of this.running) {
       if (r.done) continue;
-      if (r.surprise) s.acting.push({ id: r.mod.id, left: Math.max(0, r.left), ms: r.ms });
+      if (r.surprise) s.acting.push({ spec: r.spec, left: Math.max(0, r.left), ms: r.ms });
       r.mod.status?.(s);
     }
     return s;
+  }
+
+  /** How high the stack is that can end the game (`Engine.dangerHeight`); null: all of it counts. */
+  dangerHeight(): number | null {
+    for (const r of this.running) {
+      const height = r.done ? undefined : r.mod.height?.();
+      if (height !== undefined) return height;
+    }
+    return null;
   }
 
   /** The state that modifiers add to a game, as numbers. */

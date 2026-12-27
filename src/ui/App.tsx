@@ -5,7 +5,7 @@ import { BRAND } from '../config/branding';
 import { navigate, useApp } from '../app/stores';
 import { getSettings, updateSection, useSettings } from '../settings/store';
 import type { ModeId } from '../game/modes/modes';
-import { getMode, getVariant } from '../game/modes/modes';
+import { cleanVariantId, getMode } from '../game/modes/modes';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
 import { BootScreen, CreditsScreen, HighScoresScreen, LoadingScreen, MainMenu, ModeSelectScreen, ModeSetupScreen, ResultsScreen } from './menus/screens';
@@ -65,8 +65,7 @@ export function App(): ReactNode {
   const start = (): void => {
     const s = getSettings();
     const mode = getMode(s.setup.lastMode);
-    const variantId = getVariant(mode, s.setup.variants[mode.id] ?? mode.defaultVariant).id;
-    shell.startGame({ modeId: mode.id, variantId, stageId: s.setup.stageId });
+    shell.startGame({ modeId: mode.id, variantId: cleanVariantId(mode, s.setup.variants[mode.id]), stageId: shell.worldFor(mode.id) });
   };
 
   return (

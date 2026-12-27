@@ -1,6 +1,6 @@
 import type { Engine } from '../../game/core/engine';
 import type { GameEvent } from '../../game/core/types';
-import { freeFallSeconds } from '../materials/blockMaterial';
+import { freeFallSeconds } from '../../config/timing';
 import { MAX_COLS, MAX_ROWS } from './well';
 
 const LONG_AGO = -1000;

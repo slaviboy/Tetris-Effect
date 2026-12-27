@@ -76,10 +76,11 @@ export function speedBurst(m: ModRuntime, spec: ModSpec): Modifier {
       bursting = !bursting;
       left = bursting ? ms : everyMs;
       m.refresh();
+      m.control.emit(bursting ? { type: 'modStart', tick: m.tickNow, id: 'speedBurst', spec, ms, surprise: false } : { type: 'modEnd', tick: m.tickNow, id: 'speedBurst' });
     },
     status: (s) => {
-      if (bursting) s.acting.push({ id: 'speedBurst', left, ms });
-      else s.gauges.push({ id: 'speedBurst', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs });
+      if (bursting) s.acting.push({ spec, left, ms });
+      else s.gauges.push({ id: 'speedBurst', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs, warnMs });
     },
     state: () => [left, bursting ? 1 : 0],
   };

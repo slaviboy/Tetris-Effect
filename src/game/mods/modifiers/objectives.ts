@@ -1,6 +1,6 @@
 import { paramsOf, type ModSpec } from '../config';
 import type { Modifier } from '../modifier';
-import { LADDER, nextObjective, progressOf, type Objective } from '../objectives';
+import { LADDER, LOW_FROM, nextObjective, progressOf, type Objective } from '../objectives';
 import type { ModRuntime } from '../runtime';
 
 /** Hands out one objective after another, counts it, and rewards it with points and, where there is a clock, with time. */
@@ -42,7 +42,7 @@ export function objectives(m: ModRuntime, spec: ModSpec): Modifier {
     },
     placed: () => {
       pieces++;
-      if (m.board.stackHeight() >= 5) wasHigh = true;
+      if (m.board.stackHeight() >= LOW_FROM) wasHigh = true;
       if (current?.kind === 'noHold' && m.engine.stats.holds !== holds) {
         holds = m.engine.stats.holds;
         progress = 0;
@@ -73,8 +73,8 @@ export function objectives(m: ModRuntime, spec: ModSpec): Modifier {
     },
     status: (s) => {
       if (!current) return;
-      const shown = current.kind === 'low' ? Math.min(current.target, m.board.stackHeight()) : progress;
-      s.objective = { objective: current, progress: Math.min(shown, current.target), index: step, of: set === 'ladder' ? LADDER.length : 0, piecesLeft: current.pieces > 0 ? Math.max(0, current.pieces - pieces) : -1 };
+      const shown = current.kind === 'low' ? m.board.stackHeight() : Math.min(progress, current.target);
+      s.objective = { objective: current, progress: shown, index: step, of: set === 'ladder' ? LADDER.length : 0, piecesLeft: current.pieces > 0 ? Math.max(0, current.pieces - pieces) : -1 };
     },
     state: () => [step, progress, pieces],
   };

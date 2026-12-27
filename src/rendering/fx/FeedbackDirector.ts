@@ -2,15 +2,16 @@ import { AdditiveBlending, Color, InstancedInterleavedBuffer, InstancedMesh, Mes
 import { clamp, exp, float, instancedBufferAttribute, max, mix, mrt, positionGeometry, step, vec3, vec4 } from 'three/tsl';
 import type { Engine } from '../../game/core/engine';
 import type { GameEvent, GoneCell } from '../../game/core/types';
+import { ABILITIES } from '../../game/mods/abilities';
 import { PIECE_TYPES, pieceTypeFromCell } from '../../game/pieces/pieces';
 import { registries } from '../../sdk/registry';
 import type { ClearInfo, EffectContext, StageGameEvent, StagePalette } from '../../sdk/types';
 import type { PiecePalette } from '../../config/palette';
 import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
-import { BLAST_HOLD, blastDelay, clearHold } from '../board/BoardView';
+import { blastDelay, freeFallSeconds, winDelay } from '../../config/timing';
+import { BLAST_HOLD, clearHold } from '../board/BoardView';
 import { cellToWorld, getWell } from '../board/well';
-import { freeFallSeconds } from '../materials/blockMaterial';
 import { emitBlast, emitLanding, flipWell, frameUniforms, placeInWell } from '../shaders/uniforms';
 import { DropBeams } from './DropBeams';
 
@@ -47,6 +48,8 @@ type Rgb = readonly [number, number, number];
 const EMBER: Rgb = [2.6, 0.95, 0.2];
 /** The light of a shield, and of a stack that was cleaned. */
 const AQUA: Rgb = [0.3, 1.9, 1.2];
+/** What infected blocks are full of. */
+const ACID: Rgb = [0.7, 1.9, 0.35];
 
 export interface FeedbackSettings {
   intensity: number;
@@ -163,7 +166,7 @@ export class FeedbackDirector {
     this.ghostsUntil = Math.max(this.ghostsUntil, now + hold + GHOST_FADE);
   }
 
-  private puff(x: number, y: number, z: number, count: number, color: [number, number, number], now: number, opts: { speed?: number; size?: number; up?: number; life?: number; shape?: 'soft' | 'spark' | 'star' } = {}): void {
+  private puff(x: number, y: number, z: number, count: number, color: Rgb, now: number, opts: { speed?: number; size?: number; up?: number; life?: number; shape?: 'soft' | 'spark' | 'star' } = {}): void {
     const n = this.bursts.budget(count * this.settings.intensity);
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2;
@@ -328,7 +331,7 @@ export class FeedbackDirector {
       this.show(events.slice(flip + 1), engine, nowSec + 0.008);
     }
     if (engine) {
-      const danger = engine.board.stackHeight() >= engine.board.visibleRows - 4;
+      const danger = engine.dangerHeight >= engine.board.visibleRows - 4;
       if (danger !== this.dangerActive) {
         this.dangerActive = danger;
         this.onStageEvent?.({ kind: 'danger', active: danger });
@@ -428,7 +431,8 @@ export class FeedbackDirector {
           frameUniforms.clearPulse.value = Math.min(1.6, frameUniforms.clearPulse.value + intensity * 0.8 * frameUniforms.flashLimit.value);
           this.camera.addTrauma(0.12 + intensity * 0.3);
           if (e.lines >= 4 || e.perfectClear || e.spin !== 'none') this.camera.addPush(0.5 + intensity * 0.4);
-          if (e.perfectClear) this.shockwave(this.hex(this.palette.highlight), 30, nowSec, 1);
+          // In a mode that is all perfect clears it would be one ring after another.
+          if (e.perfectClear && !engine?.mods?.has('perfectClear')) this.shockwave(this.hex(this.palette.highlight), 30, nowSec, 1);
           this.onStageEvent?.({ kind: 'clear', lines: e.lines, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack });
           break;
         }
@@ -437,6 +441,9 @@ export class FeedbackDirector {
           break;
         case 'boardReset':
           if (engine) this.dissolveStack(engine, nowSec);
+          break;
+        case 'goal':
+          if (engine) this.winLight(engine, nowSec);
           break;
         case 'gameOver':
           // The stack itself collapses (block material); dust rises where the blocks hit the floor.
@@ -474,6 +481,15 @@ export class FeedbackDirector {
               }
             }
           }
+          break;
+        case 'infect':
+          for (const c of e.cells) {
+            const p = cellToWorld(c.x, c.y);
+            this.puff(p.x, p.y, 0.6, e.spread ? 5 : 12, ACID, now, { speed: 1.4, size: 0.13, up: 0.3, life: 0.5 });
+          }
+          break;
+        case 'ability':
+          if (e.id === 'gravity' && e.state === 'used') this.motes(ABILITIES.gravity.ms, now);
           break;
         case 'garbage':
           this.floorDust(e.blocked ? AQUA : [0.7, 0.75, 1], e.blocked ? 7 : 3, now);
@@ -631,6 +647,70 @@ export class FeedbackDirector {
         const p = cellToWorld(x, y);
         this.puff(p.x, p.y, 0.4, 2, color.map((c) => c * 1.6) as [number, number, number], now + y * 0.02, { speed: 3, size: 0.3, up: 0.5, life: 1.1, shape: 'star' });
       }
+    }
+  }
+
+  /**
+   * A game is won: from the bottom up, row by row, the stack turns white like a clear and goes up as
+   * dust, slowly at first, faster and faster. The world answers as to a great clear.
+   */
+  private winLight(engine: Engine, now: number): void {
+    const b = engine.board;
+    const calm = this.settings.reducedMotion;
+    const hi = this.hex(this.palette.highlight);
+    const height = b.stackHeight();
+    const cells = Math.max(1, b.cells.reduce((sum, c) => sum + (c === 0 ? 0 : 1), 0));
+    const perCell = this.bursts.budget(Math.min(28, 3600 / cells) * (calm ? 0.3 : 1) * this.settings.intensity);
+    for (let y = 0; y < height; y++) {
+      const wait = winDelay(y, height);
+      for (let x = 0; x < b.width; x++) {
+        const cell = b.get(x, y);
+        if (cell === 0) continue;
+        const color = this.cellColor(cell);
+        this.ghost(x, y, color, now + wait, 0.13);
+        const p = cellToWorld(x, y);
+        for (let i = 0; i < perCell; i++) {
+          const white = Math.random() < 0.35;
+          const gain = 1.4 + Math.random() * 1.8;
+          const tint = (k: 0 | 1 | 2): number => (white ? 1 : color[k] * 1.3 + hi[k] * 0.6) * gain;
+          this.bursts.emit(
+            {
+              x: p.x + (Math.random() - 0.5) * 0.95,
+              y: p.y + (Math.random() - 0.5) * 0.9,
+              z: 0.55 + Math.random() * 0.4,
+              vx: (Math.random() - 0.5) * 1.6,
+              vy: (calm ? 0.8 : 1.2) + Math.random() * Math.random() * (calm ? 1.5 : 7),
+              vz: Math.random() * 0.8,
+              r: tint(0),
+              g: tint(1),
+              b: tint(2),
+              size: 0.07 + Math.random() * (Math.random() < 0.1 ? 0.2 : 0.1),
+              life: 0.7 + Math.random() * 1.1,
+              delay: wait + 0.12 + Math.random() * 0.1,
+              gravity: calm ? 0.6 : 3.4,
+              drag: 1.2,
+              shape: 'soft',
+              swirl: calm ? 0.1 : 0.6,
+            },
+            now,
+          );
+        }
+      }
+    }
+    frameUniforms.clearPulse.value = Math.min(1.6, frameUniforms.clearPulse.value + 0.9 * frameUniforms.flashLimit.value);
+    this.onStageEvent?.({ kind: 'clear', lines: 4, intensity: 1.4, spin: false, perfectClear: false, combo: 0, backToBack: false });
+  }
+
+  /** While pieces climb, motes drift up through the well: they show which way things fall. */
+  private motes(ms: number, now: number): void {
+    const { cols, rows } = getWell();
+    const n = this.bursts.budget((this.settings.reducedMotion ? 24 : 90) * this.settings.intensity);
+    for (let i = 0; i < n; i++) {
+      const life = 0.9 + Math.random() * 0.9;
+      this.bursts.emit(
+        { x: (Math.random() - 0.5) * cols, y: -rows / 2 + Math.random() * rows * 0.7, z: 0.2 + Math.random() * 0.8, vx: (Math.random() - 0.5) * 0.3, vy: 3 + Math.random() * 4, vz: 0, r: 0.5, g: 1.5, b: 1.4, size: 0.05 + Math.random() * 0.07, life, delay: Math.random() * Math.max(0, ms / 1000 - life), gravity: -1, drag: 0.3, shape: 'soft', swirl: 0.3 },
+        now,
+      );
     }
   }
 

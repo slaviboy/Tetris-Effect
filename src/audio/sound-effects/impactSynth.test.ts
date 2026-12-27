@@ -1,26 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { IMPACT_CEILING_DB, renderGrains, renderImpact } from './impactSynth';
+import { stereoStats as stats } from './testing';
 import { MATERIAL_PROFILES, resolveMaterialAudio, withOverrides } from './materialAudio';
 
 const SR = 48000;
-
-function stats(s: { left: Float32Array; right: Float32Array }): { peak: number; rms: number; dc: number; nan: boolean } {
-  let peak = 0;
-  let sum = 0;
-  let dc = 0;
-  let nan = false;
-  for (const d of [s.left, s.right]) {
-    for (let i = 0; i < d.length; i++) {
-      const v = d[i]!;
-      if (!Number.isFinite(v)) nan = true;
-      peak = Math.max(peak, Math.abs(v));
-      sum += v * v;
-      dc += v;
-    }
-  }
-  const n = s.left.length * 2;
-  return { peak, rms: Math.sqrt(sum / n), dc: dc / n, nan };
-}
 
 /** Energy in the first `ms` milliseconds relative to the whole sound. */
 function attackShare(s: { left: Float32Array }, ms: number): number {

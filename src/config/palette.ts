@@ -24,6 +24,14 @@ export const HIGH_CONTRAST_PALETTE: PiecePalette = {
   L: '#e69f00',
 };
 
+/** What the colors are called when a mode asks for one. */
+const COLOR_NAMES: Readonly<Record<PieceType, string>> = { I: 'cyan', O: 'yellow', T: 'purple', S: 'green', Z: 'red', J: 'blue', L: 'orange' };
+const HIGH_CONTRAST_NAMES: Readonly<Record<PieceType, string>> = { ...COLOR_NAMES, I: 'light blue', T: 'pink', Z: 'rust' };
+
+export function colorNameOf(piece: PieceType, highContrast: boolean): string {
+  return (highContrast ? HIGH_CONTRAST_NAMES : COLOR_NAMES)[piece];
+}
+
 /** Face glyph per piece for the "piece glyphs" accessibility option. */
 export const PIECE_GLYPHS: Readonly<Record<PieceType, string>> = {
   I: 'bar',

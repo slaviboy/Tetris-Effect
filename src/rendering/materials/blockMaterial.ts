@@ -34,6 +34,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
+import { FREE_FALL } from '../../config/timing';
 import { frameUniforms, type FloatUniform } from '../shaders/uniforms';
 import type { BlockMaterialPreset } from './blockPresets';
 import { buildSurface, type BlockSurface } from './blockSurfaces';
@@ -41,9 +42,6 @@ import { markInlay } from './blockMarks';
 
 /** Floats per instance in the packed buffer: [r, g, b, glyph] [state, dropRows, dropTime, lockTime]. */
 export const BLOCK_STRIDE = 8;
-
-/** Fastest free fall of blocks that lost their footing, cells per second squared. */
-const FREE_FALL = 130;
 
 /**
  * Everything about a block that is a small whole number, in one float: which neighbours it has
@@ -54,10 +52,6 @@ export function packState(ao: number, mark = 0, shift = 0, falls = false): numbe
   return ao + mark * 16 + (Math.max(-8, Math.min(7, shift)) + 8) * 256 + (falls ? 4096 : 0);
 }
 
-/** Seconds a block takes to fall `rows` freely (CPU mirror of the shader). */
-export function freeFallSeconds(rows: number): number {
-  return Math.sqrt((2 * Math.max(0, rows)) / FREE_FALL);
-}
 const HALF = 0.47;
 /** Fraction of block glow that reaches the bloom pass. */
 const BLOOM_SHARE = 0.35;

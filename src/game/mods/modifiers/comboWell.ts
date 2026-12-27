@@ -63,6 +63,10 @@ export function comboWell(m: ModRuntime, spec: ModSpec): Modifier {
       broken();
       return !m.engine.isOver;
     },
+    height: () => {
+      for (let y = m.board.visibleRows - 1; y >= 0; y--) for (let i = 0; i < SHAFT; i++) if (m.board.get(left + i, y) !== EMPTY_CELL) return y + 1;
+      return 0;
+    },
     status: (s) => {
       s.chain = { count, grace: spare };
     },

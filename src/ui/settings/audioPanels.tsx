@@ -219,6 +219,8 @@ const SOUND_GROUPS: readonly { label: string; sounds: readonly [SfxId, string][]
   { label: 'Clears', sounds: [['clear1', 'Single'], ['clear2', 'Double'], ['clear3', 'Triple'], ['clear4', 'Quad'], ['signature', 'World quad answer'], ['tspin', 'Spin'], ['b2b', 'Back-to-back'], ['perfect', 'Perfect clear']] },
   { label: 'Combos', sounds: [['combo', 'Combo 1–2'], ['comboMid', 'Combo 3–5'], ['comboHigh', 'Combo 6+']] },
   { label: 'Moments', sounds: [['levelUp', 'Level up'], ['stageComplete', 'Goal reached'], ['unlock', 'Voyage area cleared'], ['danger', 'Danger'], ['gameOver', 'Game over'], ['pause', 'Pause'], ['resume', 'Resume']] },
+  { label: 'Special modes', sounds: [['squish', 'Jelly landing'], ['wobble', 'Jelly wobble'], ['blast', 'Explosion'], ['flip', 'Well turns over'], ['rumble', 'Rumble'], ['grind', 'Rows push up'], ['slide', 'Slide'], ['crack', 'Blocks crack'], ['infect', 'Infection'], ['purify', 'Healed'], ['target', 'Target hit'], ['objective', 'Task done'], ['missed', 'Task missed'], ['surprise', 'Surprise'], ['warn', 'Warning'], ['tick', 'Last seconds'], ['swap', 'Change of piece']] },
+  { label: 'Power-ups', sounds: [['ability', 'Power-up'], ['abilityReady', 'Ready again'], ['freeze', 'Freeze'], ['slowdown', 'Slow motion']] },
 ];
 
 /** Sound test: the selected world's music and every gameplay sound, one button each. */

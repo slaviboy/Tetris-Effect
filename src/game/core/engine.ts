@@ -134,6 +134,11 @@ export class Engine {
 
   // ------------------------------------------------------------------ queries
 
+  /** How high the stack is that can end the game; walls that belong to a mode do not count. */
+  get dangerHeight(): number {
+    return this.mods?.dangerHeight() ?? this.board.stackHeight();
+  }
+
   get isOver(): boolean {
     return this.phase === 'gameOver' || this.phase === 'complete';
   }

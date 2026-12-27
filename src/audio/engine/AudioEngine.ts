@@ -39,6 +39,9 @@ export interface WeatherVolumes {
 
 const RAMP = 0.04;
 
+/** The music filter all the way open. */
+export const OPEN_HZ = 20_000;
+
 /** Perceptual volume curve (slider 0..1 → gain). */
 export function sliderToGain(v: number): number {
   const x = Math.max(0, Math.min(1, v));
@@ -52,6 +55,7 @@ export class AudioEngine {
   private musicFader!: GainNode;
   private pauseFilter!: BiquadFilterNode;
   private pauseGain!: GainNode;
+  private tone = OPEN_HZ;
   sfx!: GainNode;
   impacts!: GainNode;
   stageFx!: GainNode;
@@ -121,7 +125,7 @@ export class AudioEngine {
     this.musicFader = gain();
     this.pauseFilter = ctx.createBiquadFilter();
     this.pauseFilter.type = 'lowpass';
-    this.pauseFilter.frequency.value = 20000;
+    this.pauseFilter.frequency.value = this.tone;
     this.pauseFilter.Q.value = 0.5;
     this.pauseGain = gain();
     this.sfx = gain();
@@ -236,13 +240,20 @@ export class AudioEngine {
     this.applyVolumes(false);
   }
 
+  /** How bright the music is let through, Hz (power-ups that slow time down let it sink). */
+  setMusicTone(hz: number): void {
+    if (hz === this.tone) return;
+    this.tone = hz;
+    if (this.ctx && !this.ducked) this.pauseFilter.frequency.setTargetAtTime(hz, this.ctx.currentTime, 0.18);
+  }
+
   /** Pause treatment: muffle and lower the music (duck) or silence it. */
   setPaused(paused: boolean, mode: 'duck' | 'stop'): void {
     const ctx = this.ctx;
     if (!ctx) return;
     const t = ctx.currentTime;
     this.ducked = paused;
-    this.pauseFilter.frequency.setTargetAtTime(paused && mode === 'duck' ? 700 : 20000, t, 0.12);
+    this.pauseFilter.frequency.setTargetAtTime(paused && mode === 'duck' ? Math.min(700, this.tone) : this.tone, t, 0.12);
     this.pauseGain.gain.setTargetAtTime(paused ? (mode === 'duck' ? 0.45 : 0) : 1, t, 0.1);
   }
 

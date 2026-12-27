@@ -311,6 +311,7 @@ export class RenderSystem implements GameView {
     this.board.showHold = s.gameplay.showHold;
     this.board.showNext = s.gameplay.showNext;
     this.board.nextCount = s.gameplay.nextCount;
+    this.board.podsSwapped = s.interface.mirrored;
     this.board.lockIndicator = s.gameplay.lockIndicator;
     this.board.shakes = s.camera.eventShake;
     this.board.setBackgroundDim(s.accessibility.backgroundDim);
@@ -393,7 +394,7 @@ export class RenderSystem implements GameView {
     const engine = frame.engine;
     const audio = frame.audio ?? this.idleAudio;
     const sig = this.signals;
-    const dangerTarget = engine ? Math.min(1, Math.max(0, (engine.board.stackHeight() - engine.board.visibleRows + 8) / 6)) : 0;
+    const dangerTarget = engine ? Math.min(1, Math.max(0, (engine.dangerHeight - engine.board.visibleRows + 8) / 6)) : 0;
     sig.danger += (dangerTarget - sig.danger) * Math.min(1, frame.dt * 4);
     sig.combo = engine?.combo ?? -1;
     sig.backToBack = engine && engine.backToBackActive ? engine.backToBackCount : -1;

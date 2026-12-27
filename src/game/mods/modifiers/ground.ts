@@ -93,7 +93,7 @@ export function quake(m: ModRuntime, spec: ModSpec): Modifier {
       left = everyMs;
     },
     status: (s) => {
-      if (everyMs > 0) s.gauges.push({ id: 'quake', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs });
+      if (everyMs > 0) s.gauges.push({ id: 'quake', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs, warnMs });
     },
     state: () => [left],
   };
@@ -122,7 +122,7 @@ export function unstable(m: ModRuntime, spec: ModSpec): Modifier {
       else m.remove(cracked(), 'crumble');
     },
     status: (s) => {
-      s.gauges.push({ id: 'unstable', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs });
+      s.gauges.push({ id: 'unstable', unit: 'ms', value: left, max: everyMs, warn: left <= warnMs, warnMs });
     },
     state: () => [left],
   };

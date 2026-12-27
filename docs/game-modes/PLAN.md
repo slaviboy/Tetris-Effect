@@ -118,7 +118,7 @@ Each stage ends with green tests and at least one commit.
 - [x] 2. All modifiers, objectives and abilities, each with tests
 - [x] 3. The modes, their settings and score tables; a bot plays every one of them to the end
 - [x] 4. Drawing: size of the well, turning, special blocks, darkness, fading, jelly, explosions
-- [ ] 5. HUD, sounds and controls for all of it
+- [x] 5. HUD, sounds and controls for all of it
 - [ ] 6. The mode screen
 - [ ] 7. My modes
 - [ ] 8. Player level, achievements, extras, daily and random challenges, statistics

@@ -73,6 +73,19 @@ const OTHER_NAMES: Partial<Record<ModId, string>> = {
   bonus: 'Triple points',
 };
 
+/** What the ones do that cannot be picked. */
+const OTHER_TEXTS: Partial<Record<ModId, string>> = {
+  noHold: 'Hold does not work.',
+  rush: 'Everything falls nine times as fast.',
+  bonus: 'Every point counts three times.',
+};
+
+/** What a surprise does, in one sentence. */
+export function modText(spec: ModSpec): string {
+  if (spec.id === 'size' && spec.size === 'tiny') return 'Pieces of one to three blocks.';
+  return OTHER_TEXTS[spec.id] ?? MOD_CATALOG.find((m) => m.id === spec.id)?.text ?? '';
+}
+
 /** What a surprise is called on the screen. */
 export function modName(spec: ModSpec | { readonly id: ModId }): string {
   if (spec.id === 'size' && 'size' in spec && spec.size === 'tiny') return 'Tiny pieces';
@@ -81,17 +94,19 @@ export function modName(spec: ModSpec | { readonly id: ModId }): string {
 
 export interface AbilityInfo {
   readonly name: string;
+  /** One word, for the button beside the well. */
+  readonly short: string;
   readonly text: string;
 }
 
 export const ABILITY_INFO: Readonly<Record<AbilityId, AbilityInfo>> = {
-  slow: { name: 'Slow motion', text: 'Pieces fall at a third of their speed for 9 seconds.' },
-  freeze: { name: 'Freeze', text: 'Nothing falls and no clock runs for 5 seconds.' },
-  bomb: { name: 'Bomb', text: 'Your piece becomes a bomb: steer it, drop it, and it clears five by five blocks.' },
-  lineCleaner: { name: 'Line cleaner', text: 'Takes out the row your piece would land on.' },
-  shuffle: { name: 'Shuffle', text: 'Deals the next pieces in a new order.' },
-  gravity: { name: 'Gravity control', text: 'Your piece climbs back up for 4 seconds.' },
-  shield: { name: 'Shield', text: 'No rows from below, no quakes, no infection and no cracks for 20 seconds.' },
-  double: { name: 'Double points', text: 'Everything counts double for 20 seconds.' },
-  clearScreen: { name: 'Clear screen', text: 'Empties the whole well. Takes all your energy.' },
+  slow: { name: 'Slow motion', short: 'Slow', text: 'Pieces fall at a third of their speed for 9 seconds.' },
+  freeze: { name: 'Freeze', short: 'Freeze', text: 'Nothing falls and no clock runs for 5 seconds.' },
+  bomb: { name: 'Bomb', short: 'Bomb', text: 'Your piece becomes a bomb: steer it, drop it, and it clears five by five blocks.' },
+  lineCleaner: { name: 'Line cleaner', short: 'Row', text: 'Takes out the row your piece would land on.' },
+  shuffle: { name: 'Shuffle', short: 'Shuffle', text: 'Deals the next pieces in a new order.' },
+  gravity: { name: 'Gravity control', short: 'Climb', text: 'Your piece climbs back up for 4 seconds.' },
+  shield: { name: 'Shield', short: 'Shield', text: 'No rows from below, no quakes, no infection and no cracks for 20 seconds.' },
+  double: { name: 'Double points', short: 'Double', text: 'Everything counts double for 20 seconds.' },
+  clearScreen: { name: 'Clear screen', short: 'Clear', text: 'Empties the whole well. Takes all your energy.' },
 };
