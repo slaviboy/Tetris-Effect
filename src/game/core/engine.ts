@@ -202,7 +202,7 @@ export class Engine {
     const first = below && below.y < p.y ? this.restCells(below) : NO_CELLS;
     let x = p.x;
     let y = this.dropFrom(p, x, p.y, first);
-    const dir = p.momentum ?? 0;
+    const dir = (p.momentum ?? 0) * this.unit;
     for (let left = p.slide ?? this.mods?.live.slide ?? 0; left > 0 && dir !== 0; left--) {
       if (this.blockedAt(p, x + dir, y, first)) break;
       x += dir;
@@ -573,6 +573,7 @@ export class Engine {
   private toSpawn(p: ActivePiece): void {
     const { width } = this.board;
     p.x = centredColumn(p.type, p.size, width);
+    p.x -= p.x % this.unit;
     p.y = spawnBottom(p.type, p.size, this.rules.spawnRow);
     if (!this.mods?.live.twin) return;
     const half = Math.floor(width / 2);
@@ -580,6 +581,12 @@ export class Engine {
     const near = this.other?.piece;
     const right = near ? this.cellsOf(near).reduce((sum, c) => sum + c.x, 0) / this.cellsOf(near).length < (width - 1) / 2 : false;
     p.x = Math.max(0, Math.min(width - box, centredColumn(p.type, p.size, half, right ? width - half : 0)));
+    p.x -= p.x % this.unit;
+  }
+
+  /** How many cells a step sideways is: two where every piece is a giant. */
+  private get unit(): number {
+    return this.mods?.unit ?? 1;
   }
 
   /** Nothing falls and nothing locks: everything is frozen, or the piece climbs. */
@@ -588,8 +595,9 @@ export class Engine {
     return live !== undefined && (live.frozen || live.rising);
   }
 
-  private shift(dx: number, auto: boolean): boolean {
+  private shift(dir: number, auto: boolean): boolean {
     const p = this.active;
+    const dx = dir * this.unit;
     if (!p || p.slide !== undefined || this.collides(p, dx, 0)) return false;
     p.x += dx;
     if (this.mods) p.momentum = dx > 0 ? 1 : -1;
@@ -603,9 +611,10 @@ export class Engine {
     const p = this.active;
     if (!p || p.slide !== undefined) return;
     let moved = 0;
-    while (!this.collides(p, dir, 0)) {
-      p.x += dir;
-      moved += dir;
+    const dx = dir * this.unit;
+    while (!this.collides(p, dx, 0)) {
+      p.x += dx;
+      moved += dx;
     }
     if (moved !== 0) {
       if (this.mods) p.momentum = moved > 0 ? 1 : -1;
@@ -724,7 +733,7 @@ export class Engine {
   private beginSlide(): boolean {
     const p = this.active;
     const cells = this.mods?.live.slide ?? 0;
-    if (!p || cells === 0 || !p.momentum || p.slide !== undefined || this.collides(p, p.momentum, 0)) return false;
+    if (!p || cells === 0 || !p.momentum || p.slide !== undefined || this.collides(p, p.momentum * this.unit, 0)) return false;
     p.slide = cells;
     this.fall.slideTimer = SLIDE_STEP_MS;
     return true;
@@ -733,7 +742,7 @@ export class Engine {
   private updateSlide(p: ActivePiece): void {
     if (--this.fall.slideTimer > 0) return;
     this.fall.slideTimer = SLIDE_STEP_MS;
-    const dir = p.momentum ?? 0;
+    const dir = (p.momentum ?? 0) * this.unit;
     if (dir === 0 || !p.slide || this.collides(p, dir, 0)) {
       this.lockPiece();
       return;
@@ -825,7 +834,7 @@ export class Engine {
     const tests = kicksFor(p.type, p.size, from, to);
     for (let i = 0; i < tests.length; i++) {
       const [dx, dy] = tests[i] as readonly [number, number];
-      if (!this.collides(p, dx, dy, to)) {
+      if (dx % this.unit === 0 && !this.collides(p, dx, dy, to)) {
         p.rotation = to;
         p.x += dx;
         p.y += dy;

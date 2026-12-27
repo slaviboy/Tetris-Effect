@@ -1,0 +1,14 @@
+import { ABILITY_SLOTS, type AbilityId } from '../../game/mods/abilities';
+
+export interface Loadout {
+  readonly ids: readonly AbilityId[];
+  /** The place that the next one takes when all are full: they take turns. */
+  readonly turn: number;
+}
+
+/** Puts a power-up in or, if it is in already, out. One always stays. */
+export function pickAbility({ ids, turn }: Loadout, id: AbilityId): Loadout {
+  if (ids.includes(id)) return ids.length > 1 ? { ids: ids.filter((x) => x !== id), turn: 0 } : { ids, turn };
+  if (ids.length < ABILITY_SLOTS) return { ids: [...ids, id], turn };
+  return { ids: ids.map((x, i) => (i === turn % ABILITY_SLOTS ? id : x)), turn: (turn + 1) % ABILITY_SLOTS };
+}

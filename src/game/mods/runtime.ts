@@ -6,10 +6,11 @@ import { shapeCells, shapeOf } from '../pieces/shapes';
 import { Rng } from '../random/rng';
 import type { SpinKind } from '../scoring/scoring';
 import { Abilities } from './abilities';
-import { BOMB_KINDS, MARK, type BombKind, type ModId, type ModsConfig, type ModSpec } from './config';
+import { BOMB_KINDS, MARK, paramsOf, type BombKind, type ModId, type ModsConfig, type ModSpec } from './config';
 import { addFlags, emptyStatus, noFlags, type Clear, type LiveFlags, type Modifier, type ModStatus } from './modifier';
 import { createModifier } from './registry';
 import { TakeTurns } from './modifiers/takeTurns';
+import { rubble } from './modifiers/wells';
 
 /** Its own stream of random numbers, so that the pieces come in the same order with and without modifiers. */
 const SALT = 0x3a7d51c9;
@@ -72,6 +73,11 @@ export const BLAST: Readonly<Record<BombKind, readonly (readonly [number, number
  */
 export class ModRuntime {
   readonly rng: Rng;
+  /**
+   * How many cells wide and high a block is: two in a well where every piece is a giant. Everything
+   * in it moves, slips and breaks by whole blocks then, and no gap is left that nothing fits into.
+   */
+  readonly unit: 1 | 2;
   /** Everything the acting modifiers switched on, put together. */
   live: LiveFlags = noFlags();
   /** The well stands on its head / is seen in a mirror. */
@@ -104,6 +110,7 @@ export class ModRuntime {
     private readonly config: ModsConfig,
   ) {
     this.rng = new Rng((engine.seed ^ SALT) >>> 0);
+    this.unit = !config.atOnce && engine.rules.boardWidth % 2 === 0 && config.list.some((s) => s.id === 'size' && paramsOf('size', s).size === 'giant') ? 2 : 1;
     this.controls = config.controls ?? 'screen';
     this.abilities = config.abilities && config.abilities.length > 0 ? new Abilities(this, config.abilities) : null;
     this.turns = config.atOnce && config.atOnce > 0 ? new TakeTurns(this, config.list, config.atOnce) : null;
@@ -307,8 +314,9 @@ export class ModRuntime {
       if (!BOMB_KINDS[mark]) continue;
       if (mark === MARK.bombBig) this.lit.push(c);
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
-        const other = { x: c.x + dx, y: c.y + dy };
-        if (BOMB_KINDS[this.board.markAt(other.x, other.y)]) this.lit.push(c, other);
+        for (const other of this.blockAt(c.x + dx * this.unit, c.y + dy * this.unit)) {
+          if (BOMB_KINDS[this.board.markAt(other.x, other.y)]) this.lit.push(c, other);
+        }
       }
     }
     return cells;
@@ -334,10 +342,8 @@ export class ModRuntime {
     // The list grows while it is worked through: a bomb within reach of another goes off as well.
     for (const bomb of bombs) {
       const cells: GoneCell[] = [];
-      for (const [dx, dy] of BLAST[bomb.kind]) {
-        const x = bomb.x + dx;
-        const y = bomb.y + dy;
-        if (!board.inBounds(x, y) || board.get(x, y) === EMPTY_CELL) continue;
+      for (const { x, y } of this.reach(bomb)) {
+        if (board.get(x, y) === EMPTY_CELL) continue;
         light(x, y, bomb.order + 1);
         if (inRows.has(y)) continue;
         cells.push({ x, y, cell: board.get(x, y), mark: board.markAt(x, y) });
@@ -348,6 +354,12 @@ export class ModRuntime {
     }
     const n = this.blasted.length;
     if (n > 0) this.reward('explosion', n * 30 * this.engine.level * (1 + (bombs.length - 1) / 2), n);
+  }
+
+  /** The cells a bomb destroys. Among giants it takes whole blocks, and a thrown one is no bigger than the others. */
+  private reach(bomb: CellPos & { readonly kind: BombKind }): CellPos[] {
+    const blast = BLAST[bomb.kind === 'big' && this.unit > 1 ? 'square' : bomb.kind];
+    return blast.flatMap(([dx, dy]) => this.blockAt(bomb.x + dx * this.unit, bomb.y + dy * this.unit));
   }
 
   /** The rows are out and the stack came down: what hangs over a crater falls, soft and sticky stacks settle. */
@@ -459,22 +471,45 @@ export class ModRuntime {
     return out;
   }
 
+  /** The cells of the block at a place: that cell, or all four of a giant block. Nothing outside the well. */
+  blockAt(x: number, y: number): CellPos[] {
+    const { unit, board } = this;
+    if (unit === 1) return board.inBounds(x, y) ? [{ x, y }] : [];
+    const left = x - (((x % unit) + unit) % unit);
+    const bottom = y - (((y % unit) + unit) % unit);
+    const cells: CellPos[] = [];
+    for (let dy = 0; dy < unit; dy++) for (let dx = 0; dx < unit; dx++) if (board.inBounds(left + dx, bottom + dy)) cells.push({ x: left + dx, y: bottom + dy });
+    return cells;
+  }
+
+  /** Columns of blocks in the well. */
+  get columns(): number {
+    return this.board.width / this.unit;
+  }
+
   countMark(mark: number): number {
     let n = 0;
     for (const m of this.board.marks) if (m === mark) n++;
     return n;
   }
 
-  /** Pushes rows up from below, each with one gap. */
+  /** Rows of blocks to begin a game with, three gaps in ten. */
+  rubble(rows: number): void {
+    const { unit, columns } = this;
+    const blocks = rubble(this.rng, columns, Math.max(2, rows / unit), Math.max(1, Math.round(columns * 0.3)));
+    this.put(unit === 1 ? blocks : blocks.flatMap((b) => this.blockAt(b.x * unit, b.y * unit).map((c) => ({ ...c, cell: b.cell }))), 'place');
+  }
+
+  /** Pushes rows up from below, each with a gap one block wide; the gaps are given in columns of blocks. */
   raise(gaps: readonly number[]): void {
-    const { board } = this;
-    const n = gaps.length;
+    const { board, unit } = this;
+    const n = gaps.length * unit;
     if (n === 0) return;
     const w = board.width;
     board.cells.copyWithin(n * w, 0, (board.height - n) * w);
     board.marks.copyWithin(n * w, 0, (board.height - n) * w);
     for (let y = 0; y < n; y++) {
-      for (let x = 0; x < w; x++) board.set(x, y, x === gaps[y] ? EMPTY_CELL : GARBAGE_CELL);
+      for (let x = 0; x < w; x++) board.set(x, y, Math.floor(x / unit) === gaps[Math.floor(y / unit)] ? EMPTY_CELL : GARBAGE_CELL);
     }
     this.control.emit({ type: 'garbage', tick: this.tickNow, rows: n, blocked: false });
     this.control.boardChanged(false);
@@ -605,8 +640,9 @@ export class ModRuntime {
     this.moved(moves, 'fall');
   }
 
-  /** Lets single cells sag, lowest first, at most `rows` each. Changes the list in place. */
-  sag(cells: CellPos[], rows: number): void {
+  /** Lets single cells sag, lowest first, by at most so many blocks each. Changes the list in place. */
+  sag(cells: CellPos[], blocks: number): void {
+    const rows = blocks * this.unit;
     const moves: { x: number; from: number; to: number }[] = [];
     cells.sort((a, b) => a.y - b.y || a.x - b.x);
     cells.forEach((c, i) => {

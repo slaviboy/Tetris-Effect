@@ -3,10 +3,11 @@ import { defineConfig } from '@playwright/test';
 /**
  * E2E tests run against a `vite build --mode test` bundle (debug hooks enabled) using the
  * installed Google Chrome so the real GPU (WebGPU / WebGL 2) is available.
- * Set PW_DEV=1 to test against the dev server instead.
+ * Set PW_DEV=1 to test against the dev server instead, and PW_PORT=<n> to serve this copy of the
+ * project on a port of its own while another copy is being tested on the usual one.
  */
 const useDev = process.env.PW_DEV === '1';
-const port = useDev ? 5173 : 4174;
+const port = Number(process.env.PW_PORT) || (useDev ? 5173 : 4174);
 
 export default defineConfig({
   testDir: './e2e',
@@ -29,7 +30,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chrome' }],
   webServer: {
-    command: useDev ? 'npm run dev' : 'npm run build:test && npx vite preview --mode test --outDir dist-test',
+    command: useDev ? `npm run dev -- --port ${port}` : `npm run build:test && npx vite preview --mode test --outDir dist-test --port ${port} --strictPort`,
     port,
     reuseExistingServer: true,
     timeout: 240_000,

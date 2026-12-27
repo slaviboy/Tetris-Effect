@@ -219,6 +219,55 @@ export function ChoiceRow<T extends string | number>(
   );
 }
 
+/**
+ * A row whose choices all stand beside each other: left and right move between them, a press takes the
+ * next one, and the pointer picks. For few choices with short names; `ChoiceRow` holds the others.
+ */
+export function SegmentRow<T extends string>(
+  props: RowProps & { value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void },
+): ReactNode {
+  const at = Math.max(0, props.options.findIndex((o) => o.value === props.value));
+  const take = (i: number): void => {
+    const next = props.options[i];
+    if (next && i !== at) props.onChange(next.value);
+  };
+  const ref = useNavAdjust<HTMLDivElement>((d) => take(Math.min(props.options.length - 1, Math.max(0, at + d))));
+  return (
+    <div
+      ref={ref}
+      className="segment-row"
+      role="radiogroup"
+      tabIndex={0}
+      aria-label={props.label}
+      data-focusable
+      data-nav-adjust
+      data-testid={props.testId}
+      onClick={() => take((at + 1) % props.options.length)}
+      onMouseEnter={hoverFocus}
+    >
+      <span className="segment-label">{props.label}</span>
+      <span className="segments">
+        {props.options.map((o, i) => (
+          <span
+            key={o.value}
+            role="radio"
+            aria-checked={i === at}
+            className="segment"
+            data-choice={o.value}
+            onClick={(e) => {
+              e.stopPropagation();
+              take(i);
+            }}
+          >
+            {o.label}
+          </span>
+        ))}
+      </span>
+      {props.description ? <span className="segment-desc">{props.description}</span> : null}
+    </div>
+  );
+}
+
 /** Horizontal tab strip; L/R (tabPrev/tabNext) handled by the parent scope. */
 export function Tabs<T extends string>(props: { tabs: readonly { id: T; label: string }[]; value: T; onChange: (id: T) => void }): ReactNode {
   return (

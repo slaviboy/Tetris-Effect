@@ -38,7 +38,7 @@ test.describe('level creator', () => {
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 20_000 }).toBe('running');
     expect(await hooks<string>(page, 'h.shell.stageManager.activeId')).toBe('the-abyss');
     await expect.poll(() => hooks<string | null>(page, 'h.shell.currentTrackId'), { timeout: 15_000 }).toMatch(/silver-schools/);
-    expect(await hooks<string | null>(page, 'h.shell.renderSystem.blockOverride')).toBe('marble');
+    expect(await hooks<string | null>(page, 'h.shell.renderSystem.gameLook.design')).toBe('marble');
 
     // Back in the setup, the world can be played as it is again.
     await page.evaluate(() => (window as unknown as { __GAME__: { shell: { quitToMenu: () => void } } }).__GAME__.shell.quitToMenu());
@@ -48,6 +48,6 @@ test.describe('level creator', () => {
     await expect(page.getByTestId('setup-world')).not.toContainText('Your level');
     await page.getByTestId('setup-start').click();
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 20_000 }).toBe('running');
-    expect(await hooks<string | null>(page, 'h.shell.renderSystem.blockOverride')).toBeNull();
+    expect(await hooks<string | null>(page, 'h.shell.renderSystem.gameLook.design')).toBeNull();
   });
 });

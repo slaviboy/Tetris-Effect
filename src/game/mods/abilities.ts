@@ -127,7 +127,7 @@ export class Abilities {
       case 'lineCleaner': {
         const y = this.targetRow();
         if (y === null) return false;
-        const cells = Array.from({ length: board.width }, (_, x) => ({ x, y }));
+        const cells = Array.from({ length: board.width / mods.unit }, (_, column) => mods.blockAt(column * mods.unit, y)).flat();
         const gone = mods.remove(cells, 'ability', true);
         this.salvage(gone);
         return true;

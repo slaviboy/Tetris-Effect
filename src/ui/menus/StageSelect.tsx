@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
+import { pickWorld } from '../../app/modeWorlds';
 import { goBack, toast } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import type { Progress } from '../../storage/repositories';
@@ -68,9 +69,13 @@ export interface WorldChoice {
   readonly cancel: () => void;
 }
 
-/** What every way of choosing a world does. Every world is always open: nothing has to be unlocked. */
+/**
+ * What every way of choosing a world does, for the mode that is being set up. Every world is always
+ * open: nothing has to be unlocked.
+ */
 export function useWorldChoice(): WorldChoice {
-  const selected = useSettings((s) => s.setup.stageId);
+  const mode = useSettings((s) => s.setup.lastMode);
+  const selected = shell.worldFor(mode);
   const [focusId, setFocusId] = useState(selected);
   return {
     selected,
@@ -84,12 +89,12 @@ export function useWorldChoice(): WorldChoice {
         toast(`${info.manifest?.name ?? info.id} is unavailable: ${info.errors.join('; ')}`, 'warning', 6000);
         return;
       }
-      updateSection('setup', { stageId: info.id });
+      updateSection('setup', pickWorld(getSettings().setup, mode, info.id));
       shell.browse(info.id, true);
       goBack();
     },
     cancel: () => {
-      shell.browse(getSettings().setup.stageId, true);
+      shell.browse(selected, true);
       goBack();
     },
   };

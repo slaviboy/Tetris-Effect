@@ -8,7 +8,10 @@ import type { ModeId } from '../game/modes/modes';
 import { cleanVariantId, getMode } from '../game/modes/modes';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
-import { BootScreen, CreditsScreen, HighScoresScreen, LoadingScreen, MainMenu, ModeSelectScreen, ModeSetupScreen, ResultsScreen } from './menus/screens';
+import { HighScoresScreen } from './menus/HighScores';
+import { BootScreen, CreditsScreen, LoadingScreen, MainMenu, ResultsScreen } from './menus/screens';
+import { ModeCards } from './modes/ModeCards';
+import { ModeSetup } from './modes/ModeSetup';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { WorldChooser } from './menus/WorldChooser';
 import { VoyageScreen } from './menus/VoyageScreen';
@@ -62,9 +65,11 @@ export function App(): ReactNode {
     navigate('setup');
   };
 
-  const start = (): void => {
+  /** Begins a game with what is set for the mode. */
+  const start = (id: ModeId): void => {
+    updateSection('setup', { lastMode: id });
     const s = getSettings();
-    const mode = getMode(s.setup.lastMode);
+    const mode = getMode(id);
     shell.startGame({ modeId: mode.id, variantId: cleanVariantId(mode, s.setup.variants[mode.id]), stageId: shell.worldFor(mode.id) });
   };
 
@@ -73,8 +78,8 @@ export function App(): ReactNode {
       <WorldBackdrop />
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}
-      {screen === 'modes' ? <ModeSelectScreen onPick={pickMode} /> : null}
-      {screen === 'setup' ? <ModeSetupScreen modeId={lastMode} onStart={start} /> : null}
+      {screen === 'modes' ? <ModeCards onPick={pickMode} onPlay={start} /> : null}
+      {screen === 'setup' ? <ModeSetup modeId={lastMode} onStart={() => start(lastMode)} /> : null}
       {screen === 'stages' ? <WorldChooser /> : null}
       {screen === 'voyage' ? <VoyageScreen /> : null}
       {screen === 'musicRoom' ? <MusicRoom /> : null}

@@ -305,18 +305,11 @@ kbd {
   gap: 2px;
 }
 
-.setup-desc,
-.setup-best {
+.setup-desc {
   color: var(--haze);
   margin: 4px 0;
   max-width: 50ch;
   line-height: 1.5;
-}
-
-.setup-best strong {
-  color: var(--starlight);
-  font-family: var(--font-display);
-  font-weight: 400;
 }
 
 .setup-actions {

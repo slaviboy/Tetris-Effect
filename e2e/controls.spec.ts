@@ -10,8 +10,8 @@ test.describe('controls and controllers', () => {
     // A free key: assigned directly.
     await page.getByTestId('bind-keyboard-hardDrop-0').click();
     await expect(page.getByTestId('capture-prompt')).toBeVisible();
-    await page.keyboard.press('KeyW');
-    await expect.poll(() => hooks<string[]>(page, 'h.getSettings().keyboard.hardDrop')).toEqual(['KeyW']);
+    await page.keyboard.press('KeyG');
+    await expect.poll(() => hooks<string[]>(page, 'h.getSettings().keyboard.hardDrop')).toEqual(['KeyG']);
 
     // A key used by another action: swap.
     await page.getByTestId('bind-keyboard-hold-0').click();
@@ -33,13 +33,13 @@ test.describe('controls and controllers', () => {
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-start').click();
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 15_000 }).toBe('running');
-    await page.keyboard.press('KeyW');
+    await page.keyboard.press('KeyG');
     await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.stats.pieces')).toBe(1);
 
     // Persisted across a reload; defaults restore everything.
     await page.reload();
     await page.getByTestId('boot-start').click();
-    expect(await hooks<string[]>(page, 'h.getSettings().keyboard.hardDrop')).toEqual(['KeyW']);
+    expect(await hooks<string[]>(page, 'h.getSettings().keyboard.hardDrop')).toEqual(['KeyG']);
     await page.getByTestId('menu-settings').click();
     await page.getByRole('tab', { name: 'Controls', exact: true }).click();
     await page.getByTestId('bindings-reset').click();

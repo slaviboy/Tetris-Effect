@@ -1,8 +1,9 @@
 import type { CellPos } from '../../core/types';
+import { EMPTY_CELL } from '../../pieces/pieces';
 import { MARK, paramsOf, type ModSpec } from '../config';
 import type { Modifier } from '../modifier';
 import type { ModRuntime } from '../runtime';
-import { rubble, shuffled } from './wells';
+import { shuffled } from './wells';
 
 /** One infected block hands it on this often, ms. */
 const SPREAD_MS = 7000;
@@ -21,8 +22,11 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
   let spread = SPREAD_MS;
   let infected = 0;
 
+  /** Cells of infected blocks as blocks: a giant one has four. */
+  const blocks = (cells: number): number => Math.ceil(cells / (m.unit * m.unit));
+
   const count = (): void => {
-    infected = m.countMark(MARK.infected);
+    infected = blocks(m.countMark(MARK.infected));
     if (infected >= limit) m.control.lose('infected');
   };
 
@@ -30,13 +34,19 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
     if (cells.length > 0) m.control.emit({ type: 'infect', tick: m.tickNow, spread: spreading, cells: cells.map(({ x, y }) => ({ x, y })) });
   };
 
+  /** Infects the block at a place; returns its cells. */
+  const mark = ({ x, y }: CellPos): CellPos[] => {
+    const cells = m.blockAt(x, y).filter((c) => m.board.get(c.x, c.y) !== EMPTY_CELL && m.board.markAt(c.x, c.y) === MARK.none);
+    for (const c of cells) m.board.setMark(c.x, c.y, MARK.infected);
+    return cells;
+  };
+
   const infect = (n: number): void => {
     const healthy = shuffled(m.rng, m.filled().filter((c) => (c.mark ?? 0) === 0));
     // Spread over as many rows as there are, so that one clear never heals a whole wave by luck.
     const rows = new Set<number>();
     const chosen = [...healthy.filter((c) => !rows.has(c.y) && rows.add(c.y)), ...healthy].slice(0, n);
-    for (const c of chosen) m.board.setMark(c.x, c.y, MARK.infected);
-    tell(chosen, false);
+    tell(chosen.flatMap(mark), false);
   };
 
   const nextWave = (): void => {
@@ -46,7 +56,7 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
     const n = Math.min(7, 2 + Math.floor(wave / 2));
     // An almost empty well has nothing to infect: the wave brings its own blocks.
     const filled = m.filled().length;
-    if (filled < n + 8) m.raise(Array.from({ length: 2 }, () => m.rng.nextInt(m.board.width)));
+    if (filled < n + 8) m.raise(Array.from({ length: 2 }, () => m.rng.nextInt(m.columns)));
     infect(n);
     count();
   };
@@ -54,7 +64,7 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
   return {
     id: 'infection',
     begin: () => {
-      m.put(rubble(m.rng, m.board.width, 4, 3), 'place');
+      m.rubble(4);
       nextWave();
     },
     tick: () => {
@@ -69,14 +79,11 @@ export function infection(m: ModRuntime, spec: ModSpec): Modifier {
         m.rng,
         m.filled().filter((c) => (c.mark ?? 0) === 0 && ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).some(([dx, dy]) => m.board.markAt(c.x + dx, c.y + dy) === MARK.infected)),
       )[0];
-      if (next) {
-        m.board.setMark(next.x, next.y, MARK.infected);
-        tell([next], true);
-      }
+      if (next) tell(mark(next), true);
       count();
     },
     cleared: (clear) => {
-      const healed = clear.gone.filter((c) => c.mark === MARK.infected).length;
+      const healed = blocks(clear.gone.filter((c) => c.mark === MARK.infected).length);
       if (healed === 0) return;
       m.reward('infected', healed * 120 * m.engine.level, healed);
       count();

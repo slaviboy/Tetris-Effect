@@ -12,7 +12,7 @@ const ENDLESS_LOCK_CURVE = [
 ];
 
 /** In Master there is no falling to watch, only the time to place a piece, and it shrinks. */
-const MASTER_LOCK_CURVE = [
+export const MASTER_LOCK_CURVE = [
   { level: 1, lockDelayMs: 560 },
   { level: 4, lockDelayMs: 480 },
   { level: 8, lockDelayMs: 410 },

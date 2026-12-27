@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useProgress } from '../../app/progressStore';
 import { discoverStages, type StageInfo } from '../../stages/registry';
 import type { StageProgress } from '../../storage/repositories';
@@ -9,75 +9,17 @@ import { useNavScope } from '../navigation/useNavScope';
 import { KeyCap } from './MenuScreen';
 import { StageArt, orderedStages, useWorldChoice } from './StageSelect';
 import { usePicture } from './WorldBackdrop';
+import { Icon, REST_MS, bring, toneOf, useOverflow, useRested } from './cards';
 import { anyOther, groupsOf, type WorldGroup } from './themes';
-
-/** While the player runs along the cards the picture behind waits this long for them to stop. */
-const REST_MS = 90;
 
 /** The tab the player used last: whoever chose a desert finds the deserts again. */
 let lastTab: WorldGroup['id'] = 'all';
 
-const ICONS = {
-  star: <path fill="currentColor" d="M10 1.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.6 7.7l5.8-.8z" />,
-  play: <path fill="currentColor" d="M5 2.8v14.4L17 10z" />,
-  note: <path fill="currentColor" d="M7 3.5l9-2v11.2a2.8 2.8 0 1 1-1.8-2.6V5.6L8.8 6.8v8.1A2.8 2.8 0 1 1 7 12.3z" />,
-  shuffle: (
-    <path
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      d="M2.4 5.6h2.9c1.7 0 2.8.7 3.7 2.1l2 3.2c.9 1.4 2 2.1 3.7 2.1h2.7M2.4 13h2.9c1.2 0 2.1-.4 2.9-1.2M12 6.8c.8-.8 1.6-1.2 2.7-1.2h2.7M15 3l2.6 2.6L15 8.2M15 10.4l2.6 2.6-2.6 2.6"
-    />
-  ),
-} as const;
-
-function Icon(props: { name: keyof typeof ICONS }): ReactNode {
-  return (
-    <svg className="cards-icon" viewBox="0 0 20 20" aria-hidden>
-      {ICONS[props.name]}
-    </svg>
-  );
-}
-
-/** The value once it has stood still for a while. */
-function useRested<T>(value: T, ms: number): T {
-  const [rested, setRested] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setRested(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, ms]);
-  return rested;
-}
-
 /** So many worlds stand in so many columns, larger than in the full grid; more of them fill it as it comes. */
 const columnsFor = (worlds: number): number | undefined => (worlds <= 4 ? 2 : worlds <= 6 ? 3 : undefined);
 
-/** Whether an element holds more than it shows, also after it or its content has changed. */
-function useOverflow(ref: RefObject<HTMLElement | null>, content: unknown): boolean {
-  const [over, setOver] = useState(false);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const look = (): void => setOver(el.scrollHeight > el.clientHeight + 1);
-    look();
-    const observer = new ResizeObserver(look);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref, content]);
-  return over;
-}
-
-/** Brings a card to the middle of its grid. */
-function bring(card: HTMLElement, behavior: ScrollBehavior): void {
-  const grid = card.parentElement;
-  grid?.scrollTo({ top: card.offsetTop - (grid.clientHeight - card.offsetHeight) / 2, behavior });
-}
-
 const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 const nameOf = (info: StageInfo): string => info.manifest?.name ?? info.id;
-const toneOf = (info: StageInfo): CSSProperties => ({ '--accent': info.manifest?.palette.accent ?? '#6e8bff', '--ground': info.manifest?.palette.fog ?? '#120f2a' }) as CSSProperties;
 
 function Tile(props: { info: StageInfo; record: StageProgress | undefined; chosen: boolean; current: boolean; onLook: () => void; onChoose: () => void }): ReactNode {
   const { info, record, current } = props;

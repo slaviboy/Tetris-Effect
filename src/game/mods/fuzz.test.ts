@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { Engine } from '../core/engine';
 import { GAME_ACTIONS, type GameAction, type GameEvent } from '../core/types';
 import { Rng } from '../random/rng';
-import { makeRules } from '../rules/rules';
+import { makeRules, type RuleConfig } from '../rules/rules';
 import { simulateReplay, type ReplayEntry } from '../simulation/replay';
 import { ENGINE_VERSION } from '../core/engine';
 import { DEFAULT_HANDLING } from '../core/types';
 import { playWithBot } from '../testing/play';
 import { ABILITY_IDS } from './abilities';
+import { MOD_CATALOG } from './catalog';
 import { MOD_IDS, type ModSpec, type ModsConfig } from './config';
 
 /** What has to be true at any moment, whatever the modifiers do. */
@@ -27,8 +28,8 @@ function check(e: Engine): void {
 }
 
 /** Random keys, recorded like a real game. */
-function record(mods: ModsConfig, seed: number, ms: number): { engine: Engine; entries: ReplayEntry[]; events: GameEvent[] } {
-  const rules = makeRules({ mods, startLevel: 5, rotation180: true, lineClearDelayMs: 150 });
+function record(mods: ModsConfig, seed: number, ms: number, more: Partial<RuleConfig> = {}): { engine: Engine; entries: ReplayEntry[]; events: GameEvent[] } {
+  const rules = makeRules({ mods, startLevel: 5, rotation180: true, lineClearDelayMs: 150, ...more });
   const engine = new Engine({ rules, seed });
   const rng = new Rng(seed ^ 99);
   const entries: ReplayEntry[] = [];
@@ -77,6 +78,45 @@ describe('every modifier', () => {
     check(engine);
     expect(engine.isOver || pieces >= 60).toBe(true);
     expect(pieces).toBeGreaterThan(id === 'comboWell' ? 3 : 8);
+  });
+});
+
+describe('a well of giants', () => {
+  /** Every block is two by two cells, whole or not there at all. */
+  const whole = (e: Engine): void => {
+    for (let y = 0; y < e.board.height - 1; y += 2) {
+      for (let x = 0; x < e.board.width; x += 2) {
+        const cells = [e.board.get(x, y), e.board.get(x + 1, y), e.board.get(x, y + 1), e.board.get(x + 1, y + 1)];
+        if (cells.some((c) => c !== 0) !== cells.every((c) => c !== 0)) throw new Error(`half a block at ${x}, ${y}, tick ${e.tick}`);
+      }
+    }
+  };
+
+  it.each(MOD_CATALOG.map((m) => m.id).filter((id) => id !== 'size'))('keeps its blocks whole with %s', (id) => {
+    const mods: ModsConfig = { list: [{ id: 'size', size: 'giant' }, { id } as ModSpec], abilities: ['bomb', 'lineCleaner', 'gravity'] };
+    for (const seed of [4, 5]) {
+      const { engine } = record(mods, seed, 45_000, { boardWidth: 14, visibleRows: 24, spawnRow: 24, topOut: 'clearBoard' });
+      whole(engine);
+      playWithBot(engine, 25);
+      whole(engine);
+    }
+  });
+
+  it('moves, turns and slides by whole blocks', () => {
+    const engine = new Engine({ rules: makeRules({ boardWidth: 12, mods: { list: [{ id: 'size', size: 'giant' }, { id: 'slippery', cells: 2 }] } }), seed: 3 });
+    engine.start();
+    for (const action of ['moveLeft', 'rotateCW', 'moveRight', 'moveRight', 'rotateCCW'] as const) {
+      engine.press(action);
+      engine.release(action);
+      expect(Math.min(...engine.activeCells().map((c) => c.x)) % 2).toBe(0);
+    }
+    engine.press('hardDrop');
+    engine.drainEvents();
+    engine.advanceTo(engine.tick + 400);
+    const slides = engine.drainEvents().filter((e) => e.type === 'slide');
+    // The wall stops it after one block.
+    expect(slides.map((s) => s.dx)).toEqual([2]);
+    whole(engine);
   });
 });
 

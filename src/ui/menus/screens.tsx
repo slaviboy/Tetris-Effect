@@ -3,22 +3,16 @@ import { shell } from '../../app/GameShell';
 import { goBack, navigate, useApp } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import { timeCounts } from '../../app/ending';
-import { MODES, getMode, getVariant, highScoreKey, rankingOf, variantLabel, type ModeId } from '../../game/modes/modes';
-import { getSettings, updateSection, useSettings } from '../../settings/store';
-import type { HighScoreEntry } from '../../storage/repositories';
-import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
-import { formatDate, formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
+import { getMode, variantLabel } from '../../game/modes/modes';
+import { MenuItem, MenuList } from '../components/controls';
+import { formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { useNavScope } from '../navigation/useNavScope';
 import { BRAND } from '../../config/branding';
 import { useLatest } from '../useLatest';
-import { getCampaign, getStage } from '../../stages/registry';
-import { PracticeOptions } from './PracticeOptions';
-import { StageArt, orderedStages } from './StageSelect';
+import { getStage } from '../../stages/registry';
 import { useChosenWorld, usePicture } from './WorldBackdrop';
-import { hoverFocus } from '../navigation/hoverFocus';
-import { activeLevel } from '../../app/levels';
 import { VRMenuItem } from '../vr/VRControls';
 
 function useHints(extra: readonly { keys: string; label: string }[] = []): readonly { keys: string; label: string }[] {
@@ -82,112 +76,24 @@ export function MainMenu(): ReactNode {
   );
 }
 
-// ----------------------------------------------------------------------------- modes
-
-export function ModeSelectScreen(props: { onPick: (id: ModeId) => void }): ReactNode {
-  const hints = useHints();
-  const last = useSettings((s) => s.setup.lastMode);
-  const modes = MODES.filter((m) => m.id !== 'voyage');
-  return (
-    <MenuScreen title="Play" onBack={() => goBack()} testId="mode-select" footer={<ControlHints hints={hints} />}>
-      <MenuList>
-        {modes.map((m) => (
-          <MenuItem key={m.id} label={m.name} description={m.description} onSelect={() => props.onPick(m.id)} autoFocus={m.id === last} testId={`mode-${m.id}`} />
-        ))}
-      </MenuList>
-    </MenuScreen>
-  );
-}
-
-/** The chosen world as a card; opens world selection. */
-function WorldRow(): ReactNode {
-  const stageId = useSettings((s) => s.setup.stageId);
-  const level = useSettings(activeLevel);
-  const stages = orderedStages();
-  if (stages.length === 0) return null;
-  const info = getStage(level?.stageId ?? stageId) ?? stages[0];
-  const m = info?.manifest;
-  return (
-    <>
-      <button type="button" className="setup-world" data-focusable onClick={() => navigate('stages')} onMouseEnter={hoverFocus} data-testid="setup-world">
-        <StageArt info={info} className="setup-world-art" />
-        <span className="setup-world-text">
-          <span className="setup-world-label">{level ? 'Your level' : 'World'}</span>
-          <span className="setup-world-name">{level ? level.name : (m?.name ?? stageId)}</span>
-          <span className="setup-world-desc">{level ? `In ${m?.name ?? level.stageId}. Change world` : 'Change world'}</span>
-        </span>
-      </button>
-      {level ? (
-        <Button onClick={() => updateSection('setup', { levelId: '' })} testId="setup-clear-level">
-          Play {m?.name ?? 'the world'} as it is
-        </Button>
-      ) : null}
-    </>
-  );
-}
+// ----------------------------------------------------------------------------- loading
 
 export function LoadingScreen(): ReactNode {
   const loading = useApp((s) => s.loading);
   // The world being entered, until it is there.
   usePicture(loading ? getStage(loading.stageId) : null);
+  const mode = loading?.modeId ? getMode(loading.modeId) : null;
+  // One thing worth knowing while there is time to read it; another one with every game.
+  const [tip] = useState(() => mode?.tips[Math.floor(Math.random() * mode.tips.length)]);
   return (
     <div className="loading-screen" data-testid="loading-screen" role="status">
-      <p className="loading-kicker">Entering</p>
+      <p className="loading-kicker">{mode ? mode.name : 'Entering'}</p>
       <h1 className="loading-title">{loading?.label ?? ''}</h1>
       <div className="loading-bar" aria-hidden>
         <span style={{ width: `${Math.round((loading?.progress ?? 0) * 100)}%` }} />
       </div>
+      {tip ? <p className="loading-tip">{tip}</p> : null}
     </div>
-  );
-}
-
-export function ModeSetupScreen(props: { modeId: ModeId; onStart: () => void }): ReactNode {
-  const hints = useHints();
-  const mode = getMode(props.modeId);
-  const variants = useSettings((s) => s.setup.variants);
-  const variantId = getVariant(mode, variants[mode.id] ?? mode.defaultVariant).id;
-  const [best, setBest] = useState<HighScoreEntry | null>(null);
-  useEffect(() => {
-    void shell.highScores.top(highScoreKey(mode.id, variantId), rankingOf(mode), 1).then((t) => setBest(t[0] ?? null));
-  }, [mode, variantId]);
-  const variant = getVariant(mode, variantId);
-  return (
-    <MenuScreen
-      title={mode.name}
-      subtitle={mode.tagline}
-      onBack={() => goBack()}
-      testId="mode-setup"
-      footer={<ControlHints hints={hints} />}
-    >
-      <div className="setup-rows">
-        {mode.stageSelectable ? <WorldRow /> : null}
-        {mode.id === 'practice' ? <PracticeOptions /> : null}
-        {mode.variants.length > 1 ? (
-          <ChoiceRow
-            label="Rules"
-            description={variant.description}
-            value={variantId}
-            options={mode.variants.map((v) => ({ value: v.id, label: v.label }))}
-            onChange={(v) => updateSection('setup', { variants: { ...getSettings().setup.variants, [mode.id]: v } })}
-            testId="setup-variant"
-          />
-        ) : mode.id === 'practice' ? null : (
-          <p className="setup-desc">{mode.description}</p>
-        )}
-        {best ? (
-          <p className="setup-best">
-            Best: <strong>{mode.metric === 'time' ? formatTime(best.timeMs) : formatScore(best.score)}</strong> on {formatDate(best.date)}
-          </p>
-        ) : mode.metric !== 'none' ? (
-          <p className="setup-best">No record yet — this run sets it.</p>
-        ) : null}
-      </div>
-      <div className="setup-actions">
-        <Button tone="primary" onClick={props.onStart} autoFocus testId="setup-start">
-          Start
-        </Button>
-      </div>
-    </MenuScreen>
   );
 }
 
@@ -232,64 +138,9 @@ export function ResultsScreen(): ReactNode {
       <MenuList className="results-actions">
         <MenuItem label="Play again" onSelect={() => shell.restart()} autoFocus testId="results-retry" />
         {r.replayId ? <MenuItem label="Watch replay" onSelect={() => void shell.watchReplay(r.replayId as string, r.stageId)} testId="results-replay" /> : null}
+        {r.voyage ? null : <MenuItem label="Another mode" onSelect={() => shell.quitToMenu('modes')} testId="results-modes" />}
         <MenuItem label="Main menu" onSelect={() => shell.quitToMenu()} testId="results-menu" />
       </MenuList>
-    </MenuScreen>
-  );
-}
-
-// ----------------------------------------------------------------------------- high scores
-
-export function HighScoresScreen(): ReactNode {
-  const campaign = getCampaign('voyage').campaign;
-  const ranked = MODES.flatMap((m) => {
-    if (m.metric === 'none') return [];
-    if (m.id === 'voyage') {
-      // One table per start area and difficulty.
-      return (campaign?.areas ?? []).flatMap((a) => m.variants.map((v) => ({ mode: m, variant: { ...v, id: `${v.id}@${a.id}`, label: `${a.name}, ${v.label}` } })));
-    }
-    return m.variants.map((v) => ({ mode: m, variant: v }));
-  });
-  const [index, setIndex] = useState(0);
-  const [loaded, setLoaded] = useState<{ key: string; list: HighScoreEntry[] } | null>(null);
-  const current = ranked[index] ?? ranked[0]!;
-  const key = highScoreKey(current.mode.id, current.variant.id);
-  const entries = loaded?.key === key ? loaded.list : null;
-  const hints = useHints([{ keys: 'Q / E', label: 'Change table' }]);
-  useEffect(() => {
-    void shell.highScores.top(key, rankingOf(current.mode)).then((list) => setLoaded({ key, list }));
-  }, [key, current.mode]);
-  const step = (d: number): void => setIndex((i) => (i + d + ranked.length) % ranked.length);
-  return (
-    <MenuScreen title="High scores" onBack={() => goBack()} onTab={step} wide testId="highscores-screen" footer={<ControlHints hints={hints} />}>
-      <ChoiceRow
-        label="Table"
-        value={index}
-        options={ranked.map((r, i) => ({ value: i, label: `${r.mode.name}: ${r.variant.label}` }))}
-        onChange={setIndex}
-        testId="highscores-table"
-      />
-      {entries === null ? (
-        <p className="menu-note">Loading…</p>
-      ) : entries.length === 0 ? (
-        <p className="menu-note">No runs recorded yet. Play {current.mode.name} to set the first one.</p>
-      ) : (
-        <ol className="score-table" data-testid="highscores-list">
-          {entries.map((e, i) => (
-            <li key={e.id}>
-              <span className="rank">{i + 1}</span>
-              <span className="primary">{current.mode.metric === 'time' ? formatTime(e.timeMs) : formatScore(e.score)}</span>
-              <span className="secondary">{e.lines} lines, level {e.level}</span>
-              <span className="secondary">{formatDate(e.date)}</span>
-              {e.replayId ? (
-                <Button onClick={() => void shell.watchReplay(e.replayId as string, e.stageId)}>Replay</Button>
-              ) : (
-                <span />
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
     </MenuScreen>
   );
 }

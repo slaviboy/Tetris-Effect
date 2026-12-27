@@ -90,6 +90,12 @@ export class WellMotion {
   private mirrorTo = false;
   private wasTurning = false;
 
+  /** Moves the well of the game, or another one that is kept somewhere else (the small ones in the menus). */
+  constructor(
+    private readonly well: () => Well = getWell,
+    private readonly change: (to: Partial<Well>) => void = setWell,
+  ) {}
+
   /** Stands the way the engine says, at once. */
   reset(turned: boolean, mirrored: boolean, turning: boolean): void {
     this.z = this.z0 = this.z1 = turned ? Math.PI : 0;
@@ -97,8 +103,8 @@ export class WellMotion {
     this.turnedAt = this.flippedAt = -1000;
     this.mirrorTo = mirrored;
     this.wasTurning = turning;
-    this.size = cellSize(current, turning);
-    setWell({ mirrored });
+    this.size = cellSize(this.well(), turning);
+    this.change({ mirrored });
   }
 
   /** The well turns over: about its middle, always the same way round. */
@@ -139,14 +145,14 @@ export class WellMotion {
     }
     this.wasTurning = turning;
 
-    const size = cellSize(current, turning);
+    const size = cellSize(this.well(), turning);
     this.size = Math.abs(size - this.size) < 0.0005 ? size : this.size + (size - this.size) * (1 - Math.exp(-dt / 0.18));
 
     const f = Math.min(1, Math.max(0, (now - this.flippedAt) / MIRROR_SECONDS));
     const over = smooth(f);
     this.y = f >= 1 ? 0 : over < 0.5 ? over * Math.PI : (over - 1) * Math.PI;
-    if (over >= 0.5 && current.mirrored !== this.mirrorTo) {
-      setWell({ mirrored: this.mirrorTo });
+    if (over >= 0.5 && this.well().mirrored !== this.mirrorTo) {
+      this.change({ mirrored: this.mirrorTo });
       return true;
     }
     return false;

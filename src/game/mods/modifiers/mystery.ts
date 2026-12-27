@@ -55,7 +55,8 @@ export function mystery(m: ModRuntime, spec: ModSpec): Modifier {
       if (left === 1 && !busy()) m.warn('mystery', 0);
       if (left > 0 || busy()) return 0;
       left = everyPieces;
-      if (bag.length === 0) bag = shuffled(m.rng, SURPRISES);
+      // Where all pieces are giants already, another size would only leave gaps that nothing fits into.
+      if (bag.length === 0) bag = shuffled(m.rng, m.unit > 1 ? SURPRISES.filter((s) => s.spec.id !== 'size') : SURPRISES);
       const next = bag.pop() as Surprise;
       // What acts at once still needs a name on the screen for a moment.
       acting = m.run(next.spec, next.time === 0 ? 2500 : Math.round((ms * next.time) / 100), true);

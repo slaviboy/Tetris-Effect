@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { useApp, useHud } from '../../app/stores';
+import { useHud } from '../../app/stores';
 import { colorNameOf, paletteFor } from '../../config/palette';
 import { ABILITY_INFO, modName, modText } from '../../game/mods/catalog';
 import type { AbilitySlot, ModGauge, ModStatus } from '../../game/mods/modifier';
 import { gaugeText, objectiveText, progressText, seconds, warningText } from '../../game/mods/words';
 import type { PieceType } from '../../game/pieces/pieces';
 import { shapeCells } from '../../game/pieces/shapes';
-import { controlLabel } from '../../input/mappings/bindings';
 import { useSettings } from '../../settings/store';
 import { AbilityIcon } from '../components/AbilityIcon';
 import { Glyph } from '../components/Glyph';
+import { useAbilityKeys } from '../hints';
 
 /** Blocks of a piece, small, in its color. */
 export function MiniPiece(props: { type: PieceType; color: string }): ReactNode {
@@ -161,20 +161,12 @@ function PowerSlot(props: { slot: AbilitySlot; index: number; energy: number; hi
 /** Energy, and the three power-ups that live on it. */
 export function PowerBar(props: { energy: NonNullable<ModStatus['energy']> }): ReactNode {
   const { value, max, slots } = props.energy;
-  const device = useApp((s) => s.device);
-  const family = useApp((s) => s.padFamily);
-  const keyboard = useSettings((s) => s.keyboard);
-  const gamepad = useSettings((s) => s.gamepad);
-  const hintOf = (i: number): string => {
-    const action = (['ability1', 'ability2', 'ability3'] as const)[i];
-    const control = action ? (device === 'gamepad' ? gamepad : keyboard)[action][0] : undefined;
-    return control ? controlLabel(control, family) : '';
-  };
+  const keys = useAbilityKeys();
   return (
     <div className="power-bar" data-testid="power-bar">
       <div className="power-slots">
         {slots.map((slot, i) => (
-          <PowerSlot key={slot.id} slot={slot} index={i} energy={value} hint={hintOf(i)} />
+          <PowerSlot key={slot.id} slot={slot} index={i} energy={value} hint={keys[i] ?? ''} />
         ))}
       </div>
       <div className="power-energy" role="meter" aria-label="Energy" aria-valuemin={0} aria-valuemax={max} aria-valuenow={value}>

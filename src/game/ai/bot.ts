@@ -29,13 +29,15 @@ interface Start {
   readonly y: number;
   readonly rotation: Rotation;
   readonly size?: PieceSize;
+  /** Cells a step sideways is. */
+  readonly step: number;
   /** Another piece in the air: this one can neither pass through it nor be dropped onto it. */
   readonly around?: readonly CellPos[];
 }
 
 /** Reachable final (rotation, x, y) states via rotate-then-shift-then-drop, with their action lists. */
 function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rotation; x: number; y: number; actions: GameAction[] }[] {
-  const { size, around = [] } = start;
+  const { size, step, around = [] } = start;
   const hits = (rotation: Rotation, x: number, y: number): boolean => board.collidesCells(shapeCells(type, rotation, size), x, y) || meets(rotation, x, y);
   const meets = (rotation: Rotation, x: number, y: number): boolean => around.length > 0 && shapeCells(type, rotation, size).some((c) => around.some((o) => o.x === x + c.x && o.y === y + c.y));
   const results: { rotation: Rotation; x: number; y: number; actions: GameAction[] }[] = [];
@@ -51,7 +53,7 @@ function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rot
     let ok = true;
     for (const delta of plan.deltas) {
       const to = rotateState(rotation, delta);
-      const kick = kicksFor(type, size, rotation, to).find(([dx, dy]) => !hits(to, x + dx, y + dy));
+      const kick = kicksFor(type, size, rotation, to).find(([dx, dy]) => dx % step === 0 && !hits(to, x + dx, y + dy));
       if (!kick) {
         ok = false;
         break;
@@ -75,8 +77,8 @@ function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rot
           }
         }
         if (dir === 0) break;
-        if (hits(rotation, cx + dir, y)) break;
-        cx += dir;
+        if (hits(rotation, cx + dir * step, y)) break;
+        cx += dir * step;
         moves.push(dir < 0 ? 'moveLeft' : 'moveRight');
       }
     }
@@ -169,18 +171,21 @@ export function choosePlacement(engine: Engine, considerHold = true): Placement 
   if (!active || active.slide !== undefined) return null;
   const live = engine.mods?.live;
   const around = engine.companion ? engine.cellsOf(engine.companion) : [];
-  const current = bestFor(engine.board, active.type, { x: active.x, y: active.y, rotation: active.rotation, size: active.size, around }, false);
+  const step = engine.mods?.unit ?? 1;
+  const current = bestFor(engine.board, active.type, { x: active.x, y: active.y, rotation: active.rotation, size: active.size, step, around }, false);
   // With two pieces in the air Hold is another key, and some modifiers take it away.
   const canHold = considerHold && engine.rules.holdEnabled && !engine.holdUsed && !live?.noHold && !live?.twin && active.size !== 'single';
   const alt = canHold ? (engine.hold ?? engine.preview(1)[0]) : undefined;
   let chosen = current;
   if (alt) {
     const size = live && live.size !== 'normal' ? live.size : undefined;
+    const middle = centredColumn(alt, size, engine.board.width);
     const altStart = {
-      x: centredColumn(alt, size, engine.board.width),
+      x: middle - (middle % step),
       y: spawnBottom(alt, size, engine.rules.spawnRow) - (engine.rules.spawnDrop ? 1 : 0),
       rotation: 0 as Rotation,
       size,
+      step,
     };
     if (!engine.board.collidesCells(shapeCells(alt, 0, size), altStart.x, altStart.y)) {
       const held = bestFor(engine.board, alt, altStart, true);

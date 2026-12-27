@@ -33,7 +33,8 @@ test('plays a complete Sprint session to the results screen and records it', asy
   await page.getByTestId('mode-sprint').click();
   await expect(page.getByTestId('mode-setup')).toBeVisible();
   // Choose the 20-line variant.
-  while (!(await page.getByTestId('setup-variant').innerText()).includes('20 Lines')) await page.getByTestId('setup-variant').click();
+  await page.getByTestId('setup-variant').getByText('20 Lines').click();
+  await expect(page.getByTestId('setup-variant').locator('[aria-checked="true"]')).toHaveText('20 Lines');
   await page.getByTestId('setup-start').click();
   await expect(page.getByTestId('hud')).toBeVisible();
   await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 15_000 }).toBe('running');
@@ -62,7 +63,8 @@ test('plays a complete Sprint session to the results screen and records it', asy
   await expect(page.getByTestId('results-screen')).toBeVisible();
   await page.getByTestId('results-menu').click();
   await page.getByTestId('menu-highscores').click();
-  while (!(await page.getByTestId('highscores-table').innerText()).includes('Sprint: 20 Lines')) await page.getByTestId('highscores-table').click();
+  await page.getByTestId('scores-sprint').click();
+  await expect(page.locator('.scores-table')).toContainText('20 Lines');
   await expect(page.getByTestId('highscores-list').locator('li')).toHaveCount(1);
 });
 

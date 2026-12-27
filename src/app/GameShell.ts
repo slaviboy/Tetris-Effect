@@ -5,7 +5,7 @@ import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
 import { GAME_ACTIONS } from '../game/core/types';
-import { getMode, highScoreKey, rankingOf, usesPower, type ModeId } from '../game/modes/modes';
+import { cleanVariantId, getMode, highScoreKey, rankingOf, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
 import type { ActionEvent } from '../input/types';
@@ -46,6 +46,7 @@ import type { FileTrackMeta } from '../audio/music-director/tracks';
 import { TrackRotation } from '../audio/music-director/trackRotation';
 import { activeLevel, levelBlocks, levelMusic } from './levels';
 import { describeEnding, verdictOf } from './ending';
+import { rulesFromSettings } from './gameRules';
 import { worldFor } from './modeWorlds';
 import { nextShown } from '../game/mods/modifiers/pieces';
 import { timeLeft } from '../game/simulation/clock';
@@ -492,12 +493,12 @@ export class GameShell {
   }
 
   /** Ensures a stage is on screen before play, showing the loading screen while it builds. */
-  private async ensureStage(stageId: string): Promise<void> {
+  private async ensureStage(stageId: string, modeId?: ModeId): Promise<void> {
     const manager = this.stageManager;
     if (!manager || manager.isShown(stageId)) return;
     const info = getStage(stageId);
     if (!info?.available) return;
-    const report = (progress: number): void => appStore.setState({ loading: { stageId, label: info.manifest?.name ?? stageId, progress } });
+    const report = (progress: number): void => appStore.setState({ loading: { stageId, label: info.manifest?.name ?? stageId, progress, modeId } });
     report(0);
     navigate('loading', true);
     this.building = true;
@@ -683,7 +684,7 @@ export class GameShell {
     const musicChoice = (level && level.stageId === options.stageId ? levelMusic(level) : null) ?? getSettings().setup.music;
     const look = getMode(options.modeId).look;
     this.renderSystem?.setGameLook((level && level.stageId === options.stageId ? levelBlocks(level) : null) ?? look.blocks ?? null, look.pieceColors);
-    await this.ensureStage(options.stageId);
+    await this.ensureStage(options.stageId, options.modeId === 'voyage' ? undefined : options.modeId);
     const stageInfo = getStage(options.stageId);
     const manifest = stageInfo?.manifest;
     // Free play with world music: the world's tracks take turns, one game each (the first game
@@ -701,7 +702,7 @@ export class GameShell {
     const config: SessionConfig = {
       ...options,
       handling: handlingFromSettings(s),
-      rules: { ...this.rulesForMode(options.modeId, options.variantId), ...voyageRules },
+      rules: { ...rulesFromSettings(s, options.modeId, options.variantId), ...voyageRules },
     };
     const session = new GameSession(config);
     session.heldAtStart = () => this.heldGameActions();
@@ -752,28 +753,6 @@ export class GameShell {
   /** The world a mode is played in now: the player's pick for it, its home, or the one chosen for play in general. */
   worldFor(modeId: ModeId): string {
     return worldFor(getSettings().setup, modeId, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
-  }
-
-  /** What the settings add to a mode's own rules: the power-ups that go along, and Practice as a whole. */
-  private rulesForMode(modeId: ModeId, variantId: string): SessionConfig['rules'] {
-    const s = getSettings();
-    const base: SessionConfig['rules'] = { rotation180: s.gameplay.rotation180, ...(usesPower(modeId, variantId) ? { mods: { list: [], abilities: s.setup.loadout } } : {}) };
-    if (modeId !== 'practice') return base;
-    const p = s.practice;
-    return {
-      ...base,
-      gravity: p.gravityMode === 'none' ? { kind: 'fixed', gravity: 0 } : p.gravityMode === 'custom' ? { kind: 'fixed', gravity: Math.round((1 << 24) / p.msPerRow) } : { kind: 'guideline' },
-      startLevel: p.level,
-      lockResetMode: p.lockMode,
-      lockDelayMs: p.lockDelayMs,
-      areMs: p.areMs,
-      lineClearDelayMs: p.lineClearDelayMs,
-      previewCount: p.previewCount,
-      holdEnabled: p.holdMode !== 'off',
-      infiniteHold: p.holdMode === 'infinite',
-      randomizer: p.randomizer === 'drill' ? { kind: 'drill', pieces: p.drillPieces } : { kind: p.randomizer },
-      allSpin: p.allSpin,
-    };
   }
 
   togglePause(): void {
@@ -845,10 +824,11 @@ export class GameShell {
     }, wait * 1000);
   }
 
-  quitToMenu(): void {
+  /** Leaves the game for the main menu, or for the modes with the main menu behind them. */
+  quitToMenu(to: 'main' | 'modes' = 'main'): void {
     if (this.session && this.session.status !== 'finished') void this.finishSession('quit', false);
     this.endSessionView();
-    navigate('main', true);
+    appStore.setState({ screen: to, history: to === 'main' ? [] : ['main'] });
   }
 
   practiceUndo(): void {
@@ -1139,7 +1119,7 @@ export class GameShell {
         if (mode === 'voyage') {
           const area = getCampaign('voyage').campaign?.areas[0];
           if (area) this.startGame({ modeId: 'voyage', variantId: `standard@${area.id}`, stageId: area.legs[0]?.stage ?? '', voyage: { areaId: area.id, difficulty: 'standard' } });
-        } else this.startGame({ modeId: mode, variantId: s.setup.variants[mode] ?? getMode(mode).defaultVariant, stageId: this.worldFor(mode) });
+        } else this.startGame({ modeId: mode, variantId: cleanVariantId(getMode(mode), s.setup.variants[mode]), stageId: this.worldFor(mode) });
       },
       pause: () => this.pause(),
       resume: () => this.resume(),

@@ -24,3 +24,14 @@ export function useTabLabels(): { prev: string; next: string } {
   const controls = pad ? MENU_PAD : MENU_KEYS;
   return { prev: controlLabel(controls.tabPrev[0] ?? '', family), next: controlLabel(controls.tabNext[0] ?? '', family) };
 }
+
+/** What the three power-ups are on, for the device the player is currently using. */
+export function useAbilityKeys(): readonly string[] {
+  const pad = useApp((s) => s.device) === 'gamepad';
+  const family = useApp((s) => s.padFamily);
+  const bindings = useSettings((s) => (pad ? s.gamepad : s.keyboard));
+  return (['ability1', 'ability2', 'ability3'] as const).map((action) => {
+    const control = bindings[action][0];
+    return control ? controlLabel(control, family) : '';
+  });
+}

@@ -9,21 +9,21 @@ export function garbage(m: ModRuntime, spec: ModSpec): Modifier {
   const { everyMs, fastestMs, stepMs } = paramsOf('garbage', spec);
   let left = everyMs;
   let sent = 0;
-  let gap = m.rng.nextInt(m.board.width);
+  let gap = m.rng.nextInt(m.columns);
   let sameGap = 4;
   let held = false;
   return {
     id: 'garbage',
     begin: () => {
       // As a surprise (no period) two rows come once.
-      if (everyMs === 0) m.pendingRows += 2;
+      if (everyMs === 0) m.pendingRows += 2 * m.unit;
     },
     tick: () => {
       if (everyMs === 0) return;
       if (--left > 0) return;
       sent++;
       left = Math.max(fastestMs, everyMs - sent * stepMs);
-      m.pendingRows++;
+      m.pendingRows += m.unit;
     },
     cleared: () => {
       held = true;
@@ -32,15 +32,15 @@ export function garbage(m: ModRuntime, spec: ModSpec): Modifier {
       const wait = held;
       held = false;
       if (wait || m.pendingRows === 0) return 0;
-      const rows = Math.min(4, m.pendingRows);
+      const rows = Math.min(4, m.pendingRows - (m.pendingRows % m.unit));
       m.pendingRows -= rows;
       if (m.live.shield) {
         m.control.emit({ type: 'garbage', tick: m.tickNow, rows, blocked: true });
         return 0;
       }
-      const gaps = Array.from({ length: rows }, () => {
+      const gaps = Array.from({ length: rows / m.unit }, () => {
         if (--sameGap <= 0) {
-          gap = (gap + 1 + m.rng.nextInt(m.board.width - 1)) % m.board.width;
+          gap = (gap + 1 + m.rng.nextInt(m.columns - 1)) % m.columns;
           sameGap = 2 + m.rng.nextInt(4);
         }
         return gap;
@@ -64,15 +64,19 @@ export function quake(m: ModRuntime, spec: ModSpec): Modifier {
 
   const strike = (): void => {
     if (m.live.shield) return;
-    const occupied = Array.from({ length: Math.min(m.board.stackHeight(), m.board.visibleRows) }, (_, y) => y).filter((y) => !m.board.isRowEmpty(y));
+    const { unit, board } = m;
+    // Rows of blocks: two rows of cells slip together among giants.
+    const rowsOf = (row: number): number[] => Array.from({ length: unit }, (_, i) => row * unit + i);
+    const occupied = Array.from({ length: Math.ceil(Math.min(board.stackHeight(), board.visibleRows) / unit) }, (_, row) => row).filter((row) => rowsOf(row).some((y) => !board.isRowEmpty(y)));
     const shifts: { y: number; dx: number }[] = [];
-    for (const y of shuffled(m.rng, occupied).slice(0, rows)) {
-      const dx = m.rng.nextInt(2) === 0 ? -1 : 1;
-      m.shiftRow(y, dx);
+    for (const row of shuffled(m.rng, occupied).slice(0, rows)) {
+      const dx = m.rng.nextInt(2) === 0 ? -unit : unit;
+      const ys = rowsOf(row);
+      for (const y of ys) m.shiftRow(y, dx);
       // A row that would slip into a falling piece stays.
-      const hits = m.control.falling().some((p) => m.engine.cellsOf(p).some((c) => c.y === y && m.board.get(c.x, c.y) !== EMPTY_CELL));
-      if (hits) m.shiftRow(y, -dx);
-      else shifts.push({ y, dx });
+      const hits = m.control.falling().some((p) => m.engine.cellsOf(p).some((c) => ys.includes(c.y) && board.get(c.x, c.y) !== EMPTY_CELL));
+      if (hits) for (const y of ys) m.shiftRow(y, -dx);
+      else shifts.push(...ys.map((y) => ({ y, dx })));
     }
     m.control.emit({ type: 'rowShift', tick: m.tickNow, shifts });
     m.control.boardChanged(false);
@@ -113,7 +117,9 @@ export function unstable(m: ModRuntime, spec: ModSpec): Modifier {
     tick: () => {
       if (left > 0) left--;
       if (left === warnMs) {
-        for (const c of shuffled(m.rng, m.filled().filter((b) => (b.mark ?? 0) === 0)).slice(0, blocks)) m.board.setMark(c.x, c.y, MARK.cracked);
+        for (const { x, y } of shuffled(m.rng, m.filled().filter((b) => (b.mark ?? 0) === 0)).slice(0, blocks)) {
+          for (const c of m.blockAt(x, y)) if (m.board.get(c.x, c.y) !== EMPTY_CELL && m.board.markAt(c.x, c.y) === MARK.none) m.board.setMark(c.x, c.y, MARK.cracked);
+        }
         m.warn('unstable', warnMs);
       }
       if (left > 0 || m.busy) return;
@@ -130,7 +136,8 @@ export function unstable(m: ModRuntime, spec: ModSpec): Modifier {
 
 /** A clear takes the rows beside it along when they are nearly full, and those the next ones. */
 export function chainReaction(m: ModRuntime, spec: ModSpec): Modifier {
-  const { filled, most } = paramsOf('chainReaction', spec);
+  const { filled, most: mostBlocks } = paramsOf('chainReaction', spec);
+  const most = mostBlocks * m.unit;
   const enough = Math.ceil((filled * m.board.width) / 10);
   /** Seams the last clear left: a row fell onto another there. */
   let seams: number[] = [];

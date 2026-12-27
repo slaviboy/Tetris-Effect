@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { getMode, getVariant } from '../../game/modes/modes';
+import { variantLabel } from '../../game/modes/modes';
 import { formatTime } from '../format';
 import { useNavScope } from '../navigation/useNavScope';
 
@@ -31,7 +31,7 @@ export function ReplayControls(): ReactNode {
   return (
     <div className="replay-bar" data-nav-scope ref={ref} data-testid="replay-bar">
       <span className="replay-title">
-        Replay: {r.mode.name}, {getVariant(getMode(r.mode.id), r.replay.variantId).label}
+        Replay: {r.mode.name}, {variantLabel(r.mode, r.replay.variantId)}
       </span>
       <span className="replay-progress" aria-hidden>
         <span ref={bar} />
