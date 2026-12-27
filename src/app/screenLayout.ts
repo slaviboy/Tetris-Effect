@@ -41,9 +41,9 @@ const LOW_CELL = 24;
 const LEAST_SCALE = 0.72;
 /** Higher than this for its width, a screen has the pieces above the well: beside it they would make it narrow. */
 const TALL = 0.8;
-/** At full size, from the top of a tall screen: the numbers, and what the mode shows under them. */
+/** At full size, from the top of a tall screen: the numbers, and what the mode shows under them, or some air. */
 const NUMBERS = 54;
-const PANEL = [0, 35, 62] as const;
+const PANEL = [9, 35, 62] as const;
 /** The three power-ups with their energy under them, and the air round them. */
 const POWER = 84;
 const POWER_AIR = 14;

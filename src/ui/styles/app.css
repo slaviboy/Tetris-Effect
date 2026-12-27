@@ -862,8 +862,12 @@ kbd {
   line-height: 1.05;
 }
 
+/* A whole sentence is set in lines, within the well; a very narrow one lets it out a little. */
 .callout-detail {
+  max-width: calc(max(var(--well, 260px), var(--unit, 26px) * 8) - var(--unit, 26px) * 0.8);
   font-size: calc(15px * var(--hud-scale, 1));
+  line-height: 1.25;
+  text-wrap: balance;
   color: var(--haze);
 }
 

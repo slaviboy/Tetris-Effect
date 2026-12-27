@@ -39,7 +39,7 @@ describe('the layout of a screen', () => {
     const notch = screenLayout(screen(390, 844, { safe: { top: 47, right: 0, bottom: 34, left: 0 } }));
     expect(notch.insets.top).toBeCloseTo(plain.insets.top + 47);
     expect(notch.insets.bottom).toBeCloseTo(34);
-    expect(screenLayout(screen(390, 844, { panel: 1 })).insets.top).toBeGreaterThan(plain.insets.top + 25);
+    expect(screenLayout(screen(390, 844, { panel: 1 })).insets.top).toBeGreaterThan(plain.insets.top + 20);
     expect(screenLayout(screen(390, 844, { panel: 2 })).insets.top).toBeGreaterThan(plain.insets.top + 45);
     const power = screenLayout(screen(390, 844, { power: true }));
     expect(power.insets.bottom).toBeGreaterThan(80);
