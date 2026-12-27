@@ -52,7 +52,8 @@ const WIDEST_BUTTON = 118;
 /** A thumb needs this much. */
 const LEAST_BUTTON = 44;
 export const PAD_GAP = 8;
-const REPLAY_BAR = { tall: 148, low: 60 } as const;
+/** What the controls of a replay take from the bottom. In a window they float; a part of their room is air the well has there anyway. */
+const REPLAY_BAR = { tall: 148, low: 60, wide: 60 } as const;
 
 const clamp = (v: number, min: number, max: number): number => Math.min(max, Math.max(min, v));
 
@@ -76,7 +77,7 @@ export function screenLayout(s: Screen): ScreenLayout {
   return {
     tall: false,
     low,
-    insets: low && s.replay ? { ...NO_EDGES, bottom: REPLAY_BAR.low } : NO_EDGES,
+    insets: s.replay ? { ...NO_EDGES, bottom: low ? REPLAY_BAR.low : REPLAY_BAR.wide } : NO_EDGES,
     scale: size * s.hud,
     pad: s.buttons === null ? null : { width: button, height: button },
   };

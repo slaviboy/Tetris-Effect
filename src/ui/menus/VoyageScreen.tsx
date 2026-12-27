@@ -6,9 +6,9 @@ import { getMode, getVariant, highScoreKey } from '../../game/modes/modes';
 import { planVoyage, VOYAGE_DIFFICULTIES, type Campaign, type VoyageDifficulty } from '../../stages/campaign';
 import { getCampaign, getStage } from '../../stages/registry';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
-import { ChoiceRow, MenuList } from '../components/controls';
+import { Button, ChoiceRow, MenuList } from '../components/controls';
 import { formatScore } from '../format';
-import { useConfirmBackLabels } from '../hints';
+import { useConfirmBackLabels, useTouch } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { StageArt } from './StageSelect';
 import { hoverFocus } from '../navigation/hoverFocus';
@@ -45,7 +45,8 @@ function AreaDetails(props: { campaign: Campaign; area: Area | undefined; diffic
 
 /**
  * Voyage: choose a difficulty and an area to start from; the run continues to the final world.
- * Every area is always open as a starting point.
+ * Every area is always open as a starting point. A press or a click on it sets out; a tap shows what
+ * is in it first, for a finger cannot rest on it to see that.
  */
 export function VoyageScreen(): ReactNode {
   const info = getCampaign('voyage');
@@ -54,6 +55,7 @@ export function VoyageScreen(): ReactNode {
   const difficulty = difficultyOf(useSettings((s) => s.setup.variants.voyage));
   const [focus, setFocus] = useState(0);
   const { confirm, back } = useConfirmBackLabels();
+  const touch = useTouch();
   const mode = getMode('voyage');
 
   if (!campaign) {
@@ -66,6 +68,10 @@ export function VoyageScreen(): ReactNode {
 
   /** An area shows the world it sets out from. */
   const firstWorld = (area: Area | undefined): string => area?.legs[0]?.stage ?? '';
+  const look = (index: number): void => {
+    setFocus(index);
+    shell.browse(firstWorld(campaign.areas[index]));
+  };
   const start = (index: number): void => {
     const area = campaign.areas[index];
     if (!area) return;
@@ -83,6 +89,11 @@ export function VoyageScreen(): ReactNode {
       testId="voyage-screen"
       picture={getStage(firstWorld(campaign.areas[focus]))}
       aside={<AreaDetails campaign={campaign} area={campaign.areas[focus]} difficulty={difficulty} />}
+      action={
+        <Button tone="primary" onClick={() => start(focus)} testId="voyage-start">
+          Set out
+        </Button>
+      }
       footer={
         <ControlHints
           hints={[
@@ -109,16 +120,13 @@ export function VoyageScreen(): ReactNode {
             <button
               key={area.id}
               type="button"
-              className="world-card area-card"
+              className={`world-card area-card${touch && i === focus ? ' is-current' : ''}`}
               data-focusable
               data-autofocus={i === 0 ? '' : undefined}
               data-testid={`area-${area.id}`}
-              onFocus={() => {
-                setFocus(i);
-                shell.browse(firstWorld(area));
-              }}
+              onFocus={() => look(i)}
               onMouseEnter={hoverFocus}
-              onClick={() => start(i)}
+              onClick={() => (touch ? look(i) : start(i))}
             >
               <span className="area-card-art">
                 {area.legs.map((leg) => (

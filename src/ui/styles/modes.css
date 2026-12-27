@@ -204,6 +204,7 @@
   padding: calc(46 * var(--u)) calc(24 * var(--u)) calc(20 * var(--u));
   overflow-y: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(0deg, transparent, #000 calc(20 * var(--u)));
 }
 
 .setup-about,
@@ -533,6 +534,7 @@
   gap: calc(18 * var(--u));
   padding-bottom: 0;
   overflow: visible;
+  mask-image: none;
 }
 
 .maker-line {
@@ -1151,6 +1153,7 @@
 .scores-actions {
   position: relative;
   grid-column: 1 / -1;
+  align-self: end;
   padding: calc(12 * var(--u)) 0 calc(40 * var(--u));
 }
 
@@ -1418,7 +1421,7 @@
 /* A phone on its side: hardly any height, so the well goes and the words stay. */
 @media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
   .cards-screen {
-    padding-top: calc(16 * var(--u));
+    padding-top: calc(16 * var(--u) + var(--safe-top));
   }
 
   .modes-screen .cards-head {
@@ -1429,8 +1432,13 @@
     margin-top: 0;
   }
 
+  .cards-hero {
+    gap: calc(12 * var(--u));
+    padding-bottom: calc(14 * var(--u));
+  }
+
   .mode-hero {
-    padding: calc(16 * var(--u)) 0 calc(14 * var(--u));
+    padding-top: calc(16 * var(--u));
   }
 
   .mode-hero-words {
@@ -1438,8 +1446,17 @@
     padding-bottom: 0;
   }
 
-  .mode-hero-words .cards-about {
+  .cards-hero .cards-about {
     gap: calc(10 * var(--u));
+  }
+
+  .cards-hero .cards-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    font-size: calc(18 * var(--u));
+    line-height: 1.35;
   }
 
   .mode-hero .cards-text {
@@ -1450,7 +1467,7 @@
     display: block;
   }
 
-  .modes-screen .cards-name {
+  .cards-hero .cards-name {
     font-size: calc(34 * var(--u));
   }
 
@@ -1459,11 +1476,11 @@
     gap: calc(14 * var(--u));
   }
 
-  .mode-hero .cards-facts {
+  .cards-hero .cards-facts {
     gap: calc(7 * var(--u));
   }
 
-  .mode-hero .cards-facts li {
+  .cards-hero .cards-facts li {
     padding: calc(5 * var(--u)) calc(11 * var(--u));
     font-size: calc(16 * var(--u));
   }
@@ -1472,11 +1489,11 @@
     display: none;
   }
 
-  .mode-hero .cards-actions {
+  .cards-hero .cards-actions {
     gap: calc(8 * var(--u));
   }
 
-  .mode-hero .cards-button {
+  .cards-hero .cards-button {
     padding: calc(9 * var(--u)) calc(16 * var(--u));
   }
 

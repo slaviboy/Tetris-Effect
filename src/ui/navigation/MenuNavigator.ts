@@ -29,7 +29,18 @@ function focusables(scope: HTMLElement): HTMLElement[] {
 export function focusFirst(scope: HTMLElement): void {
   const preferred = scope.querySelector<HTMLElement>(`[data-autofocus]${FOCUSABLE.slice('[data-focusable]'.length)}`);
   const target = preferred ?? focusables(scope)[0];
-  target?.focus({ preventScroll: false });
+  // A long text begins with the title over it.
+  target?.focus({ preventScroll: target.hasAttribute('data-nav-scroll') });
+}
+
+/** Scrolls a long text (data-nav-scroll) by most of what is seen of it; false when it is at its end already. */
+function scrollText(text: HTMLElement, by: 1 | -1): boolean {
+  let page: HTMLElement | null = text;
+  while (page && (page.scrollHeight <= page.clientHeight || !/auto|scroll/.test(getComputedStyle(page).overflowY))) page = page.parentElement;
+  if (!page) return false;
+  const before = page.scrollTop;
+  page.scrollBy({ top: page.clientHeight * 0.6 * by, behavior: 'instant' });
+  return Math.abs(page.scrollTop - before) > 1;
 }
 
 /** Picks the nearest focusable in a direction (weighted toward the primary axis). */
@@ -66,6 +77,7 @@ export function findInDirection(from: DOMRect, candidates: readonly { el: HTMLEl
  * Screens mark regions with data-nav-scope and items with data-focusable. Items that stand beside a
  * list or a grid and speak of its current item (data-nav-aside) are reached with left and right only,
  * and the way back from them leads to that item (data-nav-current), not to the one that is nearest.
+ * A long text in focus (data-nav-scroll) moves with up and down until it is at its end.
  */
 export class MenuNavigator {
   private repeatTimer: ReturnType<typeof setTimeout> | null = null;
@@ -146,6 +158,10 @@ export class MenuNavigator {
     if ((action === 'left' || action === 'right') && active.hasAttribute('data-nav-adjust')) {
       active.dispatchEvent(new CustomEvent('navadjust', { detail: action === 'right' ? 1 : -1, bubbles: true }));
       this.onNavigate?.('adjust');
+      return;
+    }
+    if ((action === 'up' || action === 'down') && active.hasAttribute('data-nav-scroll') && scrollText(active, action === 'down' ? 1 : -1)) {
+      this.onNavigate?.('move');
       return;
     }
     const beside = (el: HTMLElement): Element | null => el.closest('[data-nav-aside]');

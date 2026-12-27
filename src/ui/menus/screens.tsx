@@ -1,6 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { goBack, navigate, useApp } from '../../app/stores';
+import { goBack, navigate, useApp, useHud } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import { timeCounts } from '../../app/ending';
 import { dealAnother, modeOf, rulesLabel } from '../../app/modes';
@@ -8,7 +8,7 @@ import { highScoreKey } from '../../game/modes/modes';
 import { tableLimit } from '../../storage/repositories';
 import { MenuItem, MenuList } from '../components/controls';
 import { formatScore, formatTime, piecesPerSecond } from '../format';
-import { useConfirmBackLabels } from '../hints';
+import { useConfirmBackLabels, useTouch } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { useNavScope } from '../navigation/useNavScope';
 import { BRAND } from '../../config/branding';
@@ -31,6 +31,7 @@ function useHints(extra: readonly { keys: string; label: string }[] = []): reado
 export function BootScreen(props: { onStart: () => void }): ReactNode {
   const ref = useNavScope<HTMLDivElement>({ autoFocus: true });
   const { confirm } = useConfirmBackLabels();
+  const touch = useTouch();
   const onStart = useLatest(props.onStart);
   usePicture(useChosenWorld());
   useEffect(
@@ -48,9 +49,9 @@ export function BootScreen(props: { onStart: () => void }): ReactNode {
         <p className="boot-tagline">{BRAND.tagline}</p>
       </div>
       <button type="button" className="boot-start" data-focusable data-autofocus onClick={props.onStart} data-testid="boot-start">
-        Press {confirm}, any key or click to begin
+        {touch ? 'Tap to begin' : `Press ${confirm}, any key or click to begin`}
       </button>
-      <p className="boot-note">Audio starts after your first input — browsers require it.</p>
+      <p className="boot-note">{touch ? 'The music starts with your first tap: browsers ask for it.' : 'Audio starts after your first input — browsers require it.'}</p>
     </div>
   );
 }
@@ -62,7 +63,7 @@ export function MainMenu(): ReactNode {
   const xp = useProgress((s) => s.progress.xp);
   const world = useChosenWorld();
   return (
-    <MenuScreen testId="main-menu" footer={<ControlHints hints={hints} />}>
+    <MenuScreen testId="main-menu" className="main-menu" footer={<ControlHints hints={hints} />}>
       <h1 className="brand-mark">{BRAND.title}</h1>
       <MenuList>
         <MenuItem label="Voyage" description="A journey through the worlds, one after another, as the music carries you on." onSelect={() => navigate('voyage')} testId="menu-voyage" />
@@ -114,9 +115,17 @@ function another(): void {
   shell.playMode('random');
 }
 
+/** Where the well stands: what a game came to is written on its left, what it brought on its right, under the piece that would have been next. */
+function useWell(): CSSProperties {
+  const edge = useHud((h) => (h.boardRect ? Math.round(h.boardRect.x + h.boardRect.w) : null));
+  const top = useHud((h) => (h.boardRect ? Math.round(h.boardRect.y + (h.boardRect.h / 20) * 3.7) : null));
+  return edge === null ? {} : ({ '--board-edge': `${edge}px`, '--board-top': `${top}px` } as CSSProperties);
+}
+
 export function ResultsScreen(): ReactNode {
   const r = useApp((s) => s.results);
   const hints = useHints();
+  const well = useWell();
   if (!r) return null;
   const mode = modeOf(r.modeId, r.variantId);
   const label = rulesLabel(mode, r.variantId);
@@ -129,6 +138,7 @@ export function ResultsScreen(): ReactNode {
       subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${label}` : `${mode.name}, ${label}`}
       onBack={() => shell.quitToMenu()}
       className="results-screen"
+      style={well}
       testId="results-screen"
       // The world stays as the game left it.
       picture={null}
@@ -167,9 +177,11 @@ export function ResultsScreen(): ReactNode {
 
 export function CreditsScreen(): ReactNode {
   const hints = useHints();
+  const touch = useTouch();
   return (
     <MenuScreen title="Credits" onBack={() => goBack()} testId="credits-screen" footer={<ControlHints hints={hints} />}>
-      <div className="prose">
+      {/* Longer than any screen: it has the focus first, so that it opens at its beginning and the arrows move it. */}
+      <div className="prose" tabIndex={-1} data-focusable data-autofocus data-nav-scroll>
         <p>{BRAND.title} is a personal project. The music, sound effects, block designs, procedural worlds and code are original to this project.</p>
         <p>Real-world imagery: landscape panoramas and photoscanned rocks and trees from Poly Haven (CC0; by Andreas Mischok, Greg Zaal, Dario Barresi, James Ray Cock, Rico Cilliers and Jenelle van Heerden). Deep Cosmos: the Milky Way from &ldquo;The Milky Way panorama&rdquo;, ESO/S. Brunier (CC BY 4.0); the giant planet&rsquo;s surface from Cassini&rsquo;s maps of Jupiter, NASA/JPL/Space Science Institute.</p>
         <p>The Lost Kingdom: Sketchfab models &ldquo;El Palacio Palenque/Palenque&rsquo;s Palace&rdquo; by Daniel Bolaños (sketchfab.com/3d-models/el-palacio-palenquepalenques-palace-4f143d7d1718414fb70609607a7f528c) and &ldquo;Structure B1, Cahal Pech, Belize&rdquo; by csantasilia (sketchfab.com/3d-models/structure-b1-cahal-pech-belize-b543785d9b324280b56a72a3136a0271), CC BY 4.0, simplified and relit; &ldquo;Scarlet Macaw&rdquo; by Mateus Schwaab (sketchfab.com/3d-models/scarlet-macaw-0bb61160866b4811bd79b6d11e3d8907), &ldquo;Toucan Bird&rdquo; by sevketkabatas (sketchfab.com/3d-models/toucan-bird-eb77223ebfd946e69fb58ffe9ad32adf), &ldquo;Hummingbird &ndash; Rigged, 6 Animations (Open Bill)&rdquo; by Animal Animator (sketchfab.com/3d-models/hummingbird-rigged-6-animations-open-bill-d9b448ac1025485e843d54bebf35390a) and &ldquo;Animated Flying Fluttering Butterfly Loop&rdquo; by LasquetiSpice (sketchfab.com/3d-models/animated-flying-fluttering-butterfly-loop-80f8d9a6dadc411e89ca366cb0cfb0d9), CC BY 4.0, and &ldquo;Ulysses Butterfly&rdquo; by eb78 (sketchfab.com/3d-models/ulysses-butterfly-1155effb97564974aa0553db3d5eed57), CC BY-SA 4.0, all converted to particles; &ldquo;Mexico Maya Relief: K&rsquo;inich Ahkal&rdquo; by Aphva (CC0). The rainforest photograph, stone textures and plant scans are from Poly Haven (CC0; by Dimitrios Savva, Jarod Guest, Rob Tuytel, Amal Kumar, Rico Cilliers and Charlotte Baglioni).</p>
@@ -206,9 +218,11 @@ export function CreditsScreen(): ReactNode {
         <p>Built with three.js (MIT), React (MIT), Zustand (MIT), Zod (MIT) and idb (ISC). Interface type is Unbounded and Atkinson Hyperlegible Next, both under the SIL Open Font License 1.1.</p>
         <p>The complete asset and licence record lives in ASSET_LICENSES.md in the project folder.</p>
       </div>
-      <MenuList>
-        <MenuItem label="Back" onSelect={() => goBack()} autoFocus />
-      </MenuList>
+      {touch ? null : (
+        <MenuList>
+          <MenuItem label="Back" onSelect={() => goBack()} />
+        </MenuList>
+      )}
     </MenuScreen>
   );
 }

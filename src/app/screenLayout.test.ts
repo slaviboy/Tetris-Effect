@@ -6,9 +6,15 @@ const screen = (width: number, height: number, more: Partial<Screen> = {}): Scre
 describe('the layout of a screen', () => {
   it('is the usual one, at full size, in every window of a computer', () => {
     for (const [w, h] of [[1280, 720], [1366, 768], [1920, 1080], [2560, 1080], [1024, 768], [3840, 2160], [1280, 1024]] as const) {
-      for (const more of [{}, { power: true, panel: 2 }, { replay: true }] as const) {
+      for (const more of [{}, { power: true, panel: 2 }] as const) {
         expect(screenLayout(screen(w, h, more)), `${w}x${h}`).toEqual({ tall: false, low: false, insets: NO_EDGES, scale: 1, pad: null });
       }
+      // The controls of a replay do not lie over the lowest rows.
+      const { insets, ...rest } = screenLayout(screen(w, h, { replay: true }));
+      expect(rest, `${w}x${h}`).toEqual({ tall: false, low: false, scale: 1, pad: null });
+      expect(insets, `${w}x${h}`).toEqual({ ...NO_EDGES, bottom: expect.any(Number) as number });
+      const floor = (h - insets.bottom) * (0.5 + 10 / (21.2 * 1.1));
+      expect(floor, `${w}x${h}`).toBeLessThan(h - 24 - 64);
     }
   });
 

@@ -32,7 +32,7 @@ export type SettingDef =
   | { kind: 'group'; label: string }
   | { kind: 'custom'; id: string };
 
-export type TabId = 'gameplay' | 'controls' | 'controller' | 'vr' | 'graphics' | 'world' | 'audio' | 'reactivity' | 'camera' | 'interface' | 'accessibility' | 'data' | 'developer';
+export type TabId = 'gameplay' | 'touch' | 'controls' | 'controller' | 'vr' | 'graphics' | 'world' | 'audio' | 'reactivity' | 'camera' | 'interface' | 'accessibility' | 'data' | 'developer';
 
 export interface TabDef {
   readonly id: TabId;
@@ -41,6 +41,8 @@ export interface TabDef {
   /** Section restored by "Reset this tab". */
   readonly resets?: readonly SettingsSection[];
   readonly inGame?: boolean;
+  /** Only shown where it is of use. */
+  readonly when?: () => boolean;
 }
 
 const sdf = (v: number): string => (v >= 41 ? 'Instant' : `${v}×`);
@@ -501,6 +503,35 @@ export const DEVELOPER_TAB: TabDef = {
 
 registerTab(DEVELOPER_TAB);
 
+const byGesture = (s: Settings): boolean => s.touch.controls !== 'buttons';
+const byButton = (s: Settings): boolean => s.touch.controls !== 'gestures';
+
+export const TOUCH_TAB: TabDef = {
+  id: 'touch',
+  label: 'Touch',
+  inGame: true,
+  resets: ['touch'],
+  when: () => navigator.maxTouchPoints > 0,
+  rows: [
+    {
+      kind: 'choice',
+      section: 'touch',
+      key: 'controls',
+      label: 'Moving the pieces',
+      description: 'Gestures work anywhere on the screen: drag to move, tap to turn, pull down to drop softly, flick down to drop, flick up to hold. Buttons stand under your thumbs.',
+      options: [
+        { value: 'gestures', label: 'Gestures' },
+        { value: 'buttons', label: 'Buttons' },
+        { value: 'both', label: 'Both' },
+      ],
+    },
+    { kind: 'slider', section: 'touch', key: 'sensitivity', label: 'Drag distance', description: 'How far a piece goes when your finger moves by one column. At 100% it stays under the finger.', min: 0.5, max: 2, step: 0.05, format: percent, when: byGesture },
+    { kind: 'toggle', section: 'touch', key: 'tapSides', label: 'Turn both ways', description: 'A tap left of the middle of the well turns the piece to the left. Off, every tap turns it to the right.', when: byGesture },
+    { kind: 'slider', section: 'touch', key: 'buttonSize', label: 'Button size', min: 0.8, max: 1.4, step: 0.05, format: percent, when: byButton },
+    { kind: 'toggle', section: 'touch', key: 'vibration', label: 'Vibration', description: 'A short hum when a piece drops and when rows clear, where the phone can do it.' },
+  ],
+};
+
 export const CONTROLS_TAB: TabDef = {
   id: 'controls',
   label: 'Controls',
@@ -581,6 +612,7 @@ export const VR_TAB: TabDef = {
   ],
 };
 
+registerTab(TOUCH_TAB, 'graphics');
 registerTab(CONTROLS_TAB, 'graphics');
 registerTab(CONTROLLER_TAB, 'graphics');
 registerTab(VR_TAB, 'graphics');

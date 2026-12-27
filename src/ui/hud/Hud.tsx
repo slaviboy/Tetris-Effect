@@ -124,7 +124,20 @@ export function Hud(): ReactNode {
       <EndingWords rect={r} />
       {hud.danger ? <div className="hud-danger" style={{ left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12 }} aria-hidden /> : null}
       {pad ? <TouchPad pad={pad} mirrored={ui.mirrored} turned={mods?.turned ?? false} /> : null}
-      <button type="button" className="hud-pause" onClick={() => shell.togglePause()} aria-label="Pause" data-testid="hud-pause">
+      <button
+        type="button"
+        className="hud-pause"
+        // At once, as with a key: a second finger on the glass is never clicked with.
+        onPointerDown={(e) => {
+          e.preventDefault();
+          shell.togglePause();
+        }}
+        onClick={(e) => {
+          if (e.detail === 0) shell.togglePause();
+        }}
+        aria-label="Pause"
+        data-testid="hud-pause"
+      >
         <span />
         <span />
       </button>

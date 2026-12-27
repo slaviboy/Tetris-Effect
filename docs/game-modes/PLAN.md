@@ -122,5 +122,5 @@ Each stage ends with green tests and at least one commit.
 - [x] 6. The mode screen
 - [x] 7. My modes
 - [x] 8. Player level, achievements, extras, daily and random challenges, statistics
-- [ ] 9. Touch controls and small screens
+- [x] 9. Touch controls and small screens
 - [ ] 10. End-to-end tests, a look at every mode in motion, documents

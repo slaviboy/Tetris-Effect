@@ -2,6 +2,9 @@ import { useApp } from '../app/stores';
 import { useSettings } from '../settings/store';
 import { controlLabel, MENU_KEYS, MENU_PAD } from '../input/mappings/bindings';
 
+/** Whether the player uses fingers: then nothing on the screen speaks of keys, and every way out has a button. */
+export const useTouch = (): boolean => useApp((s) => s.device) === 'touch';
+
 /** Labels for confirm/back on the device the player is currently using. */
 export function useConfirmBackLabels(): { confirm: string; back: string } {
   const device = useApp((s) => s.device);

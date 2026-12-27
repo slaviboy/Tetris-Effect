@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { appStore } from '../../app/stores';
 import { useLatest } from '../useLatest';
 import { focusFirst } from './MenuNavigator';
 
@@ -13,6 +14,12 @@ interface NavScopeOptions {
 const lastFocus = new Map<string, string>();
 
 function focusInitial(el: HTMLElement): void {
+  if (appStore.getState().device === 'touch') {
+    // Fingers need no item to start from: only what the screen itself points at. In a text field the focus would open the keyboard of a phone.
+    const wanted = el.querySelector<HTMLElement>('[data-autofocus]');
+    if (!(wanted instanceof HTMLInputElement)) wanted?.focus();
+    return;
+  }
   const key = el.dataset.testid;
   const remembered = key ? lastFocus.get(key) : undefined;
   const target = remembered ? el.querySelector<HTMLElement>(`[data-testid="${CSS.escape(remembered)}"]`) : null;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useTouch } from '../hints';
 import { useNavAdjust } from '../navigation/useNavScope';
 import { useLatest } from '../useLatest';
 import { hoverFocus } from '../navigation/hoverFocus';
@@ -71,6 +72,8 @@ export function Button(props: {
   tone?: 'default' | 'primary' | 'danger';
   disabled?: boolean;
   autoFocus?: boolean;
+  /** It leads out of the screen: whoever comes back begins somewhere else. */
+  exit?: boolean;
   testId?: string;
   title?: string;
 }): ReactNode {
@@ -79,6 +82,7 @@ export function Button(props: {
       type="button"
       className={`btn btn-${props.tone ?? 'default'}`}
       data-focusable
+      data-nav-exit={props.exit ? '' : undefined}
       data-autofocus={props.autoFocus ? '' : undefined}
       data-testid={props.testId}
       disabled={props.disabled}
@@ -97,6 +101,15 @@ interface RowProps {
   testId?: string;
 }
 
+function RowText(props: RowProps): ReactNode {
+  return (
+    <span className="setting-text">
+      <span className="setting-label">{props.label}</span>
+      {props.description ? <span className="setting-desc">{props.description}</span> : null}
+    </span>
+  );
+}
+
 /** On/off switch row. Confirm toggles; left/right also set it. */
 export function ToggleRow(props: RowProps & { value: boolean; onChange: (v: boolean) => void }): ReactNode {
   const ref = useNavAdjust<HTMLButtonElement>((d) => props.onChange(d > 0));
@@ -113,10 +126,7 @@ export function ToggleRow(props: RowProps & { value: boolean; onChange: (v: bool
       onClick={() => props.onChange(!props.value)}
       onMouseEnter={hoverFocus}
     >
-      <span className="setting-text">
-        <span className="setting-label">{props.label}</span>
-        {props.description ? <span className="setting-desc">{props.description}</span> : null}
-      </span>
+      <RowText {...props} />
       <span className={`switch ${props.value ? 'on' : ''}`} aria-hidden>
         <span className="switch-knob" />
       </span>
@@ -160,20 +170,21 @@ export function SliderRow(
       data-testid={props.testId}
       onMouseEnter={hoverFocus}
     >
-      <span className="setting-text">
-        <span className="setting-label">{props.label}</span>
-        {props.description ? <span className="setting-desc">{props.description}</span> : null}
-      </span>
+      <RowText {...props} />
       <span className="slider">
         <span
           className="slider-track"
           ref={trackRef}
+          // A finger that comes down here may only want to scroll the page: it takes hold when it goes sideways or is lifted again on the spot.
           onPointerDown={(e) => {
             e.currentTarget.setPointerCapture(e.pointerId);
-            fromPointer(e.clientX);
+            if (e.pointerType !== 'touch') fromPointer(e.clientX);
           }}
           onPointerMove={(e) => {
             if (e.buttons & 1) fromPointer(e.clientX);
+          }}
+          onPointerUp={(e) => {
+            if (e.pointerType === 'touch') fromPointer(e.clientX);
           }}
         >
           <span className="slider-fill" style={{ width: `${pct}%` }} />
@@ -185,15 +196,57 @@ export function SliderRow(
   );
 }
 
-/** Choice row: cycles options with left/right or confirm. */
-export function ChoiceRow<T extends string | number>(
-  props: RowProps & { value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void },
-): ReactNode {
-  const idx = Math.max(0, props.options.findIndex((o) => o.value === props.value));
-  const step = (d: number): void => {
-    const next = props.options[(idx + d + props.options.length) % props.options.length];
+interface ChoiceProps<T extends string | number> extends RowProps {
+  value: T;
+  options: readonly { value: T; label: string }[];
+  onChange: (v: T) => void;
+}
+
+/** Which option is chosen, and the ways to another one: so many further, round and round, or straight to it. */
+function choiceOf<T extends string | number>(props: ChoiceProps<T>): { at: number; label: string; take: (i: number) => void; step: (by: number) => void } {
+  const { options } = props;
+  const at = Math.max(0, options.findIndex((o) => o.value === props.value));
+  const take = (i: number): void => {
+    const next = options[i];
     if (next) props.onChange(next.value);
   };
+  return { at, label: options[at]?.label ?? '', take, step: (by) => take((at + by + options.length) % options.length) };
+}
+
+/** Choice row: cycles options with left/right or confirm. Fingers open the list of the phone or tablet itself. */
+export function ChoiceRow<T extends string | number>(props: ChoiceProps<T>): ReactNode {
+  return useTouch() ? <ChoiceList {...props} /> : <ChoiceStepper {...props} />;
+}
+
+function ChoiceList<T extends string | number>(props: ChoiceProps<T>): ReactNode {
+  const { at, label, take, step } = choiceOf(props);
+  return (
+    <div className="setting-row" data-testid={props.testId}>
+      <RowText {...props} />
+      <span className="choice">
+        <button type="button" className="choice-arrow" aria-label={`${props.label}: the one before`} onClick={() => step(-1)}>
+          ‹
+        </button>
+        <span className="choice-value">
+          {label}
+          <select aria-label={props.label} value={at} onChange={(e) => take(Number(e.target.value))}>
+            {props.options.map((o, i) => (
+              <option key={o.value} value={i}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
+        <button type="button" className="choice-arrow" aria-label={`${props.label}: the next one`} onClick={() => step(1)}>
+          ›
+        </button>
+      </span>
+    </div>
+  );
+}
+
+function ChoiceStepper<T extends string | number>(props: ChoiceProps<T>): ReactNode {
+  const { label, step } = choiceOf(props);
   const ref = useNavAdjust<HTMLButtonElement>(step);
   return (
     <button
@@ -206,13 +259,10 @@ export function ChoiceRow<T extends string | number>(
       onClick={() => step(1)}
       onMouseEnter={hoverFocus}
     >
-      <span className="setting-text">
-        <span className="setting-label">{props.label}</span>
-        {props.description ? <span className="setting-desc">{props.description}</span> : null}
-      </span>
+      <RowText {...props} />
       <span className="choice">
         <span className="choice-arrow" aria-hidden onClick={(e) => { e.stopPropagation(); step(-1); }}>‹</span>
-        <span className="choice-value">{props.options[idx]?.label ?? ''}</span>
+        <span className="choice-value">{label}</span>
         <span className="choice-arrow" aria-hidden onClick={(e) => { e.stopPropagation(); step(1); }}>›</span>
       </span>
     </button>
@@ -270,8 +320,13 @@ export function SegmentRow<T extends string>(
 
 /** Horizontal tab strip; L/R (tabPrev/tabNext) handled by the parent scope. */
 export function Tabs<T extends string>(props: { tabs: readonly { id: T; label: string }[]; value: T; onChange: (id: T) => void }): ReactNode {
+  const ref = useRef<HTMLDivElement>(null);
+  // On a small screen they stand in one line that is longer than the screen.
+  useLayoutEffect(() => {
+    ref.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [props.value]);
   return (
-    <div className="tabs" role="tablist">
+    <div className="tabs" role="tablist" ref={ref}>
       {props.tabs.map((t) => (
         <button
           key={t.id}

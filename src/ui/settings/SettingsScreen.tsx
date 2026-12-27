@@ -7,7 +7,7 @@ import { Button, ChoiceRow, SliderRow, Tabs, ToggleRow } from '../components/con
 import { useNavScope } from '../navigation/useNavScope';
 import { ControlHints } from '../menus/MenuScreen';
 import { useChosenWorld, usePicture } from '../menus/WorldBackdrop';
-import { useConfirmBackLabels } from '../hints';
+import { useConfirmBackLabels, useTouch } from '../hints';
 import { TABS, type SettingDef, type TabId } from './definitions';
 import { DataPanel } from './DataPanel';
 import { CUSTOM_PANELS } from './customPanels';
@@ -53,7 +53,7 @@ function Row(props: { def: SettingDef; settings: Settings }): ReactNode {
 export function SettingsPanel(props: { inGame?: boolean; onClose: () => void }): ReactNode {
   const settings = useSettings((s) => s);
   const developer = settings.developer.enabled;
-  const tabs = TABS.filter((t) => (props.inGame ? t.inGame : true) && (t.id !== 'developer' || developer));
+  const tabs = TABS.filter((t) => (props.inGame ? t.inGame : true) && (t.id !== 'developer' || developer) && (t.when?.() ?? true));
   const [tabId, setTabId] = useState<TabId>(tabs[0]?.id ?? 'gameplay');
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0];
   const step = (d: number): void => {
@@ -63,7 +63,13 @@ export function SettingsPanel(props: { inGame?: boolean; onClose: () => void }):
   };
   const ref = useNavScope<HTMLDivElement>({ onBack: props.onClose, onTab: step });
   const { confirm, back } = useConfirmBackLabels();
+  const touch = useTouch();
   if (!tab) return null;
+  const done = (
+    <Button onClick={props.onClose} testId="settings-close">
+      Done
+    </Button>
+  );
   return (
     <div className="settings-panel" data-nav-scope data-nav-modal={props.inGame ? '' : undefined} ref={ref} data-testid="settings-panel">
       <header className="settings-header">
@@ -80,18 +86,20 @@ export function SettingsPanel(props: { inGame?: boolean; onClose: () => void }):
               Restore defaults for {/^[A-Z]+$/.test(tab.label) ? tab.label : tab.label.toLowerCase()}
             </Button>
           ) : null}
-          <Button onClick={props.onClose} testId="settings-close">
-            Done
-          </Button>
+          {touch ? null : done}
         </div>
       </div>
-      <ControlHints
-        hints={[
-          { keys: confirm, label: 'Change' },
-          { keys: back, label: 'Done' },
-          { keys: 'Q / E', label: 'Switch tab' },
-        ]}
-      />
+      {touch ? (
+        <footer>{done}</footer>
+      ) : (
+        <ControlHints
+          hints={[
+            { keys: confirm, label: 'Change' },
+            { keys: back, label: 'Done' },
+            { keys: 'Q / E', label: 'Switch tab' },
+          ]}
+        />
+      )}
     </div>
   );
 }

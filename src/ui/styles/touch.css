@@ -9,10 +9,12 @@
   --safe-left: env(safe-area-inset-left, 0px);
 }
 
-/* The page stands still under the fingers: it neither scrolls nor grows. */
+/* The page stands still under the fingers: it neither scrolls nor grows, and a phone on its side writes no larger. */
 html,
 body {
   overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 #scene,
@@ -240,8 +242,10 @@ body {
 }
 
 .hud:is(.is-tall, .is-touch, .is-low) .hud-pause {
-  top: calc(var(--safe-top) + 4px);
-  right: calc(var(--safe-right) + 9px);
+  top: calc(var(--safe-top) + 3px);
+  right: calc(var(--safe-right) + 8px);
+  width: 44px;
+  height: 44px;
   opacity: 0.8;
 }
 
@@ -303,12 +307,12 @@ body {
   flex-direction: row-reverse;
 }
 
-.pad-group {
+.thumb-group {
   display: grid;
   pointer-events: auto;
 }
 
-.pad-button {
+.thumb-button {
   display: grid;
   place-items: center;
   padding: 0;
@@ -322,15 +326,15 @@ body {
   touch-action: none;
 }
 
-.pad-button.is-wide {
+.thumb-button.is-wide {
   grid-column: span 2;
 }
 
-.pad-button svg {
+.thumb-button svg {
   width: 30px;
 }
 
-.pad-button[data-held] {
+.thumb-button[data-held] {
   background: color-mix(in srgb, var(--select) 34%, rgba(var(--night-rgb), 0.7));
   box-shadow: inset 0 0 0 2px var(--select);
 }
@@ -360,4 +364,457 @@ body {
 
 .gesture-hint b {
   color: var(--starlight);
+}
+
+/* ------------------------------------------------- menus on a screen that is higher than wide */
+
+/* One column: the title, what there is to choose, what is known about it, and the way back. */
+@media (max-aspect-ratio: 1 / 1) {
+  .menu-screen,
+  .menu-screen.wide {
+    grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr);
+    row-gap: clamp(12px, 2.2vh, 24px);
+    padding: calc(clamp(20px, 5vh, 72px) + var(--safe-top)) var(--gutter) calc(clamp(14px, 2.6vh, 32px) + var(--safe-bottom)) var(--start);
+  }
+
+  .menu-scrim {
+    background: rgba(var(--night-rgb), 0.74);
+  }
+
+  .menu-column {
+    display: contents;
+  }
+
+  .menu-header,
+  .menu-body,
+  .menu-aside,
+  .menu-footer {
+    position: relative;
+    grid-column: 1;
+  }
+
+  .menu-header {
+    grid-row: 1;
+  }
+
+  .menu-body {
+    grid-row: 2;
+    min-height: 0;
+    margin: 0 calc(-1 * var(--gutter)) 0 calc(-1 * var(--start));
+    padding: 2px var(--gutter) 22px var(--start);
+    overflow: hidden auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(0deg, transparent, #000 22px);
+  }
+
+  .menu-body > * {
+    flex: none;
+  }
+
+  .menu-aside,
+  .menu-aside:has(.world-details) {
+    grid-row: 3;
+    justify-content: flex-start;
+    padding: clamp(12px, 2vh, 22px) 0 0;
+    border-top: 1px solid rgba(var(--starlight-rgb), 0.14);
+    background: none;
+  }
+
+  /* Nothing is known yet: no music plays in the Music Room. */
+  .menu-aside:empty {
+    display: none;
+  }
+
+  .menu-footer {
+    grid-row: 4;
+    margin: 0;
+  }
+
+  .main-menu .menu-body {
+    justify-content: safe center;
+  }
+
+  .world-details {
+    text-align: left;
+  }
+
+  /* The picture beside the words; what the rows over it say is not said again. */
+  .level-preview {
+    display: grid;
+    grid-template: auto 1fr / 38% minmax(0, 1fr);
+    column-gap: 16px;
+  }
+
+  .level-preview .level-preview-art {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+
+  .level-preview .world-details-desc {
+    font-size: 15px;
+    line-height: 1.35;
+  }
+
+  .level-preview .world-details-music {
+    display: none;
+  }
+
+  .world-details-name {
+    margin-bottom: 6px;
+    font-size: clamp(25px, 3.4vh, 44px);
+  }
+
+  .settings-panel {
+    width: 100%;
+  }
+
+  .pause-overlay {
+    background: rgba(var(--night-rgb), 0.82);
+  }
+}
+
+/* ------------------------------------------------- menus under fingers */
+
+:root {
+  /* Where the words of a menu begin: right of the rail that shows what has the focus. */
+  --start: calc(var(--rail-x) + clamp(28px, 2.4vw, 48px));
+}
+
+[data-device='touch'] {
+  --start: var(--gutter);
+}
+
+/* A focus that wanders is of no use to fingers. */
+[data-device='touch'] .rail {
+  display: none;
+}
+
+[data-device='touch'] .menu-column {
+  padding: calc(clamp(12px, 4vh, 64px) + var(--safe-top)) var(--gutter) calc(clamp(12px, 2.6vh, 32px) + var(--safe-bottom)) var(--start);
+  overflow: hidden;
+}
+
+/* What is long moves between the title and the way back, which stay. (What a game brought stands beside the results, outside of them.) */
+[data-device='touch'] .menu-screen:not(.results-screen) .menu-body {
+  min-height: 0;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 22px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(0deg, transparent, #000 22px);
+}
+
+[data-device='touch'] :is(.menu-screen:not(.results-screen) .menu-body, .settings-rows, .setup-choices) {
+  container: rows / inline-size;
+}
+
+[data-device='touch'] .menu-body > * {
+  flex: none;
+}
+
+/* The results have a way out of their own. */
+[data-device='touch'] .results-screen .menu-footer {
+  display: none;
+}
+
+[data-device='touch'] .menu-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+[data-device='touch'] .menu-item {
+  padding-block: 9px;
+}
+
+[data-device='touch'] :is(.btn, .cards-button, .level-name-input) {
+  min-height: 44px;
+}
+
+[data-device='touch'] :is(.cards-tab, .segment, .binding-slot) {
+  min-height: 40px;
+}
+
+[data-device='touch'] .segment {
+  display: grid;
+  place-items: center;
+}
+
+[data-device='touch'] .btn-primary {
+  padding: 10px 28px 11px;
+  font-size: 20px;
+}
+
+[data-device='touch'] .settings-panel {
+  width: min(960px, 100%);
+  gap: 12px;
+  padding: calc(clamp(12px, 3.4vh, 48px) + var(--safe-top)) var(--gutter) calc(clamp(12px, 2vh, 28px) + var(--safe-bottom));
+}
+
+[data-device='touch'] .settings-screen .menu-scrim {
+  background: rgba(var(--night-rgb), 0.78);
+}
+
+/* The settings fill the screen: neither the numbers of the game nor its well shine through the words. */
+[data-device='touch'] .pause-overlay.settings {
+  background: rgba(var(--night-rgb), 0.94);
+}
+
+[data-device='touch'] .settings-header {
+  gap: clamp(6px, 1.2vh, 14px);
+}
+
+[data-device='touch'] .tabs {
+  flex-wrap: nowrap;
+  gap: 22px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+[data-device='touch'] .tab {
+  flex: none;
+  min-width: 40px;
+  padding: 11px 0;
+  font-size: 16px;
+}
+
+[data-device='touch'] .settings-rows {
+  margin-inline: calc(-1 * var(--gutter));
+  padding: 2px var(--gutter) 24px;
+  mask-image: linear-gradient(0deg, transparent, #000 24px);
+}
+
+/* What a row is for stands there at once: a finger cannot rest on it to see it. */
+[data-device='touch'] .setting-row {
+  margin-left: 0;
+  padding: 13px 0;
+  border-radius: 0;
+}
+
+[data-device='touch'] .setting-row:is(:focus, :hover) {
+  background: none;
+  box-shadow: none;
+}
+
+[data-device='touch'] .setting-desc {
+  display: block;
+}
+
+[data-device='touch'] .slider-track {
+  touch-action: pan-y;
+}
+
+/* A line of six pixels is hard to hit. */
+[data-device='touch'] .slider-track::before {
+  content: '';
+  position: absolute;
+  inset: -19px -10px;
+}
+
+[data-device='touch'] .slider-thumb {
+  width: 24px;
+  height: 24px;
+}
+
+[data-device='touch'] .slider-value {
+  color: var(--starlight);
+}
+
+[data-device='touch'] .choice {
+  gap: 4px;
+}
+
+[data-device='touch'] button.choice-arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 44px;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(var(--starlight-rgb), 0.09);
+  color: var(--starlight);
+}
+
+[data-device='touch'] .choice-value {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 128px;
+  min-height: 44px;
+}
+
+/* The list of the phone itself lies over the name of what is chosen, unseen. */
+.choice-value select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  font-size: 16px;
+}
+
+/* On an upright phone the words have the first line and what is set the second. */
+@container rows (max-width: 416px) {
+  .setting-row:not([role='switch']) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .setting-row:not([role='switch']) .setting-desc {
+    flex: none;
+  }
+
+  .setting-row .slider {
+    width: 100%;
+    min-height: 34px;
+    padding-left: 12px;
+  }
+
+  .setting-row .choice-value {
+    flex: 1;
+  }
+
+  .binding-row {
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* A phone on its side: hardly any height, but room for a second column. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
+  [data-device='touch'] .menu-screen:not(.results-screen) {
+    grid-template: minmax(0, 1fr) / 60% minmax(0, 1fr);
+  }
+
+  [data-device='touch'] .menu-column {
+    gap: 10px;
+    padding-top: calc(14px + var(--safe-top));
+    padding-bottom: calc(10px + var(--safe-bottom));
+  }
+
+  [data-device='touch'] .menu-title {
+    font-size: 26px;
+  }
+
+  [data-device='touch'] .menu-subtitle {
+    font-size: 15px;
+  }
+
+  [data-device='touch'] .menu-header {
+    gap: 2px;
+  }
+
+  [data-device='touch'] .menu-aside:has(.world-details) {
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+
+  .pause-overlay {
+    background: linear-gradient(90deg, rgba(var(--night-rgb), 0.95) 0%, rgba(var(--night-rgb), 0.9) 38%, rgba(var(--night-rgb), 0.35) 100%);
+  }
+
+  [data-device='touch'] .world-details-name {
+    font-size: 28px;
+  }
+
+  /* The world itself is behind it. */
+  .level-preview-art {
+    display: none;
+  }
+
+  /* All of the main menu at once, in two columns. */
+  [data-device='touch'] .menu-screen.main-menu {
+    grid-template-columns: minmax(0, 1fr) 0;
+  }
+
+  [data-device='touch'] .main-menu .menu-body {
+    justify-content: safe center;
+  }
+
+  [data-device='touch'] .main-menu .brand-mark {
+    margin: 0;
+    font-size: 40px;
+  }
+
+  [data-device='touch'] .main-menu .menu-list {
+    display: grid;
+    grid: repeat(5, auto) / auto-flow max-content;
+    column-gap: 64px;
+  }
+
+  [data-device='touch'] .main-menu .menu-item-desc {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------- watching a replay on a small screen */
+
+.replay-bar:is(.is-tall, .is-low) {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: auto;
+  max-width: none;
+  transform: none;
+  border-radius: 0;
+  background: rgba(var(--night-rgb), 0.86);
+}
+
+.replay-bar:is(.is-tall, .is-low) .replay-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+}
+
+.replay-bar:is(.is-tall, .is-low) .btn {
+  justify-content: center;
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+}
+
+.replay-bar.is-tall {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 76px));
+  justify-content: center;
+  gap: 8px;
+  padding: 11px max(12px, var(--safe-right)) calc(10px + var(--safe-bottom)) max(12px, var(--safe-left));
+}
+
+.replay-bar.is-tall > .btn {
+  grid-column: span 2;
+}
+
+.replay-bar.is-tall .replay-title {
+  grid-column: 1 / 4;
+}
+
+.replay-bar.is-tall .replay-time {
+  grid-column: 4 / 7;
+  text-align: right;
+}
+
+.replay-bar.is-low {
+  gap: 8px;
+  padding: 9px max(14px, var(--safe-right)) calc(7px + var(--safe-bottom)) max(14px, var(--safe-left));
+}
+
+.replay-bar.is-low .replay-title {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 760px) {
+  .replay-bar.is-low .replay-title {
+    display: none;
+  }
+}
+
+.replay-bar.is-low .btn {
+  padding-inline: 13px;
 }

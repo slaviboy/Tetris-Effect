@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { rulesLabel } from '../../app/modes';
+import { useHud } from '../../app/stores';
 import { formatTime } from '../format';
 import { useNavScope } from '../navigation/useNavScope';
 
 const SPEEDS = [0.5, 1, 2, 4] as const;
 
-/** Replay viewer: play/pause, skip ±10 s, speed, restart, progress. */
+/** Replay viewer: play/pause, skip ±10 s, speed, restart, progress. On a small screen a strip at its foot, which screenLayout keeps free. */
 export function ReplayControls(): ReactNode {
   const close = (): void => shell.closeReplay();
   const ref = useNavScope<HTMLDivElement>({ onBack: close });
   const r = shell.replaySession;
+  const { tall, low } = useHud((h) => h.layout);
   const [, setTick] = useState(0);
   const bar = useRef<HTMLSpanElement>(null);
   const time = useRef<HTMLSpanElement>(null);
@@ -29,22 +31,23 @@ export function ReplayControls(): ReactNode {
   const refresh = (): void => setTick((t) => t + 1);
   const speedIndex = SPEEDS.indexOf(r.speed as (typeof SPEEDS)[number]);
   return (
-    <div className="replay-bar" data-nav-scope ref={ref} data-testid="replay-bar">
+    <div className={`replay-bar ${tall ? 'is-tall' : low ? 'is-low' : ''}`} data-nav-scope ref={ref} data-testid="replay-bar">
       <span className="replay-title">
-        Replay: {r.mode.name}, {rulesLabel(r.mode, r.replay.variantId)}
+        {tall || low ? '' : 'Replay: '}
+        {r.mode.name}, {rulesLabel(r.mode, r.replay.variantId)}
       </span>
       <span className="replay-progress" aria-hidden>
         <span ref={bar} />
       </span>
       <span className="replay-time" ref={time} data-testid="replay-time" />
       <button type="button" className="btn" data-focusable onClick={() => (r.seek(r.positionMs - 10_000), refresh())} data-testid="replay-back">
-        Back 10 s
+        {low ? '−10 s' : 'Back 10 s'}
       </button>
       <button type="button" className="btn" data-focusable data-autofocus onClick={() => (r.togglePause(performance.now()), refresh())} data-testid="replay-pause">
         {r.finished ? 'Finished' : r.paused ? 'Play' : 'Pause'}
       </button>
       <button type="button" className="btn" data-focusable onClick={() => (r.seek(r.positionMs + 10_000), refresh())} data-testid="replay-forward">
-        Forward 10 s
+        {low ? '+10 s' : 'Forward 10 s'}
       </button>
       <button type="button" className="btn" data-focusable onClick={() => ((r.speed = SPEEDS[(speedIndex + 1) % SPEEDS.length] as number), refresh())} data-testid="replay-speed">
         Speed {r.speed}×

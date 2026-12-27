@@ -197,6 +197,16 @@ describe('a finger on the screen', () => {
     expect(sent).toEqual([]);
   });
 
+  it('is kept from the browser on the game, where a flick would swallow the next tap, but not in menus', () => {
+    const { fire } = setup();
+    const inside = (what: string): object => ({ closest: (s: string) => (s.split(', ').includes(what) ? {} : null) });
+    expect(fire('touchstart', { cancelable: true, target: inside('#scene') })).toBe(true);
+    expect(fire('touchstart', { cancelable: true, target: inside('.hud') })).toBe(true);
+    expect(fire('touchstart', { cancelable: true, target: inside('.menu-screen') })).toBe(false);
+    // One that already scrolls something cannot be taken away any more.
+    expect(fire('touchstart', { cancelable: false, target: inside('#scene') })).toBe(false);
+  });
+
   it('lets go when the browser takes the finger away', () => {
     const { sent, hand, fire } = setup();
     hand.stroke([[0, 60, 400]], { stay: true });

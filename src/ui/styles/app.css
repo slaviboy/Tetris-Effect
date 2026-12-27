@@ -25,8 +25,8 @@
   --font-display: 'Unbounded Variable', 'Segoe UI', system-ui, sans-serif;
   --font-text: 'Atkinson Hyperlegible Next Variable', 'Segoe UI', system-ui, sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --gutter: clamp(20px, 4vw, 72px);
-  --rail-x: clamp(12px, 1.6vw, 30px);
+  --gutter: max(clamp(20px, 4vw, 72px), var(--safe-left) + 12px, var(--safe-right) + 12px);
+  --rail-x: max(clamp(12px, 1.6vw, 30px), var(--safe-left));
 }
 
 * {
@@ -322,6 +322,10 @@ kbd {
 }
 
 .setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
   margin-top: 8px;
 }
 
@@ -560,6 +564,11 @@ kbd {
   scrollbar-color: rgba(var(--starlight-rgb), 0.2) transparent;
 }
 
+/* A page that is longer than the window scrolls; its rows keep their height. */
+.settings-rows > * {
+  flex: none;
+}
+
 .settings-actions,
 .data-actions {
   display: flex;
@@ -691,7 +700,7 @@ kbd {
 
 .results-stats {
   display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 220px));
+  grid-template-columns: repeat(2, minmax(130px, 220px));
   gap: 10px 28px;
   margin: 0;
 }
@@ -699,7 +708,7 @@ kbd {
 .results-stats div {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   border-bottom: 1px solid rgba(var(--starlight-rgb), 0.08);
   padding-bottom: 6px;
 }
@@ -711,6 +720,7 @@ kbd {
 .results-stats dd {
   margin: 0;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .score-table {
@@ -1513,7 +1523,7 @@ kbd {
   align-items: center;
   gap: 16px;
   padding: 10px 14px 10px 22px;
-  border-radius: 999px;
+  border-radius: 32px;
   background: rgba(var(--night-rgb), 0.72);
   color: var(--haze);
 }
@@ -2005,11 +2015,12 @@ kbd {
 }
 
 .world-card:focus,
-.world-card:hover {
+.world-card:hover,
+.world-card.is-current {
   color: var(--starlight);
 }
 
-.world-card:focus .world-card-name {
+.world-card:is(:focus, .is-current) .world-card-name {
   font-weight: 450;
 }
 
@@ -2056,12 +2067,13 @@ kbd {
 .cards-screen {
   /* One pixel of a picture 1080 high, but never so small that words get hard to read. */
   --u: clamp(0.78px, calc(100vh / 1080), 2.8px);
+  --side: max(clamp(20px, 3.6vw, 92px), var(--safe-left) + 12px, var(--safe-right) + 12px);
   position: absolute;
   inset: 0;
   display: grid;
   grid-template: auto auto minmax(0, 1fr) / minmax(0, 62fr) minmax(0, 38fr);
   column-gap: calc(64 * var(--u));
-  padding: calc(46 * var(--u)) clamp(20px, 3.6vw, 92px) 0;
+  padding: calc(46 * var(--u) + var(--safe-top)) var(--side) var(--safe-bottom);
   overflow: hidden;
   font-size: calc(17 * var(--u));
 }
@@ -2641,7 +2653,7 @@ kbd {
   aspect-ratio: auto;
 }
 
-.area-card:focus .area-card-art {
+.area-card:is(:focus, .is-current) .area-card-art {
   border-color: var(--starlight);
 }
 
@@ -2727,17 +2739,24 @@ kbd {
 
 
 .replay-bar {
-  flex-wrap: wrap;
-  justify-content: center;
+  width: max-content;
   max-width: calc(100vw - 32px);
 }
 
+.replay-bar .btn {
+  flex: none;
+}
+
 .replay-title {
+  overflow: hidden;
   color: var(--starlight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .replay-progress {
   position: relative;
+  flex: none;
   width: clamp(120px, 14vw, 240px);
   height: 4px;
   background: rgba(var(--starlight-rgb), 0.15);
@@ -2753,8 +2772,30 @@ kbd {
 }
 
 .replay-time {
+  flex: none;
   min-width: 11ch;
   font-variant-numeric: tabular-nums;
+}
+
+/* Where there is less room, how far it has come is the upper edge of the bar. */
+@media (max-width: 1320px) {
+  .replay-bar {
+    gap: 10px;
+    overflow: hidden;
+    border-radius: 24px;
+  }
+
+  .replay-progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+  }
+
+  .replay-bar .btn {
+    padding-inline: 13px;
+  }
 }
 
 

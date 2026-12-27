@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { extrasOf, itemOf } from '../../app/extras';
-import { useHud } from '../../app/stores';
 import { ACHIEVEMENTS, type Achievement } from '../../progress/achievements';
 import type { Extra } from '../../progress/extras';
 import { levelAt } from '../../progress/levels';
@@ -93,11 +92,8 @@ export function GainsPanel(props: { gains: Gains; world: StageInfo | undefined }
   }, [done, hasEarned, props.gains]);
   const before = levelAt(from);
   const after = levelAt(from + xp);
-  // Beside the well, under the piece that would have been next.
-  const edge = useHud((h) => (h.boardRect ? Math.round(h.boardRect.x + h.boardRect.w) : null));
-  const top = useHud((h) => (h.boardRect ? Math.round(h.boardRect.y + (h.boardRect.h / 20) * 3.7) : null));
   return (
-    <section className={`gains${again ? ' is-told' : ''}`} data-testid="gains" aria-label="What it brought" style={{ ...toneOf(props.world), ...(edge === null ? {} : { '--board-edge': `${edge}px`, '--board-top': `${top}px` }) } as CSSProperties}>
+    <section className={`gains${again ? ' is-told' : ''}`} data-testid="gains" aria-label="What it brought" style={toneOf(props.world)}>
       <div className="gains-all">
         <h2 className="gains-level">
           <span key={moment.level} className={moment.level > before.level ? 'is-new' : ''} data-testid="gains-level">

@@ -310,12 +310,36 @@
   }
 }
 
-/* A window higher than it is wide: everything under each other, the numbers last. */
-@media (max-aspect-ratio: 1 / 1) {
+/* The numbers of a game stop before its well. */
+@media (min-aspect-ratio: 1 / 1) {
   .results-screen {
-    grid-template-columns: minmax(0, 1fr);
+    --left: calc(100vw - var(--board-edge, 62vw) - var(--start) - 14px);
   }
 
+  .results-screen .results-hero {
+    max-width: max(200px, var(--left));
+  }
+
+  .results-screen .results-stats {
+    grid-template-columns: repeat(auto-fit, minmax(max(128px, 40%), 1fr));
+    column-gap: clamp(16px, 2.2vw, 28px);
+    max-width: min(464px, var(--left));
+  }
+}
+
+/* Where they stand in one column, what to do next comes before them. */
+@media (min-aspect-ratio: 1 / 1) and (max-width: 1000px) {
+  .results-screen .results-actions {
+    order: 1;
+  }
+
+  .results-screen .results-stats {
+    order: 2;
+  }
+}
+
+/* A window higher than it is wide: everything under each other, the numbers last. */
+@media (max-aspect-ratio: 1 / 1) {
   .results-screen .menu-scrim {
     background: rgba(var(--night-rgb), 0.8);
   }
@@ -384,9 +408,7 @@
 
   .results-screen .results-stats {
     order: 2;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4px 18px;
-    max-width: calc(var(--board-edge, 66vw) - 170px);
     font-size: 14px;
   }
 
@@ -523,7 +545,7 @@
 }
 
 .progress-level .level-row {
-  --block: min(calc(74 * var(--u)), calc((100vw - 2 * clamp(20px, 3.6vw, 92px)) / 10.8));
+  --block: min(calc(74 * var(--u)), calc((100vw - 2 * var(--side)) / 10.8));
 }
 
 .progress-level p {

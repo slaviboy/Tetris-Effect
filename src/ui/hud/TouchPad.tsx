@@ -23,11 +23,11 @@ const LABELS: Readonly<Partial<Record<TouchAction, string>>> = {
   hold: 'Hold',
 };
 
-function PadButton(props: { action: TouchAction; wide?: boolean }): ReactNode {
+function ThumbButton(props: { action: TouchAction; wide?: boolean }): ReactNode {
   const { action, wide } = props;
   return (
     // TouchControl does the rest: it finds the action in the attribute.
-    <button type="button" className={`pad-button ${wide ? 'is-wide' : ''}`} data-touch={action} tabIndex={-1} aria-label={LABELS[action]} data-testid={`touch-${action}`}>
+    <button type="button" className={`thumb-button ${wide ? 'is-wide' : ''}`} data-touch={action} tabIndex={-1} aria-label={LABELS[action]} data-testid={`touch-${action}`}>
       {ICONS[action] ? (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           {ICONS[action]}
@@ -45,16 +45,16 @@ export function TouchPad(props: { pad: NonNullable<ScreenLayout['pad']>; mirrore
   const size = { gap: PAD_GAP, gridTemplateColumns: `repeat(2, ${pad.width}px)`, gridAutoRows: `${pad.height}px` };
   return (
     <div className={`touch-pad ${mirrored ? 'is-mirrored' : ''} ${turned ? 'is-turned' : ''}`} data-testid="touch-pad">
-      <div className="pad-group" style={size}>
-        <PadButton action="moveLeft" />
-        <PadButton action="moveRight" />
-        <PadButton action="softDrop" />
-        <PadButton action="hold" />
+      <div className="thumb-group" style={size}>
+        <ThumbButton action="moveLeft" />
+        <ThumbButton action="moveRight" />
+        <ThumbButton action="softDrop" />
+        <ThumbButton action="hold" />
       </div>
-      <div className="pad-group" style={size}>
-        <PadButton action="rotateCCW" />
-        <PadButton action="rotateCW" />
-        <PadButton action="hardDrop" wide />
+      <div className="thumb-group" style={size}>
+        <ThumbButton action="rotateCCW" />
+        <ThumbButton action="rotateCW" />
+        <ThumbButton action="hardDrop" wide />
       </div>
     </div>
   );

@@ -19,6 +19,8 @@ export interface TouchControlHost {
 const INTERACTIVE = 'button, a, input, select, textarea, [data-focusable], [role="switch"], [role="dialog"]';
 /** Buttons of the pad name the action they stand for in this attribute. */
 const PAD = '[data-touch]';
+/** The game itself and what is drawn over it: nothing there scrolls or waits for the browser's own idea of a tap. */
+const SURFACE = '#scene, .hud';
 /** Between these a finger may slide without letting go. */
 const SLIDE: readonly string[] = ['moveLeft', 'moveRight', 'softDrop'];
 
@@ -79,6 +81,7 @@ export class TouchControl {
   constructor(private readonly host: TouchControlHost) {}
 
   attach(target: Window = window): void {
+    target.addEventListener('touchstart', this.onTouch, { passive: false });
     target.addEventListener('pointerdown', this.onDown);
     target.addEventListener('pointermove', this.onMove, { passive: true });
     target.addEventListener('pointerup', this.onUp);
@@ -87,6 +90,7 @@ export class TouchControl {
   }
 
   detach(target: Window = window): void {
+    target.removeEventListener('touchstart', this.onTouch);
     target.removeEventListener('pointerdown', this.onDown);
     target.removeEventListener('pointermove', this.onMove);
     target.removeEventListener('pointerup', this.onUp);
@@ -121,6 +125,15 @@ export class TouchControl {
     f.dropping = -1;
     this.host.press('softDrop', false, time, id);
   }
+
+  /**
+   * Touches of the game are kept from the browser, which would see a flick in them and swallow the
+   * tap that comes after it, however late, even if that is on a button of the next menu. The pointer
+   * events come all the same; clicks do not, so buttons over the game act when they are pressed.
+   */
+  private readonly onTouch = (e: TouchEvent): void => {
+    if (e.cancelable && (e.target as Element | null)?.closest?.(SURFACE)) e.preventDefault();
+  };
 
   private readonly onDown = (e: PointerEvent): void => {
     const target = e.target as Element | null;

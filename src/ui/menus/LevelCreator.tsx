@@ -9,7 +9,7 @@ import { getStage } from '../../stages/registry';
 import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { leaveFieldWithArrows } from '../navigation/leaveField';
-import { useConfirmBackLabels } from '../hints';
+import { useConfirmBackLabels, useTouch } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { StageArt, liveWorldPreviews, orderedStages } from './StageSelect';
 
@@ -83,6 +83,7 @@ export function LevelCreatorScreen(): ReactNode {
 function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[]; isNew: boolean; onDone: () => void }): ReactNode {
   const [level, setLevel] = useState(props.level);
   const hints = useHints();
+  const touch = useTouch();
   const worlds = orderedStages().filter((st) => st.manifest);
   const update = (patch: Partial<CustomLevel>): void => setLevel((l) => ({ ...l, ...patch }));
 
@@ -131,6 +132,16 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
   const track = props.tracks.find((t) => t.id === level.music);
   const musicOptions = [{ value: WORLD_MUSIC, label: "The world's music" }, ...props.tracks.map((t) => ({ value: t.id, label: `${t.title} (${t.subtitle})` }))];
   const blockOptions = [{ value: WORLD_BLOCKS, label: "The world's blocks" }, ...designs.map((d) => ({ value: d.id, label: d.name }))];
+  const actions = (
+    <>
+      <Button tone="primary" onClick={play} testId="level-play">
+        {touch ? 'Play' : 'Play this level'}
+      </Button>
+      <Button onClick={save} testId="level-save">
+        Save
+      </Button>
+    </>
+  );
 
   return (
     <MenuScreen
@@ -139,8 +150,9 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
       testId="level-editor"
       picture={getStage(level.stageId)}
       footer={<ControlHints hints={hints} />}
+      action={actions}
       aside={
-        <div className="world-details" data-testid="level-preview">
+        <div className="world-details level-preview" data-testid="level-preview">
           <StageArt info={world} className="level-preview-art" />
           <h2 className="world-details-name">{level.name.trim() || 'My level'}</h2>
           <p className="world-details-desc">{world?.manifest?.description ?? ''}</p>
@@ -178,12 +190,7 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
         <ChoiceRow label="Blocks" description={design?.description ?? 'The blocks this world comes with.'} value={level.blocks} options={blockOptions} onChange={(v) => update({ blocks: v })} testId="level-blocks" />
       </div>
       <div className="setup-actions">
-        <Button tone="primary" onClick={play} testId="level-play">
-          Play this level
-        </Button>
-        <Button onClick={save} testId="level-save">
-          Save
-        </Button>
+        {touch ? null : actions}
         {props.isNew ? null : (
           <Button tone="danger" onClick={remove} testId="level-delete">
             Delete
