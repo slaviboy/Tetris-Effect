@@ -3,8 +3,9 @@ import { codeSeed, dailySeed, readCode } from '../game/modes/deal';
 import { buildModeRules, variantLabel } from '../game/modes/modes';
 import { defaultSettings } from '../settings/schema';
 import { getSettings, replaceSettings, updateSection } from '../settings/store';
+import { addDays, today } from '../progress/days';
 import { getStage } from '../stages/registry';
-import { addDays, dailyMode, dayOf, dayWords, isDay, randomMode, today, weekOf } from './challenges';
+import { dailyMode, randomMode } from './challenges';
 import { rulesFromSettings } from './gameRules';
 import { GameSession } from './GameSession';
 import { chooseMode, dealAnother, modeNow, modeOf, variantNow } from './modes';
@@ -13,28 +14,6 @@ import { worldFor } from './modeWorlds';
 const HANDLING = { dasMs: 100, arrMs: 0, sdf: 20, dcdMs: 0 } as never;
 
 beforeEach(() => replaceSettings(defaultSettings()));
-
-describe('days', () => {
-  it('are those of the player’s own calendar', () => {
-    expect(dayOf(new Date(2026, 11, 27, 0, 0, 1))).toBe('2026-12-27');
-    expect(dayOf(new Date(2026, 11, 27, 23, 59, 59))).toBe('2026-12-27');
-    expect(dayOf(new Date(2027, 0, 3))).toBe('2027-01-03');
-  });
-
-  it('go over months, years and the change of the clocks', () => {
-    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
-    expect(addDays('2027-03-27', 2)).toBe('2027-03-29');
-    expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
-    expect(weekOf('2026-12-27')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27']);
-    expect(weekOf('2026-12-28')[0]).toBe('2026-12-28');
-  });
-
-  it('have words, and nonsense is none', () => {
-    expect(dayWords('2026-12-27')).toBe('27 December');
-    expect(dayWords('2026-12-27', true)).toBe('Sunday 27 December');
-    for (const nonsense of ['', 'today', '2026-13-40', '27.12.2026']) expect(isDay(nonsense), nonsense).toBe(false);
-  });
-});
 
 describe('a challenge as a mode', () => {
   it('brings its rules, its world and its pieces', () => {

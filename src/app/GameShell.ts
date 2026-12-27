@@ -12,7 +12,10 @@ import type { ActionEvent } from '../input/types';
 import type { InputAction } from '../settings/schema';
 import { getSettings, handlingFromSettings, reducedMotion, replaceSettings, settingsStore, subscribeSettings, updateSection } from '../settings/store';
 import { openSaveBackend, requestPersistentStorage, type SaveBackend } from '../storage/backend';
+import { catchUp, recordGame, type Gains } from '../progress/record';
+import { GameTally } from '../progress/tally';
 import {
+  emptyProgress,
   HighScoreRepository,
   ProgressRepository,
   ReplayRepository,
@@ -46,10 +49,11 @@ import type { FileTrackMeta } from '../audio/music-director/tracks';
 import { TrackRotation } from '../audio/music-director/trackRotation';
 import { activeLevel, levelBlocks, levelMusic } from './levels';
 import { describeEnding, verdictOf } from './ending';
+import { tellGains } from './gains';
 import { rulesFromSettings } from './gameRules';
 import { modeNow, modeOf, variantNow } from './modes';
 import { blocksFor, worldFor } from './modeWorlds';
-import { dropOwn, ownIdOf } from './ownModes';
+import { countsKey, dropOwn, ownIdOf } from './ownModes';
 import { nextShown } from '../game/mods/modifiers/pieces';
 import { timeLeft } from '../game/simulation/clock';
 import { formatTime } from '../ui/format';
@@ -148,6 +152,8 @@ export class GameShell {
   /** The game is over: the results wait (frame time, ms) while its end plays; 0 = not waiting. */
   private resultsAt = 0;
   private lostBy: GameOverReason | null = null;
+  /** What is counted in the game that is being played. */
+  private tally = new GameTally();
   private modsReadAt = 0;
   private modsReadTick = -1;
   /** The last second that was counted aloud. */
@@ -174,7 +180,7 @@ export class GameShell {
     const { settings, recovered } = await this.settingsRepo.load();
     replaceSettings(settings, true);
     if (recovered) toast('Saved settings were unreadable and have been reset. A backup was kept.', 'warning', 6000);
-    progressStore.setState({ progress: await this.progressRepo.load(), lifetime: await this.statsRepo.load() });
+    await this.loadProgress();
 
     this.setupPersistence();
     this.setupInput();
@@ -578,6 +584,26 @@ export class GameShell {
     await this.progressRepo.save(progress);
   }
 
+  /** Reads what the player has done so far. What was played before there were levels and achievements counts as well. */
+  async loadProgress(): Promise<void> {
+    const [stored, lifetime] = [await this.progressRepo.load(), await this.statsRepo.load()];
+    progressStore.setState({ progress: stored, lifetime });
+    if (stored.seeded) return;
+    try {
+      const progress = structuredClone(stored);
+      catchUp(progress, lifetime, await this.highScores.all(), new Date());
+      await this.saveProgress(progress);
+    } catch (err) {
+      console.error('[storage] earlier games could not be counted', err);
+    }
+  }
+
+  /** Begins again at level one: only settings, modes of the player's own and high scores stay. */
+  async eraseProgress(): Promise<void> {
+    progressStore.setState({ lifetime: await this.statsRepo.reset() });
+    await this.saveProgress(emptyProgress());
+  }
+
   // ------------------------------------------------------------------ input
 
   private setupInput(): void {
@@ -708,6 +734,7 @@ export class GameShell {
     const session = new GameSession(config);
     session.heldAtStart = () => this.heldGameActions();
     this.session = session;
+    this.tally = new GameTally();
     this.finishing = false;
     this.resultsAt = 0;
     this.lostBy = null;
@@ -769,6 +796,9 @@ export class GameShell {
     try {
       const gone = await this.highScores.remove((key) => key.startsWith('custom:') && ownIdOf(key.slice('custom:'.length)) === id);
       for (const run of gone) if (run.replayId) await this.replays.remove(run.replayId);
+      const progress = structuredClone(progressStore.getState().progress);
+      delete progress.modes[countsKey('custom', id)];
+      await this.saveProgress(progress);
     } catch (err) {
       console.error('[shell] failed to delete the scores of a mode', err);
     }
@@ -900,12 +930,14 @@ export class GameShell {
     const engine = session.engine;
     const mode = session.mode;
     const replay = session.runner.started ? session.runner.exportReplay() : null;
+    const tally = this.tally.total(engine, outcome === 'complete');
     const timeMs = engine.tick;
     // A race that was not finished has no time; where lasting long is the point, every end counts.
     const ranked = outcome !== 'quit' && mode.metric !== 'none' && (rankingOf(mode) !== 'fastest' || outcome === 'complete');
     let rank: number | null = null;
     let replayId: string | null = null;
     let firstAreaCleared = false;
+    let gains: Gains | null = null;
     const voyageRun = mode.id === 'voyage' ? this.voyage : null;
     const key = highScoreKey(mode.id, session.config.variantId);
     try {
@@ -933,29 +965,20 @@ export class GameShell {
         if (rank !== null && replayId) await this.replays.pin(replayId);
         for (const { replayId: old } of added.gone) if (old) await this.replays.pin(old, false);
       }
+      const best = (await this.highScores.top(key, rankingOf(mode), 1))[0] ?? null;
+      const isPersonalBest = rank === 1 && (previousBest === null || previousBest.id !== best?.id);
       if (engine.stats.pieces > 0) {
         const lifetime = await this.statsRepo.add(engine.stats, timeMs);
         const progress = structuredClone(progressStore.getState().progress);
-        const stage = progress.stages[session.config.stageId] ?? { unlocked: true, completed: false, plays: 0, bestScore: 0, bestLines: 0, lastPlayed: null };
-        progress.stages[session.config.stageId] = {
-          ...stage,
-          plays: stage.plays + 1,
-          bestScore: Math.max(stage.bestScore, engine.score),
-          bestLines: Math.max(stage.bestLines, engine.lines),
-          lastPlayed: new Date().toISOString(),
-        };
-        if (mode.id === 'daily' && outcome !== 'quit') {
-          const day = session.config.variantId;
-          progress.days[day] = { won: progress.days[day]?.won === true || outcome === 'complete' };
-        }
+        // The areas first: they are achievements as well.
         if (voyageRun) firstAreaCleared = this.recordVoyage(voyageRun, progress, engine, outcome, key);
-        progress.modesPlayed[mode.id] = (progress.modesPlayed[mode.id] ?? 0) + 1;
-        progress.bestByMode[mode.id] = Math.max(progress.bestByMode[mode.id] ?? 0, engine.score);
+        const { variantId, stageId } = session.config;
+        gains = recordGame(progress, { mode, variantId, key: countsKey(mode.id, variantId), stageId, outcome, tally, beaten: isPersonalBest && previousBest !== null, at: new Date() });
         progressStore.setState({ lifetime });
         await this.saveProgress(progress);
+        if (!showResults) tellGains(gains);
       }
       if (showResults) {
-        const best = (await this.highScores.top(key, rankingOf(mode), 1))[0] ?? null;
         const results: GameResults = {
           modeId: mode.id,
           variantId: session.config.variantId,
@@ -969,13 +992,15 @@ export class GameShell {
           stats: { ...engine.stats },
           rank,
           best,
-          isPersonalBest: rank === 1 && (previousBest === null || previousBest.id !== best?.id),
+          isPersonalBest,
           replayId,
+          gains,
           voyage: voyageRun
             ? {
                 legsCleared: voyageRun.completed.length,
                 legs: voyageRun.plan.legs.length,
                 lastStage: getStage(voyageRun.current.stage)?.manifest?.name ?? voyageRun.current.stage,
+                lastStageId: voyageRun.current.stage,
                 areaName: getCampaign('voyage').campaign?.areas.find((a) => a.id === voyageRun.plan.startAreaId)?.name ?? voyageRun.plan.startAreaId,
               }
             : null,
@@ -1185,6 +1210,7 @@ export class GameShell {
     if (events.length > 0) {
       for (const c of describeEvents(events, engine?.mods?.has('comboWell'))) pushCallout(c);
       this.tellModes(events);
+      if (session) this.tally.count(events);
       this.eventListeners.forEach((l) => l(events));
       this.hapticsFor(events);
     }

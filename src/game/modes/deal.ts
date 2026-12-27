@@ -1,7 +1,7 @@
 import { ABILITY_IDS } from '../mods/abilities';
 import { MOD_CATALOG } from '../mods/catalog';
 import type { ModId } from '../mods/config';
-import { hashString, Rng } from '../random/rng';
+import { fromDeck, hashString, Rng } from '../random/rng';
 import { cleanRecipe, PLAIN_RECIPE, recipeDifficulty, type Recipe } from './recipe';
 
 /**
@@ -131,16 +131,8 @@ export const dealSeed = (text: string): number => hashString(`pieces of ${text}`
 /** The week climbs from light on Monday to expert on Sunday. By the day of the week, Sunday first as calendars count. */
 const WEEK: readonly Difficulty[] = [5, 2, 2, 3, 3, 3, 4];
 
-/** What a day is about goes round like a shuffled deck: everything has had its day before anything comes again. */
-function leadOf(dayNumber: number): ModId {
-  const deck = POOL.map(([id]) => id).filter((id) => !ASIDE.includes(id));
-  const rng = new Rng(hashString(`deck ${Math.floor(dayNumber / deck.length)}`));
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = rng.nextInt(i + 1);
-    [deck[i], deck[j]] = [deck[j] as ModId, deck[i] as ModId];
-  }
-  return deck[dayNumber % deck.length] as ModId;
-}
+/** What a day is about: everything has had its day before anything comes again. */
+const leadOf = (dayNumber: number): ModId => fromDeck(POOL.map(([id]) => id).filter((id) => !ASIDE.includes(id)), dayNumber, 'deck');
 
 /** What a day, "2026-12-27", is dealt. */
 export function dailyRecipe(day: string): Recipe {

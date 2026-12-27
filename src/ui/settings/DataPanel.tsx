@@ -1,11 +1,10 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { progressStore } from '../../app/progressStore';
 import { toast } from '../../app/stores';
 import { BRAND } from '../../config/branding';
 import { defaultSettings } from '../../settings/schema';
 import { replaceSettings, updateSection, useSettings } from '../../settings/store';
-import { emptyProgress, exportSave, importSave } from '../../storage/repositories';
+import { exportSave, importSave } from '../../storage/repositories';
 import { Button, ToggleRow } from '../components/controls';
 
 export function DataPanel(): ReactNode {
@@ -29,7 +28,7 @@ export function DataPanel(): ReactNode {
       await importSave(shell.backend, JSON.parse(await file.text()));
       const { settings } = await shell.settingsRepo.load();
       replaceSettings(settings);
-      progressStore.setState({ progress: await shell.progressRepo.load(), lifetime: await shell.statsRepo.load() });
+      await shell.loadProgress();
       toast('Save imported', 'success');
     } catch (err) {
       console.error(err);
@@ -39,7 +38,7 @@ export function DataPanel(): ReactNode {
 
   const doReset = async (what: 'progress' | 'settings'): Promise<void> => {
     if (what === 'progress') {
-      await shell.saveProgress(emptyProgress());
+      await shell.eraseProgress();
       toast('Progress reset', 'success');
     } else {
       replaceSettings(defaultSettings());
@@ -75,7 +74,7 @@ export function DataPanel(): ReactNode {
       <p className="setting-desc">Saves live in this browser ({shell.backend?.kind ?? 'unknown'} storage) for this address and port. Export a file to back them up or move them.</p>
       {confirming ? (
         <div className="confirm-box" role="alertdialog">
-          <p>{confirming === 'progress' ? 'Erase stage progress and unlocks? High scores and settings stay.' : 'Restore every setting, including controls, to its default?'}</p>
+          <p>{confirming === 'progress' ? 'Erase your level, achievements, statistics, Voyage and daily challenges? High scores, settings and modes of your own stay.' : 'Restore every setting, including controls, to its default?'}</p>
           <div className="data-actions">
             <Button tone="danger" onClick={() => void doReset(confirming)} autoFocus testId="data-confirm-reset">
               {confirming === 'progress' ? 'Erase progress' : 'Restore defaults'}

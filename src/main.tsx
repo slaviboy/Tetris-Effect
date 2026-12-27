@@ -2,6 +2,7 @@ import '@fontsource-variable/unbounded';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import './ui/styles/app.css';
 import './ui/styles/modes.css';
+import './ui/styles/progress.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { shell } from './app/GameShell';

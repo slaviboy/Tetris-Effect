@@ -1,5 +1,5 @@
 import { makeMode } from '../game/modes/made';
-import type { ModeDefinition } from '../game/modes/modes';
+import type { ModeDefinition, ModeId } from '../game/modes/modes';
 import { cleanRecipe, PLAIN_RECIPE, recipeSign, type Recipe } from '../game/modes/recipe';
 import type { OwnMode, Settings } from '../settings/schema';
 import { getSettings, updateSection } from '../settings/store';
@@ -12,6 +12,9 @@ import { getSettings, updateSection } from '../settings/store';
 type Saved = Pick<Settings, 'creator' | 'setup'>;
 
 export const ownIdOf = (variantId: string): string => variantId.split('~')[0] ?? '';
+
+/** What the games of a mode are counted under: each mode of the player's own for itself, whatever its rules were. */
+export const countsKey = (modeId: ModeId, variantId: string): string => (modeId === 'custom' ? `custom:${ownIdOf(variantId)}` : modeId);
 
 export function findOwn(settings: Pick<Settings, 'creator'>, variantId: string): OwnMode | undefined {
   const id = ownIdOf(variantId);

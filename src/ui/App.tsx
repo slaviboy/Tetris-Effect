@@ -11,6 +11,7 @@ import type { Recipe } from '../game/modes/recipe';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
 import { HighScoresScreen } from './menus/HighScores';
+import { ProgressScreen } from './progress/ProgressScreen';
 import { BootScreen, CreditsScreen, LoadingScreen, MainMenu, ResultsScreen } from './menus/screens';
 import { ChallengeSetup } from './modes/ChallengeSetup';
 import { ModeCards } from './modes/ModeCards';
@@ -99,6 +100,7 @@ export function App(): ReactNode {
       {screen === 'musicRoom' ? <MusicRoom /> : null}
       {screen === 'loading' ? <LoadingScreen /> : null}
       {screen === 'results' ? <ResultsScreen /> : null}
+      {screen === 'progress' ? <ProgressScreen /> : null}
       {screen === 'highscores' ? <HighScoresScreen /> : null}
       {screen === 'settings' ? <SettingsScreen /> : null}
       {screen === 'credits' ? <CreditsScreen /> : null}

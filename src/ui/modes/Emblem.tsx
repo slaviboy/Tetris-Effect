@@ -41,6 +41,11 @@ function Signs(props: { signs: readonly EmblemData[] }): ReactNode {
   );
 }
 
+/** Any other sign that is laid out of blocks. */
+export function Sign(props: { sign: EmblemData }): ReactNode {
+  return <Signs signs={[props.sign]} />;
+}
+
 /** The sign of a mode. */
 export function Emblem(props: { mode: Pick<ModeDefinition, 'id' | 'recipe'> }): ReactNode {
   return <Signs signs={emblemsOf(props.mode)} />;

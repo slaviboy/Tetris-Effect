@@ -1,12 +1,15 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { dailyMode, today } from '../../app/challenges';
+import { dailyMode } from '../../app/challenges';
 import { dealAnother, modeNow } from '../../app/modes';
 import { findOwn, ownDefinition } from '../../app/ownModes';
+import { useProgress } from '../../app/progressStore';
 import { goBack } from '../../app/stores';
 import { IDEAS, surprise, type Idea } from '../../game/modes/ideas';
 import { cleanVariantId, highScoreKey, isMade, modesIn, MODE_CATEGORIES, type ModeDefinition } from '../../game/modes/modes';
 import type { Recipe } from '../../game/modes/recipe';
+import { MODES_TO_SEE, modesSeen } from '../../progress/achievements';
+import { today } from '../../progress/days';
 import { getSettings, useSettings } from '../../settings/store';
 import type { OwnMode } from '../../settings/schema';
 import { getStage } from '../../stages/registry';
@@ -167,6 +170,7 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
   const variantOf = (m: ModeDefinition): string => (isMade(m.id) ? m.defaultVariant : cleanVariantId(m, variants[m.id]));
   const world = getStage(worldOf(entry));
   const bests = useBests();
+  const seen = useProgress((s) => modesSeen(s.progress));
   const [ideas] = useState<readonly Idea[]>(() => [...IDEAS, surprise()]);
   const [idea, setIdea] = useState(0);
   const { confirm, back } = useConfirmBackLabels();
@@ -217,6 +221,11 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
       <div className="cards-scrim" aria-hidden />
       <header className="cards-head">
         <h1 className="cards-title">Choose a mode</h1>
+        {seen > 0 ? (
+          <span className="cards-played">
+            {seen} of {MODES_TO_SEE} played
+          </span>
+        ) : null}
       </header>
       <nav className="cards-themes" aria-label="Kinds of modes">
         <KeyCap label={keys.prev} />

@@ -72,3 +72,17 @@ export function hashString(text: string): number {
   }
   return h >>> 0;
 }
+
+/**
+ * The card that is on top for the n-th time, of a deck that is shuffled anew when it has gone round:
+ * everything has had its turn before anything comes again.
+ */
+export function fromDeck<T>(cards: readonly T[], n: number, name: string): T {
+  const deck = [...cards];
+  const rng = new Rng(hashString(`${name} ${Math.floor(n / deck.length)}`));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = rng.nextInt(i + 1);
+    [deck[i], deck[j]] = [deck[j] as T, deck[i] as T];
+  }
+  return deck[n % deck.length] as T;
+}

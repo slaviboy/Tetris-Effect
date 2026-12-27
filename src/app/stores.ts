@@ -4,6 +4,7 @@ import type { PieceType } from '../game/pieces/pieces';
 import type { ModeDefinition, ModeId } from '../game/modes/modes';
 import type { SessionStats } from '../game/core/types';
 import type { ModStatus } from '../game/mods/modifier';
+import type { Gains } from '../progress/record';
 import type { HighScoreEntry } from '../storage/repositories';
 import type { PadInfo } from '../input/types';
 
@@ -18,6 +19,7 @@ export type Screen =
   | 'loading'
   | 'game'
   | 'results'
+  | 'progress'
   | 'highscores'
   | 'settings'
   | 'musicRoom'
@@ -47,7 +49,9 @@ export interface GameResults {
   readonly best: HighScoreEntry | null;
   readonly isPersonalBest: boolean;
   readonly replayId: string | null;
-  readonly voyage: { readonly legsCleared: number; readonly legs: number; readonly lastStage: string; readonly areaName: string } | null;
+  /** What it brought for the player's level; null if it could not be recorded. */
+  readonly gains: Gains | null;
+  readonly voyage: { readonly legsCleared: number; readonly legs: number; readonly lastStage: string; readonly lastStageId: string; readonly areaName: string } | null;
 }
 
 export interface RendererInfo {

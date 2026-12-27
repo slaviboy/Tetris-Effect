@@ -4,7 +4,8 @@ import { cleanVariantId, getMode, isMade, variantLabel, type ModeDefinition, typ
 import { PLAIN_RECIPE } from '../game/modes/recipe';
 import type { Settings } from '../settings/schema';
 import { getSettings, updateSection } from '../settings/store';
-import { dailyMode, isDay, randomMode, today } from './challenges';
+import { isDay, today } from '../progress/days';
+import { dailyMode, randomMode } from './challenges';
 import { chooseOwn, chosenOwn, findOwn, ownDefinition, ownIdOf, ownVariant } from './ownModes';
 
 /** What stands in for a mode of the player's own that is there no more, where old runs still name it. */

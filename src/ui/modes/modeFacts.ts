@@ -1,7 +1,7 @@
-import { isDay } from '../../app/challenges';
 import { modeOf } from '../../app/modes';
 import { ownIdOf } from '../../app/ownModes';
 import { isMade, MODES, rankingOf, type ModeDefinition, type ModeId, type Ranking } from '../../game/modes/modes';
+import { isDay } from '../../progress/days';
 import { compareEntries, type HighScoreEntry } from '../../storage/repositories';
 import { formatScore, formatTime } from '../format';
 

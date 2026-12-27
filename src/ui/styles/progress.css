@@ -1,0 +1,884 @@
+/* The player's level, what a game brought, and the screen of everything done so far. */
+
+/* ------------------------------------------------- the row of a level */
+
+@property --fill {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/* A well one row high: walls and a floor in the colour of the world, and ten cells. */
+.level-row {
+  --block: 34px;
+  --wall: max(2px, calc(var(--block) * 0.08));
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: calc(var(--block) * 0.06);
+  width: calc(var(--block) * 10.8);
+  padding: calc(var(--block) * 0.34) calc(var(--block) * 0.06) calc(var(--block) * 0.06);
+  border: var(--wall) solid var(--accent);
+  border-top: 0;
+}
+
+.level-row i {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 16%;
+  background: rgba(238, 240, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.09);
+}
+
+/* The block in a cell: glass with a lit rim, as far as it is there. What a game brought is lighter. */
+.level-row i::before {
+  --new: clamp(0, (var(--i) + 1 - var(--before)) * 1000, 1);
+  --glass: color-mix(in srgb, var(--accent), white calc(var(--new) * 30%));
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--glass) 88%, white) 0%, color-mix(in srgb, var(--glass) 72%, #0b0920) 78%);
+  box-shadow: inset 0 0 0 max(1.5px, calc(var(--block) * 0.07)) color-mix(in srgb, var(--glass) 62%, white);
+  clip-path: inset(0 calc((1 - clamp(0, var(--fill) - var(--i), 1)) * 100%) 0 0);
+}
+
+.level-row.is-filling {
+  transition: --fill var(--fill-ms) cubic-bezier(0.3, 0.1, 0.4, 1);
+}
+
+/* A full row is cleared as one is in the game: the blocks stand there white, then they are dust. */
+.level-row:is(.is-full, .is-breaking) i::before {
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.level-row.is-breaking i::before {
+  animation: level-block-gone 220ms ease-out both;
+  animation-delay: calc(var(--i) * 14ms);
+}
+
+.level-row.is-breaking i::after {
+  content: '';
+  position: absolute;
+  inset: -6%;
+  /* Grains where they happen to be, and every block turned another way. */
+  background:
+    radial-gradient(circle at 85% 38%, rgba(255, 255, 255, 0.6) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 89% 73%, rgba(255, 255, 255, 0.8) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 37% 89%, rgba(255, 255, 255, 0.95) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 20% 53%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 54% 75%, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 37% 7%, rgba(255, 255, 255, 0.8) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 41% 29%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 15% 23%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 22% 6%, rgba(255, 255, 255, 0.95) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 33% 27%, rgba(255, 255, 255, 0.8) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 46% 31%, rgba(255, 255, 255, 0.95) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 94% 31%, rgba(255, 255, 255, 0.8) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 8% 52%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 24% 39%, rgba(255, 255, 255, 0.8) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 44% 83%, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 92% 49%, rgba(255, 255, 255, 0.8) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 51% 45%, rgba(255, 255, 255, 0.6) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 46% 29%, rgba(255, 255, 255, 0.8) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 28% 13%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 51% 57%, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 59% 52%, rgba(255, 255, 255, 0.6) 0 1.4px, transparent 2.0px),
+    radial-gradient(circle at 7% 63%, rgba(255, 255, 255, 0.6) 0 0.7px, transparent 1.3px),
+    radial-gradient(circle at 29% 85%, rgba(255, 255, 255, 0.95) 0 0.9px, transparent 1.5px),
+    radial-gradient(circle at 37% 65%, rgba(255, 255, 255, 0.6) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 51% 73%, rgba(255, 255, 255, 0.8) 0 1.1px, transparent 1.7px),
+    radial-gradient(circle at 19% 81%, rgba(255, 255, 255, 0.8) 0 1.1px, transparent 1.7px);
+  rotate: calc(var(--i) * 90deg);
+  opacity: 0;
+  animation: level-dust 420ms ease-out both;
+  animation-delay: calc(40ms + var(--i) * 14ms);
+}
+
+@keyframes level-block-gone {
+  to {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+@keyframes level-dust {
+  0% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 -30%;
+    scale: 1.45;
+  }
+}
+
+/* ------------------------------------------------- what a game brought, beside the well */
+
+.gains {
+  --gap: clamp(28px, 3vw, 64px);
+  --start: calc(var(--board-edge, 66vw) + var(--gap));
+  --width: min(clamp(340px, 25vw, 620px), calc(100vw - var(--start) - clamp(16px, 2.4vw, 48px)));
+  position: fixed;
+  z-index: 1;
+  top: max(18vh, var(--board-top, 18vh));
+  left: var(--start);
+  width: var(--width);
+  font-size: clamp(16px, 1.75vh, 25px);
+}
+
+/* Dark under the words, whatever the world is like. It begins inside the well, where the one of the
+   menu ends, reaches the edge of the window and runs out slowly above and below: no edge of it is seen. */
+.gains::before {
+  --fade: 30vh;
+  --side: calc(15vw + var(--gap));
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--fade)) calc(var(--start) + var(--width) - 100vw) calc(-1.2 * var(--fade)) calc(-1 * var(--side));
+  background: rgba(var(--night-rgb), 0.76);
+  mask:
+    linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.22) calc(0.3 * var(--side)), rgba(0, 0, 0, 0.78) calc(0.7 * var(--side)), #000 var(--side)),
+    linear-gradient(
+      180deg,
+      transparent,
+      rgba(0, 0, 0, 0.1) calc(0.22 * var(--fade)),
+      rgba(0, 0, 0, 0.34) calc(0.45 * var(--fade)),
+      rgba(0, 0, 0, 0.7) calc(0.7 * var(--fade)),
+      #000 var(--fade),
+      #000 calc(100% - 1.2 * var(--fade)),
+      rgba(0, 0, 0, 0.7) calc(100% - 0.85 * var(--fade)),
+      rgba(0, 0, 0, 0.34) calc(100% - 0.55 * var(--fade)),
+      rgba(0, 0, 0, 0.1) calc(100% - 0.27 * var(--fade)),
+      transparent
+    );
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.gains-all {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(9px, 1.5vh, 16px);
+  max-height: calc(100vh - max(18vh, var(--board-top, 18vh)) - 24px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.gains-level {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(22px, 3.4vh, 36px);
+  line-height: 1.15;
+}
+
+.gains-level b {
+  color: var(--amber);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.animated .gains-level .is-new {
+  animation: level-up 520ms var(--ease-out);
+  transform-origin: 0 70%;
+}
+
+@keyframes level-up {
+  0% {
+    transform: scale(1.22);
+    color: #ffffff;
+  }
+}
+
+.gains .level-row {
+  --block: calc(var(--width) / 10.8);
+}
+
+.gains-left {
+  margin: -0.25em 0 0;
+  color: var(--haze);
+  font-size: 0.94em;
+}
+
+.gains-parts,
+.gains-earned {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gains-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: #c6cbe9;
+}
+
+.gains-parts b,
+.gains-earned b {
+  color: var(--amber);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gains-parts .is-goal {
+  color: var(--starlight);
+}
+
+.gains-earned {
+  gap: 14px;
+  padding-top: clamp(8px, 1.4vh, 14px);
+  border-top: 1px solid rgba(238, 240, 255, 0.14);
+}
+
+.gains-earned li {
+  display: grid;
+  grid-template-columns: 3.25em minmax(0, 1fr) auto;
+  column-gap: 0.9em;
+  align-items: center;
+}
+
+.gains-earned .mode-emblem {
+  grid-row: 1 / span 2;
+  width: 3.25em;
+  height: 2.4em;
+}
+
+.gains-name {
+  font-weight: 700;
+  font-size: 1.12em;
+}
+
+.gains-text {
+  grid-column: 2 / 4;
+  color: var(--haze);
+  font-size: 0.94em;
+  line-height: 1.35;
+}
+
+.gains-earned.is-many {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+}
+
+.gains-earned.is-many li {
+  grid-template-columns: 2.1em minmax(0, 1fr);
+  column-gap: 0.6em;
+}
+
+.gains-earned.is-many .mode-emblem {
+  grid-row: auto;
+  width: 2.1em;
+  height: 1.6em;
+}
+
+.gains-earned.is-many .gains-name {
+  font-size: 0.94em;
+  line-height: 1.2;
+}
+
+.animated .gains:not(.is-told) :is(.gains-parts, .gains-earned) li {
+  animation: gains-in 320ms var(--ease-out) both;
+  animation-delay: calc(500ms + 70ms * var(--n, 0));
+}
+
+@keyframes gains-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+/* A window higher than it is wide: everything under each other, the numbers last. */
+@media (max-aspect-ratio: 1 / 1) {
+  .results-screen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .results-screen .menu-scrim {
+    background: rgba(var(--night-rgb), 0.8);
+  }
+
+  .results-screen .results-number {
+    font-size: clamp(48px, 15vw, 104px);
+  }
+
+  .results-screen .results-actions {
+    order: 1;
+  }
+
+  .results-screen .results-stats {
+    order: 2;
+    grid-template-columns: repeat(2, minmax(0, 260px));
+  }
+
+  .gains {
+    --width: min(560px, calc(100vw - var(--rail-x) - clamp(28px, 2.4vw, 48px) - var(--gutter)));
+    position: static;
+    font-size: 16px;
+  }
+
+  .gains::before {
+    display: none;
+  }
+
+  .gains-all {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .gains-parts {
+    flex-flow: row wrap;
+    gap: 3px 18px;
+  }
+
+  .gains-parts li {
+    gap: 7px;
+  }
+}
+
+/* A phone on its side: hardly any height, so everything is smaller and what to do next comes first. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
+  .results-screen .menu-column {
+    gap: 8px;
+    padding-top: 18px;
+    padding-bottom: 12px;
+  }
+
+  .results-screen .menu-body {
+    gap: 10px;
+  }
+
+  .results-screen .menu-title {
+    font-size: 24px;
+  }
+
+  .results-screen .results-number {
+    font-size: 40px;
+  }
+
+  .results-screen .results-actions {
+    order: 1;
+  }
+
+  .results-screen .results-stats {
+    order: 2;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 18px;
+    max-width: calc(var(--board-edge, 66vw) - 170px);
+    font-size: 14px;
+  }
+
+  .gains {
+    top: 24px;
+  }
+
+  .gains-all {
+    gap: 7px;
+    max-height: calc(100vh - 36px);
+  }
+
+  .gains-level {
+    font-size: 20px;
+  }
+
+  .gains-parts {
+    flex-flow: row wrap;
+    gap: 1px 16px;
+    font-size: 14px;
+  }
+
+  .gains-parts li {
+    gap: 6px;
+  }
+}
+
+/* ------------------------------------------------- the level in the main menu */
+
+.menu-level {
+  --block: clamp(17px, 2.3vh, 26px);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(16px, 2vh, 22px);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------- the progress screen */
+
+.progress-screen {
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
+.progress-screen .cards-scrim {
+  background: linear-gradient(90deg, rgba(var(--deep-rgb), 0.95) 0%, rgba(var(--deep-rgb), 0.88) 60%, rgba(var(--deep-rgb), 0.74) 100%);
+}
+
+/* Wider than what is in it: there the ring round the one in focus has room. */
+.progress-page {
+  position: relative;
+  min-height: 0;
+  margin: 0 calc(-20 * var(--u));
+  padding: calc(34 * var(--u)) calc(20 * var(--u)) calc(56 * var(--u));
+  overflow: hidden auto;
+  scrollbar-width: none;
+  scroll-padding-block: calc(60 * var(--u));
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(26 * var(--u)), #000 calc(100% - 56 * var(--u)), transparent 100%);
+}
+
+.progress-page h2 {
+  display: flex;
+  align-items: baseline;
+  gap: calc(16 * var(--u));
+  margin: 0 0 calc(12 * var(--u));
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: calc(24 * var(--u));
+  line-height: 1.25;
+}
+
+.progress-page h2 span {
+  color: #b3b8da;
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: calc(17 * var(--u));
+}
+
+.progress-page .mode-emblem {
+  width: calc(58 * var(--u));
+  height: calc(40 * var(--u));
+}
+
+/* A bar that says how much is done, and the figures to it. */
+.progress-bar {
+  flex: 1;
+  display: block;
+  height: calc(8 * var(--u));
+  min-width: calc(60 * var(--u));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 24%, rgba(238, 240, 255, 0.06));
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  height: 100%;
+  width: calc(var(--share) * 100%);
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+/* All bars of a list are as long as each other: only so can they be compared. */
+.progress-way {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--figures, calc(104 * var(--u)));
+  align-items: center;
+  gap: calc(14 * var(--u));
+  color: #c6cbe9;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progress-overview {
+  max-width: calc(1800 * var(--u));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: calc(44 * var(--u)) calc(88 * var(--u));
+  align-items: start;
+}
+
+.progress-level {
+  grid-column: 1 / -1;
+}
+
+.progress-level h2 {
+  margin-bottom: calc(14 * var(--u));
+  font-weight: 600;
+  font-size: calc(62 * var(--u));
+  letter-spacing: -0.012em;
+  line-height: 1.04;
+}
+
+.progress-level .level-row {
+  --block: min(calc(74 * var(--u)), calc((100vw - 2 * clamp(20px, 3.6vw, 92px)) / 10.8));
+}
+
+.progress-level p {
+  margin: calc(14 * var(--u)) 0 0;
+  color: #c6cbe9;
+  font-size: calc(19 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-latest {
+  grid-column: 1 / -1;
+}
+
+.progress-latest ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(300 * var(--u)), max-content));
+  gap: calc(14 * var(--u)) calc(56 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-latest li {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+}
+
+.progress-task {
+  display: grid;
+  grid-template-columns: calc(58 * var(--u)) minmax(0, 1fr) minmax(0, calc(300 * var(--u)));
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: calc(100% + 32 * var(--u));
+  min-height: calc(62 * var(--u));
+  margin: 0 calc(-16 * var(--u));
+  padding: calc(9 * var(--u)) calc(16 * var(--u));
+  border: 0;
+  border-radius: calc(15 * var(--u));
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.progress-task-name {
+  font-size: calc(19 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.progress-task-name > span {
+  display: block;
+  color: #b3b8da;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+}
+
+/* Without a bar beside it the text has the whole row. */
+.progress-task-name:last-child {
+  grid-column: 2 / -1;
+}
+
+.progress-task b {
+  justify-self: end;
+  color: var(--amber);
+  font-size: calc(17 * var(--u));
+}
+
+.progress-task.is-done .progress-task-name {
+  color: #b3b8da;
+}
+
+/* In a narrow list the bar goes under the name. */
+:is(.progress-today, .progress-near) {
+  container-type: inline-size;
+}
+
+@container (max-width: 36em) {
+  .progress-task {
+    grid-template-columns: calc(58 * var(--u)) minmax(0, 1fr) auto;
+    row-gap: calc(4 * var(--u));
+  }
+
+  .progress-task .progress-way {
+    grid-column: 2 / -1;
+  }
+
+  .progress-task:has(.progress-way) .mode-emblem {
+    grid-row: 1 / span 2;
+  }
+}
+
+:is(.progress-task, .achievement):hover {
+  background: rgba(238, 240, 255, 0.08);
+}
+
+:is(.progress-task, .achievement):focus {
+  background: rgba(238, 240, 255, 0.12);
+  box-shadow: inset 0 0 0 calc(2.5 * var(--u)) #ffffff;
+}
+
+/* ------------------------------------------------- achievements */
+
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(390 * var(--u)), 1fr));
+  gap: calc(8 * var(--u)) calc(44 * var(--u));
+  margin-bottom: calc(40 * var(--u));
+}
+
+.achievements h2 {
+  grid-column: 1 / -1;
+  margin-bottom: calc(4 * var(--u));
+}
+
+.achievement {
+  display: grid;
+  grid-template-columns: calc(76 * var(--u)) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: calc(20 * var(--u));
+  align-content: center;
+  align-items: center;
+  margin: 0 calc(-14 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
+  border: 0;
+  border-radius: calc(15 * var(--u));
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.progress-page .achievement .mode-emblem {
+  grid-row: 1 / -1;
+  width: calc(76 * var(--u));
+  height: calc(52 * var(--u));
+}
+
+.achievement-name {
+  color: #c6cbe9;
+  font-size: calc(19 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.achievement-text {
+  color: #a9aed3;
+  font-size: calc(16 * var(--u));
+  line-height: 1.35;
+}
+
+.achievement-state {
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin-top: calc(3 * var(--u));
+  color: #a9aed3;
+  font-size: calc(15 * var(--u));
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.achievement .progress-bar {
+  flex: 0 1 calc(150 * var(--u));
+}
+
+/* Before it is earned the sign is there without its light. */
+.achievement:not(.is-earned) .mode-emblem {
+  filter: grayscale(1) brightness(0.62);
+  opacity: 0.72;
+}
+
+.achievement.is-earned .achievement-name {
+  color: var(--starlight);
+}
+
+.achievement.is-earned .achievement-state {
+  color: var(--amber);
+}
+
+/* ------------------------------------------------- statistics */
+
+.stats-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(22 * var(--u)) calc(56 * var(--u));
+  margin: 0 0 calc(40 * var(--u));
+}
+
+.stats-all div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.stats-all dt {
+  color: #b3b8da;
+  font-size: calc(16 * var(--u));
+}
+
+.stats-all dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(29 * var(--u));
+  line-height: 1.3;
+}
+
+.stats-modes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(18 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-modes thead th {
+  padding: 0 calc(16 * var(--u)) calc(8 * var(--u));
+  color: #a9aed3;
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-modes :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.stats-modes thead th:nth-child(2) {
+  text-align: left;
+}
+
+.stats-modes tbody tr {
+  border-top: 1px solid rgba(238, 240, 255, 0.1);
+}
+
+.stats-modes tbody td {
+  padding: calc(4 * var(--u)) calc(16 * var(--u));
+  color: #d5d9f3;
+  text-align: right;
+}
+
+.stats-modes tbody td i {
+  color: #7d82a8;
+  font-style: normal;
+}
+
+.stats-modes .progress-way {
+  --figures: calc(92 * var(--u));
+  width: min(calc(300 * var(--u)), 27vw);
+}
+
+.stats-modes tbody th {
+  font-weight: 700;
+}
+
+.stats-modes button {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  width: 100%;
+  margin-left: calc(-12 * var(--u));
+  padding: calc(8 * var(--u)) calc(12 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: none;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-modes button:hover {
+  background: rgba(238, 240, 255, 0.08);
+}
+
+.stats-modes button:focus {
+  background: rgba(238, 240, 255, 0.12);
+  box-shadow: inset 0 0 0 calc(2.5 * var(--u)) #ffffff;
+}
+
+.progress-page .stats-modes .mode-emblem {
+  width: calc(46 * var(--u));
+  height: calc(32 * var(--u));
+}
+
+/* A window higher than it is wide: one list under the other, and in the table what counts most. */
+@media (max-aspect-ratio: 1 / 1) {
+  .progress-overview {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: calc(34 * var(--u));
+  }
+
+  .stats-modes :is(th, td):is(:nth-child(4), :nth-child(6)) {
+    display: none;
+  }
+}
+
+/* A phone held upright. */
+@media (max-aspect-ratio: 1 / 1) and (max-width: 560px) {
+  .progress-page h2 {
+    flex-wrap: wrap;
+    column-gap: calc(12 * var(--u));
+  }
+
+  .progress-level h2 {
+    font-size: calc(50 * var(--u));
+  }
+
+  .stats-all {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: calc(16 * var(--u)) calc(20 * var(--u));
+  }
+
+  .stats-all dd {
+    font-size: calc(24 * var(--u));
+  }
+
+  .stats-modes :is(th, td):nth-child(5),
+  .stats-modes .progress-bar {
+    display: none;
+  }
+
+  .stats-modes .progress-way {
+    display: block;
+    width: auto;
+    text-align: right;
+  }
+
+  .stats-modes thead th:nth-child(2) {
+    text-align: right;
+  }
+
+  .stats-modes :is(tbody td, thead th) {
+    padding-inline: calc(8 * var(--u));
+  }
+}
+
+/* A phone on its side. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
+  .progress-page {
+    padding-block: calc(20 * var(--u)) calc(30 * var(--u));
+    mask-image: linear-gradient(180deg, transparent 0, #000 calc(16 * var(--u)), #000 calc(100% - 26 * var(--u)), transparent 100%);
+  }
+
+  .progress-overview {
+    row-gap: calc(22 * var(--u));
+  }
+
+  .progress-level {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: calc(30 * var(--u));
+  }
+
+  .progress-level h2 {
+    grid-row: 1 / 3;
+    margin: 0;
+    font-size: calc(38 * var(--u));
+  }
+
+  .progress-level .level-row {
+    --block: calc(40 * var(--u));
+  }
+
+  .progress-level p {
+    margin-top: calc(6 * var(--u));
+  }
+}

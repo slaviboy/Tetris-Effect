@@ -5,7 +5,7 @@ import { defaultSettings, migrateSettings } from '../settings/schema';
 import { applyPreset, detectPreset, recommendPreset } from '../settings/presets';
 import { emptyStats } from '../game/core/types';
 import { openSaveBackend } from './backend';
-import { HighScoreRepository, ProgressRepository, ReplayRepository, SettingsRepository, StatsRepository, exportSave, importSave, type HighScoreEntry } from './repositories';
+import { HighScoreRepository, ProgressRepository, ReplayRepository, SettingsRepository, StatsRepository, emptyProgress, exportSave, importSave, type HighScoreEntry } from './repositories';
 
 let dbCounter = 0;
 const fresh = () => openSaveBackend(new IDBFactory(), `save-test-${dbCounter++}`);
@@ -153,6 +153,35 @@ describe('storage', () => {
     expect(progress.voyage.completedLegs).toEqual([]);
   });
 
+  it('tells a save from before there were levels from a player who begins', async () => {
+    const backend = await fresh();
+    const repo = new ProgressRepository(backend);
+    await backend.putKV('progress', { version: 1, modesPlayed: { marathon: 12 }, bestByMode: { marathon: 90_000 } });
+    const old = await repo.load();
+    expect(old).toMatchObject({ seeded: false, xp: 0, all: { sum: {}, best: {} }, modes: {}, achievements: {}, goals: { day: '', counts: {} }, modesPlayed: { marathon: 12 } });
+    // Once everything is erased, nothing of before is counted again.
+    await repo.save(emptyProgress());
+    expect((await repo.load()).seeded).toBe(true);
+  });
+
+  it('keeps levels and achievements, and loses no more than what is damaged', async () => {
+    const backend = await fresh();
+    const repo = new ProgressRepository(backend);
+    const p = emptyProgress();
+    p.xp = 4200;
+    p.achievements['quad'] = '2026-12-27T10:00:00Z';
+    p.all.sum['lines'] = 300;
+    p.modes['jelly'] = { sum: { games: 3 }, best: { score: 900 }, fastest: {}, last: null };
+    p.goals = { day: '2026-12-27', counts: { 'lines.40': 12 } };
+    await repo.save(p);
+    expect(await repo.load()).toEqual(p);
+
+    await backend.putKV('progress', { ...p, all: 'garbage', modes: { ...p.modes, zen: 7 }, goals: null });
+    const saved = await repo.load();
+    expect([saved.xp, saved.achievements, saved.modes['jelly']]).toEqual([4200, p.achievements, p.modes['jelly']]);
+    expect([saved.all, saved.modes['zen']?.sum, saved.goals]).toEqual([{ sum: {}, best: {} }, {}, { day: '', counts: {} }]);
+  });
+
   it('ranks and caps high scores', async () => {
     const backend = await fresh();
     const repo = new HighScoreRepository(backend);
@@ -202,6 +231,8 @@ describe('storage', () => {
     expect(total.maxCombo).toBe(3);
     expect(total.games).toBe(2);
     expect(total.playTimeMs).toBe(1500);
+    expect(await repo.reset()).toMatchObject({ games: 0, lines: 0, playTimeMs: 0 });
+    expect((await repo.load()).games).toBe(0);
   });
 
   it('exports and imports a save', async () => {

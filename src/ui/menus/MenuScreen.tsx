@@ -16,6 +16,8 @@ export function MenuScreen(props: {
   /** The world whose still picture stands behind this screen: the one chosen for free play unless it names another. Null: the world itself, as after a game. */
   picture?: StageInfo | null;
   wide?: boolean;
+  /** A class for a screen that is laid out in a way of its own. */
+  className?: string;
   testId?: string;
   footer?: ReactNode;
 }): ReactNode {
@@ -23,7 +25,7 @@ export function MenuScreen(props: {
   const chosen = useChosenWorld();
   usePicture(props.picture === undefined ? chosen : props.picture);
   return (
-    <div className={`menu-screen ${props.wide ? 'wide' : ''}`} data-nav-scope ref={ref} data-testid={props.testId}>
+    <div className={`menu-screen ${props.wide ? 'wide' : ''} ${props.className ?? ''}`} data-nav-scope ref={ref} data-testid={props.testId}>
       <div className="menu-scrim" aria-hidden />
       <section className="menu-column">
         {props.title ? (

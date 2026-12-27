@@ -41,6 +41,19 @@ const stageProgressSchema = z.object({
 /** What became of the challenge of a day: played to an end, and whether its goal was reached. */
 const daySchema = z.object({ won: z.boolean().catch(false).default(false) });
 
+const numbersSchema = z.record(z.string(), z.number()).catch({}).default({});
+
+/** What was counted over many games: the sums, and of everything the most in one game (src/progress/tally.ts). */
+const countsSchema = z.object({ sum: numbersSchema, best: numbersSchema });
+
+const modeCountsSchema = countsSchema.extend({
+  /** The shortest game that was won, in milliseconds, by variant. */
+  fastest: numbersSchema,
+  last: z.string().nullable().catch(null).default(null),
+});
+
+const goalsSchema = z.object({ day: z.string().catch('').default(''), counts: numbersSchema });
+
 export const progressSchema = z.object({
   version: z.number().catch(1).default(1),
   /** Keyed by stage id. Unknown ids (removed stages) are kept but ignored. */
@@ -57,13 +70,26 @@ export const progressSchema = z.object({
   bestByMode: z.record(z.string(), z.number()).catch({}).default({}),
   /** The daily challenges that were played, by their day ("2026-12-27"). */
   days: z.record(z.string(), daySchema).catch({}).default({}),
+  /** Points for the player's level (src/progress/levels.ts). */
+  xp: z.number().min(0).catch(0).default(0),
+  /** What was counted over all games but those of Practice, and over the games of each mode. */
+  all: countsSchema.catch(() => countsSchema.parse({})).prefault({}),
+  modes: z.record(z.string(), modeCountsSchema.catch(() => modeCountsSchema.parse({}))).catch({}).default({}),
+  /** Achievements and when they were earned. */
+  achievements: z.record(z.string(), z.string()).catch({}).default({}),
+  /** The goals of a day and how far each of them is; the next day begins anew. */
+  goals: goalsSchema.catch(() => goalsSchema.parse({})).prefault({}),
+  /** Whether what was played before there were points and achievements has been taken into account. */
+  seeded: z.boolean().catch(false).default(false),
 });
 
 export type Progress = z.infer<typeof progressSchema>;
 export type StageProgress = z.infer<typeof stageProgressSchema>;
+export type ModeCounts = z.infer<typeof modeCountsSchema>;
 
+/** A beginning from nothing, whatever was played before. */
 export function emptyProgress(): Progress {
-  return progressSchema.parse({});
+  return progressSchema.parse({ seeded: true });
 }
 
 export class ProgressRepository {
@@ -72,7 +98,7 @@ export class ProgressRepository {
   async load(): Promise<Progress> {
     const raw = await this.backend.getKV<unknown>('progress');
     const parsed = progressSchema.safeParse(raw ?? {});
-    return parsed.success ? parsed.data : emptyProgress();
+    return parsed.success ? parsed.data : progressSchema.parse({});
   }
 
   async save(progress: Progress): Promise<void> {
@@ -215,6 +241,11 @@ export class StatsRepository {
     }
     await this.backend.putKV('lifetimeStats', next);
     return next;
+  }
+
+  async reset(): Promise<LifetimeStats> {
+    await this.backend.putKV('lifetimeStats', {});
+    return this.load();
   }
 }
 

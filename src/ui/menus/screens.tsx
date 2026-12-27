@@ -7,11 +7,15 @@ import { dealAnother, modeOf, rulesLabel } from '../../app/modes';
 import { highScoreKey } from '../../game/modes/modes';
 import { tableLimit } from '../../storage/repositories';
 import { MenuItem, MenuList } from '../components/controls';
-import { formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
+import { formatScore, formatTime, piecesPerSecond } from '../format';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { useNavScope } from '../navigation/useNavScope';
 import { BRAND } from '../../config/branding';
+import { GainsPanel } from '../progress/GainsPanel';
+import { LevelRow } from '../progress/LevelRow';
+import { levelAt } from '../../progress/levels';
+import { toneOf } from './cards';
 import { useLatest } from '../useLatest';
 import { getStage } from '../../stages/registry';
 import { useChosenWorld, usePicture } from './WorldBackdrop';
@@ -55,7 +59,8 @@ export function BootScreen(props: { onStart: () => void }): ReactNode {
 
 export function MainMenu(): ReactNode {
   const hints = useHints();
-  const lifetime = useProgress((s) => s.lifetime);
+  const xp = useProgress((s) => s.progress.xp);
+  const world = useChosenWorld();
   return (
     <MenuScreen testId="main-menu" footer={<ControlHints hints={hints} />}>
       <h1 className="brand-mark">{BRAND.title}</h1>
@@ -65,14 +70,16 @@ export function MainMenu(): ReactNode {
         <VRMenuItem />
         <MenuItem label="Level creator" description="Make your own levels: any world, any music and any blocks." onSelect={() => navigate('creator')} testId="menu-creator" />
         <MenuItem label="Music Room" description="Listen to every world's music, add your own and choose what plays in free play." onSelect={() => navigate('musicRoom')} testId="menu-music" />
+        <MenuItem label="Progress" description="Your level, goals for today, achievements and the numbers of every mode." onSelect={() => navigate('progress')} testId="menu-progress" />
         <MenuItem label="High scores" description="Your best runs in every mode, with replays." onSelect={() => navigate('highscores')} testId="menu-highscores" />
         <MenuItem label="Settings" description="Controls, graphics, audio, camera and accessibility." onSelect={() => navigate('settings')} testId="menu-settings" />
         <MenuItem label="Credits" description="Who made what, and the licences of every asset." onSelect={() => navigate('credits')} testId="menu-credits" />
       </MenuList>
-      {lifetime.games > 0 ? (
-        <p className="menu-note">
-          {lifetime.games} games, {formatScore(lifetime.lines)} lines and {formatDuration(lifetime.playTimeMs)} played so far
-        </p>
+      {xp > 0 ? (
+        <div className="menu-level" style={toneOf(world)} data-testid="menu-level">
+          <span>Level {levelAt(xp).level}</span>
+          <LevelRow xp={xp} />
+        </div>
       ) : null}
     </MenuScreen>
   );
@@ -121,6 +128,7 @@ export function ResultsScreen(): ReactNode {
       title={verdict}
       subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${label}` : `${mode.name}, ${label}`}
       onBack={() => shell.quitToMenu()}
+      className="results-screen"
       testId="results-screen"
       // The world stays as the game left it.
       picture={null}
@@ -130,6 +138,7 @@ export function ResultsScreen(): ReactNode {
         <span className="results-number" data-testid="results-headline">{headline}</span>
         {r.isPersonalBest ? <span className="results-badge">New personal best</span> : r.rank ? <span className="results-badge quiet">Rank {r.rank} of {tableLimit(highScoreKey(r.modeId, r.variantId))}</span> : null}
       </div>
+      {r.gains ? <GainsPanel gains={r.gains} world={getStage(r.voyage?.lastStageId ?? r.stageId)} /> : null}
       <dl className="results-stats">
         {r.voyage ? <div><dt>Worlds cleared</dt><dd data-testid="results-legs">{r.voyage.legsCleared} of {r.voyage.legs}</dd></div> : null}
         <div><dt>Score</dt><dd>{formatScore(r.score)}</dd></div>

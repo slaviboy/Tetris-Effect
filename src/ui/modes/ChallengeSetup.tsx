@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { addDays, dailyMode, dayWords, randomMode, today, weekOf } from '../../app/challenges';
+import { dailyMode, randomMode } from '../../app/challenges';
 import { chooseMode, dealAnother, modeNow } from '../../app/modes';
 import { useProgress } from '../../app/progressStore';
 import { goBack } from '../../app/stores';
@@ -8,6 +8,7 @@ import { readCode } from '../../game/modes/deal';
 import type { ModeDefinition } from '../../game/modes/modes';
 import { PLAIN_RECIPE, recipeConditions, recipeTagline, type Recipe } from '../../game/modes/recipe';
 import { MOD_CATALOG } from '../../game/mods/catalog';
+import { addDays, dayWords, today, weekOf } from '../../progress/days';
 import { updateSection, useSettings } from '../../settings/store';
 import { getStage } from '../../stages/registry';
 import { SegmentRow } from '../components/controls';
