@@ -36,7 +36,7 @@ describe('the table of modes', () => {
 
   it('has every mode the owner asked for', () => {
     const names = MODES.map((m) => m.name);
-    for (const name of ['Marathon', 'Sprint', 'Ultra', 'Endless', 'Time Attack', 'High Score', 'Survival', 'Challenge', 'Zen', 'Jelly', 'Floating', 'Master', 'Countdown', 'Target Hunt', 'Purification', 'Combo', 'Mystery', 'Upside-Down', 'Mirror', 'Gravity Flip', 'Bomb', 'Invisible', 'Darkness', 'Giant', 'Tiny', 'Earthquake', 'Slippery', 'Sticky', 'Speed Burst', 'Color Challenge', 'Shape Challenge', 'Narrow Well', 'Rotating Board', 'Randomizer', 'Reverse Queue', 'Double Trouble', 'Chain Reaction', 'Unstable Stack', 'Perfect Clear']) {
+    for (const name of ['Marathon', 'Sprint', 'Ultra', 'Endless', 'Time Attack', 'High Score', 'Survival', 'Challenge', 'Zen', 'Jelly', 'Floating', 'Master', 'Countdown', 'Target Hunt', 'Purification', 'Combo', 'Mystery', 'Upside-Down', 'Mirror', 'Gravity Flip', 'Bomb', 'Invisible', 'Darkness', 'Giant', 'Tiny', 'Earthquake', 'Slippery', 'Sticky', 'Speed Burst', 'Colour Challenge', 'Shape Challenge', 'Narrow Well', 'Rotating Board', 'Randomizer', 'Reverse Queue', 'Double Trouble', 'Chain Reaction', 'Unstable Stack', 'Perfect Clear']) {
       expect(names).toContain(name);
     }
   });

@@ -8,6 +8,7 @@ import { REVERSED_WINDOW } from '../../game/mods/modifiers/pieces';
 import { PIECE_TYPES, type PieceType } from '../../game/pieces/pieces';
 import { shapeCells } from '../../game/pieces/shapes';
 import { CellTimes } from '../../rendering/board/cellTimes';
+import { Glide } from '../../rendering/board/glide';
 import { MAX_ROWS, WellMotion, type Well } from '../../rendering/board/well';
 
 /**
@@ -81,6 +82,7 @@ export class WellPainter {
   private ghosts: Ghost[] = [];
   private dust: Dust[] = [];
   private trails: Trail[] = [];
+  private readonly glide = new Glide();
   /** Where the falling piece seems to be, beside where it is. */
   private readonly lag = { piece: null as ActivePiece | null, x: 0, y: 0, dx: 0, dy: 0 };
   private clearedAt = -1000;
@@ -431,11 +433,11 @@ export class WellPainter {
       if (lag.piece !== p) Object.assign(lag, { piece: p, x: p.x, y: p.y, dx: 0, dy: 0 });
       // It glides from cell to cell instead of jumping.
       lag.dx = Math.max(-2, Math.min(2, lag.dx + lag.x - p.x)) * Math.exp(-dt / 0.035);
-      lag.dy = Math.max(-2, Math.min(2, lag.dy + lag.y - p.y)) * Math.exp(-dt / 0.045);
+      lag.dy = live.hover ? 0 : Math.max(-2, Math.min(2, lag.dy + lag.y - p.y)) * Math.exp(-dt / 0.045);
       lag.x = p.x;
       lag.y = p.y;
       dx = lag.dx * (this.well.mirrored ? -1 : 1);
-      dy = lag.dy + (live.hover ? 0.09 * Math.sin(now * 3.2) : 0);
+      dy = lag.dy + this.glide.update(engine, live.hover, dt) + (live.hover ? 0.09 * Math.sin(now * 3.2) : 0);
     }
     const marked = engine.mods?.markedCell(p);
     for (const c of cells) {

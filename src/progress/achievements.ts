@@ -106,7 +106,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   mode('challenge', 'Top of the ladder', 'Get to the last rung of Challenge.', allOf('challenge', 'wins'), 1, LARGE),
   mode('perfectClear', 'Nothing left over', 'Solve eight puzzles in one game of Perfect Clear.', bestOf('perfectClear', 'puzzles'), 8),
   linesIn('narrow', 'Narrow Well', 'Breathe in', 60),
-  mode('colorChallenge', 'By the brush', 'Fill eight orders in one game of Color Challenge.', bestOf('colorChallenge', 'objectives'), 8),
+  mode('colorChallenge', 'By the brush', 'Fill eight orders in one game of Colour Challenge.', bestOf('colorChallenge', 'objectives'), 8),
   mode('shapeChallenge', 'The right piece', 'Fill eight orders in one game of Shape Challenge.', bestOf('shapeChallenge', 'objectives'), 8),
   mode('mystery', 'Unimpressed', 'Live through 20 surprises in one game of Mystery.', bestOf('mystery', 'surprises'), 20),
   linesIn('upsideDown', 'Upside-Down', 'Head over heels', 60),

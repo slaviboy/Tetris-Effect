@@ -164,6 +164,12 @@ export class Engine {
     return Math.min(1, this.fall.lockTimer / Math.max(1, this.currentLockDelay));
   }
 
+  /** How far the piece is on its way to the row below, in [0, 1): 0 where something is under it. For drawing only. */
+  get fallProgress(): number {
+    if (!this.active || this.fall.grounded || this.mods?.live.rising) return 0;
+    return Math.min(1, this.fall.gravityAcc / GRAVITY_ONE);
+  }
+
   get lockResetsRemaining(): number {
     return Math.max(0, this.rules.maxLockResets - this.fall.lockResets);
   }

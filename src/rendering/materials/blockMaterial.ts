@@ -193,7 +193,7 @@ export interface BlockMaterialHandle {
   readonly fadeAfter: FloatUniform;
   /** Faded blocks show themselves for a moment from this time on. */
   readonly revealAt: FloatUniform;
-  /** How far the set bobs up and down (a hovering piece), in cells. */
+  /** How far the set is above its cells, in cells (a piece that hovers and glides). */
   readonly hover: FloatUniform;
   /** A soft piece lags behind its own moves: xy = the middle of the piece, zw = how far. */
   readonly lean: UniformNode<'vec4', Vector4>;
@@ -283,7 +283,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const seen = mix(float(1), max(smoothstep(fadeAfter.add(0.5), fadeAfter, sinceLock), glimpse), step(0.001, fadeAfter));
   const own = positionGeometry.mul(vec3(squash, squash.negate(), squash).add(1)).mul(seen);
   const place = positionLocal.sub(positionGeometry);
-  const moved = place.add(own).add(vec3(shift.negate().mul(dropRemain), above.add(sin(t.mul(2.1)).mul(hover)), 0));
+  const moved = place.add(own).add(vec3(shift.negate().mul(dropRemain), above.add(hover), 0));
   const lifted = moved.add(give(moved as unknown as V3, soft as unknown as F, half as unknown as Node<'vec2'>, lean as unknown as Node<'vec4'>)).add(blastPush(moved as unknown as V3));
 
   // Game-over collapse: each block breaks loose (bottom rows first, slightly staggered), tumbles

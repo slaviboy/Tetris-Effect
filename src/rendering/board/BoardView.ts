@@ -26,6 +26,7 @@ import { createDarknessMaterial, createDimMaterial, createFrameLineMaterial, cre
 import type { BlockMaterialPreset } from '../materials/blockPresets';
 import { createRoundedBlock } from './blockGeometry';
 import { CellTimes } from './cellTimes';
+import { Glide } from './glide';
 import { MAX_COLS, MAX_ROWS, ROWS_ABOVE, WellMotion, boardFrame, cellToWorld, getWell, holdPlace, nextPlace, setWell, wellHalf, type BoardFrame, type PodPlace, type WellHalf } from './well';
 
 export { cellToWorld } from './well';
@@ -252,6 +253,9 @@ export class BoardView {
   private levelSurge = 0;
   private lastSync = 0;
   private podsKey = '';
+  /** How far a floating piece sways up and down, and where it is on its way to the next row. */
+  private sway = 0;
+  private readonly glide = new Glide();
   /** Half the size of the well as the pieces outside it see it: it follows when the well begins to turn. */
   private podHalf = { x: 5, y: 10, cell: 1 };
   private engineRef: Engine | null = null;
@@ -605,7 +609,9 @@ export class BoardView {
     // What the blocks are like.
     for (const set of [this.settled, this.active]) set.handle.soft.value = live.jelly ? 1 : 0;
     this.settled.handle.fadeAfter.value = live.fadeMs / 1000;
-    this.active.handle.hover.value = ease(this.active.handle.hover.value, live.hover ? 0.075 * frameUniforms.blockMotion.value : 0, 0.3);
+    const { value: motion } = frameUniforms.blockMotion;
+    this.sway = ease(this.sway, live.hover ? 0.075 * motion : 0, 0.3);
+    this.active.handle.hover.value = Math.sin(now * 2.1) * this.sway + this.glide.update(engine, live.hover, dt) * motion;
     this.syncSpring(engine, live, dt);
 
     // The colour of the well's state.
