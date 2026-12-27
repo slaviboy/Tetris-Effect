@@ -24,83 +24,15 @@ import {
   vec2,
   vec3,
 } from 'three/tsl';
-import type { Node } from 'three/webgpu';
+import { EARNED_SURFACES, type EarnedSurface } from './earnedSurfaces';
+import { LUMA, borderDistance, cast, faceUV, fineLine, type F, type SurfaceInputs, type SurfaceOutputs, type V3 } from './surfaceKit';
 
 /**
  * Procedural block surfaces for stage block themes. Every surface keeps the piece colour as its
  * identity (tint, glow or crack colour), so the seven pieces stay distinguishable in any theme.
  */
-export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk', 'azure', 'hologram', 'gemcut', 'plasma', 'enamel', 'circuit', 'honeycomb', 'pixel', 'carbon', 'stained', 'opal', 'mosaic', 'ink', 'chrome', 'litglass'] as const;
+export const BLOCK_SURFACES = ['plain', 'wood', 'ice', 'sandstone', 'obsidian', 'emerald', 'cosmic', 'aquatic', 'neon', 'mineral', 'aurora', 'paper', 'lumen', 'dichroic', 'ingot', 'ribbon', 'gel', 'rosette', 'marble', 'lantern', 'basalt', 'veil', 'jade', 'machined', 'frontier', 'storm', 'silk', 'azure', 'hologram', 'gemcut', 'plasma', 'enamel', 'circuit', 'honeycomb', 'pixel', 'carbon', 'stained', 'opal', 'mosaic', 'ink', 'chrome', 'litglass', 'kintsugi', 'damascus', 'knit', 'meter', 'planet', 'lava', 'houses', 'stars', 'bullion'] as const;
 export type BlockSurface = (typeof BLOCK_SURFACES)[number];
-
-type F = Node<'float'>;
-type V3 = Node<'vec3'>;
-
-export interface SurfaceInputs {
-  /** Position in the block's own geometry space (about ±0.47). */
-  readonly p: V3;
-  /** Stable per-cell offset (different blocks get different patterns). */
-  readonly seed: V3;
-  /**
-   * Per-cell key that is constant across the whole block. `seed` rounds half-unit cell centres, so
-   * it can flip between neighbouring values from pixel to pixel; hashes of fine detail use this.
-   */
-  readonly cell: V3;
-  /** Piece colour (linear). */
-  readonly base: V3;
-  /** View alignment (1 facing the camera). */
-  readonly ndv: F;
-  /** Bevel edge mask (1 on edges). */
-  readonly edge: F;
-  readonly time: F;
-  /** Music energy for living details (0..1, already scaled by reactivity). */
-  readonly music: F;
-  /**
-   * How full of light the block is: 1 while it falls and at the moment it locks, draining away
-   * over the next seconds; a landing nearby lifts it for a moment, above 1 for the piece itself
-   * (brighter than full). Surfaces that hold light use it; the others ignore it.
-   */
-  readonly lit: F;
-}
-
-export interface SurfaceOutputs {
-  readonly albedo: V3;
-  readonly emissive: V3;
-  readonly roughness: F | null;
-  /** Clear coat per point (0..1), for surfaces that are glossy only in places; absent = the preset's value everywhere. */
-  readonly clearcoat?: F;
-  /** Strength of the mirror reflection per point (0..1); absent = full everywhere. */
-  readonly specular?: F;
-}
-
-const cast = <T>(n: unknown): T => n as T;
-const HALF = 0.47;
-const LUMA = vec3(0.2126, 0.7152, 0.0722);
-
-/** Coordinates on the block face this point belongs to (the axis of its largest component). */
-function faceUV(p: V3): Node<'vec2'> {
-  const a = abs(p);
-  const onZ = step(max(a.x, a.y), a.z);
-  const onY = step(max(a.x, a.z), a.y).mul(onZ.oneMinus());
-  return cast<Node<'vec2'>>(mix(mix(p.yz, p.xz, onY), p.xy, onZ));
-}
-
-/** Distance from the face border (0 on the block's edges, HALF at a face centre). */
-function borderDistance(p: V3): F {
-  const a = abs(p);
-  const m1 = max(a.x, max(a.y, a.z));
-  const mn = min(a.x, min(a.y, a.z));
-  return cast<F>(float(HALF).sub(a.x.add(a.y).add(a.z).sub(m1).sub(mn)));
-}
-
-/**
- * A line of half width `w` at distance `dist`, filtered to the pixel footprint `px`: thinner than
- * a pixel, it dims instead of breaking up, so fine engraving softens to a sheen at a distance.
- */
-function fineLine(dist: F, w: number, px: F): F {
-  const hw = max(px.mul(0.5), float(w));
-  return cast<F>(smoothstep(hw.add(px.mul(0.5)), hw.sub(px.mul(0.5)), dist).mul(float(w).div(hw)));
-}
 
 /** Silk threads of half width `w`: radii and capture spiral, faded to their mean where they crowd within a few pixels. */
 function webThreads(spokeDist: F, spokeGap: F, spiralDist: F, spiralGap: number, w: number, px: F): { spokes: F; spiral: F } {
@@ -116,6 +48,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
   const { p, seed, cell, base, ndv, edge, time, music, lit } = i;
   const q = p.add(seed.mul(7.31));
   const zero = cast<V3>(vec3(0, 0, 0));
+  if (kind in EARNED_SURFACES) return EARNED_SURFACES[kind as EarnedSurface](i);
   switch (kind) {
     case 'wood': {
       // Rings around the grain axis, fine fibres, a carved inset line and darker worn edges.

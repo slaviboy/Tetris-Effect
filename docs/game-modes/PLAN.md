@@ -98,13 +98,13 @@ Chain Reaction, Unstable Stack.
 - **My modes**: base, speed, size of the well, modifiers, time limit, power-ups, how many modifiers act at a time.
   Saved, changed, copied, played again, with their own scores.
 - **Progress**: XP and player level, achievements, statistics per mode, a daily challenge that is the same all day, and
-  a random one on demand.
+  a random one on demand. Levels and achievements also open extras: ten block designs and eight sets of colours for the menus.
 - **Touch**: gestures on the board, or buttons, or both.
 
 ## 5. Where the request and earlier decisions pull apart
 
 - *Unlockable themes and skins* against *nothing is locked*: every world, area and block design that exists stays open.
-  Only new extras (block finishes, well frames, titles) are earned, and one switch in the settings opens those as well.
+  Only new extras (ten block designs, eight sets of colours for the menus) are earned, and one switch opens those as well.
 - *Screen shake*: the shake on landings stays off as it is; explosions and quakes get a switch of their own, on.
 - *Visually exciting* against *nothing invented over the board*: special blocks carry their sign as light inside the
   block, and an explosion is blocks that turn white and break up, like a clear. No rings, no flares.
@@ -121,6 +121,6 @@ Each stage ends with green tests and at least one commit.
 - [x] 5. HUD, sounds and controls for all of it
 - [x] 6. The mode screen
 - [x] 7. My modes
-- [ ] 8. Player level, achievements, extras, daily and random challenges, statistics
+- [x] 8. Player level, achievements, extras, daily and random challenges, statistics
 - [ ] 9. Touch controls and small screens
 - [ ] 10. End-to-end tests, a look at every mode in motion, documents

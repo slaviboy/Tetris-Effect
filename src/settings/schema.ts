@@ -389,6 +389,10 @@ export const settingsSchema = z.object({
       worldChooser: e(['cards', 'list'] as const, 'cards'),
       /** The menus show worlds live (heavy) instead of their pictures. */
       liveWorldPreviews: b(false),
+      /** The colours of the menus and the display: a COLOR_SETS id. */
+      colors: z.string().catch('night').default('night'),
+      /** Opens the block designs and colours that are earned otherwise (src/progress/extras.ts). */
+      allExtras: b(false),
     })
     .prefault({}),
   accessibility: z

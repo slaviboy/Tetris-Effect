@@ -67,6 +67,17 @@ Made by `scripts/build-web.ts` out of seven scans of real animals and plants by 
 | `content/stages/the-web/models/spider.glb` | `wasp-spider`, with joints in her eight legs (`scripts/spider-rig.ts` finds them), simplified from 148,478 to 110,000 triangles, her colours moved out of the pictures into the corners | CC0 1.0 (ffish.asia / floraZia.com) |
 | `content/stages/the-web/models/thistle.glb` | `japanese-thistle`, simplified from 511,585 to 149,983 triangles, its colours in the corners | CC0 1.0 (ffish.asia / floraZia.com) |
 | `content/stages/the-web/textures/meadow.webp`, `content/stages/the-web/textures/meadow-facing.webp`, `content/stages/the-web/meadow.json` | The six plants as pictures that are out of focus already, at three strengths: their colour and how much of every point they cover, which way they face there, and where each of them is in the pictures | CC0 1.0 (ffish.asia / floraZia.com) |
+| `content/shared/block-previews/damascus.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/gold.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/houses.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/kintsugi.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/knit.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/lava.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/meter.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/moonlight.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/own.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/planet.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
+| `content/shared/block-previews/stars.jpg` | Rendered from the game by `scripts/block-pictures.ts` | Original work for this project |
 | `content/stages/the-web/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/the-web/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/coral-shallows/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |

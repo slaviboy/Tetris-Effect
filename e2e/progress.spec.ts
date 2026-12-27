@@ -49,6 +49,8 @@ test.describe('the progress of a player', () => {
     await expect(page.locator('.achievement').first()).toBeFocused();
     expect(await page.locator('.achievement').count()).toBeGreaterThan(60);
     await page.keyboard.press('e');
+    await expect(page.getByTestId('extra-blocks-own')).toBeFocused();
+    await page.keyboard.press('e');
     await expect(page.getByTestId('stats-modes').locator('tbody tr')).toHaveCount(1);
     await expect(page.getByTestId('stats-modes')).toContainText('Jelly');
     await page.keyboard.press('Escape');
@@ -78,6 +80,46 @@ test.describe('the progress of a player', () => {
     await page.getByTestId('pause-quit').click();
     await expect(page.getByText(/^Level 2$/).first()).toBeVisible();
     await expect(page.getByTestId('menu-level')).toContainText('Level 2');
+  });
+
+  test('what a level brings can be put on, and the rest says what it takes', async ({ page }) => {
+    await openMenu(page);
+    await begin(page, 1200); // level 3: Knitwear and Embers
+    await page.getByTestId('menu-progress').click();
+    await page.getByTestId('progress-tab-extras').click();
+    await expect(page.getByTestId('extra-blocks-own')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.extra.is-locked')).toHaveCount(16);
+
+    await page.getByTestId('extra-blocks-knit').click();
+    await expect(page.getByTestId('extra-blocks-knit')).toHaveAttribute('aria-pressed', 'true');
+    expect(await hooks<string>(page, 'h.getSettings().graphics.blockDesign')).toBe('knit');
+    await page.getByTestId('extra-blocks-gold').click();
+    await expect(page.getByText('Gold bars: opens at level 50')).toBeVisible();
+    expect(await hooks<string>(page, 'h.getSettings().graphics.blockDesign')).toBe('knit');
+
+    const night = (): Promise<string> => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--night').trim());
+    expect(await night()).toBe('#120f2a');
+    await page.getByTestId('extra-colors-ember').click();
+    await expect.poll(night).toBe('#1f110c');
+    await page.waitForTimeout(600); // settings are saved a moment after the last change
+    await openMenu(page);
+    await expect.poll(night).toBe('#1f110c');
+
+    // The settings offer what is open, and one switch opens everything.
+    await page.getByTestId('menu-settings').click();
+    await page.getByRole('tab', { name: 'Interface', exact: true }).click();
+    const colors = page.getByTestId('setting-interface-colors');
+    await expect(colors).toContainText('Embers');
+    await colors.click();
+    await expect(colors).toContainText('Night');
+    await page.getByTestId('setting-interface-allExtras').click();
+    await colors.click();
+    await colors.click();
+    await expect(colors).toContainText('Deep sea');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('menu-progress').click();
+    await page.getByTestId('progress-tab-extras').click();
+    await expect(page.locator('.extra.is-locked')).toHaveCount(0);
   });
 
   test('games of before there were levels count, until everything is erased', async ({ page }) => {

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { InstancedInterleavedBuffer } from 'three/webgpu';
 import { BLOCK_STRIDE, LANDING, createBlockMaterial, landingLightAt } from './blockMaterial';
+import { EXTRAS } from '../../progress/extras';
+import { BLOCK_DESIGNS } from './blockDesigns';
 import { BLOCK_PRESETS, resolveBlockPreset } from './blockPresets';
 
 describe('the light of a landing', () => {
@@ -46,13 +48,16 @@ describe('blocks that hold light', () => {
   const buffer = (): InstancedInterleavedBuffer => new InstancedInterleavedBuffer(new Float32Array(4 * BLOCK_STRIDE), BLOCK_STRIDE, 1);
 
   it('lit glass takes the light of a landing and stands in a well of light; the other designs keep their own ways', () => {
+    // Designs that are earned hold the light of a landing too, each as its stuff does (earnedSurfaces.ts).
+    const earned = BLOCK_DESIGNS.filter((d) => EXTRAS.some((e) => e.kind === 'blocks' && e.item === d.id)).map((d) => d.material);
+    for (const id of earned) expect(resolveBlockPreset(id).landing, id).toBe(1);
     // The jelly is the same glass, only soft.
     for (const id of ['litGlass', 'litJelly'] as const) {
       expect(BLOCK_PRESETS[id].landing).toBe(1);
       expect(BLOCK_PRESETS[id].well).toBe('light');
     }
     for (const [id, preset] of Object.entries(BLOCK_PRESETS)) {
-      if (id === 'litGlass' || id === 'litJelly') continue;
+      if (id === 'litGlass' || id === 'litJelly' || (earned as readonly string[]).includes(id)) continue;
       expect((preset as { landing?: number }).landing ?? 0, id).toBe(0);
       expect((preset as { well?: string }).well, id).toBeUndefined();
     }

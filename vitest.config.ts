@@ -8,6 +8,8 @@ export default defineConfig({
   define: { __GAME_HOOKS__: 'true' },
   test: {
     environment: 'node',
+    // A test that reads a style sheet as text gets it; Vitest hands out empty ones otherwise.
+    css: { include: [/\.css\?raw/] },
     include: ['src/**/*.test.ts', 'content/**/*.test.ts', 'scripts/**/*.test.ts'],
     testTimeout: 30000,
   },

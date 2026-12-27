@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useLocked } from '../../app/extras';
 import { goBack } from '../../app/stores';
 import type { Settings, SettingsSection } from '../../settings/schema';
 import { resetSection, updateSection, useSettings } from '../../settings/store';
@@ -17,6 +18,7 @@ function readValue(s: Settings, section: SettingsSection, key: string): unknown 
 
 function Row(props: { def: SettingDef; settings: Settings }): ReactNode {
   const { def, settings } = props;
+  const locked = useLocked();
   if (def.kind === 'group') return <h3 className="settings-group">{def.label}</h3>;
   if (def.kind === 'custom') {
     if (def.id === 'data') return <DataPanel />;
@@ -42,7 +44,9 @@ function Row(props: { def: SettingDef; settings: Settings }): ReactNode {
         testId={testId}
       />
     );
-  return <ChoiceRow label={def.label} description={def.description} value={value as string | number} options={def.options} onChange={set} testId={testId} />;
+  const { extras } = def;
+  const options = extras ? def.options.filter((o) => o.value === value || !locked(extras, String(o.value))) : def.options;
+  return <ChoiceRow label={def.label} description={def.description} value={value as string | number} options={options} onChange={set} testId={testId} />;
 }
 
 /** The settings UI; used full-screen from the menu and as a panel from the pause menu. */

@@ -18,7 +18,8 @@ import { registerBuiltinTransitions } from '../rendering/fx/transitions';
 import { perfStore } from '../rendering/renderer/perfStore';
 import { RenderSystem } from '../rendering/renderer/RenderSystem';
 import { daylightTarget } from '../rendering/environments/daylight';
-import { defaultSettings } from '../settings/schema';
+import { PIECE_TYPES } from '../game/pieces/pieces';
+import { defaultSettings, type Settings } from '../settings/schema';
 import type { CallAction } from '../sdk/types';
 import { getStage } from '../stages/registry';
 import { StageManager } from '../stages/StageManager';
@@ -94,6 +95,7 @@ registerBuiltinEffects();
 registerBuiltinTransitions();
 
 let render: RenderSystem;
+let settings: Settings;
 let engine: Engine;
 let clock = 60_000;
 let state: ViewerState = { progress: null, board: true, stack: 0 };
@@ -119,6 +121,9 @@ function pile(rows: number, full: number): void {
     }
   }
 }
+
+/** The pile of the block pictures, its top row first: whole pieces, a place for an O to land and a gap for a T. */
+const SAMPLE = ['J.ZZ......', 'JJJZZSS..L', 'IIIISS.LLL'];
 
 /** The player of a mode: the bot, one piece every `pace` seconds. */
 const bot = { on: false, pace: 0.6, wait: 0 };
@@ -183,6 +188,7 @@ const viewer: Viewer = {
     if (o.reducedMotion) s.accessibility.reducedMotion = 'on';
     if (o.dots) s.graphics.objects = 'dots';
     s.graphics.dynamicResolution = false;
+    settings = s;
     render.applySettings(s);
     bare = o.bare === true;
     if (bare) Math.random = () => (chance = (Math.imul(chance, 1_664_525) + 1_013_904_223) >>> 0) / 4_294_967_296;
@@ -223,6 +229,23 @@ const viewer: Viewer = {
       if (happened.some((e) => e.type === type && (id === undefined || ('id' in e && e.id === id) || ('kind' in e && e.kind === id)))) return true;
     }
     return happened.some((e) => e.type === type);
+  },
+  blocks(design) {
+    settings = { ...settings, graphics: { ...settings.graphics, blockDesign: design }, gameplay: { ...settings.gameplay, ghost: false } };
+    render.applySettings(settings);
+  },
+  async sample() {
+    const { board } = engine;
+    const put = (type: 'O' | 'T', rotation: 0 | 2, x: number, y: number): void => engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type, rotation, x, y } });
+    state = { progress: 1, board: true, stack: 0, section: 'verse' };
+    render.boardRoot.visible = true;
+    board.clear();
+    SAMPLE.forEach((row, i) => [...row].forEach((c, x) => c !== '.' && board.set(x, SAMPLE.length - 1 - i, 1 + PIECE_TYPES.indexOf(c as (typeof PIECE_TYPES)[number]))));
+    put('O', 0, 3, 8);
+    await viewer.advance(6, 30);
+    tap('hardDrop');
+    put('T', 2, 0, 3);
+    await viewer.advance(0.3, 60);
   },
   press(action) {
     tap(action as GameAction);

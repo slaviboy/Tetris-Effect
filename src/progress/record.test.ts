@@ -4,6 +4,7 @@ import { getMode, type ModeId } from '../game/modes/modes';
 import { emptyProgress, progressSchema, type HighScoreEntry, type Progress } from '../storage/repositories';
 import { weekOf } from './days';
 import { goalsOf } from './goals';
+import { xpFor } from './levels';
 import { catchUp, recordGame, type FinishedGame } from './record';
 import type { Tally } from './tally';
 
@@ -44,6 +45,14 @@ describe('a finished game', () => {
     expect(recordGame(p, game('jelly', { pieces: 200, lines: 80 })).achievements).toContain('jelly');
     expect(recordGame(p, game('jelly', { pieces: 200, lines: 90 })).achievements).not.toContain('jelly');
     expect(p.achievements.jelly).toBe(AT.toISOString());
+  });
+
+  it('opens what its level or its achievement brings, and says so once', () => {
+    const p = emptyProgress();
+    p.xp = xpFor(3) - 50;
+    expect(recordGame(p, game('sprint', { pieces: 60, lines: 20 })).extras).toEqual(['blocks.knit']);
+    expect(recordGame(p, game('sprint', { pieces: 30, lines: 2 })).extras).toEqual([]);
+    expect(recordGame(p, game('zen', { pieces: 300, timeMs: 3_600_000 })).extras).toContain('blocks.lava');
   });
 
   it('is a first game when something was played', () => {

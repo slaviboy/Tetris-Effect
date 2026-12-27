@@ -1,11 +1,13 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { dailyMode } from '../../app/challenges';
+import { itemOf } from '../../app/extras';
 import { chooseMode, modeNow } from '../../app/modes';
 import { useProgress } from '../../app/progressStore';
 import { goBack, navigate } from '../../app/stores';
 import type { ModeId } from '../../game/modes/modes';
 import { ACHIEVEMENT_GROUPS, ACHIEVEMENTS, isEarned, type Achievement } from '../../progress/achievements';
 import { dayWords, today } from '../../progress/days';
+import { EXTRAS, isOpen, nextByLevel } from '../../progress/extras';
 import { goalsOf } from '../../progress/goals';
 import { levelAt } from '../../progress/levels';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
@@ -19,6 +21,7 @@ import type { EmblemData } from '../modes/emblems';
 import { Emblem, Sign } from '../modes/Emblem';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
+import { ExtrasPage } from './ExtrasPage';
 import { LevelRow } from './LevelRow';
 import { latest, nearest, playedModes, shareOf, wayOf } from './progressFacts';
 import { signOf, signOfGoal } from './signs';
@@ -69,6 +72,7 @@ function Overview(props: { progress: Progress }): ReactNode {
   const daily = dailyMode(day);
   const played = p.days[day];
   const earned = latest(p, 3);
+  const next = nextByLevel(p);
   return (
     <div className="progress-overview">
       <section className="progress-level" aria-label="Level">
@@ -76,6 +80,7 @@ function Overview(props: { progress: Progress }): ReactNode {
         <LevelRow xp={p.xp} />
         <p>
           {formatScore(now.into)} of {formatScore(now.size)} points, {formatScore(now.size - now.into)} to level {now.level + 1}
+          {next ? `. Level ${next.level} brings ${next.extras.map((e) => `the ${e.kind === 'blocks' ? 'blocks' : 'colours'} “${itemOf(e).name}”`).join(' and ')}.` : null}
         </p>
       </section>
       <section className="progress-today" aria-labelledby="progress-today">
@@ -244,16 +249,18 @@ function Statistics(props: { progress: Progress; lifetime: LifetimeStats }): Rea
   );
 }
 
-type Tab = 'overview' | 'achievements' | 'statistics';
+type Tab = 'overview' | 'achievements' | 'extras' | 'statistics';
 const TABS: readonly { readonly id: Tab; readonly name: string }[] = [
   { id: 'overview', name: 'Overview' },
   { id: 'achievements', name: 'Achievements' },
+  { id: 'extras', name: 'Extras' },
   { id: 'statistics', name: 'Statistics' },
 ];
 
 /** What the player has done so far: the level, goals for today, achievements, and the numbers of every mode. */
 export function ProgressScreen(): ReactNode {
   const { progress, lifetime } = useProgress((s) => s);
+  const allExtras = useSettings((s) => s.interface.allExtras);
   const [tab, setTab] = useState<Tab>('overview');
   const { back } = useConfirmBackLabels();
   const keys = useTabLabels();
@@ -265,7 +272,10 @@ export function ProgressScreen(): ReactNode {
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>('.progress-page [data-focusable], .progress-actions [data-focusable]')?.focus({ preventScroll: true });
   }, [ref, tab]);
-  const earned = ACHIEVEMENTS.filter((a) => isEarned(a, progress)).length;
+  const counts: Partial<Record<Tab, readonly [number, number]>> = {
+    achievements: [ACHIEVEMENTS.filter((a) => isEarned(a, progress)).length, ACHIEVEMENTS.length],
+    extras: [EXTRAS.filter((e) => allExtras || isOpen(e, progress)).length, EXTRAS.length],
+  };
   return (
     <div className="cards-screen progress-screen" data-nav-scope ref={ref} data-testid="progress-screen" style={toneOf(world)}>
       <div className="cards-scrim" aria-hidden />
@@ -279,18 +289,17 @@ export function ProgressScreen(): ReactNode {
           {TABS.map((t) => (
             <button key={t.id} type="button" role="tab" className="cards-tab" aria-selected={t.id === tab} data-testid={`progress-tab-${t.id}`} onClick={() => setTab(t.id)}>
               {t.name}
-              {t.id === 'achievements' ? (
-                <span className="cards-tab-count">
-                  {earned} of {ACHIEVEMENTS.length}
-                </span>
-              ) : null}
+              {counts[t.id] ? <span className="cards-tab-count">{counts[t.id]?.join(' of ')}</span> : null}
             </button>
           ))}
         </div>
         <KeyCap label={keys.next} />
       </nav>
       <div key={tab} className={`progress-page is-${tab}`} role="tabpanel" aria-label={TABS[at]?.name}>
-        {tab === 'overview' ? <Overview progress={progress} /> : tab === 'achievements' ? <Achievements progress={progress} /> : <Statistics progress={progress} lifetime={lifetime} />}
+        {tab === 'overview' ? <Overview progress={progress} /> : null}
+        {tab === 'achievements' ? <Achievements progress={progress} /> : null}
+        {tab === 'extras' ? <ExtrasPage progress={progress} /> : null}
+        {tab === 'statistics' ? <Statistics progress={progress} lifetime={lifetime} /> : null}
       </div>
       <div className="cards-actions scores-actions progress-actions">
         <button type="button" className="cards-button" data-focusable data-nav-exit data-testid="progress-back" onMouseEnter={hoverFocus} onClick={() => goBack()}>

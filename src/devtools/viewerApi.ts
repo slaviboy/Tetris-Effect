@@ -36,6 +36,10 @@ export interface Viewer {
    * just drawn. False when `seconds` of the game went by without one.
    */
   until(type: string, id: string | undefined, seconds: number): Promise<boolean>;
+  /** Draws the blocks in this design (a BLOCK_DESIGNS id), or in the world's own (''). */
+  blocks(design: string): void;
+  /** A tidy pile with every piece in it, one that comes down on it now, and one in the air. */
+  sample(): Promise<void>;
   /** Presses a key of the game, as the player would. */
   press(action: string): void;
   camera(close: CloseUp | null): void;

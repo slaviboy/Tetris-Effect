@@ -31,6 +31,10 @@
  * narrows it down, `--press ability1` presses a key first). A still world is enough for most of it:
  *   ember-core event --mode bomb --event explosion --frames 12 --step 0.04
  *
+ * `blocks --blocks kintsugi,knit` photographs block designs, each in a picture of a few settled
+ * blocks and one that has just landed, side by side; `--blocks <id>` alone puts a design into any
+ * other shot. With `--bare` there is nothing else in the picture.
+ *
  * `--bare` draws the board alone, with the same chance in every run, and keeps the frames of a strip
  * without loss beside it: the way to compare two versions of the code pixel by pixel.
  *
@@ -55,7 +59,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name', '--blocks']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -199,6 +203,9 @@ try {
     await advance(0.5, 30);
     return flag('name') || mode;
   };
+  const designs = (flag('blocks') ?? '').split(',').filter(Boolean);
+  const wear = (design: string): Promise<void> => page.evaluate((d) => (window as unknown as Win).viewer.blocks(d), design);
+  if (designs[0]) await wear(designs[0]);
   for (const shot of shots) {
     if (shot === 'play' || shot === 'film' || shot === 'event') {
       const name = await startMode();
@@ -250,6 +257,16 @@ try {
       await advance(settle, 20);
       await page.evaluate((n) => (window as unknown as Win).viewer.drop(n), shot === 'lock' ? 0 : shot === 'clear' ? 2 : 4);
       await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
+    } else if (shot === 'blocks') {
+      const frames: string[] = [];
+      await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), { position: triple('at', [-1.15, -7.42, 15]), target: triple('target', [-1.15, -7.42, 0]), fov: Number(flag('fov') || 21) });
+      for (const design of designs.length > 0 ? designs : ['']) {
+        await wear(design);
+        await page.evaluate(() => (window as unknown as Win).viewer.sample());
+        frames.push(await picture());
+      }
+      await together(flag('name') || 'blocks', frames);
+      await page.evaluate(() => (window as unknown as Win).viewer.camera(null));
     } else console.log(`  unknown shot "${shot}"`);
   }
   console.log(`  ${JSON.stringify(await page.evaluate(() => (window as unknown as Win).viewer.stats()))}`);

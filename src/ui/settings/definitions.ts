@@ -1,5 +1,7 @@
 import type { Settings, SettingsSection } from '../../settings/schema';
 import { ms, percent } from '../format';
+import { COLOR_SETS } from '../../config/colorSets';
+import type { ExtraKind } from '../../progress/extras';
 import { BLOCK_DESIGNS } from '../../rendering/materials/blockDesigns';
 
 export type SettingDef =
@@ -23,6 +25,8 @@ export type SettingDef =
       label: string;
       description?: string;
       options: readonly { value: string | number; label: string }[];
+      /** Some of the options are earned by playing: those the player has not got yet are left out. */
+      extras?: ExtraKind;
       when?: (s: Settings) => boolean;
     }
   | { kind: 'group'; label: string }
@@ -75,6 +79,8 @@ export const INTERFACE_TAB: TabDef = {
   inGame: true,
   resets: ['interface'],
   rows: [
+    { kind: 'choice', section: 'interface', key: 'colors', label: 'Colours', description: 'For the menus and what stands beside the well. More of them are earned by playing.', options: COLOR_SETS.map((s) => ({ value: s.id, label: s.name })), extras: 'colors' },
+    { kind: 'toggle', section: 'interface', key: 'allExtras', label: 'Open all extras', description: 'Block designs and colours that are earned by playing are all there at once.' },
     { kind: 'slider', section: 'interface', key: 'hudScale', label: 'HUD size', min: 0.75, max: 1.5, step: 0.05, format: percent },
     { kind: 'slider', section: 'interface', key: 'hudOpacity', label: 'HUD opacity', min: 0.3, max: 1, step: 0.05, format: percent },
     { kind: 'toggle', section: 'interface', key: 'mirrored', label: 'Mirror HUD layout', description: 'Swaps the hold and next sides.' },
@@ -225,7 +231,8 @@ export const GRAPHICS_TAB: TabDef = {
       section: 'graphics',
       key: 'blockDesign',
       label: 'Block design',
-      description: "One design for every world, or each world's own. Your levels can choose their own blocks too.",
+      description: "One design for every world, or each world's own. Your levels can choose their own blocks too. More designs are earned by playing.",
+      extras: 'blocks',
       options: [{ value: '', label: "Each world's own" }, ...BLOCK_DESIGNS.map((d) => ({ value: d.id, label: d.name }))],
       when: (s) => s.graphics.blockStyle !== 'classic',
     },

@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { shell, type CatalogTrack } from '../../app/GameShell';
+import { useBlockDesigns } from '../../app/extras';
 import { goBack, navigate, toast } from '../../app/stores';
-import { BLOCK_DESIGNS, getBlockDesign } from '../../rendering/materials/blockDesigns';
+import { getBlockDesign } from '../../rendering/materials/blockDesigns';
 import type { CustomLevel } from '../../settings/schema';
 import { getSettings, updateSection, useSettings } from '../../settings/store';
 import { getStage } from '../../stages/registry';
@@ -125,10 +126,11 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
   };
 
   const world = getStage(level.stageId);
+  const designs = useBlockDesigns(level.blocks);
   const design = getBlockDesign(level.blocks);
   const track = props.tracks.find((t) => t.id === level.music);
   const musicOptions = [{ value: WORLD_MUSIC, label: "The world's music" }, ...props.tracks.map((t) => ({ value: t.id, label: `${t.title} (${t.subtitle})` }))];
-  const blockOptions = [{ value: WORLD_BLOCKS, label: "The world's blocks" }, ...BLOCK_DESIGNS.map((d) => ({ value: d.id, label: d.name }))];
+  const blockOptions = [{ value: WORLD_BLOCKS, label: "The world's blocks" }, ...designs.map((d) => ({ value: d.id, label: d.name }))];
 
   return (
     <MenuScreen

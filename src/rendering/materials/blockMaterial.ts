@@ -368,7 +368,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const base = max(mix(vec3(dot(raw, vec3(0.2126, 0.7152, 0.0722))), raw, u.saturation), 0);
   // Themed surface pattern; the cell position (rounded instance translation) varies it per block.
   const seed = round(positionLocal.sub(positionGeometry));
-  const surf = buildSurface(preset.surface, { p, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
+  const surf = buildSurface(preset.surface, { p, at: cellCentre.add(p) as unknown as V3, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
   const music = frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(u.musicGlow).mul(frameUniforms.reactivity);
   // What is special about a block is drawn as light inside it, on a body that steps back for it.
   const sign = markInlay(mod(floor(state.div(16)), 16) as unknown as F, p as unknown as V3, smoothstep(0.35, 0.8, normalGeometry.z) as unknown as F, seed as unknown as V3, t as unknown as F);

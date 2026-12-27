@@ -24,6 +24,13 @@ const EMBER_PALETTE: PiecePalette = { I: '#fff3c9', O: '#ffcf33', T: '#d0406a', 
 /** A terminal's phosphors: mint, lime, cyan, amber and a magenta marker. */
 const PHOSPHOR_PALETTE: PiecePalette = { I: '#5cf2ff', O: '#f2ff6a', T: '#ff5cf0', S: '#54ff8a', Z: '#ff6a5c', J: '#5c8cff', L: '#ffb84a' };
 
+/** Moonlight: silver and ice down to a deep night blue. */
+const MOON_PALETTE: PiecePalette = { I: '#9fd0ff', O: '#cfdaea', T: '#a79cf0', S: '#8fd6d0', Z: '#d8b0c8', J: '#5f82e0', L: '#9aa8b8' };
+/** Gold in all its alloys: white, yellow, rose, champagne, red, bronze and old gold. */
+const GOLD_PALETTE: PiecePalette = { I: '#fffaf0', O: '#ffd24a', T: '#ee9f86', S: '#e8dcae', Z: '#ff9a3c', J: '#cf9460', L: '#c9a227' };
+/** The colours of planets: ice, sulphur, rust, sea, cloud. */
+const PLANET_PALETTE: PiecePalette = { I: '#7fd6ea', O: '#f0d49a', T: '#b48ae0', S: '#5fbf8a', Z: '#e0653a', J: '#3f74e0', L: '#e8a24e' };
+
 /**
  * The block design library: the library designs first, then the designs the worlds use. Ids are
  * stored in settings and custom levels, so keep them stable.
@@ -76,6 +83,17 @@ export const BLOCK_DESIGNS: readonly BlockDesign[] = [
   { id: 'frontier', name: 'Frontier timber', description: 'Painted oak planks worn back to bare wood, with forged-iron corner straps and brass rivets (The Last Frontier).', material: 'frontierTimber', geometry: 'chamfer' },
   { id: 'storm', name: 'Storm crystal', description: 'Deep polished crystal over graphite with faint charge filaments inside, fine silver edges and beads of rain on the faces (Dark Storm).', material: 'stormCrystal', geometry: 'chamfer' },
   { id: 'silk', name: 'Silk obsidian', description: 'Jewel-toned obsidian under smoky glass, with an orb web engraved in silver-violet silk on every face (The Web).', material: 'silkObsidian', geometry: 'chamfer' },
+  // Designs that are earned (src/progress/extras.ts). Each holds the light of a landing in its own way.
+  { id: 'knit', name: 'Knitwear', description: 'Soft wool, stitch by stitch, with a pattern of diamonds that join from block to block.', material: 'knittedWool', geometry: 'pillow' },
+  { id: 'houses', name: 'Little houses', description: 'Brick and windows. In a piece that lands every lamp is on, and then one after the other goes out.', material: 'littleHouses', geometry: 'chamfer' },
+  { id: 'kintsugi', name: 'Mended with gold', description: 'Glazed pottery that broke once and was put together again with gold, which glows as a piece lands.', material: 'kintsugiGlaze', geometry: 'soft' },
+  { id: 'meter', name: 'Level meter', description: 'Columns of small lamps that dance with the music.', material: 'levelMeter', geometry: 'chamfer' },
+  { id: 'lava', name: 'Lava lamp', description: 'Slow drops of light rise from block to block through the whole stack, meet and part.', material: 'lavaLamp', geometry: 'soft' },
+  { id: 'planet', name: 'Planets', description: 'Small worlds with bands of cloud and a storm here and there, each turning at its own pace.', material: 'smallPlanet', geometry: 'orb', palette: PLANET_PALETTE },
+  { id: 'damascus', name: 'Folded steel', description: 'Steel folded a hundred times. Its flowing lines are hot when a piece lands, and cool.', material: 'damascusSteel', geometry: 'chamfer' },
+  { id: 'stars', name: 'Constellations', description: 'A piece of the night in every block: five stars, and the lines that make a sign of them.', material: 'starChart', geometry: 'soft' },
+  { id: 'moonlight', name: 'Moonlight', description: 'The lit glass in silver, ice and night blue.', material: 'moonGlass', geometry: 'soft', palette: MOON_PALETTE },
+  { id: 'gold', name: 'Gold bars', description: 'Gold in all its alloys, from white gold to bronze: hot as it falls, and set where it lands.', material: 'goldBar', geometry: 'chamfer', palette: GOLD_PALETTE },
 ];
 
 export function getBlockDesign(id: string): BlockDesign | null {

@@ -1,7 +1,8 @@
 import { LevelCreatorScreen } from './menus/LevelCreator';
-import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useLayoutEffect, type ErrorInfo, type ReactNode } from 'react';
 import { shell } from '../app/GameShell';
 import { BRAND } from '../config/branding';
+import { colorVars, getColorSet } from '../config/colorSets';
 import { navigate, useApp } from '../app/stores';
 import { updateSection, useSettings } from '../settings/store';
 import { chooseMode } from '../app/modes';
@@ -63,6 +64,10 @@ export function App(): ReactNode {
   const lastMode = useSettings((s) => s.setup.lastMode);
   const animations = useSettings((s) => s.interface.menuAnimations && !reducedMotion(s));
   const dashboard = useSettings((s) => s.developer.enabled && s.developer.audioDashboard);
+  const colors = useSettings((s) => s.interface.colors);
+  useLayoutEffect(() => {
+    for (const [name, value] of Object.entries(colorVars(getColorSet(colors)))) document.documentElement.style.setProperty(name, value);
+  }, [colors]);
 
   if (fatal) {
     return (

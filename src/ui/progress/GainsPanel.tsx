@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
+import { extrasOf, itemOf } from '../../app/extras';
 import { useHud } from '../../app/stores';
 import { ACHIEVEMENTS, type Achievement } from '../../progress/achievements';
+import type { Extra } from '../../progress/extras';
 import { levelAt } from '../../progress/levels';
 import type { Gains } from '../../progress/record';
 import { reducedMotion, useSettings } from '../../settings/store';
@@ -9,6 +11,7 @@ import type { StageInfo } from '../../stages/registry';
 import { formatScore } from '../format';
 import { toneOf } from '../menus/cards';
 import { Sign } from '../modes/Emblem';
+import { ExtraPicture } from './ExtraPicture';
 import { blocksOf, momentsOf, type Moment } from './filling';
 import { LevelRow } from './LevelRow';
 import { signOf } from './signs';
@@ -55,14 +58,29 @@ function Earned(props: { achievements: readonly Achievement[]; /** They come aft
   );
 }
 
-/** What a game brought: the points and what they are for, goals of the day, achievements, and the row of the level that fills with them. */
+function Opened(props: { extras: readonly Extra[]; after: number }): ReactNode {
+  return (
+    <ul className="gains-earned gains-extras" aria-label="Extras" data-testid="gains-extras">
+      {props.extras.map((e, i) => (
+        <li key={e.id} style={{ '--n': props.after + i } as CSSProperties}>
+          <ExtraPicture kind={e.kind} item={e.item} />
+          <span className="gains-name">{itemOf(e).name}</span>
+          <span className="gains-text">{e.kind === 'blocks' ? 'New blocks' : 'New colours for the menus'}: put them on under Progress.</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What a game brought: the points and what they are for, goals of the day, achievements, extras, and the row of the level that fills with them. */
 export function GainsPanel(props: { gains: Gains; world: StageInfo | undefined }): ReactNode {
   const { from, xp, parts, goals, achievements } = props.gains;
   const calm = useSettings(reducedMotion);
   const [again] = useState(() => told.has(props.gains));
   const { moment, done } = useMoments(from, xp, calm || again);
   const earned = ACHIEVEMENTS.filter((a) => achievements.includes(a.id));
-  const hasAchievement = earned.length > 0;
+  const extras = extrasOf(props.gains.extras);
+  const hasEarned = earned.length + extras.length > 0;
   const lines = [
     ...parts.map((g) => ({ ...g, goal: false })),
     ...goals.map((g) => ({ ...g, goal: true })),
@@ -71,8 +89,8 @@ export function GainsPanel(props: { gains: Gains; world: StageInfo | undefined }
   useEffect(() => {
     if (!done || told.has(props.gains)) return;
     told.add(props.gains);
-    if (hasAchievement) shell.audio.play('unlock');
-  }, [done, hasAchievement, props.gains]);
+    if (hasEarned) shell.audio.play('unlock');
+  }, [done, hasEarned, props.gains]);
   const before = levelAt(from);
   const after = levelAt(from + xp);
   // Beside the well, under the piece that would have been next.
@@ -97,7 +115,8 @@ export function GainsPanel(props: { gains: Gains; world: StageInfo | undefined }
             </li>
           ))}
         </ul>
-        {hasAchievement ? <Earned achievements={earned} after={lines.length} /> : null}
+        {earned.length > 0 ? <Earned achievements={earned} after={lines.length} /> : null}
+        {extras.length > 0 ? <Opened extras={extras} after={lines.length + earned.length} /> : null}
       </div>
     </section>
   );

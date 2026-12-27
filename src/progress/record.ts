@@ -3,6 +3,7 @@ import type { ModeDefinition } from '../game/modes/modes';
 import type { HighScoreEntry, LifetimeStats, ModeCounts, Progress } from '../storage/repositories';
 import { dueAchievements } from './achievements';
 import { dayOf, fullWeeks } from './days';
+import { EXTRAS, isOpen } from './extras';
 import { goalsOf } from './goals';
 import { addTally, PLAYED, type Tally } from './tally';
 
@@ -38,6 +39,8 @@ export interface Gains {
   readonly goals: readonly Gain[];
   /** Achievements that were earned with it, by id. */
   readonly achievements: readonly string[];
+  /** Extras that opened with it, by id. */
+  readonly extras: readonly string[];
 }
 
 const many = (n: number, one: string, more = `${one}s`): string => `${n.toLocaleString('en-US')} ${n === 1 ? one : more}`;
@@ -66,7 +69,8 @@ export function recordGame(p: Progress, game: FinishedGame): Gains {
 
   const from = p.xp;
   // In Practice everything can be taken back and tried again: it is worth nothing but the practice.
-  if (mode.id === 'practice') return { from, xp: 0, parts: [], goals: [], achievements: [] };
+  if (mode.id === 'practice') return { from, xp: 0, parts: [], goals: [], achievements: [], extras: [] };
+  const closed = EXTRAS.filter((e) => !isOpen(e, p));
   addTally(p.all, tally);
 
   const parts: Gain[] = [];
@@ -108,7 +112,7 @@ export function recordGame(p: Progress, game: FinishedGame): Gains {
   for (const a of earned) p.achievements[a.id] = now;
   const xp = [...parts, ...goals, ...earned].reduce((sum, g) => sum + g.xp, 0);
   p.xp += xp;
-  return { from, xp, parts, goals, achievements: earned.map((a) => a.id) };
+  return { from, xp, parts, goals, achievements: earned.map((a) => a.id), extras: closed.filter((e) => isOpen(e, p)).map((e) => e.id) };
 }
 
 /**

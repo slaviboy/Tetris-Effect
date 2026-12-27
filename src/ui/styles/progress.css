@@ -25,8 +25,8 @@
   position: relative;
   aspect-ratio: 1;
   border-radius: 16%;
-  background: rgba(238, 240, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.09);
+  background: rgba(var(--starlight-rgb), 0.05);
+  box-shadow: inset 0 0 0 1px rgba(var(--starlight-rgb), 0.09);
 }
 
 /* The block in a cell: glass with a lit rim, as far as it is there. What a game brought is lighter. */
@@ -220,7 +220,7 @@
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  color: #c6cbe9;
+  color: var(--mist);
 }
 
 .gains-parts b,
@@ -237,7 +237,7 @@
 .gains-earned {
   gap: 14px;
   padding-top: clamp(8px, 1.4vh, 14px);
-  border-top: 1px solid rgba(238, 240, 255, 0.14);
+  border-top: 1px solid rgba(var(--starlight-rgb), 0.14);
 }
 
 .gains-earned li {
@@ -251,6 +251,17 @@
   grid-row: 1 / span 2;
   width: 3.25em;
   height: 2.4em;
+}
+
+/* What has opened: its picture in the place of a sign. */
+.gains-extras .extra-picture {
+  grid-row: 1 / span 2;
+  width: 5em;
+  border-radius: 0.4em;
+}
+
+.gains-extras li {
+  grid-template-columns: 5em minmax(0, 1fr) auto;
 }
 
 .gains-name {
@@ -450,7 +461,7 @@
 }
 
 .progress-page h2 span {
-  color: #b3b8da;
+  color: var(--mist-dim);
   font-family: var(--font-text);
   font-weight: 400;
   font-size: calc(17 * var(--u));
@@ -468,7 +479,7 @@
   height: calc(8 * var(--u));
   min-width: calc(60 * var(--u));
   border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 24%, rgba(238, 240, 255, 0.06));
+  background: color-mix(in srgb, var(--accent) 24%, rgba(var(--starlight-rgb), 0.06));
   overflow: hidden;
 }
 
@@ -486,7 +497,7 @@
   grid-template-columns: minmax(0, 1fr) var(--figures, calc(104 * var(--u)));
   align-items: center;
   gap: calc(14 * var(--u));
-  color: #c6cbe9;
+  color: var(--mist);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -517,7 +528,7 @@
 
 .progress-level p {
   margin: calc(14 * var(--u)) 0 0;
-  color: #c6cbe9;
+  color: var(--mist);
   font-size: calc(19 * var(--u));
   font-variant-numeric: tabular-nums;
 }
@@ -565,7 +576,7 @@
 
 .progress-task-name > span {
   display: block;
-  color: #b3b8da;
+  color: var(--mist-dim);
   font-size: calc(16 * var(--u));
   font-weight: 400;
 }
@@ -582,7 +593,7 @@
 }
 
 .progress-task.is-done .progress-task-name {
-  color: #b3b8da;
+  color: var(--mist-dim);
 }
 
 /* In a narrow list the bar goes under the name. */
@@ -606,11 +617,11 @@
 }
 
 :is(.progress-task, .achievement):hover {
-  background: rgba(238, 240, 255, 0.08);
+  background: rgba(var(--starlight-rgb), 0.08);
 }
 
 :is(.progress-task, .achievement):focus {
-  background: rgba(238, 240, 255, 0.12);
+  background: rgba(var(--starlight-rgb), 0.12);
   box-shadow: inset 0 0 0 calc(2.5 * var(--u)) #ffffff;
 }
 
@@ -651,14 +662,14 @@
 }
 
 .achievement-name {
-  color: #c6cbe9;
+  color: var(--mist);
   font-size: calc(19 * var(--u));
   font-weight: 700;
   line-height: 1.25;
 }
 
 .achievement-text {
-  color: #a9aed3;
+  color: var(--mist-dim);
   font-size: calc(16 * var(--u));
   line-height: 1.35;
 }
@@ -668,7 +679,7 @@
   align-items: center;
   gap: calc(12 * var(--u));
   margin-top: calc(3 * var(--u));
-  color: #a9aed3;
+  color: var(--mist-dim);
   font-size: calc(15 * var(--u));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -692,6 +703,175 @@
   color: var(--amber);
 }
 
+/* ------------------------------------------------- extras */
+
+.extras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(240 * var(--u)), 1fr));
+  gap: calc(28 * var(--u)) calc(28 * var(--u));
+  align-items: start;
+  margin-bottom: calc(52 * var(--u));
+}
+
+.extras h2 {
+  grid-column: 1 / -1;
+  margin-bottom: calc(-10 * var(--u));
+}
+
+.extra {
+  display: grid;
+  gap: calc(4 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.extra-frame {
+  position: relative;
+  display: block;
+  border-radius: calc(14 * var(--u));
+  margin-bottom: calc(8 * var(--u));
+}
+
+.extra-picture {
+  display: block;
+  aspect-ratio: 3 / 2;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.extra-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.extra:hover .extra-frame {
+  box-shadow: 0 0 0 calc(2 * var(--u)) rgba(var(--starlight-rgb), 0.45);
+}
+
+.extra.is-worn .extra-frame {
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--select);
+}
+
+.extra:focus .extra-frame {
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgb(var(--deep-rgb)), 0 0 0 calc(6 * var(--u)) #ffffff;
+}
+
+.extra-name {
+  font-size: calc(20 * var(--u));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.extra-text {
+  color: var(--mist-dim);
+  font-size: calc(16 * var(--u));
+  line-height: 1.4;
+}
+
+/* What there is to say about it stands in a corner of the picture: that it is worn, or what it takes. */
+:is(.extra-worn, .extra-needs) {
+  position: absolute;
+  right: calc(10 * var(--u));
+  bottom: calc(10 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  padding: calc(4 * var(--u)) calc(12 * var(--u));
+  border-radius: 999px;
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.extra-worn {
+  background: var(--select);
+  color: var(--night);
+}
+
+.extra-needs {
+  background: rgba(var(--deep-rgb), 0.86);
+  box-shadow: inset 0 0 0 1px rgba(var(--starlight-rgb), 0.22);
+}
+
+.progress-page .extra-needs :is(svg, .mode-emblem) {
+  width: auto;
+  height: calc(19 * var(--u));
+}
+
+/* Before it is earned it can be seen, but as if the light were off. */
+.extra.is-locked .extra-picture {
+  filter: saturate(0.6) brightness(0.42);
+}
+
+.extra.is-locked .extra-name {
+  color: var(--mist);
+}
+
+.extras-all {
+  max-width: calc(900 * var(--u));
+}
+
+/* A menu in a set of colours, as small as the picture it stands in. */
+.colors-picture {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.3em;
+  height: 100%;
+  padding-left: 23%;
+  background: linear-gradient(120deg, rgb(var(--deep-rgb)), var(--night) 80%);
+  color: var(--haze);
+  container-type: inline-size;
+  font-family: var(--font-display);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.colors-picture > :is(b, span) {
+  font-size: 9.5cqw;
+}
+
+.colors-picture b {
+  color: var(--starlight);
+  font-weight: 500;
+}
+
+.colors-rail {
+  position: absolute;
+  left: 12%;
+  top: 16%;
+  bottom: 16%;
+  width: 0.7cqw;
+  border-radius: 1cqw;
+  background: var(--spectrum);
+}
+
+.colors-switch {
+  position: absolute;
+  right: 8%;
+  top: 25%;
+  width: 14cqw;
+  height: 7.6cqw;
+  border-radius: 99px;
+  background: radial-gradient(circle at calc(100% - 3.8cqw) 50%, var(--select) 2.8cqw, transparent 3cqw), rgba(var(--select-rgb), 0.35);
+}
+
+.colors-bar {
+  position: absolute;
+  right: 8%;
+  top: 48%;
+  width: 24cqw;
+  height: 1.6cqw;
+  border-radius: 99px;
+  background: var(--spectrum-h);
+}
+
 /* ------------------------------------------------- statistics */
 
 .stats-all {
@@ -707,7 +887,7 @@
 }
 
 .stats-all dt {
-  color: #b3b8da;
+  color: var(--mist-dim);
   font-size: calc(16 * var(--u));
 }
 
@@ -728,7 +908,7 @@
 
 .stats-modes thead th {
   padding: 0 calc(16 * var(--u)) calc(8 * var(--u));
-  color: #a9aed3;
+  color: var(--mist-dim);
   font-size: calc(15 * var(--u));
   font-weight: 500;
   text-align: right;
@@ -745,17 +925,17 @@
 }
 
 .stats-modes tbody tr {
-  border-top: 1px solid rgba(238, 240, 255, 0.1);
+  border-top: 1px solid rgba(var(--starlight-rgb), 0.1);
 }
 
 .stats-modes tbody td {
   padding: calc(4 * var(--u)) calc(16 * var(--u));
-  color: #d5d9f3;
+  color: var(--mist);
   text-align: right;
 }
 
 .stats-modes tbody td i {
-  color: #7d82a8;
+  color: var(--haze-dim);
   font-style: normal;
 }
 
@@ -784,11 +964,11 @@
 }
 
 .stats-modes button:hover {
-  background: rgba(238, 240, 255, 0.08);
+  background: rgba(var(--starlight-rgb), 0.08);
 }
 
 .stats-modes button:focus {
-  background: rgba(238, 240, 255, 0.12);
+  background: rgba(var(--starlight-rgb), 0.12);
   box-shadow: inset 0 0 0 calc(2.5 * var(--u)) #ffffff;
 }
 
@@ -818,6 +998,19 @@
 
   .progress-level h2 {
     font-size: calc(50 * var(--u));
+  }
+
+  .extras {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(22 * var(--u)) calc(18 * var(--u));
+  }
+
+  .extra-name {
+    font-size: calc(18 * var(--u));
+  }
+
+  .extra-text {
+    font-size: calc(15 * var(--u));
   }
 
   .stats-all {

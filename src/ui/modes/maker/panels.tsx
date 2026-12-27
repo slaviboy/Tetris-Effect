@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useBlockDesigns } from '../../../app/extras';
 import { changeOwn } from '../../../app/ownModes';
 import { MOD_CATALOG, MOD_GROUPS, type ModInfo } from '../../../game/mods/catalog';
 import type { ModId } from '../../../game/mods/config';
@@ -6,7 +7,7 @@ import type { ModeDefinition } from '../../../game/modes/modes';
 import { hasMod, heightLimits, RECIPE_LIMITS, stepMod, takingTurns, turnsKeys, widthLimits, type Recipe } from '../../../game/modes/recipe';
 import { PIECE_TYPES, type PieceType } from '../../../game/pieces/pieces';
 import { shapeCells } from '../../../game/pieces/shapes';
-import { BLOCK_DESIGNS, getBlockDesign } from '../../../rendering/materials/blockDesigns';
+import { getBlockDesign } from '../../../rendering/materials/blockDesigns';
 import type { OwnMode } from '../../../settings/schema';
 import { ChoiceRow, SegmentRow, SliderRow, ToggleRow } from '../../components/controls';
 import { hoverFocus } from '../../navigation/hoverFocus';
@@ -262,6 +263,7 @@ export function PowerUps({ recipe, change }: PanelProps): ReactNode {
 const WORLD_BLOCKS = 'stage';
 
 export function Looks({ own, mode }: { readonly own: OwnMode; readonly mode: ModeDefinition }): ReactNode {
+  const designs = useBlockDesigns(own.blocks);
   const design = getBlockDesign(own.blocks);
   return (
     <div className="maker-body setup-rows" data-testid="maker-look">
@@ -270,7 +272,7 @@ export function Looks({ own, mode }: { readonly own: OwnMode; readonly mode: Mod
         label="Blocks"
         description={design?.description ?? 'The blocks this world comes with.'}
         value={own.blocks}
-        options={[{ value: WORLD_BLOCKS, label: "The world's own" }, ...BLOCK_DESIGNS.map((d) => ({ value: d.id, label: d.name }))]}
+        options={[{ value: WORLD_BLOCKS, label: "The world's own" }, ...designs.map((d) => ({ value: d.id, label: d.name }))]}
         onChange={(blocks) => changeOwn(own.id, { blocks })}
         testId="maker-blocks"
       />
