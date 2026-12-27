@@ -25,6 +25,15 @@
  * of a QUAD as the player sees it is `quad --frames 1 --step 2.2 --columns 1 --full`.
  * `--stack <rows>` sets how high the blocks lie: 17 shows what a world does when it gets tight.
  *
+ * A game mode is looked at with `--mode <id>` (`--variant <id>`, `--seed 5`, `--pace 0.6` seconds a
+ * piece), played by the bot: `play` is a picture after `--seconds 20` of the game, `film` a strip from
+ * there on, and `event --event explosion` a strip from the moment something happens (`--id cross`
+ * narrows it down, `--press ability1` presses a key first). A still world is enough for most of it:
+ *   ember-core event --mode bomb --event explosion --frames 12 --step 0.04
+ *
+ * `--bare` draws the board alone, with the same chance in every run, and keeps the frames of a strip
+ * without loss beside it: the way to compare two versions of the code pixel by pixel.
+ *
  * It bundles src/devtools/worldViewer.ts with that one world's files, serves the repository's
  * content folder on a free port of this machine only, and closes everything when it is done.
  * Every error and warning the page prints is listed: a world is not finished while there are any.
@@ -46,7 +55,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -134,9 +143,10 @@ try {
   page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && note(`${m.type()}: ${m.text()}`));
   page.on('pageerror', (e) => note(`page error: ${e.message}\n${(e.stack ?? '').split('\n').slice(0, 4).join('\n')}`));
   page.on('requestfailed', (r) => note(`request failed: ${r.url()}`));
+  const bare = flag('bare') !== undefined;
   await page.goto(`http://127.0.0.1:${port}/`);
   await page.waitForFunction(() => !!(window as unknown as Win).viewer, null, { timeout: 20_000 });
-  const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined, dots: flag('dots') !== undefined }] as const);
+  const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined, dots: flag('dots') !== undefined, bare }] as const);
   console.log(`${world}: ${opened.layers} layers on ${opened.backend}, built in ${opened.buildMs} ms${opened.warnings.length ? `\n  ${opened.warnings.join('\n  ')}` : ''}`);
   const set = (s: ViewerState): Promise<void> => page.evaluate((v) => (window as unknown as Win).viewer.set(v), s);
   const advance = (seconds: number, hz = 30): Promise<void> => page.evaluate(([s, h]) => (window as unknown as Win).viewer.advance(s, h), [seconds, hz] as const);
@@ -153,6 +163,7 @@ try {
     for (let i = 0; i < count; i++) {
       await advance(step, hz);
       frames.push(await picture());
+      if (bare) await page.screenshot({ path: `${out}/${world}-${name}-${String(i).padStart(2, '0')}.png` });
     }
     await together(name, frames);
   };
@@ -181,8 +192,25 @@ try {
     day: { progress: 0.95, board: true, stack: rows(7), section: 'verse' },
     drop: { progress: 0.6, board: true, stack: rows(7), section: 'drop' },
   };
+  /** The mode under review, played by the bot; how far the run is sets the light (`--progress`). */
+  const startMode = async (): Promise<string> => {
+    const mode = flag('mode') || 'marathon';
+    await page.evaluate((o) => (window as unknown as Win).viewer.mode(o.mode, o.variant, o.seed, o.pace, o.progress), { mode, variant: flag('variant') || undefined, seed: Number(flag('seed') || 5), pace: Number(flag('pace') ?? 0.6), progress: Number(flag('progress') || 0.5) });
+    await advance(0.5, 30);
+    return flag('name') || mode;
+  };
   for (const shot of shots) {
-    if (plain[shot]) {
+    if (shot === 'play' || shot === 'film' || shot === 'event') {
+      const name = await startMode();
+      const seconds = Number(flag('seconds') || 20);
+      if (shot === 'event') {
+        const type = flag('event') || 'lineClear';
+        if (!(await page.evaluate((o) => (window as unknown as Win).viewer.until(o.type, o.id, o.seconds), { type, id: flag('id') || undefined, seconds: Number(flag('seconds') || 240) }))) console.log(`  no "${type}" happened`);
+      } else await advance(seconds, 30);
+      if (flag('press')) await page.evaluate((a) => (window as unknown as Win).viewer.press(a), flag('press') as string);
+      if (shot === 'play') await save(name);
+      else await strip(`${name}-${shot === 'film' ? 'film' : (flag('id') || flag('event') || 'event')}`, Number(flag('step') || 0.05), 60);
+    } else if (plain[shot]) {
       await set(plain[shot]);
       await advance(settle, 20);
       await save(shot);

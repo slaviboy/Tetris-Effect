@@ -1,4 +1,4 @@
-import { MeshPhysicalNodeMaterial, Vector3, type InstancedInterleavedBuffer, type Node } from 'three/webgpu';
+import { MeshPhysicalNodeMaterial, Vector2, Vector3, Vector4, type InstancedInterleavedBuffer, type Node, type UniformNode } from 'three/webgpu';
 import {
   abs,
   clamp,
@@ -16,6 +16,7 @@ import {
   min,
   mix,
   mod,
+  normalGeometry,
   normalLocal,
   normalView,
   normalize,
@@ -36,9 +37,27 @@ import {
 import { frameUniforms, type FloatUniform } from '../shaders/uniforms';
 import type { BlockMaterialPreset } from './blockPresets';
 import { buildSurface, type BlockSurface } from './blockSurfaces';
+import { markInlay } from './blockMarks';
 
-/** Floats per instance in the packed buffer: [r, g, b, glyph] [aoMask, dropRows, dropTime, lockTime]. */
+/** Floats per instance in the packed buffer: [r, g, b, glyph] [state, dropRows, dropTime, lockTime]. */
 export const BLOCK_STRIDE = 8;
+
+/** Fastest free fall of blocks that lost their footing, cells per second squared. */
+const FREE_FALL = 130;
+
+/**
+ * Everything about a block that is a small whole number, in one float: which neighbours it has
+ * (four bits), what is special about it (four bits), how many columns it came from the side (-8 to
+ * 7), and whether it falls freely or comes down with the rows above a clear.
+ */
+export function packState(ao: number, mark = 0, shift = 0, falls = false): number {
+  return ao + mark * 16 + (Math.max(-8, Math.min(7, shift)) + 8) * 256 + (falls ? 4096 : 0);
+}
+
+/** Seconds a block takes to fall `rows` freely (CPU mirror of the shader). */
+export function freeFallSeconds(rows: number): number {
+  return Math.sqrt((2 * Math.max(0, rows)) / FREE_FALL);
+}
 const HALF = 0.47;
 /** Fraction of block glow that reaches the bloom pass. */
 const BLOOM_SHARE = 0.35;
@@ -106,6 +125,49 @@ function landingSpill(x: F, y: F, t: F): F {
   return one(frameUniforms.landing0).add(one(frameUniforms.landing1)).add(one(frameUniforms.landing2)).mul(frameUniforms.flashLimit.mul(0.4).add(0.6)) as unknown as F;
 }
 
+/**
+ * How soft blocks give way. A landing presses the stack down where it hits and the push swings back
+ * and forth, less and less, further out later; a clear sends the same through whole rows. The floor
+ * does not move, the walls hold it in, and a piece in the air leans behind its own moves. For the eye only: the grid
+ * knows nothing of it.
+ */
+function give(at: V3, soft: F, half: Node<'vec2'>, lean: Node<'vec4'>): V3 {
+  const t = frameUniforms.time;
+  const held = clamp(at.y.add(half.y).mul(0.45), 0, 1);
+  const one = (l: Node<'vec4'>): V3 => {
+    const dx = at.x.sub(l.x);
+    const d = length(vec2(dx, at.y.sub(l.y)));
+    const age = max(t.sub(l.z).sub(d.mul(0.022)), 0);
+    const w = exp(d.mul(d).mul(-1 / 14)).mul(exp(age.mul(-3.5))).mul(sin(age.mul(17.5))).mul(l.w.mul(0.5).add(0.5));
+    return vec3(clamp(dx, -2, 2).mul(w).mul(0.17), w.mul(-0.56).mul(held), 0) as unknown as V3;
+  };
+  const c = frameUniforms.softClear;
+  const away = abs(at.y.sub(c.x));
+  const cAge = max(t.sub(c.y).sub(away.mul(0.03)), 0);
+  const cWave = exp(away.mul(-0.32)).mul(exp(cAge.mul(-3.4))).mul(sin(cAge.mul(17))).mul(c.z);
+  const rows = vec3(at.x.mul(cWave).mul(0.035), cWave.mul(-0.42).mul(held), 0);
+  // The piece in the air: the further from its middle, the more it lags.
+  const lag = float(0.55).add(at.y.sub(lean.y).mul(0.3));
+  const leaning = vec3(lean.z.mul(lag), lean.w.mul(lag), 0);
+  const moved = one(frameUniforms.landing0).add(one(frameUniforms.landing1)).add(one(frameUniforms.landing2)).add(rows).mul(soft).mul(frameUniforms.blockMotion).add(leaning) as unknown as V3;
+  const wall = half.x.sub(0.03);
+  return vec3(clamp(at.x.add(moved.x), wall.negate(), wall).sub(at.x).mul(step(0.001, soft)), moved.y, 0) as unknown as V3;
+}
+
+/** An explosion is felt before anything flies: a push runs outwards through the blocks left standing. */
+function blastPush(at: V3): V3 {
+  const t = frameUniforms.time;
+  const one = (b: Node<'vec4'>): V3 => {
+    const to = vec2(at.x.sub(b.x), at.y.sub(b.y));
+    const d = max(length(to), 0.001);
+    const age = t.sub(b.z);
+    const front = d.sub(age.mul(26));
+    const push = exp(front.mul(front).mul(-0.16)).mul(exp(max(age, 0).mul(-7))).mul(exp(d.mul(-0.16))).mul(step(0, age)).mul(b.w).mul(0.5);
+    return vec3(to.div(d).mul(push), 0) as unknown as V3;
+  };
+  return one(frameUniforms.blast0).add(one(frameUniforms.blast1)).add(one(frameUniforms.blast2)).mul(frameUniforms.blockMotion) as unknown as V3;
+}
+
 export interface BlockMaterialHandle {
   readonly material: MeshPhysicalNodeMaterial;
   /** Brightness multiplier for the whole set (active piece lock dimming, pods). */
@@ -129,6 +191,18 @@ export interface BlockMaterialHandle {
   readonly lit: FloatUniform;
   /** Share of a landing's light this set takes: 1 for the stack and the falling piece, 0 for the previews beside the well. */
   readonly spill: FloatUniform;
+  /** Half the columns and half the visible rows: where the walls and the floor of the well are. */
+  readonly half: { readonly value: Vector2 };
+  /** Blocks are soft: landings, clears and moves run through them as through a jelly (0..1). */
+  readonly soft: FloatUniform;
+  /** Blocks fade away this many seconds after they landed; 0: they stay. */
+  readonly fadeAfter: FloatUniform;
+  /** Faded blocks show themselves for a moment from this time on. */
+  readonly revealAt: FloatUniform;
+  /** How far the set bobs up and down (a hovering piece), in cells. */
+  readonly hover: FloatUniform;
+  /** A soft piece lags behind its own moves: xy = the middle of the piece, zw = how far. */
+  readonly lean: UniformNode<'vec4', Vector4>;
   apply(preset: BlockMaterialPreset): void;
 }
 
@@ -164,7 +238,15 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const collapseSpin = uniform(1);
   const litBase = uniform(0);
   const spillShare = uniform(1);
+  const half = uniform(new Vector2(5, 10));
+  const soft = uniform(0);
+  const fadeAfter = uniform(0);
+  const revealAt = uniform(-1000);
+  const hover = uniform(0);
+  const lean = uniform(new Vector4(0, 0, 0, 0));
   const t = frameUniforms.time;
+  // Whole numbers only: a value handed from the vertex to the fragment stage may lose a hair.
+  const state = floor(a1.x.add(0.5));
 
   // Per-cell shading uses the raw geometry position: on an InstancedMesh, positionLocal already
   // includes the instance matrix (board space), which put edge glow and crease shading on the
@@ -177,8 +259,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const edge = smoothstep(HALF - 0.075, HALF - 0.008, m2);
 
   // Crease occlusion from the neighbour bitmask (bits: left, right, down, up).
-  const mask = a1.x;
-  const bit = (i: number) => mod(floor(mask.div(2 ** i)), 2);
+  const bit = (i: number) => mod(floor(state.div(2 ** i)), 2);
   const near = (v: Parameters<typeof smoothstep>[2]) => smoothstep(0.12, HALF, v);
   const occl = max(
     max(bit(0).mul(near(p.x.negate())), bit(1).mul(near(p.x))),
@@ -186,13 +267,30 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   );
   const ao = float(1).sub(occl.mul(u.ao));
 
-  // Row-collapse animation: blocks start `dropRows` higher and ease down (GPU-timed).
-  const dropT = clamp(t.sub(a1.z).div(dropDuration), 0, 1);
-  const dropRemain = dropT.oneMinus().pow(3);
-  // Jelly designs squash and rebound for a moment when a block locks.
+  // Row-collapse animation: blocks start `dropRows` higher (or `shift` columns to the side) and
+  // ease into place. Blocks that lost their footing fall instead, faster and faster, and rebound a
+  // little when they land.
+  const shift = mod(floor(state.div(256)), 16).sub(8);
+  const falls = step(4096, state);
+  const dropAge = max(t.sub(a1.z), 0);
+  const dropRemain = clamp(dropAge.div(dropDuration), 0, 1).oneMinus().pow(3);
+  const fallTime = sqrt(abs(a1.y).mul(2 / FREE_FALL));
+  const landed = max(dropAge.sub(fallTime), 0);
+  const rebound = exp(landed.mul(-9)).mul(abs(sin(landed.mul(15)))).mul(min(a1.y.mul(0.05), 0.2)).mul(step(0.0001, landed)).mul(frameUniforms.blockMotion);
+  const inFall = max(a1.y.sub(dropAge.mul(dropAge).mul(FREE_FALL / 2)), 0).add(rebound);
+  const above = mix(a1.y.mul(dropRemain), inFall, falls);
+  // Jelly designs squash and rebound for a moment when a block locks; soft blocks all do.
   const sinceLock = t.sub(a1.w);
-  const squash = exp(max(sinceLock, 0).mul(-7)).mul(step(0, sinceLock)).mul(cos(sinceLock.mul(28))).mul(u.wobble.mul(0.09));
-  const lifted = positionLocal.add(vec3(0, a1.y.mul(dropRemain), 0)).add(positionGeometry.mul(vec3(squash, squash.negate(), squash)));
+  const wobbly = max(u.wobble, soft);
+  const squash = exp(max(sinceLock, 0).mul(-7)).mul(step(0, sinceLock)).mul(cos(sinceLock.mul(28))).mul(wobbly.mul(0.09));
+  // Blocks that fade away shrink into themselves, and come back whole while they are shown.
+  const revealed = t.sub(revealAt);
+  const glimpse = smoothstep(0, 0.14, revealed).mul(smoothstep(1.15, 0.6, revealed)).mul(step(0, revealed));
+  const seen = mix(float(1), max(smoothstep(fadeAfter.add(0.5), fadeAfter, sinceLock), glimpse), step(0.001, fadeAfter));
+  const own = positionGeometry.mul(vec3(squash, squash.negate(), squash).add(1)).mul(seen);
+  const place = positionLocal.sub(positionGeometry);
+  const moved = place.add(own).add(vec3(shift.negate().mul(dropRemain), above.add(sin(t.mul(2.1)).mul(hover)), 0));
+  const lifted = moved.add(give(moved as unknown as V3, soft as unknown as F, half as unknown as Node<'vec2'>, lean as unknown as Node<'vec4'>)).add(blastPush(moved as unknown as V3));
 
   // Game-over collapse: each block breaks loose (bottom rows first, slightly staggered), tumbles
   // about its own axis, falls with a sideways spread, bounces once on the well floor and shrinks away.
@@ -203,10 +301,10 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const r2 = hash(vec3(269.5, 183.3, 246.1));
   const r3 = hash(vec3(113.5, 271.9, 124.6));
   const collapsing = step(-500, collapseAt);
-  const release = collapseAt.add(cellCentre.y.add(10).mul(0.028)).add(r1.mul(0.16));
+  const release = collapseAt.add(cellCentre.y.add(half.y).mul(0.028)).add(r1.mul(0.16));
   const ct = max(t.sub(release), 0).mul(collapsing);
   const gravity = 24;
-  const floorY = -9.55;
+  const floorY = half.y.negate().add(0.45);
   const vx = r2.sub(0.5).mul(4.2).add(cellCentre.x.mul(0.22));
   const vy = r3.mul(2.6);
   const vz = r1.sub(0.5).mul(3.4);
@@ -215,7 +313,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const after = max(ct.sub(tHit), 0);
   const bounce = vy.negate().add(tHit.mul(gravity)).mul(0.32);
   const fallY = cellCentre.y.add(vy.mul(ct)).sub(ct.mul(ct).mul(gravity / 2));
-  const bounceY = max(float(floorY).add(bounce.mul(after)).sub(after.mul(after).mul(gravity / 2)), floorY);
+  const bounceY = max(floorY.add(bounce.mul(after)).sub(after.mul(after).mul(gravity / 2)), floorY);
   const travel = mix(min(ct, tHit).add(after.mul(0.35)), ct, before);
   const offset = vec3(vx.mul(travel), mix(bounceY, fallY, before).sub(cellCentre.y), vz.mul(travel));
   const axis = normalize(vec3(r1, r2, r3).mul(2).sub(1).add(vec3(0.001, 0.002, 0.003)));
@@ -258,7 +356,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const glyphMask = clamp(glyph, 0, 1).mul(front).mul(glyphs);
 
   // The stack's tone (stackToneAt): the block's hue turned by the field of colour across the well.
-  const seenY = cellCentre.y.add(a1.y.mul(dropRemain)) as unknown as F;
+  const seenY = cellCentre.y.add(above) as unknown as F;
   const { hueTurn, toneFront } = stackToneAt(cellCentre as unknown as V3, seenY, t as unknown as F, u.hueDrift as unknown as F);
 
   // Illumination: a block is full of light at the moment it locks and the light drains out of it
@@ -278,7 +376,9 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const seed = round(positionLocal.sub(positionGeometry));
   const surf = buildSurface(preset.surface, { p, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
   const music = frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(u.musicGlow).mul(frameUniforms.reactivity);
-  const albedo = surf.albedo.mul(u.albedo).mul(ao).mul(surface).mul(mix(float(1), float(0.3), glyphMask));
+  // What is special about a block is drawn as light inside it, on a body that steps back for it.
+  const sign = markInlay(mod(floor(state.div(16)), 16) as unknown as F, p as unknown as V3, smoothstep(0.35, 0.8, normalGeometry.z) as unknown as F, seed as unknown as V3, t as unknown as F);
+  const albedo = surf.albedo.mul(u.albedo).mul(ao).mul(surface).mul(mix(float(1), float(0.3), glyphMask)).mul(sign.body).add(sign.tint);
   // A preset edge colour only tints the piece colour (at most 40 %); pure white edges washed blocks out.
   const edgeTint = mix(mix(base, u.edgeColor, 0.4), base, u.edgeUsePiece);
   const glow = base
@@ -287,8 +387,11 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     .add(surf.emissive)
     .mul(ao)
     .mul(mix(float(1), float(0.35), glyphMask))
+    .mul(sign.body)
     .mul(intensity)
-    .mul(glowScale);
+    .mul(glowScale)
+    .add(sign.light)
+    .mul(seen);
 
   const material = new MeshPhysicalNodeMaterial();
   material.positionNode = mix(lifted, collapsed, collapsing);
@@ -315,6 +418,12 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     collapseSpin,
     lit: litBase,
     spill: spillShare,
+    half,
+    soft,
+    fadeAfter,
+    revealAt,
+    hover,
+    lean,
     apply(next: BlockMaterialPreset): void {
       material.roughness = next.roughness;
       material.metalness = next.metalness;

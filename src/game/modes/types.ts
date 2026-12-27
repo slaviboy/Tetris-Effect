@@ -36,6 +36,8 @@ export interface ModeLook {
   readonly stage?: string;
   /** Blocks keep the colours of their pieces in every world: the mode asks for them. */
   readonly pieceColors?: boolean;
+  /** A block design of the library that belongs to the mode, whatever the world's blocks are. */
+  readonly blocks?: string;
 }
 
 export interface ModeDefinition {

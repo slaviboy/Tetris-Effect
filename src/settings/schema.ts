@@ -220,6 +220,8 @@ export const settingsSchema = z.object({
       fov: n(30, 70, 42),
       shake: b(false),
       shakeIntensity: n(0, 1, 0.6),
+      /** Explosions and earthquakes of the special modes move the picture: rare events, unlike the shake above. */
+      eventShake: b(true),
       movementIntensity: n(0, 1, 0),
     })
     .prefault({}),

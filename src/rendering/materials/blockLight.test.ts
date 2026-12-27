@@ -46,10 +46,13 @@ describe('blocks that hold light', () => {
   const buffer = (): InstancedInterleavedBuffer => new InstancedInterleavedBuffer(new Float32Array(4 * BLOCK_STRIDE), BLOCK_STRIDE, 1);
 
   it('lit glass takes the light of a landing and stands in a well of light; the other designs keep their own ways', () => {
-    expect(BLOCK_PRESETS.litGlass.landing).toBe(1);
-    expect(BLOCK_PRESETS.litGlass.well).toBe('light');
+    // The jelly is the same glass, only soft.
+    for (const id of ['litGlass', 'litJelly'] as const) {
+      expect(BLOCK_PRESETS[id].landing).toBe(1);
+      expect(BLOCK_PRESETS[id].well).toBe('light');
+    }
     for (const [id, preset] of Object.entries(BLOCK_PRESETS)) {
-      if (id === 'litGlass') continue;
+      if (id === 'litGlass' || id === 'litJelly') continue;
       expect((preset as { landing?: number }).landing ?? 0, id).toBe(0);
       expect((preset as { well?: string }).well, id).toBeUndefined();
     }

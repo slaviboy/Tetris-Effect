@@ -19,7 +19,7 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
-import { additiveFog, frameUniforms } from '../shaders/uniforms';
+import { additiveFog, frameUniforms, placeInWell } from '../shaders/uniforms';
 
 /** Particle look; encoded as a float in the buffer. */
 export const PARTICLE_SHAPES = { soft: 0, spark: 1, shard: 2, petal: 3, bubble: 4, square: 5, ring: 6, star: 7 } as const;
@@ -66,7 +66,8 @@ export class BurstSystem {
   private pendingFrom = -1;
   private pendingTo = -1;
 
-  constructor(capacity = 32768) {
+  /** `inWell`: the particles live in the well's space, which a mode may turn over while they fly. */
+  constructor(capacity = 32768, { inWell = false } = {}) {
     this.capacity = capacity;
     this.data = new Float32Array(capacity * STRIDE);
     // Park every particle in the past so nothing renders initially.
@@ -87,10 +88,11 @@ export class BurstSystem {
     const travel = float(1).sub(exp(drag.negate().mul(age))).div(drag);
     const swirlPhase = age.mul(3).add(a0.x.mul(7.3)).add(a0.y.mul(3.1));
     const swirl = vec3(sin(swirlPhase), cos(swirlPhase.mul(1.3)), sin(swirlPhase.mul(0.7))).mul(a3.w).mul(age);
-    const pos = a0.xyz
+    const flown = a0.xyz
       .add(a1.xyz.mul(travel))
       .add(vec3(0, a3.x.mul(age).mul(age).mul(0.5), 0))
       .add(swirl);
+    const pos = inWell ? flown.mul(placeInWell(a0.w)) : flown;
 
     const shape = a3.z;
     const fadeIn = smoothstep(0, 0.04, age);

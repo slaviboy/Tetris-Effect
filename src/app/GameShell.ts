@@ -663,7 +663,8 @@ export class GameShell {
     // The player's level (level creator) brings its own music and blocks to free play.
     const level = options.modeId !== 'voyage' ? activeLevel(getSettings()) : null;
     const musicChoice = (level && level.stageId === options.stageId ? levelMusic(level) : null) ?? getSettings().setup.music;
-    this.renderSystem?.setBlockOverride(level && level.stageId === options.stageId ? levelBlocks(level) : null);
+    const look = getMode(options.modeId).look;
+    this.renderSystem?.setGameLook((level && level.stageId === options.stageId ? levelBlocks(level) : null) ?? look.blocks ?? null, look.pieceColors);
     await this.ensureStage(options.stageId);
     const stageInfo = getStage(options.stageId);
     const manifest = stageInfo?.manifest;
@@ -962,8 +963,9 @@ export class GameShell {
     }
     this.session = null;
     this.replayReturn = appStore.getState().screen;
-    this.renderSystem?.setBlockOverride(null);
     this.replaySession = new ReplaySession(replay, stageId);
+    const { look } = this.replaySession.mode;
+    this.renderSystem?.setGameLook(look.blocks, look.pieceColors);
     hudStore.setState({ visible: true, modeId: this.replaySession.mode.id, intro: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null });
     navigate('replay');
     this.input.setContext('menu');

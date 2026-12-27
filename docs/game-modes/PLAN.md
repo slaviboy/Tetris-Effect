@@ -117,7 +117,7 @@ Each stage ends with green tests and at least one commit.
 - [x] 1. Guard for today's modes (recorded results), then the foundation in the engine
 - [x] 2. All modifiers, objectives and abilities, each with tests
 - [x] 3. The modes, their settings and score tables; a bot plays every one of them to the end
-- [ ] 4. Drawing: size of the well, turning, special blocks, darkness, fading, jelly, explosions
+- [x] 4. Drawing: size of the well, turning, special blocks, darkness, fading, jelly, explosions
 - [ ] 5. HUD, sounds and controls for all of it
 - [ ] 6. The mode screen
 - [ ] 7. My modes

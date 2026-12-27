@@ -36,6 +36,7 @@ export const BLOCK_DESIGNS: readonly BlockDesign[] = [
   { id: 'ingot', name: 'Ingot', description: 'Polished anodised metal with a brushed grain and an engraved panel.', material: 'polishedIngot', geometry: 'chamfer' },
   { id: 'ribbon', name: 'Ribbon', description: 'Candy glass banded with diagonal ribbons of colour.', material: 'ribbonGlass', geometry: 'soft' },
   { id: 'gel', name: 'Gel', description: 'Deep jelly cubes that squash and rebound as they land.', material: 'jellyGel', geometry: 'pillow' },
+  { id: 'jelly', name: 'Lit jelly', description: 'Soft, rounded cubes of the lit glass that wobble as they land.', material: 'litJelly', geometry: 'pillow' },
   { id: 'rosette', name: 'Rosette', description: 'Lacquered tiles pressed with a gilded eight-petal rosette.', material: 'rosetteLacquer', geometry: 'soft' },
   { id: 'marble', name: 'Marble', description: 'Glass marbles with a twist of colour inside.', material: 'glassMarble', geometry: 'orb' },
   { id: 'lantern', name: 'Lantern', description: 'Paper lanterns on bamboo ribs, lit warmly from inside.', material: 'paperLantern', geometry: 'soft' },

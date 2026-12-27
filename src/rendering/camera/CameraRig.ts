@@ -4,7 +4,10 @@ export interface CameraSettings {
   zoom: number;
   distance: number;
   fov: number;
+  /** Hard drops and clears shake the camera; off by default. */
   shake: boolean;
+  /** Special events do (explosions, earthquakes): rare, and on by default. */
+  eventShake: boolean;
   shakeIntensity: number;
   movementIntensity: number;
   reducedMotion: boolean;
@@ -33,7 +36,7 @@ const MAX_YAW = 14;
  */
 export class CameraRig {
   readonly camera: PerspectiveCamera;
-  settings: CameraSettings = { zoom: 1, distance: 0, fov: 42, shake: false, shakeIntensity: 0.6, movementIntensity: 0, reducedMotion: false };
+  settings: CameraSettings = { zoom: 1, distance: 0, fov: 42, shake: false, eventShake: true, shakeIntensity: 0.6, movementIntensity: 0, reducedMotion: false };
   preset: CameraPreset = DEFAULT_CAMERA_PRESET;
   private presetFrom: CameraPreset = DEFAULT_CAMERA_PRESET;
   private presetBlend = 1;
@@ -41,13 +44,20 @@ export class CameraRig {
   private push = 0;
   private aspect = 16 / 9;
   private readonly target = new Vector3();
-  private readonly frameWidth: number;
-  private readonly frameHeight: number;
+  private frameWidth: number;
+  private frameHeight: number;
 
   constructor(frameWidth: number, frameHeight: number) {
     this.frameWidth = frameWidth;
     this.frameHeight = frameHeight;
     this.camera = new PerspectiveCamera(42, 16 / 9, 0.1, 2000);
+  }
+
+  /** What has to fit into the picture: wider wells and those that go round need more room. */
+  setFrame(width: number, height: number, dt: number): void {
+    const k = 1 - Math.exp(-dt / 0.25);
+    this.frameWidth = Math.abs(width - this.frameWidth) < 0.01 ? width : this.frameWidth + (width - this.frameWidth) * k;
+    this.frameHeight = Math.abs(height - this.frameHeight) < 0.01 ? height : this.frameHeight + (height - this.frameHeight) * k;
   }
 
   setAspect(aspect: number): void {
@@ -78,6 +88,12 @@ export class CameraRig {
   addTrauma(amount: number): void {
     if (!this.settings.shake || this.settings.reducedMotion) return;
     this.trauma = Math.min(1, this.trauma + amount * this.settings.shakeIntensity);
+  }
+
+  /** The jolt of a special event (0..1), which has a switch of its own. */
+  addEventTrauma(amount: number): void {
+    if (!this.settings.eventShake || this.settings.reducedMotion) return;
+    this.trauma = Math.min(1, this.trauma + amount);
   }
 
   /** A short dolly-in for big moments (QUAD, perfect clear). */

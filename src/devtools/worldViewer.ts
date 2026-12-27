@@ -7,8 +7,10 @@
  */
 import { Box3, Mesh, SkinnedMesh, Vector3, type Object3D } from 'three/webgpu';
 import { MetronomeFeatureSource } from '../audio/analysis/features';
+import { choosePlacement } from '../game/ai/bot';
 import { Engine } from '../game/core/engine';
-import type { GameEvent } from '../game/core/types';
+import type { GameAction, GameEvent } from '../game/core/types';
+import { buildModeRules, getMode, type ModeId } from '../game/modes/modes';
 import { makeRules } from '../game/rules/rules';
 import { registerBuiltinComponents } from '../rendering/environments/builtins';
 import { registerBuiltinEffects } from '../rendering/fx/lineClearEffects';
@@ -118,10 +120,50 @@ function pile(rows: number, full: number): void {
   }
 }
 
+/** The player of a mode: the bot, one piece every `pace` seconds. */
+const bot = { on: false, pace: 0.6, wait: 0 };
+/** What happened in the last frame. */
+let happened: readonly GameEvent[] = [];
+
+function tap(action: GameAction): void {
+  engine.press(action);
+  engine.release(action);
+}
+
+function botTurn(dt: number): void {
+  if (!bot.on || !engine.active || engine.isOver) return;
+  bot.wait -= dt;
+  if (bot.wait > 0) return;
+  bot.wait = bot.pace;
+  const choice = choosePlacement(engine);
+  if (choice?.useHold) tap('hold');
+  for (const action of choice?.actions ?? []) tap(action);
+}
+
+/**
+ * The board alone, and the same chance in every run: two versions of the code can be compared pixel
+ * by pixel (`view-world.ts --bare`). Layers are switched off instead of `visible`, which some worlds
+ * set themselves in every frame.
+ */
+let bare = false;
+let chance = 0;
+function strip(): void {
+  chance = 20_261_227;
+  const keep = new Set<Object3D>([render.boardRoot, render.lights.group, render.fxRoot]);
+  const visit = (o: Object3D): void => {
+    if (keep.has(o)) return;
+    if ('isMesh' in o || 'isPoints' in o || 'isLine' in o || 'isSprite' in o) o.layers.disableAll();
+    o.children.forEach(visit);
+  };
+  visit(render.scene);
+}
+
 function frame(dt: number): void {
   clock += dt * 1000;
+  botTurn(dt);
   if (state.progress !== null && !engine.isOver) engine.advanceTo(engine.tick + Math.round(dt * 1000));
   const events = [...queued, ...engine.drainEvents()];
+  happened = events;
   queued = [];
   const beats = music.update(clock, dt);
   if (state.section) {
@@ -142,6 +184,8 @@ const viewer: Viewer = {
     if (o.dots) s.graphics.objects = 'dots';
     s.graphics.dynamicResolution = false;
     render.applySettings(s);
+    bare = o.bare === true;
+    if (bare) Math.random = () => (chance = (Math.imul(chance, 1_664_525) + 1_013_904_223) >>> 0) / 4_294_967_296;
     render.resize();
     const rig = render.cameraRig;
     const own = rig.update.bind(rig);
@@ -161,6 +205,27 @@ const viewer: Viewer = {
     const env = render.environments.current;
     warnings.push(...(env?.warnings ?? []));
     return { backend: render.kind, warnings, layers: env?.componentCount ?? 0, buildMs: Math.round(perfStore.getState().stageLoadMs ?? 0) };
+  },
+  mode(id, variantId, seed, pace, progress) {
+    const mode = getMode(id as ModeId);
+    engine = new Engine({ rules: buildModeRules(mode.id, variantId ?? mode.defaultVariant), seed });
+    engine.start();
+    Object.assign(bot, { on: pace > 0, pace, wait: 0.3 });
+    state = { progress, board: true, stack: 0 };
+    render.boardRoot.visible = true;
+    render.setGameLook(mode.look.blocks, mode.look.pieceColors);
+    (render.environments as unknown as { daylight: number }).daylight = daylightTarget(progress, true);
+  },
+  async until(type, id, seconds) {
+    for (let i = 0; i < seconds * 60 && !engine.isOver; i++) {
+      frame(1 / 60);
+      if (i % 20 === 19) await new Promise((r) => requestAnimationFrame(r));
+      if (happened.some((e) => e.type === type && (id === undefined || ('id' in e && e.id === id) || ('kind' in e && e.kind === id)))) return true;
+    }
+    return happened.some((e) => e.type === type);
+  },
+  press(action) {
+    tap(action as GameAction);
   },
   where(layer, child) {
     const object = render.environments.current?.layers().find((l) => l.id === layer)?.object?.children[child];
@@ -185,6 +250,7 @@ const viewer: Viewer = {
   },
   async advance(seconds, hz = 30) {
     const steps = Math.max(1, Math.round(seconds * hz));
+    if (bare) strip();
     const nextFrame = (): Promise<unknown> => new Promise((r) => requestAnimationFrame(r));
     for (let i = 0; i < steps; i++) {
       // three.js draws the scene once per browser frame: the steps in between only move the world,

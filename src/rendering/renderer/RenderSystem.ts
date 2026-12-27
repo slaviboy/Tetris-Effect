@@ -3,7 +3,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Settings } from '../../settings/schema';
 import { reducedMotion } from '../../settings/store';
 import { DEFAULT_PALETTE, paletteFor, type PiecePalette } from '../../config/palette';
-import { BOARD_W, BoardView } from '../board/BoardView';
+import { BoardView } from '../board/BoardView';
+import { getWell } from '../board/well';
 import { CameraRig } from '../camera/CameraRig';
 import { DefaultBackdrop } from '../environments/DefaultBackdrop';
 import { LightRig } from '../lighting/LightRig';
@@ -86,7 +87,7 @@ export class RenderSystem implements GameView {
   /** World-space bursts (environment emitters, creature dust). */
   readonly bursts = new BurstSystem(32768);
   /** Board-space bursts (clears, landings, entrances): they travel with the playfield in VR. */
-  readonly boardBursts = new BurstSystem(16384);
+  readonly boardBursts = new BurstSystem(16384, { inWell: true });
   /**
    * When set (VR), replaces the desktop camera and post-processing: called once per frame after
    * the scene has been updated, to draw it some other way.
@@ -129,8 +130,9 @@ export class RenderSystem implements GameView {
     this.renderer = renderer;
     this.adapter = adapter;
     this.kind = adapter.backend;
-    this.cameraRig = new CameraRig(BoardView.FRAME_WIDTH, BoardView.FRAME_HEIGHT);
     this.board = new BoardView({ palette: paletteFor(false), preset: resolveBlockPreset('prism') });
+    const frame = this.board.frameSize();
+    this.cameraRig = new CameraRig(frame.width, frame.height);
     this.boardRoot.add(this.board.group);
     // Named so environment reflections can leave the playfield out.
     this.boardRoot.name = 'board';
@@ -139,7 +141,8 @@ export class RenderSystem implements GameView {
     this.post = new PostPipeline(renderer, this.scene, this.cameraRig.camera);
     this.feedback = new FeedbackDirector(this.boardBursts, this.cameraRig, createRoundedBlock());
     this.fxRoot.add(this.bursts.object);
-    this.boardRoot.add(this.boardBursts.object, this.feedback.ghosts, this.feedback.beams.mesh);
+    // They belong to the blocks: a well that turns over takes its dust along.
+    this.board.well.add(this.boardBursts.object, this.feedback.ghosts, this.feedback.beams.mesh);
     this.environments = new EnvironmentHost(this);
     this.feedback.onStageEvent = (e) => {
       if (e.kind === 'clear') this.worldSignals.onClear(e, frameUniforms.time.value);
@@ -220,29 +223,31 @@ export class RenderSystem implements GameView {
     this.applyBlockStyle();
   }
 
-  /** A player level's block design for the current game (a BLOCK_DESIGNS id), or null. */
-  private blockOverride: string | null = null;
+  /** What the current game asks of its blocks: a design (a BLOCK_DESIGNS id), and a colour of its own for every piece. */
+  private gameLook: { readonly design: string | null; readonly pieceColors: boolean } = { design: null, pieceColors: false };
 
-  setBlockOverride(id: string | null): void {
-    if (id === this.blockOverride) return;
-    this.blockOverride = id;
+  setGameLook(design: string | null = null, pieceColors = false): void {
+    if (design === this.gameLook.design && pieceColors === this.gameLook.pieceColors) return;
+    this.gameLook = { design, pieceColors };
     this.applyBlockStyle();
   }
 
   /**
-   * Classic glass blocks, a chosen design (a player level's, else the Block design setting), or
-   * the world's own theme. Chosen designs keep the world's colours unless they bring their own;
-   * high contrast always wins.
+   * Classic glass blocks, a chosen design (a player level's or a mode's, else the Block design
+   * setting), or the world's own theme. Chosen designs keep the world's colours unless they bring
+   * their own; a mode that is played by colours keeps the pieces' own, and high contrast always wins.
    */
   private applyBlockStyle(): void {
     const s = this.settings;
     const classic = s?.graphics.blockStyle === 'classic';
-    const design = classic ? null : getBlockDesign(this.blockOverride ?? s?.graphics.blockDesign ?? '');
+    const design = classic ? null : getBlockDesign(this.gameLook.design ?? s?.graphics.blockDesign ?? '');
     // A design that brings its own colours (Azure's family of blues) uses them; otherwise the world's.
-    const palette = s?.accessibility.highContrast ? paletteFor(true) : (design?.palette ?? (classic || !this.stageBlocks.palette ? DEFAULT_PALETTE : this.stageBlocks.palette));
+    const palette = s?.accessibility.highContrast ? paletteFor(true) : this.gameLook.pieceColors ? DEFAULT_PALETTE : (design?.palette ?? (classic || !this.stageBlocks.palette ? DEFAULT_PALETTE : this.stageBlocks.palette));
     this.board.setPalette(palette);
     this.feedback.piecePalette = palette;
-    const preset = classic ? resolveBlockPreset('prism') : design ? resolveBlockPreset(design.material) : this.stageBlocks.preset;
+    const surface = classic ? resolveBlockPreset('prism') : design ? resolveBlockPreset(design.material) : this.stageBlocks.preset;
+    // Where colours count, they do not wander as the run goes on.
+    const preset = this.gameLook.pieceColors ? { ...surface, hueDrift: 0 } : surface;
     this.board.setPreset(preset);
     // Blocks that hold light tell a landing themselves; the others keep their sparks.
     this.feedback.landingLight = preset.landing ?? 0;
@@ -307,6 +312,7 @@ export class RenderSystem implements GameView {
     this.board.showNext = s.gameplay.showNext;
     this.board.nextCount = s.gameplay.nextCount;
     this.board.lockIndicator = s.gameplay.lockIndicator;
+    this.board.shakes = s.camera.eventShake;
     this.board.setBackgroundDim(s.accessibility.backgroundDim);
     this.board.invalidate();
     this.cameraRig.settings = { ...s.camera, reducedMotion: reducedMotion(s) };
@@ -346,14 +352,15 @@ export class RenderSystem implements GameView {
     let minY = Infinity;
     let maxX = -Infinity;
     let maxY = -Infinity;
-    for (const [x, y] of [[-5, -10], [5, -10], [-5, 10], [5, 10]] as const) {
-      this.v.set(x, y, 0.5).applyMatrix4(this.boardRoot.matrixWorld).project(cam);
-      const sx = ((this.v.x + 1) / 2) * this.cssWidth;
-      const sy = ((1 - this.v.y) / 2) * this.cssHeight;
-      minX = Math.min(minX, sx);
-      maxX = Math.max(maxX, sx);
-      minY = Math.min(minY, sy);
-      maxY = Math.max(maxY, sy);
+    const half = this.board.bounds();
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) {
+      this.v.set(sx * half.x, sy * half.y, 0.5).applyMatrix4(this.boardRoot.matrixWorld).project(cam);
+      const px = ((this.v.x + 1) / 2) * this.cssWidth;
+      const py = ((1 - this.v.y) / 2) * this.cssHeight;
+      minX = Math.min(minX, px);
+      maxX = Math.max(maxX, px);
+      minY = Math.min(minY, py);
+      maxY = Math.max(maxY, py);
     }
     this.rect = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
   }
@@ -362,20 +369,20 @@ export class RenderSystem implements GameView {
     return this.rect;
   }
 
-  /** Fractional board column under a viewport point (0 = left wall, 10 = right wall), or null. */
+  /** Fractional board column under a viewport point (0 = the wall beside the engine's first column), or null. */
   boardColumnAt(clientX: number, clientY: number): number | null {
     const r = this.canvas.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return null;
     const nx = ((clientX - r.left) / r.width) * 2 - 1;
     const ny = 1 - ((clientY - r.top) / r.height) * 2;
-    // Two points on the pixel's ray, in board space; intersect with the board plane z = 0.
+    // Two points on the pixel's ray, in the well's space; intersect with its plane z = 0.
     const cam = this.cameraRig.camera;
-    this.boardInverse.copy(this.boardRoot.matrixWorld).invert();
+    this.boardInverse.copy(this.board.well.matrixWorld).invert();
     const a = this.v.set(nx, ny, 0.5).unproject(cam).applyMatrix4(this.boardInverse);
     const b = this.rayB.set(nx, ny, 0.9).unproject(cam).applyMatrix4(this.boardInverse);
     const dz = b.z - a.z;
     if (Math.abs(dz) < 1e-9) return null;
-    return a.x + (b.x - a.x) * (-a.z / dz) + BOARD_W / 2;
+    return this.board.columnAt(a.x + (b.x - a.x) * (-a.z / dz));
   }
 
   render(frame: ViewFrame): void {
@@ -386,7 +393,7 @@ export class RenderSystem implements GameView {
     const engine = frame.engine;
     const audio = frame.audio ?? this.idleAudio;
     const sig = this.signals;
-    const dangerTarget = engine ? Math.min(1, Math.max(0, (engine.board.stackHeight() - 12) / 6)) : 0;
+    const dangerTarget = engine ? Math.min(1, Math.max(0, (engine.board.stackHeight() - engine.board.visibleRows + 8) / 6)) : 0;
     sig.danger += (dangerTarget - sig.danger) * Math.min(1, frame.dt * 4);
     sig.combo = engine?.combo ?? -1;
     sig.backToBack = engine && engine.backToBackActive ? engine.backToBackCount : -1;
@@ -405,8 +412,10 @@ export class RenderSystem implements GameView {
     if (cells && cells.length > 0) {
       let cx = 0;
       for (const c of cells) cx += c.x;
-      const column = cx / cells.length + 0.5;
-      sig.pieceX += (Math.max(-1, Math.min(1, column / 5 - 1)) - sig.pieceX) * (1 - Math.exp(-frame.dt / 0.12));
+      const { cols } = getWell();
+      const side = Math.max(-1, Math.min(1, (cx / cells.length + 0.5) / (cols / 2) - 1));
+      // Where it is on the screen: the worlds lean towards it.
+      sig.pieceX += ((engine?.mods?.swapped ? -side : side) - sig.pieceX) * (1 - Math.exp(-frame.dt / 0.12));
     }
     frameUniforms.stackHeight.value = sig.stackHeight;
     frameUniforms.pieceX.value = sig.pieceX;
@@ -455,6 +464,8 @@ export class RenderSystem implements GameView {
       this.perf.addCpu('render encode', performance.now() - tp);
       return;
     }
+    const view = this.board.frameSize();
+    this.cameraRig.setFrame(view.width, view.height, frame.dt);
     this.cameraRig.update(frame.dt, time, frameUniforms.beatPulse.value);
     this.post.setFocusDistance(this.cameraRig.camera.position.length());
     const t1 = performance.now();

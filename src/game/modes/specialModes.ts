@@ -10,13 +10,14 @@ type Given = Pick<ModeDefinition, 'id' | 'name' | 'tagline' | 'description' | 'd
   Partial<Pick<ModeDefinition, 'metric' | 'options' | 'defaultVariant'>> & {
     readonly stage: string;
     readonly pieceColors?: boolean;
+    readonly blocks?: string;
     readonly rules?: Partial<RuleConfig>;
     readonly variants: readonly ModeVariant[];
   };
 
 /** Fills in what these modes have in common. */
 function mode(category: ModeCategory, m: Given): ModeDefinition {
-  const { stage, pieceColors, rules, ...rest } = m;
+  const { stage, pieceColors, blocks, rules, ...rest } = m;
   return {
     metric: 'score',
     lowerIsBetter: false,
@@ -27,7 +28,7 @@ function mode(category: ModeCategory, m: Given): ModeDefinition {
     ...rest,
     category,
     baseRules: { lineClearDelayMs: 220, ...rules },
-    look: { stage, ...(pieceColors ? { pieceColors } : {}) },
+    look: { stage, ...(pieceColors ? { pieceColors } : {}), ...(blocks ? { blocks } : {}) },
   };
 }
 
@@ -42,6 +43,7 @@ export const SPECIAL_MODES: readonly ModeDefinition[] = [
     difficulty: 1,
     minutes: [4, 12],
     stage: 'coral-shallows',
+    blocks: 'jelly',
     variants: [
       { id: 'soft', label: 'Soft', description: 'The piece you drop sags into gaps.', rules: with_([{ id: 'jelly' }]) },
       { id: 'runny', label: 'Runny', description: 'After a clear the whole stack sags, and clears chain.', rules: with_([{ id: 'jelly', runny: true }]) },

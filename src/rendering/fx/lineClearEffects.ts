@@ -1,6 +1,7 @@
 import { Color } from 'three/webgpu';
 import { registries } from '../../sdk/registry';
 import type { ClearInfo, EffectContext, LineClearEffect } from '../../sdk/types';
+import { getWell } from '../board/well';
 import type { ParticleShape } from '../particles/BurstSystem';
 
 /** Data-driven line-clear recipe; stages pick a named recipe and may override any field. */
@@ -116,6 +117,7 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
   const swirl = recipe.swirl * (1 + Math.min(1, clear.combo / 6));
   const rand = Math.random;
   const centerX = 0;
+  const { cols, mirrored } = getWell();
   for (const cell of clear.cells) {
     const n = ctx.bursts.budget(perCell);
     const p = ctx.cellToWorld(cell.x, cell.y);
@@ -139,14 +141,14 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
           vy = speed * (0.6 + rand() * 0.6);
           break;
         case 'sweep':
-          vx = (cell.x < 5 ? -1 : 1) * speed;
+          vx = (cell.x < cols / 2 !== mirrored ? -1 : 1) * speed;
           vy = (rand() - 0.3) * recipe.spread * speed;
-          delay = Math.abs(cell.x - 4.5) * 0.012;
+          delay = Math.abs(cell.x - (cols - 1) / 2) * 0.012;
           break;
         case 'spiral': {
           // Tangential to the cleared rows' centre (counter-clockwise), drifting outward and up.
           const cy = clear.rows.reduce((sum, r) => sum + r, 0) / Math.max(1, clear.rows.length);
-          const c = ctx.cellToWorld(4.5, cy);
+          const c = ctx.cellToWorld((cols - 1) / 2, cy);
           const dx = p.x - c.x;
           const dy = p.y - c.y + (rand() - 0.5);
           const len = Math.hypot(dx, dy) || 1;
@@ -204,7 +206,7 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
       const n = ctx.bursts.budget(18 * ctx.intensityScale);
       for (let i = 0; i < n; i++) {
         const t = i / Math.max(1, n - 1);
-        const p = ctx.cellToWorld(-0.5 + t * 10, row);
+        const p = ctx.cellToWorld(-0.5 + t * cols, row);
         const c = pickColor('highlight', [1, 1, 1], ctx, 1);
         ctx.bursts.emit({ x: p.x, y: p.y, z: 0.7, vx: 0, vy: 0.4, vz: 0, r: c[0] * 2.5, g: c[1] * 2.5, b: c[2] * 2.5, size: 0.9, life: 0.32, delay: t * 0.08, drag: 2, shape: 'soft' }, clear.time);
       }

@@ -1,4 +1,4 @@
-import { Color, DoubleSide, MeshBasicNodeMaterial, MeshStandardNodeMaterial, Vector3, type InstancedBufferAttribute, type Node } from 'three/webgpu';
+import { Color, DoubleSide, MeshBasicNodeMaterial, MeshStandardNodeMaterial, Vector2, Vector3, type InstancedBufferAttribute, type Node, type UniformNode } from 'three/webgpu';
 import {
   abs,
   clamp,
@@ -16,7 +16,9 @@ import {
   mrt,
   normalView,
   positionGeometry,
+  positionLocal,
   positionViewDirection,
+  sin,
   smoothstep,
   step,
   uniform,
@@ -51,14 +53,15 @@ export function createGhostDepthMaterial(): MeshBasicNodeMaterial {
  * down, up): its own square, carried on through the sides that have a neighbour, with the free
  * corners rounded; the line is the band just inside that border. Drawn on the front of a unit box
  * (not the block geometry), slightly enlarged so the cells' lines join. Ghost visibility sets how
- * strongly the line shows.
+ * strongly the line shows; the second number of a cell's attribute dims it (the piece that is not
+ * steered, where two fall at once).
  */
 export function createGhostMaterial(mask: InstancedBufferAttribute): { material: MeshBasicNodeMaterial; color: ColorUniform; opacity: FloatUniform } {
   const color = uniform(new Vector3(1, 1, 1));
   const opacity = uniform(0.5);
   const p = positionGeometry;
-  const m = (instancedBufferAttribute(mask, 'vec4') as unknown as Node<'vec4'>).x;
-  const bit = (i: number) => mod(floor(m.div(2 ** i)), 2);
+  const cell = instancedBufferAttribute(mask, 'vec4') as unknown as Node<'vec4'>;
+  const bit = (i: number) => mod(floor(cell.x.add(0.5).div(2 ** i)), 2);
   const lo = vec2(mix(float(-GHOST_HALF), float(-GHOST_HALF - 1), bit(0)), mix(float(-GHOST_HALF), float(-GHOST_HALF - 1), bit(2)));
   const hi = vec2(mix(float(GHOST_HALF), float(GHOST_HALF + 1), bit(1)), mix(float(GHOST_HALF), float(GHOST_HALF + 1), bit(3)));
   const radius = 0.17;
@@ -71,7 +74,7 @@ export function createGhostMaterial(mask: InstancedBufferAttribute): { material:
   const glow = smoothstep(-0.36, -width, sd).mul(smoothstep(0.004, -0.012, sd)).mul(0.1);
   // Only the face towards the camera: the box's sides would double the line in perspective.
   const front = step(GHOST_HALF - 0.004, p.z);
-  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))), 0, 1).mul(front);
+  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))), 0, 1).mul(front).mul(cell.y);
   const material = new MeshBasicNodeMaterial();
   material.colorNode = vec4(mix(color, vec3(1, 1, 1), 0.82).mul(1.25), alpha as unknown as Node<'float'>);
   material.transparent = true;
@@ -85,6 +88,10 @@ export interface PlateUniforms {
   readonly accent: ColorUniform;
   readonly grid: FloatUniform;
   readonly opacity: FloatUniform;
+  /** Columns and rows of the grid. */
+  readonly cells: UniformNode<'vec2', Vector2>;
+  /** Time stands still: rime creeps in from the walls (0..1). */
+  readonly frost: FloatUniform;
 }
 
 /** Back plate of the well: dark glass with a fine grid, danger tint and beat shimmer along the floor. */
@@ -95,8 +102,10 @@ export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: Pla
     grid: uniform(1),
     // Semi-transparent: the world shows through the playfield, dimmed (the stack still reads).
     opacity: uniform(0.6),
+    cells: uniform(new Vector2(10, 20)),
+    frost: uniform(0),
   };
-  const st = uv().mul(vec2(10, 20));
+  const st = uv().mul(u.cells);
   const cell = fract(st);
   const lineW = 0.035;
   const gx = smoothstep(lineW, 0, min(cell.x, cell.x.oneMinus()));
@@ -106,7 +115,15 @@ export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: Pla
   const floorGlow = exp(vy.mul(-9)).mul(0.35);
   const danger = frameUniforms.danger.mul(smoothstep(0.55, 1, vy)).mul(0.5);
   const accent = u.accent;
-  const base = u.tint.add(accent.mul(gridLine.mul(0.035))).add(accent.mul(floorGlow.mul(0.06))).add(vec3(0.9, 0.15, 0.25).mul(danger));
+  // Rime: fine needles that grow from the walls towards the middle, thickest along the grid.
+  const inside = min(min(st.x, u.cells.x.sub(st.x)), min(st.y, u.cells.y.sub(st.y)));
+  const needles = sin(st.x.mul(5.3).add(sin(st.y.mul(3.1)).mul(2.2))).mul(sin(st.y.mul(4.7).add(sin(st.x.mul(2.9)).mul(2.6)))).mul(0.5).add(0.5);
+  const rime = smoothstep(u.frost.mul(5.5).add(0.01), 0, inside.add(needles.mul(1.6))).mul(u.frost);
+  const base = u.tint
+    .add(accent.mul(gridLine.mul(0.035)))
+    .add(accent.mul(floorGlow.mul(0.06)))
+    .add(vec3(0.9, 0.15, 0.25).mul(danger))
+    .add(vec3(0.16, 0.42, 0.62).mul(rime.mul(needles.mul(0.55).add(gridLine.mul(0.9)).add(0.12))));
   const material = new MeshBasicNodeMaterial();
   material.colorNode = vec4(base, u.opacity);
   material.transparent = true;
@@ -158,5 +175,91 @@ export function createDimMaterial(): { material: MeshBasicNodeMaterial; strength
   material.depthWrite = false;
   material.side = DoubleSide;
   noBloom(material);
+  return { material, strength };
+}
+
+export interface DarknessUniforms {
+  /** How dark it is, 0..1. */
+  readonly amount: FloatUniform;
+  /** How far the light around a piece reaches, in cells. */
+  readonly radius: FloatUniform;
+  /** The middle of the falling pieces in the well's space; the second one far away when there is none. */
+  readonly piece: UniformNode<'vec2', Vector2>;
+  readonly other: UniformNode<'vec2', Vector2>;
+  /** The whole well shows itself (a clear): 0..1. */
+  readonly reveal: FloatUniform;
+  /** The top of the well (half its rows). */
+  readonly top: FloatUniform;
+}
+
+/**
+ * Night in the well: a sheet in front of the blocks with a hole of light around the falling piece.
+ * Where a piece lands, the light of the landing opens it for a moment as well.
+ */
+export function createDarknessMaterial(): { material: MeshBasicNodeMaterial; u: DarknessUniforms } {
+  const u: DarknessUniforms = { amount: uniform(0), radius: uniform(3.8), piece: uniform(new Vector2(0, 0)), other: uniform(new Vector2(0, 999)), reveal: uniform(0), top: uniform(10) };
+  const at = positionLocal.xy;
+  const lamp = (c: Node<'vec2'>): Node<'float'> => smoothstep(u.radius, u.radius.mul(0.45), length(at.sub(c))) as unknown as Node<'float'>;
+  const flash = (l: Node<'vec4'>): Node<'float'> => {
+    const d = length(at.sub(l.xy));
+    const age = frameUniforms.time.sub(l.z).sub(d.mul(0.03));
+    return exp(d.mul(d).mul(-1 / 9)).mul(smoothstep(0, 0.1, age)).mul(exp(max(age, 0).mul(-2.2))).mul(l.w).mul(0.85) as unknown as Node<'float'>;
+  };
+  const glow = flash(frameUniforms.landing0).add(flash(frameUniforms.landing1)).add(flash(frameUniforms.landing2));
+  const light = clamp(max(max(lamp(u.piece), lamp(u.other)), max(glow, u.reveal)), 0, 1);
+  // Above the well it runs out: there is nothing to hide.
+  const alpha = u.amount.mul(light.oneMinus()).mul(smoothstep(u.top.add(0.9), u.top.sub(0.1), at.y));
+  const material = new MeshBasicNodeMaterial();
+  material.colorNode = vec4(vec3(0.0035, 0.0035, 0.009), alpha);
+  // What it hides must not shine through as bloom.
+  material.mrtNode = mrt({ emissive: vec4(0, 0, 0, alpha) });
+  material.transparent = true;
+  material.depthWrite = false;
+  material.fog = false;
+  return { material, u };
+}
+
+/**
+ * A place to clear (Target Hunt): four corners of light around a cell, breathing, with a faint fill.
+ * It stands in front of the blocks, so it is still seen when a block lies there. The attribute holds
+ * [when it appeared, when it was hit (or -1), -, -].
+ */
+export function createTargetMaterial(state: InstancedBufferAttribute): MeshBasicNodeMaterial {
+  const cell = instancedBufferAttribute(state, 'vec4') as unknown as Node<'vec4'>;
+  const t = frameUniforms.time;
+  const age = max(t.sub(cell.x), 0);
+  const came = clamp(age.div(0.35), 0, 1);
+  const wasHit = step(0, cell.y);
+  const gone = clamp(t.sub(cell.y).div(0.3), 0, 1).mul(wasHit);
+  const breath = sin(t.mul(4).add(cell.x.mul(3))).mul(0.5).add(0.5);
+  const p = positionGeometry.xy;
+  // The corners close in on the cell as the target appears, and spring apart when it is hit.
+  const half = float(0.47).add(came.oneMinus().pow(2).mul(0.5)).add(gone.mul(0.35)).add(breath.mul(0.025));
+  const q = abs(p);
+  const edge = abs(max(q.x, q.y).sub(half));
+  const corner = step(half.mul(0.42), min(q.x, q.y));
+  const line = smoothstep(0.075, 0.035, edge).mul(corner);
+  const fill = step(max(q.x, q.y), half).mul(breath.mul(0.1).add(0.14));
+  const alpha = clamp(line.add(fill), 0, 1).mul(came).mul(gone.oneMinus());
+  const color = vec3(2.6, 1.35, 0.3);
+  const material = new MeshBasicNodeMaterial();
+  material.colorNode = vec4(color, alpha as unknown as Node<'float'>);
+  // Next to nothing of it reaches the bloom pass: a cell that is lit, without a haze around it.
+  material.mrtNode = mrt({ emissive: vec4(color.mul(0.03), alpha) });
+  material.transparent = true;
+  material.depthWrite = false;
+  material.fog = false;
+  return material;
+}
+
+/** Rows that wait to push up: a bar of light beside the well, as high as they are. */
+export function createWarningMaterial(): { material: MeshBasicNodeMaterial; strength: FloatUniform } {
+  const strength = uniform(0);
+  const pulse = sin(frameUniforms.time.mul(7)).mul(0.2).mul(frameUniforms.flashLimit).add(0.8);
+  const color = vec3(1.9, 0.32, 0.42).mul(strength).mul(pulse);
+  const material = new MeshBasicNodeMaterial();
+  material.colorNode = vec4(color, 1);
+  material.mrtNode = mrt({ emissive: vec4(color.mul(0.3), 1) });
+  material.fog = false;
   return { material, strength };
 }

@@ -1,5 +1,5 @@
-import { Vector3, Vector4, type Node, type NodeMaterial } from 'three/webgpu';
-import { cameraPosition, exp, length, mrt, positionWorld, uniform, vec4 } from 'three/tsl';
+import { Vector2, Vector3, Vector4, type Node, type NodeMaterial } from 'three/webgpu';
+import { cameraPosition, exp, length, mrt, positionWorld, select, uniform, vec3, vec4 } from 'three/tsl';
 
 const _floatU = (v: number) => uniform(v);
 /** Colour uniforms use vec3 (linear RGB) — composes cleanly in TSL. */
@@ -42,6 +42,19 @@ export const frameUniforms = {
   landing0: uniform(new Vector4(0, 0, -1000, 0)),
   landing1: uniform(new Vector4(0, 0, -1000, 0)),
   landing2: uniform(new Vector4(0, 0, -1000, 0)),
+  /**
+   * The last three explosions in the well: xy = where, z = when, w = how strong (0..1). A push runs
+   * outwards through the standing blocks (written through `emitBlast`).
+   */
+  blast0: uniform(new Vector4(0, 0, -1000, 0)),
+  blast1: uniform(new Vector4(0, 0, -1000, 0)),
+  blast2: uniform(new Vector4(0, 0, -1000, 0)),
+  /** The last clear, for blocks that are soft: x = its row in the well, y = when, z = how strong. */
+  softClear: uniform(new Vector4(0, -1000, 0, 0)),
+  /** When the well was last laid the other way round at once: x = upside down, y = into its mirror image. */
+  wellFlips: uniform(new Vector2(-1000, -1000)),
+  /** How far blocks may be moved for show: 1, or less for whoever wants less motion. */
+  blockMotion: uniform(1),
   /** Current combo, 0 (none) .. 1 (eight or more). */
   comboLevel: uniform(0),
   danger: uniform(0),
@@ -89,9 +102,40 @@ export function emitLanding(x: number, y: number, time: number, strength: number
   oldest.value.set(x, y, time, Math.min(1, Math.max(0, strength)));
 }
 
-/** No landing is alight (a new game, a board reset). */
+/** No landing is alight and no explosion is felt (a new game, a board reset). */
 export function clearLandings(): void {
-  for (const l of LANDINGS) l.value.set(0, 0, -1000, 0);
+  for (const l of [...LANDINGS, ...BLASTS]) l.value.set(0, 0, -1000, 0);
+  frameUniforms.softClear.value.set(0, -1000, 0, 0);
+  frameUniforms.wellFlips.value.set(-1000, -1000);
+}
+
+const BLASTS = [frameUniforms.blast0, frameUniforms.blast1, frameUniforms.blast2] as const;
+
+/** A bomb goes off at (x, y) in the well at `time` (which may lie a moment ahead). */
+export function emitBlast(x: number, y: number, time: number, strength: number): void {
+  let oldest = BLASTS[0];
+  for (const b of BLASTS) if (b.value.z < oldest.value.z) oldest = b;
+  oldest.value.set(x, y, time, Math.min(1, Math.max(0, strength)));
+}
+
+/**
+ * The well lies the other way round from `time` on. Its space goes with it, but what is under way in
+ * it (dust, trails, the light of a landing) stays where it was on the screen: see `placeInWell`.
+ */
+export function flipWell(way: 'turned' | 'mirrored', time: number): void {
+  const y = way === 'turned' ? -1 : 1;
+  for (const { value } of [...LANDINGS, ...BLASTS]) value.set(-value.x, value.y * y, value.z, value.w);
+  frameUniforms.stackTone.value.x *= y;
+  frameUniforms.softClear.value.x *= y;
+  if (way === 'turned') frameUniforms.wellFlips.value.x = time;
+  else frameUniforms.wellFlips.value.y = time;
+}
+
+/** Signs to place something in the well with that came into being at `born`: it does not take part in a flip that came later. */
+export function placeInWell(born: Node<'float'>): Node<'vec3'> {
+  const turned = select(born.lessThan(frameUniforms.wellFlips.x), -1, 1);
+  const mirrored = select(born.lessThan(frameUniforms.wellFlips.y), -1, 1);
+  return vec3(turned.mul(mirrored), turned, 1);
 }
 
 /** The landings still alight at `time` (tests and the review tools). */

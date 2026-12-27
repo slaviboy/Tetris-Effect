@@ -1,4 +1,5 @@
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
+import type { Engine } from '../../game/core/engine';
 import { pieceCells, pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
 import type { BoardRect, GameView, ViewFrame } from '../view';
 
@@ -10,6 +11,8 @@ export class DebugView implements GameView {
   readonly kind = 'canvas2d' as const;
   private readonly ctx: CanvasRenderingContext2D;
   private rect: BoardRect | null = null;
+  private cols = 10;
+  private rows = 20;
   palette: PiecePalette;
   showGhost = true;
   showGrid = true;
@@ -33,8 +36,17 @@ export class DebugView implements GameView {
     this.canvas.width = Math.max(1, Math.round(w * dpr));
     this.canvas.height = Math.max(1, Math.round(h * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cell = Math.floor(Math.min((h * 0.86) / 20, (w * 0.5) / 10));
-    this.rect = { x: Math.round((w - cell * 10) / 2), y: Math.round((h - cell * 20) / 2), w: cell * 10, h: cell * 20 };
+    const { cols, rows } = this;
+    const cell = Math.floor(Math.min((h * 0.86) / rows, (w * 0.5) / cols));
+    this.rect = { x: Math.round((w - cell * cols) / 2), y: Math.round((h - cell * rows) / 2), w: cell * cols, h: cell * rows };
+  }
+
+  /** The well of the game on show: its size, and where a cell is when a mode has turned it over or mirrors it. */
+  private fit({ board }: Engine): void {
+    if (board.width === this.cols && board.visibleRows === this.rows) return;
+    this.cols = board.width;
+    this.rows = board.visibleRows;
+    this.resize();
   }
 
   boardRect(): BoardRect | null {
@@ -77,47 +89,51 @@ export class DebugView implements GameView {
     const h = this.canvas.clientHeight;
     c.fillStyle = '#0c0a1d';
     c.fillRect(0, 0, w, h);
-    const r = this.rect;
     const e = frame.engine;
+    if (e) this.fit(e);
+    const r = this.rect;
     if (!r || !e) return;
-    const s = r.w / 10;
+    const { cols, rows } = this;
+    const s = r.w / cols;
+    const turned = e.mods?.turned ?? false;
+    const flipped = turned !== (e.mods?.mirrored ?? false);
     c.fillStyle = 'rgba(255,255,255,0.04)';
     c.fillRect(r.x, r.y, r.w, r.h);
     if (this.showGrid) {
       c.strokeStyle = 'rgba(255,255,255,0.06)';
       c.lineWidth = 1;
-      for (let i = 1; i < 10; i++) {
+      for (let i = 1; i < cols; i++) {
         c.beginPath();
         c.moveTo(r.x + i * s + 0.5, r.y);
         c.lineTo(r.x + i * s + 0.5, r.y + r.h);
         c.stroke();
       }
-      for (let j = 1; j < 20; j++) {
+      for (let j = 1; j < rows; j++) {
         c.beginPath();
         c.moveTo(r.x, r.y + j * s + 0.5);
         c.lineTo(r.x + r.w, r.y + j * s + 0.5);
         c.stroke();
       }
     }
-    const toY = (row: number): number => r.y + r.h - (row + 1) * s;
+    const toX = (x: number): number => r.x + (flipped ? cols - 1 - x : x) * s;
+    const toY = (row: number): number => (turned ? r.y + row * s : r.y + r.h - (row + 1) * s);
     const board = e.board;
-    for (let y = 0; y < Math.min(board.height, 22); y++) {
+    for (let y = 0; y < Math.min(board.height, rows + 2); y++) {
       for (let x = 0; x < board.width; x++) {
         const v = board.get(x, y);
-        if (v !== 0) this.drawCell(r.x + x * s, toY(y), s, this.color(v), y >= 20 ? 0.5 : 1);
+        if (v !== 0) this.drawCell(toX(x), toY(y), s, this.color(v), y >= rows ? 0.5 : 1);
       }
     }
-    const p = e.active;
-    if (p) {
+    for (const p of [e.companion, e.active]) {
+      if (!p) continue;
       if (this.showGhost) {
-        const gy = e.ghostY();
         c.strokeStyle = this.palette[p.type];
         c.globalAlpha = this.ghostOpacity;
         c.lineWidth = 2;
-        for (const cell of pieceCells(p.type, p.rotation)) c.strokeRect(r.x + (p.x + cell.x) * s + 3, toY(gy + cell.y) + 3, s - 6, s - 6);
+        for (const cell of e.restingCells(p)) c.strokeRect(toX(cell.x) + 3, toY(cell.y) + 3, s - 6, s - 6);
         c.globalAlpha = 1;
       }
-      for (const cell of pieceCells(p.type, p.rotation)) this.drawCell(r.x + (p.x + cell.x) * s, toY(p.y + cell.y), s, this.palette[p.type]);
+      for (const cell of e.cellsOf(p)) this.drawCell(toX(cell.x), toY(cell.y), s, this.palette[p.type]);
     }
     c.strokeStyle = 'rgba(255,255,255,0.25)';
     c.lineWidth = 2;

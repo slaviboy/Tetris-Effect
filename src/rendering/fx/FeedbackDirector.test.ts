@@ -9,7 +9,7 @@ import type { CameraRig } from '../camera/CameraRig';
 import type { BurstParticle } from '../particles/BurstSystem';
 import { clearHold, clearSettle } from '../board/BoardView';
 import { clearLandings, frameUniforms, liveLandings } from '../shaders/uniforms';
-import { FeedbackDirector, columnOf, landingStrength, toneStep } from './FeedbackDirector';
+import { FeedbackDirector, GHOST_STRIDE, columnOf, landingStrength, toneStep } from './FeedbackDirector';
 
 const bursts = { budget: (n: number) => Math.round(n), emit: () => undefined, flush: () => undefined } as unknown as BurstSystem;
 const camera = { addTrauma: () => undefined, addPush: () => undefined } as unknown as CameraRig;
@@ -98,7 +98,7 @@ describe('feedback director: a clear', () => {
   const standing = (fd: FeedbackDirector, now: number): Float32Array[] => {
     const data = (fd as unknown as { ghostData: Float32Array }).ghostData;
     const out: Float32Array[] = [];
-    for (let i = 0; i < data.length; i += 8) if ((data[i + 3] as number) > now - 1 && (data[i + 3] as number) <= now) out.push(data.subarray(i, i + 8));
+    for (let i = 0; i < data.length; i += GHOST_STRIDE) if ((data[i + 3] as number) > now - 1 && (data[i + 3] as number) <= now) out.push(data.subarray(i, i + GHOST_STRIDE));
     return out;
   };
 

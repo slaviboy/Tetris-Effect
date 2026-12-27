@@ -1,6 +1,6 @@
-import { AdditiveBlending, InstancedInterleavedBuffer, InstancedMesh, MeshBasicNodeMaterial, PlaneGeometry } from 'three/webgpu';
+import { AdditiveBlending, DoubleSide, InstancedInterleavedBuffer, InstancedMesh, MeshBasicNodeMaterial, PlaneGeometry } from 'three/webgpu';
 import { abs, clamp, exp, float, instancedBufferAttribute, max, mix, mrt, positionGeometry, sin, smoothstep, step, uv, vec3, vec4 } from 'three/tsl';
-import { frameUniforms } from '../shaders/uniforms';
+import { frameUniforms, placeInWell } from '../shaders/uniforms';
 
 const CAP = 16;
 /** How fast the trail thins with height (per trail length): 3.4 leaves a third of it at a third of the way up. */
@@ -62,7 +62,7 @@ export class DropBeams {
     const color = a1.xyz.mul(shape).mul(alive).mul(frameUniforms.effectsIntensity).mul(frameUniforms.flashLimit.mul(0.6).add(0.4));
 
     const material = new MeshBasicNodeMaterial();
-    material.positionNode = positionGeometry.mul(vec3(width, a2.y, 1)).add(a0.xyz);
+    material.positionNode = positionGeometry.mul(vec3(width, a2.y, 1)).add(a0.xyz).mul(placeInWell(a0.w));
     material.colorNode = vec4(color, 1);
     // Almost none of it reaches the bloom pass: a halo would turn the trail back into a column of light.
     material.mrtNode = mrt({ emissive: vec4(color.mul(0.08), 1) });
@@ -70,6 +70,8 @@ export class DropBeams {
     material.depthWrite = false;
     material.blending = AdditiveBlending;
     material.fog = false;
+    // In a well that has flipped since, it is drawn from behind.
+    material.side = DoubleSide;
     this.mesh = new InstancedMesh(new PlaneGeometry(1, 1), material, CAP);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 2;
