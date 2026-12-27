@@ -1,12 +1,13 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { pickWorld } from '../../app/modeWorlds';
+import { modeNow } from '../../app/modes';
+import { chooseWorld } from '../../app/modeWorlds';
 import { goBack, toast } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import type { Progress } from '../../storage/repositories';
 import { availableStages, discoverStages, getStage, type StageInfo } from '../../stages/registry';
 import type { StageManifest } from '../../stages/schema';
-import { getSettings, updateSection, useSettings } from '../../settings/store';
+import { getSettings, useSettings } from '../../settings/store';
 import { MenuList } from '../components/controls';
 import { formatScore } from '../format';
 import { useConfirmBackLabels } from '../hints';
@@ -74,7 +75,7 @@ export interface WorldChoice {
  * open: nothing has to be unlocked.
  */
 export function useWorldChoice(): WorldChoice {
-  const mode = useSettings((s) => s.setup.lastMode);
+  const mode = useSettings((s) => modeNow(s, s.setup.lastMode));
   const selected = shell.worldFor(mode);
   const [focusId, setFocusId] = useState(selected);
   return {
@@ -89,7 +90,7 @@ export function useWorldChoice(): WorldChoice {
         toast(`${info.manifest?.name ?? info.id} is unavailable: ${info.errors.join('; ')}`, 'warning', 6000);
         return;
       }
-      updateSection('setup', pickWorld(getSettings().setup, mode, info.id));
+      chooseWorld(mode, info.id);
       shell.browse(info.id, true);
       goBack();
     },

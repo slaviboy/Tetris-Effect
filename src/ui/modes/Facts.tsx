@@ -20,6 +20,9 @@ export function useBests(): ReadonlyMap<string, HighScoreEntry> {
   return bests;
 }
 
+/** Whether the best runs have been read, so that a table that is not there is one without runs. */
+export const areRead = (bests: ReadonlyMap<string, HighScoreEntry>): boolean => bests !== NONE;
+
 /** How hard a mode is, how long a game of it takes, and the best run so far with these settings. */
 export function ModeFacts(props: { mode: ModeDefinition; variantId: string; bests: ReadonlyMap<string, HighScoreEntry> }): ReactNode {
   const { mode, variantId } = props;

@@ -1,5 +1,7 @@
 import type { BonusId, GameEvent } from '../../game/core/types';
-import type { ModeId } from '../../game/modes/modes';
+import type { ModeDefinition, ModeId } from '../../game/modes/modes';
+import type { ModId } from '../../game/mods/config';
+import { MODE_OF_MOD } from '../modes/emblems';
 import type { DemoScript } from './demo';
 
 type Moment = DemoScript['moment'];
@@ -73,6 +75,22 @@ const SCRIPTS: Partial<Record<ModeId, DemoScript>> = {
   unstable: { moment: type('cellsRemoved', (e) => e.cause === 'crumble'), stack: 8, seed: 2, lead: 3400 },
 };
 
-export function demoOf(id: ModeId): DemoScript {
-  return SCRIPTS[id] ?? PLAIN;
+/** Moments that come soon with any seed, for modes put together from modifiers: nobody picked a seed for those. */
+const ANY_TIME: Partial<Record<ModId, Moment>> = {
+  jelly: type('cellsMoved', (e) => e.cause === 'sag'),
+  bombs: type('explosion', (e) => e.cells.length >= 3),
+  targets: bonus('round'),
+  chainReaction: bonus('chain'),
+};
+
+/** How a mode shows itself. One made from modifiers is about the first of them that has a moment of its own. */
+export function demoOf(mode: Pick<ModeDefinition, 'id' | 'recipe'>): DemoScript {
+  if (!mode.recipe) return SCRIPTS[mode.id] ?? PLAIN;
+  const pace = mode.recipe.fall === 'instant' ? 0.5 : 1;
+  for (const { id } of mode.recipe.mods) {
+    const around = MODE_OF_MOD[id];
+    const script = around ? SCRIPTS[around] : undefined;
+    if (script) return { ...PLAIN, moment: ANY_TIME[id] ?? script.moment, lead: script.lead, soft: script.soft, pace };
+  }
+  return { ...PLAIN, pace };
 }

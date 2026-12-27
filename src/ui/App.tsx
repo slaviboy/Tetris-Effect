@@ -3,14 +3,17 @@ import { Component, lazy, Suspense, type ErrorInfo, type ReactNode } from 'react
 import { shell } from '../app/GameShell';
 import { BRAND } from '../config/branding';
 import { navigate, useApp } from '../app/stores';
-import { getSettings, updateSection, useSettings } from '../settings/store';
-import type { ModeId } from '../game/modes/modes';
-import { cleanVariantId, getMode } from '../game/modes/modes';
+import { updateSection, useSettings } from '../settings/store';
+import { chooseMode } from '../app/modes';
+import { addOwn } from '../app/ownModes';
+import type { ModeDefinition } from '../game/modes/modes';
+import type { Recipe } from '../game/modes/recipe';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
 import { HighScoresScreen } from './menus/HighScores';
 import { BootScreen, CreditsScreen, LoadingScreen, MainMenu, ResultsScreen } from './menus/screens';
 import { ModeCards } from './modes/ModeCards';
+import { ModeMaker } from './modes/maker/ModeMaker';
 import { ModeSetup } from './modes/ModeSetup';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { WorldChooser } from './menus/WorldChooser';
@@ -60,26 +63,29 @@ export function App(): ReactNode {
     );
   }
 
-  const pickMode = (id: ModeId): void => {
-    updateSection('setup', { lastMode: id });
+  const setUp = (mode: ModeDefinition): void => {
+    chooseMode(mode);
     navigate('setup');
   };
-
-  /** Begins a game with what is set for the mode. */
-  const start = (id: ModeId): void => {
-    updateSection('setup', { lastMode: id });
-    const s = getSettings();
-    const mode = getMode(id);
-    shell.startGame({ modeId: mode.id, variantId: cleanVariantId(mode, s.setup.variants[mode.id]), stageId: shell.worldFor(mode.id) });
+  const play = (mode: ModeDefinition): void => {
+    chooseMode(mode);
+    shell.playMode(mode.id);
   };
+  const make = (recipe?: Recipe): void => {
+    addOwn(recipe ? { recipe } : {});
+    updateSection('setup', { lastMode: 'custom' });
+    navigate('setup');
+  };
+  const start = (): void => shell.playMode(lastMode);
 
   return (
     <div className={`ui-layer ${animations ? 'animated' : 'still'}`} data-screen={screen}>
       <WorldBackdrop />
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}
-      {screen === 'modes' ? <ModeCards onPick={pickMode} onPlay={start} /> : null}
-      {screen === 'setup' ? <ModeSetup modeId={lastMode} onStart={() => start(lastMode)} /> : null}
+      {screen === 'modes' ? <ModeCards onPick={setUp} onPlay={play} onMake={make} /> : null}
+      {screen === 'setup' && lastMode === 'custom' ? <ModeMaker onStart={start} /> : null}
+      {screen === 'setup' && lastMode !== 'custom' ? <ModeSetup modeId={lastMode} onStart={start} /> : null}
       {screen === 'stages' ? <WorldChooser /> : null}
       {screen === 'voyage' ? <VoyageScreen /> : null}
       {screen === 'musicRoom' ? <MusicRoom /> : null}

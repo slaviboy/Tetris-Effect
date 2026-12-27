@@ -5,8 +5,8 @@ import type { ModeChoice, ModeOption } from './options';
 import { SPECIAL_MODES } from './specialModes';
 import type { ModeCategory, ModeDefinition, ModeId, ModeVariant } from './types';
 
-export { MODE_IDS } from './types';
-export type { ModeCategory, ModeDefinition, ModeId, ModeLook, ModeVariant, ResultMetric } from './types';
+export { isMade, MODE_IDS } from './types';
+export type { MadeModeId, ModeCategory, ModeDefinition, ModeId, ModeLook, ModeVariant, ResultMetric } from './types';
 export type { ModeChoice, ModeOption } from './options';
 
 /** Every mode of the game. To add one, add a line of rules to `specialModes.ts` (docs/game-modes/GAME_MODES.md). */
@@ -24,6 +24,7 @@ export function modesIn(category: ModeCategory): readonly ModeDefinition[] {
   return MODES.filter((m) => m.category === category);
 }
 
+/** A mode of the list. What is made on the spot is not in it: `modeOf` in `src/app/modes.ts` knows both. */
 export function getMode(id: ModeId): ModeDefinition {
   const mode = MODES.find((m) => m.id === id);
   if (!mode) throw new Error(`Unknown mode ${id}`);
@@ -91,8 +92,8 @@ export function variantLabel(mode: ModeDefinition, variantId: string): string {
   return words.join(' · ');
 }
 
-export function buildModeRules(modeId: ModeId, variantId: string, extra: Partial<RuleConfig> = {}): RuleConfig {
-  const mode = getMode(modeId);
+export function buildModeRules(of: ModeId | ModeDefinition, variantId: string, extra: Partial<RuleConfig> = {}): RuleConfig {
+  const mode = typeof of === 'string' ? getMode(of) : of;
   const parts: Partial<RuleConfig>[] = [mode.baseRules, getVariant(mode, variantId).rules, ...[...getChoices(mode, variantId).values()].map((c) => c.rules), extra];
   const mods = mergeMods(...parts.map((p) => p.mods));
   const { mods: _mods, ...rules } = Object.assign({}, ...parts) as Partial<RuleConfig>;
@@ -100,8 +101,8 @@ export function buildModeRules(modeId: ModeId, variantId: string, extra: Partial
 }
 
 /** Whether the player's power-ups are part of a game set up like this. */
-export function usesPower(modeId: ModeId, variantId: string): boolean {
-  return (buildModeRules(modeId, variantId).mods?.abilities?.length ?? 0) > 0;
+export function usesPower(mode: ModeId | ModeDefinition, variantId: string): boolean {
+  return (buildModeRules(mode, variantId).mods?.abilities?.length ?? 0) > 0;
 }
 
 /** Seconds a quick and an unhurried player take for a piece. */
@@ -111,7 +112,7 @@ const BLOCKS = { normal: 4, giant: 16, tiny: 15 / 7, single: 1 } as const;
 
 /** Minutes a game set up like this takes, from a quick player to an unhurried one; null: as long as it lasts. */
 export function minutesOf(mode: ModeDefinition, variantId: string): readonly [number, number] | null {
-  const rules = buildModeRules(mode.id, variantId);
+  const rules = buildModeRules(mode, variantId);
   const { goal } = rules;
   if (goal.kind === 'time') return [goal.ms / 60_000, goal.ms / 60_000];
   if (goal.kind === 'none') {

@@ -6,7 +6,7 @@ const level = { id: 'lvl-1', name: 'Night swim', stageId: 'the-abyss', music: 's
 
 function settingsWith(setup: { levelId: string; stageId: string }) {
   const s = defaultSettings();
-  return { ...s, setup: { ...s.setup, ...setup }, creator: { levels: [level] } };
+  return { ...s, setup: { ...s.setup, ...setup }, creator: { ...s.creator, levels: [level] } };
 }
 
 describe('player levels', () => {

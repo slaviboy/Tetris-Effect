@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { shell, type CatalogTrack } from '../../app/GameShell';
 import { goBack, navigate, toast } from '../../app/stores';
 import { BLOCK_DESIGNS, getBlockDesign } from '../../rendering/materials/blockDesigns';
@@ -7,6 +7,7 @@ import { getSettings, updateSection, useSettings } from '../../settings/store';
 import { getStage } from '../../stages/registry';
 import { Button, ChoiceRow, MenuItem, MenuList } from '../components/controls';
 import { hoverFocus } from '../navigation/hoverFocus';
+import { leaveFieldWithArrows } from '../navigation/leaveField';
 import { useConfirmBackLabels } from '../hints';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { StageArt, liveWorldPreviews, orderedStages } from './StageSelect';
@@ -73,7 +74,7 @@ export function LevelCreatorScreen(): ReactNode {
           <MenuItem key={l.id} label={l.name} description={describeLevel(l, tracks)} onSelect={() => setEditing(l)} autoFocus={i === 0} testId={`creator-level-${i}`} />
         ))}
       </MenuList>
-      {levels.length === 0 ? <p className="menu-note">Levels you make are saved with your settings and can be played in Marathon, Sprint, Ultra, Zen and Practice.</p> : null}
+      {levels.length === 0 ? <p className="menu-note">Levels you make are saved with your settings. The classic modes, Zen and Practice are played in the one you choose.</p> : null}
     </MenuScreen>
   );
 }
@@ -189,18 +190,4 @@ function LevelEditor(props: { level: CustomLevel; tracks: readonly CatalogTrack[
       </div>
     </MenuScreen>
   );
-}
-
-/** Arrow keys and Enter move on from the name field (the menu navigator ignores text fields). */
-function leaveFieldWithArrows(e: KeyboardEvent<HTMLInputElement>): void {
-  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
-  const scope = e.currentTarget.closest('[data-nav-scope]');
-  if (!scope) return;
-  const items = Array.from(scope.querySelectorAll<HTMLElement>('[data-focusable]')).filter((el) => !(el as HTMLButtonElement).disabled);
-  const i = items.indexOf(e.currentTarget);
-  const next = items[e.key === 'ArrowUp' ? i - 1 : i + 1];
-  if (next) {
-    e.preventDefault();
-    next.focus();
-  }
 }

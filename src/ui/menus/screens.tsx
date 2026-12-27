@@ -3,7 +3,7 @@ import { shell } from '../../app/GameShell';
 import { goBack, navigate, useApp } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import { timeCounts } from '../../app/ending';
-import { getMode, variantLabel } from '../../game/modes/modes';
+import { modeOf, rulesLabel } from '../../app/modes';
 import { MenuItem, MenuList } from '../components/controls';
 import { formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
 import { useConfirmBackLabels } from '../hints';
@@ -82,7 +82,7 @@ export function LoadingScreen(): ReactNode {
   const loading = useApp((s) => s.loading);
   // The world being entered, until it is there.
   usePicture(loading ? getStage(loading.stageId) : null);
-  const mode = loading?.modeId ? getMode(loading.modeId) : null;
+  const mode = loading?.mode;
   // One thing worth knowing while there is time to read it; another one with every game.
   const [tip] = useState(() => mode?.tips[Math.floor(Math.random() * mode.tips.length)]);
   return (
@@ -103,8 +103,8 @@ export function ResultsScreen(): ReactNode {
   const r = useApp((s) => s.results);
   const hints = useHints();
   if (!r) return null;
-  const mode = getMode(r.modeId);
-  const label = variantLabel(mode, r.variantId);
+  const mode = modeOf(r.modeId, r.variantId);
+  const label = rulesLabel(mode, r.variantId);
   const headline = timeCounts(mode, r.outcome === 'complete') ? formatTime(r.timeMs) : formatScore(r.score);
   const verdict = r.voyage ? (r.outcome === 'complete' ? 'Voyage complete' : `The voyage ended in ${r.voyage.lastStage}`) : r.verdict;
   const s = r.stats;

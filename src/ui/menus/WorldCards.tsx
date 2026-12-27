@@ -9,7 +9,7 @@ import { useNavScope } from '../navigation/useNavScope';
 import { KeyCap } from './MenuScreen';
 import { StageArt, orderedStages, useWorldChoice } from './StageSelect';
 import { usePicture } from './WorldBackdrop';
-import { Icon, REST_MS, bring, toneOf, useOverflow, useRested } from './cards';
+import { Icon, REST_MS, bring, toneOf, useOverflow, useRested, useTabInView } from './cards';
 import { anyOther, groupsOf, type WorldGroup } from './themes';
 
 /** The tab the player used last: whoever chose a desert finds the deserts again. */
@@ -118,12 +118,11 @@ export function WorldCards(): ReactNode {
   // Opening the chooser or another tab shows the world in focus at once, ready to go on from there.
   useLayoutEffect(() => {
     const card = grid.current?.querySelector<HTMLElement>('[data-nav-current]');
-    if (card) {
-      bring(card, 'instant');
-      card.focus({ preventScroll: true });
-    }
-    ref.current?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
-  }, [tab, ref]);
+    if (!card) return;
+    bring(card, 'instant');
+    card.focus({ preventScroll: true });
+  }, [tab]);
+  useTabInView(ref, tab);
 
   // The player stays at the button: another press, another world.
   const random = (): void => {

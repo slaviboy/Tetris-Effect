@@ -37,10 +37,11 @@ export function useNavScope<T extends HTMLElement>(options: NavScopeOptions = {}
     const onTab = (e: Event): void => handlers.current.onTab?.((e as CustomEvent<number>).detail);
     el.addEventListener('navback', onBack);
     el.addEventListener('navtab', onTab);
-    // Remember the focused item when leaving, so coming back lands where the player was.
+    // Remember the focused item when leaving, so coming back lands where the player was. Not on the
+    // button that leads out of the screen (data-nav-exit): whoever comes back wants something else.
     const remember = (e: FocusEvent): void => {
-      const id = (e.target as HTMLElement | null)?.dataset?.testid;
-      if (el.dataset.testid && id) lastFocus.set(el.dataset.testid, id);
+      const item = (e.target as HTMLElement | null)?.dataset;
+      if (el.dataset.testid && item?.testid && item.navExit === undefined) lastFocus.set(el.dataset.testid, item.testid);
     };
     el.addEventListener('focusin', remember);
     const cleanup = (): void => {

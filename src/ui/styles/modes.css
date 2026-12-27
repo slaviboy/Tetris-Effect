@@ -119,8 +119,8 @@
 .mode-tile .mode-emblem {
   position: absolute;
   z-index: 1;
-  inset: 13% 0 33%;
-  width: 100%;
+  inset: 13% 7% 33%;
+  width: 86%;
   height: 54%;
 }
 
@@ -474,6 +474,393 @@
   padding: calc(56 * var(--u)) 0 calc(48 * var(--u));
 }
 
+/* ------------------------------------------------- a mode of one's own */
+
+/* The card that is still empty: a place for a picture, drawn in outline. */
+.mode-tile.is-new {
+  background: rgba(238, 240, 255, 0.05);
+}
+
+.mode-tile.is-new::after {
+  background: none;
+  box-shadow: none;
+  border: calc(2.5 * var(--u)) dashed rgba(238, 240, 255, 0.34);
+}
+
+.mode-tile.is-new.is-current::after {
+  border-color: transparent;
+}
+
+.modes-screen .cards-name.is-long,
+.scores-screen .cards-name.is-long {
+  font-size: calc(33 * var(--u));
+  line-height: 1.14;
+}
+
+.mode-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}
+
+.mode-ideas p {
+  flex: 1 0 100%;
+  margin: 0;
+  color: #c6cbe9;
+  font-weight: 600;
+}
+
+.mode-idea {
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border: 0;
+  border-radius: calc(12 * var(--u));
+  background: rgba(var(--deep-rgb), 0.66);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.2);
+  color: var(--starlight);
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.mode-idea:focus {
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.4), 0 0 0 calc(3.5 * var(--u)) var(--aqua);
+}
+
+/* Name and tabs stay while the choices of a tab scroll between them and the buttons. */
+.maker-screen .setup-panel {
+  justify-content: flex-start;
+  gap: calc(18 * var(--u));
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+.maker-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(8 * var(--u)) calc(18 * var(--u));
+  margin-top: calc(9 * var(--u));
+}
+
+.maker-line .setup-tagline {
+  margin: 0;
+}
+
+.maker-line .cards-facts {
+  gap: calc(7 * var(--u));
+}
+
+.maker-line .cards-facts li {
+  padding: calc(5 * var(--u)) calc(11 * var(--u));
+  font-size: calc(16 * var(--u));
+}
+
+.maker-screen .setup-choices {
+  flex: 1 1 0;
+  min-height: 0;
+  gap: 0;
+}
+
+.maker-screen .cards-themes {
+  flex: none;
+  margin: 0;
+}
+
+/* The words stand in it twice: unseen, to give the field its height, and in the field itself. */
+.maker-screen .maker-name {
+  display: grid;
+  margin-left: calc(-12 * var(--u));
+  border-radius: calc(12 * var(--u));
+  background: rgba(238, 240, 255, 0.07);
+  font-size: calc(33 * var(--u));
+  line-height: 1.14;
+  text-wrap: wrap;
+}
+
+.maker-name::after {
+  content: attr(data-text) ' ';
+  visibility: hidden;
+}
+
+.maker-name::after,
+.maker-name textarea {
+  grid-area: 1 / 1;
+  min-width: 0;
+  padding: calc(5 * var(--u)) calc(12 * var(--u)) calc(6 * var(--u));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.maker-name textarea {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--starlight);
+  font: inherit;
+  letter-spacing: inherit;
+  resize: none;
+}
+
+.maker-name textarea::placeholder {
+  color: var(--starlight);
+  opacity: 1;
+}
+
+.maker-name:hover {
+  background: rgba(238, 240, 255, 0.12);
+}
+
+.maker-name textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 calc(2.5 * var(--u)) var(--aqua);
+}
+
+.maker-name textarea:focus::placeholder {
+  opacity: 0.5;
+}
+
+.maker-body {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0 calc(-24 * var(--u));
+  padding: calc(20 * var(--u)) calc(24 * var(--u)) calc(30 * var(--u));
+  overflow: hidden auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent 0, #000 calc(18 * var(--u)), #000 calc(100% - 30 * var(--u)), transparent 100%);
+}
+
+.mod-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(178 * var(--u)), 1fr));
+  gap: calc(8 * var(--u));
+}
+
+.mod-group h2 {
+  grid-column: 1 / -1;
+  margin: calc(8 * var(--u)) 0 calc(-3 * var(--u));
+  color: #c6cbe9;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.mod-group:first-child h2 {
+  margin-top: 0;
+}
+
+.mod-tile {
+  display: grid;
+  grid-template: 1fr auto / calc(44 * var(--u)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(11 * var(--u));
+  min-height: calc(56 * var(--u));
+  padding: calc(7 * var(--u)) calc(10 * var(--u));
+  border: 0;
+  border-radius: calc(14 * var(--u));
+  background: rgba(var(--deep-rgb), 0.66);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.13);
+  color: #b3b8da;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mod-tile .mode-emblem {
+  grid-row: 1 / 3;
+  width: 100%;
+  height: calc(34 * var(--u));
+  opacity: 0.5;
+}
+
+.mod-tile-name {
+  font-size: calc(16.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.mod-tile .mode-pips {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(13 * var(--u));
+}
+
+.mod-tile.is-on {
+  background: rgba(238, 240, 255, 0.15);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--accent) 80%, white);
+  color: var(--starlight);
+}
+
+.mod-tile.is-on .mode-emblem {
+  opacity: 1;
+}
+
+.mod-tile:focus {
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(238, 240, 255, 0.5), 0 0 0 calc(3.5 * var(--u)) var(--aqua);
+}
+
+.mod-group + .segment-row {
+  margin-top: calc(14 * var(--u));
+}
+
+/* What the modifier in focus does. As high as its longest text, so that nothing moves when the focus does. */
+.maker-note {
+  flex: none;
+  min-height: 2.9em;
+  margin: 0;
+  color: #c6cbe9;
+  font-size: calc(17.5 * var(--u));
+  line-height: 1.45;
+}
+
+.maker-note strong {
+  color: var(--starlight);
+}
+
+.maker-strengths {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.7em;
+  margin-left: 0.3em;
+  color: #8f94bd;
+}
+
+.maker-strengths .is-on {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+/* Rows with a slider or a switch, in the measure of the rows with choices beside each other. */
+.maker-body.setup-rows > * {
+  flex: none;
+}
+
+.maker-screen .setting-row {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: calc(6 * var(--u)) calc(20 * var(--u));
+  min-height: calc(54 * var(--u));
+  margin-left: calc(-14 * var(--u));
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(16 * var(--u));
+}
+
+.maker-screen .setting-row:focus {
+  background: rgba(238, 240, 255, 0.09);
+  box-shadow: none;
+}
+
+.maker-screen .setting-text {
+  display: contents;
+}
+
+.maker-screen .setting-label {
+  flex: none;
+  width: calc(150 * var(--u));
+  font-size: calc(18.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.maker-screen .setting-desc {
+  display: block;
+  order: 2;
+  flex: 1 1 calc(230 * var(--u));
+  max-width: none;
+  color: #a9aed3;
+  font-size: calc(16 * var(--u));
+  line-height: 1.35;
+}
+
+.maker-screen .slider {
+  gap: calc(18 * var(--u));
+  width: calc(470 * var(--u));
+  max-width: 100%;
+}
+
+.maker-screen .slider-value {
+  min-width: calc(110 * var(--u));
+  color: var(--starlight);
+  font-size: calc(18.5 * var(--u));
+  font-weight: 600;
+  text-align: left;
+}
+
+.maker-screen .choice-value {
+  min-width: calc(190 * var(--u));
+  font-size: calc(18.5 * var(--u));
+  font-weight: 600;
+}
+
+.piece-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(6 * var(--u)) calc(20 * var(--u));
+  padding: calc(8 * var(--u)) 0;
+}
+
+.piece-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--u));
+}
+
+.piece-pick {
+  display: grid;
+  place-items: center;
+  width: calc(72 * var(--u));
+  height: calc(56 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: calc(14 * var(--u));
+  background: rgba(var(--deep-rgb), 0.66);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.13);
+  color: #5d6188;
+  font-size: calc(14.5 * var(--u));
+  cursor: pointer;
+}
+
+.piece-pick rect {
+  fill: currentColor;
+}
+
+.piece-pick.is-in {
+  background: rgba(238, 240, 255, 0.15);
+  color: color-mix(in srgb, var(--accent) 55%, white);
+}
+
+.piece-pick:focus {
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(238, 240, 255, 0.5), 0 0 0 calc(3.5 * var(--u)) var(--aqua);
+}
+
+.maker-screen .setup-world-row {
+  padding: 0 0 calc(8 * var(--u));
+}
+
+.maker-screen .loadout {
+  padding-top: calc(20 * var(--u));
+}
+
+.cards-button.is-quiet {
+  margin-left: auto;
+  padding-left: calc(22 * var(--u));
+  background: none;
+  box-shadow: none;
+  color: #c6cbe9;
+}
+
+.cards-button.is-quiet:hover {
+  color: var(--starlight);
+}
+
+.cards-button.is-quiet:focus {
+  box-shadow: 0 0 0 calc(3 * var(--u)) var(--aqua);
+}
+
 /* ------------------------------------------------- high scores */
 
 .scores-screen {
@@ -707,6 +1094,18 @@
   }
 }
 
+/* On a phone the mixtures to begin with take the place of the well beside them. */
+@media (max-width: 560px), (max-height: 480px) {
+  .mode-hero.is-making {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mode-hero.is-making .mode-stage,
+  .mode-hero.is-making .mode-hero-tagline {
+    display: none;
+  }
+}
+
 /* A phone held upright. */
 @media (max-aspect-ratio: 1 / 1) and (max-width: 560px) {
   .cards-head {
@@ -766,6 +1165,14 @@
 
   .setup-head .mode-emblem {
     display: none;
+  }
+
+  .maker-screen .maker-name {
+    font-size: calc(27 * var(--u));
+  }
+
+  .maker-screen .setting-row {
+    padding-bottom: calc(16 * var(--u));
   }
 
   .setup-screen .cards-name {
@@ -883,6 +1290,27 @@
   .setup-panel {
     gap: calc(14 * var(--u));
     padding-top: calc(20 * var(--u));
+  }
+
+  .maker-screen .setup-panel {
+    gap: calc(10 * var(--u));
+    padding-top: calc(12 * var(--u));
+  }
+
+  .maker-screen .maker-name {
+    font-size: calc(25 * var(--u));
+  }
+
+  .maker-screen .setup-head .mode-emblem {
+    height: calc(50 * var(--u));
+  }
+
+  .maker-line {
+    margin-top: calc(3 * var(--u));
+  }
+
+  .maker-line .cards-facts {
+    display: none;
   }
 
   .setup-screen .setup-actions {

@@ -171,6 +171,13 @@ describe('storage', () => {
     expect((await repo.top('survival:rising', 'longest')).map((e) => e.id)).toEqual(['long-a', 'long-b']);
   });
 
+  it('deletes the tables that are asked for, and says which runs were in them', async () => {
+    const repo = new HighScoreRepository(await fresh());
+    for (const [id, key] of [['a', 'custom:m1~x'], ['b', 'custom:m1~y'], ['c', 'custom:m2~x'], ['d', 'marathon:150']]) await repo.add({ ...entry(id!, 10), key: key! }, 'score');
+    expect((await repo.remove((key) => key.startsWith('custom:m1~'))).map((e) => e.id).sort()).toEqual(['a', 'b']);
+    expect((await repo.all()).map((e) => e.id).sort()).toEqual(['c', 'd']);
+  });
+
   it('accumulates lifetime stats', async () => {
     const backend = await fresh();
     const repo = new StatsRepository(backend);

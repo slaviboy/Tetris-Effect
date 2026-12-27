@@ -6,9 +6,9 @@ export interface Loadout {
   readonly turn: number;
 }
 
-/** Puts a power-up in or, if it is in already, out. One always stays. */
-export function pickAbility({ ids, turn }: Loadout, id: AbilityId): Loadout {
-  if (ids.includes(id)) return ids.length > 1 ? { ids: ids.filter((x) => x !== id), turn: 0 } : { ids, turn };
+/** Puts a power-up in or, if it is in already, out. As a rule one always stays. */
+export function pickAbility({ ids, turn }: Loadout, id: AbilityId, least = 1): Loadout {
+  if (ids.includes(id)) return ids.length > least ? { ids: ids.filter((x) => x !== id), turn: 0 } : { ids, turn };
   if (ids.length < ABILITY_SLOTS) return { ids: [...ids, id], turn };
   return { ids: ids.map((x, i) => (i === turn % ABILITY_SLOTS ? id : x)), turn: (turn + 1) % ABILITY_SLOTS };
 }

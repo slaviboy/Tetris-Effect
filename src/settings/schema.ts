@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { ABILITY_IDS, ABILITY_SLOTS, DEFAULT_LOADOUT } from '../game/mods/abilities';
+import { MOD_IDS, type ModId } from '../game/mods/config';
+import { cleanRecipe, PLAIN_RECIPE, RECIPE_LIMITS } from '../game/modes/recipe';
 import { MODE_IDS } from '../game/modes/types';
 
 /**
@@ -125,6 +127,64 @@ export const customLevelSchema = z.object({
   created: z.number().catch(0).default(0),
 });
 export type CustomLevel = z.infer<typeof customLevelSchema>;
+
+/** Keeps the entries of a list that can be read and leaves out the others. */
+const list = <T>(read: (item: unknown) => T | null) =>
+  z
+    .array(z.unknown())
+    .catch([])
+    .default([])
+    .transform((items) => items.flatMap((item) => {
+      const one = read(item);
+      return one === null ? [] : [one];
+    }));
+
+const PIECES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'] as const;
+const within = ({ min, max }: { readonly min: number; readonly max: number }, def: number) => n(min, max, def);
+
+/** The choices a mode of the player's own is made of; what does not fit together is put right (`cleanRecipe`). */
+const recipeSchema = z
+  .object({
+    mods: list((item) => {
+      const parsed = z.object({ id: z.enum(MOD_IDS as unknown as readonly [ModId, ...ModId[]]), strength: z.number().catch(0) }).safeParse(item);
+      return parsed.success ? parsed.data : null;
+    }),
+    atOnce: n(0, 30, PLAIN_RECIPE.atOnce),
+    controls: e(['screen', 'board'] as const, PLAIN_RECIPE.controls),
+    goal: e(['none', 'lines', 'time', 'clock'] as const, PLAIN_RECIPE.goal),
+    lines: within(RECIPE_LIMITS.lines, PLAIN_RECIPE.lines),
+    minutes: within(RECIPE_LIMITS.minutes, PLAIN_RECIPE.minutes),
+    seconds: within(RECIPE_LIMITS.seconds, PLAIN_RECIPE.seconds),
+    safe: b(PLAIN_RECIPE.safe),
+    width: within(RECIPE_LIMITS.width, PLAIN_RECIPE.width),
+    height: within(RECIPE_LIMITS.height, PLAIN_RECIPE.height),
+    level: within(RECIPE_LIMITS.level, PLAIN_RECIPE.level),
+    rise: e(['never', 'slow', 'normal', 'fast'] as const, PLAIN_RECIPE.rise),
+    fall: e(['level', 'still', 'instant'] as const, PLAIN_RECIPE.fall),
+    settle: e(['short', 'normal', 'long'] as const, PLAIN_RECIPE.settle),
+    hold: b(PLAIN_RECIPE.hold),
+    pieces: z.array(z.enum(PIECES)).catch([...PIECES]).default([...PIECES]),
+    order: e(['fair', 'chance'] as const, PLAIN_RECIPE.order),
+    abilities: z.array(z.enum(ABILITY_IDS)).catch([]).default([]),
+  })
+  .prefault({})
+  .transform(cleanRecipe);
+
+/** A mode the player put together. */
+export const ownModeSchema = z.object({
+  id: z.string().regex(/^[\w-]+$/),
+  /** '' = named after what is in it. */
+  name: z.string().max(40).catch('').default(''),
+  created: z.number().catch(0).default(0),
+  recipe: recipeSchema,
+  /** The world it is played in; '' = the one chosen for play in general. */
+  stageId: z.string().catch('').default(''),
+  /** 'stage' = the world's blocks, or a BLOCK_DESIGNS id. */
+  blocks: z.string().catch('stage').default('stage'),
+  /** Each piece keeps its own colour, whatever the world's blocks are. */
+  pieceColors: b(false),
+});
+export type OwnMode = z.infer<typeof ownModeSchema>;
 
 export const settingsSchema = z.object({
   version: z.number().catch(SETTINGS_VERSION).default(SETTINGS_VERSION),
@@ -380,17 +440,17 @@ export const settingsSchema = z.object({
       levelId: z.string().catch('').default(''),
     })
     .prefault({}),
-  /** Levels made in the level creator: a world, its music and its blocks, under a name. */
+  /** What the player made: levels (a world, its music and its blocks, under a name) and modes. */
   creator: z
     .object({
-      levels: z
-        .array(z.unknown())
-        .catch([])
-        .default([])
-        .transform((items) => items.flatMap((item) => {
-          const parsed = customLevelSchema.safeParse(item);
-          return parsed.success && parsed.data.id && parsed.data.stageId ? [parsed.data] : [];
-        })),
+      levels: list((item) => {
+        const parsed = customLevelSchema.safeParse(item);
+        return parsed.success && parsed.data.id && parsed.data.stageId ? parsed.data : null;
+      }),
+      modes: list((item) => {
+        const parsed = ownModeSchema.safeParse(item);
+        return parsed.success ? parsed.data : null;
+      }),
     })
     .prefault({}),
   developer: z

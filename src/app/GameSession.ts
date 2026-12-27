@@ -1,13 +1,14 @@
 import type { EngineSnapshot } from '../game/core/engine';
 import type { GameAction, GameEvent, HandlingConfig } from '../game/core/types';
 import { GAME_ACTIONS } from '../game/core/types';
-import { buildModeRules, getMode, type ModeDefinition, type ModeId } from '../game/modes/modes';
+import { buildModeRules, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { randomSeed } from '../game/random/rng';
 import type { RuleConfig } from '../game/rules/rules';
 import { GameRunner } from '../game/simulation/runner';
 import type { ReplayData } from '../game/simulation/replay';
 import { ReplayPlayer } from '../game/simulation/replay';
 import type { Engine } from '../game/core/engine';
+import { modeOf } from './modes';
 
 export interface SessionConfig {
   readonly modeId: ModeId;
@@ -41,9 +42,9 @@ export class GameSession {
 
   constructor(config: SessionConfig) {
     this.config = config;
-    this.mode = getMode(config.modeId);
+    this.mode = modeOf(config.modeId, config.variantId);
     this.seed = config.seed ?? randomSeed();
-    const rules = buildModeRules(config.modeId, config.variantId, config.rules ?? {});
+    const rules = buildModeRules(this.mode, config.variantId, config.rules ?? {});
     this.runner = new GameRunner({ rules, seed: this.seed, handling: config.handling, modeId: config.modeId, variantId: config.variantId });
   }
 
@@ -168,7 +169,7 @@ export class ReplaySession {
 
   constructor(readonly replay: ReplayData, readonly stageId: string) {
     this.player = new ReplayPlayer(replay);
-    this.mode = getMode(replay.modeId as ModeId);
+    this.mode = modeOf(replay.modeId as ModeId, replay.variantId);
   }
 
   get engine(): Engine {

@@ -41,6 +41,14 @@ const STACK = [
   'LLTSSJJOO.',
 ] as const;
 
+/** The same stack for a well of another width: a part of it, or some of it twice; every block four times for giants. */
+function fit(rows: readonly string[], width: number, unit: number): readonly string[] {
+  const columns = width / unit;
+  const cut = rows.map((row) => (columns <= row.length ? row.slice(row.length - columns) : row.slice(0, columns - row.length) + row));
+  if (unit === 1) return cut;
+  return cut.slice(-Math.ceil(cut.length / unit)).flatMap((row) => Array.from({ length: unit }, () => [...row].map((c) => c.repeat(unit)).join('')));
+}
+
 /** The real game, played by the bot with fingers that need their time. */
 export class Demo {
   readonly engine: Engine;
@@ -58,11 +66,14 @@ export class Demo {
     this.pace = pace;
     this.soft = soft;
     this.engine.start();
-    const rows = typeof stack === 'number' ? STACK.slice(STACK.length - Math.min(stack, STACK.length)) : stack;
-    if (this.engine.board.width !== rows[0]?.length) return;
+    const { board, mods } = this.engine;
+    // Modes that begin with blocks of their own keep them.
+    if (!board.isEmpty()) return;
+    const tidy = typeof stack === 'number' ? STACK.slice(STACK.length - Math.min(stack, STACK.length, Math.floor(board.visibleRows * 0.4))) : stack;
+    const rows = fit(tidy, board.width, mods?.unit ?? 1);
     rows.forEach((row, i) => {
       [...row].forEach((piece, x) => {
-        if (piece !== '.') this.engine.board.set(x, rows.length - 1 - i, pieceCellId(piece as PieceType));
+        if (piece !== '.') board.set(x, rows.length - 1 - i, pieceCellId(piece as PieceType));
       });
     });
   }

@@ -1,5 +1,6 @@
 import { DEFAULT_PALETTE } from '../../config/palette';
-import type { ModeId } from '../../game/modes/modes';
+import type { ModeDefinition, ModeId } from '../../game/modes/modes';
+import type { ModId } from '../../game/mods/config';
 import { PIECE_TYPES } from '../../game/pieces/pieces';
 
 /**
@@ -77,6 +78,32 @@ export const EMBLEMS: Readonly<Record<ModeId, EmblemData>> = {
   daily: { rows: ['a.aaa.a', 'aaaaaaa', 'wwwwwww', 'wwhhwww', 'wwhhwww', 'wwwwwww'] },
   random: { rows: ['aa..bb.', '..ab..b', '...x...', '..ba..a', 'bb..aa.'] },
 };
+
+/** The mode that is built around a modifier: its sign and its show speak for the modifier as well. */
+export const MODE_OF_MOD: Readonly<Partial<Record<ModId, ModeId>>> = {
+  upsideDown: 'upsideDown', mirror: 'mirror', gravityFlip: 'gravityFlip', rotating: 'rotating', quake: 'earthquake',
+  jelly: 'jelly', bombs: 'bomb', garbage: 'survival', infection: 'purification', targets: 'targetHunt', chainReaction: 'chainReaction', unstable: 'unstable', sticky: 'sticky',
+  size: 'giant', slippery: 'slippery', floating: 'floating', randomizer: 'randomizer', reverseQueue: 'reverseQueue', doubleTrouble: 'doubleTrouble',
+  invisible: 'invisible', darkness: 'darkness', mystery: 'mystery', speedBurst: 'speedBurst', clockBlocks: 'countdown',
+};
+
+/** Modifiers no mode is built around. */
+const OWN_SIGNS: Readonly<Partial<Record<ModId, EmblemData>>> = {
+  hideNext: { rows: ['ooo.xx.', '.o..xx.', '.......', 'oo..x..', '.oo.xxx'], stroke: 'M-.1 5.1L3.4 -.1' },
+  noGhost: { rows: ['.bbb...', '..b....', '.......', '.ooo...', 'ddodddd'], stroke: 'M.7 5.2L4.4 2.6' },
+  speedUp: { rows: ['......w', '...b..w', '...b..w', 'a..b..w', 'a..b..w'] },
+};
+
+export function emblemOfMod(id: ModId): EmblemData {
+  const mode = MODE_OF_MOD[id];
+  return OWN_SIGNS[id] ?? (mode ? EMBLEMS[mode] : EMBLEMS.custom);
+}
+
+/** The signs of a mode: one, or for a mode put together from modifiers those of the first three. */
+export function emblemsOf(mode: Pick<ModeDefinition, 'id' | 'recipe'>): readonly EmblemData[] {
+  if (mode.id !== 'custom' || !mode.recipe || mode.recipe.mods.length === 0) return [EMBLEMS[mode.id]];
+  return mode.recipe.mods.slice(0, 3).map((m) => emblemOfMod(m.id));
+}
 
 /** Blocks that are drawn in a way of their own: an outline, a tiny one, a giant one, round ones. */
 const SHAPES = 'otArR';

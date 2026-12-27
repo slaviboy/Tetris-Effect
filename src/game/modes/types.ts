@@ -1,5 +1,6 @@
 import type { RuleConfig } from '../rules/rules';
 import type { ModeOption } from './options';
+import type { Recipe } from './recipe';
 
 export const MODE_IDS = [
   // the modes the game began with
@@ -67,4 +68,14 @@ export interface ModeDefinition {
   readonly look: ModeLook;
   /** Another mode whose score tables this one shares (Endless is a variant of Marathon as well). */
   readonly recordsOf?: ModeId;
+  /** What it was made from, for modes made on the spot. */
+  readonly recipe?: Recipe;
+}
+
+/** Modes that are in no list: they are made from a recipe, and their variant id says which. */
+export const MADE_MODES = ['custom', 'daily', 'random'] as const satisfies readonly ModeId[];
+export type MadeModeId = (typeof MADE_MODES)[number];
+
+export function isMade(id: ModeId): id is MadeModeId {
+  return (MADE_MODES as readonly ModeId[]).includes(id);
 }

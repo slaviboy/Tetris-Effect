@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { activeLevel } from '../../app/levels';
-import { homeOf, pickWorld } from '../../app/modeWorlds';
+import { chooseWorld, homeOf } from '../../app/modeWorlds';
 import { goBack, navigate } from '../../app/stores';
 import { changeVariant, cleanVariantId, getChoices, getMode, getVariant, usesPower, type ModeDefinition, type ModeId } from '../../game/modes/modes';
-import { getSettings, updateSection, useSettings } from '../../settings/store';
+import { updateSection, useSettings } from '../../settings/store';
 import { getStage } from '../../stages/registry';
 import { Button, SegmentRow } from '../components/controls';
 import { useConfirmBackLabels } from '../hints';
@@ -21,16 +21,20 @@ import { LoadoutPicker } from './LoadoutPicker';
 import { ModeShow } from './ModeShow';
 
 /** The world the mode is played in, as a card that opens the chooser. */
-function WorldRow(props: { mode: ModeDefinition }): ReactNode {
-  const id = props.mode.id;
+export function WorldRow(props: { mode: ModeDefinition }): ReactNode {
+  const { mode } = props;
   useSettings((s) => s.setup);
   const active = useSettings(activeLevel);
-  const stageId = shell.worldFor(id);
+  const stageId = shell.worldFor(mode);
   const level = active?.stageId === stageId ? active : null;
   const world = getStage(stageId);
   const name = world?.manifest?.name ?? stageId;
-  const home = homeOf(id);
+  const home = homeOf(mode);
   const homeName = home && home !== stageId ? getStage(home)?.manifest?.name : undefined;
+  const take = (world: string): void => {
+    chooseWorld(mode, world);
+    shell.browse(world || shell.menuStageId(), true);
+  };
   return (
     <div className="setup-world-row">
       <button type="button" className="setup-world" data-focusable onClick={() => navigate('stages')} onMouseEnter={hoverFocus} data-testid="setup-world">
@@ -45,14 +49,12 @@ function WorldRow(props: { mode: ModeDefinition }): ReactNode {
         <Button onClick={() => updateSection('setup', { levelId: '' })} testId="setup-clear-level">
           Play {name} as it is
         </Button>
+      ) : mode.id === 'custom' && home ? (
+        <Button onClick={() => take('')} testId="setup-home-world">
+          Same world as in Marathon
+        </Button>
       ) : homeName && home ? (
-        <Button
-          onClick={() => {
-            updateSection('setup', pickWorld(getSettings().setup, id, home));
-            shell.browse(home, true);
-          }}
-          testId="setup-home-world"
-        >
+        <Button onClick={() => take(home)} testId="setup-home-world">
           Back to {homeName}
         </Button>
       ) : null}
@@ -67,7 +69,7 @@ export function ModeSetup(props: { modeId: ModeId; onStart: () => void }): React
   const variantId = cleanVariantId(mode, setup.variants[mode.id]);
   const variant = getVariant(mode, variantId);
   const choices = getChoices(mode, variantId);
-  const world = getStage(shell.worldFor(mode.id));
+  const world = getStage(shell.worldFor(mode));
   const bests = useBests();
   const { confirm, back } = useConfirmBackLabels();
   const leave = (): void => goBack();
@@ -82,7 +84,7 @@ export function ModeSetup(props: { modeId: ModeId; onStart: () => void }): React
       <section className="setup-panel">
         <div className="setup-about">
           <header className="setup-head">
-            <Emblem mode={mode.id} />
+            <Emblem mode={mode} />
             <h1 className="cards-name">{mode.name}</h1>
             <p className="setup-tagline">{mode.tagline}</p>
           </header>
@@ -130,7 +132,7 @@ export function ModeSetup(props: { modeId: ModeId; onStart: () => void }): React
           <KeyCap label={confirm} />
           Start
         </button>
-        <button type="button" className="cards-button" data-focusable data-testid="setup-back" onMouseEnter={hoverFocus} onClick={leave}>
+        <button type="button" className="cards-button" data-focusable data-nav-exit data-testid="setup-back" onMouseEnter={hoverFocus} onClick={leave}>
           <KeyCap label={back} />
           Back
         </button>

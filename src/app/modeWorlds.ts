@@ -1,5 +1,7 @@
-import { getMode, type ModeId } from '../game/modes/modes';
+import { isMade, type ModeDefinition } from '../game/modes/modes';
 import type { Settings } from '../settings/schema';
+import { getSettings, updateSection } from '../settings/store';
+import { changeOwn, ownIdOf } from './ownModes';
 
 type Setup = Settings['setup'];
 
@@ -7,20 +9,32 @@ type Setup = Settings['setup'];
  * The world a mode is played in: the one the player picked for this mode, else the one the mode is at
  * home in, else the world chosen for play in general. Worlds that are not there are passed over.
  */
-export function worldFor(setup: Pick<Setup, 'worlds' | 'stageId'>, modeId: ModeId, there: (stageId: string) => boolean): string {
-  for (const id of [setup.worlds[modeId], homeOf(modeId)]) if (id && there(id)) return id;
+export function worldFor(setup: Pick<Setup, 'worlds' | 'stageId'>, mode: ModeDefinition, there: (stageId: string) => boolean): string {
+  for (const id of [setup.worlds[mode.id], homeOf(mode)]) if (id && there(id)) return id;
   return setup.stageId;
 }
 
-/** What has to change in the set-up when a world is picked for a mode. */
-export function pickWorld(setup: Pick<Setup, 'worlds' | 'stageId'>, modeId: ModeId, stageId: string): Partial<Setup> {
-  const home = homeOf(modeId);
+/** What has to change in the set-up when a world is picked for a mode of the list. */
+export function pickWorld(setup: Pick<Setup, 'worlds' | 'stageId'>, mode: ModeDefinition, stageId: string): Partial<Setup> {
+  const home = homeOf(mode);
   // Modes without a home share one choice, as they always have.
   if (!home) return { stageId };
-  const { [modeId]: _before, ...others } = setup.worlds;
-  return { worlds: stageId === home ? others : { ...others, [modeId]: stageId } };
+  const { [mode.id]: _before, ...others } = setup.worlds;
+  return { worlds: stageId === home ? others : { ...others, [mode.id]: stageId } };
 }
 
-export function homeOf(modeId: ModeId): string | null {
-  return getMode(modeId).look.stage ?? null;
+/** Picks a world for a mode. A mode of the player's own keeps it with the rest of what it is. */
+export function chooseWorld(mode: ModeDefinition, stageId: string): void {
+  if (mode.id === 'custom') changeOwn(ownIdOf(mode.defaultVariant), { stageId });
+  else updateSection('setup', pickWorld(getSettings().setup, mode, stageId));
+}
+
+export function homeOf(mode: ModeDefinition): string | null {
+  return mode.look.stage ?? null;
+}
+
+/** The blocks a mode asks for: its maker's choice comes before those of a level, and a level's before those of a listed mode. */
+export function blocksFor(mode: ModeDefinition, level: string | null): string | null {
+  const own = mode.look.blocks ?? null;
+  return isMade(mode.id) ? (own ?? level) : (level ?? own);
 }

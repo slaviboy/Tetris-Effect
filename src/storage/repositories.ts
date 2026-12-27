@@ -126,6 +126,13 @@ export class HighScoreRepository {
   async all(): Promise<HighScoreEntry[]> {
     return this.backend.getAll<HighScoreEntry>('highscores');
   }
+
+  /** Deletes the tables whose key is asked for; returns the runs that stood in them. */
+  async remove(asked: (key: string) => boolean): Promise<HighScoreEntry[]> {
+    const gone = (await this.all()).filter((e) => asked(e.key));
+    for (const e of gone) await this.backend.delete('highscores', e.id);
+    return gone;
+  }
 }
 
 // ----------------------------------------------------------------------------- replays
@@ -160,6 +167,10 @@ export class ReplayRepository {
   async load(id: string): Promise<ReplayData | null> {
     const row = await this.backend.get<StoredReplay>('replays', id);
     return row ? deserializeReplay(row.data) : null;
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.backend.delete('replays', id);
   }
 
   async pin(id: string): Promise<void> {

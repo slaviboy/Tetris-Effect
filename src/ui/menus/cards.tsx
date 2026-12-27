@@ -56,6 +56,13 @@ export function useOverflow(ref: RefObject<HTMLElement | null>, content: unknown
   return over;
 }
 
+/** Keeps the tab that is chosen in view where not all of them have room. */
+export function useTabInView(scope: RefObject<HTMLElement | null>, tab: string | undefined): void {
+  useLayoutEffect(() => {
+    scope.current?.querySelector('.cards-tab:is([aria-selected="true"], [aria-current="true"])')?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }, [scope, tab]);
+}
+
 /** Brings a card to the middle of its grid. */
 export function bring(card: HTMLElement, behavior: ScrollBehavior): void {
   const grid = card.closest('.cards-grid');

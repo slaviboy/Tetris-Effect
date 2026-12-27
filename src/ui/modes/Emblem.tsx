@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
-import type { ModeId } from '../../game/modes/modes';
-import { EMBLEMS, TONES } from './emblems';
+import type { ModeDefinition } from '../../game/modes/modes';
+import type { ModId } from '../../game/mods/config';
+import { emblemOfMod, emblemsOf, TONES, type EmblemData } from './emblems';
 
 const CELL = 10;
 const GAP = 0.7;
+/** Room between the signs of a mode that has several, and above one whose stroke stands out over its blocks. */
+const BETWEEN = 16;
+const LIFT = 15;
 
 function Block(props: { letter: string; x: number; y: number }): ReactNode {
   const { letter, x, y } = props;
@@ -15,17 +19,34 @@ function Block(props: { letter: string; x: number; y: number }): ReactNode {
   return <rect {...at(GAP)} rx={round ? 4 : 1.7} fill={TONES[round ? (letter === 'R' ? 'b' : 'a') : letter] ?? TONES.a} />;
 }
 
-/** The sign of a mode. */
-export function Emblem(props: { mode: ModeId }): ReactNode {
-  const data = EMBLEMS[props.mode];
-  const w = Math.max(...data.rows.map((r) => r.length)) * CELL;
-  const h = data.rows.length * CELL;
-  // A stroke may stand out above the blocks.
-  const top = props.mode === 'challenge' ? 15 : 0;
+const widthOf = (data: EmblemData): number => Math.max(...data.rows.map((r) => r.length)) * CELL;
+const heightOf = (data: EmblemData): number => data.rows.length * CELL;
+const liftOf = (data: EmblemData): number => (data.stroke?.includes('V-') ? LIFT : 0);
+
+/** One or more signs in a row, each in the middle of the height. */
+function Signs(props: { signs: readonly EmblemData[] }): ReactNode {
+  const { signs } = props;
+  const height = Math.max(...signs.map((s) => heightOf(s) + liftOf(s)));
+  const starts = signs.map((_, i) => signs.slice(0, i).reduce((x, s) => x + widthOf(s) + BETWEEN, 0));
+  const width = (starts[starts.length - 1] ?? 0) + widthOf(signs[signs.length - 1] as EmblemData);
   return (
-    <svg className="mode-emblem" viewBox={`0 ${-top} ${w} ${h + top}`} aria-hidden>
-      {data.rows.flatMap((row, y) => [...row].map((letter, x) => (letter === '.' ? null : <Block key={`${x},${y}`} letter={letter} x={x} y={y} />)))}
-      {data.stroke ? <path d={data.stroke} transform={`scale(${CELL})`} fill="none" stroke="#ffffff" strokeWidth={0.26} strokeLinecap="round" strokeLinejoin="round" /> : null}
+    <svg className="mode-emblem" viewBox={`0 0 ${width} ${height}`} aria-hidden>
+      {signs.map((data, n) => (
+        <g key={n} transform={`translate(${starts[n]} ${(height - heightOf(data) - liftOf(data)) / 2 + liftOf(data)})`}>
+          {data.rows.flatMap((row, y) => [...row].map((letter, x) => (letter === '.' ? null : <Block key={`${x},${y}`} letter={letter} x={x} y={y} />)))}
+          {data.stroke ? <path d={data.stroke} transform={`scale(${CELL})`} fill="none" stroke="#ffffff" strokeWidth={0.26} strokeLinecap="round" strokeLinejoin="round" /> : null}
+        </g>
+      ))}
     </svg>
   );
+}
+
+/** The sign of a mode. */
+export function Emblem(props: { mode: Pick<ModeDefinition, 'id' | 'recipe'> }): ReactNode {
+  return <Signs signs={emblemsOf(props.mode)} />;
+}
+
+/** The sign of a modifier. */
+export function ModSign(props: { id: ModId }): ReactNode {
+  return <Signs signs={[emblemOfMod(props.id)]} />;
 }

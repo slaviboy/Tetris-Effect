@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { emptyStats } from '../../game/core/types';
+import { ownVariant } from '../../app/ownModes';
 import { getMode, minutesOf, MODES } from '../../game/modes/modes';
+import { PLAIN_RECIPE } from '../../game/modes/recipe';
+import { defaultSettings, type OwnMode } from '../../settings/schema';
+import { replaceSettings } from '../../settings/store';
 import type { HighScoreEntry } from '../../storage/repositories';
-import { bestOfEach, minutesText, resultText, tablesOf } from './modeFacts';
+import { bestOfEach, minutesText, resultText, scoredModes } from './modeFacts';
 
 let id = 0;
 const run = (key: string, score: number, timeMs = 60_000, date = '2026-12-20T10:00:00.000Z'): HighScoreEntry => ({
@@ -46,15 +50,32 @@ describe('what the menus tell about a mode', () => {
   });
 
   it('puts the plain settings of a mode first and then the tables played last', () => {
-    const tables = tablesOf([
+    const scored = scoredModes([
       run('jelly:runny', 1, 1, '2026-12-21T10:00:00.000Z'),
       run('jelly:soft+power.on', 1, 1, '2026-12-22T10:00:00.000Z'),
       run('jelly:soft', 10, 1, '2026-12-01T10:00:00.000Z'),
       run('jelly:soft', 40, 1, '2026-12-01T10:00:00.000Z'),
       run('sprint:40', 1, 5000),
     ]);
-    expect([...tables.keys()]).toEqual(['sprint', 'jelly']);
-    expect(tables.get('jelly')?.map((t) => t.variantId)).toEqual(['soft', 'soft+power.on', 'runny']);
-    expect(tables.get('jelly')?.[0]?.runs.map((r) => r.score)).toEqual([40, 10]);
+    expect(scored.map((m) => m.key)).toEqual(['sprint', 'jelly']);
+    expect(scored[1]?.tables.map((t) => t.variantId)).toEqual(['soft', 'soft+power.on', 'runny']);
+    expect(scored[1]?.tables[0]?.runs.map((r) => r.score)).toEqual([40, 10]);
+  });
+
+  it('gives each mode of the player’s own a place, with the table of its present rules first', () => {
+    const mode = (id: string, name: string): OwnMode => ({ id, name, created: 0, recipe: PLAIN_RECIPE as OwnMode['recipe'], stageId: '', blocks: 'stage', pieceColors: false });
+    const [a, b] = [mode('a1', 'Pudding'), mode('b2', 'Attic')];
+    replaceSettings({ ...defaultSettings(), creator: { levels: [], modes: [a, b] } });
+    const scored = scoredModes([
+      run('custom:a1~old', 90, 1, '2026-12-24T10:00:00.000Z'),
+      run(`custom:${ownVariant(a)}`, 10, 1, '2026-12-01T10:00:00.000Z'),
+      run(`custom:${ownVariant(a)}`, 20, 1, '2026-12-02T10:00:00.000Z'),
+      run(`custom:${ownVariant(b)}`, 5),
+      run('marathon:standard', 1),
+    ]);
+    expect(scored.map((m) => [m.key, m.mode.name])).toEqual([['marathon', 'Marathon'], ['custom:b2', 'Attic'], ['custom:a1', 'Pudding']]);
+    expect(scored[2]?.tables.map((t) => t.variantId)).toEqual([ownVariant(a), 'a1~old']);
+    expect(scored[2]?.tables[0]?.runs.map((r) => r.score)).toEqual([20, 10]);
+    replaceSettings(defaultSettings());
   });
 });

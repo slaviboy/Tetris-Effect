@@ -5,7 +5,7 @@ import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
 import { GAME_ACTIONS } from '../game/core/types';
-import { cleanVariantId, getMode, highScoreKey, rankingOf, type ModeId } from '../game/modes/modes';
+import { highScoreKey, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
 import type { ActionEvent } from '../input/types';
@@ -47,7 +47,9 @@ import { TrackRotation } from '../audio/music-director/trackRotation';
 import { activeLevel, levelBlocks, levelMusic } from './levels';
 import { describeEnding, verdictOf } from './ending';
 import { rulesFromSettings } from './gameRules';
-import { worldFor } from './modeWorlds';
+import { modeNow, modeOf, variantNow } from './modes';
+import { blocksFor, worldFor } from './modeWorlds';
+import { dropOwn, ownIdOf } from './ownModes';
 import { nextShown } from '../game/mods/modifiers/pieces';
 import { timeLeft } from '../game/simulation/clock';
 import { formatTime } from '../ui/format';
@@ -493,12 +495,12 @@ export class GameShell {
   }
 
   /** Ensures a stage is on screen before play, showing the loading screen while it builds. */
-  private async ensureStage(stageId: string, modeId?: ModeId): Promise<void> {
+  private async ensureStage(stageId: string, mode?: ModeDefinition): Promise<void> {
     const manager = this.stageManager;
     if (!manager || manager.isShown(stageId)) return;
     const info = getStage(stageId);
     if (!info?.available) return;
-    const report = (progress: number): void => appStore.setState({ loading: { stageId, label: info.manifest?.name ?? stageId, progress, modeId } });
+    const report = (progress: number): void => appStore.setState({ loading: { stageId, label: info.manifest?.name ?? stageId, progress, mode } });
     report(0);
     navigate('loading', true);
     this.building = true;
@@ -682,9 +684,9 @@ export class GameShell {
     // The player's level (level creator) brings its own music and blocks to free play.
     const level = options.modeId !== 'voyage' ? activeLevel(getSettings()) : null;
     const musicChoice = (level && level.stageId === options.stageId ? levelMusic(level) : null) ?? getSettings().setup.music;
-    const look = getMode(options.modeId).look;
-    this.renderSystem?.setGameLook((level && level.stageId === options.stageId ? levelBlocks(level) : null) ?? look.blocks ?? null, look.pieceColors);
-    await this.ensureStage(options.stageId, options.modeId === 'voyage' ? undefined : options.modeId);
+    const mode = modeOf(options.modeId, options.variantId);
+    this.renderSystem?.setGameLook(blocksFor(mode, level && level.stageId === options.stageId ? levelBlocks(level) : null), mode.look.pieceColors);
+    await this.ensureStage(options.stageId, options.modeId === 'voyage' ? undefined : mode);
     const stageInfo = getStage(options.stageId);
     const manifest = stageInfo?.manifest;
     // Free play with world music: the world's tracks take turns, one game each (the first game
@@ -698,11 +700,10 @@ export class GameShell {
     else await this.applyFreePlayMusic(musicChoice);
     this.announceTrack(options.stageId);
     const s = getSettings();
-    const mode = getMode(options.modeId);
     const config: SessionConfig = {
       ...options,
       handling: handlingFromSettings(s),
-      rules: { ...rulesFromSettings(s, options.modeId, options.variantId), ...voyageRules },
+      rules: { ...rulesFromSettings(s, mode, options.variantId), ...voyageRules },
     };
     const session = new GameSession(config);
     session.heldAtStart = () => this.heldGameActions();
@@ -717,6 +718,7 @@ export class GameShell {
     hudStore.setState({
       visible: true,
       modeId: mode.id,
+      byTime: mode.metric === 'time',
       score: 0,
       level: session.engine.level,
       lines: 0,
@@ -751,8 +753,25 @@ export class GameShell {
   }
 
   /** The world a mode is played in now: the player's pick for it, its home, or the one chosen for play in general. */
-  worldFor(modeId: ModeId): string {
-    return worldFor(getSettings().setup, modeId, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
+  worldFor(mode: ModeDefinition): string {
+    return worldFor(getSettings().setup, mode, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
+  }
+
+  /** Begins a game with what is set for a mode. */
+  playMode(modeId: ModeId): void {
+    const settings = getSettings();
+    this.startGame({ modeId, variantId: variantNow(settings, modeId), stageId: this.worldFor(modeNow(settings, modeId)) });
+  }
+
+  /** Deletes a mode of the player's own with its scores and their replays. */
+  async deleteOwnMode(id: string): Promise<void> {
+    dropOwn(id);
+    try {
+      const gone = await this.highScores.remove((key) => key.startsWith('custom:') && ownIdOf(key.slice('custom:'.length)) === id);
+      for (const run of gone) if (run.replayId) await this.replays.remove(run.replayId);
+    } catch (err) {
+      console.error('[shell] failed to delete the scores of a mode', err);
+    }
   }
 
   togglePause(): void {
@@ -976,10 +995,10 @@ export class GameShell {
     this.session = null;
     this.replayReturn = appStore.getState().screen;
     this.replaySession = new ReplaySession(replay, stageId);
-    const { look } = this.replaySession.mode;
-    this.renderSystem?.setGameLook(look.blocks, look.pieceColors);
+    const { mode } = this.replaySession;
+    this.renderSystem?.setGameLook(blocksFor(mode, null), mode.look.pieceColors);
     this.modsReadTick = -1;
-    hudStore.setState({ visible: true, modeId: this.replaySession.mode.id, intro: null, countdown: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null, timeGain: null, ending: null });
+    hudStore.setState({ visible: true, modeId: mode.id, byTime: mode.metric === 'time', intro: null, countdown: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null, timeGain: null, ending: null });
     navigate('replay');
     this.input.setContext('menu');
   }
@@ -1115,11 +1134,10 @@ export class GameShell {
         return r ? { score: r.score, lines: r.lines, title: r.outcome === 'complete' ? 'Complete' : 'Game over' } : null;
       },
       startMode: (mode) => {
-        const s = getSettings();
         if (mode === 'voyage') {
           const area = getCampaign('voyage').campaign?.areas[0];
           if (area) this.startGame({ modeId: 'voyage', variantId: `standard@${area.id}`, stageId: area.legs[0]?.stage ?? '', voyage: { areaId: area.id, difficulty: 'standard' } });
-        } else this.startGame({ modeId: mode, variantId: cleanVariantId(getMode(mode), s.setup.variants[mode]), stageId: this.worldFor(mode) });
+        } else this.playMode(mode);
       },
       pause: () => this.pause(),
       resume: () => this.resume(),

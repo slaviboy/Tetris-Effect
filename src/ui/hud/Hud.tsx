@@ -1,7 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { useHud, useModHud } from '../../app/stores';
-import { getMode } from '../../game/modes/modes';
 import { reducedMotion, useSettings } from '../../settings/store';
 import { SoundCues } from './SoundCues';
 import { formatScore, formatTime } from '../format';
@@ -75,7 +74,6 @@ export function Hud(): ReactNode {
   const rightStyle: CSSProperties = { top: r.y, left: r.x + r.w + 24 * scale, opacity: ui.hudOpacity };
   const leftSide = ui.mirrored ? rightStyle : leftStyle;
   const rightSide = ui.mirrored ? leftStyle : rightStyle;
-  const timeMetric = hud.modeId !== null && getMode(hud.modeId).metric === 'time';
   const runsOut = hud.timeLimitMs !== null || mods?.clock != null;
   // A cell of the well on the screen; the panel of a mode begins under the last of the next pieces,
   // or beside them where there are many.
@@ -101,7 +99,7 @@ export function Hud(): ReactNode {
               {formatScore(hud.score)}
             </Stat>
           ) : null}
-          {hud.best !== null && ui.showScore ? <Stat label="Best">{timeMetric ? formatTime(hud.best) : formatScore(hud.best)}</Stat> : null}
+          {hud.best !== null && ui.showScore ? <Stat label="Best">{hud.byTime ? formatTime(hud.best) : formatScore(hud.best)}</Stat> : null}
           {ui.showLevel ? <Stat label="Level" testId="hud-level">{hud.level}</Stat> : null}
           {ui.showLines ? (
             <Stat label="Lines" testId="hud-lines">

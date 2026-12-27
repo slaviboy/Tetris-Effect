@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import type { PieceType } from '../game/pieces/pieces';
-import type { ModeId } from '../game/modes/modes';
+import type { ModeDefinition, ModeId } from '../game/modes/modes';
 import type { SessionStats } from '../game/core/types';
 import type { ModStatus } from '../game/mods/modifier';
 import type { HighScoreEntry } from '../storage/repositories';
@@ -67,7 +67,7 @@ export interface AppState {
   readonly renderer: RendererInfo | null;
   readonly pads: readonly PadInfo[];
   /** The world being entered, and the mode it is entered for. */
-  readonly loading: { readonly stageId: string; readonly label: string; readonly progress: number; readonly modeId?: ModeId } | null;
+  readonly loading: { readonly stageId: string; readonly label: string; readonly progress: number; readonly mode?: ModeDefinition } | null;
   /**
    * The world whose still picture stands behind the menus in place of the world itself, or null.
    * Menu screens set it (usePicture); while it is there the shell neither draws nor builds a world.
@@ -145,6 +145,8 @@ export interface Ending {
 export interface HudState {
   readonly visible: boolean;
   readonly modeId: ModeId | null;
+  /** Runs of the mode are ranked by their time. */
+  readonly byTime: boolean;
   readonly score: number;
   readonly best: number | null;
   readonly level: number;
@@ -179,6 +181,7 @@ export interface HudState {
 export const hudStore = createStore<HudState>(() => ({
   visible: false,
   modeId: null,
+  byTime: false,
   score: 0,
   best: null,
   level: 1,

@@ -1,4 +1,6 @@
-import { MODES, rankingOf, type ModeDefinition, type ModeId } from '../../game/modes/modes';
+import { modeOf } from '../../app/modes';
+import { ownIdOf } from '../../app/ownModes';
+import { isMade, MODES, rankingOf, type ModeDefinition, type ModeId, type Ranking } from '../../game/modes/modes';
 import { compareEntries, type HighScoreEntry } from '../../storage/repositories';
 import { formatScore, formatTime } from '../format';
 
@@ -17,13 +19,20 @@ export function resultText(mode: Pick<ModeDefinition, 'metric'>, run: Pick<HighS
   return mode.metric === 'time' ? formatTime(run.timeMs) : formatScore(run.score);
 }
 
+/** How the runs of a table are ranked; null for tables of modes there are no more. Modes made on the spot go by the score. */
+function rankingOfTable(key: string): Ranking | null {
+  const id = key.slice(0, key.indexOf(':')) as ModeId;
+  const mode = MODES.find((m) => m.id === id);
+  return mode ? rankingOf(mode) : isMade(id) ? 'score' : null;
+}
+
 /** The best run of every score table, by the key of the table ("jelly:soft+length.short"). */
 export function bestOfEach(entries: readonly HighScoreEntry[]): ReadonlyMap<string, HighScoreEntry> {
   const best = new Map<string, HighScoreEntry>();
   for (const e of entries) {
-    const mode = MODES.find((m) => m.id === e.key.slice(0, e.key.indexOf(':')));
+    const ranking = rankingOfTable(e.key);
     const before = best.get(e.key);
-    if (mode && (!before || compareEntries(rankingOf(mode))(e, before) < 0)) best.set(e.key, e);
+    if (ranking && (!before || compareEntries(ranking)(e, before) < 0)) best.set(e.key, e);
   }
   return best;
 }
@@ -34,18 +43,43 @@ export interface ScoreTable {
   readonly runs: readonly HighScoreEntry[];
 }
 
-/** The score tables that have runs in them, by mode: the plain settings of a mode first, then those that were played last. */
-export function tablesOf(entries: readonly HighScoreEntry[]): ReadonlyMap<ModeId, readonly ScoreTable[]> {
-  const byKey = new Map<string, HighScoreEntry[]>();
-  for (const e of entries) byKey.set(e.key, [...(byKey.get(e.key) ?? []), e]);
-  const tables = new Map<ModeId, ScoreTable[]>();
-  const latest = (t: ScoreTable): string => t.runs.reduce((d, r) => (r.date > d ? r.date : d), '');
-  for (const mode of MODES) {
-    const own = [...byKey]
-      .filter(([key]) => key.startsWith(`${mode.id}:`))
-      .map(([key, runs]) => ({ variantId: key.slice(mode.id.length + 1), runs: runs.sort(compareEntries(rankingOf(mode))) }))
-      .sort((a, b) => Number(b.variantId === mode.defaultVariant) - Number(a.variantId === mode.defaultVariant) || latest(b).localeCompare(latest(a)));
-    if (own.length > 0) tables.set(mode.id, own);
+export interface ScoredMode {
+  /** The id of the mode; for one of the player's own with its own id behind it. */
+  readonly key: string;
+  readonly mode: ModeDefinition;
+  readonly tables: readonly ScoreTable[];
+}
+
+/** When the last run of a table was played. */
+export const lastPlayed = (table: ScoreTable): string => table.runs.reduce((d, r) => (r.date > d ? r.date : d), '');
+
+/**
+ * The modes with runs, in the order of the mode screen and with the player's own behind them, each
+ * with its score tables: the one it is set to as a rule first, then those that were played last.
+ */
+export function scoredModes(entries: readonly HighScoreEntry[]): readonly ScoredMode[] {
+  const groups = new Map<string, { mode: ModeDefinition; tables: Map<string, HighScoreEntry[]> }>();
+  for (const e of entries) {
+    const at = e.key.indexOf(':');
+    const id = e.key.slice(0, at) as ModeId;
+    const variantId = e.key.slice(at + 1);
+    if (rankingOfTable(e.key) === null) continue;
+    const key = id === 'custom' ? `custom:${ownIdOf(variantId)}` : id;
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = { mode: modeOf(id, variantId), tables: new Map() }));
+    group.tables.set(variantId, [...(group.tables.get(variantId) ?? []), e]);
   }
-  return tables;
+  const place = (m: ScoredMode): number => {
+    const at = MODES.findIndex((x) => x.id === m.mode.id);
+    return at < 0 ? MODES.length : at;
+  };
+  return [...groups]
+    .map(([key, { mode, tables }]): ScoredMode => ({
+      key,
+      mode,
+      tables: [...tables]
+        .map(([variantId, runs]) => ({ variantId, runs: runs.sort(compareEntries(rankingOf(mode))) }))
+        .sort((a, b) => Number(b.variantId === mode.defaultVariant) - Number(a.variantId === mode.defaultVariant) || lastPlayed(b).localeCompare(lastPlayed(a))),
+    }))
+    .sort((a, b) => place(a) - place(b) || a.mode.name.localeCompare(b.mode.name));
 }
