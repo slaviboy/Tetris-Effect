@@ -1,6 +1,7 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Line, LineBasicNodeMaterial, MathUtils, Matrix4, Mesh, MeshBasicNodeMaterial, PerspectiveCamera, PMREMGenerator, Ray, SphereGeometry, BackSide, Vector3, WebGPURenderer, type Object3D, type Texture } from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BRAND } from '../config/branding';
+import type { ModeId } from '../game/modes/modes';
 import type { InputManager } from '../input/inputManager';
 import type { ActionEvent, MenuAction } from '../input/types';
 import type { RenderSystem } from '../rendering/renderer/RenderSystem';
@@ -8,6 +9,7 @@ import { getSettings, settingsStore } from '../settings/store';
 import type { Settings } from '../settings/schema';
 import { mrt, output } from 'three/tsl';
 import { createStore } from 'zustand/vanilla';
+import type { HudRow } from './modeWords';
 import { XRControllerInput } from './xrInput';
 import { VRHud, VRPanel, type PanelItem } from './vrPanel';
 
@@ -30,9 +32,12 @@ export interface XRHost {
   externalFrame(now: number): void;
   /** Where the app is (menu, game, results) and whether play is paused. */
   appState(): { screen: string; paused: boolean; running: boolean };
-  hud(): { score: number; level: number; lines: number; timeMs: number; callout: string; combo: number };
+  /** The numbers beside the well; `mode` is what a mode with rules of its own has to say, and `timeLeft` that its time runs down. */
+  hud(): { score: number; level: number; lines: number; timeMs: number; timeLeft: boolean; callout: string; combo: number; mode: readonly HudRow[] };
   results(): { score: number; lines: number; title: string } | null;
-  startMode(mode: 'marathon' | 'zen' | 'voyage'): void;
+  startMode(mode: ModeId): void;
+  /** The modes that have no entry of their own in the menu here. */
+  modes(): readonly { readonly id: ModeId; readonly name: string }[];
   pause(): void;
   resume(): void;
   restart(): void;
@@ -105,6 +110,7 @@ export class XRManager {
   private savedBoard: { position: Vector3; scale: Vector3; rotation: [number, number, number] } | null = null;
   private savedEnvironment: Texture | null = null;
   private stageIndex = 0;
+  private modeIndex = 0;
   private readonly ray = new Ray();
   private readonly tmp = new Matrix4();
   private panelVisible = false;
@@ -262,6 +268,7 @@ export class XRManager {
     rs.boardRoot.add(this.panel.mesh, this.hud.mesh);
     const stages = this.host.stages();
     this.stageIndex = Math.max(0, stages.findIndex((s) => s.id === this.host.currentStage()));
+    this.modeIndex = Math.max(0, this.host.modes().findIndex((m) => m.id === getSettings().setup.lastMode));
     this.savedBoard = { position: rs.boardRoot.position.clone(), scale: rs.boardRoot.scale.clone(), rotation: [rs.boardRoot.rotation.x, rs.boardRoot.rotation.y, rs.boardRoot.rotation.z] };
     this.applyLayout();
     this.unsubs.push(settingsStore.subscribe((s, prev) => s.settings.vr !== prev.settings.vr && this.applyLayout()));
@@ -350,7 +357,8 @@ export class XRManager {
     rs.boardRoot.position.set(0, eye + vr.boardHeight, 30 - vr.boardDistance);
     rs.boardRoot.rotation.set(MathUtils.degToRad(-vr.boardTilt), 0, 0);
     if (this.hud) {
-      this.hud.mesh.position.set(-9.6, 3.5, vr.hudOffset / s);
+      // Its top edge is just under the held piece.
+      this.hud.mesh.position.set(-9.6, 7.4 - this.hud.height / 2, vr.hudOffset / s);
       this.hud.mesh.scale.setScalar(vr.hudScale);
     }
     if (this.panel) this.panel.mesh.position.set(0, 0, 0.14 / s);
@@ -410,7 +418,16 @@ export class XRManager {
     else if (e.action === 'down') this.panel.move(1);
     else if (e.action === 'confirm') this.activate(this.panel.current());
     else if (e.action === 'back' && this.host.appState().paused) this.host.resume();
-    else if ((e.action === 'left' || e.action === 'right') && this.panel.current() === 'world') this.cycleStage(e.action === 'left' ? -1 : 1);
+    else if (e.action === 'left' || e.action === 'right') {
+      const by = e.action === 'left' ? -1 : 1;
+      if (this.panel.current() === 'world') this.cycleStage(by);
+      else if (this.panel.current() === 'mode') this.cycleMode(by);
+    }
+  }
+
+  private cycleMode(delta: number): void {
+    const count = this.host.modes().length;
+    if (count > 0) this.modeIndex = (this.modeIndex + delta + count) % count;
   }
 
   private cycleStage(delta: number): void {
@@ -442,6 +459,11 @@ export class XRManager {
       case 'voyage':
         this.host.startMode(id);
         break;
+      case 'mode': {
+        const mode = this.host.modes()[this.modeIndex];
+        if (mode) this.host.startMode(mode.id);
+        break;
+      }
       case 'world':
         this.cycleStage(1);
         break;
@@ -532,6 +554,7 @@ export class XRManager {
         { id: 'marathon', label: 'Marathon' },
         { id: 'zen', label: 'Zen', detail: 'no game over' },
         { id: 'voyage', label: 'Voyage' },
+        { id: 'mode', label: 'Other modes', detail: `${this.host.modes()[this.modeIndex]?.name ?? ''}  ◀ ▶` },
         { id: 'world', label: 'World', detail: `${stageName}  ◀ ▶` },
         { id: 'recenter', label: 'Recentre view' },
         { id: 'exit', label: 'Exit VR' },
@@ -555,6 +578,9 @@ export class XRManager {
     const playing = app.screen === 'game';
     this.hud.mesh.visible = playing;
     if (playing) {
+      // Beside the well, and out of the way of one that goes round: it is as wide as its corners reach.
+      const reach = Math.max(5, this.host.renderSystem()?.board.bounds().x ?? 0);
+      this.hud.mesh.position.x = -(reach + 1.6 + this.hud.width / 2);
       // The desktop HUD's visibility choices (Settings → Interface) apply in the headset too.
       const ui = getSettings().interface;
       const t = Math.floor(h.timeMs / 1000);
@@ -562,9 +588,9 @@ export class XRManager {
       if (ui.showScore) rows.push(['Score', h.score.toLocaleString()]);
       if (ui.showLevel) rows.push(['Level', String(h.level)]);
       if (ui.showLines) rows.push(['Lines', String(h.lines)]);
-      if (ui.showTime) rows.push(['Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]);
+      if (ui.showTime) rows.push([h.timeLeft ? 'Time left' : 'Time', `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`]);
       const callout = ui.showCombo && h.combo > 0 ? `Combo ×${h.combo}` : ui.showCallouts ? h.callout : '';
-      this.hud.update(rows, callout);
+      this.hud.update(rows, callout, h.mode);
     }
   }
 

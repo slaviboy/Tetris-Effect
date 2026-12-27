@@ -41,7 +41,7 @@ You stand in the world at full scale. Only the playfield, menu panel and score p
 
 | Setting | Range | Default | What it does |
 |---|---|---|---|
-| Panel distance | −0.30 to +0.50 m | 0.04 m | How far the score panel (score, level, lines, time, combo) sits in front of the playfield. |
+| Panel distance | −0.30 to +0.50 m | 0.04 m | How far the score panel (score, level, lines, time, combo, and a mode's task and power-ups) sits in front of the playfield. |
 | Panel size | 50–200% | 100% | Size of the score panel. |
 
 ## Comfort and quality
@@ -111,6 +111,7 @@ These defaults work on any controller that follows the WebXR `xr-standard` layou
 | Hold | Right grip, left grip |
 | Pause | Left Y, left stick press (touchpad centre on Vive) |
 | Practice: Undo | Left X |
+| Power-ups 1, 2 and 3 (in modes that have them) | Right B, right stick press, left stick up |
 | Confirm (menus) | Right trigger, right A |
 | Back (menus) | Right B, left Y |
 
@@ -124,6 +125,7 @@ The menu panel floats in front of the playfield when you are in a menu, paused, 
 - **Either stick up or down** moves the highlight. **Confirm** (right trigger or A) chooses it.
 - **Back** (B or Y) resumes a paused game.
 - On the **World** row, **stick left or right** changes the world.
+- On the **Other modes** row, **stick left or right** goes through the modes, from the one played last, and **Confirm** starts the one that is shown, in its own world and with the settings it has on the page.
 
 Stick navigation and point-and-pull are fixed. Only Confirm and Back can be remapped.
 

@@ -9,6 +9,7 @@ The game supports WebXR `immersive-vr`. Entering VR changes how the game is pres
 | `src/xr/XRManager.ts` | Session lifecycle, the VR renderer, layout, controllers, menu panel and HUD, haptics, listener pose. Also `xrStore` (availability, presenting, starting) for React. |
 | `src/xr/xrInput.ts` | `XRControllerInput`: polls WebXR gamepads into raw `xr:<hand>:<control>` events and sends haptic pulses. |
 | `src/xr/vrPanel.ts` | `VRPanel` (menu) and `VRHud` (score panel): canvas textures on planes. |
+| `src/xr/modeWords.ts` | What a mode has to say beside its well (task, time, chances, power-ups), as plain lines for the score panel. |
 | `src/xr/xrEmulator.ts` | Test-only IWER setup and helpers (see VR_TESTING.md). |
 | `src/ui/vr/VRControls.tsx` | "Play in VR" menu item, the "Playing in VR" page overlay and the status panel in Settings → VR. |
 | `src/ui/vr/VRBindings.tsx` | Controller remapping panel. |
@@ -24,7 +25,7 @@ The game supports WebXR `immersive-vr`. Entering VR changes how the game is pres
 
 - `renderSystem()` and `input`: the scene and the input manager.
 - `beginExternalFrames()`, `externalFrame(now)`, `endExternalFrames()`: the frame loop hand-over.
-- `appState()`, `hud()`, `results()`, `stages()`, `currentStage()`: read-only state for the panel and HUD.
+- `appState()`, `hud()`, `results()`, `modes()`, `stages()`, `currentStage()`: read-only state for the panel and HUD.
 - `startMode()`, `pause()`, `resume()`, `restart()`, `quitToMenu()`, `chooseStage()`: the same commands the page menus use.
 - `onHaptic(listener)`: the shell reports `drop`, `lock`, `clear` and `quad` moments.
 
@@ -129,8 +130,8 @@ Runtimes disagree about where the `local` origin is, so the layout follows the m
 
 Both are `MeshBasicNodeMaterial` planes with a `CanvasTexture`. They are transparent, do not write depth, ignore fog and tone mapping, and are children of `boardRoot`, so they scale and move with the playfield.
 
-- **Panel**: 12×11 board units (0.60 × 0.55 m at 100%), 96 px per unit, 0.14 m in front of the playfield centre. It shows the main menu (Marathon, Zen, Voyage, World, Recentre view, Exit VR), the pause menu (Resume, Restart, Recentre view, Quit to menu, Exit VR) or the results (Play again, Menu, Exit VR). It is hidden during unpaused play and on the loading screen. It is redrawn only when its content or highlight changes.
-- **HUD**: 6×9 board units, 80 px per unit, left of the playfield. It sits `vr.hudOffset` metres in front of it at `vr.hudScale`. It shows score, level, lines, time, and the combo or latest callout, only on the game screen. It is redrawn only when the text changes.
+- **Panel**: 12×11 board units (0.60 × 0.55 m at 100%), 96 px per unit, 0.14 m in front of the playfield centre. It shows the main menu (Marathon, Zen, Voyage, Other modes, World, Recentre view, Exit VR), the pause menu (Resume, Restart, Recentre view, Quit to menu, Exit VR) or the results (Play again, Menu, Exit VR). It is hidden during unpaused play and on the loading screen. It is redrawn only when its content or highlight changes.
+- **HUD**: 6×14 board units, 80 px per unit, left of the playfield. It sits `vr.hudOffset` metres in front of it at `vr.hudScale`. It shows score, level, lines, time (or the time that is left), below them what a mode has to say (`modeWords.ts`), and the combo, a warning or the latest callout, only on the game screen. It is redrawn only when the text changes.
 
 ## Haptics
 

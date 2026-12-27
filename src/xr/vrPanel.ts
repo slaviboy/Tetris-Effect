@@ -1,5 +1,6 @@
 import { CanvasTexture, DoubleSide, Matrix4, Mesh, MeshBasicNodeMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type Ray } from 'three/webgpu';
 import { texture, vec4 } from 'three/tsl';
+import type { HudRow } from './modeWords';
 
 export interface PanelItem {
   readonly id: string;
@@ -167,7 +168,7 @@ export class VRPanel {
   }
 }
 
-/** Score, level, lines, time and the latest callout, drawn next to the playfield in VR. */
+/** Score, level, lines, time, what the mode has to say and the latest callout, drawn next to the playfield in VR. */
 export class VRHud {
   readonly mesh: Mesh;
   private readonly canvas: HTMLCanvasElement;
@@ -178,7 +179,7 @@ export class VRHud {
 
   constructor(
     readonly width = 6,
-    readonly height = 9,
+    readonly height = 14,
     private readonly px = 80,
   ) {
     this.canvas = document.createElement('canvas');
@@ -197,8 +198,9 @@ export class VRHud {
     this.mesh.renderOrder = 40;
   }
 
-  update(rows: readonly [string, string][], callout: string): void {
-    const key = JSON.stringify([rows, callout]);
+  /** `more` stands below the numbers and smaller; what does not fit in one line there goes on in the next. */
+  update(rows: readonly HudRow[], callout: string, more: readonly HudRow[] = []): void {
+    const key = JSON.stringify([rows, callout, more]);
     if (key === this.last) return;
     this.last = key;
     const c = this.ctx;
@@ -213,11 +215,27 @@ export class VRHud {
       c.fillStyle = 'rgba(200, 212, 255, 0.85)';
       c.font = `400 ${Math.round(this.px * 0.32)}px ${body}`;
       c.fillText(label, W - this.px * 0.3, y);
-      y += this.px * 0.62;
+      const size = label === 'Score' ? 0.72 : 0.5;
+      y += this.px * (size + 0.12);
       c.fillStyle = '#ffffff';
-      c.font = `400 ${Math.round(this.px * (label === 'Score' ? 0.72 : 0.5))}px ${display}`;
+      c.font = `400 ${Math.round(this.px * size)}px ${display}`;
       c.fillText(value, W - this.px * 0.3, y);
       y += this.px * 0.62;
+    }
+    for (const [label, value] of more) {
+      if (label) {
+        y += this.px * 0.12;
+        c.fillStyle = 'rgba(200, 212, 255, 0.85)';
+        c.font = `400 ${Math.round(this.px * 0.28)}px ${body}`;
+        c.fillText(label, W - this.px * 0.3, y);
+        y += this.px * 0.42;
+      }
+      c.fillStyle = '#ffffff';
+      c.font = `500 ${Math.round(this.px * 0.34)}px ${body}`;
+      for (const line of this.wrapped(value, W - this.px * 0.6)) {
+        c.fillText(line, W - this.px * 0.3, y);
+        y += this.px * 0.42;
+      }
     }
     if (callout) {
       c.fillStyle = '#ffe6a6';
@@ -225,6 +243,17 @@ export class VRHud {
       c.fillText(callout, W - this.px * 0.3, y + this.px * 0.4);
     }
     this.texture.needsUpdate = true;
+  }
+
+  /** The words of a text in as many lines as they need in the font that is set. */
+  private wrapped(text: string, width: number): string[] {
+    const lines: string[] = [];
+    for (const word of text.split(' ')) {
+      const last = lines[lines.length - 1];
+      if (last !== undefined && this.ctx.measureText(`${last} ${word}`).width <= width) lines[lines.length - 1] = `${last} ${word}`;
+      else lines.push(word);
+    }
+    return lines;
   }
 
   dispose(): void {

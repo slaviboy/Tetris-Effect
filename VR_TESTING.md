@@ -51,6 +51,9 @@ The shared fixture fails every test on any console error or uncaught page error.
 3. **The VR menu starts a game and exits VR from the headset.**
    - Enters VR from the main menu and waits for the panel. Moves the highlight with the right stick to Marathon and confirms with the trigger.
    - Plays one piece with A, pauses with Y, moves to "Exit VR" and confirms. The session ends with the game state intact.
+4. **Other modes start in the headset, say what they have to say there and take their power-ups.**
+   - The "Other modes" row begins at the mode played last. The stick moves on to Survival, and the trigger starts it.
+   - The score panel says when the next row comes and that the shield is ready. B uses the shield.
 
 ## Running the tests
 
@@ -112,6 +115,8 @@ Nobody has verified any of the following on real hardware yet. Check each item o
 - [ ] Switching worlds in the headset menu leaves you standing on the new world's ground.
 
 **Legibility**
+- [ ] In a mode with tasks and power-ups (Challenge, Survival) the lines below the score can be read at a glance, and it is clear which button uses which power-up.
+- [ ] Modes that turn the well (Upside-Down, Rotating Board, Gravity Flip) cause no discomfort.
 - [ ] Menu panel text, score panel text, next and hold pieces, and the ghost piece are readable at the defaults, and at 50% size and 3 m distance.
 
 **Controllers**

@@ -1,11 +1,12 @@
 import { Vector3 } from 'three/webgpu';
 import { emitCue, hasCueListeners } from '../audio/cues';
 import { onStormSound, onWeather, onWorldDrone, onWorldRoar, onWorldSound } from '../audio/worldSounds';
+import { modeWarning, modeWords } from '../xr/modeWords';
 import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
 import { GAME_ACTIONS } from '../game/core/types';
-import { highScoreKey, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
+import { highScoreKey, MODE_CATEGORIES, modesIn, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
 import { TouchControl } from '../input/touch/touchControl';
@@ -25,7 +26,7 @@ import {
   type HighScoreEntry,
   type Progress,
 } from '../storage/repositories';
-import { paletteFor } from '../config/palette';
+import { colorNameOf, paletteFor } from '../config/palette';
 import { DebugView } from '../rendering/debug/DebugView';
 import { RenderSystem } from '../rendering/renderer/RenderSystem';
 import type { GameView } from '../rendering/view';
@@ -68,6 +69,11 @@ const GAME_OVER_COLLAPSE_MS = 2600;
 const WIN_MS = 1900;
 /** How often the HUD reads what the modifiers are up to. */
 const MODS_EVERY_MS = 100;
+/** The modes behind "Other modes" in the headset's menu, in the order of the mode screen. Marathon, Zen and Voyage have entries of their own there. */
+const MODES_IN_VR: readonly { readonly id: ModeId; readonly name: string }[] = [
+  { id: 'daily', name: 'Daily challenge' },
+  ...MODE_CATEGORIES.flatMap((c) => modesIn(c.id)).filter((m) => !['marathon', 'zen', 'voyage'].includes(m.id)),
+];
 
 /** A playable track: a world's own music or one of the player's files. */
 export interface CatalogTrack {
@@ -1241,7 +1247,19 @@ export class GameShell {
       hud: () => {
         const h = hudStore.getState();
         const last = h.callouts[h.callouts.length - 1];
-        return { score: h.score, level: h.level, lines: h.lines, timeMs: this.elapsedMs, callout: last ? last.title : '', combo: h.combo };
+        const { status } = modHudStore.getState();
+        const contrast = getSettings().accessibility.highContrast;
+        const engine = this.session?.engine;
+        return {
+          score: h.score,
+          level: h.level,
+          lines: h.lines,
+          timeMs: this.clockMs,
+          timeLeft: engine ? timeLeft(engine) !== null : false,
+          callout: (status && modeWarning(status)) || (last ? last.title : ''),
+          combo: h.combo,
+          mode: status ? modeWords(status, (p) => colorNameOf(p, contrast)) : [],
+        };
       },
       results: () => {
         const r = appStore.getState().results;
@@ -1253,6 +1271,7 @@ export class GameShell {
           if (area) this.startGame({ modeId: 'voyage', variantId: `standard@${area.id}`, stageId: area.legs[0]?.stage ?? '', voyage: { areaId: area.id, difficulty: 'standard' } });
         } else this.playMode(mode);
       },
+      modes: () => MODES_IN_VR,
       pause: () => this.pause(),
       resume: () => this.resume(),
       restart: () => this.restart(),

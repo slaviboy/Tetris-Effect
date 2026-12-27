@@ -166,4 +166,28 @@ test.describe('VR (emulated Quest 3)', () => {
     await expect.poll(() => presenting(page)).toBe(false);
     expect(await pieces(page)).toBe(1);
   });
+
+  test('other modes start in the headset, say what they have to say there and take their power-ups', async ({ page }) => {
+    await openMenu(page);
+    await installHeadset(page);
+    // The menu begins at the mode that was chosen last, and the stick goes on from there.
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('setup', { lastMode: 'narrow', loadout: ['shield', 'bomb', 'slow'] }));
+    await page.getByTestId('menu-vr').click();
+    await expect.poll(() => presenting(page), { timeout: 15_000 }).toBe(true);
+    await expect.poll(() => hooks<boolean>(page, 'h.shell.xr.panelShown')).toBe(true);
+    await selectItem(page, 'mode');
+    const offered = (): Promise<string> => hooks<string>(page, 'h.shell.xr.panel.items.find((i) => i.id === "mode").detail');
+    await expect.poll(offered).toContain('Narrow Well');
+    await stick(page, 'right', 1, 0);
+    await expect.poll(offered).toContain('Survival');
+    await press(page, 'right', 'trigger');
+    await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 60_000 }).toBe('running');
+    expect(await hooks<string>(page, 'h.shell.session.mode.id')).toBe('survival');
+    const words = (): Promise<string> => hooks<string>(page, 'h.shell.xr.hud.last');
+    await expect.poll(words).toContain('Next row');
+    await expect.poll(words).toContain('Shield: ready');
+    await expect.poll(() => hooks<boolean>(page, 'h.shell.session.engine.active !== null')).toBe(true);
+    await press(page, 'right', 'b-button');
+    await expect.poll(words).toContain('Shield: on for');
+  });
 });
