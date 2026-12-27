@@ -1,0 +1,25 @@
+{
+  "uid": "fa6c1cfac6994ef89f86f81e65b59be0",
+  "name": "El Arco @ Labná",
+  "page": "https://sketchfab.com/3d-models/el-arco-labna-fa6c1cfac6994ef89f86f81e65b59be0",
+  "author": {
+    "name": "joshua.albers",
+    "username": "joshua.albers",
+    "profile": "https://sketchfab.com/joshua.albers"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"El Arco @ Labná\" by joshua.albers (https://sketchfab.com/3d-models/el-arco-labna-fa6c1cfac6994ef89f86f81e65b59be0), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 19860,
+  "vertices": 11547,
+  "animations": 0,
+  "files": [
+    {
+      "path": "labna-arch.gltf.zip",
+      "md5": "c4436308745441afe8f0fd4edd2b48bc",
+      "size": 21533240,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

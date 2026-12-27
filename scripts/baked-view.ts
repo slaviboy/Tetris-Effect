@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import type { Soup } from './cherry-shape.ts';
 import { ROOT } from './scan.ts';
 import { bled, mended, type Seam, solid } from './watch-shape.ts';
 
@@ -28,6 +29,40 @@ export interface Net {
   readonly which?: Uint32Array;
   /** Numbers of a point's own, by name. */
   readonly own?: Readonly<Record<string, Float32Array>>;
+}
+
+/** Three numbers of a place. */
+export type Place = readonly [x: number, y: number, z: number];
+
+/** The triangles of a scan and the files of its pictures. */
+export interface Scan {
+  readonly soup: Soup;
+  readonly pictures: readonly string[];
+}
+
+/** The triangles of a scan whose middle is to be kept, each point where `to` says (in Blender's metres). `turned`: `to` is a mirror. */
+export function pieceOf(scan: Scan, keep: (x: number, y: number, z: number) => boolean, to: (p: Place) => Place, turned = false): Net {
+  const { position: at, uv, index, picture } = scan.soup;
+  const fresh = new Map<number, number>();
+  const [own, which]: [number[], number[]] = [[], []];
+  for (let t = 0; t < index.length / 3; t++) {
+    const corners = [index[t * 3]!, index[t * 3 + 1]!, index[t * 3 + 2]!] as const;
+    const [x, y, z] = [0, 1, 2].map((c) => (at[corners[0] * 3 + c]! + at[corners[1] * 3 + c]! + at[corners[2] * 3 + c]!) / 3) as [number, number, number];
+    if (!keep(x, y, z)) continue;
+    for (const c of turned ? [corners[0], corners[2], corners[1]] : corners) {
+      if (!fresh.has(c)) fresh.set(c, fresh.size);
+      own.push(fresh.get(c)!);
+    }
+    which.push(picture[t]!);
+  }
+  const [place, spot] = [new Float32Array(fresh.size * 3), new Float32Array(fresh.size * 2)];
+  for (const [from, k] of fresh) {
+    place.set(to([at[from * 3]!, at[from * 3 + 1]!, at[from * 3 + 2]!]), k * 3);
+    spot.set(uv.subarray(from * 2, from * 2 + 2), k * 2);
+  }
+  // A scan has other pictures too, of its slopes for one: only those that colour something.
+  const used = [...new Set(which)].sort((a, b) => a - b);
+  return { place, uv: spot, index: Uint32Array.from(own), pictures: used.map((p) => scan.pictures[p]!), which: Uint32Array.from(which, (p) => used.indexOf(p)) };
 }
 
 /** A plant or a thing that stands somewhere: where, which way it is turned, how high it is, and how it leans two ways. */
@@ -139,6 +174,35 @@ export interface Packing {
   readonly tidy?: (cover: Float32Array, depth: Float32Array) => void;
   /** Cracks and stray edges of the model, and stains in its picture: filled up from what is beside them. */
   readonly seams?: readonly Seam[];
+  /** Points by which distances go on over the edge of a thing: in thick mist an edge that takes up a little of the distance behind it would shine. */
+  readonly carry?: number;
+  /** A light that is told with the distances, where nobody asks how much of a point is a plant. */
+  readonly beside?: { readonly light: string; readonly most: number };
+}
+
+/** A light as a picture keeps it: its root, 1 the brightest the picture can tell. */
+export const rooted = (v: number, most: number): number => Math.sqrt(Math.min(1, Math.max(0, v) / most));
+
+/** Distances (0: nothing is there) carried on over the edges of things by some points: the nearest of those beside. */
+function carriedOn(deep: Float32Array, wide: number, high: number, points: number): Float32Array {
+  let now = deep;
+  for (let n = 0; n < points; n++) {
+    const next = Float32Array.from(now);
+    for (let y = 0; y < high; y++)
+      for (let x = 0; x < wide; x++) {
+        const k = y * wide + x;
+        if (now[k]! > 0) continue;
+        let least = Infinity;
+        for (const [ax, ay] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+          if (x + ax < 0 || x + ax >= wide || y + ay < 0 || y + ay >= high) continue;
+          const v = now[k + ay * wide + ax]!;
+          if (v > 0 && v < least) least = v;
+        }
+        if (least < Infinity) next[k] = least;
+      }
+    now = next;
+  }
+  return now;
 }
 
 /** The pictures of one view, out of what `view` in `bake_view.py` left; gives back how far away every point is. */
@@ -179,12 +243,16 @@ export async function packed(p: Packing): Promise<Float32Array> {
       if (mix === 'cover') return cover;
       const sum = new Float32Array(all);
       for (const [name, strength] of mix) halves(join(p.from, `${name}.f16`)).forEach((v, k) => (sum[k] = sum[k]! + strength * Math.max(0, v)));
-      return bled(heal(sum).map((v) => Math.sqrt(Math.min(1, v / most))), 1, wide, high, known, 8);
+      return bled(heal(sum).map((v) => rooted(v, most)), 1, wide, high, known, 8);
     });
     three(kind, (k, c) => byte(lights[c]![k]!));
   }
-  const deep = Float32Array.from(depth, (d, k) => (cover[k]! < 0.02 ? 65535 : coded(d, p.reach)));
-  three('place', (k, c) => (c === 0 ? deep[k]! >> 8 : c === 1 ? deep[k]! & 255 : byte(soft[k]!)));
+  // Where a leaf fills less than half of a point Blender says how far away nothing is.
+  const bare = Float32Array.from(depth, (d, k) => (cover[k]! < 0.02 || (p.carry && d > 1e9) ? 0 : d));
+  const deep = carriedOn(bare, wide, high, p.carry ?? 0).map((d) => (d > 0 ? coded(d, p.reach) : 65535));
+  const { beside } = p;
+  const third = beside ? bled(halves(join(p.from, `${beside.light}.f16`)).map((v) => rooted(v, beside.most)), 1, wide, high, known, 8) : soft;
+  three('place', (k, c) => (c === 0 ? deep[k]! >> 8 : c === 1 ? deep[k]! & 255 : byte(third[k]!)));
 
   // Half as large, the nearest of four points: how far away things are for the eye that moves past them.
   const [w, h] = [wide / 2, Math.floor(high / 2)];

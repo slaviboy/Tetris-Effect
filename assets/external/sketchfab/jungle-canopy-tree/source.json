@@ -1,0 +1,25 @@
+{
+  "uid": "b760147faadf41eabb2bb6cb85274d8a",
+  "name": "Jungle Tree",
+  "page": "https://sketchfab.com/3d-models/jungle-tree-b760147faadf41eabb2bb6cb85274d8a",
+  "author": {
+    "name": "gelmi.com.br",
+    "username": "rodrigogelmi",
+    "profile": "https://sketchfab.com/rodrigogelmi"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Jungle Tree\" by gelmi.com.br (https://sketchfab.com/3d-models/jungle-tree-b760147faadf41eabb2bb6cb85274d8a), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 124671,
+  "vertices": 145576,
+  "animations": 0,
+  "files": [
+    {
+      "path": "jungle-canopy-tree.gltf.zip",
+      "md5": "1e9d38bba32e451f2eeaea93b94ee778",
+      "size": 16062988,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

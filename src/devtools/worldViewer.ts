@@ -183,13 +183,13 @@ const viewer: Viewer = {
     // The light follows the run over seconds; a still picture starts where it would have settled.
     (render.environments as unknown as { daylight: number }).daylight = daylightTarget(next.progress ?? 1, next.progress !== null);
   },
-  async advance(seconds, hz = 30) {
+  async advance(seconds, hz = 30, every = false) {
     const steps = Math.max(1, Math.round(seconds * hz));
     const nextFrame = (): Promise<unknown> => new Promise((r) => requestAnimationFrame(r));
     for (let i = 0; i < steps; i++) {
       // three.js draws the scene once per browser frame: the steps in between only move the world,
       // and the last one always gets a frame of its own, so that the picture is of this moment.
-      if (i === steps - 1) await nextFrame();
+      if (every || i === steps - 1) await nextFrame();
       const t = performance.now();
       frame(1 / hz);
       lastFrameMs = performance.now() - t;

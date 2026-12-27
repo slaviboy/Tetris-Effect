@@ -1391,419 +1391,191 @@
  "lost-kingdom": {
   "layers": [
    {
+    "id": "air",
+    "type": "kingdomAir"
+   },
+   {
     "id": "sky",
-    "type": "sky"
+    "type": "kingdomSky"
    },
    {
-    "id": "ruins",
-    "type": "lostKingdomRuins"
+    "id": "gate",
+    "type": "kingdomGate"
    },
    {
-    "id": "undergrowth",
-    "type": "jungleFoliage"
+    "id": "pool",
+    "type": "kingdomPool"
    },
    {
-    "id": "waterfall",
-    "type": "jungleWaterfall"
+    "id": "fall",
+    "type": "kingdomFall"
    },
    {
-    "id": "lianas",
-    "type": "lianas"
-   },
-   {
-    "id": "shafts",
-    "type": "sunShafts"
-   },
-   {
-    "id": "mist-pool",
-    "type": "clouds"
-   },
-   {
-    "id": "haze",
-    "type": "horizonHaze"
-   },
-   {
-    "id": "relief",
-    "type": "model"
-   },
-   {
-    "id": "macaws",
-    "type": "model"
+    "id": "fliers",
+    "type": "kingdomFliers"
    },
    {
     "id": "jaguar",
-    "type": "model"
+    "type": "kingdomJaguar"
    },
    {
-    "id": "quetzals",
-    "type": "model"
-   },
-   {
-    "id": "macaw-near",
-    "type": "model"
-   },
-   {
-    "id": "toucan",
-    "type": "model"
-   },
-   {
-    "id": "hummingbirds",
-    "type": "model"
-   },
-   {
-    "id": "butterflies",
-    "type": "model"
-   },
-   {
-    "id": "butterflies-small",
-    "type": "model"
-   },
-   {
-    "id": "pollen",
-    "type": "particles"
-   },
-   {
-    "id": "leaves",
-    "type": "particles"
+    "id": "flies",
+    "type": "kingdomFlies"
    }
   ],
   "targets": [
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "glow",
+    "layer": "air",
+    "type": "kingdomAir",
+    "target": "jade",
     "cls": "light"
    },
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
+    "layer": "air",
+    "type": "kingdomAir",
+    "target": "pour",
+    "cls": "motion"
    },
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
-    "cls": "none"
-   },
-   {
-    "layer": "ruins",
-    "type": "lostKingdomRuins",
-    "target": "glow",
-    "cls": "light"
-   },
-   {
-    "layer": "ruins",
-    "type": "lostKingdomRuins",
-    "target": "sun",
-    "cls": "none"
-   },
-   {
-    "layer": "ruins",
-    "type": "lostKingdomRuins",
-    "target": "sky",
-    "cls": "none"
-   },
-   {
-    "layer": "undergrowth",
-    "type": "jungleFoliage",
+    "layer": "air",
+    "type": "kingdomAir",
     "target": "wind",
     "cls": "motion"
    },
    {
-    "layer": "undergrowth",
-    "type": "jungleFoliage",
-    "target": "sun",
-    "cls": "none"
+    "layer": "air",
+    "type": "kingdomAir",
+    "target": "shafts",
+    "cls": "light"
    },
    {
-    "layer": "waterfall",
-    "type": "jungleWaterfall",
-    "target": "flow",
-    "cls": "motion"
+    "layer": "sky",
+    "type": "kingdomSky",
+    "target": "exposure",
+    "cls": "atmosphere"
    },
    {
-    "layer": "waterfall",
-    "type": "jungleWaterfall",
-    "target": "spray",
-    "cls": "none"
+    "layer": "sky",
+    "type": "kingdomSky",
+    "target": "cloud",
+    "cls": "atmosphere"
    },
    {
-    "layer": "lianas",
-    "type": "lianas",
+    "layer": "sky",
+    "type": "kingdomSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "gate",
+    "type": "kingdomGate",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "gate",
+    "type": "kingdomGate",
     "target": "sway",
     "cls": "motion"
    },
    {
-    "layer": "shafts",
-    "type": "sunShafts",
-    "target": "intensity",
+    "layer": "gate",
+    "type": "kingdomGate",
+    "target": "dance",
     "cls": "light"
    },
    {
-    "layer": "mist-pool",
-    "type": "clouds",
-    "target": "opacity",
+    "layer": "gate",
+    "type": "kingdomGate",
+    "target": "glitter",
+    "cls": "motion"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "waves",
+    "cls": "motion"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "ripples",
+    "cls": "motion"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "mirror",
+    "cls": "light"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "lines",
+    "cls": "light"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "foam",
+    "cls": "particles"
+   },
+   {
+    "layer": "pool",
+    "type": "kingdomPool",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "fall",
+    "type": "kingdomFall",
+    "target": "light",
+    "cls": "light"
+   },
+   {
+    "layer": "fall",
+    "type": "kingdomFall",
+    "target": "mist",
     "cls": "atmosphere"
    },
    {
-    "layer": "haze",
-    "type": "horizonHaze",
-    "target": "density",
-    "cls": "atmosphere"
+    "layer": "fall",
+    "type": "kingdomFall",
+    "target": "thick",
+    "cls": "particles"
    },
    {
-    "layer": "relief",
-    "type": "model",
+    "layer": "fliers",
+    "type": "kingdomFliers",
     "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "relief",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "relief",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "macaws",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "macaws",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "macaws",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "jaguar",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "jaguar",
-    "type": "model",
-    "target": "pace",
     "cls": "creatures"
    },
    {
     "layer": "jaguar",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "quetzals",
-    "type": "model",
+    "type": "kingdomJaguar",
     "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "quetzals",
-    "type": "model",
-    "target": "pace",
     "cls": "creatures"
    },
    {
-    "layer": "quetzals",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "macaw-near",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "macaw-near",
-    "type": "model",
-    "target": "pace",
+    "layer": "jaguar",
+    "type": "kingdomJaguar",
+    "target": "eyes",
     "cls": "creatures"
    },
    {
-    "layer": "macaw-near",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "toucan",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "toucan",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "toucan",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "hummingbirds",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "hummingbirds",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "hummingbirds",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "butterflies",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "butterflies",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "butterflies",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "butterflies-small",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "butterflies-small",
-    "type": "model",
-    "target": "pace",
-    "cls": "creatures"
-   },
-   {
-    "layer": "butterflies-small",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
+    "layer": "flies",
+    "type": "kingdomFlies",
     "target": "brightness",
     "cls": "particles"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "pollen",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "brightness",
-    "cls": "particles"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "speed",
-    "cls": "motion"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "leaves",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
    }
   ],
-  "events": [
-   "clear>=4 -> quetzals.pass",
-   "b2b -> quetzals.pass",
-   "combo>=4 -> macaws.burst"
-  ],
+  "events": [],
   "warnings": []
  },
  "celestial-drift": {

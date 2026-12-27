@@ -1,0 +1,25 @@
+{
+  "uid": "09e13d6ea140493a8ce7494c15d1d747",
+  "name": "Jungle Tree Roots",
+  "page": "https://sketchfab.com/3d-models/jungle-tree-roots-09e13d6ea140493a8ce7494c15d1d747",
+  "author": {
+    "name": "stuff scanner",
+    "username": "boypuff",
+    "profile": "https://sketchfab.com/boypuff"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Jungle Tree Roots\" by stuff scanner (https://sketchfab.com/3d-models/jungle-tree-roots-09e13d6ea140493a8ce7494c15d1d747), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 433171,
+  "vertices": 232599,
+  "animations": 0,
+  "files": [
+    {
+      "path": "jungle-tree-roots.gltf.zip",
+      "md5": "3d8cc2f2750141ed39dfbc16b3afa1c3",
+      "size": 27536257,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

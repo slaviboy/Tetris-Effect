@@ -1,0 +1,25 @@
+{
+  "uid": "4adf9301069143ba8a855a451dc5b476",
+  "name": "Hanging Plants Pack (LODs, game-ready)",
+  "page": "https://sketchfab.com/3d-models/hanging-plants-pack-lods-game-ready-4adf9301069143ba8a855a451dc5b476",
+  "author": {
+    "name": "LOLIPOP",
+    "username": "lolipop_1707",
+    "profile": "https://sketchfab.com/lolipop_1707"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Hanging Plants Pack (LODs, game-ready)\" by LOLIPOP (https://sketchfab.com/3d-models/hanging-plants-pack-lods-game-ready-4adf9301069143ba8a855a451dc5b476), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 154402,
+  "vertices": 198318,
+  "animations": 0,
+  "files": [
+    {
+      "path": "hanging-plants.gltf.zip",
+      "md5": "1d38468995fe91b8c017e91bef2a1190",
+      "size": 21253314,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

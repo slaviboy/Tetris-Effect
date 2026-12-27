@@ -1,0 +1,25 @@
+{
+  "uid": "39dbfec2555e4adcbffeed928ffbe8f2",
+  "name": "El Castillo Carved Frieze - Xunantunich, Belize",
+  "page": "https://sketchfab.com/3d-models/el-castillo-carved-frieze-xunantunich-belize-39dbfec2555e4adcbffeed928ffbe8f2",
+  "author": {
+    "name": "gregory_lepere",
+    "username": "gregory_lepere",
+    "profile": "https://sketchfab.com/gregory_lepere"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"El Castillo Carved Frieze - Xunantunich, Belize\" by gregory_lepere (https://sketchfab.com/3d-models/el-castillo-carved-frieze-xunantunich-belize-39dbfec2555e4adcbffeed928ffbe8f2), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 299999,
+  "vertices": 157458,
+  "animations": 0,
+  "files": [
+    {
+      "path": "xunantunich-frieze.gltf.zip",
+      "md5": "43f23bfbfe8556c35133fc109bdbf558",
+      "size": 24904854,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

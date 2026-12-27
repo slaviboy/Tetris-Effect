@@ -1,4 +1,4 @@
-"""The Lost Kingdom: an original Classic Maya ceremonial centre reclaimed by rainforest (Blender 5.x, headless).
+"""The first Lost Kingdom, until December 2026 (no longer used: the level is built by scripts/build-kingdom.ts now): an original Classic Maya ceremonial centre reclaimed by rainforest (Blender 5.x, headless).
 
     blender -b --factory-startup --python-exit-code 1 --python assets/blender/scripts/lost_kingdom.py -- \
         [--preview out.png] [--bake] [--samples 64] [--scale 0.5]

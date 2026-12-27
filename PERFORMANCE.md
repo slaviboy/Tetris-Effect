@@ -255,6 +255,19 @@ Measured with `node scripts/perf.ts --quick --stages christmas-eve --settle 5000
 
 About 0.7 million triangles in 74 to 82 draw calls: the great tree with its needles, the woods and the four deer are most of it; the flakes are single points of light. Not measured: the Low and Medium presets, the sleigh in flight with its trail, the light of a QUAD.
 
+## The Lost Kingdom, rebuilt — 2026-12-27
+
+Measured with `node scripts/perf.ts --quick --stages lost-kingdom --settle 5000 --seconds 4` at `--progress 0.02` (night: the waves, the fall, fireflies, the light in the old rooms) and `--progress 1` (afternoon: the same water with the sun in it, butterflies), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-27T02-45-00-423Z.json` and `perf-2026-12-27T02-46-41-479Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 341 (7.1) · 1.3 | 360 (4.1) · 1.8 | 180 (6.5) · 3.4 | 175 (8.4) · 4.4 |
+| Night | WebGL 2 | 200 (6.0) | 162 (7.4) | 115 (9.9) | 98 (12.0) |
+| Afternoon | WebGPU | 408 (3.3) · 1.3 | 347 (3.9) · 1.9 | 194 (6.1) · 3.3 | 185 (6.1) · 4.4 |
+| Afternoon | WebGL 2 | 222 (5.3) | 204 (5.4) | 121 (9.9) | 115 (11.4) |
+
+376,000 to 483,000 triangles in 54 to 69 draw calls. The place, its wood and the picture of it that stands in the pool are three pictures, worked out beforehand one light at a time; what is worked out live are the waves (a picture of 1024 by 608 cells, up to sixty times a second), the strips and drops of the fall, and the animals. Not measured: the Low and Medium presets, all bats at once.
+
 ## Crane Castle, the ninja on the roof — 2026-12-27
 
 Measured with `node scripts/perf.ts --quick --stages crane-castle --settle 5000 --seconds 4` at `--progress 0.02` (night: moon, lanterns and fires, the guard's flame, ninja and smoke for every line) and `--progress 1` (morning: the sun, the shadows of clouds, the same ninja), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T23-05-33-920Z.json` and `perf-2026-12-26T23-07-09-607Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
@@ -453,7 +466,7 @@ Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
 | Red Horizon | 224 (6.9) · 3.0 | 176 (7.8) · 4.1 | 152, 158 |
 | The Abyss | 350 (4.3) · 1.6 | 314 (3.8) · 2.4 | 52, 57 |
 | The Last Frontier | 103 (12.4) · 5.9 | 112 (12.2) · 6.0 | 1228, 1230 |
-| The Lost Kingdom | 190 (5.6) · 4.2 | 200 (6.0) · 3.9 | 106, 108 |
+| The Lost Kingdom (as it was then) | 190 (5.6) · 4.2 | 200 (6.0) · 3.9 | 106, 108 |
 | The Veil | 121 (8.9) · 6.9 | 84 (13.2) · 9.9 | 166, 174 |
 | The Warden's Spire | 195 (6.0) · 3.9 | 167 (6.5) · 5.1 | 78, 83 |
 | The Web | 309 (4.7) · 1.8 | 301 (4.9) · 2.5 | 223, 228 |

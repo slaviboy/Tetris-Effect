@@ -1,0 +1,25 @@
+{
+  "uid": "da26bdf035314c2eb02608948f84499f",
+  "name": "Copan Altar Q",
+  "page": "https://sketchfab.com/3d-models/copan-altar-q-da26bdf035314c2eb02608948f84499f",
+  "author": {
+    "name": "rmark",
+    "username": "rmark",
+    "profile": "https://sketchfab.com/rmark"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Copan Altar Q\" by rmark (https://sketchfab.com/3d-models/copan-altar-q-da26bdf035314c2eb02608948f84499f), CC Attribution",
+  "downloaded": "2026-12-27",
+  "faces": 288579,
+  "vertices": 145379,
+  "animations": 0,
+  "files": [
+    {
+      "path": "copan-altar-q.gltf.zip",
+      "md5": "8c537f88253dd63a7dd05cfdee368052",
+      "size": 20282912,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

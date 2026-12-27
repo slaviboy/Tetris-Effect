@@ -18,29 +18,29 @@
     1830.7338953018188,
     1003.8918256759644
   ],
-  "resolution": "1k",
+  "resolution": "2k",
   "format": "glTF 2.0 (.gltf + .bin + JPEG textures)",
-  "gltf": "boulder_01_1k.gltf",
-  "gltfUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf",
+  "gltf": "boulder_01_2k.gltf",
+  "gltfUrl": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/boulder_01/boulder_01_2k.gltf",
   "filesHash": "83e2b16d6a089f8077d3eebe0462615c2ba0e7f6",
   "files": [
     {
-      "path": "boulder_01_1k.gltf",
-      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/boulder_01/boulder_01_1k.gltf",
+      "path": "boulder_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/boulder_01/boulder_01_2k.gltf",
       "size": 2773,
-      "md5": "26e2eef4a1f68c9557c65cd375b21d6c"
+      "md5": "3ef4b3c88c898e12b096eeb40f1edbb9"
     },
     {
-      "path": "textures/boulder_01_arm_1k.jpg",
-      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_arm_1k.jpg",
-      "size": 659386,
-      "md5": "d632159982cc3121ed3d69b89a122146"
+      "path": "textures/boulder_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_nor_gl_2k.jpg",
+      "size": 4649207,
+      "md5": "73ee1783fca7605fd454f0af3e5b85fa"
     },
     {
-      "path": "textures/boulder_01_diff_1k.jpg",
-      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_diff_1k.jpg",
-      "size": 987467,
-      "md5": "25f8a843f13369d56d37f49db05ea8c3"
+      "path": "textures/boulder_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_diff_2k.jpg",
+      "size": 3672483,
+      "md5": "63571077317c9a2d1db95894e0268a07"
     },
     {
       "path": "boulder_01.bin",
@@ -49,12 +49,12 @@
       "md5": "27a19fa031d8b4c3a09261f19c444dc5"
     },
     {
-      "path": "textures/boulder_01_nor_gl_1k.jpg",
-      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/boulder_01/boulder_01_nor_gl_1k.jpg",
-      "size": 1183552,
-      "md5": "0c4da644d901144b53e4fe2446f3c389"
+      "path": "textures/boulder_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/boulder_01/boulder_01_arm_2k.jpg",
+      "size": 2273068,
+      "md5": "94c796dfd73f72b11e557cb2c05ff51e"
     }
   ],
   "alphaMaps": {},
-  "downloaded": "2026-11-03"
+  "downloaded": "2026-12-27"
 }

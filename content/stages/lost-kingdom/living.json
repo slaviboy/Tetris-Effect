@@ -1,172 +1,54 @@
 {
   "schemaVersion": 1,
-  "description": "Maya: the bass thickens the jungle haze, the mids sway the vines and undergrowth, the treble lights pollen, sections move the sun shafts, and drops wake the old glow in the ruins.",
+  "description": "The old city hears the music. The light behind its masks breathes on the great swells, the stream pours more strongly with the bass and throws up more mist, the leaves move as much as the piece does, and the lines of light on the water shimmer with its high notes. When the music breaks out, a wave of light runs through the fireflies and the rooms of the gate wake; at a new part a kingfisher dives into the pool, or a bat drinks from it at night, and in the quiet parts the jaguar stretches. The quetzals come for four lines at once and for nothing else.",
+  "classes": {
+    "air.jade": "light",
+    "air.pour": "motion",
+    "air.wind": "motion",
+    "air.shafts": "light",
+    "sky.exposure": "atmosphere",
+    "sky.cloud": "atmosphere",
+    "sky.starlight": "light",
+    "gate.exposure": "light",
+    "gate.sway": "motion",
+    "gate.dance": "light",
+    "gate.glitter": "motion",
+    "pool.exposure": "light",
+    "pool.waves": "motion",
+    "pool.ripples": "motion",
+    "pool.mirror": "light",
+    "pool.lines": "light",
+    "pool.foam": "particles",
+    "pool.glow": "light",
+    "fall.light": "light",
+    "fall.mist": "atmosphere",
+    "fall.thick": "particles",
+    "fliers.brightness": "creatures",
+    "jaguar.brightness": "creatures",
+    "jaguar.eyes": "creatures",
+    "flies.brightness": "particles"
+  },
   "music": [
-    {
-      "layer": "haze",
-      "target": "density",
-      "drive": "body",
-      "amount": 0.168,
-      "role": "large"
-    },
-    {
-      "layer": "waterfall",
-      "target": "flow",
-      "drive": "swell",
-      "amount": 0.14,
-      "role": "large"
-    },
-    {
-      "layer": "undergrowth",
-      "target": "wind",
-      "drive": "motion",
-      "amount": 0.3,
-      "role": "mid"
-    },
-    {
-      "layer": "lianas",
-      "target": "sway",
-      "drive": "motion",
-      "amount": 0.3,
-      "role": "mid"
-    },
-    {
-      "layer": "pollen",
-      "target": "brightness",
-      "drive": "detail",
-      "amount": 0.4,
-      "role": "fine"
-    },
-    {
-      "layer": "leaves",
-      "target": "turbulence",
-      "drive": "flux",
-      "amount": 0.3,
-      "role": "mid"
-    },
-    {
-      "layer": "shafts",
-      "target": "intensity",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "ruins",
-      "target": "glow",
-      "drive": "tension",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "leaves",
-      "target": "brightness",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "leaves",
-      "target": "density",
-      "drive": "calm",
-      "amount": -0.35,
-      "role": "section",
-      "note": "fewer in calm passages"
-    },
-    {
-      "layer": "pollen",
-      "target": "brightness",
-      "drive": "intensity",
-      "amount": 0.3,
-      "role": "section"
-    },
-    {
-      "layer": "pollen",
-      "target": "density",
-      "drive": "calm",
-      "amount": -0.35,
-      "role": "section",
-      "note": "fewer in calm passages"
-    },
-    {
-      "layer": "sky",
-      "target": "glow",
-      "drive": "intensity",
-      "amount": 0.2,
-      "role": "section"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "intensity",
-      "amount": 0.14,
-      "role": "section",
-      "note": "the panorama follows the sections"
-    },
-    {
-      "layer": "sky",
-      "target": "exposure",
-      "drive": "swell",
-      "amount": 0.04,
-      "role": "large"
-    }
+    { "layer": "air", "target": "jade", "drive": "swell", "amount": 0.45, "role": "large" },
+    { "layer": "air", "target": "jade", "drive": "beat", "amount": 0.08, "role": "beat" },
+    { "layer": "air", "target": "pour", "drive": "body", "amount": 0.14, "role": "large" },
+    { "layer": "fall", "target": "mist", "drive": "body", "amount": 0.3, "role": "large" },
+    { "layer": "air", "target": "wind", "drive": "motion", "amount": 0.55, "role": "mid" },
+    { "layer": "pool", "target": "ripples", "drive": "motion", "amount": 0.3, "role": "mid" },
+    { "layer": "pool", "target": "lines", "drive": "shimmer", "amount": 0.45, "role": "fine" },
+    { "layer": "gate", "target": "dance", "drive": "shimmer", "amount": 0.6, "role": "fine" },
+    { "layer": "gate", "target": "glitter", "drive": "detail", "amount": 0.6, "role": "fine" },
+    { "layer": "flies", "target": "brightness", "drive": "detail", "amount": 0.5, "role": "fine" },
+    { "layer": "flies", "target": "brightness", "drive": "intensity", "amount": 0.3, "role": "section" },
+    { "layer": "air", "target": "shafts", "drive": "intensity", "amount": 0.25, "role": "section" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.5, "role": "fine" },
+    { "layer": "sky", "target": "cloud", "drive": "intensity", "amount": 0.15, "role": "section" }
   ],
   "events": [
-    {
-      "layer": "ruins",
-      "on": "music:drop",
-      "action": "pulse",
-      "quantize": "bar",
-      "cooldown": 40,
-      "params": {
-        "target": "glow",
-        "amount": 0.8,
-        "attack": 2,
-        "hold": 5,
-        "release": 8
-      }
-    },
-    {
-      "layer": "sky",
-      "on": "music:drop",
-      "action": "wave",
-      "quantize": "bar",
-      "cooldown": 45,
-      "params": {
-        "strength": 0.4
-      }
-    },
-    {
-      "layer": "quetzals",
-      "on": "ambient",
-      "every": [
-        45,
-        90
-      ],
-      "action": "pass",
-      "quantize": "bar",
-      "cooldown": 20,
-      "params": {},
-      "weight": 2,
-      "vary": 0.25,
-      "group": "fauna"
-    },
-    {
-      "layer": "macaws",
-      "on": "ambient",
-      "every": [
-        45,
-        90
-      ],
-      "action": "burst",
-      "quantize": "bar",
-      "cooldown": 20,
-      "params": {
-        "strength": 0.5
-      },
-      "weight": 1,
-      "vary": 0.25,
-      "group": "fauna"
-    }
+    { "layer": "air", "on": "music:drop", "action": "burst", "params": { "strength": 1 }, "quantize": "bar", "cooldown": 20 },
+    { "layer": "air", "on": "music:drop", "action": "pass", "params": { "strength": 0.8 }, "quantize": "bar", "cooldown": 20 },
+    { "layer": "fliers", "on": "music:section", "action": "pass", "params": { "who": "water" }, "quantize": "bar", "cooldown": 24 },
+    { "layer": "fliers", "on": "ambient", "every": [28, 60], "action": "pass", "params": { "who": "water" }, "cooldown": 20 },
+    { "layer": "jaguar", "on": "music:calm", "action": "clip", "params": { "what": "stretch" }, "cooldown": 45 }
   ]
 }

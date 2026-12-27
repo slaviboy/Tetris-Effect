@@ -319,6 +319,7 @@ How to read the Evidence column:
 | 10 Neon city | Future Nights (`future-nights`) | Streets and skyline (city component), wet street, traffic, rain and splashes | Drones | `neonGlass` / glitch slice / digital | Done / Manual check |
 | Extra | Luminous Tide, Folded Sky | Night ocean; paper world | Paper cranes in Folded Sky only | `pearlGlass`, `washiSheet` | Done / Manual check |
 | Extra | Ember Foundry (`ember-foundry`) | An old forge in a scanned timber hall, lit by its fires alone: a steam hammer that strikes on the beat, a furnace of eight fires, hot iron, sparks and smoke; moonlight, then the morning sun through the great door | None; the hammer is what moves | `litGlass` / ignite and quench / embers | Done / Manual check |
+| Extra | The Lost Kingdom (`lost-kingdom`) | A stream comes through the gate of a Maya city, falls over a carved wall and into a pool whose waves are worked out live; the painted temple Rosalila over the wood, a stela and an altar out of scans; from the night the Maya calendar came round (20 December 2012), with Venus and then the sun in the gate, to the next afternoon | A jaguar on the altar, quetzals (by day) or bats (at night) out of the gate for a QUAD, a kingfisher that dives, blue morphos, fireflies | `litGlass` / jade awakening / leaves | Done / Manual check |
 
 ### Systems
 
