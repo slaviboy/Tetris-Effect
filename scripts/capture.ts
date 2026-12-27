@@ -2,7 +2,7 @@
  * What the scripts that photograph the game share (thumbnails.ts, readme-shots.ts): the server of the
  * test build, a Chrome with the real GPU, and a clock that only moves when the script says so.
  */
-import { chromium, type Browser, type Page } from '@playwright/test';
+import { chromium, type Browser, type BrowserContextOptions, type Page } from '@playwright/test';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -75,13 +75,14 @@ const takeClock = (): void => {
   };
 };
 
-/** The game as far as its main menu, in a page of its own, with `live` to let that many of its seconds pass. */
-export async function openGame(browser: Browser, port: string, viewport: { width: number; height: number }): Promise<{ page: Page; live: (seconds: number) => Promise<void> }> {
-  const page = await browser.newPage({ viewport });
+/** The game as far as its main menu, in a page of its own, with `live` to let that many of its seconds pass. `device` makes it a phone. */
+export async function openGame(browser: Browser, port: string, viewport: { width: number; height: number }, device: BrowserContextOptions = {}): Promise<{ page: Page; live: (seconds: number) => Promise<void> }> {
+  const page = await browser.newPage({ viewport, ...device });
   await page.addInitScript(takeClock);
   const live = (seconds: number): Promise<void> => page.evaluate((s) => (window as unknown as ClockedPage).__live(s), seconds);
   await page.goto(`http://localhost:${port}/`);
-  await page.getByTestId('boot-start').click();
+  const start = page.getByTestId('boot-start');
+  await (device.hasTouch ? start.tap() : start.click());
   await live(2);
   await page.getByTestId('main-menu').waitFor();
   return { page, live };

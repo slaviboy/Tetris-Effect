@@ -1,6 +1,6 @@
 # Tetris Effect
 
-A personal 3D, music-reactive falling-block puzzle game for the browser, made to be played daily on one PC. It carries the name of the commercial game it was inspired by and nothing else of it: worlds, music, sounds, blocks and code are its own. It stays private. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser; only Christmas Eve plays old carols, in settings of our own, one track of Morning on Mars is built on a rhythm and three notes by Gustav Holst, one of Eternal City on the song of Seikilos, the oldest one that has come down whole, one of Dawn Patrol sets a song of 1868, two of Open Arms set a march by Chiquinha Gonzaga (1899) and a tango by Ernesto Nazareth (1909), one of Ten Thousand Li the old song of Meng Jiangnü, who wept until the Great Wall fell down, and one of Crane Castle Rentarō Taki's "Kōjō no Tsuki" (1901), about the moon over a ruined castle. There are no recorded stems and no DAW projects. The modes are **Voyage** (the campaign, which travels through the worlds mid-game), **Marathon**, **Sprint**, **Ultra**, **Zen** and **Practice**. There are 47 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
+A personal 3D, music-reactive falling-block puzzle game for the browser, made to be played daily on one PC. It carries the name of the commercial game it was inspired by and nothing else of it: worlds, music, sounds, blocks and code are its own. It stays private. The gameplay is guideline-style play with the seven standard tetrominoes, SRS rotation with wall kicks, a 7-bag randomiser, hold, next queue and lock delay. Around the playfield, each world has its own 3D environment, block material, particles, creatures, music and sound design. The music is original and synthesised live in the browser; only Christmas Eve plays old carols, in settings of our own, one track of Morning on Mars is built on a rhythm and three notes by Gustav Holst, one of Eternal City on the song of Seikilos, the oldest one that has come down whole, one of Dawn Patrol sets a song of 1868, two of Open Arms set a march by Chiquinha Gonzaga (1899) and a tango by Ernesto Nazareth (1909), one of Ten Thousand Li the old song of Meng Jiangnü, who wept until the Great Wall fell down, and one of Crane Castle Rentarō Taki's "Kōjō no Tsuki" (1901), about the moon over a ruined castle. There are no recorded stems and no DAW projects. There are 41 [modes](#modes), from Marathon and Sprint to bombs, soft blocks and a well that stands on its head, a new challenge every day, and a workshop for modes of your own. There are 47 worlds, one folder each under `content/stages/`. Folded Sky is one of them: a content-only world added to prove the content system can grow without engine changes. Optional immersive VR runs through WebXR.
 
 Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with automatic WebGL 2 fallback, materials in TSL), Web Audio, Zustand, zod, idb (IndexedDB), Vitest and Playwright.
 
@@ -25,7 +25,17 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 | ![Ten Thousand Li: signal fires on the watchtowers of the Great Wall by night, from tower to tower to the far ridge](docs/screenshots/ten-thousand-li.jpg)<br>Ten Thousand Li, just after four rows cleared | ![Crane Castle: ninja on the roof of a Japanese castle, one of them leaping before the full moon, and a samurai beside his fire in front of cherry trees in blossom](docs/screenshots/crane-castle.jpg)<br>Crane Castle, just after four rows cleared |
 | ![Choosing one of the 47 worlds from picture cards, the one in focus large beside them](docs/screenshots/worlds.jpg)<br>Choosing one of the 47 worlds | ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu |
 
-`npm run content:readme` takes them again.
+Some of the modes, and what goes with them:
+
+| | |
+|---|---|
+| ![The mode screen: a card for each mode, and beside them a well in which the mode in focus plays itself](docs/screenshots/modes.jpg)<br>Choosing a mode | ![Bomb: four rows clear, and the three bombs in them take a round, a cross and a square of blocks along](docs/screenshots/mode-bomb.jpg)<br>Bomb |
+| ![Gravity Flip: the stack has fallen to the top of the well, and pieces rise to it from below](docs/screenshots/mode-gravityFlip.jpg)<br>Gravity Flip | ![Darkness: only a small light around the falling piece shows the stack](docs/screenshots/mode-darkness.jpg)<br>Darkness |
+| ![Making a mode: modifiers to switch on, and beside them the well that plays what has been put together](docs/screenshots/mode-maker.jpg)<br>Making a mode | ![The progress screen: level, goals for today and what is nearest](docs/screenshots/progress.jpg)<br>Progress |
+
+<img src="docs/screenshots/phone-marathon.jpg" width="240" alt="The game on a phone held upright, with the next pieces in a row above the well"> The same game on a phone.
+
+`npm run content:readme` takes all these pictures again.
 
 ## Requirements
 
@@ -87,11 +97,33 @@ All three ports use `strictPort`. If a port is taken, the server refuses to star
 | `perf` | Performance matrix (`scripts/perf.ts`): plays Zen with the AI across resolutions, presets, backends and stages, and writes `perf-results/perf-*.json`. Needs a test build. See [PERFORMANCE.md](PERFORMANCE.md). |
 | `assets:blender` | Runs the Blender generators headless and optimises the GLBs into `content/` (meshopt geometry, WebP textures). Needs Blender 5.2. |
 | `content:thumbnails` | Photographs each world as it looks in play for the menus, into `content/stages/<id>/previews/`. Run it again when a world's look changes. |
-| `content:readme` | Takes the pictures of this README again, into `docs/screenshots/`: a real game in fifteen worlds, played by the built-in player, and two menus. Needs a test build. |
+| `content:readme` | Takes the pictures of this README again, into `docs/screenshots/`: real games in many worlds and some modes, played by the built-in player, the menus, and the game on a phone. Needs a test build. |
 | `content:shots` | Captures acceptance screenshots of every world (default output `docs/acceptance/`). |
 | `audio:encode` | Encodes WAV masters from `assets/audio/` into Ogg Opus in `content/stages/<id>/music/`. Needs ffmpeg. |
 
 To run one test file: `npx vitest run src/game/core/engine.test.ts`, or `npx playwright test e2e/smoke.spec.ts`.
+
+## Modes
+
+**Play** in the main menu shows a card for every mode, in tabs, and beside the cards a well in which the mode in focus plays itself. Every mode has a world it is at home in and settings of its own, such as its length, the speed, power-ups or which way the keys go in a well that is turned. The world can be swapped for any other. Each combination of settings has its own high scores, with replays.
+
+| Tab | Modes |
+|---|---|
+| Today | The **daily challenge**, one for the whole day, and **random challenges**: each has a code of five letters and digits, and whoever types it in gets the same one |
+| My modes | What you put together yourself |
+| Classic | **Marathon**, **Sprint**, **Ultra**, **Endless**, **Time Attack** (every task buys you time), **High Score** (so many pieces and no more). **Voyage**, the journey through the worlds, has its own entry in the main menu |
+| Relax | **Zen** and **Practice**, which never end, **Jelly** (soft blocks that sink into the gaps), **Floating** (pieces like balloons) |
+| Challenge | **Master** (pieces are down before you blink), **Narrow Well**, **Survival** (rows come up from below), **Countdown** (blocks with time inside), **Target Hunt**, **Purification** (an infection that spreads), **Combo**, **Challenge** (fifteen tasks), **Perfect Clear** (puzzles that end with an empty well), **Colour Challenge**, **Shape Challenge** |
+| Chaos | **Mystery** (a surprise every few pieces), **Upside-Down**, **Mirror**, **Gravity Flip**, **Bomb**, **Double Trouble** (two pieces at once) |
+| Experimental | **Invisible**, **Darkness**, **Giant**, **Tiny**, **Earthquake**, **Slippery**, **Sticky**, **Speed Burst**, **Rotating Board**, **Randomizer**, **Reverse Queue**, **Chain Reaction**, **Unstable Stack** |
+
+**Modes of your own:** choose any of 27 modifiers and how strong each of them is, the size of the well, the pieces that come, the speed, the goal or time limit, the power-ups, the world and the blocks. The well beside it plays what you have so far. They are saved with your settings and have their own high scores.
+
+**Power-ups:** a mode that has them takes three of nine along: slow motion, freeze, bomb, line cleaner, shuffle, gravity control, shield, double points and clear screen. Clearing lines fills the energy that they cost, and each needs a while before it can be used again. Games with power-ups have score tables of their own.
+
+**Progress** (main menu): every game brings points for your level. There are 70 achievements, at least one for each mode, three small goals a day, and statistics for every mode. Levels and achievements open extras: ten block designs and eight sets of colours for the menus. Worlds, modes and all other blocks are open from the start, and **Settings → Interface → Open all extras** opens the extras too.
+
+A guide for changing modes or adding one is in [docs/game-modes/GAME_MODES.md](docs/game-modes/GAME_MODES.md).
 
 ## Controls
 
@@ -106,6 +138,7 @@ All gameplay controls can be rebound in **Settings → Controls** (keyboard and 
 | Rotate counter-clockwise | Z, Left Ctrl | Circle / B, Square / X | Left trigger |
 | Rotate 180° (off until enabled in Gameplay settings) | A | Triangle / Y | unbound |
 | Hold | C, Left Shift | L1 / LB, R1 / RB | Either grip |
+| Power-ups 1, 2 and 3 (in modes that have them) | 1, 2, 3 or Q, W, E | L2 / LT, R2 / RT, either stick pressed | Right B, right thumbstick press, left thumbstick up |
 | Pause | Esc, P | Options / Menu | Left Y, left thumbstick press |
 | Practice: undo | Backspace | Create / View | Left X |
 | Practice: reset board | R | unbound | unbound |
@@ -121,6 +154,8 @@ Menu navigation also uses fixed controls:
 Button names and glyphs follow the detected controller family (PlayStation, Xbox, generic), and you can override them per controller. Settings → Controller has a live button tester, a mapping wizard for non-standard pads, rumble test, dead zones and thresholds. It can also "Use only this controller" or ignore a pad, which helps when Steam Input or DS4Windows creates a duplicate.
 
 In play, the mouse wheel zooms the camera. With developer tools enabled (Settings → Data), F9 toggles the audio analysis dashboard. Every world and every Voyage area is open from the first launch: nothing has to be unlocked.
+
+**Touch:** phones and tablets are played with gestures anywhere on the screen: drag to move, tap to turn (on the left of the well the other way), pull down slowly to drop softly, flick down to drop, flick up to hold. **Settings → Touch** puts buttons under your thumbs instead, or both, and sets how fast a piece follows the finger. On a screen that is higher than wide, the held piece and the next ones are above the well.
 
 **Choosing a world:** picture cards, in tabs by theme (Q/E, L1/R1 or a click), beside a large view of the one in focus, whose music plays. Random picks another one. Settings → Interface → Choosing a world switches to a simple list, and Live worlds in the menus shows them moving in 3D instead of as pictures.
 
@@ -140,11 +175,11 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
   - http://localhost:4173 (preview and `Play.cmd`);
   - http://localhost:4174 (e2e);
   - every browser profile, including the `Play.cmd` Chrome profile.
-- **What is saved:** settings, world and Voyage completion records, lifetime statistics, high scores, replays and music files you add in the Music Room.
+- **What is saved:** settings and the modes and levels you made, world and Voyage completion records, your level, achievements and the statistics of every mode, high scores, replays and music files you add in the Music Room.
   - The newest 40 replays are kept, plus every replay attached to a high score.
   - The game asks the browser for persistent storage, so saves are not evicted automatically.
 - **Export and import:** **Settings → Data** can export a JSON save file and import one. Use it to back up a save or move it between origins and profiles. Settings saved by older versions are migrated on import.
-  - The export holds settings, progress, lifetime statistics, high scores and replays.
+  - The export holds settings with your own modes and levels, progress, lifetime statistics, high scores and replays.
   - It does **not** include music files you added in the Music Room.
 - **Reset:** Settings → Data can also erase progress or restore all settings.
 
@@ -152,7 +187,7 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
 
 | Folder | Contents |
 |---|---|
-| `src/` | The application. Main subsystems: `app` (`GameShell` orchestrator, session loop), `game` (deterministic engine: no DOM, three.js or audio), `rendering`, `audio`, `input`, `settings`, `stages`, `storage`, `sdk` (the public Content SDK), `ui` (React), `xr` (WebXR). Unit tests sit next to the modules they test. |
+| `src/` | The application. Main subsystems: `app` (`GameShell` orchestrator, session loop), `game` (deterministic engine with its modes and modifiers: no DOM, three.js or audio), `progress` (points, levels, achievements and goals, as plain data), `rendering`, `audio`, `input`, `settings`, `stages`, `storage`, `sdk` (the public Content SDK), `ui` (React), `xr` (WebXR). Unit tests sit next to the modules they test. |
 | `content/` | Game content, loaded only through the Content SDK. `stages/<id>/` holds one world each (manifest, music compositions, models, previews). `shared/` holds block GLBs, creature rigs, flora and reactivity profiles. `campaigns/voyage.json` defines the campaign. |
 | `assets/` | Production sources that do not ship: `blender/` (generator scripts, `.blend` sources, exports, `pipeline.json`) and `audio/` (the layout for lossless masters). |
 | `e2e/` | Playwright specs and fixtures, including `soak.spec.ts`. |
@@ -167,7 +202,8 @@ Generated and ignored: `dist/`, `dist-test/`, `node_modules/`, `playwright-repor
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Systems, boundaries, frame loop, determinism, milestones |
 | [FEATURES.md](FEATURES.md) | Requirements audit against `prompt.md`: status, evidence and known limitations |
-| [MANUAL_CHECKS.md](MANUAL_CHECKS.md) | What only a person can verify: feel, listening, visuals, controllers, VR |
+| [docs/game-modes/GAME_MODES.md](docs/game-modes/GAME_MODES.md) | How the modes are built, how to add a mode, a modifier or a power-up, and what must not change any more |
+| [MANUAL_CHECKS.md](MANUAL_CHECKS.md) | What only a person can verify: feel, listening, visuals, controllers, touch, VR |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Local play, static builds and private access from other devices |
 | [PERFORMANCE.md](PERFORMANCE.md) | Benchmark method and measured results (perf matrix and soak test) |
 | [AUDIO_ANALYSIS.md](AUDIO_ANALYSIS.md) | Music analysis engine, reactivity, acceptance corpus, dashboard |

@@ -19,8 +19,8 @@ This document covers how the systems fit together. Gameplay rules are described 
              │ owns the single requestAnimationFrame loop and wires the systems together     │
              │                                                                               │
  keyboard ─┐ │  InputManager ──actions──► GameSession ──► Engine (1 ms fixed ticks, pure TS) │
- gamepad ──┴─┼► (contexts: gameplay /    │   (runner,      │                                │
-             │   menu / capture)         │    replay)      ▼ GameEvents (tick-stamped)      │
+ gamepad ──┼─┼► (contexts: gameplay /    │   (runner,      │  └► ModRuntime (modifiers)      │
+ fingers ──┘ │   menu / capture)         │    replay)      ▼ GameEvents (tick-stamped)      │
              │                           │        ┌────────┼─────────────┬────────────┐      │
              │                           │        ▼        ▼             ▼            ▼      │
              │                           │ FeedbackDirector  SfxPlayer  MusicDirector HudStore│
@@ -35,6 +35,7 @@ This document covers how the systems fit together. Gameplay rules are described 
 | System | Location | Depends on | Must not depend on |
 |---|---|---|---|
 | Gameplay engine | `src/game` | nothing (pure TS) | DOM, three, audio, React |
+| Points, levels, achievements | `src/progress` | what is saved, the engine's events | DOM, React, rendering |
 | Input manager | `src/input` | DOM events, Gamepad API | game internals, React |
 | Rendering | `src/rendering` | three, engine **read-only** state, AudioFeatures interface | audio nodes, React |
 | Audio | `src/audio` | Web Audio | three, React |
@@ -64,7 +65,22 @@ React is never inside this loop. The HUD updates on events through a zustand van
 
 - The engine uses integer milliseconds, integer fixed-point gravity (2^24 units per row) and a seeded `sfc32` PRNG with a 7-bag. Nothing in it is wall-clock dependent.
 - A replay is `{engineVersion, seed, rules, inputs: [appliedTick, action, down][]}`. Re-simulating it must reproduce the state hash exactly, and unit tests enforce this.
-- The placement AI (`src/game/ai`) plays automated sessions for e2e, perf and soak tests.
+- The placement AI (`src/game/ai`) plays automated sessions for e2e, perf and soak tests, and the wells in the menus that show what a mode is about.
+
+### Modes and modifiers
+
+[docs/game-modes/GAME_MODES.md](docs/game-modes/GAME_MODES.md) is the guide to this part: how it is built, how to add to it and what must not change.
+
+- **A mode is data** (`src/game/modes`): words, a world, settings and rules. All 41 run in the one engine.
+- **A modifier** (`src/game/mods`) is a small module that acts at set moments of the game: when a piece appears, when it has been placed, when rows clear, at every tick. `Engine.mods` runs those that a mode names, and any set of them can be put together. A mode without modifiers has `Engine.mods === null` and runs the code it always ran; games recorded before there were modifiers prove it (`golden.test.ts`).
+- Modifiers work on whole cells and draw their chance from the engine's own generator, so replays, undo and the challenges that are dealt by day or code hold for them as well.
+- **The picture follows.** `BoardView` turns, mirrors, scales and darkens the well from the switches and events the engine publishes, and never the other way round.
+- **Controls stay on the player's side.** When the well is turned, `mods.mapAction` exchanges left and right after the input manager and before the engine, so keyboard, controller, fingers and VR all behave alike.
+- **Beside the well:** `GameShell` copies `mods.status()` (tasks, gauges, chances, power-ups) into a store of its own when it has changed, and `ModHud` shows it.
+
+### Progress
+
+`GameTally` counts the events of a game. At its end `recordGame` turns the counts into points for the level, adds them to the statistics and compares them with the achievements and the goals of the day, all of it plain data (`src/progress`). Nothing in there runs during a game, and nothing that a game needs is ever locked.
 
 ## 4. Rendering
 
@@ -87,6 +103,10 @@ React is never inside this loop. The HUD updates on events through a zustand van
   - The loading screen shows the picture too, but lets the build go on. The world's first frames are drawn under it, and then it fades.
   - Settings → Interface → Live worlds in the menus (off by default) shows the worlds themselves.
 - **Post-processing** (`RenderPipeline`): bloom, colour grading, tone mapping and AA, plus optional GTAO, DOF and FSR1 depending on quality (no screen-space reflections; reflections come from the environment map and material fresnel). MSAA is used only when no depth-based pass is active.
+
+### Room on the screen
+
+`src/app/screenLayout.ts` is the one place that decides how much of the screen the well may take: beside it on a computer, below the numbers and the next pieces on a phone held upright, between two columns of buttons on a phone on its side. The camera keeps the edges free that it names (`CameraRig`), and the HUD reads the same values. Fingers come in through `src/input/touch`, which turns drags, taps and flicks, or the buttons under the thumbs, into the same actions as the keys.
 
 ## 5. Audio
 

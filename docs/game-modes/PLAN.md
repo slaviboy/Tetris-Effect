@@ -123,4 +123,4 @@ Each stage ends with green tests and at least one commit.
 - [x] 7. My modes
 - [x] 8. Player level, achievements, extras, daily and random challenges, statistics
 - [x] 9. Touch controls and small screens
-- [ ] 10. End-to-end tests, a look at every mode in motion, documents
+- [ ] 10. End-to-end tests, a look at every mode in motion, documents (what is left of it: [HANDOFF.md](HANDOFF.md))
