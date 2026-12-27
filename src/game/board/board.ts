@@ -1,4 +1,4 @@
-import { EMPTY_CELL, pieceCells, type PieceType, type Rotation } from '../pieces/pieces';
+import { EMPTY_CELL, pieceCells, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
 
 /**
  * Playfield grid. y = 0 is the bottom row; rows [0, visibleRows) are visible and
@@ -9,6 +9,8 @@ export class Board {
   readonly visibleRows: number;
   readonly height: number;
   readonly cells: Uint8Array;
+  /** What is special about each block (0: nothing). It travels with its block when rows collapse. */
+  readonly marks: Uint8Array;
   /** Incremented on every mutation so renderers can skip redundant uploads. */
   version = 0;
 
@@ -17,6 +19,7 @@ export class Board {
     this.visibleRows = visibleRows;
     this.height = visibleRows + hiddenRows;
     this.cells = new Uint8Array(width * this.height);
+    this.marks = new Uint8Array(width * this.height);
   }
 
   index(x: number, y: number): number {
@@ -38,14 +41,31 @@ export class Board {
     return this.cells[this.index(x, y)] !== EMPTY_CELL;
   }
 
-  set(x: number, y: number, value: number): void {
+  /** Writes a cell; the block that stood there takes its mark along. */
+  set(x: number, y: number, value: number, mark = 0): void {
     if (!this.inBounds(x, y)) return;
-    this.cells[this.index(x, y)] = value;
+    const i = this.index(x, y);
+    this.cells[i] = value;
+    this.marks[i] = mark;
+    this.version++;
+  }
+
+  markAt(x: number, y: number): number {
+    return this.inBounds(x, y) ? (this.marks[this.index(x, y)] as number) : 0;
+  }
+
+  setMark(x: number, y: number, mark: number): void {
+    if (!this.inBounds(x, y)) return;
+    this.marks[this.index(x, y)] = mark;
     this.version++;
   }
 
   collides(type: PieceType, rotation: Rotation, px: number, py: number): boolean {
-    for (const c of pieceCells(type, rotation)) {
+    return this.collidesCells(pieceCells(type, rotation), px, py);
+  }
+
+  collidesCells(cells: readonly Cell[], px: number, py: number): boolean {
+    for (const c of cells) {
       if (this.isBlocked(px + c.x, py + c.y)) return true;
     }
     return false;
@@ -53,12 +73,18 @@ export class Board {
 
   /** Writes a piece into the grid. Returns the cells it occupied. */
   place(type: PieceType, rotation: Rotation, px: number, py: number, cellValue: number): { x: number; y: number }[] {
+    return this.placeCells(pieceCells(type, rotation), px, py, cellValue);
+  }
+
+  placeCells(cells: readonly Cell[], px: number, py: number, cellValue: number): { x: number; y: number }[] {
     const placed: { x: number; y: number }[] = [];
-    for (const c of pieceCells(type, rotation)) {
+    for (const c of cells) {
       const x = px + c.x;
       const y = py + c.y;
       if (this.inBounds(x, y)) {
-        this.cells[this.index(x, y)] = cellValue;
+        const i = this.index(x, y);
+        this.cells[i] = cellValue;
+        this.marks[i] = 0;
         placed.push({ x, y });
       }
     }
@@ -93,10 +119,12 @@ export class Board {
       if (remove.has(read)) continue;
       if (write !== read) {
         this.cells.copyWithin(write * this.width, read * this.width, (read + 1) * this.width);
+        this.marks.copyWithin(write * this.width, read * this.width, (read + 1) * this.width);
       }
       write++;
     }
     this.cells.fill(EMPTY_CELL, write * this.width);
+    this.marks.fill(0, write * this.width);
     this.version++;
   }
 
@@ -117,19 +145,30 @@ export class Board {
     return n;
   }
 
+  /** Filled cells of one row. */
+  filledInRow(y: number): number {
+    const start = y * this.width;
+    let n = 0;
+    for (let x = 0; x < this.width; x++) if (this.cells[start + x] !== EMPTY_CELL) n++;
+    return n;
+  }
+
   clear(): void {
     this.cells.fill(EMPTY_CELL);
+    this.marks.fill(0);
     this.version++;
   }
 
   copyFrom(other: Board): void {
     this.cells.set(other.cells);
+    this.marks.set(other.marks);
     this.version++;
   }
 
   clone(): Board {
     const b = new Board(this.width, this.visibleRows, this.height - this.visibleRows);
     b.cells.set(this.cells);
+    b.marks.set(this.marks);
     return b;
   }
 

@@ -1,14 +1,7 @@
 import { Board } from '../board/board';
-import {
-  kickTests,
-  pieceCellId,
-  pieceCells,
-  rotateState,
-  spawnBoxBottom,
-  spawnColumn,
-  type PieceType,
-  type Rotation,
-} from '../pieces/pieces';
+import { ModRuntime, type EngineControl } from '../mods/runtime';
+import { pieceCellId, rotateState, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
+import { centredColumn, kicksFor, shapeCells, shapeOf, spawnBottom } from '../pieces/shapes';
 import { PieceQueue } from '../random/randomizer';
 import { GRAVITY_ONE, TWENTY_G, gravityForLevel, guidelineGravity, lockDelayForLevel, type RuleConfig } from '../rules/rules';
 import { detectSpin } from '../rules/spin';
@@ -22,11 +15,33 @@ import {
   type GameAction,
   type GameEvent,
   type GameOverReason,
+  type GoneCell,
   type HandlingConfig,
   type SessionStats,
 } from './types';
 
 export const ENGINE_VERSION = 1;
+
+/** A sliding piece moves one cell in this time, ms. */
+const SLIDE_STEP_MS = 45;
+/** A climbing piece rises one row in this time, ms. */
+const RISE_STEP_MS = 90;
+
+/** What the engine keeps about a piece in the air. */
+interface Fall {
+  gravityAcc: number;
+  lockTimer: number;
+  lockResets: number;
+  lowestY: number;
+  grounded: boolean;
+  lastActionRotation: boolean;
+  lastKickIndex: number;
+  slideTimer: number;
+}
+
+function freshFall(): Fall {
+  return { gravityAcc: 0, lockTimer: 0, lockResets: 0, lowestY: 0, grounded: false, lastActionRotation: false, lastKickIndex: -1, slideTimer: 0 };
+}
 
 export interface EngineOptions {
   readonly rules: RuleConfig;
@@ -76,15 +91,13 @@ export class Engine {
   /** Incremented whenever the active piece changes position/rotation/type. */
   pieceVersion = 0;
 
+  /** What the modifiers of the mode do; null in modes without any. */
+  readonly mods: ModRuntime | null;
+
   private gravityOverride: number | null = null;
   private entryTimer = 0;
-  private gravityAcc = 0;
-  private lockTimer = 0;
-  private lockResets = 0;
-  private lowestY = 0;
-  private grounded = false;
-  private lastActionRotation = false;
-  private lastKickIndex = -1;
+  /** How the falling piece falls. */
+  private fall = freshFall();
 
   private leftHeld = false;
   private rightHeld = false;
@@ -99,6 +112,13 @@ export class Engine {
   private bufferedHold = false;
   private bufferedHardDrop = false;
 
+  private heldMark: ActivePiece['mark'];
+  /** The second piece in the air (Double Trouble), and when the next one of those comes. */
+  private other: { piece: ActivePiece; fall: Fall } | null = null;
+  private otherIn = 0;
+  /** With two pieces in the air the well settles while the other one falls: ms until its next step, 0: settled. */
+  private settleIn = 0;
+
   private events: GameEvent[] = [];
 
   constructor(options: EngineOptions) {
@@ -109,6 +129,7 @@ export class Engine {
     this.queue = new PieceQueue(this.seed, this.rules.randomizer);
     this.level = Math.max(1, this.rules.startLevel);
     this.entryTimer = 0;
+    this.mods = this.rules.mods ? new ModRuntime(this, this.control(), this.rules.mods) : null;
   }
 
   // ------------------------------------------------------------------ queries
@@ -118,25 +139,32 @@ export class Engine {
   }
 
   get currentGravity(): number {
-    return this.gravityOverride ?? gravityForLevel(this.rules, this.level);
+    const gravity = this.gravityOverride ?? gravityForLevel(this.rules, this.level);
+    return this.mods ? Math.floor((gravity * this.mods.live.fall) / 100) : gravity;
   }
 
   get currentLockDelay(): number {
-    return lockDelayForLevel(this.rules, this.level);
+    const delay = lockDelayForLevel(this.rules, this.level);
+    return this.mods ? Math.round((delay * this.mods.live.lock) / 100) : delay;
+  }
+
+  /** The second piece in the air, which falls without the player (Double Trouble). */
+  get companion(): ActivePiece | null {
+    return this.other?.piece ?? null;
   }
 
   /** Remaining lock delay in [0, 1] (1 = full), for lock-progress visuals. */
   get lockProgress(): number {
-    if (!this.active || !this.grounded || this.rules.lockResetMode === 'infinite') return 0;
-    return Math.min(1, this.lockTimer / Math.max(1, this.currentLockDelay));
+    if (!this.active || !this.fall.grounded || this.rules.lockResetMode === 'infinite') return 0;
+    return Math.min(1, this.fall.lockTimer / Math.max(1, this.currentLockDelay));
   }
 
   get lockResetsRemaining(): number {
-    return Math.max(0, this.rules.maxLockResets - this.lockResets);
+    return Math.max(0, this.rules.maxLockResets - this.fall.lockResets);
   }
 
   get isGrounded(): boolean {
-    return this.grounded;
+    return this.fall.grounded;
   }
 
   preview(count = this.rules.previewCount): readonly PieceType[] {
@@ -147,15 +175,57 @@ export class Engine {
   ghostY(): number {
     const p = this.active;
     if (!p) return 0;
-    let y = p.y;
-    while (!this.board.collides(p.type, p.rotation, p.x, y - 1)) y--;
-    return y;
+    return this.dropFrom(p, p.x, p.y);
   }
 
   activeCells(): CellPos[] {
-    const p = this.active;
-    if (!p) return [];
-    return pieceCells(p.type, p.rotation).map((c) => ({ x: p.x + c.x, y: p.y + c.y }));
+    return this.active ? this.cellsOf(this.active) : [];
+  }
+
+  /** The cells a piece fills in the well. */
+  cellsOf(p: ActivePiece): CellPos[] {
+    return shapeCells(p.type, p.rotation, p.size).map((c) => ({ x: p.x + c.x, y: p.y + c.y }));
+  }
+
+  /**
+   * Where a falling piece would come to rest if it were dropped now: on the stack, after its slide
+   * on slippery ground, and on top of the other piece when that one gets there first.
+   */
+  resting(p: ActivePiece | null = this.active): { x: number; y: number } | null {
+    if (!p) return null;
+    const below = p === this.active ? this.companion : this.active;
+    const first = below && below.y < p.y ? this.restCells(below) : NO_CELLS;
+    let x = p.x;
+    let y = this.dropFrom(p, x, p.y, first);
+    const dir = p.momentum ?? 0;
+    for (let left = p.slide ?? this.mods?.live.slide ?? 0; left > 0 && dir !== 0; left--) {
+      if (this.blockedAt(p, x + dir, y, first)) break;
+      x += dir;
+      y = this.dropFrom(p, x, y, first);
+    }
+    return { x, y };
+  }
+
+  /** The cells of `resting()`, for the outline that shows where the piece will land. */
+  restingCells(p: ActivePiece | null = this.active): CellPos[] {
+    const at = this.resting(p);
+    return p && at ? this.cellsOf({ ...p, x: at.x, y: at.y }) : [];
+  }
+
+  private restCells(p: ActivePiece): CellPos[] {
+    return this.cellsOf({ ...p, y: this.dropFrom(p, p.x, p.y) });
+  }
+
+  private blockedAt(p: ActivePiece, x: number, y: number, also: readonly CellPos[]): boolean {
+    const cells = shapeCells(p.type, p.rotation, p.size);
+    if (this.board.collidesCells(cells, x, y)) return true;
+    return also.length > 0 && cells.some((c) => also.some((o) => o.x === x + c.x && o.y === y + c.y));
+  }
+
+  private dropFrom(p: ActivePiece, x: number, from: number, also: readonly CellPos[] = NO_CELLS): number {
+    let y = from;
+    while (!this.blockedAt(p, x, y - 1, also)) y--;
+    return y;
   }
 
   drainEvents(): GameEvent[] {
@@ -192,9 +262,10 @@ export class Engine {
     this.autoShifting = false;
   }
 
-  press(action: GameAction): void {
+  press(key: GameAction): void {
     if (this.isOver) return;
     this.stats.inputs++;
+    const action = this.mods ? this.mods.mapAction(key) : key;
     switch (action) {
       case 'moveLeft':
       case 'moveRight': {
@@ -235,13 +306,24 @@ export class Engine {
         break;
       }
       case 'hold':
-        if (this.active) this.doHold();
+        if (this.mods?.live.twin) this.switchPiece();
+        else if (this.active) this.doHold();
         else if (this.phase === 'entry' && this.handling.bufferInitialActions) this.bufferedHold = true;
+        break;
+      case 'ability1':
+        this.mods?.abilities?.use(0);
+        break;
+      case 'ability2':
+        this.mods?.abilities?.use(1);
+        break;
+      case 'ability3':
+        this.mods?.abilities?.use(2);
         break;
     }
   }
 
-  release(action: GameAction): void {
+  release(key: GameAction): void {
+    const action = this.mods ? this.mods.mapAction(key) : key;
     switch (action) {
       case 'moveLeft':
         this.leftHeld = false;
@@ -264,15 +346,19 @@ export class Engine {
     if (this.isOver) return;
     this.tick++;
     if (this.dir !== 0) this.dasTimer++;
+    if (this.mods) {
+      this.mods.tick();
+      if (this.isOver) return;
+    }
 
     if (this.phase === 'entry') {
       this.entryTimer--;
-      if (this.entryTimer <= 0) this.spawn(null, false);
+      if (this.entryTimer <= 0) this.nextPiece();
     } else if (this.phase === 'falling' && this.active) {
-      this.updateAutoShift();
-      if (this.active) this.updateGravity();
-      if (this.active) this.updateLock();
+      if (this.active.slide === undefined) this.updateAutoShift();
+      this.updateFall();
     }
+    if (this.mods && (this.other || this.settleIn > 0 || this.mods.live.twin)) this.updateOther();
 
     const goal = this.rules.goal;
     if (goal.kind === 'time' && !this.isOver && this.tick >= goal.ms) this.complete();
@@ -285,7 +371,9 @@ export class Engine {
 
   /** Begins the game: spawns the first piece. */
   start(): void {
-    if (this.phase === 'entry' && !this.active && this.tick === 0 && this.stats.pieces === 0) this.spawn(null, false);
+    if (this.phase !== 'entry' || this.active || this.tick !== 0 || this.stats.pieces !== 0) return;
+    this.mods?.start();
+    if (!this.isOver) this.spawn(null, false);
   }
 
   // ------------------------------------------------------------------ snapshots (Practice undo)
@@ -353,6 +441,11 @@ export class Engine {
       mix(this.active.y + 100);
     }
     for (const p of this.queue.peek(7)) mix(pieceCellId(p));
+    if (this.mods) {
+      for (const v of this.mods.state()) mix(v);
+      const second = this.other?.piece;
+      if (second) for (const v of [pieceCellId(second.type), second.rotation, second.x + 100, second.y + 100]) mix(v);
+    }
     return h >>> 0;
   }
 
@@ -370,28 +463,62 @@ export class Engine {
   }
 
   private resetPieceState(): void {
-    this.gravityAcc = 0;
-    this.lockTimer = 0;
-    this.lockResets = 0;
-    this.lastActionRotation = false;
-    this.lastKickIndex = -1;
-    this.lowestY = this.active ? this.active.y : 0;
-    this.grounded = this.active ? this.board.collides(this.active.type, this.active.rotation, this.active.x, this.active.y - 1) : false;
+    this.fall = freshFall();
+    this.fall.lowestY = this.active ? this.active.y : 0;
+    this.fall.grounded = this.active ? this.stands(this.active) : false;
   }
 
+  /** Something is in the way: a wall, the stack, or the other piece in the air. */
   private collides(p: ActivePiece, dx: number, dy: number, rotation: Rotation = p.rotation): boolean {
-    return this.board.collides(p.type, rotation, p.x + dx, p.y + dy);
+    const cells = shapeCells(p.type, rotation, p.size);
+    if (this.board.collidesCells(cells, p.x + dx, p.y + dy)) return true;
+    return this.other !== null && this.other.piece !== p && this.meets(cells, p.x + dx, p.y + dy, this.other.piece);
   }
 
-  private spawn(forced: PieceType | null, fromHold: boolean): void {
+  private meets(cells: readonly Cell[], x: number, y: number, other: ActivePiece): boolean {
+    const theirs = shapeCells(other.type, other.rotation, other.size);
+    return cells.some((c) => theirs.some((o) => o.x + other.x === c.x + x && o.y + other.y === c.y + y));
+  }
+
+  /** The stack or the floor holds the piece (the other piece in the air does not). */
+  private stands(p: ActivePiece): boolean {
+    return this.board.collidesCells(shapeCells(p.type, p.rotation, p.size), p.x, p.y - 1);
+  }
+
+  /** The well may still have something to do before the next piece comes. */
+  private nextPiece(): void {
+    if (this.mods) {
+      const wait = this.mods.settle();
+      if (this.isOver) return;
+      if (wait > 0) {
+        this.entryTimer = wait;
+        return;
+      }
+    }
+    const goal = this.rules.goal;
+    if (goal.kind === 'pieces' && this.stats.pieces >= goal.pieces) {
+      this.complete();
+      return;
+    }
+    this.spawn(null, false);
+  }
+
+  /** `aside`: the piece comes beside the one the player steers, and falls without them. */
+  private spawn(forced: PieceType | null, fromHold: boolean, aside = false): void {
     const type = forced ?? this.queue.next();
-    const piece: ActivePiece = {
-      type,
-      rotation: 0,
-      x: spawnColumn(type, this.board.width),
-      y: spawnBoxBottom(type, this.rules.spawnRow),
-    };
-    if (this.board.collides(type, 0, piece.x, piece.y)) {
+    const piece: ActivePiece = { type, rotation: 0, x: 0, y: 0 };
+    if (this.mods) {
+      if (forced !== null && this.heldMark) piece.mark = this.heldMark;
+      this.mods.dress(piece, forced !== null);
+    }
+    this.toSpawn(piece);
+    if (this.board.collidesCells(shapeCells(type, 0, piece.size), piece.x, piece.y)) {
+      if (this.mods?.toppedOut()) {
+        // A mode made room: the next piece tries again.
+        if (!this.isOver) this.spawn(null, false, aside);
+        return;
+      }
+      if (this.isOver) return;
       if (this.rules.topOut === 'clearBoard') {
         this.board.clear();
         this.emit({ type: 'boardReset', tick: this.tick });
@@ -419,10 +546,14 @@ export class Engine {
     }
     if (this.rules.spawnDrop && this.active && !this.collides(this.active, 0, -1)) {
       this.active.y--;
-      this.lowestY = this.active.y;
+      this.fall.lowestY = this.active.y;
     }
     if (!this.active) return;
-    if (this.currentGravity >= TWENTY_G) this.sonicDrop(false);
+    if (this.currentGravity >= TWENTY_G && !this.held) this.sonicDrop(false);
+    if (aside) {
+      this.updateGrounded();
+      return;
+    }
     this.dasCutUntil = this.tick + this.handling.dasCutMs;
     if (this.dir !== 0 && this.dasTimer >= this.handling.dasMs) this.beginAutoShift();
     if (this.softHeld && this.handling.softDropFactor === Infinity) this.sonicDrop(true);
@@ -433,11 +564,31 @@ export class Engine {
     }
   }
 
+  /** Puts a piece where new ones come in: in the middle, or beside the one that is already in the air. */
+  private toSpawn(p: ActivePiece): void {
+    const { width } = this.board;
+    p.x = centredColumn(p.type, p.size, width);
+    p.y = spawnBottom(p.type, p.size, this.rules.spawnRow);
+    if (!this.mods?.live.twin) return;
+    const half = Math.floor(width / 2);
+    const box = shapeOf(p.type, p.size).boxSize;
+    const near = this.other?.piece;
+    const right = near ? this.cellsOf(near).reduce((sum, c) => sum + c.x, 0) / this.cellsOf(near).length < (width - 1) / 2 : false;
+    p.x = Math.max(0, Math.min(width - box, centredColumn(p.type, p.size, half, right ? width - half : 0)));
+  }
+
+  /** Nothing falls and nothing locks: everything is frozen, or the piece climbs. */
+  private get held(): boolean {
+    const live = this.mods?.live;
+    return live !== undefined && (live.frozen || live.rising);
+  }
+
   private shift(dx: number, auto: boolean): boolean {
     const p = this.active;
-    if (!p || this.collides(p, dx, 0)) return false;
+    if (!p || p.slide !== undefined || this.collides(p, dx, 0)) return false;
     p.x += dx;
-    this.lastActionRotation = false;
+    if (this.mods) p.momentum = dx > 0 ? 1 : -1;
+    this.fall.lastActionRotation = false;
     this.afterMove();
     this.emit({ type: 'move', tick: this.tick, dx, auto });
     return true;
@@ -445,14 +596,15 @@ export class Engine {
 
   private shiftToWall(dir: number, auto: boolean): void {
     const p = this.active;
-    if (!p) return;
+    if (!p || p.slide !== undefined) return;
     let moved = 0;
     while (!this.collides(p, dir, 0)) {
       p.x += dir;
       moved += dir;
     }
     if (moved !== 0) {
-      this.lastActionRotation = false;
+      if (this.mods) p.momentum = moved > 0 ? 1 : -1;
+      this.fall.lastActionRotation = false;
       this.afterMove();
       this.emit({ type: 'move', tick: this.tick, dx: moved, auto });
     }
@@ -486,6 +638,18 @@ export class Engine {
     }
   }
 
+  /** One millisecond of falling, sliding or lying on the ground. */
+  private updateFall(): void {
+    const p = this.active;
+    if (!p) return;
+    if (p.slide !== undefined) {
+      this.updateSlide(p);
+      return;
+    }
+    this.updateGravity();
+    if (this.active) this.updateLock();
+  }
+
   private softGravity(): number {
     const base = Math.max(this.currentGravity, guidelineGravity(1));
     return Math.min(base * this.handling.softDropFactor, TWENTY_G);
@@ -495,27 +659,86 @@ export class Engine {
     const p = this.active;
     if (!p) return;
     const soft = this.softHeld;
+    if (this.mods && !soft) {
+      const { live } = this.mods;
+      if (live.frozen) return;
+      if (live.rising) {
+        this.rise(p);
+        return;
+      }
+      // Sticky blocks: the piece hangs on to what it touches for a moment, then falls on.
+      if (live.clingMs > 0 && (p.clung ?? 0) < live.clingMs && !this.stands(p) && this.touches(p)) {
+        p.clung = (p.clung ?? 0) + 1;
+        return;
+      }
+    }
     const g = soft ? this.softGravity() : this.currentGravity;
     if (g >= TWENTY_G) {
       this.sonicDrop(soft);
       return;
     }
     if (this.collides(p, 0, -1)) {
-      this.gravityAcc = 0;
+      this.fall.gravityAcc = 0;
       return;
     }
-    this.gravityAcc += g;
+    this.fall.gravityAcc += g;
     let rows = 0;
-    while (this.gravityAcc >= GRAVITY_ONE) {
-      this.gravityAcc -= GRAVITY_ONE;
+    while (this.fall.gravityAcc >= GRAVITY_ONE) {
+      this.fall.gravityAcc -= GRAVITY_ONE;
       if (this.collides(p, 0, -1)) {
-        this.gravityAcc = 0;
+        this.fall.gravityAcc = 0;
         break;
       }
       p.y--;
       rows++;
     }
     if (rows > 0) this.onFell(rows, soft);
+  }
+
+  /** A block of the stack is right beside the piece. */
+  private touches(p: ActivePiece): boolean {
+    return this.cellsOf(p).some((c) => this.board.get(c.x - 1, c.y) !== 0 || this.board.get(c.x + 1, c.y) !== 0);
+  }
+
+  /** Gravity Control: the piece climbs back, no higher than where it came in. */
+  private rise(p: ActivePiece): void {
+    this.fall.gravityAcc++;
+    this.fall.lockTimer = 0;
+    if (this.fall.gravityAcc < RISE_STEP_MS) return;
+    this.fall.gravityAcc = 0;
+    if (p.y >= spawnBottom(p.type, p.size, this.rules.spawnRow) - 1 || this.collides(p, 0, 1)) return;
+    p.y++;
+    this.fall.lowestY = p.y;
+    this.fall.lockResets = 0;
+    this.fall.lastActionRotation = false;
+    this.pieceVersion++;
+    this.updateGrounded();
+  }
+
+  /** On slippery ground a piece that would lock slides on first. True: it does. */
+  private beginSlide(): boolean {
+    const p = this.active;
+    const cells = this.mods?.live.slide ?? 0;
+    if (!p || cells === 0 || !p.momentum || p.slide !== undefined || this.collides(p, p.momentum, 0)) return false;
+    p.slide = cells;
+    this.fall.slideTimer = SLIDE_STEP_MS;
+    return true;
+  }
+
+  private updateSlide(p: ActivePiece): void {
+    if (--this.fall.slideTimer > 0) return;
+    this.fall.slideTimer = SLIDE_STEP_MS;
+    const dir = p.momentum ?? 0;
+    if (dir === 0 || !p.slide || this.collides(p, dir, 0)) {
+      this.lockPiece();
+      return;
+    }
+    p.slide--;
+    p.x += dir;
+    while (!this.collides(p, 0, -1)) p.y--;
+    this.fall.lastActionRotation = false;
+    this.pieceVersion++;
+    this.emit({ type: 'slide', tick: this.tick, dx: dir });
   }
 
   /** Drops the piece to the floor without locking (20G gravity or instant soft drop). */
@@ -527,23 +750,23 @@ export class Engine {
       p.y--;
       rows++;
     }
-    this.gravityAcc = 0;
+    this.fall.gravityAcc = 0;
     if (rows > 0) this.onFell(rows, soft);
   }
 
   private onFell(rows: number, soft: boolean): void {
     const p = this.active as ActivePiece;
-    this.lastActionRotation = false;
+    this.fall.lastActionRotation = false;
     if (soft) {
       this.stats.softDropRows += rows;
-      this.score += rows * this.rules.scoring.softDropPerRow;
+      this.addScore(rows * this.rules.scoring.softDropPerRow);
       this.emit({ type: 'softDrop', tick: this.tick, rows });
     }
-    if (p.y < this.lowestY) {
-      this.lowestY = p.y;
+    if (p.y < this.fall.lowestY) {
+      this.fall.lowestY = p.y;
       if (this.rules.lockResetMode !== 'infinite') {
-        this.lockResets = 0;
-        this.lockTimer = 0;
+        this.fall.lockResets = 0;
+        this.fall.lockTimer = 0;
       }
     }
     this.pieceVersion++;
@@ -553,44 +776,48 @@ export class Engine {
   private updateGrounded(): void {
     const p = this.active;
     if (!p) return;
-    const was = this.grounded;
-    this.grounded = this.collides(p, 0, -1);
-    if (this.grounded && !was) this.emit({ type: 'land', tick: this.tick });
+    const was = this.fall.grounded;
+    this.fall.grounded = this.stands(p);
+    if (this.fall.grounded && !was) this.emit({ type: 'land', tick: this.tick });
   }
 
   /** Lock-delay bookkeeping after a successful translation/rotation. */
   private afterMove(): void {
     const p = this.active as ActivePiece;
-    const wasGrounded = this.grounded;
+    const wasGrounded = this.fall.grounded;
     this.pieceVersion++;
-    if (p.y < this.lowestY) {
-      this.lowestY = p.y;
-      this.lockResets = 0;
-      this.lockTimer = 0;
+    if (p.y < this.fall.lowestY) {
+      this.fall.lowestY = p.y;
+      this.fall.lockResets = 0;
+      this.fall.lockTimer = 0;
     }
     this.updateGrounded();
-    if (this.rules.lockResetMode === 'move' && (wasGrounded || this.grounded)) {
-      if (this.lockResets < this.rules.maxLockResets) {
-        this.lockResets++;
-        this.lockTimer = 0;
-        this.emit({ type: 'lockReset', tick: this.tick, remaining: this.rules.maxLockResets - this.lockResets });
+    if (this.rules.lockResetMode === 'move' && (wasGrounded || this.fall.grounded)) {
+      if (this.fall.lockResets < this.rules.maxLockResets) {
+        this.fall.lockResets++;
+        this.fall.lockTimer = 0;
+        this.emit({ type: 'lockReset', tick: this.tick, remaining: this.rules.maxLockResets - this.fall.lockResets });
       }
     }
   }
 
   private updateLock(): void {
-    if (!this.grounded || this.rules.lockResetMode === 'infinite') return;
-    this.lockTimer++;
-    if (this.lockTimer >= this.currentLockDelay) this.lockPiece();
+    if (!this.fall.grounded || this.rules.lockResetMode === 'infinite' || this.held) return;
+    this.fall.lockTimer++;
+    if (this.fall.lockTimer >= this.currentLockDelay && !this.beginSlide()) this.lockPiece();
   }
 
   private rotate(delta: 1 | 2 | 3): boolean {
-    const p = this.active;
-    if (!p) return false;
     if (delta === 2 && !this.rules.rotation180) return false;
+    return this.turn(delta);
+  }
+
+  private turn(delta: 1 | 2 | 3): boolean {
+    const p = this.active;
+    if (!p || p.slide !== undefined) return false;
     const from = p.rotation;
     const to = rotateState(from, delta);
-    const tests = kickTests(p.type, from, to);
+    const tests = kicksFor(p.type, p.size, from, to);
     for (let i = 0; i < tests.length; i++) {
       const [dx, dy] = tests[i] as readonly [number, number];
       if (!this.collides(p, dx, dy, to)) {
@@ -598,8 +825,8 @@ export class Engine {
         p.x += dx;
         p.y += dy;
         this.afterMove();
-        this.lastActionRotation = true;
-        this.lastKickIndex = i;
+        this.fall.lastActionRotation = true;
+        this.fall.lastKickIndex = i;
         this.dasCutUntil = Math.max(this.dasCutUntil, this.tick + this.handling.dasCutMs);
         this.emit({ type: 'rotate', tick: this.tick, from, to, kick: i });
         return true;
@@ -611,25 +838,102 @@ export class Engine {
 
   private hardDrop(): void {
     const p = this.active;
-    if (!p) return;
+    if (!p || p.slide !== undefined) return;
+    if (this.other && this.otherIsUnder(p)) {
+      // The piece below goes down first, then this one lands on it.
+      this.exchange();
+      this.hardDrop();
+      if (this.isOver) return;
+      if (this.other) {
+        // It slides on slippery ground and is not out of the way yet.
+        this.exchange();
+        return;
+      }
+    }
     let rows = 0;
     while (!this.collides(p, 0, -1)) {
       p.y--;
       rows++;
     }
-    if (rows > 0) this.lastActionRotation = false;
+    if (rows > 0) this.fall.lastActionRotation = false;
     this.stats.hardDropRows += rows;
-    this.score += rows * this.rules.scoring.hardDropPerRow;
+    this.addScore(rows * this.rules.scoring.hardDropPerRow);
     this.pieceVersion++;
     this.emit({ type: 'hardDrop', tick: this.tick, rows, piece: p.type, cells: this.activeCells() });
-    this.lockPiece();
+    if (!this.beginSlide()) this.lockPiece();
+  }
+
+  /** The other piece in the air is in the way of this one down. */
+  private otherIsUnder(p: ActivePiece): boolean {
+    let y = p.y;
+    const cells = shapeCells(p.type, p.rotation, p.size);
+    while (!this.board.collidesCells(cells, p.x, y - 1)) {
+      y--;
+      if (this.other && this.meets(cells, p.x, y, this.other.piece)) return true;
+    }
+    return false;
+  }
+
+  /** The two pieces in the air change places: the other one is the player's now. */
+  private exchange(): void {
+    const mine = this.active;
+    if (!this.other || !mine) return;
+    const { piece, fall } = this.other;
+    this.other = { piece: mine, fall: this.fall };
+    this.active = piece;
+    this.fall = fall;
+  }
+
+  private switchPiece(): void {
+    if (!this.other || !this.active) {
+      this.emit({ type: 'holdDenied', tick: this.tick });
+      return;
+    }
+    this.exchange();
+    this.pieceVersion++;
+    this.emit({ type: 'swap', tick: this.tick });
+  }
+
+  /** The second piece in the air: it falls and locks by itself, and after each lock another one comes. */
+  private updateOther(): void {
+    const { mods } = this;
+    if (this.isOver || !mods) return;
+    if (this.settleIn > 0 && --this.settleIn === 0) {
+      this.settleIn = mods.settle();
+      if (this.isOver) return;
+    }
+    if (this.other) {
+      const soft = this.softHeld;
+      this.softHeld = false;
+      this.exchange();
+      this.updateFall();
+      // If it locked, the player's piece is back in their hands already.
+      this.exchange();
+      this.softHeld = soft;
+      return;
+    }
+    if (!mods.live.twin || !this.active || this.settleIn > 0 || --this.otherIn > 0) return;
+    const first = this.active;
+    const type = this.queue.peek(1)[0];
+    if (!type) return;
+    this.other = { piece: first, fall: this.fall };
+    const probe: ActivePiece = { type, rotation: 0, x: 0, y: 0, ...(mods.live.size === 'normal' ? {} : { size: mods.live.size }) };
+    this.toSpawn(probe);
+    if (this.meets(shapeCells(type, 0, probe.size), probe.x, probe.y, first)) {
+      // The player's piece is still in the way.
+      this.other = null;
+      return;
+    }
+    this.active = null;
+    this.spawn(null, false, true);
+    this.exchange();
   }
 
   /** Returns true when the hold succeeded (a new piece was spawned). */
   private doHold(): boolean {
     const p = this.active;
-    if (!p || !this.rules.holdEnabled) return false;
-    if (this.holdUsed && !this.rules.infiniteHold) {
+    if (!p || !this.rules.holdEnabled || p.slide !== undefined) return false;
+    if ((this.holdUsed && !this.rules.infiniteHold) || this.mods?.live.noHold || p.size === 'single') {
       this.emit({ type: 'holdDenied', tick: this.tick });
       return false;
     }
@@ -641,27 +945,35 @@ export class Engine {
     // Set before spawning: a buffered hard drop inside spawn() locks and must reset it.
     this.holdUsed = true;
     this.emit({ type: 'hold', tick: this.tick, held: current, swappedIn: previous ?? this.queue.peek(1)[0] ?? current });
+    // A special block stays with its piece.
+    const mark = p.mark;
     this.spawn(previous, true);
+    this.heldMark = mark;
     return true;
   }
 
   private lockPiece(): void {
     const p = this.active;
     if (!p) return;
-    const spin: SpinKind = detectSpin(
-      this.board,
-      { type: p.type, rotation: p.rotation, x: p.x, y: p.y, lastActionRotation: this.lastActionRotation, lastKickIndex: this.lastKickIndex },
-      this.rules.allSpin,
-    );
-    const cells = this.board.place(p.type, p.rotation, p.x, p.y, pieceCellId(p.type));
+    const spin: SpinKind = p.size
+      ? 'none'
+      : detectSpin(
+          this.board,
+          { type: p.type, rotation: p.rotation, x: p.x, y: p.y, lastActionRotation: this.fall.lastActionRotation, lastKickIndex: this.fall.lastKickIndex },
+          this.rules.allSpin,
+        );
+    let cells: CellPos[] = this.board.placeCells(shapeCells(p.type, p.rotation, p.size), p.x, p.y, pieceCellId(p.type));
     this.active = null;
     this.pieceVersion++;
     this.stats.pieces++;
     this.holdUsed = false;
     this.emit({ type: 'lock', tick: this.tick, piece: p.type, cells, spin });
+    if (this.mods) cells = this.mods.placed(p, [...cells]);
 
     if (this.rules.lockOut && cells.every((c) => c.y >= this.board.visibleRows)) {
-      if (this.rules.topOut === 'clearBoard') {
+      if (this.mods?.toppedOut()) {
+        if (this.isOver) return;
+      } else if (this.rules.topOut === 'clearBoard') {
         this.board.clear();
         this.emit({ type: 'boardReset', tick: this.tick });
       } else {
@@ -670,35 +982,77 @@ export class Engine {
       }
     }
 
-    const rows = this.board.fullRows();
+    const lines = this.takeRows(this.board.fullRows(), spin, 0, p);
+    if (this.isOver) return;
+    this.autoShifting = false;
+    const wait = (lines > 0 ? this.rules.lineClearDelayMs : 0) + this.rules.areMs;
+    if (this.other) {
+      // Two were in the air: the player goes on with the one that is left.
+      this.active = this.other.piece;
+      this.fall = this.other.fall;
+      this.other = null;
+      this.otherIn = this.twinDelay;
+      this.settleIn = Math.max(1, wait);
+      this.boardChanged(false);
+      return;
+    }
+    this.phase = 'entry';
+    this.entryTimer = wait;
+    this.otherIn = this.twinDelay;
+    if (this.entryTimer <= 0) this.nextPiece();
+  }
+
+  /** ms after which a second piece follows the first. */
+  private get twinDelay(): number {
+    const spec = this.rules.mods?.list.find((m) => m.id === 'doubleTrouble');
+    return spec?.id === 'doubleTrouble' ? (spec.delayMs ?? TWIN_DELAY_MS) : TWIN_DELAY_MS;
+  }
+
+  /**
+   * Takes rows out of the well and settles everything that belongs to it: score, combo, back to
+   * back, level, goal. `chain` counts clears that followed without another piece.
+   */
+  private takeRows(rows: readonly number[], spin: SpinKind, chain: number, piece: ActivePiece | null = null): number {
     const lines = rows.length;
-    const clearedCells: { x: number; y: number; cell: number }[] = [];
+    this.mods?.explode(rows);
+    const clearedCells: GoneCell[] = [];
     for (const y of rows) {
-      for (let x = 0; x < this.board.width; x++) clearedCells.push({ x, y, cell: this.board.get(x, y) });
+      for (let x = 0; x < this.board.width; x++) {
+        const mark = this.board.markAt(x, y);
+        const cell = this.board.get(x, y);
+        // Rows a chain reaction takes along have gaps.
+        if (cell !== 0) clearedCells.push(mark ? { x, y, cell, mark } : { x, y, cell });
+      }
     }
     this.board.clearRows(rows);
     const perfectClear = lines > 0 && this.board.isEmpty();
 
-    const prevCombo = this.combo;
-    this.combo = lines > 0 ? this.combo + 1 : -1;
-    if (lines === 0 && prevCombo >= 1) this.emit({ type: 'comboBreak', tick: this.tick, combo: prevCombo });
+    if (chain === 0) {
+      const prevCombo = this.combo;
+      this.combo = lines > 0 ? this.combo + 1 : -1;
+      if (lines === 0 && prevCombo >= 1) this.emit({ type: 'comboBreak', tick: this.tick, combo: prevCombo });
+    }
 
     const result = scoreClear(
-      { lines, spin, level: this.level, backToBackActive: this.backToBackActive, combo: this.combo, perfectClear },
+      { lines, spin, level: this.level, backToBackActive: chain === 0 && this.backToBackActive, combo: chain === 0 ? this.combo : 0, perfectClear },
       this.rules.scoring,
     );
-    this.score += result.total;
+    // More than four rows at a time happen with big pieces and explosions only.
+    const beyond = Math.max(0, lines - 4) * 250 * this.level;
+    const points = this.addScore((result.total + beyond) * (chain + 1));
 
     if (lines > 0) {
-      if (isDifficult(lines, spin)) {
-        if (this.backToBackActive) this.backToBackCount++;
-        else {
-          this.backToBackActive = true;
+      if (chain === 0) {
+        if (isDifficult(lines, spin)) {
+          if (this.backToBackActive) this.backToBackCount++;
+          else {
+            this.backToBackActive = true;
+            this.backToBackCount = 0;
+          }
+        } else {
+          this.backToBackActive = false;
           this.backToBackCount = 0;
         }
-      } else {
-        this.backToBackActive = false;
-        this.backToBackCount = 0;
       }
       this.updateClearStats(lines, spin, perfectClear);
       this.emit({
@@ -712,8 +1066,9 @@ export class Engine {
         backToBackCount: this.backToBackCount,
         combo: this.combo,
         perfectClear,
-        score: result,
+        score: this.mods ? { ...result, total: points } : result,
         clearedCells,
+        ...(chain > 0 ? { chain } : {}),
       });
       this.lines += lines;
       this.stats.lines = this.lines;
@@ -721,19 +1076,91 @@ export class Engine {
     } else if (spin !== 'none') {
       if (spin === 'full') this.stats.tSpins++;
       else this.stats.tSpinMinis++;
-      this.emit({ type: 'spinNoLines', tick: this.tick, spin, kind: classifyClear(0, spin), points: result.total });
+      this.emit({ type: 'spinNoLines', tick: this.tick, spin, kind: classifyClear(0, spin), points });
+    }
+    if (this.mods) {
+      this.mods.collapse(rows);
+      this.mods.finish({ rows, lines, spin, chain, piece, gone: clearedCells, perfect: perfectClear });
+      if (this.isOver) return lines;
+      if (this.other || (chain > 0 && this.active)) this.boardChanged(false);
     }
 
     const goal = this.rules.goal;
-    if (goal.kind === 'lines' && this.lines >= goal.lines) {
-      this.complete();
-      return;
-    }
+    if (goal.kind === 'lines' && this.lines >= goal.lines) this.complete();
+    return lines;
+  }
 
-    this.phase = 'entry';
-    this.entryTimer = (lines > 0 ? this.rules.lineClearDelayMs : 0) + this.rules.areMs;
-    this.autoShifting = false;
-    if (this.entryTimer <= 0) this.spawn(null, false);
+  /** Adds points after the factors in force; returns what was added. */
+  private addScore(points: number): number {
+    const added = this.mods ? Math.round((points * this.mods.live.score) / 100) : points;
+    this.score += added;
+    return added;
+  }
+
+  /** The well changed around the pieces in the air: whoever is inside a block now is pushed up, and stands or falls anew. */
+  private boardChanged(fresh: boolean): void {
+    const look = (): void => {
+      const p = this.active;
+      if (!p) return;
+      while (this.collides(p, 0, 0)) p.y++;
+      if (fresh) this.resetPieceState();
+      else {
+        this.fall.lowestY = Math.min(this.fall.lowestY, p.y);
+        this.updateGrounded();
+      }
+    };
+    look();
+    if (this.other) {
+      this.exchange();
+      look();
+      this.exchange();
+    }
+    this.pieceVersion++;
+  }
+
+  /** What the modifiers may do to the engine beyond its public face. */
+  private control(): EngineControl {
+    const on = (piece: ActivePiece, act: () => boolean): boolean => {
+      if (piece === this.active) return act();
+      if (piece !== this.other?.piece) return false;
+      this.exchange();
+      const done = act();
+      this.exchange();
+      return done;
+    };
+    return {
+      emit: (e) => this.emit(e),
+      addScore: (points) => this.addScore(points),
+      win: () => {
+        if (!this.isOver) this.complete();
+      },
+      lose: (reason) => {
+        if (!this.isOver) this.gameOver(reason);
+      },
+      takeRows: (rows, spin, chain) => void this.takeRows(rows, spin, chain),
+      falling: () => [this.active, this.other?.piece].filter((p): p is ActivePiece => p !== null && p !== undefined),
+      boardChanged: (fresh) => this.boardChanged(fresh),
+      turnPiece: (piece, quarter) => on(piece, () => this.turn(quarter)),
+      reshape: (piece, next) =>
+        on(piece, () => {
+          const changed: ActivePiece = { ...piece, ...next };
+          // A little room upwards is enough; without it the piece stays what it is.
+          for (let dy = 0; dy <= 2; dy++) {
+            if (this.collides(changed, 0, dy)) continue;
+            Object.assign(piece, next, { y: changed.y + dy });
+            this.fall.lowestY = Math.min(this.fall.lowestY, piece.y);
+            this.fall.lastActionRotation = false;
+            this.pieceVersion++;
+            this.updateGrounded();
+            return true;
+          }
+          return false;
+        }),
+      swapSides: () => {
+        [this.leftHeld, this.rightHeld] = [this.rightHeld, this.leftHeld];
+        if (this.dir !== 0) this.dir = this.dir === 1 ? -1 : 1;
+      },
+    };
   }
 
   private updateClearStats(lines: number, spin: SpinKind, perfectClear: boolean): void {
@@ -775,3 +1202,5 @@ export class Engine {
 }
 
 const EMPTY_EVENTS: GameEvent[] = [];
+const NO_CELLS: readonly CellPos[] = [];
+const TWIN_DELAY_MS = 350;

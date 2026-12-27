@@ -1,3 +1,4 @@
+import type { ModsConfig } from '../mods/config';
 import type { RandomizerConfig } from '../random/randomizer';
 import type { ScoringTable } from '../scoring/scoring';
 import { GUIDELINE_SCORING } from '../scoring/scoring';
@@ -34,7 +35,8 @@ export type GravityRule =
 export type GoalRule =
   | { readonly kind: 'none' }
   | { readonly kind: 'lines'; readonly lines: number }
-  | { readonly kind: 'time'; readonly ms: number };
+  | { readonly kind: 'time'; readonly ms: number }
+  | { readonly kind: 'pieces'; readonly pieces: number };
 
 export interface RuleConfig {
   readonly boardWidth: number;
@@ -67,6 +69,8 @@ export interface RuleConfig {
   readonly allSpin: boolean;
   readonly goal: GoalRule;
   readonly scoring: ScoringTable;
+  /** Modifiers (`src/game/mods`). Without them a game runs exactly as it did before there were any. */
+  readonly mods?: ModsConfig;
 }
 
 export const DEFAULT_RULES: RuleConfig = {

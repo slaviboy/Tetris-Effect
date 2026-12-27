@@ -1,7 +1,8 @@
 import type { Board } from '../board/board';
 import type { Engine } from '../core/engine';
-import type { GameAction } from '../core/types';
-import { kickTests, pieceCells, rotateState, spawnBoxBottom, spawnColumn, type PieceType, type Rotation } from '../pieces/pieces';
+import type { CellPos, GameAction } from '../core/types';
+import { rotateState, type PieceType, type Rotation } from '../pieces/pieces';
+import { centredColumn, kicksFor, shapeCells, spawnBottom, type PieceSize } from '../pieces/shapes';
 
 /** El-Tetris feature weights (Islam El-Ashi), tuned for line-clearing survival. */
 const W = {
@@ -19,7 +20,7 @@ export interface Placement {
   readonly rotation: Rotation;
   readonly x: number;
   readonly score: number;
-  /** Actions to perform after the hold (if any), ending with hardDrop. */
+  /** Actions to press after the hold (if any), ending with hardDrop; already the keys that do it in a turned or mirrored well. */
   readonly actions: readonly GameAction[];
 }
 
@@ -27,10 +28,16 @@ interface Start {
   readonly x: number;
   readonly y: number;
   readonly rotation: Rotation;
+  readonly size?: PieceSize;
+  /** Another piece in the air: this one can neither pass through it nor be dropped onto it. */
+  readonly around?: readonly CellPos[];
 }
 
 /** Reachable final (rotation, x, y) states via rotate-then-shift-then-drop, with their action lists. */
 function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rotation; x: number; y: number; actions: GameAction[] }[] {
+  const { size, around = [] } = start;
+  const hits = (rotation: Rotation, x: number, y: number): boolean => board.collidesCells(shapeCells(type, rotation, size), x, y) || meets(rotation, x, y);
+  const meets = (rotation: Rotation, x: number, y: number): boolean => around.length > 0 && shapeCells(type, rotation, size).some((c) => around.some((o) => o.x === x + c.x && o.y === y + c.y));
   const results: { rotation: Rotation; x: number; y: number; actions: GameAction[] }[] = [];
   const rotationPlans: { deltas: (1 | 3 | 2)[]; actions: GameAction[] }[] = [
     { deltas: [], actions: [] },
@@ -44,7 +51,7 @@ function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rot
     let ok = true;
     for (const delta of plan.deltas) {
       const to = rotateState(rotation, delta);
-      const kick = kickTests(type, rotation, to).find(([dx, dy]) => !board.collides(type, to, x + dx, y + dy));
+      const kick = kicksFor(type, size, rotation, to).find(([dx, dy]) => !hits(to, x + dx, y + dy));
       if (!kick) {
         ok = false;
         break;
@@ -60,15 +67,15 @@ function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rot
       while (true) {
         if (dir !== 0 || moves.length === 0) {
           let fy = y;
-          while (!board.collides(type, rotation, cx, fy - 1)) fy--;
-          const key = cellsKey(type, rotation, cx, fy);
-          if (!seen.has(key)) {
+          while (!hits(rotation, cx, fy - 1)) fy--;
+          const key = cellsKey(type, rotation, cx, fy, size);
+          if (!seen.has(key) && !meets(rotation, cx, fy - 1)) {
             seen.add(key);
             results.push({ rotation, x: cx, y: fy, actions: [...plan.actions, ...moves, 'hardDrop'] });
           }
         }
         if (dir === 0) break;
-        if (board.collides(type, rotation, cx + dir, y)) break;
+        if (hits(rotation, cx + dir, y)) break;
         cx += dir;
         moves.push(dir < 0 ? 'moveLeft' : 'moveRight');
       }
@@ -77,16 +84,16 @@ function enumerate(board: Board, type: PieceType, start: Start): { rotation: Rot
   return results;
 }
 
-function cellsKey(type: PieceType, rotation: Rotation, x: number, y: number): string {
-  return pieceCells(type, rotation)
+function cellsKey(type: PieceType, rotation: Rotation, x: number, y: number, size?: PieceSize): string {
+  return shapeCells(type, rotation, size)
     .map((c) => `${x + c.x},${y + c.y}`)
     .sort()
     .join('|');
 }
 
-function evaluate(board: Board, type: PieceType, rotation: Rotation, x: number, y: number): number {
+function evaluate(board: Board, type: PieceType, rotation: Rotation, x: number, y: number, size?: PieceSize): number {
   const b = board.clone();
-  const cells = b.place(type, rotation, x, y, 1);
+  const cells = b.placeCells(shapeCells(type, rotation, size), x, y, 1);
   const full = b.fullRows();
   const removedPieceCells = cells.filter((c) => full.includes(c.y)).length;
   b.clearRows(full);
@@ -148,7 +155,7 @@ function evaluate(board: Board, type: PieceType, rotation: Rotation, x: number, 
 function bestFor(board: Board, type: PieceType, start: Start, useHold: boolean): Placement | null {
   let best: Placement | null = null;
   for (const option of enumerate(board, type, start)) {
-    const score = evaluate(board, type, option.rotation, option.x, option.y);
+    const score = evaluate(board, type, option.rotation, option.x, option.y, start.size);
     if (!best || score > best.score) {
       best = { useHold, piece: type, rotation: option.rotation, x: option.x, score, actions: option.actions };
     }
@@ -159,15 +166,28 @@ function bestFor(board: Board, type: PieceType, start: Start, useHold: boolean):
 /** Chooses the best placement for the current piece, optionally considering hold. */
 export function choosePlacement(engine: Engine, considerHold = true): Placement | null {
   const active = engine.active;
-  if (!active) return null;
-  const current = bestFor(engine.board, active.type, { x: active.x, y: active.y, rotation: active.rotation }, false);
-  if (!considerHold || !engine.rules.holdEnabled || engine.holdUsed) return current;
-  const alt = engine.hold ?? engine.preview(1)[0];
-  if (!alt) return current;
-  const spawnY = spawnBoxBottom(alt, engine.rules.spawnRow) - (engine.rules.spawnDrop ? 1 : 0);
-  const altStart = { x: spawnColumn(alt, engine.board.width), y: spawnY, rotation: 0 as Rotation };
-  if (engine.board.collides(alt, 0, altStart.x, altStart.y)) return current;
-  const held = bestFor(engine.board, alt, altStart, true);
-  if (!current) return held;
-  return held && held.score > current.score + 1e-6 ? held : current;
+  if (!active || active.slide !== undefined) return null;
+  const live = engine.mods?.live;
+  const around = engine.companion ? engine.cellsOf(engine.companion) : [];
+  const current = bestFor(engine.board, active.type, { x: active.x, y: active.y, rotation: active.rotation, size: active.size, around }, false);
+  // With two pieces in the air Hold is another key, and some modifiers take it away.
+  const canHold = considerHold && engine.rules.holdEnabled && !engine.holdUsed && !live?.noHold && !live?.twin && active.size !== 'single';
+  const alt = canHold ? (engine.hold ?? engine.preview(1)[0]) : undefined;
+  let chosen = current;
+  if (alt) {
+    const size = live && live.size !== 'normal' ? live.size : undefined;
+    const altStart = {
+      x: centredColumn(alt, size, engine.board.width),
+      y: spawnBottom(alt, size, engine.rules.spawnRow) - (engine.rules.spawnDrop ? 1 : 0),
+      rotation: 0 as Rotation,
+      size,
+    };
+    if (!engine.board.collidesCells(shapeCells(alt, 0, size), altStart.x, altStart.y)) {
+      const held = bestFor(engine.board, alt, altStart, true);
+      if (held && (!current || held.score > current.score + 1e-6)) chosen = held;
+    }
+  }
+  const { mods } = engine;
+  // The engine maps keys to actions; mapping twice gives the key for an action.
+  return chosen && mods ? { ...chosen, actions: chosen.actions.map((a) => mods.mapAction(a)) } : chosen;
 }

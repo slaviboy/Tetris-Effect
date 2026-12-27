@@ -1,4 +1,7 @@
+import type { AbilityId } from '../mods/abilities';
+import type { BombKind, ModId } from '../mods/config';
 import type { PieceType, Rotation } from '../pieces/pieces';
+import type { PieceSize } from '../pieces/shapes';
 import type { ClearKind, ClearScore, SpinKind } from '../scoring/scoring';
 
 export const GAME_ACTIONS = [
@@ -13,6 +16,10 @@ export const GAME_ACTIONS = [
   // One-cell shifts without auto shift (mouse control). Appended so replay action indices stay stable.
   'nudgeLeft',
   'nudgeRight',
+  // The three power-ups a player takes along (nothing in games without them).
+  'ability1',
+  'ability2',
+  'ability3',
 ] as const;
 export type GameAction = (typeof GAME_ACTIONS)[number];
 
@@ -45,15 +52,38 @@ export interface ActivePiece {
   rotation: Rotation;
   x: number;
   y: number;
+  /** Absent for the tetromino itself. */
+  size?: PieceSize;
+  /** One of its blocks is special: `cell` counts the cells of the spawn state, `id` is a MARK. */
+  mark?: { readonly cell: number; readonly id: number };
+  /** The way it last stepped sideways (it slides on that way on slippery ground). */
+  momentum?: -1 | 0 | 1;
+  /** Cells it may still slide now that it has landed; absent until it does. */
+  slide?: number;
+  /** How long it has clung to blocks beside it, ms. */
+  clung?: number;
+  /** ms until it changes by itself, and how. */
+  mutateIn?: number;
+  mutation?: 'turn' | 'morph';
 }
 
 export type EnginePhase = 'falling' | 'entry' | 'gameOver' | 'complete';
-export type GameOverReason = 'blockOut' | 'lockOut';
+/** The last two belong to modes: the infection took over, or every chance is used up. */
+export type GameOverReason = 'blockOut' | 'lockOut' | 'infected' | 'misses';
 
 export interface CellPos {
   readonly x: number;
   readonly y: number;
 }
+
+/** A block that went, as it was: which piece it came from and what was special about it. */
+export interface GoneCell extends CellPos {
+  readonly cell: number;
+  readonly mark?: number;
+}
+
+/** Rewards of modes beyond the ordinary score. */
+export type BonusId = 'explosion' | 'infected' | 'purified' | 'target' | 'round' | 'clock' | 'chain' | 'combo' | 'objective' | 'puzzle';
 
 export type GameEvent =
   | { readonly type: 'spawn'; readonly tick: number; readonly piece: PieceType; readonly x: number; readonly y: number; readonly rotation: Rotation; readonly fromHold: boolean }
@@ -79,7 +109,9 @@ export type GameEvent =
       readonly perfectClear: boolean;
       readonly score: ClearScore;
       /** Snapshot of the cleared rows' cell values before removal (for effects). */
-      readonly clearedCells: readonly { readonly x: number; readonly y: number; readonly cell: number }[];
+      readonly clearedCells: readonly GoneCell[];
+      /** Clears this one set off without another piece: 0 or absent for the player's own. */
+      readonly chain?: number;
     }
   | { readonly type: 'spinNoLines'; readonly tick: number; readonly spin: SpinKind; readonly kind: ClearKind; readonly points: number }
   | { readonly type: 'comboBreak'; readonly tick: number; readonly combo: number }
@@ -88,7 +120,33 @@ export type GameEvent =
   | { readonly type: 'levelUp'; readonly tick: number; readonly level: number }
   | { readonly type: 'goal'; readonly tick: number }
   | { readonly type: 'gameOver'; readonly tick: number; readonly reason: GameOverReason }
-  | { readonly type: 'boardReset'; readonly tick: number };
+  | { readonly type: 'boardReset'; readonly tick: number }
+  // ---- games with modifiers only
+  /** A modifier begins to act, for `ms` (0: at once and over, -1: until further notice). */
+  | { readonly type: 'modStart'; readonly tick: number; readonly id: ModId; readonly ms: number; readonly surprise: boolean }
+  | { readonly type: 'modEnd'; readonly tick: number; readonly id: ModId }
+  /** Something of this modifier happens in `ms`. */
+  | { readonly type: 'modWarn'; readonly tick: number; readonly id: ModId; readonly ms: number }
+  /** The well turned over, flipped like in a mirror, or gravity turned round (the stack fell `rows` to the other side). */
+  | { readonly type: 'orientation'; readonly tick: number; readonly kind: 'turn' | 'mirror' | 'flip'; readonly turned: boolean; readonly mirrored: boolean; readonly rows: number }
+  | { readonly type: 'cellsMoved'; readonly tick: number; readonly cause: 'sag' | 'fall'; readonly moves: readonly { readonly x: number; readonly from: number; readonly to: number }[] }
+  | { readonly type: 'cellsRemoved'; readonly tick: number; readonly cause: 'crumble' | 'ability' | 'retry'; readonly cells: readonly GoneCell[] }
+  /** Blocks set into the well by the mode: they come `from` above, or are simply there. */
+  | { readonly type: 'cellsAdded'; readonly tick: number; readonly from: 'above' | 'place'; readonly cells: readonly CellPos[] }
+  | { readonly type: 'explosion'; readonly tick: number; readonly kind: BombKind; readonly x: number; readonly y: number; /** 0 for the first bomb, 1 for one it set off, … */ readonly order: number; readonly cells: readonly GoneCell[] }
+  | { readonly type: 'garbage'; readonly tick: number; readonly rows: number; /** A shield took them. */ readonly blocked: boolean }
+  | { readonly type: 'rowShift'; readonly tick: number; readonly shifts: readonly { readonly y: number; readonly dx: number }[] }
+  | { readonly type: 'bonus'; readonly tick: number; readonly id: BonusId; readonly points: number; readonly value: number }
+  | { readonly type: 'objective'; readonly tick: number; readonly state: 'new' | 'done' | 'missed'; readonly index: number }
+  | { readonly type: 'ability'; readonly tick: number; readonly id: AbilityId; readonly state: 'used' | 'ended' | 'denied' | 'ready' }
+  | { readonly type: 'life'; readonly tick: number; readonly left: number }
+  | { readonly type: 'clock'; readonly tick: number; readonly addedMs: number }
+  /** The falling piece changed by itself. */
+  | { readonly type: 'mutate'; readonly tick: number; readonly piece: PieceType; readonly how: 'turn' | 'morph' }
+  | { readonly type: 'queueTurn'; readonly tick: number; readonly reversed: boolean }
+  /** The player took over the other of two falling pieces. */
+  | { readonly type: 'swap'; readonly tick: number }
+  | { readonly type: 'slide'; readonly tick: number; readonly dx: number };
 
 export type GameEventType = GameEvent['type'];
 

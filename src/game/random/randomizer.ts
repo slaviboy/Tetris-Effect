@@ -12,6 +12,8 @@ export class PieceQueue {
   private readonly rng: Rng;
   private readonly config: RandomizerConfig;
   private readonly items: PieceType[] = [];
+  /** How many of the next pieces were given by a puzzle; null: none, the stream has no end. */
+  private given: number | null = null;
   private static readonly MIN_LOOKAHEAD = 14;
 
   constructor(seed: number, config: RandomizerConfig = { kind: 'bag7' }) {
@@ -46,13 +48,49 @@ export class PieceQueue {
 
   next(): PieceType {
     const piece = this.items.shift() as PieceType;
+    if (this.given !== null && this.given > 0) this.given--;
     this.refill();
     return piece;
   }
 
   /** The upcoming `count` pieces without consuming them. */
   peek(count: number): readonly PieceType[] {
-    return this.items.slice(0, count);
+    return this.items.slice(0, this.given === null ? count : Math.min(count, this.given));
+  }
+
+  /** The next `count` pieces come in the opposite order. */
+  reverse(count: number): void {
+    this.items.splice(0, count, ...this.items.slice(0, count).reverse());
+  }
+
+  /** The next `count` pieces come in a new order, and another one than now comes first. */
+  shuffle(count: number, rng: Rng): void {
+    const first = this.items[0];
+    const head = this.items.slice(0, count);
+    for (let i = head.length - 1; i > 0; i--) {
+      const j = rng.nextInt(i + 1);
+      [head[i], head[j]] = [head[j] as PieceType, head[i] as PieceType];
+    }
+    const other = head.findIndex((p) => p !== first);
+    if (head[0] === first && other > 0) [head[0], head[other]] = [head[other] as PieceType, head[0] as PieceType];
+    this.items.splice(0, count, ...head);
+  }
+
+  /** Puts a piece back in front of all others. */
+  putBack(piece: PieceType): void {
+    this.items.unshift(piece);
+    if (this.given !== null) this.given++;
+  }
+
+  /** Puzzles: exactly these pieces come next, and no others are shown behind them. */
+  give(pieces: readonly PieceType[]): void {
+    this.items.splice(0, this.given ?? 0, ...pieces);
+    this.given = pieces.length;
+  }
+
+  /** Pieces of a puzzle that are still to come; null outside puzzles. */
+  get left(): number | null {
+    return this.given;
   }
 
   snapshot(): { items: PieceType[]; rng: [number, number, number, number] } {
