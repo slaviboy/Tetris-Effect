@@ -3,7 +3,9 @@ import { shell } from '../../app/GameShell';
 import { goBack, navigate, useApp } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
 import { timeCounts } from '../../app/ending';
-import { modeOf, rulesLabel } from '../../app/modes';
+import { dealAnother, modeOf, rulesLabel } from '../../app/modes';
+import { highScoreKey } from '../../game/modes/modes';
+import { tableLimit } from '../../storage/repositories';
 import { MenuItem, MenuList } from '../components/controls';
 import { formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
 import { useConfirmBackLabels } from '../hints';
@@ -99,6 +101,12 @@ export function LoadingScreen(): ReactNode {
 
 // ----------------------------------------------------------------------------- results
 
+/** From one random challenge straight into the next. */
+function another(): void {
+  dealAnother();
+  shell.playMode('random');
+}
+
 export function ResultsScreen(): ReactNode {
   const r = useApp((s) => s.results);
   const hints = useHints();
@@ -120,7 +128,7 @@ export function ResultsScreen(): ReactNode {
     >
       <div className="results-hero">
         <span className="results-number" data-testid="results-headline">{headline}</span>
-        {r.isPersonalBest ? <span className="results-badge">New personal best</span> : r.rank ? <span className="results-badge quiet">Rank {r.rank} of 10</span> : null}
+        {r.isPersonalBest ? <span className="results-badge">New personal best</span> : r.rank ? <span className="results-badge quiet">Rank {r.rank} of {tableLimit(highScoreKey(r.modeId, r.variantId))}</span> : null}
       </div>
       <dl className="results-stats">
         {r.voyage ? <div><dt>Worlds cleared</dt><dd data-testid="results-legs">{r.voyage.legsCleared} of {r.voyage.legs}</dd></div> : null}
@@ -137,6 +145,7 @@ export function ResultsScreen(): ReactNode {
       </dl>
       <MenuList className="results-actions">
         <MenuItem label="Play again" onSelect={() => shell.restart()} autoFocus testId="results-retry" />
+        {r.modeId === 'random' ? <MenuItem label="Deal another" onSelect={another} testId="results-another" /> : null}
         {r.replayId ? <MenuItem label="Watch replay" onSelect={() => void shell.watchReplay(r.replayId as string, r.stageId)} testId="results-replay" /> : null}
         {r.voyage ? null : <MenuItem label="Another mode" onSelect={() => shell.quitToMenu('modes')} testId="results-modes" />}
         <MenuItem label="Main menu" onSelect={() => shell.quitToMenu()} testId="results-menu" />

@@ -4,6 +4,8 @@ import type { MadeModeId, ModeDefinition, ModeLook } from './types';
 export interface MadeWords {
   readonly name?: string;
   readonly tagline?: string;
+  /** What its one variant is called; the tagline, if it has no name of its own. */
+  readonly label?: string;
   readonly description?: string;
   readonly tips?: readonly string[];
 }
@@ -18,7 +20,7 @@ function minutes(r: Recipe, difficulty: number): readonly [number, number] | nul
 }
 
 /** A mode out of a recipe, the way the rest of the game knows modes. It has one variant and nothing to set. */
-export function makeMode(id: MadeModeId, variantId: string, recipe: Recipe, words: MadeWords = {}, look: ModeLook = {}): ModeDefinition {
+export function makeMode(id: MadeModeId, variantId: string, recipe: Recipe, words: MadeWords = {}, look: ModeLook = {}, seed?: number): ModeDefinition {
   const difficulty = recipeDifficulty(recipe);
   const tagline = words.tagline ?? recipeTagline(recipe);
   return {
@@ -28,7 +30,7 @@ export function makeMode(id: MadeModeId, variantId: string, recipe: Recipe, word
     description: words.description ?? recipeText(recipe),
     metric: 'score',
     lowerIsBetter: false,
-    variants: [{ id: variantId, label: tagline, description: '', rules: recipeRules(recipe) }],
+    variants: [{ id: variantId, label: words.label ?? tagline, description: '', rules: recipeRules(recipe) }],
     defaultVariant: variantId,
     stageSelectable: true,
     showTimer: true,
@@ -40,5 +42,6 @@ export function makeMode(id: MadeModeId, variantId: string, recipe: Recipe, word
     tips: words.tips ?? [],
     look,
     recipe,
+    ...(seed === undefined ? {} : { seed }),
   };
 }

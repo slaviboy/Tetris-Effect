@@ -861,6 +861,157 @@
   box-shadow: 0 0 0 calc(3 * var(--u)) var(--aqua);
 }
 
+/* ------------------------------------------------- challenges that were dealt */
+
+.challenge-screen .cards-name {
+  font-size: calc(46 * var(--u));
+}
+
+.mode-hero-tagline.is-kept {
+  display: block;
+}
+
+.challenge-parts {
+  display: grid;
+  gap: calc(12 * var(--u));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenge-parts li {
+  display: grid;
+  grid-template-columns: calc(54 * var(--u)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: calc(18 * var(--u));
+  line-height: 1.3;
+}
+
+.challenge-parts .mode-emblem {
+  grid-row: 1 / 3;
+  width: 100%;
+  height: calc(40 * var(--u));
+}
+
+.challenge-parts strong {
+  align-self: end;
+  font-size: calc(20 * var(--u));
+}
+
+.challenge-parts span {
+  align-self: start;
+  color: #c6cbe9;
+  font-size: calc(17.5 * var(--u));
+}
+
+/* The calendar is a well: rails at its sides and its foot, the weeks as rows, the days as blocks. */
+.calendar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(16 * var(--u)) calc(30 * var(--u));
+}
+
+.calendar-well {
+  display: grid;
+  grid-template-columns: repeat(7, calc(60 * var(--u)));
+  gap: calc(3 * var(--u));
+  padding: 0 calc(5 * var(--u)) calc(5 * var(--u));
+  border: solid rgba(238, 240, 255, 0.3);
+  border-width: 0 calc(3 * var(--u)) calc(3 * var(--u));
+  border-radius: 0 0 calc(11 * var(--u)) calc(11 * var(--u));
+}
+
+.calendar-weekday {
+  padding-bottom: calc(4 * var(--u));
+  color: #a9aed3;
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.calendar-day {
+  height: calc(41 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: calc(8 * var(--u));
+  background: rgba(238, 240, 255, 0.07);
+  color: #b3b8da;
+  font-size: calc(17 * var(--u));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.calendar-day.is-ahead {
+  background: none;
+  color: #6c7099;
+  cursor: default;
+}
+
+.calendar-day.is-played {
+  background: color-mix(in srgb, var(--accent) 42%, #17142f);
+  color: var(--starlight);
+}
+
+.calendar-day.is-won {
+  background: color-mix(in srgb, var(--accent) 78%, white);
+  color: #120f2a;
+}
+
+.calendar-day.is-line {
+  background: #f4f5ff;
+  color: #16122f;
+}
+
+.calendar-day.is-today {
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: calc(2.5 * var(--u));
+  text-underline-offset: calc(4 * var(--u));
+}
+
+.calendar-day[aria-pressed='true'] {
+  box-shadow: 0 0 0 calc(2.5 * var(--u)) rgb(var(--deep-rgb)), 0 0 0 calc(5 * var(--u)) var(--starlight);
+}
+
+.calendar-day:focus {
+  z-index: 1;
+  box-shadow: 0 0 0 calc(2.5 * var(--u)) rgb(var(--deep-rgb)), 0 0 0 calc(6 * var(--u)) var(--aqua);
+}
+
+.calendar-note {
+  flex: 1 1 calc(240 * var(--u));
+  max-width: 40ch;
+  margin: 0;
+  color: #a9aed3;
+  font-size: calc(16 * var(--u));
+  line-height: 1.45;
+}
+
+.code-row {
+  cursor: text;
+}
+
+.code-field {
+  width: calc(190 * var(--u));
+  padding: calc(9 * var(--u)) calc(16 * var(--u));
+  border: 0;
+  border-radius: calc(13 * var(--u));
+  background: rgba(var(--deep-rgb), 0.7);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 255, 0.2);
+  color: var(--starlight);
+  font-family: var(--font-display);
+  font-size: calc(21 * var(--u));
+  letter-spacing: 0.12em;
+}
+
+.code-field:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 calc(2.5 * var(--u)) var(--aqua);
+}
+
 /* ------------------------------------------------- high scores */
 
 .scores-screen {
@@ -974,8 +1125,17 @@
   font-size: calc(23 * var(--u));
 }
 
-.scores-screen .score-table li:first-child .primary {
+.scores-screen .score-table:not(.is-dealt) li:first-child .primary {
   color: var(--amber);
+}
+
+.scores-screen .score-table.is-dealt li {
+  grid-template-columns: minmax(calc(150 * var(--u)), 0.7fr) minmax(calc(110 * var(--u)), 0.6fr) minmax(0, 0.8fr) minmax(0, 1.4fr) calc(100 * var(--u));
+}
+
+.scores-screen .score-table.is-dealt .rank {
+  color: var(--starlight);
+  font-weight: 600;
 }
 
 .scores-screen .score-table .secondary {
@@ -1039,17 +1199,28 @@
     display: contents;
   }
 
+  .mode-hero.is-dealt .cards-text {
+    display: none;
+  }
+
   .setup-about {
     position: relative;
     grid-area: 1 / 1;
     justify-content: center;
     gap: calc(16 * var(--u));
+    min-height: 34vh;
     padding: calc(30 * var(--u)) 0 calc(10 * var(--u));
   }
 
+  .challenge-screen .cards-name {
+    font-size: calc(36 * var(--u));
+  }
+
+  /* As high as the words beside it, and no higher than its well is with the caption under it. The canvas has no say in that. */
   .setup-screen > .mode-stage {
+    contain: size;
     grid-area: 1 / 2;
-    height: max(100%, 34vh);
+    height: clamp(34vh, 100%, 72vw + 70 * var(--u));
     padding: calc(30 * var(--u)) 0 0;
   }
 
@@ -1184,6 +1355,20 @@
     line-height: 1.4;
   }
 
+  .challenge-parts li {
+    grid-template-columns: calc(42 * var(--u)) minmax(0, 1fr);
+    column-gap: calc(14 * var(--u));
+  }
+
+  .calendar-well {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .setup-screen .setup-actions .is-main {
+    min-width: calc(140 * var(--u));
+  }
+
   .segment-label {
     width: 100%;
   }
@@ -1219,6 +1404,14 @@
 
   .scores-screen .score-table .btn {
     grid-area: 1 / 3 / 4 / 4;
+  }
+
+  .scores-screen .score-table.is-dealt li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .scores-screen .score-table.is-dealt .secondary {
+    grid-column: 1 / 3;
   }
 }
 
@@ -1290,6 +1483,10 @@
   .setup-panel {
     gap: calc(14 * var(--u));
     padding-top: calc(20 * var(--u));
+  }
+
+  .challenge-screen .cards-name {
+    font-size: calc(34 * var(--u));
   }
 
   .maker-screen .setup-panel {

@@ -1,3 +1,4 @@
+import { isDay } from '../../app/challenges';
 import { modeOf } from '../../app/modes';
 import { ownIdOf } from '../../app/ownModes';
 import { isMade, MODES, rankingOf, type ModeDefinition, type ModeId, type Ranking } from '../../game/modes/modes';
@@ -39,9 +40,15 @@ export function bestOfEach(entries: readonly HighScoreEntry[]): ReadonlyMap<stri
 
 export interface ScoreTable {
   readonly variantId: string;
-  /** The best first. */
+  /** The best first; of challenges that were dealt the best one of each, the last one played first. */
   readonly runs: readonly HighScoreEntry[];
 }
+
+/** The variant of a run: what its game was set to. */
+export const variantOfRun = (run: Pick<HighScoreEntry, 'key'>): string => run.key.slice(run.key.indexOf(':') + 1);
+
+/** A day or a code is played once or twice: its best run stands in a list with those of the others. */
+const isDealt = (id: ModeId): boolean => id === 'daily' || id === 'random';
 
 export interface ScoredMode {
   /** The id of the mode; for one of the player's own with its own id behind it. */
@@ -60,9 +67,8 @@ export const lastPlayed = (table: ScoreTable): string => table.runs.reduce((d, r
 export function scoredModes(entries: readonly HighScoreEntry[]): readonly ScoredMode[] {
   const groups = new Map<string, { mode: ModeDefinition; tables: Map<string, HighScoreEntry[]> }>();
   for (const e of entries) {
-    const at = e.key.indexOf(':');
-    const id = e.key.slice(0, at) as ModeId;
-    const variantId = e.key.slice(at + 1);
+    const id = e.key.slice(0, e.key.indexOf(':')) as ModeId;
+    const variantId = variantOfRun(e);
     if (rankingOfTable(e.key) === null) continue;
     const key = id === 'custom' ? `custom:${ownIdOf(variantId)}` : id;
     let group = groups.get(key);
@@ -73,11 +79,14 @@ export function scoredModes(entries: readonly HighScoreEntry[]): readonly Scored
     const at = MODES.findIndex((x) => x.id === m.mode.id);
     return at < 0 ? MODES.length : at;
   };
+  const latest = (a: HighScoreEntry, b: HighScoreEntry): number => (isDay(variantOfRun(b)) ? variantOfRun(b).localeCompare(variantOfRun(a)) : b.date.localeCompare(a.date));
   return [...groups]
     .map(([key, { mode, tables }]): ScoredMode => ({
       key,
       mode,
-      tables: [...tables]
+      tables: isDealt(mode.id)
+        ? [{ variantId: '', runs: [...tables.values()].flatMap((runs) => runs.sort(compareEntries('score')).slice(0, 1)).sort(latest) }]
+        : [...tables]
         .map(([variantId, runs]) => ({ variantId, runs: runs.sort(compareEntries(rankingOf(mode))) }))
         .sort((a, b) => Number(b.variantId === mode.defaultVariant) - Number(a.variantId === mode.defaultVariant) || lastPlayed(b).localeCompare(lastPlayed(a))),
     }))

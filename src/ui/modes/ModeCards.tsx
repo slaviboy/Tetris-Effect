@@ -1,9 +1,11 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
+import { dailyMode, today } from '../../app/challenges';
+import { dealAnother, modeNow } from '../../app/modes';
 import { findOwn, ownDefinition } from '../../app/ownModes';
 import { goBack } from '../../app/stores';
-import { IDEAS } from '../../game/modes/ideas';
-import { cleanVariantId, highScoreKey, modesIn, MODE_CATEGORIES, type ModeDefinition } from '../../game/modes/modes';
+import { IDEAS, surprise, type Idea } from '../../game/modes/ideas';
+import { cleanVariantId, highScoreKey, isMade, modesIn, MODE_CATEGORIES, type ModeDefinition } from '../../game/modes/modes';
 import type { Recipe } from '../../game/modes/recipe';
 import { getSettings, useSettings } from '../../settings/store';
 import type { OwnMode } from '../../settings/schema';
@@ -50,9 +52,13 @@ const LISTED: readonly Section[] = MODE_CATEGORIES.map((c) => ({
 
 const ownKey = (id: string): string => `own-${id}`;
 
-function sectionsWith(own: readonly OwnMode[]): readonly Section[] {
+/** The challenge of the day or a random one: what is in it says the line under its name. */
+const isDealt = (mode: ModeDefinition): boolean => mode.id === 'daily' || mode.id === 'random';
+
+function sectionsWith(own: readonly OwnMode[], random: ModeDefinition): readonly Section[] {
   const mine = [...own].reverse().map((m) => ({ key: ownKey(m.id), mode: ownDefinition(m) }));
-  return [...LISTED, { id: 'mine', name: 'My modes', text: 'Put together by you', entries: [NEW, ...mine] }];
+  const daily = dailyMode(today());
+  return [{ id: 'today', name: 'Today', text: 'One challenge for the whole day, and as many others as you like', entries: [{ key: daily.id, mode: daily }, { key: random.id, mode: random }] }, ...LISTED, { id: 'mine', name: 'My modes', text: 'Put together by you', entries: [NEW, ...mine] }];
 }
 
 /** Where the player was last: with the mode that was played or set up. */
@@ -63,7 +69,7 @@ function lastKey(): string {
     const own = findOwn(s, variants.custom ?? '');
     return own ? ownKey(own.id) : NEW.key;
   }
-  return LISTED.some((c) => c.entries.some((e) => e.key === lastMode)) ? lastMode : 'marathon';
+  return isMade(lastMode) || LISTED.some((c) => c.entries.some((e) => e.key === lastMode)) ? lastMode : 'marathon';
 }
 
 function Tile(props: { entry: Entry; best: HighScoreEntry | undefined; current: boolean; onLook: () => void; onPick: () => void }): ReactNode {
@@ -103,7 +109,7 @@ function Tile(props: { entry: Entry; best: HighScoreEntry | undefined; current: 
 }
 
 /** Beside the card for a new mode: what can be made, and mixtures to begin with. */
-function Making(props: { onIdea: (index: number) => void; onMake: (recipe?: Recipe) => void; onBack: () => void }): ReactNode {
+function Making(props: { ideas: readonly Idea[]; onIdea: (index: number) => void; onMake: (recipe?: Recipe) => void; onBack: () => void }): ReactNode {
   const { back } = useConfirmBackLabels();
   return (
     <div className="mode-hero-words" data-nav-aside>
@@ -113,7 +119,7 @@ function Making(props: { onIdea: (index: number) => void; onMake: (recipe?: Reci
         <p className="cards-text">Choose what happens in it, the size of the well, the speed, the goal and the power-ups. It keeps its own high scores.</p>
         <div className="mode-ideas" role="group" aria-labelledby="mode-ideas">
           <p id="mode-ideas">Or begin with one of these</p>
-          {IDEAS.map((idea, i) => (
+          {props.ideas.map((idea, i) => (
             <button
               key={idea.name}
               type="button"
@@ -151,15 +157,17 @@ function Making(props: { onIdea: (index: number) => void; onMake: (recipe?: Reci
 export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPlay: (mode: ModeDefinition) => void; onMake: (recipe?: Recipe) => void }): ReactNode {
   const { variants } = useSettings((s) => s.setup);
   const own = useSettings((s) => s.creator.modes);
-  const sections = useMemo(() => sectionsWith(own), [own]);
+  const random = useSettings((s) => modeNow(s, 'random'));
+  const sections = useMemo(() => sectionsWith(own, random), [own, random]);
   const all = sections.flatMap((s) => s.entries);
   const [focusKey, setFocusKey] = useState(lastKey);
   const entry = all.find((e) => e.key === focusKey) ?? NEW;
   const { mode } = entry;
   const worldOf = (e: Entry): string => (e.mode ? shell.worldFor(e.mode) : shell.menuStageId());
-  const variantOf = (m: ModeDefinition): string => cleanVariantId(m, variants[m.id]);
+  const variantOf = (m: ModeDefinition): string => (isMade(m.id) ? m.defaultVariant : cleanVariantId(m, variants[m.id]));
   const world = getStage(worldOf(entry));
   const bests = useBests();
+  const [ideas] = useState<readonly Idea[]>(() => [...IDEAS, surprise()]);
   const [idea, setIdea] = useState(0);
   const { confirm, back } = useConfirmBackLabels();
   const keys = useTabLabels();
@@ -172,6 +180,10 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
   const cancel = (): void => {
     shell.browse(shell.menuStageId(), true);
     goBack();
+  };
+  const another = (): void => {
+    dealAnother();
+    shell.browse(shell.worldFor(modeNow(getSettings(), 'random')));
   };
   const pick = (e: Entry): void => (e.mode ? props.onPick(e.mode) : props.onMake());
   usePicture(useRested(world, REST_MS));
@@ -245,12 +257,12 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
           </div>
         ) : null}
       </div>
-      <section className={`cards-hero mode-hero${mode ? '' : ' is-making'}`} aria-label={mode ? mode.name : 'Make your own'}>
+      <section className={`cards-hero mode-hero${!mode ? ' is-making' : isDealt(mode) ? ' is-dealt' : ''}`} aria-label={mode ? mode.name : 'Make your own'}>
         {mode ? (
           <div className="mode-hero-words">
             <div key={entry.key} className="cards-about" data-testid="mode-details">
               <h2 className={`cards-name${mode.name.length > 18 ? ' is-long' : ''}`}>{mode.name}</h2>
-              <p className="mode-hero-tagline">{mode.tagline}</p>
+              <p className={`mode-hero-tagline${isDealt(mode) ? ' is-kept' : ''}`}>{mode.tagline}</p>
               <p className="cards-text">{mode.description}</p>
               <ModeFacts mode={mode} variantId={variantOf(mode)} bests={bests} />
             </div>
@@ -261,8 +273,14 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
               </button>
               <button type="button" className="cards-button" data-focusable data-testid="modes-setup" onMouseEnter={hoverFocus} onClick={() => props.onPick(mode)}>
                 <KeyCap label={confirm} />
-                {mode.id === 'custom' ? 'Edit' : 'Set up'}
+                {mode.id === 'custom' ? 'Edit' : mode.id === 'daily' ? 'All days' : 'Set up'}
               </button>
+              {mode.id === 'random' ? (
+                <button type="button" className="cards-button" data-focusable data-testid="modes-another" onMouseEnter={hoverFocus} onClick={another}>
+                  <Icon name="shuffle" />
+                  Deal another
+                </button>
+              ) : null}
               <button type="button" className="cards-button" data-focusable data-nav-exit data-testid="modes-back" onMouseEnter={hoverFocus} onClick={cancel}>
                 <KeyCap label={back} />
                 Back
@@ -270,10 +288,10 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
             </div>
           </div>
         ) : (
-          <Making onIdea={setIdea} onMake={props.onMake} onBack={cancel} />
+          <Making ideas={ideas} onIdea={setIdea} onMake={props.onMake} onBack={cancel} />
         )}
         <div className={`mode-stage${shown === entry.key ? '' : ' is-waiting'}`}>
-          {showing ? <ModeShow modeId={showing.id} variantId={variantOf(showing)} /> : <IdeaShow mode={(IDEAS[idea] ?? IDEAS[0]).mode} accent={world?.manifest?.palette.accent} />}
+          {showing ? <ModeShow modeId={showing.id} variantId={variantOf(showing)} /> : <IdeaShow mode={(ideas[idea] ?? IDEAS[0]).mode} accent={world?.manifest?.palette.accent} />}
         </div>
       </section>
     </div>

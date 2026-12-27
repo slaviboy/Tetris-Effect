@@ -62,6 +62,21 @@ describe('what the menus tell about a mode', () => {
     expect(scored[1]?.tables[0]?.runs.map((r) => r.score)).toEqual([40, 10]);
   });
 
+  it('lists the best run of every day, the last day first, and of every code as they were played', () => {
+    const scored = scoredModes([
+      run('daily:2026-12-26', 50),
+      run('daily:2026-12-27', 10),
+      run('daily:2026-12-27', 30),
+      // Caught up with later: it stands with its day all the same.
+      run('daily:2026-12-24', 70, 1, '2026-12-27T20:00:00.000Z'),
+      run('random:K7QDM', 5, 1, '2026-12-20T10:00:00.000Z'),
+      run('random:7JF9Q', 6, 1, '2026-12-22T10:00:00.000Z'),
+    ]);
+    expect(scored.map((m) => [m.key, m.mode.name, m.tables.length])).toEqual([['daily', 'Daily challenge', 1], ['random', 'Random challenge', 1]]);
+    expect(scored[0]?.tables[0]?.runs.map((r) => r.score)).toEqual([30, 50, 70]);
+    expect(scored[1]?.tables[0]?.runs.map((r) => r.score)).toEqual([6, 5]);
+  });
+
   it('gives each mode of the player’s own a place, with the table of its present rules first', () => {
     const mode = (id: string, name: string): OwnMode => ({ id, name, created: 0, recipe: PLAIN_RECIPE as OwnMode['recipe'], stageId: '', blocks: 'stage', pieceColors: false });
     const [a, b] = [mode('a1', 'Pudding'), mode('b2', 'Attic')];

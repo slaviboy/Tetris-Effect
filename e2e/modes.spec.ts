@@ -30,16 +30,18 @@ test.describe('the mode screen', () => {
     await page.getByTestId('menu-play').click();
     await restPointer(page);
     await expect(page.getByTestId('mode-marathon')).toBeFocused();
-    // Forty modes, and the card to make one.
-    await expect(page.locator('.mode-tile')).toHaveCount(41);
-    await expect(page.locator('.mode-tile .mode-emblem')).toHaveCount(41);
-    await expect(page.locator('.mode-section h2')).toHaveText([/^Classic/, /^Relax/, /^Challenge/, /^Chaos/, /^Experimental/, /^My modes/]);
+    // Two challenges, forty modes, and the card to make one.
+    await expect(page.locator('.mode-tile')).toHaveCount(43);
+    await expect(page.locator('.mode-tile .mode-emblem')).toHaveCount(43);
+    await expect(page.locator('.mode-section h2')).toHaveText([/^Today/, /^Classic/, /^Relax/, /^Challenge/, /^Chaos/, /^Experimental/, /^My modes/]);
 
     // The keys for tabs go from one category to the next, and round.
     await page.keyboard.press('e');
     await expect(page.getByTestId('mode-zen')).toBeFocused();
     await expect(page.getByTestId('category-relax')).toHaveAttribute('aria-current', 'true');
     await page.keyboard.press('q');
+    await page.keyboard.press('q');
+    await expect(page.getByTestId('mode-daily')).toBeFocused();
     await page.keyboard.press('q');
     await expect(page.getByTestId('category-mine')).toHaveAttribute('aria-current', 'true');
     await expect(page.getByTestId('mode-new')).toBeFocused();

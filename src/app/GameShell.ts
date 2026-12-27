@@ -928,8 +928,10 @@ export class GameShell {
           stats: { ...engine.stats },
           replayId,
         };
-        rank = await this.highScores.add(entry, rankingOf(mode));
+        const added = await this.highScores.add(entry, rankingOf(mode));
+        rank = added.rank;
         if (rank !== null && replayId) await this.replays.pin(replayId);
+        for (const { replayId: old } of added.gone) if (old) await this.replays.pin(old, false);
       }
       if (engine.stats.pieces > 0) {
         const lifetime = await this.statsRepo.add(engine.stats, timeMs);
@@ -942,6 +944,10 @@ export class GameShell {
           bestLines: Math.max(stage.bestLines, engine.lines),
           lastPlayed: new Date().toISOString(),
         };
+        if (mode.id === 'daily' && outcome !== 'quit') {
+          const day = session.config.variantId;
+          progress.days[day] = { won: progress.days[day]?.won === true || outcome === 'complete' };
+        }
         if (voyageRun) firstAreaCleared = this.recordVoyage(voyageRun, progress, engine, outcome, key);
         progress.modesPlayed[mode.id] = (progress.modesPlayed[mode.id] ?? 0) + 1;
         progress.bestByMode[mode.id] = Math.max(progress.bestByMode[mode.id] ?? 0, engine.score);

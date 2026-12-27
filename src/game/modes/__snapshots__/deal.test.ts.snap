@@ -1,0 +1,39 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`a dealt challenge > stays what it is for good 1`] = `
+[
+  "2026-12-21 Targets + Giant pieces 1186xx6 1948047346",
+  "2026-12-22 Infection + Floating rpywyp 1931269727",
+  "2026-12-23 Rising speed + Clock blocks 16fgafj 1914492108",
+  "2026-12-24 Slippery + Speed bursts 1qsyylq 1897714489",
+  "2026-12-25 Mirror + Turning well + Unstable stack vl5tzf 1880936870",
+  "2026-12-26 Infection + Giant pieces 3hgzyx 1864159251",
+  "2026-12-27 Rising rows + Mystery + Speed bursts sksleq 1847381632",
+  "2026-12-28 Jelly + Double trouble 1yre94h 2099045917",
+  "2026-12-29 Turning well + Chain reaction 5ezg4n 2082268298",
+  "2026-12-30 Upside down + Darkness t4bbtl 1864012156",
+  "2026-12-31 Giant pieces + Reverse queue + Rising speed 88wyg5 1880789775",
+  "2027-01-01 Gravity flip + Unstable stack 1j7yvw 2783979243",
+  "2027-01-02 Earthquake + Slippery taw68v 2800756862",
+  "2027-01-03 Mirror + Earthquake + Reverse queue qapudd 2817534481",
+]
+`;
+
+exports[`a dealt challenge > stays what it is for good 2`] = `
+[
+  "24LVZ Mirror + Infection + Floating 4hd0xe 1972660930",
+  "7JF9Q Chain reaction 1gs2gho 4198633583",
+  "4KLSL Chain reaction + No outline 1np92hh 2344104488",
+  "JVZQZ Targets + Reverse queue 172qwnm 1732521257",
+  "BFWNW Infection + Floating b605h2 2304167350",
+  "X6VWB Mirror + Sticky + Floating v5puxj 3543733709",
+  "XFBJF Rising rows + Unstable stack + Sticky ljx63l 6163748",
+  "SPKL4 Gravity flip + Targets + Slippery ewpnao 688485796",
+  "MGLTH Bombs + Sticky 1oi2r9p 1887128620",
+  "R478R Rising rows + Shape shifters t6iahw 2616803597",
+  "47MLQ Rising rows + Floating + Reverse queue 1aq9ufj 4034930127",
+  "BGFWZ Jelly + Infection + Shape shifters 1n140ed 1606760018",
+  "L6PCG Rising rows + Unstable stack f8695g 3344219320",
+  "456G3 Jelly + Floating 12fsor6 435127181",
+]
+`;

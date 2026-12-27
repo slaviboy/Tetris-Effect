@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { goBack, navigate } from '../../app/stores';
-import { rulesLabel } from '../../app/modes';
+import { modeOf, rulesLabel } from '../../app/modes';
 import { isMade, type ModeDefinition } from '../../game/modes/modes';
+import { recipeName } from '../../game/modes/recipe';
 import { getCampaign, getStage } from '../../stages/registry';
 import type { HighScoreEntry } from '../../storage/repositories';
 import { SegmentRow } from '../components/controls';
 import { formatDate } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
 import { Emblem } from '../modes/Emblem';
-import { lastPlayed, resultText, scoredModes, type ScoreTable } from '../modes/modeFacts';
+import { lastPlayed, resultText, scoredModes, variantOfRun, type ScoreTable } from '../modes/modeFacts';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
 import { REST_MS, toneOf, useRested } from './cards';
@@ -19,6 +20,8 @@ import { usePicture } from './WorldBackdrop';
 /** What a score table is called: how its games were set up, and for a Voyage where it set out. */
 function tableLabel(mode: ModeDefinition, table: ScoreTable): string {
   const { variantId } = table;
+  if (mode.id === 'daily') return 'The best run of every day';
+  if (mode.id === 'random') return 'The best run of every code';
   // A mode of the player's own whose rules have changed since: its old tables go by when they were played.
   if (isMade(mode.id) && variantId !== mode.defaultVariant) return `Rules until ${formatDate(lastPlayed(table))}`;
   const [, areaId] = variantId.split('@');
@@ -27,18 +30,18 @@ function tableLabel(mode: ModeDefinition, table: ScoreTable): string {
 }
 
 function Runs(props: { mode: ModeDefinition; table: ScoreTable }): ReactNode {
+  // Days and codes stand under each other, each with its own challenge.
+  const dealt = props.mode.id === 'daily' || props.mode.id === 'random';
   return (
-    <ol className="score-table" data-testid="highscores-list">
+    <ol className={`score-table${dealt ? ' is-dealt' : ''}`} data-testid="highscores-list">
       {props.table.runs.map((run, i) => (
         <li key={run.id}>
-          <span className="rank">{i + 1}</span>
+          <span className="rank">{dealt ? modeOf(props.mode.id, variantOfRun(run)).variants[0]?.label : i + 1}</span>
           <span className="primary">{resultText(props.mode, run)}</span>
           <span className="secondary">
             {run.lines} lines, level {run.level}
           </span>
-          <span className="secondary">
-            {getStage(run.stageId)?.manifest?.name}, {formatDate(run.date)}
-          </span>
+          <span className="secondary">{dealt ? recipeName(modeOf(props.mode.id, variantOfRun(run)).recipe ?? { mods: [] }) : `${getStage(run.stageId)?.manifest?.name}, ${formatDate(run.date)}`}</span>
           {run.replayId ? (
             <button type="button" className="btn" data-focusable data-nav-aside onMouseEnter={hoverFocus} onClick={() => void shell.watchReplay(run.replayId as string, run.stageId)}>
               Replay

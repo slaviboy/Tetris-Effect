@@ -433,6 +433,8 @@ export const settingsSchema = z.object({
         .transform((ids) => [...new Set(ids)].slice(0, ABILITY_SLOTS))
         .catch([...DEFAULT_LOADOUT])
         .default([...DEFAULT_LOADOUT]),
+      /** How hard the random challenges are to be that are dealt: 1 to 5, or 0 for any. */
+      dealHard: e(['0', '1', '2', '3', '4', '5'] as const, '0'),
       stageId: z.string().catch('luminous-tide').default('luminous-tide'),
       /** 'stage' = stage default, 'shuffle', or a track id. */
       music: z.string().catch('stage').default('stage'),

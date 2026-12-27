@@ -226,8 +226,13 @@ export function recipeName(r: Pick<Recipe, 'mods'>): string {
   return names.length > 3 ? `${names.slice(0, 2).join(' + ')} + ${names.length - 2} more` : names.join(' + ');
 }
 
+/** Modifiers that bring an end of their own at one of their strengths. */
+const OWN_ENDS: Partial<Record<ModId, readonly [strength: number, words: string]>> = { infection: [1, 'Ten waves'], targets: [1, 'Twelve rounds'] };
+
 /** How the game ends, in a few words. */
 export function goalWords(r: Recipe): string {
+  const own = r.mods.map((m) => (OWN_ENDS[m.id]?.[0] === m.strength ? OWN_ENDS[m.id]?.[1] : undefined)).find((words) => words);
+  if (own && r.goal === 'none') return own;
   switch (r.goal) {
     case 'lines':
       return `${r.lines} lines`;
@@ -252,8 +257,16 @@ export function recipeText(r: Recipe): string {
   const said = r.mods.slice(0, 3).map((m) => infoOf(m.id)?.text ?? '');
   if (r.mods.length > 3) said.push(`And ${joined(r.mods.slice(3).map((m) => (infoOf(m.id)?.name ?? m.id).toLowerCase()))}.`);
   if (r.mods.length === 0) said.push('The plain rules, the way you set them.');
+  return [...said, recipeConditions(r)].join(' ').trim();
+}
+
+/** What else is not as usual, beside the modifiers, in sentences; empty if nothing is. */
+export function recipeConditions(r: Recipe): string {
+  const said: string[] = [];
   if (r.atOnce > 0) said.push(r.atOnce === 1 ? 'One at a time, taking turns.' : `${r.atOnce === 2 ? 'Two' : r.atOnce} at a time, taking turns.`);
   if (r.pieces.length < PIECE_TYPES.length) said.push(`Only ${joined(r.pieces)} ${r.pieces.length === 1 ? 'comes' : 'come'}.`);
+  if (r.order === 'chance') said.push('Which piece comes is pure chance.');
+  if (!r.hold) said.push('There is no Hold.');
   if (r.abilities.length > 0) said.push(`Power-ups: ${joined(r.abilities.map((a) => ABILITY_INFO[a].name.toLowerCase()))}.`);
   if (r.safe && r.goal !== 'none') said.push('A full well is emptied and the game goes on.');
   return said.join(' ');

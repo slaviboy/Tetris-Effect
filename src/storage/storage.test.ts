@@ -5,7 +5,7 @@ import { defaultSettings, migrateSettings } from '../settings/schema';
 import { applyPreset, detectPreset, recommendPreset } from '../settings/presets';
 import { emptyStats } from '../game/core/types';
 import { openSaveBackend } from './backend';
-import { HighScoreRepository, ProgressRepository, SettingsRepository, StatsRepository, exportSave, importSave, type HighScoreEntry } from './repositories';
+import { HighScoreRepository, ProgressRepository, ReplayRepository, SettingsRepository, StatsRepository, exportSave, importSave, type HighScoreEntry } from './repositories';
 
 let dbCounter = 0;
 const fresh = () => openSaveBackend(new IDBFactory(), `save-test-${dbCounter++}`);
@@ -160,8 +160,9 @@ describe('storage', () => {
     const top = await repo.top('marathon:150', 'score');
     expect(top).toHaveLength(10);
     expect(top[0]?.score).toBe(1100);
-    expect(await repo.add(entry('low', 50), 'score')).toBeNull();
-    expect(await repo.add(entry('best', 9999), 'score')).toBe(1);
+    expect(await repo.add(entry('low', 50), 'score')).toEqual({ rank: null, gone: [] });
+    const { rank, gone } = await repo.add(entry('best', 9999), 'score');
+    expect([rank, gone.map((e) => e.id)]).toEqual([1, ['e2']]);
     // Sprint ranks by time, lower is better.
     const sprint = [entry('a', 0, 50000), entry('b', 0, 40000)].map((e) => ({ ...e, key: 'sprint:40' }));
     for (const e of sprint) await repo.add(e, 'fastest');
@@ -169,6 +170,20 @@ describe('storage', () => {
     // Survival ranks by time as well, but the longest game is the best one.
     for (const e of sprint) await repo.add({ ...e, id: `long-${e.id}`, key: 'survival:rising' }, 'longest');
     expect((await repo.top('survival:rising', 'longest')).map((e) => e.id)).toEqual(['long-a', 'long-b']);
+  });
+
+  it('keeps three runs of a challenge, and lets go of the replay of one that is driven out', async () => {
+    const backend = await fresh();
+    const repo = new HighScoreRepository(backend);
+    const day = (id: string, score: number): HighScoreEntry => ({ ...entry(id, score), key: 'daily:2026-12-27', replayId: `r-${id}` });
+    for (const [id, score] of [['a', 10], ['b', 20], ['c', 30]] as const) await repo.add(day(id, score), 'score');
+    const { rank, gone } = await repo.add(day('d', 40), 'score');
+    expect([rank, gone.map((e) => e.replayId)]).toEqual([1, ['r-a']]);
+    expect(await repo.top('daily:2026-12-27', 'score')).toHaveLength(3);
+    const replays = new ReplayRepository(backend);
+    await backend.put('replays', { id: 'r-a', date: '2026-12-27', modeId: 'daily', variantId: '2026-12-27', pinned: true, data: '' });
+    await replays.pin('r-a', false);
+    expect(await backend.get('replays', 'r-a')).toMatchObject({ pinned: false });
   });
 
   it('deletes the tables that are asked for, and says which runs were in them', async () => {

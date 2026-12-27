@@ -6,12 +6,13 @@ import { navigate, useApp } from '../app/stores';
 import { updateSection, useSettings } from '../settings/store';
 import { chooseMode } from '../app/modes';
 import { addOwn } from '../app/ownModes';
-import type { ModeDefinition } from '../game/modes/modes';
+import type { ModeDefinition, ModeId } from '../game/modes/modes';
 import type { Recipe } from '../game/modes/recipe';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
 import { HighScoresScreen } from './menus/HighScores';
 import { BootScreen, CreditsScreen, LoadingScreen, MainMenu, ResultsScreen } from './menus/screens';
+import { ChallengeSetup } from './modes/ChallengeSetup';
 import { ModeCards } from './modes/ModeCards';
 import { ModeMaker } from './modes/maker/ModeMaker';
 import { ModeSetup } from './modes/ModeSetup';
@@ -45,6 +46,14 @@ function Toasts(): ReactNode {
       ))}
     </div>
   );
+}
+
+/** The page before a game: each kind of mode has other things to set. */
+function Setup(props: { modeId: ModeId; onStart: () => void }): ReactNode {
+  const { modeId, onStart } = props;
+  if (modeId === 'custom') return <ModeMaker onStart={onStart} />;
+  if (modeId === 'daily' || modeId === 'random') return <ChallengeSetup key={modeId} modeId={modeId} onStart={onStart} />;
+  return <ModeSetup modeId={modeId} onStart={onStart} />;
 }
 
 export function App(): ReactNode {
@@ -84,8 +93,7 @@ export function App(): ReactNode {
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}
       {screen === 'modes' ? <ModeCards onPick={setUp} onPlay={play} onMake={make} /> : null}
-      {screen === 'setup' && lastMode === 'custom' ? <ModeMaker onStart={start} /> : null}
-      {screen === 'setup' && lastMode !== 'custom' ? <ModeSetup modeId={lastMode} onStart={start} /> : null}
+      {screen === 'setup' ? <Setup modeId={lastMode} onStart={start} /> : null}
       {screen === 'stages' ? <WorldChooser /> : null}
       {screen === 'voyage' ? <VoyageScreen /> : null}
       {screen === 'musicRoom' ? <MusicRoom /> : null}

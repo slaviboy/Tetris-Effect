@@ -70,6 +70,8 @@ export interface ModeDefinition {
   readonly recordsOf?: ModeId;
   /** What it was made from, for modes made on the spot. */
   readonly recipe?: Recipe;
+  /** Every game of it brings the same pieces and the same surprises: a challenge of the day, or one with a code. */
+  readonly seed?: number;
 }
 
 /** Modes that are in no list: they are made from a recipe, and their variant id says which. */

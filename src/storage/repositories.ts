@@ -38,6 +38,9 @@ const stageProgressSchema = z.object({
   lastPlayed: z.string().nullable().catch(null).default(null),
 });
 
+/** What became of the challenge of a day: played to an end, and whether its goal was reached. */
+const daySchema = z.object({ won: z.boolean().catch(false).default(false) });
+
 export const progressSchema = z.object({
   version: z.number().catch(1).default(1),
   /** Keyed by stage id. Unknown ids (removed stages) are kept but ignored. */
@@ -52,6 +55,8 @@ export const progressSchema = z.object({
   modesPlayed: z.record(z.string(), z.number()).catch({}).default({}),
   /** Best score per mode (score-based unlock requirements). */
   bestByMode: z.record(z.string(), z.number()).catch({}).default({}),
+  /** The daily challenges that were played, by their day ("2026-12-27"). */
+  days: z.record(z.string(), daySchema).catch({}).default({}),
 });
 
 export type Progress = z.infer<typeof progressSchema>;
@@ -93,6 +98,12 @@ export interface HighScoreEntry {
 }
 
 export const HIGH_SCORE_LIMIT = 10;
+/** Of a challenge that is played once or twice the best three are enough: there is a new one every day. */
+export const CHALLENGE_SCORE_LIMIT = 3;
+
+export function tableLimit(key: string): number {
+  return key.startsWith('daily:') || key.startsWith('random:') ? CHALLENGE_SCORE_LIMIT : HIGH_SCORE_LIMIT;
+}
 
 export function compareEntries(ranking: Ranking) {
   return (a: HighScoreEntry, b: HighScoreEntry): number => {
@@ -110,17 +121,17 @@ export class HighScoreRepository {
     return all.filter((e) => e.key === key).sort(compareEntries(ranking)).slice(0, limit);
   }
 
-  /** Inserts the entry; returns its 1-based rank, or null if it didn't make the table. */
-  async add(entry: HighScoreEntry, ranking: Ranking): Promise<number | null> {
+  /** Inserts the entry; returns its 1-based rank, or null if it didn't make the table, and the runs it drove out. */
+  async add(entry: HighScoreEntry, ranking: Ranking): Promise<{ readonly rank: number | null; readonly gone: readonly HighScoreEntry[] }> {
+    const limit = tableLimit(entry.key);
     const all = (await this.backend.getAll<HighScoreEntry>('highscores')).filter((e) => e.key === entry.key);
     const ranked = [...all, entry].sort(compareEntries(ranking));
     const rank = ranked.findIndex((e) => e.id === entry.id) + 1;
-    if (rank > HIGH_SCORE_LIMIT) return null;
+    if (rank > limit) return { rank: null, gone: [] };
     await this.backend.put('highscores', entry);
-    for (const dropped of ranked.slice(HIGH_SCORE_LIMIT)) {
-      if (dropped.id !== entry.id) await this.backend.delete('highscores', dropped.id);
-    }
-    return rank;
+    const gone = ranked.slice(limit);
+    for (const e of gone) await this.backend.delete('highscores', e.id);
+    return { rank, gone };
   }
 
   async all(): Promise<HighScoreEntry[]> {
@@ -173,9 +184,10 @@ export class ReplayRepository {
     await this.backend.delete('replays', id);
   }
 
-  async pin(id: string): Promise<void> {
+  /** Keeps the replay of a run in a score table; without its place there it goes with the other old ones. */
+  async pin(id: string, pinned = true): Promise<void> {
     const row = await this.backend.get<StoredReplay>('replays', id);
-    if (row) await this.backend.put('replays', { ...row, pinned: true });
+    if (row) await this.backend.put('replays', { ...row, pinned });
   }
 }
 

@@ -23,8 +23,8 @@ export function useBests(): ReadonlyMap<string, HighScoreEntry> {
 /** Whether the best runs have been read, so that a table that is not there is one without runs. */
 export const areRead = (bests: ReadonlyMap<string, HighScoreEntry>): boolean => bests !== NONE;
 
-/** How hard a mode is, how long a game of it takes, and the best run so far with these settings. */
-export function ModeFacts(props: { mode: ModeDefinition; variantId: string; bests: ReadonlyMap<string, HighScoreEntry> }): ReactNode {
+/** How hard a mode is, how long a game of it takes, where it is played if that is not the player's to say, and the best run so far with these settings. */
+export function ModeFacts(props: { mode: ModeDefinition; variantId: string; bests: ReadonlyMap<string, HighScoreEntry>; place?: string }): ReactNode {
   const { mode, variantId } = props;
   const best = props.bests.get(highScoreKey(mode.id, variantId));
   return (
@@ -41,6 +41,7 @@ export function ModeFacts(props: { mode: ModeDefinition; variantId: string; best
         <Icon name="clock" />
         {minutesText(minutesOf(mode, variantId))}
       </li>
+      {props.place ? <li>{props.place}</li> : null}
       {best ? (
         <li className="is-best" data-testid="mode-best">
           <Icon name="star" />

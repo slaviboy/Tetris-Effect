@@ -43,7 +43,7 @@ export class GameSession {
   constructor(config: SessionConfig) {
     this.config = config;
     this.mode = modeOf(config.modeId, config.variantId);
-    this.seed = config.seed ?? randomSeed();
+    this.seed = config.seed ?? this.mode.seed ?? randomSeed();
     const rules = buildModeRules(this.mode, config.variantId, config.rules ?? {});
     this.runner = new GameRunner({ rules, seed: this.seed, handling: config.handling, modeId: config.modeId, variantId: config.variantId });
   }
