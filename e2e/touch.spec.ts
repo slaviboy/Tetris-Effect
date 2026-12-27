@@ -305,8 +305,7 @@ test.describe('a phone held upright', () => {
     await expectToHit(page.getByTestId('voyage-start'), PHONE);
     await page.getByTestId('voyage-start').tap();
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 45_000 }).toBe('running');
-    const chosen = (await areas.count()) === 0;
-    expect(chosen, 'the menu is gone').toBe(true);
+    await expect(areas, 'the menu is gone').toHaveCount(0);
     await expect(page.getByTestId('hud-voyage')).toBeVisible();
   });
 });
