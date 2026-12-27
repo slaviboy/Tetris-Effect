@@ -1,10 +1,13 @@
-import type { InputAction } from '../settings/schema';
+import { INPUT_ACTIONS, type InputAction } from '../settings/schema';
 import { GamepadSource, type GamepadTuning } from './gamepad/gamepadSource';
 import { KeyboardSource } from './keyboard/keyboardSource';
 import { buildLookup, GAMEPLAY_ACTIONS, type Bindings } from './mappings/bindings';
 import type { ActionEvent, InputContext, InputDevice, MenuAction, PadInfo, RawInputEvent } from './types';
 
 type Listener<T> = (e: T) => void;
+
+/** What fingers do is an action already (TouchControl). */
+const TOUCH_BINDINGS = Object.fromEntries(INPUT_ACTIONS.map((action) => [action, [action]])) as unknown as Bindings;
 
 /**
  * Unified input: device sources -> raw control events -> context-specific action events.
@@ -73,6 +76,11 @@ export class InputManager {
   /** Raw events from VR controllers (polled by the XR manager each XR frame). */
   handleXR(e: RawInputEvent): void {
     this.handleRaw(e);
+  }
+
+  /** Actions of fingers on the screen: presses of its buttons, and what gestures mean. */
+  handleTouch(action: InputAction, down: boolean, time: number, finger: number): void {
+    this.handleRaw({ device: 'touch', pad: finger, control: action, down, time });
   }
 
   setTuning(tuning: GamepadTuning): void {
@@ -148,7 +156,7 @@ export class InputManager {
     const key = `${device}:${context}`;
     let map = this.lookups.get(key);
     if (!map) {
-      const bindings = device === 'keyboard' ? this.keyboardBindings : device === 'xr' ? this.xrBindings : this.gamepadBindings;
+      const bindings = device === 'keyboard' ? this.keyboardBindings : device === 'xr' ? this.xrBindings : device === 'touch' ? TOUCH_BINDINGS : this.gamepadBindings;
       map = bindings ? buildLookup(bindings, device, context, this.swapConfirmBack) : new Map();
       this.lookups.set(key, map);
     }

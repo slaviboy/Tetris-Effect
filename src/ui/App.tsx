@@ -3,7 +3,7 @@ import { Component, lazy, Suspense, useLayoutEffect, type ErrorInfo, type ReactN
 import { shell } from '../app/GameShell';
 import { BRAND } from '../config/branding';
 import { colorVars, getColorSet } from '../config/colorSets';
-import { navigate, useApp } from '../app/stores';
+import { navigate, useApp, useHud } from '../app/stores';
 import { updateSection, useSettings } from '../settings/store';
 import { chooseMode } from '../app/modes';
 import { addOwn } from '../app/ownModes';
@@ -39,8 +39,12 @@ const AudioDashboardPanel = lazy(() => import('./devtools/AudioDashboardPanel'))
 
 function Toasts(): ReactNode {
   const toasts = useApp((s) => s.toasts);
+  // A well that fills the screen leaves the room over its middle for them, between the held piece and the next.
+  const playing = useApp((s) => s.screen === 'game' || s.screen === 'replay');
+  const over = useHud((h) => (h.layout.tall && h.boardRect ? Math.round(h.boardRect.y - h.boardRect.row) : null));
+  const inside = playing && over !== null;
   return (
-    <div className="toasts" role="status" aria-live="polite">
+    <div className={`toasts ${inside ? 'is-over' : ''}`} style={inside ? { top: over } : undefined} role="status" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.id} className={`toast tone-${t.tone}`}>
           {t.text}
@@ -65,6 +69,7 @@ export function App(): ReactNode {
   const animations = useSettings((s) => s.interface.menuAnimations && !reducedMotion(s));
   const dashboard = useSettings((s) => s.developer.enabled && s.developer.audioDashboard);
   const colors = useSettings((s) => s.interface.colors);
+  const device = useApp((s) => s.device);
   useLayoutEffect(() => {
     for (const [name, value] of Object.entries(colorVars(getColorSet(colors)))) document.documentElement.style.setProperty(name, value);
   }, [colors]);
@@ -94,7 +99,7 @@ export function App(): ReactNode {
   const start = (): void => shell.playMode(lastMode);
 
   return (
-    <div className={`ui-layer ${animations ? 'animated' : 'still'}`} data-screen={screen}>
+    <div className={`ui-layer ${animations ? 'animated' : 'still'}`} data-screen={screen} data-device={device}>
       <WorldBackdrop />
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}

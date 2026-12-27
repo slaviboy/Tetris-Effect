@@ -18,11 +18,24 @@ export interface ViewFrame {
   readonly musicActive?: boolean;
 }
 
+/** The well on the screen, in CSS pixels. */
 export interface BoardRect {
   readonly x: number;
   readonly y: number;
   readonly w: number;
   readonly h: number;
+  /** One unit of the board's space: a cell of the ordinary well. */
+  readonly unit: number;
+  /** Height of the row above the well that holds the pieces to come and the held one, with its words; 0 where they stand beside it. */
+  readonly row: number;
+}
+
+/** How the well is set into the screen. */
+export interface ViewLayout {
+  /** The pieces outside the well stand above it instead of beside it. */
+  readonly tall: boolean;
+  /** Room the picture of the well leaves free at the edges of the screen, in CSS pixels. */
+  readonly insets: { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
 }
 
 /** A presentation of the game. Reads engine state; never mutates it. */
@@ -30,6 +43,7 @@ export interface GameView {
   readonly kind: 'webgpu' | 'webgl2' | 'canvas2d';
   render(frame: ViewFrame): void;
   resize(): void;
+  setLayout?(layout: ViewLayout): void;
   /** Board bounds in CSS pixels, used to anchor the DOM HUD. */
   boardRect(): BoardRect | null;
   dispose(): void;

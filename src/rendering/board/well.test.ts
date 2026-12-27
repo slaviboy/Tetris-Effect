@@ -1,13 +1,18 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { MIRROR_SECONDS, TURN_SECONDS, WellMotion, cellSize, cellToWorld, getWell, podX, setWell, wellHalf } from './well';
+import { MIRROR_SECONDS, ROWS_ABOVE, TURN_SECONDS, WellMotion, boardFrame, cellSize, cellToWorld, getWell, holdPlace, nextPlace, setWell, wellHalf } from './well';
 
 afterEach(() => setWell({ cols: 10, rows: 20, mirrored: false }));
 
 describe('the shape of the well', () => {
   it('leaves the ordinary well where it always was', () => {
     expect(cellSize({ cols: 10, rows: 20 })).toBe(1);
-    expect(wellHalf({ cols: 10, rows: 20 })).toEqual({ x: 5, y: 10 });
-    expect(podX({ cols: 10, rows: 20 })).toBeCloseTo(7.6, 9);
+    expect(wellHalf({ cols: 10, rows: 20 })).toEqual({ x: 5, y: 10, cell: 1 });
+    const half = { x: 5, y: 10, cell: 1 };
+    expect(holdPlace(half, false, 1)).toEqual({ x: -7.6, y: 7.9, scale: 0.7 });
+    expect(nextPlace(half, false, 5, 2)).toEqual({ x: 7.6, y: 7.9 - 5.5, scale: 0.7 });
+    const { width, height, centre, margin, row } = boardFrame(half, false, 5);
+    expect(width).toBeCloseTo(19.2, 9);
+    expect([height, centre, margin, row]).toEqual([21.2, 0, 1.1, 0]);
     expect(cellToWorld(0, 0).toArray()).toEqual([-4.5, -9.5, 0]);
     expect(cellToWorld(9, 19).toArray()).toEqual([4.5, 9.5, 0]);
   });
@@ -21,6 +26,35 @@ describe('the shape of the well', () => {
       expect(round.x).toBe(round.y);
       expect(round.y).toBeLessThan(10.7);
     }
+  });
+
+  it('sets the pieces in a row above it on a high screen, none over another or outside the picture', () => {
+    for (const [cols, rows, turning] of [[10, 20, false], [4, 20, false], [14, 24, false], [16, 20, false], [8, 16, false], [10, 20, true]] as const) {
+      const half = wellHalf({ cols, rows }, turning);
+      for (let shown = 0; shown <= 6; shown++) {
+        const frame = boardFrame(half, true, shown);
+        const places = [holdPlace(half, true, shown), ...Array.from({ length: shown }, (_, i) => nextPlace(half, true, shown, i))];
+        // From left to right, each as wide as the longest piece.
+        for (let i = 1; i < places.length; i++) {
+          const [a, b] = [places[i - 1]!, places[i]!];
+          expect(b.x - b.scale * 2, `${cols}x${rows}, ${i} of ${shown}`).toBeGreaterThanOrEqual(a.x + a.scale * 2 - 1e-9);
+        }
+        for (const p of places) {
+          expect(Math.abs(p.x) + p.scale * 2).toBeLessThanOrEqual(frame.width / 2);
+          expect(p.y - p.scale).toBeGreaterThan(half.y + 0.5);
+          expect(p.y + p.scale).toBeLessThan(half.y + frame.row);
+          // Where a new piece comes in, two rows high above the well, nothing stands.
+          if (p.y - p.scale < half.y + 2 * half.cell) expect(Math.abs(p.x) - p.scale * 2).toBeGreaterThan(2);
+        }
+        expect(frame.height / 2 + frame.centre).toBeCloseTo(half.y + frame.row, 9);
+        expect(frame.height / 2 - frame.centre).toBeGreaterThan(half.y);
+        // Upside down the pieces come in there.
+        const turned = boardFrame(half, true, shown, true);
+        expect(turned.height / 2 - turned.centre).toBeGreaterThan(half.y + half.cell * 2);
+        expect(turned.height / 2 + turned.centre).toBeCloseTo(half.y + frame.row, 9);
+      }
+    }
+    expect(ROWS_ABOVE).toBeGreaterThanOrEqual(2);
   });
 
   it('exchanges the columns in a mirror and nothing else', () => {

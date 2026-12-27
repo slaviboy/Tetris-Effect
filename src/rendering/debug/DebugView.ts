@@ -38,7 +38,7 @@ export class DebugView implements GameView {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const { cols, rows } = this;
     const cell = Math.floor(Math.min((h * 0.86) / rows, (w * 0.5) / cols));
-    this.rect = { x: Math.round((w - cell * cols) / 2), y: Math.round((h - cell * rows) / 2), w: cell * cols, h: cell * rows };
+    this.rect = { x: Math.round((w - cell * cols) / 2), y: Math.round((h - cell * rows) / 2), w: cell * cols, h: cell * rows, unit: cell, row: 0 };
   }
 
   /** The well of the game on show: its size, and where a cell is when a mode has turned it over or mirrors it. */

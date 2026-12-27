@@ -13,6 +13,24 @@ export interface CameraSettings {
   reducedMotion: boolean;
 }
 
+/** What has to fit into the picture, in units of the board's space. */
+export interface CameraFrame {
+  readonly width: number;
+  readonly height: number;
+  /** How far its middle is above the middle of the well. */
+  readonly centre: number;
+  /** Air round it: 1 is none. */
+  readonly margin: number;
+}
+
+/** Shares of the picture (0 to 1) that are kept free at its edges, for what lies over it there. */
+export interface CameraInsets {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
 /** Stage-authored framing; angles are bounded so the playfield always stays readable. */
 export interface CameraPreset {
   /** Degrees of downward/upward tilt (positive = camera above, looking down). */
@@ -44,20 +62,21 @@ export class CameraRig {
   private push = 0;
   private aspect = 16 / 9;
   private readonly target = new Vector3();
-  private frameWidth: number;
-  private frameHeight: number;
+  private readonly frame: { -readonly [K in keyof CameraFrame]: CameraFrame[K] };
+  /** Room at the edges of the picture that the board leaves free. */
+  insets: CameraInsets = { top: 0, right: 0, bottom: 0, left: 0 };
 
-  constructor(frameWidth: number, frameHeight: number) {
-    this.frameWidth = frameWidth;
-    this.frameHeight = frameHeight;
+  constructor(frame: CameraFrame) {
+    this.frame = { ...frame };
     this.camera = new PerspectiveCamera(42, 16 / 9, 0.1, 2000);
   }
 
-  /** What has to fit into the picture: wider wells and those that go round need more room. */
-  setFrame(width: number, height: number, dt: number): void {
+  /** What has to fit into the picture: wider wells and those that go round need more room. The camera moves there over a moment (an endless `dt` puts it there at once). */
+  setFrame(to: CameraFrame, dt: number): void {
+    const { frame } = this;
     const k = 1 - Math.exp(-dt / 0.25);
-    this.frameWidth = Math.abs(width - this.frameWidth) < 0.01 ? width : this.frameWidth + (width - this.frameWidth) * k;
-    this.frameHeight = Math.abs(height - this.frameHeight) < 0.01 ? height : this.frameHeight + (height - this.frameHeight) * k;
+    for (const key of ['width', 'height', 'centre'] as const) frame[key] = Math.abs(to[key] - frame[key]) < 0.01 ? to[key] : frame[key] + (to[key] - frame[key]) * k;
+    frame.margin = to.margin;
   }
 
   setAspect(aspect: number): void {
@@ -105,8 +124,9 @@ export class CameraRig {
   /** Distance at which the full frame (board + pods) fits with the given margin. */
   fitDistance(fovDeg: number, margin: number): number {
     const tanHalf = Math.tan(MathUtils.degToRad(fovDeg) / 2);
-    const dh = ((this.frameHeight / 2) * margin) / tanHalf;
-    const dw = ((this.frameWidth / 2) * margin) / (tanHalf * this.aspect);
+    const { insets, frame } = this;
+    const dh = ((frame.height / 2) * margin) / (tanHalf * (1 - insets.top - insets.bottom));
+    const dw = ((frame.width / 2) * margin) / (tanHalf * this.aspect * (1 - insets.left - insets.right));
     return Math.max(dh, dw);
   }
 
@@ -117,7 +137,7 @@ export class CameraRig {
     const fov = MathUtils.clamp(s.fov, 30, 70);
     this.camera.fov = fov;
     // Fit with comfortable margin, then apply zoom; never closer than the tight fit.
-    const comfortable = this.fitDistance(fov, 1.1);
+    const comfortable = this.fitDistance(fov, this.frame.margin);
     const tight = this.fitDistance(fov, 1.0);
     let dist = Math.max(tight, comfortable / MathUtils.clamp(s.zoom, 0.8, 1.25)) + s.distance;
     const motion = s.reducedMotion ? 0 : s.movementIntensity;
@@ -129,8 +149,13 @@ export class CameraRig {
     const yaw = MathUtils.clamp(preset.yaw + swayYaw, -MAX_YAW, MAX_YAW);
     const pr = MathUtils.degToRad(pitch + swayPitch);
     const yr = MathUtils.degToRad(yaw);
-    this.target.set(0, preset.targetY, 0);
-    this.camera.position.set(Math.sin(yr) * Math.cos(pr) * dist, preset.targetY + Math.sin(pr) * dist, Math.cos(yr) * Math.cos(pr) * dist);
+    // The frame stands in the middle of the room that is left, which need not be the middle of the picture.
+    const { insets } = this;
+    const high = 2 * dist * Math.tan(MathUtils.degToRad(fov) / 2);
+    const x = ((insets.right - insets.left) / 2) * high * this.aspect;
+    const y = preset.targetY + this.frame.centre + ((insets.top - insets.bottom) / 2) * high;
+    this.target.set(x, y, 0);
+    this.camera.position.set(x + Math.sin(yr) * Math.cos(pr) * dist, y + Math.sin(pr) * dist, Math.cos(yr) * Math.cos(pr) * dist);
 
     // Trauma shake (squared for a natural falloff), applied as small offsets.
     if (this.trauma > 0) {

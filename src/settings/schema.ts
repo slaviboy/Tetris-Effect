@@ -239,6 +239,19 @@ export const settingsSchema = z.object({
       triggerThreshold: n(0.1, 0.9, 0.55),
     })
     .prefault({}),
+  touch: z
+    .object({
+      /** How pieces are moved on a touch screen: with gestures anywhere, with buttons on the screen, or either. */
+      controls: e(['gestures', 'buttons', 'both'] as const, 'gestures'),
+      /** Columns a piece moves for each column the finger does. */
+      sensitivity: n(0.5, 2, 1),
+      /** A tap on the left of the well turns the piece the other way. */
+      tapSides: b(true),
+      buttonSize: n(0.8, 1.4, 1),
+      /** The phone hums when pieces drop and rows clear, where it can. */
+      vibration: b(true),
+    })
+    .prefault({}),
   controller: z
     .object({
       activePadId: z.string().nullable().catch(null).default(null),

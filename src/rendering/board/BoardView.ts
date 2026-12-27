@@ -26,13 +26,10 @@ import { createDarknessMaterial, createDimMaterial, createFrameLineMaterial, cre
 import type { BlockMaterialPreset } from '../materials/blockPresets';
 import { createRoundedBlock } from './blockGeometry';
 import { CellTimes } from './cellTimes';
-import { MAX_COLS, MAX_ROWS, ROWS_ABOVE, WellMotion, cellToWorld, getWell, podX, setWell, wellHalf } from './well';
+import { MAX_COLS, MAX_ROWS, ROWS_ABOVE, WellMotion, boardFrame, cellToWorld, getWell, holdPlace, nextPlace, setWell, wellHalf, type BoardFrame, type PodPlace, type WellHalf } from './well';
 
 export { cellToWorld } from './well';
 
-const POD_SCALE = 0.7;
-const POD_SPACING = 2.75;
-const POD_TOP = 7.9;
 /** Two giant pieces in the air: the most blocks that ever fall at once. */
 const MAX_FALLING = 32;
 const MAX_TARGETS = 16;
@@ -237,6 +234,8 @@ export class BoardView {
   nextCount = 5;
   /** The held piece stands on the right and the next ones on the left, like the texts of a mirrored HUD. */
   podsSwapped = false;
+  /** They stand in a row above the well instead: for a screen that is higher than wide. */
+  podsAbove = false;
   lockIndicator = true;
   /** The board may tremble (an earthquake); off, it stands still and only the rows move. */
   shakes = true;
@@ -253,7 +252,8 @@ export class BoardView {
   private levelSurge = 0;
   private lastSync = 0;
   private podsKey = '';
-  private podAt = 7.6;
+  /** Half the size of the well as the pieces outside it see it: it follows when the well begins to turn. */
+  private podHalf = { x: 5, y: 10, cell: 1 };
   private engineRef: Engine | null = null;
   /** Frame time the game-over collapse began; -1000 while the stack stands. */
   private collapseAt = -1000;
@@ -546,7 +546,7 @@ export class BoardView {
     this.warning.strength.value = 0;
     this.settled.handle.revealAt.value = -1000;
     this.cardsAt = -1000;
-    this.podAt = podX(getWell(), (mods?.live.turnMs ?? 0) > 0);
+    this.podHalf = { ...this.bounds() };
     this.springFor = -1;
     this.applyLevelTint();
     this.invalidate();
@@ -799,13 +799,17 @@ export class BoardView {
   // ------------------------------------------------------------------ beside the well
 
   private syncPods(engine: Engine, live: LiveFlags, now: number, dt: number): void {
-    const to = podX(getWell(), live.turnMs > 0);
-    const moved = Math.abs(to - this.podAt) > 0.002;
-    this.podAt = moved ? this.podAt + (to - this.podAt) * (1 - Math.exp(-dt / 0.18)) : to;
+    const to = wellHalf(getWell(), live.turnMs > 0);
+    const at = this.podHalf;
+    const moved = Math.abs(to.x - at.x) > 0.002 || Math.abs(to.y - at.y) > 0.002;
+    const k = moved ? 1 - Math.exp(-dt / 0.18) : 1;
+    at.x += (to.x - at.x) * k;
+    at.y += (to.y - at.y) * k;
+    at.cell = to.cell;
     const reversible = engine.mods?.has('reverseQueue') ?? false;
     const count = nextShown(engine, this.nextCount);
     const next = this.showNext && count > 0 ? engine.preview(count) : [];
-    const key = `${engine.hold ?? '-'}${engine.holdUsed || live.noHold ? 1 : 0}|${next.join('')}|${this.showHold}${this.podsSwapped}${reversible}${engine.mods?.queueReversed ?? ''}${live.size}${count}`;
+    const key = `${engine.hold ?? '-'}${engine.holdUsed || live.noHold ? 1 : 0}|${next.join('')}|${this.showHold}${this.podsSwapped}${reversible}${engine.mods?.queueReversed ?? ''}${live.size}${count}${this.podsAbove}`;
     const turning = now - this.cardsAt < CARD_TURN + CARD_STEP * 6 + 0.1;
     if (key === this.podsKey && !moved && !turning) return;
     this.podsKey = key;
@@ -833,30 +837,31 @@ export class BoardView {
 
   private rebuildPods(engine: Engine, next: readonly PieceType[], live: LiveFlags, reversible: boolean, sinceTurn: number): void {
     let n = 0;
-    const nextX = this.podsSwapped ? -this.podAt : this.podAt;
+    const side = this.podsSwapped ? -1 : 1;
     const big = live.size === 'giant' ? 1.3 : 1;
-    if (this.showHold && engine.hold) n = this.placeMini(engine.hold, live.size, -nextX, POD_TOP, POD_SCALE * big, n, engine.holdUsed || live.noHold);
+    const put = (type: PieceType, at: PodPlace, size: number, dim: boolean, open?: number): number => this.placeMini(type, live.size, at.x * side, at.y, at.scale * size, n, dim, open);
+    if (this.showHold && engine.hold) n = put(engine.hold, holdPlace(this.podHalf, this.podsAbove, next.length), big, engine.holdUsed || live.noHold);
     // A queue that runs backwards is dealt from below: its pieces stay where they are, and the end they leave from changes.
     const last = REVERSED_WINDOW - 1;
     const emphasis = reversible ? 1.25 : 1.08;
     next.forEach((t, i) => {
       const slot = engine.mods?.queueReversed ? last - i : i;
-      const scale = POD_SCALE * (i === 0 ? emphasis : 0.94) * (i === 0 ? big : 1);
+      const size = (i === 0 ? emphasis : 0.94) * (i === 0 ? big : 1);
       // Turned over from the top down, each seen from its edge first.
       const open = Math.sin(Math.min(1, Math.max(0.03, (sinceTurn - slot * CARD_STEP) / CARD_TURN)) * (Math.PI / 2));
-      n = this.placeMini(t, live.size, nextX, POD_TOP - slot * POD_SPACING, scale, n, false, open);
+      n = put(t, nextPlace(this.podHalf, this.podsAbove, next.length, slot), size, false, open);
     });
     this.pods.commit(n);
   }
 
-  /** Bounds of the well and the pieces beside it, for the camera. */
-  frameSize(): { readonly width: number; readonly height: number } {
-    const turning = (this.engineRef?.mods?.live.turnMs ?? 0) > 0;
-    return { width: Math.max(ORDINARY.width, podX(getWell(), turning) * 2 + 4), height: ORDINARY.height };
+  /** Bounds of the well and the pieces outside it, for the camera. */
+  framing(): BoardFrame {
+    const engine = this.engineRef;
+    return boardFrame(this.bounds(), this.podsAbove, engine && this.showNext ? nextShown(engine, this.nextCount) : 1, engine?.mods?.turned);
   }
 
   /** Corners of the well in the board's space, as wide as it gets while it goes round. */
-  bounds(): { readonly x: number; readonly y: number } {
+  bounds(): WellHalf {
     return wellHalf(getWell(), (this.engineRef?.mods?.live.turnMs ?? 0) > 0);
   }
 
@@ -886,8 +891,5 @@ export class BoardView {
     this.geometry.dispose();
   }
 }
-
-/** The ordinary well with its pods: what the camera frames. */
-const ORDINARY = { width: 7.6 * 2 + 4, height: 20 + 1.2 } as const;
 
 export { pieceTypeFromCell };

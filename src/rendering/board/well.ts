@@ -45,19 +45,87 @@ export function cellSize({ cols, rows }: Pick<Well, 'cols' | 'rows'>, turning = 
   return Math.min(HEIGHT / rows, WIDEST / cols, LARGEST_CELL) * (turning ? TURNING : 1);
 }
 
-/** Half the width and height of the well in the board's space; a turning one is as wide as it is high. */
-export function wellHalf(well: Pick<Well, 'cols' | 'rows'>, turning = false): { readonly x: number; readonly y: number } {
-  const size = cellSize(well, turning);
-  const x = (well.cols * size) / 2;
-  const y = (well.rows * size) / 2;
-  if (!turning) return { x, y };
-  const corner = Math.hypot(x, y);
-  return { x: corner, y: corner };
+/** Half the width and height of a well in the board's space, and the size of its cells there. */
+export interface WellHalf {
+  readonly x: number;
+  readonly y: number;
+  readonly cell: number;
 }
 
-/** Where the held piece and the next ones stand, to the left and right of the middle. */
-export function podX(well: Pick<Well, 'cols' | 'rows'>, turning = false): number {
-  return wellHalf(well, turning).x + POD_GAP;
+/** A turning well is as wide as it is high. */
+export function wellHalf(well: Pick<Well, 'cols' | 'rows'>, turning = false): WellHalf {
+  const cell = cellSize(well, turning);
+  const x = (well.cols * cell) / 2;
+  const y = (well.rows * cell) / 2;
+  if (!turning) return { x, y, cell };
+  const corner = Math.hypot(x, y);
+  return { x: corner, y: corner, cell };
+}
+
+/** A piece outside the well: where its middle is, and how large its blocks are drawn. */
+export interface PodPlace {
+  readonly x: number;
+  readonly y: number;
+  readonly scale: number;
+}
+
+/** Pieces beside the well: the height of the first, and the way to the one below it. */
+const POD_SCALE = 0.7;
+const POD_SPACING = 2.75;
+const POD_TOP = 7.9;
+/** Half the width of the ordinary well: what is outside a narrower one keeps this much room. */
+const USUAL_HALF = 5;
+/**
+ * Pieces in a row above the well, for a screen that is higher than wide. New pieces come in under
+ * its middle; a single next piece stands in the corner, where they do not pass, but a longer row
+ * has to keep above them.
+ */
+const ROW_SCALE = 0.66;
+const ROW_LOW = 1.75;
+/** Room for the held piece at one end of the row, and for one next piece at most. */
+const ROW_HOLD = 2.9;
+/** Room under the well and beside it, and for the words over the row. Pieces come in from below, two cells high, where the well stands on its head. */
+const FRAME_REST = 0.5;
+const FRAME_ENTRY = 2.3;
+const ROW_WORDS = 0.6;
+
+const rowY = (half: WellHalf, shown: number): number => half.y + (shown > 1 ? half.cell * 2 + ROW_SCALE * 1.2 : ROW_LOW);
+const rowEdge = (half: WellHalf): number => Math.max(half.x, USUAL_HALF);
+
+/** Where the held piece stands: on the left, beside the well or above its corner. */
+export function holdPlace(half: WellHalf, above: boolean, shown: number): PodPlace {
+  if (!above) return { x: -(half.x + POD_GAP), y: POD_TOP, scale: POD_SCALE };
+  return { x: -(rowEdge(half) - ROW_SCALE * 2), y: rowY(half, shown), scale: ROW_SCALE };
+}
+
+/** Where the next piece number `slot` (from 0) of `shown` stands: below one another on the right, or in a row that ends there. */
+export function nextPlace(half: WellHalf, above: boolean, shown: number, slot: number): PodPlace {
+  if (!above) return { x: half.x + POD_GAP, y: POD_TOP - slot * POD_SPACING, scale: POD_SCALE };
+  const edge = rowEdge(half);
+  const pitch = Math.min(ROW_HOLD, (edge * 2 - ROW_HOLD) / Math.max(1, shown));
+  // The longest piece is four blocks wide.
+  const scale = Math.min(ROW_SCALE, (pitch * 0.92) / 4);
+  return { x: edge - scale * 2 - (shown - 1 - slot) * pitch, y: rowY(half, shown), scale };
+}
+
+/** What the camera has to show, in units of the board's space. */
+export interface BoardFrame {
+  readonly width: number;
+  readonly height: number;
+  /** How far its middle is above the middle of the well. */
+  readonly centre: number;
+  /** Air round it: 1 is none. */
+  readonly margin: number;
+  /** From the top of the well to the top of the row above it, with its words; 0 without one. */
+  readonly row: number;
+}
+
+/** The well with its pieces. Beside it they take as much room as beside the ordinary one, whatever its size. */
+export function boardFrame(half: WellHalf, above: boolean, shown: number, turned = false): BoardFrame {
+  if (!above) return { width: (Math.max(half.x, USUAL_HALF) + POD_GAP + 2) * 2, height: HEIGHT + 1.2, centre: 0, margin: 1.1, row: 0 };
+  const row = rowY(half, shown) - half.y + ROW_SCALE + ROW_WORDS;
+  const under = turned ? half.cell * FRAME_ENTRY : FRAME_REST;
+  return { width: (rowEdge(half) + FRAME_REST) * 2, height: half.y * 2 + row + under, centre: (row - under) / 2, margin: 1, row };
 }
 
 /** The middle of a cell in the well's own space (a cell is one unit, the middle of the well is the origin). */

@@ -3,7 +3,7 @@ import { shell } from '../../app/GameShell';
 import { useHud } from '../../app/stores';
 import { colorNameOf, paletteFor } from '../../config/palette';
 import { ABILITY_INFO, modName, modText } from '../../game/mods/catalog';
-import type { AbilitySlot, ModGauge, ModStatus } from '../../game/mods/modifier';
+import { panelGauges, type AbilitySlot, type ModGauge, type ModStatus } from '../../game/mods/modifier';
 import { gaugeText, objectiveText, progressText, seconds, warningText } from '../../game/mods/words';
 import type { PieceType } from '../../game/pieces/pieces';
 import { shapeCells } from '../../game/pieces/shapes';
@@ -103,11 +103,9 @@ export function ModPanel(props: { status: ModStatus }): ReactNode {
           {a.ms > 0 ? <Bar value={a.left / a.ms} tone="is-acting" /> : null}
         </div>
       ))}
-      {s.gauges
-        .filter((g) => g.id !== 'mirror')
-        .map((g) => (
-          <Gauge key={`${g.id}-${g.unit}`} gauge={g} pendingRows={s.pendingRows} />
-        ))}
+      {panelGauges(s).map((g) => (
+        <Gauge key={`${g.id}-${g.unit}`} gauge={g} pendingRows={s.pendingRows} />
+      ))}
       {s.lives ? (
         <div className="mod-lives" data-testid="mod-lives" role="img" aria-label={`${s.lives.left} of ${s.lives.of} chances left`}>
           <span className="hud-label">Chances</span>

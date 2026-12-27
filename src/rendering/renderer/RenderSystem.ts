@@ -12,7 +12,7 @@ import { resolveBlockPreset, type BlockMaterialPreset } from '../materials/block
 import { getBlockDesign } from '../materials/blockDesigns';
 import { PostPipeline } from '../postprocessing/PostPipeline';
 import { frameUniforms } from '../shaders/uniforms';
-import type { BoardRect, GameView, ViewFrame } from '../view';
+import type { BoardRect, GameView, ViewFrame, ViewLayout } from '../view';
 import { PerfMonitor } from './PerfMonitor';
 import { BurstSystem } from '../particles/BurstSystem';
 import { FeedbackDirector } from '../fx/FeedbackDirector';
@@ -119,6 +119,9 @@ export class RenderSystem implements GameView {
   private cssHeight = 1;
   private dpr = 1;
   private rect: BoardRect | null = null;
+  private layout: ViewLayout = { tall: false, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
+  /** The screen or its layout changed: the camera is where it belongs in the next picture, without a way there. */
+  private reframe = false;
   private readonly v = new Vector3();
   private readonly rayB = new Vector3();
   private readonly boardInverse = new Matrix4();
@@ -131,8 +134,7 @@ export class RenderSystem implements GameView {
     this.adapter = adapter;
     this.kind = adapter.backend;
     this.board = new BoardView({ palette: paletteFor(false), preset: resolveBlockPreset('prism') });
-    const frame = this.board.frameSize();
-    this.cameraRig = new CameraRig(frame.width, frame.height);
+    this.cameraRig = new CameraRig(this.board.framing());
     this.boardRoot.add(this.board.group);
     // Named so environment reflections can leave the playfield out.
     this.boardRoot.name = 'board';
@@ -343,7 +345,19 @@ export class RenderSystem implements GameView {
     this.renderer.setPixelRatio(scale);
     this.renderer.setSize(this.cssWidth, this.cssHeight, false);
     this.cameraRig.setAspect(this.cssWidth / this.cssHeight);
+    this.applyInsets();
     this.updateBoardRect();
+  }
+
+  setLayout(layout: ViewLayout): void {
+    this.layout = layout;
+    this.applyInsets();
+  }
+
+  private applyInsets(): void {
+    const { top, right, bottom, left } = this.layout.insets;
+    this.cameraRig.insets = { top: top / this.cssHeight, right: right / this.cssWidth, bottom: bottom / this.cssHeight, left: left / this.cssWidth };
+    this.reframe = true;
   }
 
   private updateBoardRect(): void {
@@ -363,7 +377,11 @@ export class RenderSystem implements GameView {
       minY = Math.min(minY, py);
       maxY = Math.max(maxY, py);
     }
-    this.rect = { x: minX, y: minY, w: maxX - minX, h: maxY - minY };
+    const unit = (maxY - minY) / (half.y * 2);
+    const next: BoardRect = { x: minX, y: minY, w: maxX - minX, h: maxY - minY, unit, row: this.board.framing().row * unit };
+    // The same one as long as nothing moved: the display beside the well is only drawn again when it has to.
+    const was = this.rect;
+    if (!was || (['x', 'y', 'w', 'h', 'row'] as const).some((k) => Math.abs(next[k] - was[k]) > 0.05)) this.rect = next;
   }
 
   boardRect(): BoardRect | null {
@@ -435,6 +453,7 @@ export class RenderSystem implements GameView {
     frameUniforms.screenEffects.value = this.presenter ? 0 : (this.settings?.accessibility.screenEffects ?? 1);
 
     this.feedback.handle(frame.events, engine, time);
+    this.board.podsAbove = this.layout.tall && !this.presenter;
     this.board.sync(engine, frame.events, time);
     // Heat, the long clear wave and the clear fronts (after this frame's clears were handled).
     const ws = this.worldSignals;
@@ -465,8 +484,8 @@ export class RenderSystem implements GameView {
       this.perf.addCpu('render encode', performance.now() - tp);
       return;
     }
-    const view = this.board.frameSize();
-    this.cameraRig.setFrame(view.width, view.height, frame.dt);
+    this.cameraRig.setFrame(this.board.framing(), this.reframe ? Infinity : frame.dt);
+    this.reframe = false;
     this.cameraRig.update(frame.dt, time, frameUniforms.beatPulse.value);
     this.post.setFocusDistance(this.cameraRig.camera.position.length());
     const t1 = performance.now();

@@ -193,6 +193,15 @@ export interface ModStatus {
   energy: { readonly value: number; readonly max: number; readonly slots: readonly AbilitySlot[] } | null;
 }
 
+/** Gauges for the panel of a mode: when the well flips over is only told on the well itself. */
+export const panelGauges = (s: ModStatus): readonly ModGauge[] => s.gauges.filter((g) => g.id !== 'mirror');
+
+/** What there is for the panel to show: nothing, gauges and chances (1), or something with words of its own (2). */
+export function panelOf(s: ModStatus): 0 | 1 | 2 {
+  if (s.objective || s.chain || s.acting.length > 0) return 2;
+  return s.lives || panelGauges(s).length > 0 ? 1 : 0;
+}
+
 export function emptyStatus(): ModStatus {
   return { acting: [], gauges: [], objective: null, clock: null, lives: null, chain: null, turned: false, pendingRows: 0, energy: null };
 }

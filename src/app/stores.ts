@@ -7,6 +7,8 @@ import type { ModStatus } from '../game/mods/modifier';
 import type { Gains } from '../progress/record';
 import type { HighScoreEntry } from '../storage/repositories';
 import type { PadInfo } from '../input/types';
+import type { BoardRect } from '../rendering/view';
+import { NO_EDGES, type ScreenLayout } from './screenLayout';
 
 export type Screen =
   | 'boot'
@@ -80,7 +82,7 @@ export interface AppState {
   readonly storageKind: string;
   readonly fatalError: string | null;
   /** Device used most recently (for button hints). */
-  readonly device: 'keyboard' | 'gamepad';
+  readonly device: 'keyboard' | 'gamepad' | 'touch';
   readonly padFamily: 'playstation' | 'xbox' | 'generic';
 }
 
@@ -176,7 +178,9 @@ export interface HudState {
   readonly timeGain: { readonly id: number; readonly ms: number } | null;
   readonly ending: Ending | null;
   /** Board rectangle in CSS pixels for anchoring the HUD (from the view). */
-  readonly boardRect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number } | null;
+  readonly boardRect: BoardRect | null;
+  /** How the well and the display are set into the screen. */
+  readonly layout: ScreenLayout;
   readonly stageName: string;
   /** Voyage: current leg (null outside Voyage). */
   readonly voyage: { readonly leg: number; readonly legs: number; readonly stage: string } | null;
@@ -208,6 +212,7 @@ export const hudStore = createStore<HudState>(() => ({
   timeGain: null,
   ending: null,
   boardRect: null,
+  layout: { tall: false, low: false, insets: NO_EDGES, scale: 1, pad: null },
   stageName: '',
   voyage: null,
 }));

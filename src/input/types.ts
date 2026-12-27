@@ -1,13 +1,13 @@
 import type { InputAction, MenuDirection } from '../settings/schema';
 
-export type InputDevice = 'keyboard' | 'gamepad' | 'xr';
+export type InputDevice = 'keyboard' | 'gamepad' | 'xr' | 'touch';
 
 /** A device-level control change, before any action mapping. */
 export interface RawInputEvent {
   readonly device: InputDevice;
-  /** Gamepad slot index (gamepad only). */
+  /** Gamepad slot index, or the number of a finger. */
   readonly pad: number;
-  /** KeyboardEvent.code, "button:<i>" / "axis:<i>:<+|->" (standard mapping) or "xr:<hand>:<control>". */
+  /** KeyboardEvent.code, "button:<i>" / "axis:<i>:<+|->" (standard mapping), "xr:<hand>:<control>" or, by touch, the action itself. */
   readonly control: string;
   readonly down: boolean;
   /** performance.now()-compatible timestamp. */

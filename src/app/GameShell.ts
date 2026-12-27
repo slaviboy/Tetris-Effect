@@ -8,6 +8,7 @@ import { GAME_ACTIONS } from '../game/core/types';
 import { highScoreKey, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
 import { MouseControl } from '../input/mouse/mouseControl';
+import { TouchControl } from '../input/touch/touchControl';
 import type { ActionEvent } from '../input/types';
 import type { InputAction } from '../settings/schema';
 import { getSettings, handlingFromSettings, reducedMotion, replaceSettings, settingsStore, subscribeSettings, updateSection } from '../settings/store';
@@ -55,6 +56,8 @@ import { modeNow, modeOf, variantNow } from './modes';
 import { blocksFor, worldFor } from './modeWorlds';
 import { countsKey, dropOwn, ownIdOf } from './ownModes';
 import { nextShown } from '../game/mods/modifiers/pieces';
+import { panelOf } from '../game/mods/modifier';
+import { screenLayout } from './screenLayout';
 import { timeLeft } from '../game/simulation/clock';
 import { formatTime } from '../ui/format';
 import { resolveMaterialAudio, type MaterialAudioInput } from '../audio/sound-effects/materialAudio';
@@ -107,6 +110,20 @@ export class GameShell {
       this.session?.handleAction(action, false, time);
     },
   });
+  /** Play with the fingers, on the free screen and with the buttons of the pad (TouchPad). */
+  readonly touch = new TouchControl({
+    playing: () => this.session?.status === 'running' && !this.xr?.presenting,
+    well: () => {
+      const rect = hudStore.getState().boardRect;
+      const engine = this.session?.engine;
+      if (!rect || !engine) return null;
+      // One that goes round is measured with its corners.
+      const turning = (engine.mods?.live.turnMs ?? 0) > 0;
+      return { column: turning ? rect.unit : rect.w / engine.board.width, middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
+    },
+    piece: () => this.session?.engine.stats.pieces ?? 0,
+    press: (action, down, time, finger) => this.input.handleTouch(action, down, time, finger),
+  });
   /** WebXR immersive mode (created once the renderer exists). */
   xr: XRManager | null = null;
   /** True while another loop (the XR session) drives frames instead of requestAnimationFrame. */
@@ -156,6 +173,8 @@ export class GameShell {
   private tally = new GameTally();
   private modsReadAt = 0;
   private modsReadTick = -1;
+  /** How much the mode of this game has had to show so far (`panelOf`). */
+  private panel: 0 | 1 | 2 = 0;
   /** The last second that was counted aloud. */
   private lastSecond = 0;
   private gains = 0;
@@ -470,8 +489,12 @@ export class GameShell {
     void this.audio.unlock().then((ok) => appStore.setState({ audioUnlocked: ok }));
   }
 
-  /** Gamepad rumble scaled by the controller settings. */
+  /** Gamepad rumble scaled by the controller settings; a phone hums for a moment instead. */
   rumble(strong: number, weak: number, ms: number): void {
+    if (this.input.lastDevice === 'touch') {
+      if (getSettings().touch.vibration) navigator.vibrate?.(Math.round(Math.max(10, ms * 0.22)));
+      return;
+    }
     const c = getSettings().controller;
     if (!c.rumble || this.input.lastDevice !== 'gamepad') return;
     this.input.gamepad.rumble(strong * c.rumbleStrength, weak * c.rumbleStrength, ms);
@@ -641,6 +664,24 @@ export class GameShell {
       () => this.session?.setHandling(handlingFromSettings(getSettings())),
     );
     im.setContext('menu');
+    this.touch.attach();
+    const applyTouch = (): void => {
+      const t = getSettings().touch;
+      Object.assign(this.touch, { gestures: t.controls !== 'buttons', sensitivity: t.sensitivity, tapSides: t.tapSides });
+      this.arrange();
+    };
+    applyTouch();
+    subscribeSettings((s) => s.touch, applyTouch);
+    subscribeSettings((s) => s.interface.hudScale, () => this.arrange());
+    if (matchMedia('(pointer: coarse) and (hover: none)').matches) this.setDevice('touch');
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.pointerType !== 'mouse') this.setDevice('touch');
+        else if (appStore.getState().device === 'touch') this.setDevice('keyboard');
+      },
+      { capture: true },
+    );
     im.onAnyInput((e) => {
       const state = appStore.getState();
       if (e.device === 'gamepad') {
@@ -648,7 +689,8 @@ export class GameShell {
         const override = info ? getSettings().controller.profiles[info.id]?.family : undefined;
         const family = override && override !== 'auto' ? override : (info?.family ?? 'generic');
         if (state.device !== 'gamepad' || state.padFamily !== family) appStore.setState({ device: 'gamepad', padFamily: family });
-      } else if (e.device === 'keyboard' && state.device !== 'keyboard') appStore.setState({ device: 'keyboard' });
+        this.arrange();
+      } else if (e.device === 'keyboard') this.setDevice('keyboard');
     });
     im.onGameplay((e) => this.handleGameplayAction(e));
     im.onFocusLost(() => {
@@ -659,6 +701,13 @@ export class GameShell {
       toast(`${pad.name} ${connected ? 'connected' : 'disconnected'}`, connected ? 'success' : 'warning');
       if (!connected && this.session?.status === 'running') this.pause();
     });
+  }
+
+  /** What the player uses now: the hints name its keys, and buttons for the thumbs are only there for fingers. */
+  private setDevice(device: 'keyboard' | 'touch'): void {
+    if (appStore.getState().device === device) return;
+    appStore.setState({ device });
+    this.arrange();
   }
 
   private handleGameplayAction(e: ActionEvent<InputAction>): void {
@@ -739,7 +788,9 @@ export class GameShell {
     this.resultsAt = 0;
     this.lostBy = null;
     this.modsReadTick = -1;
+    this.panel = 0;
     this.syncMods(session.engine, performance.now());
+    this.arrange();
     const linesGoal = session.engine.rules.goal.kind === 'lines' ? session.engine.rules.goal.lines : null;
     const timeLimit = session.engine.rules.goal.kind === 'time' ? session.engine.rules.goal.ms : null;
     hudStore.setState({
@@ -1029,6 +1080,9 @@ export class GameShell {
     const { mode } = this.replaySession;
     this.renderSystem?.setGameLook(blocksFor(mode, null), mode.look.pieceColors);
     this.modsReadTick = -1;
+    this.panel = 0;
+    this.syncMods(this.replaySession.engine, performance.now());
+    this.arrange();
     hudStore.setState({ visible: true, modeId: mode.id, byTime: mode.metric === 'time', intro: null, countdown: null, callouts: [], best: null, linesGoal: null, timeLimitMs: null, timeGain: null, ending: null });
     navigate('replay');
     this.input.setContext('menu');
@@ -1121,9 +1175,38 @@ export class GameShell {
   };
 
   private readonly handleResize = (): void => {
+    this.arrange();
+    this.view?.setLayout?.(hudStore.getState().layout);
     this.view?.resize();
-    hudStore.setState({ boardRect: this.view?.boardRect() ?? null });
+    this.syncRect();
   };
+
+  /** Sets the well, the pieces outside it and the display into this screen, for this game and this way of playing. */
+  private arrange(): void {
+    const { touch, interface: ui } = getSettings();
+    const engine = this.session?.engine ?? this.replaySession?.engine ?? null;
+    const style = getComputedStyle(document.documentElement);
+    const safe = (side: string): number => parseFloat(style.getPropertyValue(`--safe-${side}`)) || 0;
+    const layout = screenLayout({
+      width: window.innerWidth,
+      height: window.innerHeight,
+      safe: { top: safe('top'), right: safe('right'), bottom: safe('bottom'), left: safe('left') },
+      hud: ui.hudScale,
+      buttons: appStore.getState().device === 'touch' && this.session && touch.controls !== 'gestures' ? touch.buttonSize : null,
+      power: Boolean(engine?.mods?.status().energy),
+      panel: this.panel,
+      replay: this.replaySession !== null,
+    });
+    if (JSON.stringify(layout) === JSON.stringify(hudStore.getState().layout)) return;
+    this.view?.setLayout?.(layout);
+    hudStore.setState({ layout });
+  }
+
+  /** Where the well is on the screen; the display is only drawn again when that changed. */
+  private syncRect(): void {
+    const boardRect = this.view?.boardRect() ?? null;
+    if (boardRect !== hudStore.getState().boardRect) hudStore.setState({ boardRect });
+  }
 
   private readonly listenerDir = new Vector3();
 
@@ -1194,6 +1277,7 @@ export class GameShell {
     this.lastFrame = t;
     this.input.poll(t);
     this.mouse.sync(t);
+    this.touch.sync(t);
     const beats = this.features.update(t, dt);
     if (beats.length > 0) {
       this.pendingBeats.push(...beats);
@@ -1249,7 +1333,7 @@ export class GameShell {
       });
       this.pendingEvents.length = 0;
       this.lastRender = t;
-      hudStore.setState({ boardRect: this.view?.boardRect() ?? null });
+      this.syncRect();
     } else if (events.length > 0) {
       // Keep events for the next rendered frame so effects are never lost.
       this.pendingEvents.push(...events);
@@ -1289,7 +1373,14 @@ export class GameShell {
     if (engine.tick === this.modsReadTick || (now - this.modsReadAt < MODS_EVERY_MS && engine.tick > this.modsReadTick && this.modsReadTick >= 0)) return;
     this.modsReadAt = now;
     this.modsReadTick = engine.tick;
-    modHudStore.setState({ status: engine.mods.status() });
+    const status = engine.mods.status();
+    modHudStore.setState({ status });
+    // A panel that has come stays, so that the well does not go up and down.
+    const panel = panelOf(status);
+    if (panel > this.panel) {
+      this.panel = panel;
+      this.arrange();
+    }
   }
 
   /** The last ten seconds are counted aloud. */
