@@ -275,6 +275,13 @@ Each render is high-passed at 22 Hz to remove DC, faded out at the end and scale
 
 Each sound has one to six seeded variants, and playback picks one at random, never the same twice in a row (skitter and crawl pick by weight, below). The material set is rendered in a Web Worker (`materialRender.worker.ts`), so a stage change in the middle of a Voyage does not block the main thread. When workers are unavailable, it renders on the main thread.
 
+**Sounds of the special modes.** Twenty-one sounds belong to what only some modes do. `src/audio/modeSounds.ts` plays them from the engine's events.
+
+- **What happens to the well** is synthesised sample by sample in `modeSynth.ts` and is the same in every world, because jelly is jelly whatever the blocks are made of: `squish` and `wobble` (soft blocks), `blast` (deeper for larger bombs, and shifted in pitch and time along a chain), `flip` (the well turns), `rumble`, `grind` and `slide` (quakes, rising rows, slippery ground), and the frost in `freeze`. `crack` uses the world's own material.
+- **What the game has to say** is played by the world's tonal preset in the key of its music: `surprise`, `warn`, `tick` (the last seconds), `infect`, `purify`, `target`, `objective`, `missed`, `ability`, `abilityReady`, `slowdown` and `swap`.
+
+They are rendered with the other sounds when a stage loads and go through the same buses and volumes. `modeSynth.test.ts` checks them for gaps, clipping, a constant offset and clicks, and `e2e/audio-acceptance.spec.ts` checks every sound in every preset. Nobody has listened to them yet.
+
 Built-in materials and the stages that use them, with each stage's ambience and tonal preset (from the manifests):
 
 | Stage | `sfx.material` | `sfx.preset` | `ambience.preset` |

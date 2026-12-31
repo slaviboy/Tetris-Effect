@@ -137,7 +137,8 @@ export class Abilities {
         return true;
       case 'clearScreen': {
         if (board.stackHeight() === 0) return false;
-        this.salvage(mods.remove(mods.filled(), 'ability', false));
+        // Also what sticks out over the top edge: that is when it is needed most.
+        this.salvage(mods.remove(mods.filled(board.height), 'ability', false));
         return true;
       }
       default:

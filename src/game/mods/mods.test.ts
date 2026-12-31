@@ -736,6 +736,16 @@ describe('power-ups', () => {
     expect(e.active!.y).toBeGreaterThan(12);
   });
 
+  it('clear screen also takes what sticks out over the top edge', () => {
+    const e = game([], {}, { abilities: ['clearScreen'] });
+    e.board.loadRows(Array.from({ length: 22 }, () => 'XX........'));
+    Object.assign(mods(e).abilities!, { energy: 100 });
+    expect(e.board.stackHeight()).toBe(22);
+    tap(e, 'ability1');
+    expect(e.board.stackHeight()).toBe(0);
+    expect(events(e, 'cellsRemoved')[0]!.cells).toHaveLength(44);
+  });
+
   it('shuffle brings another piece first, and clear screen empties the well', () => {
     const e = game([], {}, { abilities: ['shuffle', 'clearScreen'] });
     const first = e.preview(1)[0];

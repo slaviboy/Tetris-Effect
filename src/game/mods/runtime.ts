@@ -458,11 +458,11 @@ export class ModRuntime {
     this.glow = cells;
   }
 
-  /** Occupied cells of the visible well, from the bottom up. */
-  filled(): BlockPut[] {
+  /** Occupied cells from the bottom up: those of the visible well, or of so many rows. */
+  filled(rows = this.board.visibleRows): BlockPut[] {
     const { board } = this;
     const out: BlockPut[] = [];
-    for (let y = 0; y < board.visibleRows; y++) {
+    for (let y = 0; y < rows; y++) {
       for (let x = 0; x < board.width; x++) {
         const cell = board.get(x, y);
         if (cell !== EMPTY_CELL) out.push({ x, y, cell, mark: board.markAt(x, y) });
