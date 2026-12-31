@@ -41,6 +41,11 @@ export function resetSection<K extends SettingsSection>(section: K): void {
   settingsStore.setState({ settings: { ...getSettings(), [section]: defaults[section] } });
 }
 
+/** Every setting as it was at first. What the player made is no setting, although it is saved with them: it stays. */
+export function restoreDefaults(): void {
+  replaceSettings({ ...defaultSettings(), creator: getSettings().creator });
+}
+
 export function useSettings<T>(selector: (s: Settings) => T): T {
   return useStore(settingsStore, (state) => selector(state.settings));
 }

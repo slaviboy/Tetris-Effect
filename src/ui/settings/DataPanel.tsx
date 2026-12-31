@@ -2,8 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { toast } from '../../app/stores';
 import { BRAND } from '../../config/branding';
-import { defaultSettings } from '../../settings/schema';
-import { replaceSettings, updateSection, useSettings } from '../../settings/store';
+import { replaceSettings, restoreDefaults, updateSection, useSettings } from '../../settings/store';
 import { exportSave, importSave } from '../../storage/repositories';
 import { Button, ToggleRow } from '../components/controls';
 
@@ -41,7 +40,7 @@ export function DataPanel(): ReactNode {
       await shell.eraseProgress();
       toast('Progress reset', 'success');
     } else {
-      replaceSettings(defaultSettings());
+      restoreDefaults();
       toast('Settings restored to defaults', 'success');
     }
     setConfirming(null);
@@ -74,7 +73,7 @@ export function DataPanel(): ReactNode {
       <p className="setting-desc">Saves live in this browser ({shell.backend?.kind ?? 'unknown'} storage) for this address and port. Export a file to back them up or move them.</p>
       {confirming ? (
         <div className="confirm-box" role="alertdialog">
-          <p>{confirming === 'progress' ? 'Erase your level, achievements, statistics, Voyage and daily challenges? High scores, settings and modes of your own stay.' : 'Restore every setting, including controls, to its default?'}</p>
+          <p>{confirming === 'progress' ? 'Erase your level, achievements, statistics, Voyage and daily challenges? High scores, settings and modes of your own stay.' : 'Restore every setting, including controls, to its default? Levels and modes of your own stay.'}</p>
           <div className="data-actions">
             <Button tone="danger" onClick={() => void doReset(confirming)} autoFocus testId="data-confirm-reset">
               {confirming === 'progress' ? 'Erase progress' : 'Restore defaults'}
