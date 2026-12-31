@@ -1155,17 +1155,15 @@ Downloaded on 2026-12-26. `scripts/build-watch.ts` made of them what the game us
 
 Downloaded on 2026-12-26 and 2026-12-27. `scripts/build-kingdom.ts` made of them what the game uses. The trees and plants were chosen by their looks: not all of them grow in Central America (the bamboo palm and the orchid tree are Asian, the poinciana comes from Madagascar).
 
-### Castle, samurai, ninja and cherry trees in Crane Castle (Sketchfab, CMU, Copernicus, Poly Haven)
+### Castle, samurai and cherry trees in Crane Castle (Sketchfab, Copernicus, Poly Haven)
 
 | Name in the project | Title and author | Source URL | Licence | What became of it |
 |---|---|---|---|---|
 | `tsuruga-castle` | National Historic Site: Tsuruga Castle(japan), by Fujihiko Matsumoto | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | the castle, its gallery and its walls |
 | `do-maru` | Armadura Samurai Do-maru, BMVB, by Giravolt | the same | CC BY 4.0 | the guard |
-| `ninja-scan` | NINJA - RAW SCAN, by Colin Greenall | the same | CC BY 4.0 | the ninja |
-| `assets/external/cmu-mocap` | CMU Graphics Lab Motion Capture Database: 09_01, 49_04 and 49_05, as BVH files by Bruce Hahne | http://mocap.cs.cmu.edu | free for any use; not to be sold on as data | how he runs and leaps |
 | `cherry-trees-jagobo` | Cherry Blossom Trees, by Jagobo | the same as above | CC BY 4.0 | the garden and the old tree on the wall |
 | `mountain-pine`, `medieval-brazier`, grass pack | Mountain pine, by SCADL & Co; Medieval brazier, by dzubei777; Grass pack, by LOLIPOP | the same | CC BY 4.0 | pines, the basket of the guard's fire, tufts on the wall |
 | `assets/external/copernicus/glo-30-aizu` | Copernicus DEM GLO-30, one tile | https://copernicus-dem-30m.s3.amazonaws.com | free with its credit line (ASSET_LICENSES.md) | the hills |
 | `leafy_grass`, `lichen_rock`, `mossy_rock`, `dry_ground_rocks` | Surfaces, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | turf, earth and stone |
 
-Downloaded on 2026-12-25 and 2026-12-26. `scripts/build-crane.ts` and `scripts/build-shinobi.ts` made of them what the game uses.
+Downloaded on 2026-12-25 and 2026-12-26. `scripts/build-crane.ts` made of them what the game uses.

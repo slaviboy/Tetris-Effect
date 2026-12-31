@@ -2,13 +2,12 @@
   "schemaVersion": 1,
   "id": "crane-castle",
   "name": "Crane Castle",
-  "description": "The full moon goes down over a Japanese castle in the week of the cherry blossom. A samurai keeps watch beside his fire, and for every line you clear a ninja runs over the roofs, leaps before the moon and slips into the keep.",
+  "description": "The full moon goes down over a Japanese castle in the week of the cherry blossom. A samurai keeps watch beside his fire, and for every line you clear light runs through the lanterns under the trees to the foot of the keep.",
   "order": 21,
   "theme": "cities",
   "tags": [
     "japan",
     "samurai",
-    "ninja",
     "castle",
     "cherry blossom",
     "full moon",
@@ -126,11 +125,6 @@
       {
         "id": "castle",
         "type": "craneCastle",
-        "params": {}
-      },
-      {
-        "id": "shinobi",
-        "type": "craneShinobi",
         "params": {}
       },
       {

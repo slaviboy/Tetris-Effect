@@ -9117,10 +9117,6 @@
     "type": "craneCastle"
    },
    {
-    "id": "shinobi",
-    "type": "craneShinobi"
-   },
-   {
     "id": "fire",
     "type": "craneFire"
    },
@@ -9213,18 +9209,6 @@
     "type": "craneCastle",
     "target": "glitter",
     "cls": "motion"
-   },
-   {
-    "layer": "shinobi",
-    "type": "craneShinobi",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "shinobi",
-    "type": "craneShinobi",
-    "target": "smoke",
-    "cls": "atmosphere"
    },
    {
     "layer": "fire",

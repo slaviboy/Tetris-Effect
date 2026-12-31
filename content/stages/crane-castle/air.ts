@@ -219,9 +219,10 @@ export const airLayer: ComponentFactory<AirParams> = {
         else if (event.kind === 'levelUp') risen = 0;
         else if (event.kind === 'clear') {
           clock.cleared(event.lines);
-          // The first clear of a row is the ninja's alone; from the second on the lanterns tell how long the row is.
+          // Softly for a single clear; the more there are in a row, the brighter.
           const events = Math.min(1, ctx.uniforms.worldEvents.value);
-          if (event.combo > 0 || event.lines >= 4 || event.perfectClear) wave(events * Math.min(1.5, 0.75 + 0.12 * Math.max(0, event.combo)));
+          const great = event.combo > 0 || event.lines >= 4 || event.perfectClear;
+          wave(events * (great ? Math.min(1.5, 0.75 + 0.12 * Math.max(0, event.combo)) : 0.4 + 0.08 * event.lines));
         }
       },
       onCall(call) {

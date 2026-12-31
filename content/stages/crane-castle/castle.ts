@@ -26,7 +26,7 @@ const KINDS = ['paint', 'open', 'sun', 'fire'] as const;
 /** `near`: the distances the eye goes by when it moves. */
 type Maps = Readonly<Record<(typeof KINDS)[number] | 'place' | 'near', Texture>>;
 
-/** How far off the two pictures stand (the world's units straight ahead): the near one behind the ninja on its roof, before those by the keep. */
+/** How far off the two pictures stand (the world's units straight ahead): the near one before the garden and the keep. */
 const DEEP = { far: 1500, near: 96 } as const;
 /** Metres straight ahead at which the picture is right when it is not searched, for a graphics card with little time. */
 const MIDDLE = { far: 45, near: 11 } as const;
@@ -172,7 +172,7 @@ function castleMaterial(air: Air, p: Params, own: Own, maps: Maps, which: 'far' 
 export const castleLayer: ComponentFactory<Params> = {
   type: 'craneCastle',
   version: 1,
-  description: 'The keep over the blossom of its garden, the tiled roof the ninja run on and the guard beside his fire, lit by the moon, by lanterns and by the morning sun; wind in the boughs.',
+  description: 'The keep over the blossom of its garden, the tiled roof at the left and the guard beside his fire, lit by the moon, by lanterns and by the morning sun; wind in the boughs.',
   schema,
   async create(ctx, p) {
     const air = airOf(ctx);

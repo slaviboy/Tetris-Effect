@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three/webgpu';
+import type { Vector3 } from 'three/webgpu';
 import { petalCut } from './effects';
 import { HOURS, MENU_HOUR, NightClock, POLE, Palette, clamp01, colorOf, hourAt, moonAt, skyDirection, skyTurned, sunShares, sunSide } from './hours';
 import { MOON_SIZE } from './nodes';
 import { BOUGHS } from './petals';
-import { BEARING, CORNER, EARTH, FAR, FIRE, GUARD, MOON_PATH, NIGHT, PARAPET, REACH, RIDGE, SUNS, VIEWER, seen, sideOf } from './place';
-import { CLIPS, GONE, HIDDEN, WAYS, beginsAt, clipAt, comeFor, raid, smokeOf, type ClipName, type Run } from './raid';
+import { BEARING, CORNER, EARTH, FAR, FIRE, GUARD, MOON_PATH, NIGHT, RIDGE, SUNS, VIEWER, seen, sideOf } from './place';
 import { starColor, starsOf } from './sky';
 import stage from './stage.json';
 import stars from './stars.json';
@@ -246,93 +245,6 @@ describe('the fire of the guard', () => {
     expect(most(1, 1)).toBeGreaterThan(most(0.36, 1) * 2);
     expect(most(1, 100)).toBeGreaterThan(most(1, 1));
     expect(most(1, 100)).toBeLessThanOrEqual(MOST_LEAP);
-  });
-});
-
-describe('the ninja', () => {
-  /** Where he is (metres from the eye, his belt) so many seconds after the clear: he runs evenly, then flies. */
-  const beltOf = (run: Run, t: number): readonly [number, number, number] => {
-    const [way, clip, at] = [WAYS[run.way], CLIPS[run.clip], clipAt(run, t)];
-    if (at <= clip.off) return [beginsAt(run) + (at / clip.off) * clip.from, way.y + 0.95, -way.away];
-    const s = (at - clip.off) / (clip.on - clip.off);
-    return [way.x + s * (clip.to - clip.from), way.y + 0.95 + 4 * 1.4 * s * (1 - s), -way.away];
-  };
-
-  it('come as many as lines were cleared, five for an empty field', () => {
-    expect([0, 1, 2, 3, 4].map((lines) => comeFor(lines, false))).toEqual([0, 1, 2, 3, 4]);
-    expect(comeFor(1, true)).toBe(5);
-    for (const count of [1, 2, 3, 4, 5]) {
-      const runs = raid(count);
-      expect(runs.filter((r) => r.way === 'roof')).toHaveLength(count);
-      expect(runs.filter((r) => r.way === 'wall')).toHaveLength(count);
-    }
-  });
-
-  it('are far enough apart to be counted, and each has gone on the roof before he is on the wall', () => {
-    const runs = raid(5);
-    const [roof, wall] = [runs.filter((r) => r.way === 'roof'), runs.filter((r) => r.way === 'wall')];
-    for (let k = 0; k < 5; k++) {
-      expect(wall[k]!.begins).toBeGreaterThan(roof[k]!.ends + HIDDEN);
-      if (k) for (const way of [roof, wall]) expect(way[k]!.ends).toBeGreaterThan(way[k - 1]!.ends + 0.25);
-    }
-    // At a moment when all of them run on the roof none hides another.
-    const t = Math.max(...roof.map((r) => r.begins));
-    const xs = roof.map((r) => beltOf(r, t)[0]);
-    for (let k = 1; k < 5; k++) expect(xs[k - 1]! - xs[k]!).toBeGreaterThan(1);
-    // All of it is over while the clear is still remembered; there are men enough for two such clears.
-    expect(Math.max(...runs.map((r) => r.ends))).toBeLessThan(8);
-    for (let s = 0; s < 8; s += 0.05) expect(runs.filter((r) => s >= r.begins && s <= r.ends + HIDDEN).length).toBeLessThanOrEqual(5);
-  });
-
-  it('are never behind the board, and go in the air', () => {
-    for (const runs of [raid(5), raid(1, true)])
-      for (const run of runs) {
-        const { off, on } = CLIPS[run.clip];
-        expect(run.at).toBeGreaterThanOrEqual(0);
-        expect(clipAt(run, run.ends + HIDDEN)).toBeLessThan(on);
-        expect(clipAt(run, run.ends)).toBeGreaterThan(off);
-        for (let t = run.begins; t <= run.ends + HIDDEN; t += 0.03) {
-          const [side] = looks(beltOf(run, t));
-          if (run.way === 'roof') expect(side).toBeLessThan(-BOARD - 1.5);
-          else expect(side).toBeGreaterThan(BOARD + 1.5);
-        }
-      }
-  });
-
-  it('leap before the moon when a run begins', () => {
-    const moon = skyDirection(...moonAt(NIGHT.clock));
-    for (const run of raid(2).filter((r) => r.way === 'roof')) {
-      let nearest = 90;
-      for (let t = run.begins; t <= run.ends; t += 0.02) nearest = Math.min(nearest, skyDirection(...looks(beltOf(run, t))).angleTo(moon) / RAD);
-      expect(nearest).toBeLessThan(MOON_SIZE);
-    }
-  });
-
-  it('come out of smoke and go in it', () => {
-    for (const run of [...raid(4), ...raid(1, true)]) {
-      const { from, to } = smokeOf(run);
-      expect(new Vector3(...from).distanceTo(new Vector3(...beltOf(run, run.begins)))).toBeLessThan(0.02);
-      expect(new Vector3(...to).distanceTo(new Vector3(...beltOf(run, run.ends)))).toBeLessThan(0.02);
-      expect(to[0] - WAYS[run.way].x).toBeCloseTo(GONE, 9);
-    }
-    // When the music calls one, he comes from outside the picture.
-    expect(looks(smokeOf(raid(1, true)[0]!).from)[0]).toBeLessThan(-SCREEN);
-  });
-
-  it('run on the roof and on the wall before the keep', () => {
-    expect(WAYS.roof.y).toBe(0);
-    expect(WAYS.wall.y).toBeGreaterThan(0);
-    expect(WAYS.wall.away).toBeGreaterThan(WAYS.roof.away * 2);
-    expect(WAYS.wall.away).toBeLessThan(REACH[1]);
-    // The part of the wall they run on is there.
-    for (const run of raid(5).filter((r) => r.way === 'wall')) expect(smokeOf(run).from[0]).toBeGreaterThan(PARAPET.from - VIEWER.north);
-    for (const name of Object.keys(CLIPS) as ClipName[]) {
-      const c = CLIPS[name];
-      expect(c.off).toBeLessThan(c.on);
-      expect(c.on).toBeLessThanOrEqual(c.seconds);
-      expect(c.to).toBeLessThanOrEqual(c.metres);
-      expect(c.to - c.from).toBeGreaterThan(GONE);
-    }
   });
 });
 

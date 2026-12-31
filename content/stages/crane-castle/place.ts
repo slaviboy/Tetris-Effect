@@ -31,7 +31,7 @@ export function seen(east: number, north: number, high: number): readonly [x: nu
 }
 
 /**
- * The place stands round the eye twice as large as life: then the roof the ninja run on is behind the blocks, as the eye
+ * The place stands round the eye twice as large as life: then the roof at the left is behind the blocks, as the eye
  * expects of a background, and everything moves half as much when the view sways.
  */
 export const SCALE = 2;
@@ -71,18 +71,15 @@ export const SUNS = [
   [103, 31],
 ] as const;
 
-/** The roof the ninja run on: the south end of the long gallery once more, turned over and set down close to the viewer. */
+/** The roof at the left: the south end of the long gallery once more, turned over and set down close to the viewer. */
 export const RIDGE = {
-  /** Its middle line, and how high a sole touches it. */
+  /** Its middle line, and how high it is. */
   east: 42,
   high: 11,
   /** Where it comes into view, and where it ends. */
   from: -40,
   to: -20.4,
 } as const;
-
-/** The top of the garden wall before the keep, which the ninja reach next: they leap over the gap in it, before the lit wall of the porch. */
-export const PARAPET = { east: 9.8, high: 13.45, from: -14, to: 11.3 } as const;
 
 /**
  * The corner of the great wall: where its edges meet, how high its top is and how wide, and by how much it is turned

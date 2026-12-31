@@ -268,7 +268,9 @@ Measured with `node scripts/perf.ts --quick --stages lost-kingdom --settle 5000 
 
 376,000 to 483,000 triangles in 54 to 69 draw calls. The place, its wood and the picture of it that stands in the pool are three pictures, worked out beforehand one light at a time; what is worked out live are the waves (a picture of 1024 by 608 cells, up to sixty times a second), the strips and drops of the fall, and the animals. Not measured: the Low and Medium presets, all bats at once.
 
-## Crane Castle, the ninja on the roof — 2026-12-27
+## Crane Castle — 2026-12-27
+
+Measured with the ninja who ran over the roof then; they were taken out on 2026-12-31, and it has not been measured again since.
 
 Measured with `node scripts/perf.ts --quick --stages crane-castle --settle 5000 --seconds 4` at `--progress 0.02` (night: moon, lanterns and fires, the guard's flame, ninja and smoke for every line) and `--progress 1` (morning: the sun, the shadows of clouds, the same ninja), on a build with this world alone in it. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-26T23-05-33-920Z.json` and `perf-2026-12-26T23-07-09-607Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
 

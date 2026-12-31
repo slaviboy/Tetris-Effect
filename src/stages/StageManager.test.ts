@@ -228,7 +228,8 @@ describe('builds under a still picture', () => {
     const { sm, steps, screen, coverDuring } = inSteps();
     coverDuring(1);
     const shown = sm.show('mirror-flats');
-    await new Promise((r) => setTimeout(r, 60));
+    await vi.waitFor(() => expect(steps).toEqual(['mirror-flats 1']));
+    await new Promise((r) => setTimeout(r, 40));
     expect(steps).toEqual(['mirror-flats 1']);
     expect(screen).toEqual([]);
 
@@ -274,7 +275,8 @@ describe('builds under a still picture', () => {
     const { sm, steps, coverDuring } = inSteps();
     coverDuring(2);
     void sm.show('mirror-flats');
-    await new Promise((r) => setTimeout(r, 60));
+    await vi.waitFor(() => expect(steps).toEqual(['mirror-flats 1', 'mirror-flats 2']));
+    await new Promise((r) => setTimeout(r, 40));
     expect(steps).toEqual(['mirror-flats 1', 'mirror-flats 2']);
     sm.hold(false);
     const seen: number[] = [];

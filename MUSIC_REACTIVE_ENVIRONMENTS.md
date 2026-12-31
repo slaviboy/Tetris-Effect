@@ -474,7 +474,7 @@ Measured on "Caravan of Embers" (94 BPM, first 133 s):
 
 ## Crane Castle (`crane-castle`)
 
-The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, light runs through the garden to the foot of the keep; at a new part a single ninja crosses the whole roof. The others come for cleared lines and for nothing else.
+The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, and more softly at a new part, light runs through the garden to the foot of the keep, as it does for cleared lines.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
@@ -492,10 +492,9 @@ The castle hears the music. The lanterns under the trees breathe with it and bri
 | When | What | Limits |
 |---|---|---|
 | music drop | air burst {"strength":1} | cooldown 20 s |
-| music section | shinobi pass | cooldown 24 s |
-| every 35–70 s | shinobi pass | cooldown 25 s |
+| music section | air burst | cooldown 24 s |
 
-Class overrides: `air.lamps` → light, `air.castle` → light, `air.watch` → light, `air.wind` → motion, `air.halo` → atmosphere, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `castle.exposure` → light, `castle.lanterns` → light, `castle.fires` → light, `castle.watch` → light, `castle.sway` → motion, `castle.glitter` → motion, `shinobi.brightness` → light, `shinobi.smoke` → atmosphere, `fire.light` → light, `petals.light` → light, `petals.density` → particles.
+Class overrides: `air.lamps` → light, `air.castle` → light, `air.watch` → light, `air.wind` → motion, `air.halo` → atmosphere, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `castle.exposure` → light, `castle.lanterns` → light, `castle.fires` → light, `castle.watch` → light, `castle.sway` → motion, `castle.glitter` → motion, `fire.light` → light, `petals.light` → light, `petals.density` → particles.
 
 Measured on "Crane Castle" (88 BPM, first 229 s):
 

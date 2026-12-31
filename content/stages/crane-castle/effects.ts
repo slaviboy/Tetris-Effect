@@ -5,8 +5,8 @@ import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
  *
  * - Every line: a thin edge of light that runs along the row and swells for a moment, never a flash; behind it the blocks
  *   come apart into cherry petals that the wind takes to the left, among them a few in the colour of their block.
- * - A QUAD: four cuts, one just after the other, from alternate sides, and more petals. What the castle does (the ninja, the
- *   light in the garden) is `shinobi.ts` and `air.ts`.
+ * - A QUAD: four cuts, one just after the other, from alternate sides, and more petals. What the castle does (the
+ *   light in the garden) is `air.ts`.
  *
  * Combos build gradually. All of it is gone within three seconds, thin enough that falling pieces stay clear; reduced
  * motion and the effects intensity setting scale everything down.

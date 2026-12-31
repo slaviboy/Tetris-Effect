@@ -217,6 +217,7 @@ export const shipLayer: ComponentFactory<Params> = {
 
     /** One of her two meshes: at night drawn first into the depth alone, so that only her near side shows and the storm behind it, not her inside. */
     const materials: MeshBasicNodeMaterial[] = [];
+    let rigging: InstancedBufferGeometry | null = null;
     const before: Mesh[] = [];
     const dressed = (mesh: Mesh, name: string, order: number, at: V3, cover: F, made: { color: V3; glow: V3 }, side: Side): void => {
       const there = dots ? f(cover.mul(bodyDots(dots))) : cover;
@@ -300,7 +301,8 @@ export const shipLayer: ComponentFactory<Params> = {
       rope.fog = false;
       rope.userData.ownNight = true;
       materials.push(rope);
-      const lines = new Mesh(ropes(), rope);
+      rigging = ropes();
+      const lines = new Mesh(rigging, rope);
       lines.name = 'dutchman:ropes';
       lines.renderOrder = 946;
       lines.frustumCulled = false;
@@ -378,6 +380,7 @@ export const shipLayer: ComponentFactory<Params> = {
       dispose() {
         g.onStrike.delete(struck);
         for (const m of materials) m.dispose();
+        rigging?.dispose();
         sheet.dispose();
         cloth.dispose();
         ctx.assets.release(SHIP_FILE);

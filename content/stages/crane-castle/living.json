@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, light runs through the garden to the foot of the keep; at a new part a single ninja crosses the whole roof. The others come for cleared lines and for nothing else.",
+  "description": "The castle hears the music. The lanterns under the trees breathe with it and brighten on its great swells, the guard's fire burns with the bass, the wind in the blossom blows as strongly as the piece does, and more petals fall in its fast parts. When the music breaks out, and more softly at a new part, light runs through the garden to the foot of the keep, as it does for cleared lines.",
   "classes": {
     "air.lamps": "light",
     "air.castle": "light",
@@ -16,8 +16,6 @@
     "castle.watch": "light",
     "castle.sway": "motion",
     "castle.glitter": "motion",
-    "shinobi.brightness": "light",
-    "shinobi.smoke": "atmosphere",
     "fire.light": "light",
     "petals.light": "light",
     "petals.density": "particles"
@@ -36,7 +34,6 @@
   ],
   "events": [
     { "layer": "air", "on": "music:drop", "action": "burst", "params": { "strength": 1 }, "quantize": "bar", "cooldown": 20 },
-    { "layer": "shinobi", "on": "music:section", "action": "pass", "params": {}, "quantize": "bar", "cooldown": 24 },
-    { "layer": "shinobi", "on": "ambient", "every": [35, 70], "action": "pass", "params": {}, "cooldown": 25 }
+    { "layer": "air", "on": "music:section", "action": "burst", "params": { "strength": 0.6 }, "quantize": "bar", "cooldown": 24 }
   ]
 }

@@ -21,6 +21,8 @@ for (const part of PARTS) test(`every stage loads, renders and plays (part ${par
     }, id);
     await expect.poll(() => hooks<string>(page, 'h.shell.stageManager.activeId'), { timeout: 60_000 }).toBe(id);
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 20_000 }).toBe('running');
+    // A layer that could not be built is only a warning in the game: the world stands there without it.
+    expect(await hooks<string[]>(page, 'h.shell.renderSystem.environments.current.warnings'), id).toEqual([]);
     await autoplay(page, 30);
     await page.waitForTimeout(2600);
     await page.screenshot({ path: `test-results/screens/stage-${id}.png` });
