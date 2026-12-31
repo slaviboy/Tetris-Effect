@@ -1,4 +1,4 @@
-import { paramsOf, type ModSpec } from '../config';
+import { paramsOf, ROOM, type ModSpec } from '../config';
 import type { Modifier } from '../modifier';
 import type { ModRuntime } from '../runtime';
 import { shuffled } from './wells';
@@ -33,6 +33,14 @@ export const SURPRISES: readonly Surprise[] = [
   { spec: { id: 'doubleTrouble' }, time: 80 },
 ];
 
+/** Whether there is room in the well for a surprise: a piece that does not fit in would end the game. */
+function fits(m: ModRuntime, { spec }: Surprise): boolean {
+  const { width, visibleRows } = m.board;
+  // Where all pieces are giants already, another size would only leave gaps that nothing fits into.
+  if (spec.id === 'size') return m.unit === 1 && (spec.size !== 'giant' || (width >= ROOM.giant.width && visibleRows >= ROOM.giant.height));
+  return spec.id !== 'doubleTrouble' || width >= ROOM.twins.width;
+}
+
 /**
  * Every few pieces a surprise from the bag, one at a time. Every surprise comes once before any
  * comes again; a new one waits until the last is over.
@@ -55,8 +63,7 @@ export function mystery(m: ModRuntime, spec: ModSpec): Modifier {
       if (left === 1 && !busy()) m.warn('mystery', 0);
       if (left > 0 || busy()) return 0;
       left = everyPieces;
-      // Where all pieces are giants already, another size would only leave gaps that nothing fits into.
-      if (bag.length === 0) bag = shuffled(m.rng, m.unit > 1 ? SURPRISES.filter((s) => s.spec.id !== 'size') : SURPRISES);
+      if (bag.length === 0) bag = shuffled(m.rng, SURPRISES.filter((s) => fits(m, s)));
       const next = bag.pop() as Surprise;
       // What acts at once still needs a name on the screen for a moment.
       acting = m.run(next.spec, next.time === 0 ? 2500 : Math.round((ms * next.time) / 100), true);

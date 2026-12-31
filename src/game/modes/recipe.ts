@@ -1,6 +1,6 @@
 import { ABILITY_IDS, ABILITY_SLOTS, type AbilityId } from '../mods/abilities';
 import { ABILITY_INFO, MOD_CATALOG, type ModInfo } from '../mods/catalog';
-import type { ModId, ModSpec } from '../mods/config';
+import { ROOM, type ModId, type ModSpec } from '../mods/config';
 import { PIECE_TYPES, type PieceType } from '../pieces/pieces';
 import { TWENTY_G, type GoalRule, type GravityRule, type RuleConfig } from '../rules/rules';
 import { MASTER_LOCK_CURVE } from './classicModes';
@@ -100,12 +100,12 @@ export function widthLimits(recipe: Pick<Recipe, 'mods'>): { readonly min: numbe
   const giant = hasMod(recipe, 'size');
   const twins = hasMod(recipe, 'doubleTrouble');
   const { max } = RECIPE_LIMITS.width;
-  return { min: giant && twins ? max : giant || twins ? 8 : RECIPE_LIMITS.width.min, max, step: giant ? 2 : 1 };
+  return { min: giant && twins ? max : giant ? ROOM.giant.width : twins ? ROOM.twins.width : RECIPE_LIMITS.width.min, max, step: giant ? 2 : 1 };
 }
 
 /** The lowest well there is room in. */
 export function heightLimits(recipe: Pick<Recipe, 'mods'>): { readonly min: number; readonly max: number; readonly step: number } {
-  return { ...RECIPE_LIMITS.height, min: hasMod(recipe, 'size') ? 14 : RECIPE_LIMITS.height.min };
+  return { ...RECIPE_LIMITS.height, min: hasMod(recipe, 'size') ? ROOM.giant.height : RECIPE_LIMITS.height.min };
 }
 
 const within = (v: number, { min, max, step }: { readonly min: number; readonly max: number; readonly step: number }): number =>

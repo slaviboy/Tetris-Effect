@@ -154,6 +154,9 @@ export type BombKind = 'cross' | 'round' | 'square' | 'big';
 
 export const BOMB_KINDS: Readonly<Record<number, BombKind>> = { 1: 'cross', 2: 'round', 3: 'square', 4: 'big' };
 
+/** The smallest well there is room in for giant pieces (one lies eight columns wide), and for two pieces at once. */
+export const ROOM = { giant: { width: 8, height: 14 }, twins: { width: 8 } } as const;
+
 /** Puts several sets of modifiers together. A modifier named again keeps its place and takes the newer numbers. */
 export function mergeMods(...configs: readonly (ModsConfig | undefined)[]): ModsConfig | undefined {
   const present = configs.filter((c): c is ModsConfig => c !== undefined);

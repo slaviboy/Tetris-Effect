@@ -650,6 +650,25 @@ describe('mystery', () => {
     expect(new Set(starts.slice(0, 15).map((s) => s.id)).size).toBeGreaterThan(12);
   });
 
+  it.each([[4, 8], [5, 20], [6, 24], [7, 12], [8, 13], [8, 14], [10, 20]] as const)('deals nothing that has no room in a well of %i by %i', (width, rows) => {
+    const seen = new Set<string>();
+    for (const type of ['I', 'T', 'O'] as const) {
+      const e = game([{ id: 'mystery', everyPieces: 1, ms: 300 }], { boardWidth: width, visibleRows: rows, spawnRow: rows, randomizer: { kind: 'drill', pieces: [type] } });
+      for (let i = 0; i < 80; i++) {
+        // In an empty well only a piece that does not fit in at all can end the game.
+        e.board.clear();
+        tap(e, 'hardDrop');
+        e.advanceTo(e.tick + 500);
+        expect(e.isOver, `${type}, piece ${i}`).toBe(false);
+        for (const c of e.activeCells()) expect(c.x >= 0 && c.x < width).toBe(true);
+        for (const ev of events(e, 'modStart')) seen.add(ev.spec.id === 'size' ? `${ev.spec.size}` : ev.id);
+      }
+    }
+    expect(seen.has('giant')).toBe(width >= 8 && rows >= 14);
+    expect(seen.has('doubleTrouble')).toBe(width >= 8);
+    expect(seen.has('tiny')).toBe(true);
+  });
+
   it('leaves nothing behind: the well stands upright again after an upside-down surprise', () => {
     const e = game([]);
     const m = mods(e);
