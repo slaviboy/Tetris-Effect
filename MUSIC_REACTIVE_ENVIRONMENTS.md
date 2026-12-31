@@ -492,7 +492,7 @@ The castle hears the music. The lanterns under the trees breathe with it and bri
 | When | What | Limits |
 |---|---|---|
 | music drop | air burst {"strength":1} | cooldown 20 s |
-| music section | air burst | cooldown 24 s |
+| music section | air burst {"strength":0.6} | cooldown 24 s |
 
 Class overrides: `air.lamps` → light, `air.castle` → light, `air.watch` → light, `air.wind` → motion, `air.halo` → atmosphere, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `castle.exposure` → light, `castle.lanterns` → light, `castle.fires` → light, `castle.watch` → light, `castle.sway` → motion, `castle.glitter` → motion, `fire.light` → light, `petals.light` → light, `petals.density` → particles.
 
@@ -1884,37 +1884,37 @@ Measured on "Iron Meridian" (96 BPM, first 140 s):
 
 ## Folded Sky (`folded-sky`)
 
-Folded Sky: the mids agitate the murmuration, sections quicken it, the treble lights the seeds, phrases now and then turn the whole flock, and a gull glides by.
+The sky hears the music. The crests of the folds brighten with its great swells, the clouds thicken as it grows, the wind draws more of the lake out of its stillness when it moves, the way of the moon on the water glitters with the treble, and the stars with it. When the music breaks out or turns to a new part, a faint light runs through the folds or a breath of wind over the lake. The folding of the sky and the cranes are the player's alone: they come for cleared lines and for nothing else.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | sky.glow | swell | ×0.14 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | murmuration.agitation | motion | ×0.4 |
-| Medium (mids) | seeds.turbulence | flux | ×0.3 |
-| Fine (treble) | seeds.brightness | detail | ×0.35 |
-| Song structure | murmuration.tempo | intensity | ×0.2 |
-| Song structure | seeds.brightness | intensity | ×0.3 |
-| Song structure | seeds.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | sky.crests | swell | ×0.5 |
+| Large (bass, slow) | shore.exposure | swell | ×0.08 |
+| Medium (mids) | air.wind | motion | ×0.55 |
+| Fine (treble) | sky.starlight | shimmer | ×0.6 |
+| Fine (treble) | shore.glitter | detail | ×0.6 |
+| Beat | sky.crests | beat | ×0.12 |
+| Song structure | sky.cloud | intensity | ×0.2 |
+| Song structure | air.pace | intensity | ×0.7 |
 
 | When | What | Limits |
 |---|---|---|
-| music phrase | murmuration burst {"falcon":false,"turns":1} | chance 0.35, cooldown 25 s |
-| music drop | a wave through the world (0.4) | cooldown 45 s |
-| every 50–100 s | gull pass | cooldown 20 s |
+| music drop | a wave through the world (0.4) | cooldown 30 s |
+| music section | air burst {"strength":0.8} | cooldown 16 s |
+| every 18–40 s | air burst {"strength":0.6} | cooldown 12 s |
+
+Class overrides: `air.wind` → motion, `air.pace` → motion, `sky.exposure` → atmosphere, `sky.crests` → light, `sky.cloud` → atmosphere, `sky.starlight` → light, `shore.exposure` → light, `shore.mirror` → atmosphere, `shore.waves` → motion, `shore.glitter` → light, `cranes.brightness` → light.
 
 Measured on "Paper Wind" (136 BPM, first 92 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| unfold | intro | 0.20 | 0.56 / 0.72 | 0.70 / 0.95 | 0.50 / 0.72 | 0.19 / 0.25 | 0.00 / 0.00 | 0.96 / 1.00 | 0 |
+| unfold | intro | 0.20 | 0.56 / 0.72 | 0.70 / 0.95 | 0.50 / 0.72 | 0.19 / 0.25 | 0.00 / 0.00 | 0.82 / 0.94 | 0 |
 | cranes | verse | 0.45 | 0.66 / 0.83 | 0.48 / 0.61 | 0.60 / 0.82 | 0.48 / 0.52 | 0.08 / 0.40 | 0.43 / 0.82 | 89.3 |
-| updraft | build | 0.65 | 0.23 / 0.40 | 0.61 / 0.74 | 0.73 / 0.82 | 0.55 / 0.57 | 0.65 / 0.76 | 0.25 / 0.29 | 85.1 |
+| updraft | build | 0.65 | 0.23 / 0.40 | 0.61 / 0.74 | 0.74 / 0.83 | 0.55 / 0.57 | 0.65 / 0.76 | 0.25 / 0.29 | 85.1 |
 | thousand cranes | drop | 0.88 | 0.66 / 0.77 | 0.50 / 0.64 | 0.54 / 0.75 | 0.74 / 0.77 | 0.00 / 0.00 | 0.02 / 0.08 | 91.4 |
 | settle | break | 0.25 | 0.25 / 0.42 | 0.54 / 0.66 | 0.21 / 0.45 | 0.39 / 0.69 | 0.00 / 0.00 | 0.66 / 0.88 | 0 |
-| **whole track** | | | 0.55 / 0.77 | 0.54 / 0.70 | 0.52 / 0.78 | 0.51 / 0.77 | 0.08 / 0.50 | 0.41 / 0.93 | 62.1 |
+| **whole track** | | | 0.55 / 0.77 | 0.54 / 0.70 | 0.52 / 0.78 | 0.51 / 0.77 | 0.08 / 0.50 | 0.39 / 0.90 | 62.1 |
 
 ## The Web (`the-web`)
 

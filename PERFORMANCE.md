@@ -268,6 +268,19 @@ Measured with `node scripts/perf.ts --quick --stages lost-kingdom --settle 5000 
 
 376,000 to 483,000 triangles in 54 to 69 draw calls. The place, its wood and the picture of it that stands in the pool are three pictures, worked out beforehand one light at a time; what is worked out live are the waves (a picture of 1024 by 608 cells, up to sixty times a second), the strips and drops of the fall, and the animals. Not measured: the Low and Medium presets, all bats at once.
 
+## Folded Sky — 2026-12-31
+
+Measured with `node scripts/perf.ts --quick --stages folded-sky --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon, its way on the water, folds and cranes for every line) and `--progress 1` (morning: the sun, a clearing sky). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-31T02-44-08-514Z.json` and `perf-2026-12-31T02-45-48-323Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 509 (3.9) · 0.8 | 546 (2.5) · 1.1 | 265 (4.0) · 2.1 | 285 (3.9) · 2.7 |
+| Night | WebGL 2 | 312 (4.3) | 280 (4.3) | 209 (5.9) | 150 (8.7) |
+| Morning | WebGPU | 496 (3.7) · 0.8 | 453 (3.3) · 1.1 | 255 (4.8) · 2.1 | 236 (10.2) · 2.7 |
+| Morning | WebGL 2 | 255 (5.1) | 240 (4.9) | 155 (8.3) | 146 (8.9) |
+
+33 to 42 draw calls. Land and lake are four pictures, worked out beforehand one light at a time; what is worked out live is the sheet of folded cloud, once in the sky and once in the lake. The numbers for this level in the tables further down are those of its older pictures. Not measured: the Low and Medium presets.
+
 ## Crane Castle — 2026-12-27
 
 Measured with the ninja who ran over the roof then; they were taken out on 2026-12-31, and it has not been measured again since.

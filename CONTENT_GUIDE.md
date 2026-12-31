@@ -1,6 +1,6 @@
 # Content guide
 
-How to add a world (a stage) to the game without touching engine code. Folded Sky (`content/stages/folded-sky/`) was added this way as a scalability test: every file it needs lives in its own folder, and no file under `src/` was changed for it. This guide uses it as the worked example from start to finish.
+How to add a world (a stage) to the game without touching engine code. Folded Sky (`content/stages/folded-sky/`) was added this way as a scalability test: every file it needs lives in its own folder, and no file under `src/` was changed for it. This guide uses that first, small version of it as the worked example from start to finish; the level itself has been rebuilt since (section 9, "A lake that mirrors what is painted, and a sky that folds").
 
 For the richest data-only example, read `content/stages/moving-sands/stage.json`: procedural dunes (`terrain`), Blender ruins snapped to the dunes (`gltfScene`), a camel caravan built from a Blender model and rig (`creatureHerd`), a themed line clear (`sandSpiral`) and a themed entrance (`sand`). Moving Sands has no `scatter` layer (instanced props of the project's own kit); real trees, stones and houses are copies of real models ("Copies of real models" in section 9). Its far background is the one part that is not data-only: the stage module (`content/stages/moving-sands/stage.ts`) registers `sandsNightSky` (a generated night sky: airglow, a Milky Way with dust lanes, coloured twinkling stars, the slow turn of the sky) and `sandsFarDunes` (receding ridgelines of a generated dune sea, scanned kopjes and spindrift), with the dune geometry in plain TypeScript in `duneField.ts`.
 
@@ -50,7 +50,7 @@ content/
     previews/thumb.jpg             stage-select artwork
 ```
 
-Folded Sky contains exactly:
+The first Folded Sky contained exactly:
 
 ```
 content/stages/folded-sky/
@@ -58,8 +58,8 @@ content/stages/folded-sky/
   stage.ts
   assets.json
   music/main.ts
-  textures/montorfano_band.webp
-  textures/montorfano_detail.webp
+  textures/sky_band.webp
+  textures/sky_detail.webp
   previews/thumb.jpg
 ```
 
@@ -148,7 +148,7 @@ Two version checks exist:
 - `stage.json` `requires.sdk` (default `^1.0.0`) is checked during validation. A mismatch makes the stage unavailable.
 - `stage.ts` `sdkVersion` is checked when the module loads. A missing `^` is added, so `'1.1.0'` means `^1.1.0`. A mismatch throws, and the stage fails to load at that moment.
 
-Ranges support `^x.y.z` (same major, not lower), `>=x.y.z`, an exact `x.y.z`, and `*`. Folded Sky's module declares `sdkVersion: '1.1.0'` because it registers a transition, and its manifest sets `requires.sdk` to `^1.1.0` to match. Always set `requires.sdk` to the same minimum as the module, so that an older build lists the stage as unavailable instead of failing when it loads.
+Ranges support `^x.y.z` (same major, not lower), `>=x.y.z`, an exact `x.y.z`, and `*`. The first Folded Sky's module declared `sdkVersion: '1.1.0'` because it registered a transition, and its manifest set `requires.sdk` to `^1.1.0` to match. Always set `requires.sdk` to the same minimum as the module, so that an older build lists the stage as unavailable instead of failing when it loads.
 
 ## 4. Worked example, step 1: the manifest
 
@@ -172,7 +172,7 @@ Only a few fields are required: `schemaVersion` (1), `id`, `name`, `description`
 }
 ```
 
-The top of Folded Sky's manifest:
+The top of the first Folded Sky's manifest:
 
 ```json
 {
@@ -255,7 +255,7 @@ Layers are built in order. Put `terrain` before anything that stands on the grou
 
 **Layer colours come out darker than written.** A built-in layer turns its `#rrggbb` parameters into shader colours with `linear()` (`src/rendering/environments/components/common.ts`), which linearises a colour that three.js has already linearised. A colour therefore reaches the screen at about the 2.2 power of what was written, per channel: `#808080` shows as about `#373737`, and a mid-tone is both darker and more saturated than its hex (a straw `#cbb47c` shows as a deep gold). Every world is tuned to this, so it is not to be corrected in the helper; write layer colours lighter and paler than wanted (about the 0.45 power of the target, as 0..1) and judge them on a frame. A `haze.color` (on `terrain`, `grass` and `model` alike) and a `model` layer's `tint` and `ground.color` do not go through the helper and show as written.
 
-The Folded Sky environment is two layers: a `sky` with a photographic `panorama` (Poly Haven's Montorfano, plus a high-resolution `detail` crop of the directions the camera sees; see REAL_ASSET_PIPELINE.md) and `particles` (seeds drifting on the wind). Its module still registers its own `paperCranes` flock component, a working example of a stage-registered component, although the world no longer places it.
+The first Folded Sky's environment was two layers: a `sky` with a photographic `panorama` (a Poly Haven HDRI, plus a high-resolution `detail` crop of the directions the camera sees; see REAL_ASSET_PIPELINE.md) and `particles` (seeds drifting on the wind).
 
 Scatter and gltfScene layers recolour Blender materials by name (`BLENDER_PIPELINE.md`, section 7). For example, a grove of stone lanterns and cherry trees from the shared flora kit:
 
@@ -345,7 +345,7 @@ Bindings come from three places (`StageEnvironment.wireBindings`):
 
 Several bindings on one uniform combine: `mul` factors multiply, `add` terms sum, and then `min`/`max` apply. Audio features are scaled by the player's reactivity settings (strength, preset, bass, treble and beat sensitivity, category response). `game.*` signals are not scaled.
 
-Folded Sky uses a layer `bind` (its seeds' `speed` from `overallEnergy`) and one scoped profile:
+The first Folded Sky used a layer `bind` (its seeds' `speed` from `overallEnergy`) and one scoped profile:
 
 ```json
 "reactivity": { "profiles": [{ "name": "flux-turbulence", "layers": ["seeds"] }], "bindings": [] }
@@ -738,7 +738,7 @@ An inline profile overrides any of the synthesis layers (`materialAudioSchema` i
 
 ## 9. Step 6: custom components, effects and transitions (`stage.ts`)
 
-A stage module default-exports `defineStage({ sdkVersion, register(sdk) })`. `register` receives the global registries: `sdk.components`, `sdk.lineClearEffects` and `sdk.transitions`. The module is loaded once, the first time the stage is prepared, and is never unloaded. Folded Sky registers all three kinds (abridged from `content/stages/folded-sky/stage.ts`):
+A stage module default-exports `defineStage({ sdkVersion, register(sdk) })`. `register` receives the global registries: `sdk.components`, `sdk.lineClearEffects` and `sdk.transitions`. The module is loaded once, the first time the stage is prepared, and is never unloaded. The first Folded Sky registered all three kinds in one file (abridged; today it has a file for each layer):
 
 ```ts
 import { BufferAttribute, BufferGeometry, Color, DoubleSide, InstancedBufferAttribute, Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
@@ -1206,6 +1206,32 @@ Ninja ran over the roof at first, one for every cleared line; the owner had them
 
 A flame that belongs somewhere (`fire.ts`): the basket's iron bars are in the painted picture, with their distance, so the flame can burn *behind* the front ones (`shows`), and the guard, the grass and the blossom are lit by exactly as much as it burns (`watch.ts`: one number for flame, light and sparks). A landing makes it leap up within a tenth of a second and sink back over one.
 
+### A lake that mirrors what is painted, and a sky that folds
+
+Crater Lake in Oregon from half a kilometre over the water, from a quarter to six on 28 October 2023, when the full moon went down behind its western rim, to half past nine. Folded Sky is the example for a wide, real country without a single model of our own in it: `scripts/build-crater.ts` puts it together from the surveys of the United States and of Oregon, and Blender works out the light on it as for the three levels above.
+
+The place (`scripts/build-crater.ts`, `scripts/crater-shape.ts`):
+
+- **Surveys know the trees.** A map of the heights of the ground and one of what stands on it, both a point to each metre: where a point of the second is higher than all round it, a tree has its top (`tops`). 116,977 of them stand where they stand there, as tall as they are, and that is why the slopes look like photographs.
+- **A photograph from above has a sun in it.** It lay on the slopes that face south-east, and at dawn it must not. `litBy` finds out how much brighter those are than the others, all squares together, and `evened` divides it out.
+- **Fetch only what shows.** 55 squares of 500 m out of the whole crater can be seen from the eye; `squares` walks along every line of sight to find them.
+
+The lake (`shore.ts`):
+
+- **Where the picture shows no land under the horizon, there is water.** Land and lake are one sheet and one shader: no edge between two things can ever show, and the shoreline is the real one.
+- **What a lake mirrors is a view of its own.** It is drawn from the eye's image, as deep under the water as the eye is over it: one sees the undersides of slopes there that the eye itself never sees. In that picture a flat lake shows exactly what lies in the direction of the mirrored look; a wave moves the look, but the less the nearer the shore is to the wave (`free`).
+- **Half a kilometre up one sees no waves, one sees wind.** Patches of it (`ruffled`) mix the image from top to bottom and throw back a sky from higher up; between them the lake is a mirror. What is smaller than a point of the screen is left out by how much water lies in that point (`pixel`), or it would flicker.
+- **The way of the moon on the water** is worked out from how steep a wave must be to throw the moon at the eye, so it lies where it should, gets longer as the moon sinks and wider where the wind blows; tiny waves that flash in it make it glitter.
+- **A landing is a breath of wind** that falls on the water at the board's foot and runs out over the lake as a few swells: one sees it by what they do to the image.
+
+The sky (`folds.ts`):
+
+- **One pattern, two states.** The sheet of cloud lies in pleats that run together at the horizon; how far along a pleat one is, is one number (`phase`). As the wind left them they sweep in long curves and are soft; folded by a QUAD the curves draw straight, a zigzag comes in and every pleat gets two hard sides. Because only that number changes, the sky folds before one's eyes instead of being cross-faded.
+- **Shade must be shade.** The dark sides of the paper were as blue as the sky at first and looked like holes. They are the paper's own colour, only darker.
+- **The lake calls the same function** (`foldedSky`), so whatever the sky does happens in the water as well, without a line of code.
+
+The cranes (`flights.ts`, `cranes.ts`): a scan of a folded crane whose wings turn about the edge of its body, stiff as paper. A way is worked out from the time alone, and a test flies two hundred of them past the board: none may ever come before it or behind it, as the eye sees it. They sweep out to the side and come back, because from behind a crane is only a pair of wings.
+
 ### Water that knows the stones, and animals with ways of their own
 
 A stream has found the gate of a Maya city, runs over the carved wall below it and falls into a pool; the viewer hangs low over the water, from the evening of 20 December 2012, when the calendar of the Maya came round to 13.0.0.0.0, to the next afternoon. The Lost Kingdom is painted by Blender like the two before it (`scripts/build-kingdom.ts`, on `scripts/baked-view.ts` and `scripts/bake_view.py`). New in it are the water, the light in the mist, and the animals.
@@ -1338,7 +1364,7 @@ The Voyage is `content/campaigns/voyage.json`: four areas of three legs. Each le
 
 ## 11. Step 8: licence metadata
 
-Record the origin of every file in the stage folder in `assets.json`. Folded Sky's:
+Record the origin of every file in the stage folder in `assets.json`. The first Folded Sky's:
 
 ```json
 {

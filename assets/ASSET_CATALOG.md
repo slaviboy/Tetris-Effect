@@ -297,22 +297,6 @@ In game, use the material preset `keep` for `pyramidStone` to show the textures.
 | Used by | Future Nights sky (`panorama`, offset 0.545: the Lujiazui skyline across the Huangpu, the Oriental Pearl Tower just right of the board, Jin Mao, SWFC and the Shanghai Tower further right). The photo's own promenade and crowd are hidden by the 3D river (`occlude` 1500 plus a `matte` ring). The `aircraft` layer's skyline profile was measured from the detail crop |
 
 
-### Montorfano (Poly Haven HDRI)
-
-| Field | Value |
-|---|---|
-| Asset name | Montorfano |
-| Source URL | https://polyhaven.com/a/montorfano |
-| Author | Andreas Mischok |
-| Original download URL | see `assets/external/polyhaven/montorfano/source.json` |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | Tonemapped equirectangular JPG, 8192 x 4096; 16k HDR for the detail band |
-| Modifications | Band cropped to elevations -32 to +40 degrees (8192 x 1638), unsharp mask, WebP quality 86; detail crop of u 0.6422 to 0.9977 from the 16k HDR, tone-matched (5825 x 3276, WebP quality 90) (`scripts/fetch-panorama.ts`) |
-| Final format | `content/stages/folded-sky/textures/montorfano_band.webp`, `montorfano_detail.webp` |
-| Animation | None |
-| Used by | Folded Sky sky (`panorama`, offset 0.82: the forested ridge behind the board, the lake to the right, cirrus overhead) |
-
 ### Kloppenheim 04 (Poly Haven HDRI)
 
 | Field | Value |
@@ -1154,6 +1138,17 @@ Downloaded on 2026-12-26. `scripts/build-watch.ts` made of them what the game us
 | `mossy_rock`, `forest_leaves_03`, `mud_forest`, `worn_rock_natural_01`, `gravelly_sand` | Surfaces, by Poly Haven's artists | the same | CC0 1.0 | moss, fallen leaves, earth, the bed of the pool |
 
 Downloaded on 2026-12-26 and 2026-12-27. `scripts/build-kingdom.ts` made of them what the game uses. The trees and plants were chosen by their looks: not all of them grow in Central America (the bamboo palm and the orchid tree are Asian, the poinciana comes from Madagascar).
+
+### Crater Lake and the cranes in Folded Sky (U.S. Geological Survey, DOGAMI, Sketchfab)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `assets/external/usgs/crater-lake` | 3D Elevation Program, 1 m; National Agriculture Imagery Program; U.S. Geological Survey | https://apps.nationalmap.gov | Public domain | the crater, Wizard Island and the country round it |
+| the same | Canopy heights from lidar, by the Oregon Department of Geology and Mineral Industries | https://gis.dogami.oregon.gov | Public data | 116,977 trees where they stand, as tall as they are |
+| `fir-trees-pack` | Realistic fir trees pack (LODS, gameready), by LOLIPOP | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | what stands in their places |
+| `origami-crane` | 3D model of Origami Crane, by Vision Fountain | the same | CC BY 4.0 | the paper cranes (`content/shared/creatures/paper-crane.glb`) |
+
+Downloaded on 2026-12-31 (the models on 2026-12-25). `scripts/build-crater.ts` made of them what the game uses. The photographed panorama "Montorfano" that the level had before is gone.
 
 ### Castle, samurai and cherry trees in Crane Castle (Sketchfab, Copernicus, Poly Haven)
 

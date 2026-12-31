@@ -3696,126 +3696,91 @@
  "folded-sky": {
   "layers": [
    {
+    "id": "air",
+    "type": "foldedAir"
+   },
+   {
     "id": "sky",
-    "type": "sky"
+    "type": "foldedSky"
    },
    {
-    "id": "seeds",
-    "type": "particles"
+    "id": "shore",
+    "type": "foldedShore"
    },
    {
-    "id": "murmuration",
-    "type": "birdFlock"
-   },
-   {
-    "id": "gull",
-    "type": "model"
+    "id": "cranes",
+    "type": "paperCranes"
    }
   ],
   "targets": [
    {
-    "layer": "sky",
-    "type": "sky",
-    "target": "glow",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "stars",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "nebula",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "disc",
-    "cls": "light"
-   },
-   {
-    "layer": "sky",
-    "type": "sky",
-    "target": "dusk",
-    "cls": "none"
-   },
-   {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "brightness",
-    "cls": "particles"
-   },
-   {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "speed",
+    "layer": "air",
+    "type": "foldedAir",
+    "target": "wind",
     "cls": "motion"
    },
    {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "size",
-    "cls": "particles"
-   },
-   {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "turbulence",
-    "cls": "motion"
-   },
-   {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "density",
-    "cls": "particles"
-   },
-   {
-    "layer": "seeds",
-    "type": "particles",
-    "target": "presence",
-    "cls": "none"
-   },
-   {
-    "layer": "murmuration",
-    "type": "birdFlock",
-    "target": "tempo",
-    "cls": "creatures"
-   },
-   {
-    "layer": "murmuration",
-    "type": "birdFlock",
-    "target": "agitation",
-    "cls": "creatures"
-   },
-   {
-    "layer": "gull",
-    "type": "model",
-    "target": "brightness",
-    "cls": "light"
-   },
-   {
-    "layer": "gull",
-    "type": "model",
+    "layer": "air",
+    "type": "foldedAir",
     "target": "pace",
-    "cls": "creatures"
+    "cls": "motion"
    },
    {
-    "layer": "gull",
-    "type": "model",
-    "target": "visible",
-    "cls": "none"
+    "layer": "sky",
+    "type": "foldedSky",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "foldedSky",
+    "target": "crests",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "foldedSky",
+    "target": "cloud",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "foldedSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "shore",
+    "type": "foldedShore",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "shore",
+    "type": "foldedShore",
+    "target": "mirror",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "shore",
+    "type": "foldedShore",
+    "target": "waves",
+    "cls": "motion"
+   },
+   {
+    "layer": "shore",
+    "type": "foldedShore",
+    "target": "glitter",
+    "cls": "light"
+   },
+   {
+    "layer": "cranes",
+    "type": "paperCranes",
+    "target": "brightness",
+    "cls": "light"
    }
   ],
-  "events": [
-   "clear>=4 -> gull.pass",
-   "combo>=4 -> gull.pass",
-   "clear>=3 -> murmuration.burst",
-   "b2b -> murmuration.burst"
-  ],
+  "events": [],
   "warnings": []
  },
  "the-web": {

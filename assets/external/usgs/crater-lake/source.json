@@ -1,0 +1,39 @@
+{
+  "id": "crater-lake",
+  "source": "U.S. Geological Survey; Oregon Department of Geology and Mineral Industries (DOGAMI)",
+  "downloaded": "2026-12-31",
+  "attribution": "Map services and data available from U.S. Geological Survey, National Geospatial Program; canopy heights from the lidar data of the Oregon Department of Geology and Mineral Industries",
+  "files": [
+    {
+      "what": "heights, a point to each metre, two tiles of the 3D Elevation Program (OR_SouthEast_D22)",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_SouthEast_D22/TIFF/USGS_1M_10_x56y476_OR_SouthEast_D22.tif",
+      "licence": "Public domain (USGS)"
+    },
+    {
+      "what": "the second tile",
+      "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/OR_SouthEast_D22/TIFF/USGS_1M_10_x57y476_OR_SouthEast_D22.tif",
+      "licence": "Public domain (USGS)"
+    },
+    {
+      "what": "heights of the whole lake and the country round it, a point to every six metres and coarser",
+      "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer",
+      "licence": "Public domain (USGS)"
+    },
+    {
+      "what": "aerial photographs, 55 squares of 500 m, half a metre a point",
+      "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPPlus/ImageServer",
+      "licence": "Public domain (USDA NAIP, served by USGS)"
+    },
+    {
+      "what": "photographs of the whole rim and the country round it",
+      "url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer",
+      "licence": "Public domain (USGS)"
+    },
+    {
+      "what": "how tall the trees are, the same 55 squares, a point to each metre",
+      "url": "https://gis.dogami.oregon.gov/arcgis/rest/services/lidar/CANOPY_HEIGHT_MODEL_MOSAIC/ImageServer",
+      "licence": "Public data of the State of Oregon (DOGAMI)"
+    }
+  ],
+  "note": "The maps themselves are kept in the git-ignored .cache/crater/; scripts/build-crater.ts maps fetches them again (the two tiles of a metre by hand, from the addresses above)."
+}

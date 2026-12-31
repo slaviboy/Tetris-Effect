@@ -76,8 +76,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'enchanted-wilderness': { progress: 0.37, settle: 26, earned: true, event: [{ layer: 'herd', action: 'reveal', before: 2.7 }, { layer: 'foxfire', action: 'pass', params: { column: 2 }, before: 1.5 }, { layer: 'foxfire', action: 'pass', params: { column: 8 }, before: 1.3 }] },
   // By night: a wave of fire on both quays, the altars and the signal fires on the aqueduct are lit, and the galley raises her oars.
   'eternal-city': { progress: 0.03, settle: 20, earned: true, event: [{ layer: 'city', action: 'pass', params: { signals: 1 }, before: 3.4 }, { layer: 'galley', action: 'show', before: 2.2 }, { layer: 'city', action: 'burst', before: 1.3 }] },
-  // The flock whole.
-  'folded-sky': { settle: 57 },
+  // The golden moon goes down in the rosy band over the earth's shadow; a QUAD has folded the clouds, and its cranes rise.
+  'folded-sky': { progress: 0.5, settle: 24, earned: true, event: { layer: 'air', action: 'show', before: 3.9 } },
   // The sun low over the ridges, its light in the ice, and the bears before its reflection.
   'frozen-kingdom': { progress: 0.46, settle: 12, earned: true },
   // The horses, near and far.

@@ -1,0 +1,25 @@
+{
+  "uid": "e66a7413e0234d0d8434870014012a75",
+  "name": "3D model of Origami Crane",
+  "page": "https://sketchfab.com/3d-models/3d-model-of-origami-crane-e66a7413e0234d0d8434870014012a75",
+  "author": {
+    "name": "Vision Fountain",
+    "username": "visionfountain",
+    "profile": "https://sketchfab.com/visionfountain"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"3D model of Origami Crane\" by Vision Fountain (https://sketchfab.com/3d-models/3d-model-of-origami-crane-e66a7413e0234d0d8434870014012a75), CC Attribution",
+  "downloaded": "2026-12-25",
+  "faces": 5665,
+  "vertices": 2857,
+  "animations": 0,
+  "files": [
+    {
+      "path": "origami-crane.gltf.zip",
+      "md5": "318db22158c53c7a2d74df2301553db4",
+      "size": 4617352,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
