@@ -73,7 +73,7 @@ const MODES: Readonly<Record<string, ModeShot>> = {
   gravityFlip: { world: 'luminous-tide', progress: 0.3, at: 30, pieces: 16, seed: 7, until: ['flips', 1.4] },
   darkness: { world: 'echo-hollow', progress: 0.03, at: 30, pieces: 22, seed: 7 },
   purification: { world: 'blackwater', progress: 0.1, at: 30, pieces: 20, seed: 5 },
-  mystery: { world: 'enchanted-wilderness', progress: 0.4, at: 30, pieces: 14, seed: 5, until: ['surprises', 1.6] },
+  mystery: { world: 'enchanted-wilderness', progress: 0.4, at: 30, pieces: 14, seed: 2, until: ['surprises', 1.6] },
 };
 /** The same in the hand, on a phone held upright. */
 const PHONES: typeof MODES = {
@@ -167,9 +167,9 @@ const onItsWay = async ({ page, live }: Game): Promise<void> => {
   await live(0.6);
 };
 
-/** The picture, once the notes in the corner are gone: they go by the wall clock, and the game waits for them. */
+/** The picture, once the notes in the corner and the messages over the well are gone: they go by the wall clock, and the game waits for them. */
 const photograph = async ({ page }: Game, name: string): Promise<void> => {
-  await page.waitForFunction(() => !document.querySelector('.toasts > *'));
+  await page.waitForFunction(() => !document.querySelector('.toasts > *, .callout'));
   await page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 });
 };
 

@@ -37,6 +37,25 @@ Useful tools:
   - Zen never ends: topping out clears the board.
   - Practice options (gravity, lock, preview, hold, drill pieces, undo, reset) do what they say.
 
+## The special modes
+
+The modes were played by the built-in player and judged from pictures and film strips. These are for hands and eyes. Settings of a mode are under **Set up** on its card.
+
+- [ ] **Finding one:** the mode screen makes clear what a mode does before it starts. The well beside the cards comes to the point quickly.
+- [ ] **How hard they are:** the marks for difficulty and the minutes on the card fit what you feel. Modes with a goal can be won, and those that end with the stack are fair about it.
+- [ ] **Jelly:** soft, playful, and still clear about where a block lies.
+- [ ] **Upside-Down, Mirror, Gravity Flip, Rotating Board:** the turns are smooth and announced early enough, nobody gets dizzy, and *Controls* offers the way you prefer.
+- [ ] **Mystery:** you know which surprise is on without looking for it, and each is over before it is a nuisance.
+- [ ] **Bomb:** explosions feel good without a flash, and their three shapes can be told apart while the piece falls.
+- [ ] **Darkness, Invisible:** hard, but not a guess.
+- [ ] **Floating, Zen:** calm enough to relax with.
+- [ ] **Master:** pieces are down at once and can still be steered along the stack.
+- [ ] **Survival, Purification, Countdown, Challenge:** the pressure rises steadily, and the numbers beside the well help.
+- [ ] **Power-ups:** the energy fills at a rate that makes you choose, and no power-up is always the right one.
+- [ ] **Modes of your own:** two or three modifiers of your choice make a game worth playing again.
+- [ ] **Levels and goals:** a level comes often enough to be pleased about, and the goals of the day are something to look forward to.
+- [ ] **Shake:** explosions and quakes move the picture a little and never hide the well. Settings → Camera switches it off.
+
 ## Listening
 
 Use headphones first, then speakers. Play each world for several minutes: in menus, quiet early play, then busy play with combos and quads.
@@ -96,6 +115,7 @@ Use headphones first, then speakers. Play each world for several minutes: in men
 - [ ] **Impact hierarchy:** hard drop > land > lock > soft drop in weight. Landing and line-clear sounds are never confused.
 - [ ] **Clears 1–4:** single, double, triple and quad clearly escalate. The quad has the world's own signature answer ("World quad answer" in the sound test). Spins, back-to-back and perfect clears are distinct.
 - [ ] **Combo escalation:** combos 1–2, 3–5 and 6+ step up audibly. With "Musical clear accents" on, the accent phrase is in key and on the beat.
+- [ ] **Sounds of the special modes:** jelly squelches, bombs thump, the well turns with a sweep, rows push up, a shield rings, time runs out. Each says what happens without looking, none is a nuisance after ten minutes, and none covers the music. They are measured, but nobody has listened to them yet.
 - [ ] **Repetition:** with "Sound variation" at its default, fast repeated moves and rotations do not sound machine-gun identical. At 0 they repeat exactly, as intended.
 - [ ] **Ambience:** each world's bed fits it (waves, desert wind, garden, ice, cosmos, alpine, abyss, forest, foundry, volcano, aurora, city rain). It is audible in quiet passages and never masks the music. The Ambience slider controls it.
 - [ ] **Spatial footsteps** (Audio → Spatial audio): on headphones, walking creatures (camels in Moving Sands, deer and spirits, the whales) are placed where they are seen. "Creature passing (spatial)" in the sound test moves left to right. With the setting off, sounds fall back to plain stereo.
@@ -194,6 +214,17 @@ Test each controller over USB and, where possible, Bluetooth. Check Settings →
 - [ ] **Disconnect:** pulling the cable or switching the pad off mid-game pauses the game with a toast. Reconnecting resumes control without stuck buttons.
 - [ ] **Menus by pad only:** every screen, including settings tabs (L1/R1) and the world select, can be used without the keyboard. "Swap confirm and back" works.
 
+## Touch, on a real phone or tablet
+
+Touch was tried in Chrome's emulation only. How to open the game on another device is in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+- [ ] **Gestures:** a drag moves the piece as far as you expect, a tap turns it, a slow pull drops it softly, a flick drops it, a flick up holds it. None is mistaken for another. Settings → Touch sets how fast the piece follows.
+- [ ] **Buttons:** they lie under the thumbs, held upright and sideways, and a thumb can slide from one to the next.
+- [ ] **Room:** nothing lies under the notch or the bar of the phone, and the numbers can be read at arm's length.
+- [ ] **Menus:** everything can be reached with one finger, lists scroll without choosing something, and there is always a way back.
+- [ ] **The phone hums** when pieces drop and rows clear, where the browser allows it.
+- [ ] **Speed and warmth:** the frame rate holds with a preset the phone can carry, and it does not get hot.
+
 ## VR on a real headset
 
 VR has been tested only under emulation (IWER, emulated Quest 3). Nothing about real-headset comfort, performance or controller layouts has been verified. Follow the full checklist in [VR_TESTING.md](VR_TESTING.md). In short:
@@ -201,7 +232,7 @@ VR has been tested only under emulation (IWER, emulated Quest 3). Nothing about 
 - [ ] Entering VR, both eyes render correctly and head tracking is stable.
 - [ ] The board sits comfortably when seated.
 - [ ] Every control works with the real controllers.
-- [ ] The VR menus are usable with rays and sticks.
+- [ ] The VR menus are usable with rays and sticks. "Other modes" starts every special mode, and what a mode has to say can be read beside the well.
 - [ ] The HUD is readable at its default distance and size.
 - [ ] Music and spatial footsteps are correct.
 - [ ] Exiting VR returns to the paused desktop game intact.

@@ -32,6 +32,7 @@ Some of the modes, and what goes with them:
 |---|---|
 | ![The mode screen: a card for each mode, and beside them a well in which the mode in focus plays itself](docs/screenshots/modes.jpg)<br>Choosing a mode | ![Bomb: four rows clear, and the three bombs in them take a round, a cross and a square of blocks along](docs/screenshots/mode-bomb.jpg)<br>Bomb |
 | ![Gravity Flip: the stack has fallen to the top of the well, and pieces rise to it from below](docs/screenshots/mode-gravityFlip.jpg)<br>Gravity Flip | ![Darkness: only a small light around the falling piece shows the stack](docs/screenshots/mode-darkness.jpg)<br>Darkness |
+| ![Purification: infected blocks glow green at the bottom of the stack, and beside the well stands when the infection spreads](docs/screenshots/mode-purification.jpg)<br>Purification | ![Mystery: a surprise makes every piece twice as large, and beside the well stands which one it is and how long it lasts](docs/screenshots/mode-mystery.jpg)<br>Mystery |
 | ![Making a mode: modifiers to switch on, and beside them the well that plays what has been put together](docs/screenshots/mode-maker.jpg)<br>Making a mode | ![The progress screen: level, goals for today and what is nearest](docs/screenshots/progress.jpg)<br>Progress |
 
 <img src="docs/screenshots/phone-marathon.jpg" width="240" alt="The game on a phone held upright, with the next pieces in a row above the well"> The same game on a phone.
