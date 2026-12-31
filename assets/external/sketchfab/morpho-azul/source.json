@@ -1,0 +1,25 @@
+{
+  "uid": "ab9192b6bc8f49e3baed63e984c7073a",
+  "name": "Borboleta Azul - Butterfly",
+  "page": "https://sketchfab.com/3d-models/borboleta-azul-butterfly-ab9192b6bc8f49e3baed63e984c7073a",
+  "author": {
+    "name": "Lancaster Modelagem 3D",
+    "username": "lancastermodelagem3d",
+    "profile": "https://sketchfab.com/lancastermodelagem3d"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Borboleta Azul - Butterfly\" by Lancaster Modelagem 3D (https://sketchfab.com/3d-models/borboleta-azul-butterfly-ab9192b6bc8f49e3baed63e984c7073a), CC Attribution",
+  "downloaded": "2026-12-27",
+  "faces": 840,
+  "vertices": 456,
+  "animations": 1,
+  "files": [
+    {
+      "path": "morpho-azul.gltf.zip",
+      "md5": "76d582984d1be94d69692559b7269629",
+      "size": 591611,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

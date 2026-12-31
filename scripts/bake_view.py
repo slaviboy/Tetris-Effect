@@ -377,8 +377,8 @@ class Lights:
         self.lamps = []
         self.sky(0)
 
-    def sky(self, strength, side=None):
-        """An even sky, 1 on open ground; or the glow of one that is bright low down on one side."""
+    def sky(self, strength, side=None, narrow=5.0):
+        """An even sky, 1 on open ground; or the glow of one that is bright low down on one side, `narrow` or wide."""
         tree = self.scene.world.node_tree
         tree.nodes.clear()
         out, back = tree.nodes.new('ShaderNodeOutputWorld'), tree.nodes.new('ShaderNodeBackground')
@@ -394,8 +394,8 @@ class Lights:
         to = way_to(side, 0)
         level = w.math('SQRT', w.math('ADD', w.math('MULTIPLY', x, x), w.math('MULTIPLY', y, y)))
         towards = w.math('DIVIDE', w.math('ADD', w.math('MULTIPLY', x, to.x), w.math('MULTIPLY', y, to.y)), w.math('MAXIMUM', level, 0.001))
-        round_ = w.math('POWER', w.math('MAXIMUM', w.math('MULTIPLY_ADD', towards, 0.5, 0.5), 0.0), 5.0)
-        low = w.math('POWER', w.math('MAXIMUM', w.math('SUBTRACT', 1.0, w.math('MAXIMUM', z, 0.0)), 0.0), 5.0)
+        round_ = w.math('POWER', w.math('MAXIMUM', w.math('MULTIPLY_ADD', towards, 0.5, 0.5), 0.0), narrow)
+        low = w.math('POWER', w.math('MAXIMUM', w.math('SUBTRACT', 1.0, w.math('MAXIMUM', z, 0.0)), 0.0), narrow)
         w.set(back.inputs[1], w.math('MULTIPLY', w.math('MULTIPLY', round_, low), strength))
 
     def far(self, side, up, wide):
@@ -407,11 +407,11 @@ class Lights:
         o.rotation_euler = way_to(side, up).to_track_quat('Z', 'Y').to_euler()
         self.lamps.append(o)
 
-    def points(self, spots, size, reach):
-        """Fires: 1 on whatever faces one of them `reach` metres away."""
-        for x, y, z, *_ in spots:
+    def points(self, spots, size, reach, strong=None):
+        """Fires: 1 on whatever faces one of them `reach` metres away; `strong`: so many times that, one number a fire."""
+        for k, (x, y, z, *_) in enumerate(spots):
             light = bpy.data.lights.new('fire', 'POINT')
-            light.energy, light.shadow_soft_size = 4 * math.pi ** 2 * reach ** 2, size
+            light.energy, light.shadow_soft_size = 4 * math.pi ** 2 * reach ** 2 * (strong[k] if strong else 1), size
             o = bpy.data.objects.new('fire', light)
             o.location = (x, y, z)
             self.scene.collection.objects.link(o)
@@ -423,11 +423,11 @@ class Lights:
         if kind == 'sky':
             self.sky(1)
         elif kind == 'glow':
-            self.sky(what.get('strength', 6), what['side'])
+            self.sky(what.get('strength', 6), what['side'], what.get('narrow', 5.0))
         elif kind == 'far':
             self.far(what['side'], what['up'], what.get('wide', 0.53))
         else:
-            self.points(self.told[kind], what['size'], what['reach'])
+            self.points(self.told[kind], what['size'], what['reach'], what.get('strong'))
 
 
 # ---------------------------------------------------------------- looking
@@ -437,6 +437,8 @@ def eye(scene, job):
     camera.clip_start, camera.clip_end = 1, 200_000
     o = bpy.data.objects.new('eye', camera)
     o.rotation_euler = (math.radians(90), 0, 0)
+    # `down`: from the eye's own place in a mirror that lies under it, half as deep.
+    o.location = (0, 0, -job.get('down', 0))
     scene.collection.objects.link(o)
     scene.camera = o
     wide, high = job['wide'], job['high']
@@ -455,12 +457,133 @@ def eye(scene, job):
         camera.central_cylindrical_range_v_min, camera.central_cylindrical_range_v_max = job['from'], job['to']
         camera.central_cylindrical_radius = 1
     scene.render.resolution_x, scene.render.resolution_y, scene.render.resolution_percentage = wide, high, 100
+
+
+# A picture of more points than this is drawn in parts that overlap by so many: every pass of a whole one, the filter that
+# takes out its noise and its file would lie in memory at once, and other programs want some of it too.
+MOST_AT_ONCE, OVERLAP = 2_300_000, 96
+
+
+def parts_of(job):
+    """The parts a picture is drawn in, in points from its upper left corner; one asked for `piece` is only that."""
+    wide, high = job['wide'], job['high']
     if 'piece' in job:
-        # Only a part of the picture, in points from its upper left corner: for a look at something small.
-        x0, y0, x1, y1 = job['piece']
-        r = scene.render
-        r.use_border = r.use_crop_to_border = True
-        r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = x0 / wide, x1 / wide, 1 - y1 / high, 1 - y0 / high
+        return [tuple(job['piece'])]
+    down = 1 if wide * high <= 2 * MOST_AT_ONCE else 2
+    across = math.ceil(wide * high / down / MOST_AT_ONCE)
+    half = OVERLAP // 2
+
+    def cuts(whole, many):
+        at = [round(whole * k / many) for k in range(many + 1)]
+        return [(max(0, a - half), min(whole, b + half)) for a, b in zip(at, at[1:])]
+
+    return [(x0, y0, x1, y1) for y0, y1 in cuts(high, down) for x0, x1 in cuts(wide, across)]
+
+
+def only(scene, job, part):
+    """The next render draws this part of the picture alone."""
+    x0, y0, x1, y1 = part
+    wide, high = job['wide'], job['high']
+    r = scene.render
+    r.use_border = r.use_crop_to_border = part != (0, 0, wide, high)
+    # Half a point more, as what comes after the comma is cut off.
+    r.border_min_x, r.border_max_x = (x0 + 0.5) / wide, min(1, (x1 + 0.5) / wide)
+    r.border_min_y, r.border_max_y = (high - y1 + 0.5) / high, min(1, (high - y0 + 0.5) / high)
+
+
+class Whole:
+    """A picture put together out of its parts: they flow into each other where they overlap."""
+
+    def __init__(self, job, channels=1, sharp=False):
+        x0, y0, x1, y1 = job['piece'] if 'piece' in job else (0, 0, job['wide'], job['high'])
+        self.corner, self.size, self.sharp = (x0, y0), (x1 - x0, y1 - y0), sharp
+        self.sum = np.zeros((y1 - y0, x1 - x0, channels), np.float32)
+        self.share = np.zeros((y1 - y0, x1 - x0, 1), np.float32)
+
+    def add(self, part, px):
+        x0, y0, x1, y1 = part[0] - self.corner[0], part[1] - self.corner[1], part[2] - self.corner[0], part[3] - self.corner[1]
+        px = px.reshape(px.shape[0], px.shape[1], -1)
+        assert px.shape[:2] == (y1 - y0, x1 - x0), (px.shape, part)
+
+        def slope(a, b, whole):
+            at = np.arange(b - a, dtype=np.float32) + 0.5
+            left = at / OVERLAP if a > 0 else np.ones_like(at)
+            right = (b - a - at) / OVERLAP if b < whole else np.ones_like(at)
+            return np.clip(np.minimum(left, right), 1e-4, 1)
+
+        w = slope(y0, y1, self.size[1])[:, None, None] * slope(x0, x1, self.size[0])[None, :, None]
+        total, share = self.sum[y0:y1, x0:x1], self.share[y0:y1, x0:x1]
+        if self.sharp:
+            # How far a thing is cannot be mixed: the part that is surer of a point has it.
+            better = w > share
+            np.copyto(total, px, where=better)
+            np.maximum(share, w, out=share)
+        else:
+            total += px * w
+            share += w
+
+    def done(self):
+        out = self.sum if self.sharp else self.sum / self.share
+        return out[:, :, 0] if out.shape[2] == 1 else out
+
+
+def most_memory():
+    """The most memory this program has held so far (gigabytes)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):
+        _fields_ = [('cb', wintypes.DWORD), ('faults', wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in ('peak', 'now', 'a', 'b', 'c', 'd', 'file', 'peak_file')]
+
+    if os.name != 'nt':
+        return 0.0
+    c = Counters()
+    c.cb = ctypes.sizeof(c)
+    ask = ctypes.windll.psapi.GetProcessMemoryInfo
+    ask.argtypes = [wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+    ctypes.windll.kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    ask(ctypes.windll.kernel32.GetCurrentProcess(), ctypes.byref(c), c.cb)
+    return max(c.peak, c.peak_file) / 2 ** 30
+
+
+def only_above(level):
+    """The eye looks through whatever lies lower than this (metres); the light does not."""
+    for m in bpy.data.materials:
+        if not m.use_nodes:
+            continue
+        for out in [k for k in m.node_tree.nodes if k.type == 'OUTPUT_MATERIAL' and k.inputs['Surface'].is_linked]:
+            n = Nodes.__new__(Nodes)
+            n.tree = m.node_tree
+            body = out.inputs['Surface'].links[0].from_socket
+            low = n.math('LESS_THAN', n.apart(n.new('ShaderNodeNewGeometry').outputs['Position'])[2], level)
+            seen = n.math('MULTIPLY', low, n.new('ShaderNodeLightPath').outputs['Is Camera Ray'])
+            n.set(out.inputs['Surface'], n.new('ShaderNodeMixShader', {0: seen, 1: body, 2: n.new('ShaderNodeBsdfTransparent').outputs[0]}).outputs[0])
+
+
+def misty(box, thick, forward):
+    """All things black, and thin mist between two corners: what is seen then is the light that hangs in the air. `thick`: how much of it a metre throws off its way."""
+    for m in bpy.data.materials:
+        if not m.use_nodes:
+            continue
+        for k in m.node_tree.nodes:
+            for name in ('Color', 'Base Color'):
+                if k.type.startswith('BSDF') and k.type != 'BSDF_TRANSPARENT' and name in k.inputs:
+                    for link in list(k.inputs[name].links):
+                        m.node_tree.links.remove(link)
+                    k.inputs[name].default_value = (0, 0, 0, 1)
+            if k.type == 'BSDF_PRINCIPLED':
+                for link in list(k.inputs['Specular IOR Level'].links):
+                    m.node_tree.links.remove(link)
+                k.inputs['Specular IOR Level'].default_value = 0
+    low, high = Vector(box[0]), Vector(box[1])
+    mesh = bpy.data.meshes.new('mist')
+    corners = [(x, y, z) for x in (low.x, high.x) for y in (low.y, high.y) for z in (low.z, high.z)]
+    mesh.from_pydata(corners, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+    n = Nodes('mist')
+    n.set(n.out.inputs['Volume'], n.new('ShaderNodeVolumeScatter', {'Density': thick, 'Anisotropy': forward}).outputs[0])
+    mesh.materials.append(n.material)
+    o = bpy.data.objects.new('mist', mesh)
+    bpy.context.scene.collection.objects.link(o)
 
 
 def passes(oiio, file):
@@ -493,6 +616,10 @@ def view(folder, jobfile, put_together):
     scene = fresh()
     put_together(scene, folder, told, job)
     eye(scene, job)
+    if 'above' in job:
+        only_above(job['above'])
+    if 'mist' in job:
+        misty(**job['mist'])
     c, r = scene.cycles, scene.render
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 4, 4, job.get('glossy', 0), 4
     c.transparent_max_bounces = 48
@@ -514,6 +641,12 @@ def view(folder, jobfile, put_together):
     i.media_type = 'MULTI_LAYER_IMAGE'
     i.file_format, i.color_depth, i.exr_codec = 'OPEN_EXR_MULTILAYER', '16', 'NONE'
     lights = Lights(scene, told)
+    parts = parts_of(job)
+
+    def save(whole, kind, name):
+        whole.done().astype(kind).tofile(os.path.join(out, name))
+
+    colours = []
     for n, what in enumerate(job['lights']):
         first = n == 0
         layer.use_pass_z = first
@@ -521,20 +654,36 @@ def view(folder, jobfile, put_together):
         c.samples = what['rays']
         r.filepath = os.path.join(out, 'pass.exr')
         t = time.time()
-        bpy.ops.render.render(write_still=True)
-        got = passes(oiio, r.filepath)
+        arrives = Whole(job)
         if first:
-            said(sorted(got))
-            # Black lacquer that shines would need a light without end: a little grey is added to what is darker than `least`,
-            # and as the light is what is seen divided by the colour, the two together still give what was seen.
-            colour, cover = got['Diffuse Color'][:, :, :3], got['Combined'][:, :, 3:]
-            colour = colour + np.maximum(0, job.get('least', 0) * cover - colour.mean(2, keepdims=True))
-            np.concatenate([colour, cover], 2).astype(np.float16).tofile(os.path.join(out, 'paint.f16'))
-            got['Depth'][:, :, 0].astype(np.float32).tofile(os.path.join(out, 'far.f32'))
-            np.clip(got[SOFT][:, :, 0], 0, 1).astype(np.float16).tofile(os.path.join(out, 'soft.f16'))
-        # What arrives: what is seen, divided by the colour of what it falls on.
-        light = got['Combined'][:, :, :3].sum(2) / np.maximum(colour.sum(2), 0.004)
+            paint, far, soft_ = Whole(job, 4), Whole(job, sharp=True), Whole(job)
+        for k, part in enumerate(parts):
+            only(scene, job, part)
+            bpy.ops.render.render(write_still=True)
+            got = passes(oiio, r.filepath)
+            if 'mist' in job:
+                arrives.add(part, got['Combined'][:, :, :3].mean(2))
+                continue
+            if first:
+                if k == 0:
+                    said(sorted(got))
+                # Black lacquer that shines would need a light without end: a little grey is added to what is darker than `least`,
+                # and as the light is what is seen divided by the colour, the two together still give what was seen.
+                colour, cover = got['Diffuse Color'][:, :, :3], got['Combined'][:, :, 3:]
+                colour = colour + np.maximum(0, job.get('least', 0) * cover - colour.mean(2, keepdims=True))
+                paint.add(part, np.concatenate([colour, cover], 2))
+                far.add(part, got['Depth'][:, :, :1])
+                soft_.add(part, np.clip(got[SOFT][:, :, :1], 0, 1))
+                colours.append(np.maximum(colour.sum(2), 0.004).astype(np.float32))
+            # What arrives: what is seen, divided by the colour of what it falls on.
+            arrives.add(part, got['Combined'][:, :, :3].sum(2) / colours[k])
+        if first and 'mist' not in job:
+            save(paint, np.float16, 'paint.f16')
+            save(far, np.float32, 'far.f32')
+            save(soft_, np.float16, 'soft.f16')
+            del paint, far, soft_
+        light = arrives.done()
         light.astype(np.float16).tofile(os.path.join(out, f'{what["name"]}.f16'))
-        said(f'{what["name"]}: {time.time() - t:.1f} s, mean {float(light.mean()):.3f}, most {float(light.max()):.2f}')
+        said(f'{what["name"]}{" in the air" if "mist" in job else ""}: {time.time() - t:.1f} s, mean {float(light.mean()):.4f}, most {float(light.max()):.3f}, memory {most_memory():.1f} GB')
     os.remove(os.path.join(out, 'pass.exr'))
     said('done')

@@ -1,0 +1,47 @@
+{
+  "id": "forest_leaves_03",
+  "name": "Forest Leaves 03",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/forest_leaves_03",
+  "api": {
+    "info": "https://api.polyhaven.com/info/forest_leaves_03",
+    "files": "https://api.polyhaven.com/files/forest_leaves_03"
+  },
+  "authors": {
+    "Rob Tuytel": "Processing",
+    "Dimitrios Savva": "Photography"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2299.999952316284,
+    2300.0001907348633
+  ],
+  "resolution": "2k",
+  "filesHash": "253f3191fdc71b9bb20e4e4e1d96130ae95222f8",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "forest_leaves_03_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_03/forest_leaves_03_diff_2k.jpg",
+      "size": 3404048,
+      "md5": "61ef4565d2801ab0b8bab48ae4cca022"
+    },
+    {
+      "map": "nor_gl",
+      "path": "forest_leaves_03_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_03/forest_leaves_03_nor_gl_2k.jpg",
+      "size": 5277984,
+      "md5": "61d078ce8d908ca9874e5185a3c938c7"
+    },
+    {
+      "map": "Displacement",
+      "path": "forest_leaves_03_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/forest_leaves_03/forest_leaves_03_disp_2k.jpg",
+      "size": 1143011,
+      "md5": "61841b278a4e97fa0919c53e6e72a8c0"
+    }
+  ],
+  "downloaded": "2026-12-26"
+}

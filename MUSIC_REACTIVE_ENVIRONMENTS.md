@@ -735,45 +735,47 @@ Measured on "Water Steps" (140 BPM, first 206 s):
 
 ## The Lost Kingdom (`lost-kingdom`)
 
-Maya: the bass thickens the jungle haze, the mids sway the vines and undergrowth, the treble lights pollen, sections move the sun shafts, and drops wake the old glow in the ruins.
+The old city hears the music. The light behind its masks breathes on the great swells, the stream pours more strongly with the bass and throws up more mist, the leaves move as much as the piece does, and the lines of light on the water shimmer with its high notes. When the music breaks out, a wave of light runs through the fireflies and the rooms of the gate wake; at a new part a kingfisher dives into the pool, or a bat drinks from it at night, and in the quiet parts the jaguar stretches. The quetzals come for four lines at once and for nothing else.
 
 | Role | Layer target | Drive | Amount |
 |---|---|---|---|
-| Large (bass, slow) | haze.density | body | ×0.168 |
-| Large (bass, slow) | waterfall.flow | swell | ×0.14 |
-| Large (bass, slow) | sky.exposure | swell | ×0.04 |
-| Medium (mids) | undergrowth.wind | motion | ×0.3 |
-| Medium (mids) | lianas.sway | motion | ×0.3 |
-| Medium (mids) | leaves.turbulence | flux | ×0.3 |
-| Fine (treble) | pollen.brightness | detail | ×0.4 |
-| Song structure | shafts.intensity | intensity | ×0.3 |
-| Song structure | ruins.glow | tension | ×0.3 |
-| Song structure | leaves.brightness | intensity | ×0.3 |
-| Song structure | leaves.density | calm | ×-0.35 |
-| Song structure | pollen.brightness | intensity | ×0.3 |
-| Song structure | pollen.density | calm | ×-0.35 |
-| Song structure | sky.glow | intensity | ×0.2 |
-| Song structure | sky.exposure | intensity | ×0.14 |
+| Large (bass, slow) | air.jade | swell | ×0.45 |
+| Large (bass, slow) | air.pour | body | ×0.14 |
+| Large (bass, slow) | fall.mist | body | ×0.3 |
+| Medium (mids) | air.wind | motion | ×0.55 |
+| Medium (mids) | pool.ripples | motion | ×0.3 |
+| Fine (treble) | pool.lines | shimmer | ×0.45 |
+| Fine (treble) | gate.dance | shimmer | ×0.6 |
+| Fine (treble) | gate.glitter | detail | ×0.6 |
+| Fine (treble) | flies.brightness | detail | ×0.5 |
+| Fine (treble) | sky.starlight | shimmer | ×0.5 |
+| Beat | air.jade | beat | ×0.08 |
+| Song structure | flies.brightness | intensity | ×0.3 |
+| Song structure | air.shafts | intensity | ×0.25 |
+| Song structure | sky.cloud | intensity | ×0.15 |
 
 | When | What | Limits |
 |---|---|---|
-| music drop | ruins.glow swells ×0.8 | cooldown 40 s |
-| music drop | a wave through the world (0.4) | cooldown 45 s |
-| every 45–90 s | quetzals pass | group fauna, cooldown 20 s |
-| every 45–90 s | macaws burst {"strength":0.5} | group fauna, cooldown 20 s |
+| music drop | air burst {"strength":1} | cooldown 20 s |
+| music drop | air pass {"strength":0.8} | cooldown 20 s |
+| music section | fliers pass {"who":"water"} | cooldown 24 s |
+| every 28–60 s | fliers pass {"who":"water"} | cooldown 20 s |
+| music calm | jaguar clip {"what":"stretch"} | cooldown 45 s |
+
+Class overrides: `air.jade` → light, `air.pour` → motion, `air.wind` → motion, `air.shafts` → light, `sky.exposure` → atmosphere, `sky.cloud` → atmosphere, `sky.starlight` → light, `gate.exposure` → light, `gate.sway` → motion, `gate.dance` → light, `gate.glitter` → motion, `pool.exposure` → light, `pool.waves` → motion, `pool.ripples` → motion, `pool.mirror` → light, `pool.lines` → light, `pool.foam` → particles, `pool.glow` → light, `fall.light` → light, `fall.mist` → atmosphere, `fall.thick` → particles, `fliers.brightness` → creatures, `jaguar.brightness` → creatures, `jaguar.eyes` → creatures, `flies.brightness` → particles.
 
 Measured on "Under the Ceiba" (84 BPM, first 217 s):
 
 | Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
 |---|---|---|---|---|---|---|---|---|---|
-| mist on the plaza | intro | 0.18 | 0.51 / 0.73 | 0.63 / 0.92 | 0.44 / 0.66 | 0.19 / 0.23 | 0.00 / 0.00 | 0.97 / 1.00 | 0 |
-| procession | verse | 0.40 | 0.56 / 0.79 | 0.50 / 0.71 | 0.45 / 0.73 | 0.39 / 0.42 | 0.00 / 0.00 | 0.59 / 0.80 | 36.7 |
-| the steps | verse | 0.52 | 0.62 / 0.72 | 0.48 / 0.69 | 0.44 / 0.70 | 0.48 / 0.50 | 0.00 / 0.00 | 0.38 / 0.47 | 44.6 |
-| roots in the stone | bridge | 0.34 | 0.34 / 0.56 | 0.53 / 0.67 | 0.29 / 0.59 | 0.30 / 0.30 | 0.19 / 0.67 | 0.77 / 0.83 | 0 |
+| mist on the plaza | intro | 0.18 | 0.51 / 0.73 | 0.63 / 0.92 | 0.44 / 0.66 | 0.19 / 0.23 | 0.00 / 0.00 | 0.88 / 0.97 | 0 |
+| procession | verse | 0.40 | 0.56 / 0.79 | 0.50 / 0.71 | 0.45 / 0.73 | 0.39 / 0.42 | 0.00 / 0.00 | 0.59 / 0.80 | 38.1 |
+| the steps | verse | 0.52 | 0.62 / 0.72 | 0.48 / 0.69 | 0.44 / 0.70 | 0.48 / 0.50 | 0.00 / 0.00 | 0.38 / 0.45 | 44.6 |
+| roots in the stone | bridge | 0.34 | 0.34 / 0.56 | 0.53 / 0.67 | 0.29 / 0.58 | 0.30 / 0.30 | 0.19 / 0.67 | 0.77 / 0.83 | 0 |
 | gathering | build | 0.62 | 0.73 / 0.86 | 0.46 / 0.64 | 0.49 / 0.75 | 0.44 / 0.55 | 0.70 / 0.82 | 0.55 / 0.78 | 31.5 |
-| the summit | drop | 0.80 | 0.60 / 0.71 | 0.50 / 0.73 | 0.42 / 0.68 | 0.62 / 0.64 | 0.00 / 0.00 | 0.07 / 0.09 | 34.1 |
-| rain in the leaves | break | 0.26 | 0.18 / 0.32 | 0.44 / 0.67 | 0.24 / 0.61 | 0.23 / 0.33 | 0.00 / 0.00 | 0.89 / 0.99 | 5.3 |
-| **whole track** | | | 0.52 / 0.74 | 0.51 / 0.72 | 0.40 / 0.68 | 0.41 / 0.62 | 0.06 / 0.07 | 0.53 / 0.96 | 26.5 |
+| the summit | drop | 0.80 | 0.60 / 0.71 | 0.50 / 0.73 | 0.42 / 0.68 | 0.62 / 0.64 | 0.00 / 0.00 | 0.07 / 0.09 | 35.4 |
+| rain in the leaves | break | 0.26 | 0.18 / 0.32 | 0.44 / 0.67 | 0.24 / 0.61 | 0.23 / 0.33 | 0.00 / 0.00 | 0.89 / 1.00 | 2.6 |
+| **whole track** | | | 0.52 / 0.74 | 0.51 / 0.72 | 0.40 / 0.68 | 0.41 / 0.63 | 0.06 / 0.07 | 0.52 / 0.95 | 26.8 |
 
 ## Ink and Water (`ink-and-water`)
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+# No longer used: the level is built by scripts/build-kingdom.ts since December 2026.
 # Optimises The Lost Kingdom's Blender exports into the stage folder (run from the repository root
 # after `blender -b --python assets/blender/scripts/lost_kingdom.py -- --bake --save`).
 #   sh assets/blender/scripts/lost_kingdom_optimize.sh

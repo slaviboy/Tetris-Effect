@@ -1,0 +1,25 @@
+{
+  "uid": "3446538689b442d08558368b7f9fa745",
+  "name": "The mountain of K'inich Yax K'uk' Mo'",
+  "page": "https://sketchfab.com/3d-models/the-mountain-of-kinich-yax-kuk-mo-3446538689b442d08558368b7f9fa745",
+  "author": {
+    "name": "Alexandre Tokovinine",
+    "username": "tokovinin3d",
+    "profile": "https://sketchfab.com/tokovinin3d"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"The mountain of K'inich Yax K'uk' Mo'\" by Alexandre Tokovinine (https://sketchfab.com/3d-models/the-mountain-of-kinich-yax-kuk-mo-3446538689b442d08558368b7f9fa745), CC Attribution",
+  "downloaded": "2026-12-27",
+  "faces": 648632,
+  "vertices": 325387,
+  "animations": 0,
+  "files": [
+    {
+      "path": "rosalila.gltf.zip",
+      "md5": "c7b94fb89d265f42a92ce250463978a5",
+      "size": 86189617,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

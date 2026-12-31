@@ -48,7 +48,7 @@ export interface Viewer {
   open(id: string, options: { webgl2: boolean; detail?: 'low' | 'medium' | 'high' | 'ultra'; reducedMotion?: boolean; dots?: boolean; bare?: boolean }): Promise<{ backend: string; warnings: string[]; layers: number; buildMs: number }>;
   set(state: ViewerState): void;
   /** Lets `seconds` pass at `hz` frames a second. */
-  advance(seconds: number, hz?: number): Promise<void>;
+  advance(seconds: number, hz?: number, every?: boolean): Promise<void>;
   /** Calls something of a layer in, as the world's events do: an animal's pass, a clip. */
   call(layer: string, action: string, params: Readonly<Record<string, unknown>>): void;
   /** Drops a piece: `clear` lines (1 to 4) with an I piece into a prepared well, or 0 for a plain landing. */

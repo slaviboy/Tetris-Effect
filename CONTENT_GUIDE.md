@@ -1212,6 +1212,40 @@ The figures (`scripts/build-shinobi.ts`, `raid.ts`, `shinobi.ts`):
 
 A flame that belongs somewhere (`fire.ts`): the basket's iron bars are in the painted picture, with their distance, so the flame can burn *behind* the front ones (`shows`), and the guard, the grass and the blossom are lit by exactly as much as it burns (`watch.ts`: one number for flame, light and sparks). A landing makes it leap up within a tenth of a second and sink back over one.
 
+### Water that knows the stones, and animals with ways of their own
+
+A stream has found the gate of a Maya city, runs over the carved wall below it and falls into a pool; the viewer hangs low over the water, from the evening of 20 December 2012, when the calendar of the Maya came round to 13.0.0.0.0, to the next afternoon. The Lost Kingdom is painted by Blender like the two before it (`scripts/build-kingdom.ts`, on `scripts/baked-view.ts` and `scripts/bake_view.py`). New in it are the water, the light in the mist, and the animals.
+
+The place:
+
+- **Real things may meet, if one says so.** The arch of Labná, the frieze of Xunantunich, the painted temple Rosalila, stela A and altar Q of Copán never stood together. `place.ts` says so, and so do the licences.
+- **A scan brings the light of its own day, or of its museum.** Rosalila was photographed under the lamps of a hall. `evened` in the builder divides that light out before the new one falls on it.
+- **Look for what is there.** From the viewer the gate stands in the east-south-east, and on that morning Venus rose there, and the sun an hour and a half later. So the run waits in both moments (`WAY` in `hours.ts`), and a test holds that they stand in the opening.
+- **Mist has the colour of where one looks.** One colour of mist makes a morning brown. Towards the sun it is full of light, away from it it keeps the cool of the shade (`mistIn` in `nodes.ts`).
+
+The pool (`waves.ts`, `pool.ts`):
+
+- **The picture of the place has no water in it.** `far` shows the bed of the pool, dry. The water lies over it as a surface of its own: the look is bent where it goes in (`refract`), meets the real bed at its real depth, and loses red on the way (`ABSORBS`). What the pool mirrors is a third picture, drawn from the eye's own reflection under the water, so that the gate stands on its head as it should and not as a copy of what one sees.
+- **The waves are worked out, not drawn.** Every point of a small picture is four centimetres of water that knows how high it stands and how fast it rises, and is pulled by its neighbours. Two such pictures take turns. A map of the pool tells them where stones are (the step `pool` looks down on the scans), and rings run off them. A step must not be longer than a wave needs from one cell to the next, or the pool blows up: `LONGEST_STEP`, and a test.
+- **Everything is felt in the same water**: the fall, a piece that lands (under its own column), four lines at once, a kingfisher that dives. They are all one list of touches (`swell.ts`). A touch begins as a ring that already runs outwards: a crest between two hollows, and with it the speed that belongs to it. A push in the middle spent itself on the spot: a mess under the board, and nothing to be seen two metres on.
+- **The sun is gathered by the same waves**: where the surface is hollow it spreads the light, where it bulges it draws it into lines. Cells are too coarse for the finest lines; those are noise on top. The real waves gather it twice as strongly as they would outdoors: otherwise a ring is lost among all the other lines by day.
+- **Judge it at its real speed.** Waves go on by at most three small steps in one drawn picture, so an ordinary strip shows them in slow motion: `view-world.ts … lock --smooth` draws every sixtieth of a second.
+- **A steep wave must not break the picture.** However hard something strikes, the lean that bends the look has a soft limit. Without it a QUAD turned the water under the board into noise.
+
+The fall (`fall.ts`, the step `fall`):
+
+- **Let drops find the way once, and send all water after them.** The builder lets 640 drops fall over the triangles of the scans: they strike, spring off, glide, come together in the joints and fall again. Their ways are one small picture. Strips, drops and spray look up where they are in it, in the vertex shader; there is no water in a place where water could not be.
+- **A scan is a skin.** Water ran down behind the carved wall, inside it. A lid along its upper edge keeps it out (`lidded`).
+
+The animals (`fliers.ts`, `flock.ts`, `flips.ts`, `ways.ts`, `jaguar.ts`):
+
+- **An animal that flies past needs no skeleton.** Its clip is cut into some moments, and the places of all its points go into a picture (`flips.ts`); the vertex shader reads two moments and mixes them. Fifteen bats cost as much as one.
+- **A way is a row of places, each with its second** (`flight.ts`). Where the animal looks and how far it leans is worked out of the way itself: a bird is turned by its wings alone, so it leans as far as the turn asks for.
+- **Tests fly every way in small steps** (`kingdom.test.ts`): nobody is ever between the viewer and the board, all come out of the dark behind the gate or from outside the picture and leave it again, they pass through the opening and not through its stones, and go no faster than such animals do.
+- **Fly them where one looks.** At twenty metres a quetzal was a speck; at twelve, close behind the board, its train of feathers is the picture of a QUAD.
+- **What stays in view must have something to do.** The jaguar stands and breathes, stretches, washes a paw: one long clip with two needles, one of which takes over from the other (`rest.ts`). Its neck is turned after the clip has been set, towards the board when lines go, to the gate at a QUAD, and after whatever flies (`air.watched`). Its shadow is no picture either: a dark plane on the painted stone knows nineteen rods along the animal's bones and works out how much of the sky and of the sun they hide.
+- **They belong there.** Quetzals over the temple of a king whose name means Great Sun, Green Quetzal Macaw; a jaguar on the altar beside which the bones of big cats were found; the belted kingfisher, which spends its winters in Central America.
+
 ### A wood against the light, and what lives in it
 
 An old oak wood in the mist, with a stag and his hinds in a glade. What makes it one is that everything stands *against* the light: the moon, and after it the sun, comes through the crowns behind the glade, so trunks and animals are dark, the mist is bright, and an edge of light runs round whatever lives there. Enchanted Wilderness is the example.

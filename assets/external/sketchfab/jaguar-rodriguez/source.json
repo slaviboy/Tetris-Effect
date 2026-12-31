@@ -1,0 +1,25 @@
+{
+  "uid": "91c61c329d2a4668816f81f08dfcd492",
+  "name": "jaguar",
+  "page": "https://sketchfab.com/3d-models/jaguar-91c61c329d2a4668816f81f08dfcd492",
+  "author": {
+    "name": "Ear.Rodriguez",
+    "username": "Ear.Rodriguez",
+    "profile": "https://sketchfab.com/Ear.Rodriguez"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"jaguar\" by Ear.Rodriguez (https://sketchfab.com/3d-models/jaguar-91c61c329d2a4668816f81f08dfcd492), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 25880,
+  "vertices": 13480,
+  "animations": 1,
+  "files": [
+    {
+      "path": "jaguar-rodriguez.gltf.zip",
+      "md5": "2e6c8e447f5917abb8c03b8351fba3ca",
+      "size": 5909444,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

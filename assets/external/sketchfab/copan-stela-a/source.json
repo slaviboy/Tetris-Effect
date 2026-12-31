@@ -1,0 +1,25 @@
+{
+  "uid": "59939830243348caa73123a4ae0e5841",
+  "name": "Stela A, Copan, Honduras",
+  "page": "https://sketchfab.com/3d-models/stela-a-copan-honduras-59939830243348caa73123a4ae0e5841",
+  "author": {
+    "name": "komatsu.ngas",
+    "username": "komatsu.ngas",
+    "profile": "https://sketchfab.com/komatsu.ngas"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Stela A, Copan, Honduras\" by komatsu.ngas (https://sketchfab.com/3d-models/stela-a-copan-honduras-59939830243348caa73123a4ae0e5841), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 375097,
+  "vertices": 187663,
+  "animations": 0,
+  "files": [
+    {
+      "path": "copan-stela-a.gltf.zip",
+      "md5": "e1098aa2002b1df5f67aff3c51a7ad13",
+      "size": 20174018,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

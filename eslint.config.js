@@ -5,7 +5,7 @@ import globals from 'globals';
 
 export default tseslint.config(
   // .claude/ holds agent worktrees (whole checkouts with their own configs).
-  { ignores: ['dist', 'dist-test', 'dist-*', 'node_modules', 'test-results', 'playwright-report', 'assets/blender/**', 'perf-results', '.claude/**'] },
+  { ignores: ['dist', 'dist-test', 'dist-*', 'node_modules', 'test-results', 'playwright-report', 'assets/blender/**', 'perf-results', '.cache', '.claude/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

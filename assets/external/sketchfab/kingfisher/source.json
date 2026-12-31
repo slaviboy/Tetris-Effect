@@ -1,0 +1,25 @@
+{
+  "uid": "14286cc021d34a5798c9e46319717551",
+  "name": "Belted Kingfisher - in Flight",
+  "page": "https://sketchfab.com/3d-models/belted-kingfisher-in-flight-14286cc021d34a5798c9e46319717551",
+  "author": {
+    "name": "osuecampus",
+    "username": "OSU.Multimedia",
+    "profile": "https://sketchfab.com/OSU.Multimedia"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Belted Kingfisher - in Flight\" by osuecampus (https://sketchfab.com/3d-models/belted-kingfisher-in-flight-14286cc021d34a5798c9e46319717551), CC Attribution",
+  "downloaded": "2026-12-27",
+  "faces": 2260,
+  "vertices": 1136,
+  "animations": 1,
+  "files": [
+    {
+      "path": "kingfisher.gltf.zip",
+      "md5": "a1a0dc9868caf6d6ea1fbe01a9f770b9",
+      "size": 1313298,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

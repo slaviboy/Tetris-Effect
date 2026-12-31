@@ -23,7 +23,8 @@ Stack: TypeScript, React 19, Vite 8, three.js r187 `WebGPURenderer` (WebGPU with
 | ![Ozymandias: a colossus sunk in a dune by night, and the lost white casing of a pyramid shining through](docs/screenshots/ozymandias.jpg)<br>Ozymandias, just after four rows cleared | ![Star Atlas: the constellations of an old star chart around the playfield](docs/screenshots/star-atlas.jpg)<br>Star Atlas |
 | ![Dawn Patrol: hot-air balloons over a sea of mist before sunrise, alight like lanterns](docs/screenshots/dawn-patrol.jpg)<br>Dawn Patrol, just after four rows cleared | ![Open Arms: fireworks over Rio de Janeiro on the last night of the year, the statue of Christ beside the playfield](docs/screenshots/open-arms.jpg)<br>Open Arms, just after four rows cleared |
 | ![Ten Thousand Li: signal fires on the watchtowers of the Great Wall by night, from tower to tower to the far ridge](docs/screenshots/ten-thousand-li.jpg)<br>Ten Thousand Li, just after four rows cleared | ![Crane Castle: ninja on the roof of a Japanese castle, one of them leaping before the full moon, and a samurai beside his fire in front of cherry trees in blossom](docs/screenshots/crane-castle.jpg)<br>Crane Castle, just after four rows cleared |
-| ![Choosing one of the 47 worlds from picture cards, the one in focus large beside them](docs/screenshots/worlds.jpg)<br>Choosing one of the 47 worlds | ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu |
+| ![The Lost Kingdom: quetzals fly past the painted temple of a Maya city, a stream falls out of its gate into a green pool](docs/screenshots/lost-kingdom.jpg)<br>The Lost Kingdom, just after four rows cleared | ![Choosing one of the 47 worlds from picture cards, the one in focus large beside them](docs/screenshots/worlds.jpg)<br>Choosing one of the 47 worlds |
+| ![The main menu](docs/screenshots/main-menu.jpg)<br>Main menu | |
 
 Some of the modes, and what goes with them:
 

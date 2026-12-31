@@ -23,6 +23,8 @@
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
  * with `--size 1920x810 --frames 6 --columns 2`. `--full` keeps every frame in its own size: one moment
  * of a QUAD as the player sees it is `quad --frames 1 --step 2.2 --columns 1 --full`.
+ * `--smooth` draws every sixtieth of a second between two of them, as the game does: for whatever is worked
+ * out from one drawn frame to the next, such as waves, which otherwise run too slowly in a strip.
  * `--stack <rows>` sets how high the blocks lie: 17 shows what a world does when it gets tight.
  *
  * A game mode is looked at with `--mode <id>` (`--variant <id>`, `--seed 5`, `--pace 0.6` seconds a
@@ -153,7 +155,8 @@ try {
   const opened = await page.evaluate(([id, o]) => (window as unknown as Win).viewer.open(id, o), [world, { webgl2: flag('webgl2') !== undefined, detail: (flag('detail') || undefined) as never, reducedMotion: flag('reduced') !== undefined, dots: flag('dots') !== undefined, bare }] as const);
   console.log(`${world}: ${opened.layers} layers on ${opened.backend}, built in ${opened.buildMs} ms${opened.warnings.length ? `\n  ${opened.warnings.join('\n  ')}` : ''}`);
   const set = (s: ViewerState): Promise<void> => page.evaluate((v) => (window as unknown as Win).viewer.set(v), s);
-  const advance = (seconds: number, hz = 30): Promise<void> => page.evaluate(([s, h]) => (window as unknown as Win).viewer.advance(s, h), [seconds, hz] as const);
+  const smooth = flag('smooth') !== undefined;
+  const advance = (seconds: number, hz = 30, every = false): Promise<void> => page.evaluate(([s, h, e]) => (window as unknown as Win).viewer.advance(s, h, e), [seconds, hz, every] as const);
   const save = async (name: string): Promise<void> => {
     const file = `${out}/${world}-${name}.png`;
     await page.screenshot({ path: file });
@@ -165,7 +168,7 @@ try {
   const strip = async (name: string, step: number, hz: number): Promise<void> => {
     const frames: string[] = [];
     for (let i = 0; i < count; i++) {
-      await advance(step, hz);
+      await advance(step, smooth ? 60 : hz, smooth);
       frames.push(await picture());
       if (bare) await page.screenshot({ path: `${out}/${world}-${name}-${String(i).padStart(2, '0')}.png` });
     }

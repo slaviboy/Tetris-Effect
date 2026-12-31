@@ -438,191 +438,17 @@ In game, use the material preset `keep` for `pyramidStone` to show the textures.
 | Animation | The cage's rings, collar and shutters are separate objects pivoting at the cage centre; the game turns them |
 | Used by | The Warden's Spire (`wardenSpireCitadel`, `wardenSpireWarden`, `wardenSpireLand`) |
 
-### Rainforest Trail (Poly Haven HDRI)
+### What the first Lost Kingdom was made of (until December 2026)
 
-| Field | Value |
-|---|---|
-| Asset name | Rainforest Trail |
-| Source URL | https://polyhaven.com/a/rainforest_trail |
-| Author | Dimitrios Savva (photography), Jarod Guest (processing) |
-| Original download URL | see `assets/external/polyhaven/rainforest_trail/source.json` |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | Tonemapped equirectangular JPG, 8192 x 4096; 16k HDR for the detail band; the 4k HDR lights the Blender bake (git-ignored) |
-| Modifications | Band cropped to elevations -12 to +56 degrees (8192 x 1547), unsharp mask, WebP quality 86; detail crop of u 0.4133 to 0.7466 from the 16k HDR, tone-matched (5461 x 3095, WebP quality 90) (`scripts/fetch-panorama.ts`) |
-| Final format | `content/stages/lost-kingdom/textures/rainforest_trail_band.webp`, `rainforest_trail_detail.webp` |
-| Animation | None |
-| Used by | The Lost Kingdom sky (`panorama`, offset 0.58: a subtropical rainforest with mossy trunks and a sunlit canopy around the whole plaza); the same photograph (4k HDR) is the sky light of the Cycles bake, and the pool reflects the band |
+A photograph of a rainforest round models of our own, baked by `assets/blender/scripts/lost_kingdom.py`. No level uses any of it any more, but for "Mossy Rock" (Crane Castle, the new Lost Kingdom and others), the four plants (the new Lost Kingdom) and "Animated Flying Fluttering Butterfly Loop" (Monarch Grove); the finished files are in the history of the repository.
 
-### Mossy Sandstone (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Mossy Sandstone |
-| Source URL | https://polyhaven.com/a/mossy_sandstone |
-| Author | Dimitrios Savva |
-| Original download URL | see `assets/external/polyhaven/mossy_sandstone/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, OpenGL normal, displacement (a 1.9 m patch of cut blocks) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the facing stones of the terraces, stair and temple (desaturated towards limestone) |
-
-### Castle Wall Varriation (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Castle Wall Varriation |
-| Source URL | https://polyhaven.com/a/castle_wall_varriation |
-| Author | Rob Tuytel |
-| Original download URL | see `assets/external/polyhaven/castle_wall_varriation/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (2 m of rubble masonry) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the exposed rubble core where facing stones fell away |
-
-### Worn Mossy Plasterwall (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Worn Mossy Plasterwall |
-| Source URL | https://polyhaven.com/a/worn_mossy_plasterwall |
-| Author | Amal Kumar |
-| Original download URL | see `assets/external/polyhaven/worn_mossy_plasterwall/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (1.8 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: stucco remnants and plaster floor patches |
-
-### Mossy Rock (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Mossy Rock |
-| Source URL | https://polyhaven.com/a/mossy_rock |
-| Author | Rob Tuytel |
-| Original download URL | see `assets/external/polyhaven/mossy_rock/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (3 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the karst outcrop |
-
-### Lichen Rock (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Lichen Rock |
-| Source URL | https://polyhaven.com/a/lichen_rock |
-| Author | Rico Cilliers |
-| Original download URL | see `assets/external/polyhaven/lichen_rock/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (2 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the karst outcrop (mixed with Mossy Rock) |
-
-### Brown Mud Leaves 01 (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Brown Mud Leaves 01 |
-| Source URL | https://polyhaven.com/a/brown_mud_leaves_01 |
-| Author | Rob Tuytel |
-| Original download URL | see `assets/external/polyhaven/brown_mud_leaves_01/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (1.3 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the plaza floor and the soil on the terraces |
-
-### Mossy Stone Wall (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Mossy Stone Wall |
-| Source URL | https://polyhaven.com/a/mossy_stone_wall |
-| Author | Amal Kumar |
-| Original download URL | see `assets/external/polyhaven/mossy_stone_wall/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (2 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: flagstones of the plaza floor |
-
-### Japanese Hackberry Bark (Poly Haven texture)
-
-| Field | Value |
-|---|---|
-| Asset name | Japanese Hackberry Bark |
-| Source URL | https://polyhaven.com/a/japanese_hackberry_bark |
-| Author | Charlotte Baglioni |
-| Original download URL | see `assets/external/polyhaven/japanese_hackberry_bark/source.json` (fetched by `assets/blender/scripts/fetch_polyhaven_textures.py`) |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 2k JPGs: diffuse, ARM, normal, displacement (1.9 m) |
-| Modifications | Mixed in Blender shaders (box-projected at real scale, recoloured, blended with moss, streaks and stucco) and baked by Cycles into The Lost Kingdom's group textures; never shipped as is |
-| Final format | baked into `content/stages/lost-kingdom/models/*.glb` |
-| Animation | None |
-| Used by | The Lost Kingdom: the strangler fig and its roots |
-
-### Rainforest plant scans (Poly Haven models)
-
-| Field | Value |
-|---|---|
-| Asset name | Fern 02, Calathea Orbifolia 01, Anthurium Botany 01, Pachira Aquatica 01 |
-| Source URL | https://polyhaven.com/a/fern_02, https://polyhaven.com/a/calathea_orbifolia_01, https://polyhaven.com/a/anthurium_botany_01, https://polyhaven.com/a/pachira_aquatica_01 |
-| Author | see each `assets/external/polyhaven/<id>/source.json` |
-| Licence | CC0 1.0 (https://polyhaven.com/license) |
-| Attribution requirements | None (credited anyway) |
-| Original format | 1k glTF with alpha-cut leaves |
-| Modifications | `import_external.py --split` (one object per plant, alpha maps wired), placed 7,960 times in `lost_kingdom.py` at 1.6 to 3.6 times their size (tropical undergrowth), exported with linked duplicates; glTF-Transform turns them into GPU instancing and simplifies them to 45 % |
-| Final format | `content/stages/lost-kingdom/models/vegetation.glb` |
-| Animation | None (the game sways them) |
-| Used by | The Lost Kingdom undergrowth (`jungleFoliage`) |
-
-### Sketchfab models in The Lost Kingdom
-
-| Field | Value |
-|---|---|
-| Asset name | "El Palacio Palenque/Palenque's Palace" (Daniel Bolaños), "Structure B1, Cahal Pech, Belize" (csantasilia), "Scarlet Macaw" (Mateus Schwaab), "Toucan Bird" (sevketkabatas), "Hummingbird – Rigged, 6 Animations (Open Bill)" (Animal Animator), "Animated Flying Fluttering Butterfly Loop" (LasquetiSpice), "Ulysses Butterfly" (eb78), "Mexico Maya Relief: K'inich Ahkal" (Aphva) |
-| Source URL | see each `assets/external/sketchfab/<name>/source.json` (pages, authors, licences, archive MD5s) |
-| Licence | CC BY 4.0, except "Ulysses Butterfly" (CC BY-SA 4.0) and the relief (CC0) |
-| Attribution requirements | Title, author, URL and licence (in ASSET_LICENSES.md and on the Credits screen) |
-| Original format | glTF archives downloaded by the owner |
-| Modifications | `scripts/fetch-sketchfab.ts --zip` (GLB, simplified to the triangle cap, meshopt, WebP); the butterfly's specular-glossiness material converted to metal-roughness; the two architecture scans stood upright, scaled, simplified (60k and 35k triangles), given diffuse materials from their photographed textures and baked with the plaza's light into `escarpment.glb` and `north.glb` |
-| Final format | `content/shared/creatures/scarlet-macaw.glb`, `toucan.glb`, `hummingbird.glb`, `fluttering-butterfly.glb`, `ulysses-butterfly.glb`, `maya-relief-kinich-ahkal.glb`; `content/stages/lost-kingdom/models/escarpment.glb`, `north.glb` |
-| Animation | The animals' own clips (Fly01, Take 01, Forward Flight, Hover, Flower Feeding, the butterflies' wingbeats) drive their particles |
-| Used by | The Lost Kingdom: macaws, a toucan, a hummingbird and butterflies drawn only as particles from their real surfaces (`model`, `render: "particles"`); the relief set in a recessed wall (`model`, solid); the palace on the outcrop and Structure B1 behind the plaza |
-
-### The Lost Kingdom architecture (`pyramid.glb`, `floor.glb`, `plaza.glb`, `escarpment.glb`, `north.glb`, original plus scans)
-
-| Field | Value |
-|---|---|
-| Asset name | The Great Pyramid, the plaza, the outcrop with spillway and pool, stelae, altars, the panel wall |
-| Source | `assets/blender/scripts/lost_kingdom.py` (Blender 5.2, headless, Cycles on the GPU); scene saved as `assets/blender/source/environments/lost-kingdom.blend`; `lost_kingdom_optimize.sh` writes the stage files |
-| Licence | Original work for this project (textures derived from the CC0 photographs above; the two scans as credited) |
-| Original format | Lofted Peten terrace profiles with inset corners, a chipped stepped stair, booleaned temple with a corbel-arched doorway and roof-comb voids, displaced karst rock, slumped corners, talus and rubble, draped strangler-fig roots; each group joined, faces hidden from the eye removed, unwrapped for an even texel density on screen (the floor in a log-polar layout) |
-| Modifications | Baked per group: albedo (RGB) with the canopy-dappled direct sun (alpha), and sky light plus sun bounce (RGB) with a carved-glyph mask (alpha); glTF-Transform (WebP quality 90, meshopt) |
-| Final format | `content/stages/lost-kingdom/models/pyramid.glb` (4096 px), `floor.glb` (4096), `plaza.glb` (2048), `escarpment.glb` (4096), `north.glb` (2048); `content/stages/lost-kingdom/textures/canopy_dapple.webp` |
-| Animation | None (the game drifts the sun patches with the leaves and warms the glyphs with the music) |
-| Used by | The Lost Kingdom (`lostKingdomRuins`) |
+| Name | Author | Source URL | Licence |
+|---|---|---|---|
+| Rainforest Trail (panorama) | Dimitrios Savva, Jarod Guest | https://polyhaven.com/a/rainforest_trail | CC0 1.0 |
+| Mossy Sandstone, Castle Wall Varriation, Worn Mossy Plasterwall, Mossy Rock, Lichen Rock, Brown Mud Leaves 01, Mossy Stone Wall, Japanese Hackberry Bark (surfaces) | Dimitrios Savva; Rob Tuytel; Amal Kumar; Rob Tuytel; Rico Cilliers; Rob Tuytel; Amal Kumar; Charlotte Baglioni | https://polyhaven.com, by their names; the `source.json` of each under `assets/external/polyhaven/` | CC0 1.0 |
+| Fern 02, Calathea Orbifolia 01, Anthurium Botany 01, Pachira Aquatica 01 (plants) | Rob Tuytel, Rico Cilliers | the same | CC0 1.0 |
+| El Palacio Palenque/Palenque's Palace; Structure B1, Cahal Pech, Belize; Scarlet Macaw; Toucan Bird; Hummingbird – Rigged, 6 Animations (Open Bill); Animated Flying Fluttering Butterfly Loop | Daniel Bolaños; csantasilia; Mateus Schwaab; sevketkabatas; Animal Animator; LasquetiSpice | the `source.json` of each under `assets/external/sketchfab/` | CC BY 4.0 |
+| Ulysses Butterfly; Mexico Maya Relief: K'inich Ahkal | as in ASSET_LICENSES.md | the same | CC BY-SA 4.0; CC0 1.0 |
 
 ### Freight Station (Poly Haven HDRI)
 
@@ -1310,6 +1136,24 @@ Downloaded on 2026-12-26. `scripts/build-rio.ts` and `scripts/build-corcovado.ts
 | `LeafSet030` | Leaf Set 030, by ambientCG | https://ambientcg.com/view?id=LeafSet030 | CC0 1.0 | the oak leaves in the wind |
 
 Downloaded on 2026-12-26. `scripts/build-watch.ts` made of them what the game uses.
+
+### Gate, temple, pool and animals in The Lost Kingdom (Sketchfab, Poly Haven)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `rosalila` | The mountain of K'inich Yax K'uk' Mo', by Alexandre Tokovinine | in the `source.json` of each folder under `assets/external/sketchfab/` | CC BY 4.0 | the painted temple on its hill |
+| `labna-arch` | El Arco @ Labná, by joshua.albers | the same | CC BY 4.0 | the gate the stream comes through |
+| `xunantunich-frieze` | El Castillo Carved Frieze - Xunantunich, Belize, by gregory_lepere | the same | CC BY 4.0 | the carved wall it falls over |
+| `copan-stela-a` | Stela A, Copan, Honduras, by komatsu.ngas | the same | CC BY 4.0 | the stela on the left bank |
+| `copan-altar-q` | Copan Altar Q, by rmark | the same | CC BY 4.0 | the altar the jaguar lives on |
+| `jungle-tree-roots`, `jungle-tree` | Jungle Tree Roots; Jungle tree, by stuff scanner | the same | CC BY 4.0 | the strangler fig beside the wall; the big trunk on the right |
+| `jungle-canopy-tree`, `orchid-tree-40`, `flame-tree-16`, `royal-palm-5`, `bamboo-palm-10` | Jungle Tree, by gelmi.com.br; Realistic HD Hong Kong orchid tree (40/40), Royal poinciana (16/40), Royal palm (5/25), Bamboo palm (10/30), by PlantCatalog | the same | CC BY 4.0 | the wood |
+| `tropical-plants`, `hanging-plants` | Tropical Plants Pack M02P, by MozzarellaARC; Hanging Plants Pack (LODs, game-ready), by LOLIPOP | the same | CC BY 4.0 | broad leaves, palms and ferns on the banks; vines |
+| `jaguar-rodriguez`, `kingfisher`, `morpho-azul`, `quetzal`, `bat` | jaguar, by Ear.Rodriguez; Belted Kingfisher - in Flight, by osuecampus; Borboleta Azul - Butterfly, by Lancaster Modelagem 3D; Quetzal Animation & Texture Test, by Christian-Gomez; Bat, by ice9 | the same | CC BY 4.0 | the animals (`content/shared/creatures/`) |
+| `boulder_01`, `rock_moss_set_01`, `pachira_aquatica_01`, `calathea_orbifolia_01`, `anthurium_botany_01`, `fern_02` | Models, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | the rocks round the pool and on its bed; plants |
+| `mossy_rock`, `forest_leaves_03`, `mud_forest`, `worn_rock_natural_01`, `gravelly_sand` | Surfaces, by Poly Haven's artists | the same | CC0 1.0 | moss, fallen leaves, earth, the bed of the pool |
+
+Downloaded on 2026-12-26 and 2026-12-27. `scripts/build-kingdom.ts` made of them what the game uses. The trees and plants were chosen by their looks: not all of them grow in Central America (the bamboo palm and the orchid tree are Asian, the poinciana comes from Madagascar).
 
 ### Castle, samurai, ninja and cherry trees in Crane Castle (Sketchfab, CMU, Copernicus, Poly Haven)
 

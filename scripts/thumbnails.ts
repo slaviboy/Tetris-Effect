@@ -84,8 +84,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'golden-steppe': { settle: 38 },
   // Dusk: the windows and the train are lit, the hills still have the sun.
   'last-frontier': { progress: 0.5, settle: 18 },
-  // A macaw before the pyramid.
-  'lost-kingdom': { settle: 48 },
+  // The afternoon: two quetzals, out of the gate, rise before the painted temple.
+  'lost-kingdom': { progress: 0.97, settle: 26, earned: true, event: { layer: 'fliers', action: 'pass', params: { who: 'gate' }, before: 5.1 } },
   // The sun comes over the cliff, small and white in its blue glow, and the helicopter hangs beside it.
   'morning-on-mars': { progress: 0.32, settle: 24, earned: true, event: [{ layer: 'helicopter', action: 'reveal', before: 4 }, { layer: 'dust', action: 'pass', before: 1.6 }] },
   // The caravan.

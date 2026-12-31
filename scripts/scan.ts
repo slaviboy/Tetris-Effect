@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRMeshQuantization } from '@glt
 import { quantize, reorder } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
-import { Matrix4, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { packPatches, type Soup } from './cherry-shape.ts';
 
 export const ROOT = resolve(import.meta.dirname, '..');
@@ -32,7 +32,7 @@ export const seeded = (seed: number): (() => number) => {
 interface GltfJson {
   readonly scene?: number;
   readonly scenes: readonly { readonly nodes: readonly number[] }[];
-  readonly nodes: readonly { readonly matrix?: number[]; readonly mesh?: number; readonly children?: readonly number[] }[];
+  readonly nodes: readonly { readonly name?: string; readonly matrix?: number[]; readonly translation?: number[]; readonly rotation?: number[]; readonly scale?: number[]; readonly mesh?: number; readonly children?: readonly number[] }[];
   readonly meshes: readonly { readonly primitives: readonly { readonly attributes: Readonly<Record<string, number>>; readonly indices: number; readonly material: number }[] }[];
   readonly materials: readonly {
     readonly name: string;
@@ -49,10 +49,15 @@ interface GltfJson {
 /** What `Soup.picture` says of a triangle without a picture. */
 export const PLAIN = 255;
 
-/** All triangles of a scan, moved by `shift`, with the files of its pictures; and of which material each of them is. */
-export function readScan(name: string, shift = new Vector3()): { readonly soup: Soup; readonly pictures: readonly string[]; readonly material: Uint8Array; readonly materials: readonly string[] } {
-  const dir = join(SCANS, name, 'gltf');
-  const json = JSON.parse(readFileSync(join(dir, 'scene.gltf'), 'utf8')) as GltfJson;
+/**
+ * All triangles of a scan, moved by `shift`, with the files of its pictures; and of which material each of them is. A name that ends
+ * in `.gltf` is a file under `assets/external`, where things may stand beside each other: `only` chooses among them by their names.
+ */
+export function readScan(name: string, shift = new Vector3(), only: (thing: string) => boolean = () => true): { readonly soup: Soup; readonly pictures: readonly string[]; readonly material: Uint8Array; readonly materials: readonly string[] } {
+  const whole = name.endsWith('.gltf');
+  const file = whole ? join(ROOT, 'assets/external', name) : join(SCANS, name, 'gltf', 'scene.gltf');
+  const dir = dirname(file);
+  const json = JSON.parse(readFileSync(file, 'utf8')) as GltfJson;
   const buffers = json.buffers.map((b) => readFileSync(join(dir, b.uri)));
   const SIZE: Record<string, number> = { SCALAR: 1, VEC2: 2, VEC3: 3 };
   const read = (i: number): Float32Array | Uint32Array => {
@@ -75,8 +80,9 @@ export function readScan(name: string, shift = new Vector3()): { readonly soup: 
   const v = new Vector3();
   const walk = (i: number, above: Matrix4): void => {
     const node = json.nodes[i]!;
-    const m = node.matrix ? above.clone().multiply(new Matrix4().fromArray(node.matrix)) : above;
-    if (node.mesh !== undefined)
+    const own = node.matrix ? new Matrix4().fromArray(node.matrix) : whole ? new Matrix4().compose(new Vector3(...(node.translation ?? [0, 0, 0])), new Quaternion(...(node.rotation ?? [0, 0, 0, 1])), new Vector3(...(node.scale ?? [1, 1, 1]))) : undefined;
+    const m = own ? above.clone().multiply(own) : above;
+    if (node.mesh !== undefined && only(node.name ?? ''))
       for (const p of json.meshes[node.mesh]!.primitives) {
         // The line of a scale bar has no faces.
         if (p.attributes.NORMAL === undefined || p.attributes.TEXCOORD_0 === undefined) continue;

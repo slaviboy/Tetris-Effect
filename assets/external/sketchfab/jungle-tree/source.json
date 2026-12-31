@@ -1,0 +1,25 @@
+{
+  "uid": "e6fac27a832f4eec8b8ca49f4da26fbc",
+  "name": "Jungle tree",
+  "page": "https://sketchfab.com/3d-models/jungle-tree-e6fac27a832f4eec8b8ca49f4da26fbc",
+  "author": {
+    "name": "stuff scanner",
+    "username": "boypuff",
+    "profile": "https://sketchfab.com/boypuff"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Jungle tree\" by stuff scanner (https://sketchfab.com/3d-models/jungle-tree-e6fac27a832f4eec8b8ca49f4da26fbc), CC Attribution",
+  "downloaded": "2026-12-26",
+  "faces": 172706,
+  "vertices": 91105,
+  "animations": 0,
+  "files": [
+    {
+      "path": "jungle-tree.gltf.zip",
+      "md5": "2a274a00dace435b9929db2e9822b6fd",
+      "size": 18518674,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
