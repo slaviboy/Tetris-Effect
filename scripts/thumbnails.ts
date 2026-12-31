@@ -68,6 +68,8 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   'dawn-patrol': { progress: 0.42, settle: 24, earned: true, event: { layer: 'balloons', action: 'burst', params: { count: 5, hold: 6 }, before: 3.4 } },
   // The dead closing in from both sides, and a bat.
   'dead-acre': { settle: 66 },
+  // The sun lies on the rim and the first mountains, the plain is still blue, and under the Earth a stone has thrown its dust up into the light.
+  'earthlight': { progress: 0.55, settle: 16, earned: true, event: { layer: 'days', action: 'show', before: 3.3 } },
   // The first grey of the morning: the fountains leap, the lava still gives all the light on the ground.
   'ember-core': { progress: 0.27, settle: 16, earned: true, event: { layer: 'land', action: 'burst', params: { power: 1.7, long: 1.8 }, before: 1.7 } },
   // By night: a hard blow of the hammer, sparks up to the rafters, and the furnace flares up.

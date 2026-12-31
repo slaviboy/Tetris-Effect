@@ -1,0 +1,188 @@
+{
+  "schemaVersion": 1,
+  "id": "earthlight",
+  "name": "Earthlight",
+  "description": "The south pole of the Moon, two kilometres over the floor of a crater. The full Earth lights it blue, a stone falls from the sky for every line you clear, and after days of night the sun comes round behind you and finds one mountain after the other.",
+  "order": 34,
+  "theme": "space",
+  "tags": [
+    "moon",
+    "earth",
+    "crater",
+    "stars",
+    "space"
+  ],
+  "intensity": 0.5,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": {
+    "accent": "#ffa25c",
+    "secondary": "#7fa8f0",
+    "highlight": "#fff0dc",
+    "fog": "#0a0f1c",
+    "plate": "#080a10"
+  },
+  "fog": {
+    "color": "#0a0f1c",
+    "density": 0.0004
+  },
+  "backdrop": {
+    "top": "#020308",
+    "bottom": "#1a2438",
+    "glow": "#8fb0f0"
+  },
+  "lighting": {
+    "key": {
+      "color": "#fff2e2",
+      "intensity": 2.2,
+      "azimuth": -55,
+      "elevation": 28
+    },
+    "rim": {
+      "color": "#8fb4ff",
+      "intensity": 1.7
+    },
+    "ambient": {
+      "sky": "#7f9ccc",
+      "ground": "#3a3f4c",
+      "intensity": 0.85
+    },
+    "accents": [
+      {
+        "color": "#ff7a2e",
+        "intensity": 10,
+        "x": -9,
+        "y": -6,
+        "z": 6
+      },
+      {
+        "color": "#6d9dea",
+        "intensity": 12,
+        "x": 9,
+        "y": 8,
+        "z": 6
+      }
+    ],
+    "beatResponse": 0.2
+  },
+  "grade": {
+    "saturation": 1.04,
+    "contrast": 1.06,
+    "tint": [
+      1.0,
+      1.0,
+      1.01
+    ],
+    "vignette": 0.3,
+    "bloomThreshold": 0.28,
+    "bloomRadius": 0.45,
+    "toneMapping": "neutral",
+    "envIntensity": 0.4,
+    "exposure": 0.95
+  },
+  "camera": {
+    "pitch": 2,
+    "yaw": 0,
+    "sway": 0.3,
+    "targetY": 0
+  },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": {
+      "hueDrift": 2.4
+    },
+    "palette": {
+      "I": "#ffa634",
+      "O": "#ffb044",
+      "T": "#ff9a22",
+      "S": "#ffac3c",
+      "Z": "#ff921a",
+      "J": "#ffa02a",
+      "L": "#ffb64e"
+    }
+  },
+  "requires": {
+    "sdk": "^1.17.0"
+  },
+  "clearWave": {
+    "far": 1500,
+    "travel": 3.6
+  },
+  "environment": {
+    "layers": [
+      {
+        "id": "days",
+        "type": "lunarDays",
+        "params": {}
+      },
+      {
+        "id": "sky",
+        "type": "lunarSky",
+        "params": {}
+      },
+      {
+        "id": "land",
+        "type": "lunarLand",
+        "params": {}
+      },
+      {
+        "id": "dust",
+        "type": "lunarDust",
+        "params": {}
+      }
+    ]
+  },
+  "effects": {
+    "lineClear": {
+      "effect": "glassBeads",
+      "params": {}
+    },
+    "landing": {
+      "shape": "soft"
+    },
+    "transition": {
+      "effect": "moonDust",
+      "params": {}
+    }
+  },
+  "music": {
+    "bpm": 94,
+    "beatsPerBar": 4,
+    "tracks": [
+      {
+        "id": "earthlight-main",
+        "title": "One and a Quarter Seconds",
+        "kind": "composition",
+        "src": "music/main.ts"
+      },
+      {
+        "id": "earthlight-one-sixth",
+        "title": "One Sixth",
+        "kind": "composition",
+        "src": "music/one-sixth.ts",
+        "bpm": 112
+      },
+      {
+        "id": "earthlight-month",
+        "title": "Twenty-Nine and a Half",
+        "kind": "composition",
+        "src": "music/month.ts",
+        "bpm": 76
+      }
+    ],
+    "defaultTrack": "earthlight-main"
+  },
+  "ambience": {
+    "preset": "cosmos",
+    "level": 0.6
+  },
+  "sfx": {
+    "preset": "glass",
+    "material": "glass"
+  },
+  "unlock": {
+    "type": "always"
+  },
+  "thumbnail": "previews/thumb.jpg"
+}

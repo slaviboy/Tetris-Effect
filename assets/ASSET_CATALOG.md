@@ -1150,6 +1150,17 @@ Downloaded on 2026-12-26 and 2026-12-27. `scripts/build-kingdom.ts` made of them
 
 Downloaded on 2026-12-31 (the models on 2026-12-25). `scripts/build-crater.ts` made of them what the game uses. The photographed panorama "Montorfano" that the level had before is gone.
 
+### The Moon's south pole, Earth and sky in Earthlight (NASA, Yale)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `assets/external/nasa/amundsen` | LOLA polar maps of 80 m and 20 m, LOLA Science Team (NASA/GSFC/MIT); map of 5 m, M.K. Barker and others (2021) | https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/, https://pgda.gsfc.nasa.gov | Public domain (NASA) | the crater Amundsen as the level's eye sees it, and the sunlight on it at fifteen hours |
+| the same | VIIRS / NOAA-20 of 25 June 2025, Blue Marble, Black Marble 2016; NASA GIBS / ESDIS | https://gibs.earthdata.nasa.gov | Public domain (NASA) | the Earth, by day and by night |
+| `assets/external/nasa/deep-star-maps-2020` | Deep Star Maps 2020, NASA/Goddard SVS (Gaia DR2: ESA/Gaia/DPAC) | https://svs.gsfc.nasa.gov/4851 | Public domain (NASA) | the Milky Way and its faint stars |
+| `assets/external/yale/bright-star-catalogue` | Bright Star Catalogue, 5th revised edition, D. Hoffleit and W.H. Warren Jr. | http://tdc-www.harvard.edu/catalogs/bsc5.html | Free to use | 1,643 stars |
+
+Downloaded on 2026-12-31. `scripts/build-moon.ts` made of them what the game uses.
+
 ### Castle, samurai and cherry trees in Crane Castle (Sketchfab, Copernicus, Poly Haven)
 
 | Name in the project | Title and author | Source URL | Licence | What became of it |

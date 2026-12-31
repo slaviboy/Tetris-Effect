@@ -681,6 +681,27 @@ Nothing of this land is a model of our own: the pictures of this level were work
 | `content/stages/folded-sky/stars.json` | Where 843 stars stand, how bright they are and in what colour | Original work for this project, from the measurements of the Bright Star Catalogue |
 | `content/stages/folded-sky/`: `stage.json`, `living.json`, `stage.ts` with its modules and their tests | Folded Sky: manifest and SDK module (the hours and their light, the folded sky, the lake, the ways of the cranes, line clear: all computed) | Original work for this project |
 
+### A crater on the Moon, and the Earth over it (Earthlight)
+
+Nothing here is a model of our own: the pictures of this level were worked out by `scripts/build-moon.ts` (with `scripts/moon-ground.ts`) from NASA's public maps.
+
+- **The land** is the crater Amundsen near the Moon's south pole, out of the heights that the laser altimeter LOLA of the Lunar Reconnaissance Orbiter measured: the polar maps of 80 and 20 metres (LOLA Science Team, NASA/GSFC/MIT, Planetary Data System, https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/) and the map of 5 metres by Barker, M.K. and others (2021), "Improved LOLA elevation maps for south pole landing sites", Planetary and Space Science 203, 105119 (https://pgda.gsfc.nasa.gov). The craters too small for them are dug by the script, as many of each size as have been counted on such ground.
+- **The Earth** is a picture by the satellite NOAA-20 (VIIRS) of 25 June 2025, what it left out taken from Blue Marble, and the lights of its cities from Black Marble (2016). We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).
+- **The Milky Way** is that of "Deep Star Maps 2020" (https://svs.gsfc.nasa.gov/4851): NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2: ESA/Gaia/DPAC. **The stars** come from the Bright Star Catalogue, 5th revised edition, by D. Hoffleit and W.H. Warren Jr. (1991), http://tdc-www.harvard.edu/catalogs/bsc5.html.
+- Where sun, Earth and stars stood over the crater on that day is worked out from numbers of JPL Horizons (https://ssd.jpl.nasa.gov/horizons/).
+
+NASA's content is generally not subject to copyright in the United States (NASA media usage guidelines, https://www.nasa.gov/nasa-brand-center/images-and-media/). No logo of NASA is shown anywhere.
+
+| File | Origin | Licence |
+|---|---|---|
+| `content/stages/earthlight/textures/ahead-paint.webp`, `content/stages/earthlight/textures/ahead-lean.webp`, `content/stages/earthlight/textures/ahead-sun-1.webp`, `content/stages/earthlight/textures/ahead-sun-2.webp`, `content/stages/earthlight/textures/ahead-sun-3.webp`, `content/stages/earthlight/textures/ahead-sun-4.webp`, `content/stages/earthlight/textures/ahead-sun-5.webp`, `content/stages/earthlight/textures/ahead-bounce.webp`, `content/stages/earthlight/textures/ahead-place.webp` | What the viewer sees of the crater as nine pictures of 4096 x 1152 points: how bright the ground is; which way it leans; by how much the sun stands over what hides it, at fifteen hours, three to a picture; the light of lit slopes; how far away it is | Public domain (LOLA: NASA/GSFC/MIT) |
+| `content/stages/earthlight/textures/around-paint.webp`, `content/stages/earthlight/textures/around-lean.webp`, `content/stages/earthlight/textures/around-sun-1.webp`, `content/stages/earthlight/textures/around-sun-2.webp`, `content/stages/earthlight/textures/around-sun-3.webp`, `content/stages/earthlight/textures/around-sun-4.webp`, `content/stages/earthlight/textures/around-sun-5.webp`, `content/stages/earthlight/textures/around-bounce.webp`, `content/stages/earthlight/textures/around-place.webp` | The same for the whole circle round the viewer, coarse (3072 x 768) | Public domain (LOLA: NASA/GSFC/MIT) |
+| `content/stages/earthlight/textures/earth-day.webp`, `content/stages/earthlight/textures/earth-night.webp` | The Earth of 25 June 2025 with its clouds, and the lights of its cities | Public domain (NASA GIBS / ESDIS) |
+| `content/stages/earthlight/textures/milky-way.webp` | The Milky Way as it goes round the sky over that crater | Public domain (NASA/Goddard SVS; Gaia DR2: ESA/Gaia/DPAC) |
+| `content/stages/earthlight/stars.json` | Where 1,643 stars stand, how bright they are and in what colour, and 14,000 faint ones dealt out by the brightness of the Milky Way | Original work for this project, from the measurements of the Bright Star Catalogue and Deep Star Maps 2020 |
+| `content/stages/earthlight/dust.json` | Where dust lies and stones fall, and how high the shadow lies over each of these places at fifteen hours | Original work for this project, from the heights of LOLA |
+| `content/stages/earthlight/`: `stage.json`, `living.json`, `assets.json`, `stage.ts` with its modules and their tests | Earthlight: manifest and SDK module (the hours and their light, land, sky, dust, falling stones, line clear, transition: all computed) | Original work for this project |
+
 ### Photographic horizon panoramas (Poly Haven HDRIs, CC0)
 
 Real landscape photographs used as the distant horizon of a world (the `panorama` option of the `sky` component). Each is Poly Haven's tonemapped JPG of the HDRI, cropped to the band of elevations the game shows and converted to WebP with ffmpeg; the original download is kept in `assets/external/polyhaven/<id>/` with its `source.json`.
@@ -833,6 +854,8 @@ Screenshots of the game's own rendering. `scripts/thumbnails.ts` (`npm run conte
 | `content/stages/ten-thousand-li/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/crane-castle/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 | `content/stages/crane-castle/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/earthlight/previews/thumb.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
+| `content/stages/earthlight/previews/backdrop.jpg` | Rendered from the game by `scripts/thumbnails.ts` | Original work for this project |
 
 ## 7. Music, sound effects and ambience
 
@@ -919,6 +942,9 @@ See `AUDIO_ASSETS.md` for details.
 | `content/stages/crane-castle/music/main.ts`, `content/stages/crane-castle/songs.ts` | "Crane Castle", authored composition; `songs.ts` also holds the tunes of the next two | Original work for this project |
 | `content/stages/crane-castle/music/kojo-no-tsuki.ts` | "Kōjō no Tsuki" (The Moon over the Ruined Castle), song by Rentarō Taki (1879-1903), published in 1901; harmony, second voices and setting of this project | The song is in the public domain; the setting is original work for this project |
 | `content/stages/crane-castle/music/shinobi.ts` | "Shinobi", authored composition | Original work for this project |
+| `content/stages/earthlight/music/main.ts`, `content/stages/earthlight/songs.ts` | "One and a Quarter Seconds", authored composition; `songs.ts` also holds the tunes of the next two | Original work for this project |
+| `content/stages/earthlight/music/one-sixth.ts` | "One Sixth", authored composition | Original work for this project |
+| `content/stages/earthlight/music/month.ts` | "Twenty-Nine and a Half", authored composition | Original work for this project |
 
 ## 8. Other content data and code
 
@@ -981,6 +1007,7 @@ These files live in `assets/` and are never bundled. They are listed for complet
 | `assets/external/data-rio/rio-de-janeiro/source.json`, `assets/external/copernicus/glo-30-rio/source.json` (the maps, 260 MB, are kept in the git-ignored `.cache/rio/` and fetched again by `scripts/rio-data.ts`) | The city of Rio de Janeiro and the coast beyond it: the download records | CC BY 4.0 (attribution: Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro); Copernicus DEM licence |
 | `assets/external/copernicus/glo-30-laiyuan/source.json`, `assets/external/openstreetmap/great-wall-laiyuan/source.json` (the maps, 100 MB, are kept in the git-ignored `.cache/watch/` and fetched again by `scripts/watch-land.ts`) | The mountains of Laiyuan and the line of the Wall: the download records | Copernicus DEM licence; ODbL 1.0 |
 | `assets/external/usgs/crater-lake/source.json` (the maps, 480 MB, are kept in the git-ignored `.cache/crater/`) | Heights, photographs and trees of Crater Lake, Oregon: the download record | Public domain (USGS); public data of Oregon (DOGAMI) |
+| `assets/external/nasa/amundsen/source.json` (the maps are kept in the git-ignored `.cache/moon/` and fetched again by `scripts/build-moon.ts`) | Heights of the Moon's south pole and pictures of the Earth: the download record | Public domain (NASA) |
 | `assets/external/copernicus/glo-30-aizu/source.json` (the map, 50 MB, is kept in the git-ignored `.cache/crane/` and fetched again by `scripts/build-crane.ts`) | The hills west of Aizu-Wakamatsu: the download record | Copernicus DEM licence |
 | `assets/external/polyhaven/leafy_grass/` | Poly Haven download record for Crane Castle; the pictures themselves are not kept here | CC0 1.0 |
 | `assets/external/polyhaven/rock_wall_11/`, `withered_grass/`, `aerial_rocks_02/` | Poly Haven download records for Ten Thousand Li; the pictures themselves are not kept here | CC0 1.0 |

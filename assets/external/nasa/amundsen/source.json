@@ -1,0 +1,37 @@
+{
+  "id": "amundsen",
+  "kind": "maps of heights and pictures of the Earth",
+  "name": "The Moon's south pole (LOLA) and the Earth of 25 June 2025 (GIBS)",
+  "downloaded": "2026-12-31",
+  "attribution": "Heights: LOLA Science Team, NASA/GSFC/MIT. Earth: we acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS).",
+  "licence": "Public domain (NASA media usage guidelines: NASA content is generally not subject to copyright in the United States)",
+  "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "files": [
+    {
+      "what": "heights, a point to each 80 m, from 80 degrees south to the pole",
+      "url": "https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/LDEM_80S_80M.IMG"
+    },
+    {
+      "what": "heights, a point to each 20 m, 4,600 of its 30,400 rows",
+      "url": "https://imbrium.mit.edu/DATA/LOLA_GDR/POLAR/IMG/LDEM_80S_20M.IMG"
+    },
+    {
+      "what": "heights, a point to each 5 m, in the crater Amundsen; Barker, M.K. and others (2021), Improved LOLA elevation maps for south pole landing sites, Planetary and Space Science 203, 105119",
+      "url": "https://pgda.gsfc.nasa.gov/data/LOLA_5mpp/NPB/NPB_final_adj_5mpp_surf.tif"
+    },
+    {
+      "what": "the Earth by day, NOAA-20 / VIIRS, corrected reflectance, 25 June 2025",
+      "url": "https://gibs.earthdata.nasa.gov (layer VIIRS_NOAA20_CorrectedReflectance_TrueColor)"
+    },
+    {
+      "what": "the Earth without clouds, for the gaps between the satellite's passes and the polar night",
+      "url": "https://gibs.earthdata.nasa.gov (layer BlueMarble_NextGeneration)"
+    },
+    {
+      "what": "the lights of its cities, 2016",
+      "url": "https://gibs.earthdata.nasa.gov (layer VIIRS_Black_Marble)"
+    }
+  ],
+  "note": "not kept here: scripts/build-moon.ts maps fetches them again into the git-ignored .cache/moon/ (the Milky Way and the stars as well, see ../deep-star-maps-2020 and ../../yale/bright-star-catalogue)",
+  "usedIn": "content/stages/earthlight/textures/ (scripts/build-moon.ts)"
+}

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "description": "There is no air here to carry a sound, so the music comes through the ground and through the light. The dust that hovers where light and shadow meet glitters with the treble, the light of the Earth on the land breathes with the great swells, the Milky Way comes nearer in quiet passages, and when the music turns to a new part a faint ring runs through the plain. The stones are the player's alone: they fall for cleared lines and for nothing else.",
+  "classes": {
+    "days.ring": "motion",
+    "days.pace": "motion",
+    "sky.exposure": "atmosphere",
+    "sky.milky": "atmosphere",
+    "sky.globe": "light",
+    "sky.starlight": "light",
+    "land.exposure": "light",
+    "land.earthlight": "light",
+    "land.sunlight": "none",
+    "dust.loft": "light",
+    "dust.brightness": "light"
+  },
+  "music": [
+    { "layer": "dust", "target": "loft", "drive": "detail", "amount": 0.8, "role": "fine" },
+    { "layer": "dust", "target": "loft", "drive": "accent", "amount": 0.35, "role": "beat" },
+    { "layer": "dust", "target": "brightness", "drive": "body", "amount": 0.2, "role": "large" },
+    { "layer": "days", "target": "pace", "drive": "intensity", "amount": 0.6, "role": "section" },
+    { "layer": "days", "target": "ring", "drive": "body", "amount": 0.3, "role": "mid" },
+    { "layer": "land", "target": "earthlight", "drive": "swell", "amount": 0.14, "role": "large" },
+    { "layer": "land", "target": "earthlight", "drive": "release", "amount": 0.1, "role": "section" },
+    { "layer": "sky", "target": "milky", "drive": "calm", "amount": 0.35, "role": "section" },
+    { "layer": "sky", "target": "milky", "drive": "swell", "amount": 0.2, "role": "large" },
+    { "layer": "sky", "target": "globe", "drive": "swell", "amount": 0.08, "role": "large" },
+    { "layer": "sky", "target": "starlight", "drive": "shimmer", "amount": 0.4, "role": "fine" }
+  ],
+  "events": [
+    { "layer": "days", "on": "music:drop", "action": "burst", "params": { "strength": 0.8 }, "quantize": "bar", "cooldown": 30 },
+    { "layer": "days", "on": "music:section", "action": "burst", "params": { "strength": 0.55 }, "quantize": "bar", "cooldown": 16 },
+    { "layer": "days", "on": "ambient", "every": [20, 44], "action": "burst", "params": { "strength": 0.4 }, "cooldown": 14 },
+    { "layer": "dust", "on": "music:build", "action": "pulse", "quantize": "bar", "cooldown": 40, "params": { "target": "loft", "amount": 0.5, "attack": 4, "hold": 6, "release": 8 } }
+  ]
+}

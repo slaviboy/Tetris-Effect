@@ -9196,5 +9196,95 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "earthlight": {
+  "layers": [
+   {
+    "id": "days",
+    "type": "lunarDays"
+   },
+   {
+    "id": "sky",
+    "type": "lunarSky"
+   },
+   {
+    "id": "land",
+    "type": "lunarLand"
+   },
+   {
+    "id": "dust",
+    "type": "lunarDust"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "days",
+    "type": "lunarDays",
+    "target": "ring",
+    "cls": "motion"
+   },
+   {
+    "layer": "days",
+    "type": "lunarDays",
+    "target": "pace",
+    "cls": "motion"
+   },
+   {
+    "layer": "sky",
+    "type": "lunarSky",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "lunarSky",
+    "target": "milky",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "lunarSky",
+    "target": "globe",
+    "cls": "light"
+   },
+   {
+    "layer": "sky",
+    "type": "lunarSky",
+    "target": "starlight",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "lunarLand",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "lunarLand",
+    "target": "earthlight",
+    "cls": "light"
+   },
+   {
+    "layer": "land",
+    "type": "lunarLand",
+    "target": "sunlight",
+    "cls": "none"
+   },
+   {
+    "layer": "dust",
+    "type": "lunarDust",
+    "target": "loft",
+    "cls": "light"
+   },
+   {
+    "layer": "dust",
+    "type": "lunarDust",
+    "target": "brightness",
+    "cls": "light"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

@@ -268,6 +268,19 @@ Measured with `node scripts/perf.ts --quick --stages lost-kingdom --settle 5000 
 
 376,000 to 483,000 triangles in 54 to 69 draw calls. The place, its wood and the picture of it that stands in the pool are three pictures, worked out beforehand one light at a time; what is worked out live are the waves (a picture of 1024 by 608 cells, up to sixty times a second), the strips and drops of the fall, and the animals. Not measured: the Low and Medium presets, all bats at once.
 
+## Earthlight — 2026-12-31
+
+Measured with `node scripts/perf.ts --quick --stages earthlight --settle 5000 --seconds 4` at `--progress 0.02` (night: the light of the full Earth, the Milky Way) and `--progress 1` (day: the sun on most of the land), stones and rings for every line and landing. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-31T04-08-10-590Z.json` and `perf-2026-12-31T04-09-39-823Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Night | WebGPU | 659 (1.7) · 0.8 | 598 (2.5) · 0.9 | 289 (3.8) · 1.9 | 326 (3.4) · 2.3 |
+| Night | WebGL 2 | 343 (3.3) | 335 (3.3) | 227 (5.1) | 229 (5.0) |
+| Day | WebGPU | 665 (1.8) · 0.8 | 669 (1.8) · 0.9 | 292 (3.7) · 1.8 | 328 (3.3) · 2.3 |
+| Day | WebGL 2 | 341 (3.4) | 331 (3.7) | 229 (4.9) | 243 (5.2) |
+
+35 to 43 draw calls. The land is two sheets with nine pictures each, all nine read at every point; the rest is points: 18,200 grains of dust that hop, up to 49,200 for the stones, which are drawn only while one falls. Not measured: the Low and Medium presets.
+
 ## Folded Sky — 2026-12-31
 
 Measured with `node scripts/perf.ts --quick --stages folded-sky --settle 5000 --seconds 4` at `--progress 0.02` (night: the moon, its way on the water, folds and cranes for every line) and `--progress 1` (morning: the sun, a clearing sky). 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-31T02-44-08-514Z.json` and `perf-2026-12-31T02-45-48-323Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

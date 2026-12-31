@@ -1060,6 +1060,48 @@ Measured on "A Sol Is Longer Than a Day" (108 BPM, first 268 s):
 | the long shadows | bridge | 0.44 | 0.47 / 0.62 | 0.45 / 0.66 | 0.22 / 0.58 | 0.40 / 0.55 | 0.00 / 0.00 | 0.51 / 0.65 | 0 |
 | **whole track** | | | 0.52 / 0.67 | 0.53 / 0.66 | 0.41 / 0.71 | 0.46 / 0.70 | 0.10 / 0.59 | 0.43 / 0.90 | 28.4 |
 
+## Earthlight (`earthlight`)
+
+There is no air here to carry a sound, so the music comes through the ground and through the light. The dust that hovers where light and shadow meet glitters with the treble, the light of the Earth on the land breathes with the great swells, the Milky Way comes nearer in quiet passages, and when the music turns to a new part a faint ring runs through the plain. The stones are the player's alone: they fall for cleared lines and for nothing else.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | dust.brightness | body | ×0.2 |
+| Large (bass, slow) | land.earthlight | swell | ×0.14 |
+| Large (bass, slow) | sky.milky | swell | ×0.2 |
+| Large (bass, slow) | sky.globe | swell | ×0.08 |
+| Medium (mids) | days.ring | body | ×0.3 |
+| Fine (treble) | dust.loft | detail | ×0.8 |
+| Fine (treble) | sky.starlight | shimmer | ×0.4 |
+| Beat | dust.loft | accent | ×0.35 |
+| Song structure | days.pace | intensity | ×0.6 |
+| Song structure | land.earthlight | release | ×0.1 |
+| Song structure | sky.milky | calm | ×0.35 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | days burst {"strength":0.8} | cooldown 30 s |
+| music section | days burst {"strength":0.55} | cooldown 16 s |
+| every 20–44 s | days burst {"strength":0.4} | cooldown 14 s |
+| music build | dust.loft swells ×0.5 | cooldown 40 s |
+
+Class overrides: `days.ring` → motion, `days.pace` → motion, `sky.exposure` → atmosphere, `sky.milky` → atmosphere, `sky.globe` → light, `sky.starlight` → light, `land.exposure` → light, `land.earthlight` → light, `land.sunlight` → none, `dust.loft` → light, `dust.brightness` → light.
+
+Measured on "One and a Quarter Seconds" (94 BPM, first 245 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| full Earth | intro | 0.14 | 0.47 / 0.74 | 0.61 / 0.94 | 0.42 / 0.76 | 0.18 / 0.22 | 0.00 / 0.00 | 0.89 / 0.98 | 0 |
+| nothing but blue | verse | 0.36 | 0.60 / 0.75 | 0.51 / 0.71 | 0.41 / 0.71 | 0.36 / 0.39 | 0.00 / 0.00 | 0.66 / 0.89 | 32.3 |
+| the first mountain | verse | 0.50 | 0.59 / 0.67 | 0.52 / 0.71 | 0.57 / 0.75 | 0.46 / 0.48 | 0.19 / 0.66 | 0.45 / 0.57 | 38.2 |
+| the shadow draws back | build | 0.68 | 0.58 / 0.72 | 0.48 / 0.70 | 0.51 / 0.72 | 0.55 / 0.62 | 0.80 / 0.99 | 0.25 / 0.38 | 44.1 |
+| the sun on the rim | drop | 0.88 | 0.60 / 0.67 | 0.50 / 0.62 | 0.50 / 0.67 | 0.72 / 0.74 | 0.00 / 0.00 | 0.01 / 0.02 | 64.6 |
+| no air | break | 0.20 | 0.23 / 0.44 | 0.45 / 0.67 | 0.16 / 0.56 | 0.29 / 0.49 | 0.19 / 0.66 | 0.82 / 0.99 | 0 |
+| peak after peak | build | 0.70 | 0.68 / 0.80 | 0.55 / 0.72 | 0.61 / 0.78 | 0.52 / 0.61 | 0.80 / 0.99 | 0.37 / 0.87 | 32.3 |
+| both at once | drop | 0.96 | 0.60 / 0.68 | 0.50 / 0.66 | 0.50 / 0.65 | 0.76 / 0.79 | 0.00 / 0.00 | 0.01 / 0.02 | 64.6 |
+| half an Earth | outro | 0.24 | 0.47 / 0.71 | 0.46 / 0.66 | 0.17 / 0.62 | 0.35 / 0.65 | 0.00 / 0.00 | 0.74 / 0.91 | 0 |
+| **whole track** | | | 0.55 / 0.71 | 0.51 / 0.71 | 0.44 / 0.71 | 0.50 / 0.76 | 0.17 / 0.77 | 0.40 / 0.95 | 36.5 |
+
 ## Alpine Horizon (`alpine-horizon`)
 
 Mountains over a lake: the bass lifts the light of the sky slowly, the mids draw a breeze over the water and stir what floats over the meadow, the treble lets the stars twinkle and catches the pollen; sections change the light, and visitors come and go: an eagle, the does.

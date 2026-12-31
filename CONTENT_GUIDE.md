@@ -1232,6 +1232,27 @@ The sky (`folds.ts`):
 
 The cranes (`flights.ts`, `cranes.ts`): a scan of a folded crane whose wings turn about the edge of its body, stiff as paper. A way is worked out from the time alone, and a test flies two hundred of them past the board: none may ever come before it or behind it, as the eye sees it. They sweep out to the side and come back, because from behind a crane is only a pair of wings.
 
+### A world without air, and a sun that only looks over the edge
+
+The crater Amundsen near the Moon's south pole, from two kilometres over its floor, for nine days from noon on 25 June 2025. The Earth was full there that day, and the sun stood behind the viewer under the horizon; it goes round once a month and never climbs, so it finds one peak after the other. Earthlight is the example for land whose light is worked out live from real heights, for thousands of flying grains, and for a level with nothing in it but a place.
+
+The place (`scripts/build-moon.ts`, `scripts/moon-ground.ts`, `place.ts`):
+
+- **Keep how far the sun has to rise, not whether it shines.** For every point of the picture and for fifteen hours the builder looks along the ground towards the sun and keeps by how many degrees it stands over or under what hides it. Between two hours those degrees can be mixed, and an edge of shadow *travels* over the land; two pictures of light and shade would only fade into each other. The same number says how near an edge is, and that is where the gold lies. Fifteen hours are five pictures, three to each.
+- **A map of heights has mistakes that no slope shows.** For moments the altimeter was wrong by a hundred metres, and against the light every one of them was a white wall on a ridge. `shaved` cuts down whatever is narrower than a hundred metres and stands higher than its surroundings allow; `calmed` takes out the dashes of the tracks.
+- **What the map cannot know has been counted.** Craters narrower than about seventy metres are dug by the script, as many of each size as there are on such ground (`crowd`), always the same ones in the same place (`lot`). Without them the near ground was as smooth as a dune.
+- **One frame for everything in the sky.** `skyWay` brings a star's place in the catalogue onto the horizon of that crater; sun, Earth and Milky Way go through the same sums, and a test holds them against numbers of JPL. It is also why the Earth stands on its head.
+- **Say what is not true.** The Earth is three times as large as it would be, the sun climbs a little higher at the end, dust falls eight times as fast, and there is no air to make the shadow's edge golden. ENVIRONMENTAL_ASSET_REVIEW.md lists it.
+
+What moves (`falls.ts`, `state.ts`, `dust.ts`):
+
+- **No air, no cloud.** Every grain flies its own parabola to the end, and nothing billows. A fountain of dust is a thin wall that grows wider and falls back in one curve; that curve alone says that this is the Moon.
+- **Dust tells where the light is.** For every place where it lies the builder knows how high the shadow reaches over it at each hour. A grain in the shader compares its height with that: blue below, golden above, and it needs no shadow map.
+- **Far away is only smaller.** The camera sees two kilometres deep, the stones fall seven kilometres away. `CLOSER` draws places and grains at seven hundredths of their distance and size, which looks the same from the eye.
+- **A stone never falls behind the board.** Its places are written down by hand, seventeen degrees and more to the side, and handed out in turn, so that no two come down in one place at once.
+
+The music (`songs.ts`) is made of the place too: a voice that comes back after the time light needs to the Earth, a ball that bounces under little weight, a ring of bells as long as a month. A rule one can hear carries a piece further than another melody would, and it can be tested (`music.test.ts`).
+
 ### Water that knows the stones, and animals with ways of their own
 
 A stream has found the gate of a Maya city, runs over the carved wall below it and falls into a pool; the viewer hangs low over the water, from the evening of 20 December 2012, when the calendar of the Maya came round to 13.0.0.0.0, to the next afternoon. The Lost Kingdom is painted by Blender like the two before it (`scripts/build-kingdom.ts`, on `scripts/baked-view.ts` and `scripts/bake_view.py`). New in it are the water, the light in the mist, and the animals.
