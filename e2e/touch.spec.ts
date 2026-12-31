@@ -1,5 +1,5 @@
 import type { CDPSession, Locator, Page } from '@playwright/test';
-import { test, expect, autoplay, hooks } from './fixtures';
+import { test, expect, autoplay, chooseMenus, hooks } from './fixtures';
 
 interface Point {
   readonly x: number;
@@ -119,6 +119,9 @@ const tooSmall = (page: Page): Promise<string[]> =>
       .filter(({ b }) => b.width > 0 && b.height > 0 && (b.width < 40 || b.height < 40))
       .map(({ e, b }) => `${e.className} "${(e.textContent ?? '').trim().slice(0, 20)}" ${Math.round(b.width)}x${Math.round(b.height)}`),
   );
+
+/** How far the page is wider than the window. */
+const sticksOut = (page: Page): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
 const apart = (a: Rect, b: Rect): boolean => a.x + a.w <= b.x + 1 || b.x + b.w <= a.x + 1 || a.y + a.h <= b.y + 1 || b.y + b.h <= a.y + 1;
 
@@ -256,30 +259,25 @@ test.describe('a phone held upright', () => {
     expect(await left(page)).toBe(at);
   });
 
-  test('every menu has its way back, keeps within the screen and can be read', async ({ page }) => {
-    await openWithAFinger(page);
-    const wide = (): Promise<number> => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    for (const [item, back] of [
-      ['menu-voyage', 'menu-back'],
-      ['menu-play', 'modes-back'],
-      ['menu-creator', 'menu-back'],
-      ['menu-music', 'menu-back'],
-      ['menu-progress', null],
-      ['menu-highscores', null],
-      ['menu-settings', 'settings-close'],
-      ['menu-credits', 'menu-back'],
-    ] as const) {
-      await page.getByTestId(item).tap();
-      await expect(page.getByTestId('main-menu')).toHaveCount(0);
-      const way = back === null ? page.getByRole('button', { name: 'Back', exact: true }) : page.getByTestId(back);
-      await expectToHit(way, PHONE);
-      expect(await wide(), `${item}: nothing sticks out`).toBeLessThanOrEqual(0);
-      expect(await tooSmall(page), item).toEqual([]);
-      await way.tap();
-      await expect(page.getByTestId('main-menu')).toBeVisible();
-    }
+  for (const style of ['classic', 'new'] as const) {
+    test(`every menu has its way back, keeps within the screen and can be read (${style} menus)`, async ({ page }) => {
+      await openWithAFinger(page);
+      await chooseMenus(page, style);
+      for (const item of ['menu-voyage', 'menu-play', 'menu-creator', 'menu-music', 'menu-progress', 'menu-highscores', 'menu-settings', 'menu-credits']) {
+        await page.getByTestId(item).tap();
+        await expect(page.getByTestId('main-menu')).toHaveCount(0);
+        const way = item === 'menu-settings' ? page.getByTestId('settings-close') : page.getByRole('button', { name: 'Back', exact: true });
+        await expectToHit(way, PHONE);
+        expect(await sticksOut(page), `${item}: nothing sticks out`).toBeLessThanOrEqual(0);
+        expect(await tooSmall(page), item).toEqual([]);
+        await way.tap();
+        await expect(page.getByTestId('main-menu')).toBeVisible();
+      }
+    });
+  }
 
-    // No row of the settings lies over the next one, in no tab.
+  test('no row of the settings lies over the next one, in no tab', async ({ page }) => {
+    await openWithAFinger(page);
     await page.getByTestId('menu-settings').tap();
     const tabs = await page.getByRole('tab').allTextContents();
     expect(tabs).toContain('Touch');

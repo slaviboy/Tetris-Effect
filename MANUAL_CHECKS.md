@@ -39,10 +39,11 @@ Useful tools:
 
 ## The special modes
 
-The modes were played by the built-in player and judged from pictures and film strips. These are for hands and eyes. Settings of a mode are under **Set up** on its card.
+The modes were played by the built-in player and judged from pictures and film strips. These are for hands and eyes. All but five of them are under **Play → Modes**, and the settings of a mode are on the page before the game.
 
-- [ ] **Finding one:** the mode screen makes clear what a mode does before it starts. The well beside the cards comes to the point quickly.
-- [ ] **How hard they are:** the marks for difficulty and the minutes on the card fit what you feel. Modes with a goal can be won, and those that end with the stack are fair about it.
+- [ ] **Finding one:** the page Modes makes clear what a mode does before it starts. With the new menus (Settings → Interface → Menu style), the well beside the cards comes to the point quickly.
+- [ ] **Both styles of menus:** the classic ones look as they did before there were modes, and nothing is missing in them.
+- [ ] **How hard they are:** the difficulty and the minutes that stand with a mode fit what you feel. Modes with a goal can be won, and those that end with the stack are fair about it.
 - [ ] **Jelly:** soft, playful, and still clear about where a block lies.
 - [ ] **Upside-Down, Mirror, Gravity Flip, Rotating Board:** the turns are smooth and announced early enough, nobody gets dizzy, and *Controls* offers the way you prefer.
 - [ ] **Mystery:** you know which surprise is on without looking for it, and each is over before it is a nuisance.

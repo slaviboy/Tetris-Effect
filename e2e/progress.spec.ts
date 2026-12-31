@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openMenu, hooks, restPointer } from './fixtures';
+import { test, expect, openNewMenu, hooks, restPointer } from './fixtures';
 
 const running = (page: Page): Promise<void> => expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 40_000 }).toBe('running');
 const xp = (page: Page): Promise<number> => hooks<number>(page, 'h.progressStore.getState().progress.xp');
@@ -24,7 +24,7 @@ async function play(page: Page, modeId: string, variantId: string, pieces: numbe
 test.describe('the progress of a player', () => {
   test('a finished game brings points, and a full row brings the next level', async ({ page }) => {
     test.setTimeout(150_000);
-    await openMenu(page);
+    await openNewMenu(page);
     await expect(page.getByTestId('menu-level')).toHaveCount(0);
     await begin(page, 460);
     await play(page, 'jelly', 'soft', 24);
@@ -41,7 +41,7 @@ test.describe('the progress of a player', () => {
     await page.getByTestId('results-menu').click();
     await expect(page.getByTestId('menu-level')).toContainText(/Level [2-9]/);
     const level = (await page.getByTestId('menu-level').textContent()) ?? '';
-    await openMenu(page);
+    await openNewMenu(page);
     await expect(page.getByTestId('menu-level')).toHaveText(level);
     await page.getByTestId('menu-progress').click();
     await expect(page.getByTestId('progress-level')).toHaveText(level);
@@ -58,7 +58,7 @@ test.describe('the progress of a player', () => {
   });
 
   test('a goal of the day leads to the mode it is about', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await page.getByTestId('menu-progress').click();
     await restPointer(page);
     const goal = page.locator('[data-testid^="goal-mode."]');
@@ -73,7 +73,7 @@ test.describe('the progress of a player', () => {
 
   test('a game that is left is told of in passing', async ({ page }) => {
     test.setTimeout(90_000);
-    await openMenu(page);
+    await openNewMenu(page);
     await begin(page, 495);
     await play(page, 'zen', 'still', 14);
     await page.keyboard.press('Escape');
@@ -83,7 +83,7 @@ test.describe('the progress of a player', () => {
   });
 
   test('what a level brings can be put on, and the rest says what it takes', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await begin(page, 1200); // level 3: Knitwear and Embers
     await page.getByTestId('menu-progress').click();
     await page.getByTestId('progress-tab-extras').click();
@@ -102,7 +102,7 @@ test.describe('the progress of a player', () => {
     await page.getByTestId('extra-colors-ember').click();
     await expect.poll(night).toBe('#1f110c');
     await page.waitForTimeout(600); // settings are saved a moment after the last change
-    await openMenu(page);
+    await openNewMenu(page);
     await expect.poll(night).toBe('#1f110c');
 
     // The settings offer what is open, and one switch opens everything.
@@ -123,14 +123,14 @@ test.describe('the progress of a player', () => {
   });
 
   test('games of before there were levels count, until everything is erased', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await hooks(page, `(async () => {
       const kv = h.shell.backend;
       await kv.putKV('progress', { version: 1, modesPlayed: { marathon: 12 }, bestByMode: { marathon: 90000 }, stages: { 'moving-sands': { plays: 12, bestScore: 90000 } } });
       await kv.putKV('lifetimeStats', { games: 12, playTimeMs: 5400000, pieces: 4000, lines: 1500, quads: 30, maxCombo: 5 });
       return null;
     })()`);
-    await openMenu(page);
+    await openNewMenu(page);
     await expect(page.getByTestId('menu-level')).toContainText(/Level 1\d/);
     await page.getByTestId('menu-progress').click();
     await page.getByTestId('progress-tab-achievements').click();
@@ -145,7 +145,7 @@ test.describe('the progress of a player', () => {
     await page.getByTestId('data-reset-progress').click();
     await page.getByTestId('data-confirm-reset').click();
     await expect.poll(() => xp(page)).toBe(0);
-    await openMenu(page);
+    await openNewMenu(page);
     await expect(page.getByTestId('menu-level')).toHaveCount(0);
     expect(await hooks<number>(page, 'h.progressStore.getState().lifetime.games')).toBe(0);
   });

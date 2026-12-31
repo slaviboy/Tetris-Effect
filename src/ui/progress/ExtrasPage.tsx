@@ -22,7 +22,7 @@ const Lock = (): ReactNode => (
 );
 
 /** What is still missing for it: in two words for the picture, and in a sentence. */
-function missing({ kind, item, needs }: Extra, p: Progress): { readonly sign: ReactNode; readonly short: string; readonly text: string } {
+export function missing({ kind, item, needs }: Extra, p: Progress): { readonly sign: ReactNode; readonly short: string; readonly text: string } {
   const { name } = itemOf({ kind, item });
   if ('level' in needs) {
     const points = xpFor(needs.level) - p.xp;

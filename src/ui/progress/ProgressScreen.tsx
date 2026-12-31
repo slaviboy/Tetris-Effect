@@ -1,16 +1,15 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { dailyMode } from '../../app/challenges';
 import { itemOf } from '../../app/extras';
-import { chooseMode, modeNow } from '../../app/modes';
 import { useProgress } from '../../app/progressStore';
-import { goBack, navigate } from '../../app/stores';
+import { goBack } from '../../app/stores';
 import type { ModeId } from '../../game/modes/modes';
 import { ACHIEVEMENT_GROUPS, ACHIEVEMENTS, isEarned, type Achievement } from '../../progress/achievements';
 import { dayWords, today } from '../../progress/days';
 import { EXTRAS, isOpen, nextByLevel } from '../../progress/extras';
 import { goalsOf } from '../../progress/goals';
 import { levelAt } from '../../progress/levels';
-import { getSettings, updateSection, useSettings } from '../../settings/store';
+import { useSettings } from '../../settings/store';
 import type { LifetimeStats, Progress } from '../../storage/repositories';
 import { formatDate, formatDuration, formatScore } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
@@ -22,17 +21,10 @@ import { Emblem, Sign } from '../modes/Emblem';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
 import { ExtrasPage } from './ExtrasPage';
+import { goTo } from './goTo';
 import { LevelRow } from './LevelRow';
 import { latest, nearest, playedModes, shareOf, wayOf } from './progressFacts';
 import { signOf, signOfGoal } from './signs';
-
-/** From here to a mode: to its card, or to where Voyage begins. */
-function goTo(mode: ModeId | undefined): void {
-  if (mode === 'voyage') return navigate('voyage');
-  if (mode === 'custom' && getSettings().creator.modes.length === 0) updateSection('setup', { lastMode: 'custom' });
-  else if (mode) chooseMode(modeNow(getSettings(), mode));
-  navigate('modes');
-}
 
 /** How much of something is done: a thin bar. */
 function Bar(props: { share: number }): ReactNode {
@@ -257,8 +249,8 @@ const TABS: readonly { readonly id: Tab; readonly name: string }[] = [
   { id: 'statistics', name: 'Statistics' },
 ];
 
-/** What the player has done so far: the level, goals for today, achievements, and the numbers of every mode. */
-export function ProgressScreen(): ReactNode {
+/** What the player has done so far, in the new menus: the level, goals for today, achievements, and the numbers of every mode. */
+export function ProgressCards(): ReactNode {
   const { progress, lifetime } = useProgress((s) => s);
   const allExtras = useSettings((s) => s.interface.allExtras);
   const [tab, setTab] = useState<Tab>('overview');

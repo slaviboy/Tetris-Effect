@@ -1,17 +1,13 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
-import { dailyMode } from '../../app/challenges';
 import { dealAnother, modeNow } from '../../app/modes';
-import { findOwn, ownDefinition } from '../../app/ownModes';
 import { useProgress } from '../../app/progressStore';
 import { goBack } from '../../app/stores';
 import { IDEAS, surprise, type Idea } from '../../game/modes/ideas';
-import { cleanVariantId, highScoreKey, isMade, modesIn, MODE_CATEGORIES, type ModeDefinition } from '../../game/modes/modes';
+import { cleanVariantId, highScoreKey, isMade, type ModeDefinition } from '../../game/modes/modes';
 import type { Recipe } from '../../game/modes/recipe';
 import { MODES_TO_SEE, modesSeen } from '../../progress/achievements';
-import { today } from '../../progress/days';
 import { getSettings, useSettings } from '../../settings/store';
-import type { OwnMode } from '../../settings/schema';
 import { getStage } from '../../stages/registry';
 import type { HighScoreEntry } from '../../storage/repositories';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
@@ -25,55 +21,13 @@ import { Emblem } from './Emblem';
 import { ModeFacts, useBests } from './Facts';
 import { resultText } from './modeFacts';
 import { IdeaShow, ModeShow } from './ModeShow';
+import { lastKey, NEW, sectionsWith, type Entry } from './sections';
 
 /** So long the player has to stay with a mode before it begins to play itself. */
 const SHOW_MS = 170;
 
-/** A card: a mode, or the place where the player makes one (null). */
-interface Entry {
-  /** The id of a listed mode, "own-<id>" for one of the player's, "new" for the one there is not yet. */
-  readonly key: string;
-  readonly mode: ModeDefinition | null;
-}
-
-interface Section {
-  readonly id: string;
-  readonly name: string;
-  readonly text: string;
-  readonly entries: readonly Entry[];
-}
-
-const NEW: Entry = { key: 'new', mode: null };
-
-/** The modes under their categories. Voyage has a place of its own in the main menu. */
-const LISTED: readonly Section[] = MODE_CATEGORIES.map((c) => ({
-  ...c,
-  entries: modesIn(c.id)
-    .filter((m) => m.id !== 'voyage')
-    .map((mode) => ({ key: mode.id, mode })),
-}));
-
-const ownKey = (id: string): string => `own-${id}`;
-
 /** The challenge of the day or a random one: what is in it says the line under its name. */
 const isDealt = (mode: ModeDefinition): boolean => mode.id === 'daily' || mode.id === 'random';
-
-function sectionsWith(own: readonly OwnMode[], random: ModeDefinition): readonly Section[] {
-  const mine = [...own].reverse().map((m) => ({ key: ownKey(m.id), mode: ownDefinition(m) }));
-  const daily = dailyMode(today());
-  return [{ id: 'today', name: 'Today', text: 'One challenge for the whole day, and as many others as you like', entries: [{ key: daily.id, mode: daily }, { key: random.id, mode: random }] }, ...LISTED, { id: 'mine', name: 'My modes', text: 'Put together by you', entries: [NEW, ...mine] }];
-}
-
-/** Where the player was last: with the mode that was played or set up. */
-function lastKey(): string {
-  const s = getSettings();
-  const { lastMode, variants } = s.setup;
-  if (lastMode === 'custom') {
-    const own = findOwn(s, variants.custom ?? '');
-    return own ? ownKey(own.id) : NEW.key;
-  }
-  return isMade(lastMode) || LISTED.some((c) => c.entries.some((e) => e.key === lastMode)) ? lastMode : 'marathon';
-}
 
 function Tile(props: { entry: Entry; best: HighScoreEntry | undefined; current: boolean; onLook: () => void; onPick: () => void }): ReactNode {
   const { mode, key } = props.entry;
@@ -163,7 +117,7 @@ export function ModeCards(props: { onPick: (mode: ModeDefinition) => void; onPla
   const random = useSettings((s) => modeNow(s, 'random'));
   const sections = useMemo(() => sectionsWith(own, random), [own, random]);
   const all = sections.flatMap((s) => s.entries);
-  const [focusKey, setFocusKey] = useState(lastKey);
+  const [focusKey, setFocusKey] = useState(() => lastKey(getSettings()));
   const entry = all.find((e) => e.key === focusKey) ?? NEW;
   const { mode } = entry;
   const worldOf = (e: Entry): string => (e.mode ? shell.worldFor(e.mode) : shell.menuStageId());

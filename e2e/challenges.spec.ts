@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openMenu, hooks, restPointer } from './fixtures';
+import { test, expect, openNewMenu, hooks, restPointer } from './fixtures';
 
 const running = (page: Page): Promise<void> => expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 40_000 }).toBe('running');
 
@@ -23,7 +23,7 @@ const dayAgo = (page: Page, back: number): Promise<string> =>
 test.describe('challenges that are dealt', () => {
   test('the one of today is the same in every game of it, and its day is set in the calendar', async ({ page }) => {
     test.setTimeout(150_000);
-    await openMenu(page);
+    await openNewMenu(page);
     const today = await dayAgo(page, 0);
     const lastWeek = await dayAgo(page, 7);
     await page.getByTestId('menu-play').click();
@@ -71,7 +71,7 @@ test.describe('challenges that are dealt', () => {
 
   test('a random one follows from its code, and the next one is a press away', async ({ page }) => {
     test.setTimeout(150_000);
-    await openMenu(page);
+    await openNewMenu(page);
     await page.getByTestId('menu-play').click();
     await page.getByTestId('category-today').click();
     await page.getByTestId('mode-random').focus();

@@ -416,7 +416,7 @@ The request asked for many new modes and what belongs to them, inspired by the v
 | §3. Marathon, Sprint, Ultra, Endless, Time Attack, High Score, Survival, Challenge | Done | `classicModes.ts`, `specialModes.ts`; `modes.test.ts` |
 | §4. Nine power-ups, with energy and cooldowns | Done | Three go along into a game; clears fill the energy (`abilities.ts`); games with power-ups have score tables of their own; `mods.test.ts` ("power-ups"), `loadout.test.ts` |
 | §5. A world for each mode, smooth turns of the well, explosions, light, shake with a switch, a chain that grows, sounds, a close for every game | Done / Manual check | `modeWorlds.ts`, `BoardView.ts`, `modeSounds.ts`, `ending.ts`. Explosions are white blocks and dust, as a clear is; the shake of special events has its own switch (Camera), and a landing still shakes nothing. Nobody has listened to the sounds yet |
-| §6. The mode screen: categories, cards, a preview that plays, words, difficulty, duration, best score, settings, Play | Done | `src/ui/modes/`; the preview is the real engine in a small well (`src/ui/preview/`); `e2e/modes.spec.ts`, `modeFacts.test.ts` |
+| §6. The mode screen: categories, cards, a preview that plays, words, difficulty, duration, best score, settings, Play | Done | One of the two styles of menus (Settings → Interface → Menu style), and not the one a player begins with; see the request of 2026-12-31 below. `src/ui/modes/`; the preview is the real engine in a small well (`src/ui/preview/`); `e2e/modes.spec.ts`, `modeFacts.test.ts` |
 | §7. Modes of one's own: 27 modifiers with strengths, well, pieces, speed, goal, time, power-ups, world and look; saved, changed, played again | Done | `src/ui/modes/maker/`, `recipe.ts`, `made.ts`, `ownModes.ts`; `e2e/own-modes.spec.ts`, `recipe.test.ts`, `ownModes.test.ts` |
 | §8. Levels and points, 70 achievements, extras to earn, score tables for each mode, the daily and random challenges, statistics | Done | `src/progress/`, `src/ui/progress/`, `deal.ts`; `e2e/progress.spec.ts`, `e2e/challenges.spec.ts` and the tests beside the modules. Only the 18 new extras (ten block designs, eight sets of colours) are earned, and Settings → Interface opens those as well: worlds, modes and older blocks stay open |
 | §9. Keyboard, mouse, controller, touch | Done / Manual check | Gestures, buttons for the thumbs, or both (Settings → Touch); `e2e/touch.spec.ts`. Tried in Chrome's emulation of phones and tablets, not on a real one |
@@ -424,6 +424,14 @@ The request asked for many new modes and what belongs to them, inspired by the v
 | §9. Switches for animations, shake and sounds | Done | Menu animations (Interface), Shake on special events (Camera), Reduced motion (Accessibility), volumes (Audio) |
 | §9. New modes are easy to add | Done | One entry in a list, a sign and an achievement; the tests say what is missing (GAME_MODES.md, section 3) |
 | The modes in VR (extra) | Done / Manual check | "Other modes" in the headset's menu, and what they have to say beside the well (`modeWords.ts`); `e2e/vr.spec.ts`, in the emulated headset only |
+
+## Menus as they were, and the new ones by choice (the owner's request of 2026-12-31)
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Play lists Marathon, Sprint, Ultra, Zen and Practice as before, and "Modes", which leads to the other modes | Done | `src/ui/classic/Play.tsx`; `sections.test.ts` (no mode is missing, none stands twice), `e2e/classic-menus.spec.ts`; `e2e/every-mode.spec.ts` goes through these lists into every mode |
+| The other screens look as before too | Done | Home, set-up, results and high scores as they were; the pages that came with the modes (challenges, modes of one's own, power-ups, progress) in the same plain rows: `src/ui/classic/`, `classic.css`; `e2e/classic-menus.spec.ts`, also on a phone held upright and sideways |
+| The new design by a setting, off by default | Done | Settings → Interface → Menu style (`interface.menuStyle`, also for saves from before); `storage.test.ts`, `e2e/classic-menus.spec.ts` ("one row in the settings") |
 
 ## Known limitations
 

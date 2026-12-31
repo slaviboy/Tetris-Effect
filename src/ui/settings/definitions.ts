@@ -81,6 +81,17 @@ export const INTERFACE_TAB: TabDef = {
   inGame: true,
   resets: ['interface'],
   rows: [
+    {
+      kind: 'choice',
+      section: 'interface',
+      key: 'menuStyle',
+      label: 'Menu style',
+      description: 'Classic: plain lists. New: every mode is a card that plays itself, and the pages before and after a game show more. All modes are in both.',
+      options: [
+        { value: 'classic', label: 'Classic' },
+        { value: 'new', label: 'New' },
+      ],
+    },
     { kind: 'choice', section: 'interface', key: 'colors', label: 'Colours', description: 'For the menus and what stands beside the well. More of them are earned by playing.', options: COLOR_SETS.map((s) => ({ value: s.id, label: s.name })), extras: 'colors' },
     { kind: 'toggle', section: 'interface', key: 'allExtras', label: 'Open all extras', description: 'Block designs and colours that are earned by playing are all there at once.' },
     { kind: 'slider', section: 'interface', key: 'hudScale', label: 'HUD size', min: 0.75, max: 1.5, step: 0.05, format: percent },

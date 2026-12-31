@@ -25,6 +25,21 @@ export async function openMenu(page: Page, query = ''): Promise<void> {
   await expect(page.getByTestId('main-menu')).toBeVisible();
 }
 
+/** Loads the app like `openMenu`, with the new menus (Settings, Interface, Menu style): a card for every mode. */
+export async function openNewMenu(page: Page): Promise<void> {
+  await openMenu(page);
+  await chooseMenus(page, 'new');
+}
+
+/** Puts on one of the two styles of menus, and saves it at once: a page that is loaded again begins with it. */
+export async function chooseMenus(page: Page, menuStyle: 'classic' | 'new'): Promise<void> {
+  await page.evaluate((style) => {
+    const { __GAME__: h } = window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void; shell: { flushSettings(): void } } };
+    h.updateSection('interface', { menuStyle: style });
+    h.shell.flushSettings();
+  }, menuStyle);
+}
+
 /**
  * The worlds themselves behind the menus instead of their pictures (Settings, Interface): for tests
  * that look at a world without a game. Under a picture none is built.

@@ -244,8 +244,9 @@ try {
     }
   }
 
-  if (['main-menu', 'worlds', 'modes', 'mode-maker', 'progress'].some(wanted)) {
+  if (['main-menu', 'worlds', 'modes', 'modes-new', 'mode-maker', 'progress'].some(wanted)) {
     const { page, live } = await enter('northern-lights', null, false);
+    const style = (menuStyle: 'classic' | 'new'): Promise<void> => page.evaluate((s) => (window as unknown as Page).__GAME__.updateSection('interface', { menuStyle: s }), menuStyle);
     const save = (name: string): Promise<Buffer | null> => (wanted(name) ? page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 }) : Promise.resolve(null));
     const picture = (): Promise<void> => page.waitForFunction(() => document.querySelectorAll('.world-backdrop img').length === 1).then(() => page.waitForTimeout(400));
     // The mouse would choose an entry by where it happens to be.
@@ -253,13 +254,25 @@ try {
     await page.getByTestId('menu-play').focus();
     await picture();
     await save('main-menu');
-    // The well beside a mode plays, and shows what the mode is about after a while.
+    // The new menus: the well beside a mode plays, and shows what the mode is about after a while.
+    await style('new');
     await page.getByTestId('menu-play').click();
     await page.mouse.move(4, 4);
     await page.getByTestId('mode-gravityFlip').focus();
     await picture();
     await live(9);
+    await save('modes-new');
+    await page.keyboard.press('Escape');
+    // The classic ones, which a player begins with.
+    await style('classic');
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId('mode-more').click();
+    await page.getByRole('tab', { name: 'Chaos', exact: true }).click();
+    await page.mouse.move(4, 4);
+    await page.getByTestId('mode-gravityFlip').focus();
+    await picture();
     await save('modes');
+    await page.keyboard.press('Escape');
     await page.getByTestId('mode-marathon').click();
     await page.getByTestId('setup-world').click();
     await page.mouse.move(4, 4);
@@ -268,16 +281,17 @@ try {
     await picture();
     await save('worlds');
     for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
-    // A mode of the player's own: the well turns over while a flood of rows comes up.
+    // A mode of the player's own: the well stands on its head while rows come up.
     await page.getByTestId('menu-play').click();
+    await page.getByTestId('mode-more').click();
+    await page.getByRole('tab', { name: 'My modes', exact: true }).click();
     await page.getByTestId('mode-new').click();
+    await page.getByTestId('mod-gravityFlip').click();
     await page.getByTestId('mod-upsideDown').click();
-    await page.getByTestId('mod-garbage').click();
     await page.mouse.move(4, 4);
     await picture();
-    await live(7);
     await save('mode-maker');
-    for (let i = 0; i < 2; i++) await page.keyboard.press('Escape');
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
     await page.clock.setFixedTime(TODAY);
     await page.evaluate((player) => {
       const { progressStore } = (window as unknown as Page).__GAME__;

@@ -1,8 +1,8 @@
-import { buildModeRules, MODES } from '../src/game/modes/modes';
+import { buildModeRules, MODE_CATEGORIES, MODES } from '../src/game/modes/modes';
 import { test, expect, openMenu, hooks } from './fixtures';
 
 /**
- * Every mode of the list in the real game: from its card on the mode screen, in the world it is at
+ * Every mode of the list in the real game: from its entry in the menus, in the world it is at
  * home in, with the keys to its end and into the statistics. A picture of each, with everything
  * around the well, is left in test-results/modes/. What the rules of a mode do is tested without a
  * browser (src/game); here it is about the way there and back. Voyage has tests of its own.
@@ -12,10 +12,16 @@ const PIECES = 26;
 const DROPS = 48;
 
 for (const mode of MODES.filter((m) => m.id !== 'voyage')) {
-  test(`${mode.name}: from its card to its result`, async ({ page }) => {
+  test(`${mode.name}: from the menu to its result`, async ({ page }) => {
     await openMenu(page);
     await page.getByTestId('menu-play').click();
-    await page.getByTestId(`mode-${mode.id}`).click();
+    const entry = page.getByTestId(`mode-${mode.id}`);
+    await expect(page.getByTestId('mode-more')).toBeVisible();
+    if ((await entry.count()) === 0) {
+      await page.getByTestId('mode-more').click();
+      await page.getByRole('tab', { name: MODE_CATEGORIES.find((c) => c.id === mode.category)?.name ?? '', exact: true }).click();
+    }
+    await entry.click();
     await expect(page.getByTestId('mode-setup').locator('h1, h2').first()).toHaveText(mode.name);
     await page.getByTestId('setup-start').click();
     await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 60_000 }).toBe('running');

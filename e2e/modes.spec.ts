@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openMenu, hooks, restPointer } from './fixtures';
+import { test, expect, openNewMenu, hooks, restPointer } from './fixtures';
 
 interface Setup {
   readonly lastMode: string;
@@ -26,7 +26,7 @@ const picture = (page: Page): Promise<number> =>
 
 test.describe('the mode screen', () => {
   test('every mode stands under its category, and the one in focus says what it is and plays itself', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await page.getByTestId('menu-play').click();
     await restPointer(page);
     await expect(page.getByTestId('mode-marathon')).toBeFocused();
@@ -63,7 +63,7 @@ test.describe('the mode screen', () => {
   });
 
   test('a mode keeps its settings, plays with them, and starts at once the next time', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-jelly').click();
     await expect(page.getByTestId('setup-start')).toBeFocused();
@@ -103,7 +103,7 @@ test.describe('the mode screen', () => {
   });
 
   test('a world picked for a mode is its own: the others keep theirs', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     const chosen = (await setup(page)).stageId;
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-bomb').click();
@@ -131,7 +131,7 @@ test.describe('the mode screen', () => {
   });
 
   test('without movement in the menus the well is a still picture', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: unknown): void } }).__GAME__.updateSection('interface', { menuAnimations: false }));
     await page.getByTestId('menu-play').click();
     await page.getByTestId('mode-bomb').click();

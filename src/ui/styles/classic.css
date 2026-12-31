@@ -1,0 +1,247 @@
+/* The classic menus: plain lists over the picture of the world. Most of them is in app.css; here is what
+   the pages that came with the game modes need to look like the ones that were there before. */
+
+/* The unit of the parts they share with the new menus. */
+.classic {
+  --u: clamp(0.78px, calc(100vh / 1080), 2.8px);
+}
+
+.setup-best {
+  color: var(--haze);
+  margin: 4px 0;
+  max-width: 50ch;
+  line-height: 1.5;
+}
+
+.setup-best strong {
+  color: var(--starlight);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.classic .setup-desc strong,
+.classic .menu-note strong {
+  color: var(--starlight);
+  font-weight: 600;
+}
+
+.classic .setup-world-row {
+  gap: 8px 24px;
+  padding: 0;
+}
+
+.classic-parts {
+  margin-bottom: 10px;
+}
+
+/* What is long moves between the title and what stands under it: the modes under their tabs, the rows of
+   a page before a game over its Start. (Fingers move a whole set-up page, whose Start stands below.) */
+.more-modes,
+.classic-setup {
+  --inset: calc(var(--rail-x) + clamp(28px, 2.4vw, 48px));
+}
+
+[data-device='touch'] .more-modes {
+  --inset: var(--gutter);
+}
+
+:is(.more-modes, .classic-setup) .menu-column {
+  overflow: hidden;
+}
+
+:is(.more-modes, .classic-setup) .menu-header {
+  flex: none;
+}
+
+/* In a small window the rows need more than their share of it. */
+[data-device]:not([data-device='touch']) .classic-setup {
+  grid-template-columns: minmax(500px, 40%) 1fr;
+}
+
+.more-modes .menu-body,
+[data-device]:not([data-device='touch']) .classic-setup .menu-body {
+  min-height: 0;
+}
+
+[data-device='touch'] .menu-screen.more-modes:not(.results-screen) .menu-body {
+  padding-bottom: 0;
+  overflow: hidden;
+  mask-image: none;
+}
+
+[data-device] .more-modes .classic-page {
+  flex: 0 1 auto;
+}
+
+.more-modes .classic-page,
+[data-device]:not([data-device='touch']) .classic-setup .setup-rows {
+  min-height: 0;
+  /* Out to the edge of the window: the light beside the list and the frame of a row stand there. */
+  margin-left: calc(-1 * var(--inset));
+  padding: 4px 0 22px var(--inset);
+  overflow: hidden auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(0deg, transparent, #000 22px);
+}
+
+.classic-setup :is(.setup-rows > *, .setup-actions) {
+  flex: none;
+}
+
+/* A page under tabs: its rows scroll, the tabs stay. */
+.settings-panel .classic-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.settings-panel .menu-note {
+  max-width: 64ch;
+}
+
+.classic-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: clamp(14px, 2.4vh, 28px);
+}
+
+.classic-ideas .menu-note {
+  flex: 1 0 100%;
+}
+
+/* Also on a phone its value stands beside its name. */
+.setting-row.value-row:not([role='switch']) {
+  flex-direction: row;
+  align-items: center;
+}
+
+.row-value {
+  flex: none;
+  color: var(--haze);
+  font-variant-numeric: tabular-nums;
+}
+
+.setting-row:focus .row-value {
+  color: var(--starlight);
+}
+
+/* Which pieces come: a row like the others, with the pieces in the place of what is chosen. */
+.classic .piece-row {
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 10px 0;
+}
+
+.classic .piece-row .segment-label {
+  width: auto;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* The code of a challenge. */
+.classic .code-row {
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-left: -14px;
+  padding: 10px 14px;
+}
+
+.classic .code-row .segment-label {
+  width: auto;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+.classic .code-row .segment-desc {
+  flex: 1 0 100%;
+  color: var(--haze);
+  font-size: 14px;
+}
+
+/* An extra: its picture, its name, and what it takes. */
+.extra-card {
+  margin-bottom: 10px;
+}
+
+.extra-card .extra-picture {
+  display: block;
+  aspect-ratio: 16 / 9;
+}
+
+.classic .score-table.is-dealt li {
+  grid-template-columns: minmax(96px, auto) minmax(96px, 0.8fr) 1fr 1.4fr auto;
+}
+
+.more-modes .menu-item-desc {
+  text-wrap: pretty;
+}
+
+/* Fingers have no focus that would tell what a mode is before it is chosen. */
+[data-device='touch'] .more-modes .menu-item-desc {
+  display: block;
+}
+
+.extra-card.is-unavailable .world-card-meta {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* A narrow window: a run stands in two lines, its result over what else there is to say about it. */
+@media (max-width: 640px) {
+  .classic .score-table li,
+  .classic .score-table.is-dealt li {
+    grid-template-columns: minmax(26px, auto) minmax(0, 1fr) auto;
+    gap: 2px 12px;
+  }
+
+  .classic .score-table .secondary {
+    grid-column: 2;
+  }
+
+  .classic .score-table .btn {
+    grid-area: 1 / 3 / 4;
+  }
+
+  .classic .score-table.is-dealt .rank {
+    grid-column: 1 / 3;
+  }
+
+  .classic .score-table.is-dealt :is(.primary, .secondary) {
+    grid-column: 1 / 3;
+  }
+}
+
+/* A phone on its side: every line counts. */
+@media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
+  /* The name of the mode stands in the field for it already. */
+  .classic .settings-panel:has(.level-name-row) .menu-header {
+    display: none;
+  }
+
+  .classic .settings-panel .setup-actions {
+    margin-top: 0;
+  }
+
+  .classic .settings-panel .btn-primary {
+    padding-block: 7px 8px;
+    font-size: 17px;
+  }
+
+  /* Here the words reach further to the right. */
+  [data-device='touch'] .classic .menu-scrim {
+    background: linear-gradient(90deg, rgba(var(--night-rgb), 0.92) 0%, rgba(var(--night-rgb), 0.8) 50%, rgba(var(--night-rgb), 0.2) 78%, transparent 90%);
+  }
+
+  /* All of Play at once, in two columns. */
+  [data-device='touch'] .play-list .menu-list {
+    display: grid;
+    grid: repeat(3, auto) / auto-flow max-content;
+    column-gap: 64px;
+  }
+
+  [data-device='touch'] .play-list .menu-item-desc {
+    display: none;
+  }
+}

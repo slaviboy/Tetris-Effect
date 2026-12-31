@@ -1,33 +1,21 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { goBack, navigate } from '../../app/stores';
-import { modeOf, rulesLabel } from '../../app/modes';
-import { isMade, type ModeDefinition } from '../../game/modes/modes';
+import { modeOf } from '../../app/modes';
+import type { ModeDefinition } from '../../game/modes/modes';
 import { recipeName } from '../../game/modes/recipe';
-import { getCampaign, getStage } from '../../stages/registry';
+import { getStage } from '../../stages/registry';
 import type { HighScoreEntry } from '../../storage/repositories';
 import { SegmentRow } from '../components/controls';
 import { formatDate } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
 import { Emblem } from '../modes/Emblem';
-import { lastPlayed, resultText, scoredModes, variantOfRun, type ScoreTable } from '../modes/modeFacts';
+import { resultText, scoredModes, tableLabel, variantOfRun, type ScoreTable } from '../modes/modeFacts';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
 import { REST_MS, toneOf, useRested } from './cards';
 import { KeyCap } from './MenuScreen';
 import { usePicture } from './WorldBackdrop';
-
-/** What a score table is called: how its games were set up, and for a Voyage where it set out. */
-function tableLabel(mode: ModeDefinition, table: ScoreTable): string {
-  const { variantId } = table;
-  if (mode.id === 'daily') return 'The best run of every day';
-  if (mode.id === 'random') return 'The best run of every code';
-  // A mode of the player's own whose rules have changed since: its old tables go by when they were played.
-  if (isMade(mode.id) && variantId !== mode.defaultVariant) return `Rules until ${formatDate(lastPlayed(table))}`;
-  const [, areaId] = variantId.split('@');
-  const area = areaId ? getCampaign('voyage').campaign?.areas.find((a) => a.id === areaId) : undefined;
-  return `${area ? `${area.name}, ` : ''}${rulesLabel(mode, variantId)}`;
-}
 
 function Runs(props: { mode: ModeDefinition; table: ScoreTable }): ReactNode {
   // Days and codes stand under each other, each with its own challenge.
@@ -56,7 +44,7 @@ function Runs(props: { mode: ModeDefinition; table: ScoreTable }): ReactNode {
 }
 
 /** The best ten runs of every mode, and within a mode of every way it was set up. */
-export function HighScoresScreen(): ReactNode {
+export function HighScoreCards(): ReactNode {
   const [all, setAll] = useState<readonly HighScoreEntry[] | null>(null);
   useEffect(() => {
     let here = true;

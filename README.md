@@ -30,10 +30,11 @@ Some of the modes, and what goes with them:
 
 | | |
 |---|---|
-| ![The mode screen: a card for each mode, and beside them a well in which the mode in focus plays itself](docs/screenshots/modes.jpg)<br>Choosing a mode | ![Bomb: four rows clear, and the three bombs in them take a round, a cross and a square of blocks along](docs/screenshots/mode-bomb.jpg)<br>Bomb |
+| ![The page Modes: a plain list in tabs, and under the mode in focus what it is, how hard and how long](docs/screenshots/modes.jpg)<br>Choosing a mode | ![The same with the new menus: a card for each mode, and beside them a well in which the mode in focus plays itself](docs/screenshots/modes-new.jpg)<br>The same with the new menus |
 | ![Gravity Flip: the stack has fallen to the top of the well, and pieces rise to it from below](docs/screenshots/mode-gravityFlip.jpg)<br>Gravity Flip | ![Darkness: only a small light around the falling piece shows the stack](docs/screenshots/mode-darkness.jpg)<br>Darkness |
 | ![Purification: infected blocks glow green at the bottom of the stack, and beside the well stands when the infection spreads](docs/screenshots/mode-purification.jpg)<br>Purification | ![Mystery: a surprise makes every piece twice as large, and beside the well stands which one it is and how long it lasts](docs/screenshots/mode-mystery.jpg)<br>Mystery |
-| ![Making a mode: modifiers to switch on, and beside them the well that plays what has been put together](docs/screenshots/mode-maker.jpg)<br>Making a mode | ![The progress screen: level, goals for today and what is nearest](docs/screenshots/progress.jpg)<br>Progress |
+| ![Bomb: four rows clear, and the three bombs in them take a round, a cross and a square of blocks along](docs/screenshots/mode-bomb.jpg)<br>Bomb | ![Making a mode: a row for each of the modifiers, off or as strong as you like](docs/screenshots/mode-maker.jpg)<br>Making a mode |
+| ![The progress screen: level, goals for today and what is nearest](docs/screenshots/progress.jpg)<br>Progress | |
 
 <img src="docs/screenshots/phone-marathon.jpg" width="240" alt="The game on a phone held upright, with the next pieces in a row above the well"> The same game on a phone.
 
@@ -107,7 +108,9 @@ To run one test file: `npx vitest run src/game/core/engine.test.ts`, or `npx pla
 
 ## Modes
 
-**Play** in the main menu shows a card for every mode, in tabs, and beside the cards a well in which the mode in focus plays itself. Every mode has a world it is at home in and settings of its own, such as its length, the speed, power-ups or which way the keys go in a well that is turned. The world can be swapped for any other. Each combination of settings has its own high scores, with replays.
+**Play** in the main menu lists Marathon, Sprint, Ultra, Zen and Practice, and its last entry, **Modes**, leads to all the others, in tabs. **Settings → Interface → Menu style** puts on the new menus instead: a card for every mode, a well beside the cards in which the mode in focus plays itself, and more to see before and after a game. Everything is in both.
+
+Every mode has a world it is at home in and settings of its own, such as its length, the speed, power-ups or which way the keys go in a well that is turned. The world can be swapped for any other. Each combination of settings has its own high scores, with replays.
 
 | Tab | Modes |
 |---|---|
@@ -119,7 +122,7 @@ To run one test file: `npx vitest run src/game/core/engine.test.ts`, or `npx pla
 | Chaos | **Mystery** (a surprise every few pieces), **Upside-Down**, **Mirror**, **Gravity Flip**, **Bomb**, **Double Trouble** (two pieces at once) |
 | Experimental | **Invisible**, **Darkness**, **Giant**, **Tiny**, **Earthquake**, **Slippery**, **Sticky**, **Speed Burst**, **Rotating Board**, **Randomizer**, **Reverse Queue**, **Chain Reaction**, **Unstable Stack** |
 
-**Modes of your own:** choose any of 27 modifiers and how strong each of them is, the size of the well, the pieces that come, the speed, the goal or time limit, the power-ups, the world and the blocks. The well beside it plays what you have so far. They are saved with your settings and have their own high scores.
+**Modes of your own:** choose any of 27 modifiers and how strong each of them is, the size of the well, the pieces that come, the speed, the goal or time limit, the power-ups, the world and the blocks. With the new menus, a well beside it plays what you have so far. They are saved with your settings and have their own high scores.
 
 **Power-ups:** a mode that has them takes three of nine along: slow motion, freeze, bomb, line cleaner, shuffle, gravity control, shield, double points and clear screen. Clearing lines fills the energy that they cost, and each needs a while before it can be used again. Games with power-ups have score tables of their own.
 

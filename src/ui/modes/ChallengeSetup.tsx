@@ -98,7 +98,7 @@ function Calendar(props: { chosen: string; onDay: (day: string) => void }): Reac
 }
 
 /** A code that somebody passed on, or the one of this challenge to pass on. */
-function CodeField(props: { code: string; onCode: (code: string) => void }): ReactNode {
+export function CodeField(props: { code: string; onCode: (code: string) => void }): ReactNode {
   const [text, setText] = useState<string | null>(null);
   return (
     <label className="segment-row code-row">
@@ -127,7 +127,7 @@ function CodeField(props: { code: string; onCode: (code: string) => void }): Rea
   );
 }
 
-const HOW_HARD = [{ value: '0', label: 'Any' }, ...DIFFICULTY.map((label, i) => ({ value: String(i + 1), label }))] as { value: '0' | '1' | '2' | '3' | '4' | '5'; label: string }[];
+export const HOW_HARD = [{ value: '0', label: 'Any' }, ...DIFFICULTY.map((label, i) => ({ value: String(i + 1), label }))] as { value: '0' | '1' | '2' | '3' | '4' | '5'; label: string }[];
 
 /** The page of a challenge that was dealt: what is in it, and which one to play: another day, or another code. */
 export function ChallengeSetup(props: { modeId: 'daily' | 'random'; onStart: () => void }): ReactNode {

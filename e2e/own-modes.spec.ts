@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test, expect, openMenu, hooks, autoplay, restPointer } from './fixtures';
+import { test, expect, openNewMenu, hooks, autoplay, restPointer } from './fixtures';
 
 interface Own {
   readonly id: string;
@@ -19,7 +19,7 @@ async function openMine(page: Page): Promise<void> {
 test.describe('modes the player makes', () => {
   test('one is put together, saved, played to its end, replayed and deleted', async ({ page }) => {
     test.setTimeout(150_000);
-    await openMenu(page);
+    await openNewMenu(page);
     await openMine(page);
     await page.getByTestId('idea-0').click();
     await expect(page.getByTestId('mode-maker')).toBeVisible();
@@ -101,7 +101,7 @@ test.describe('modes the player makes', () => {
   });
 
   test('with the keys alone, and one that stays empty is not kept', async ({ page }) => {
-    await openMenu(page);
+    await openNewMenu(page);
     await openMine(page);
     await expect(page.getByTestId('mode-new')).toBeFocused();
     await page.keyboard.press('Enter');

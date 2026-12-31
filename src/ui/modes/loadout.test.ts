@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { AbilityId } from '../../game/mods/abilities';
-import { pickAbility, type Loadout } from './loadout';
+import { pickAbility, withPower, type Loadout } from './loadout';
 
 const picks = (from: readonly AbilityId[], ...ids: readonly AbilityId[]): readonly AbilityId[] => ids.reduce<Loadout>((l, id) => pickAbility(l, id), { ids: from, turn: 0 }).ids;
 
@@ -18,5 +18,12 @@ describe('choosing the power-ups that go along', () => {
 
   it('one always stays', () => {
     expect(picks(['slow'], 'slow')).toEqual(['slow']);
+  });
+
+  it('in a list each place takes another one, a new one goes behind them, and a gap closes', () => {
+    expect(withPower(['slow', 'bomb'], 0, 'shield')).toEqual(['shield', 'bomb']);
+    expect(withPower(['slow', 'bomb'], 2, 'shield')).toEqual(['slow', 'bomb', 'shield']);
+    expect(withPower(['slow', 'bomb', 'shield'], 1, null)).toEqual(['slow', 'shield']);
+    expect(withPower(['slow'], 1, null)).toEqual(['slow']);
   });
 });

@@ -1,12 +1,8 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
-import { shell } from '../../../app/GameShell';
-import { changeOwn, chosenOwn, dropOwn, isBlank, ownDefinition } from '../../../app/ownModes';
-import { goBack, toast } from '../../../app/stores';
-import { highScoreKey } from '../../../game/modes/modes';
-import { recipeName, type Recipe } from '../../../game/modes/recipe';
+import { useLayoutEffect, type ReactNode } from 'react';
+import { changeOwn, chosenOwn } from '../../../app/ownModes';
+import { recipeName } from '../../../game/modes/recipe';
 import type { OwnMode } from '../../../settings/schema';
 import { useSettings } from '../../../settings/store';
-import { getStage } from '../../../stages/registry';
 import { useConfirmBackLabels, useTabLabels } from '../../hints';
 import { Icon, toneOf, useRested, useTabInView } from '../../menus/cards';
 import { KeyCap } from '../../menus/MenuScreen';
@@ -15,25 +11,13 @@ import { hoverFocus } from '../../navigation/hoverFocus';
 import { leaveFieldWithArrows } from '../../navigation/leaveField';
 import { useNavScope } from '../../navigation/useNavScope';
 import { Emblem } from '../Emblem';
-import { areRead, ModeFacts, useBests } from '../Facts';
+import { ModeFacts } from '../Facts';
 import { ModeShow } from '../ModeShow';
 import { Happenings, Looks, PowerUps, SpeedAndGoal, WellAndPieces } from './panels';
-
-const TABS = [
-  { id: 'mods', name: 'What happens' },
-  { id: 'well', name: 'Well and pieces' },
-  { id: 'speed', name: 'Speed and goal' },
-  { id: 'power', name: 'Power-ups' },
-  { id: 'look', name: 'World and look' },
-] as const;
-
-type TabId = (typeof TABS)[number]['id'];
+import { MAKER_TABS, useMaker, type MakerTab } from './useMaker';
 
 /** So long a choice has to stand before the mode begins to play itself anew. */
 const REPLAY_MS = 260;
-
-/** The page that was open last, for whoever comes back from choosing a world. */
-let last: { readonly own: string; readonly tab: TabId } = { own: '', tab: 'mods' };
 
 /** The page where the player puts a mode of their own together. Every choice is saved at once, and the mode plays itself beside it. */
 export function ModeMaker(props: { onStart: () => void }): ReactNode {
@@ -64,36 +48,13 @@ function NameField(props: { value: string; standing: string; onChange: (name: st
 function Maker(props: { own: OwnMode; onStart: () => void }): ReactNode {
   const { own } = props;
   const { recipe } = own;
-  const mode = ownDefinition(own);
-  const variantId = mode.defaultVariant;
-  const world = getStage(shell.worldFor(mode));
-  const bests = useBests();
-  const [tabId, setTabId] = useState<TabId>(last.own === own.id ? last.tab : 'mods');
-  const [asking, setAsking] = useState(false);
+  const { mode, variantId, world, bests, tabId, setTabId, change, leave, asking, setAsking, remove } = useMaker(own);
   const { confirm, back } = useConfirmBackLabels();
   const keys = useTabLabels();
   const shown = useRested(variantId, REPLAY_MS);
   usePicture(world);
 
-  const change = (part: Partial<Recipe>): void => changeOwn(own.id, { recipe: part });
-  const leave = (): void => {
-    // A new mode in which nothing was chosen or played is not worth keeping.
-    if (isBlank(own) && areRead(bests) && !bests.has(highScoreKey(mode.id, variantId))) dropOwn(own.id);
-    goBack();
-  };
-  const remove = (): void => {
-    if (!asking) {
-      setAsking(true);
-      return;
-    }
-    goBack();
-    void shell.deleteOwnMode(own.id);
-    toast(`Deleted ${mode.name}`);
-  };
-  useEffect(() => {
-    last = { own: own.id, tab: tabId };
-  }, [own.id, tabId]);
-  const turn = (by: number): void => setTabId((TABS[(TABS.findIndex((t) => t.id === tabId) + by + TABS.length) % TABS.length] ?? TABS[0]).id);
+  const turn = (by: number): void => setTabId((MAKER_TABS[(MAKER_TABS.findIndex((t) => t.id === tabId) + by + MAKER_TABS.length) % MAKER_TABS.length] ?? MAKER_TABS[0]).id);
   const ref = useNavScope<HTMLDivElement>({ onBack: leave, onTab: turn });
   useTabInView(ref, tabId);
   // Another page begins with its first choice. What was in focus went with the page before.
@@ -103,7 +64,7 @@ function Maker(props: { own: OwnMode; onStart: () => void }): ReactNode {
     first?.focus({ preventScroll: true });
     first?.scrollIntoView({ block: 'nearest' });
   }, [tabId, ref]);
-  const count = { mods: recipe.mods.length, power: recipe.abilities.length } as Readonly<Partial<Record<TabId, number>>>;
+  const count = { mods: recipe.mods.length, power: recipe.abilities.length } as Readonly<Partial<Record<MakerTab, number>>>;
 
   return (
     <div className="cards-screen setup-screen maker-screen" data-nav-scope ref={ref} data-testid="mode-maker" style={toneOf(world)}>
@@ -123,9 +84,9 @@ function Maker(props: { own: OwnMode; onStart: () => void }): ReactNode {
           <nav className="cards-themes" aria-label="What to choose">
             <KeyCap label={keys.prev} />
             <div className="cards-tabs" role="tablist">
-              {TABS.map((t) => (
+              {MAKER_TABS.map((t) => (
                 <button key={t.id} type="button" role="tab" className="cards-tab" aria-selected={t.id === tabId} data-testid={`maker-tab-${t.id}`} onClick={() => setTabId(t.id)}>
-                  {t.name}
+                  {t.label}
                   <span className="cards-tab-count">{count[t.id] || null}</span>
                 </button>
               ))}

@@ -35,7 +35,8 @@ Three things hold for all of it:
 | Drawing: size and turning of the well, signs in blocks, darkness, jelly, explosions | `src/rendering/board/` |
 | Sounds | `src/audio/modeSounds.ts` |
 | Beside the well: tasks, gauges, chances, power-ups, warnings | `src/ui/hud/ModHud.tsx`; words in `src/game/mods/words.ts`, call-outs in `src/app/feedback.ts` |
-| The mode screen, its small signs and moving previews | `src/ui/modes/`, `src/ui/preview/` |
+| The classic menus, which a player begins with: plain lists and rows | `src/ui/classic/`, `src/ui/styles/classic.css`; which mode stands where: `src/ui/modes/sections.ts` |
+| The new menus (Settings, Interface, Menu style): cards, small signs and moving previews | `src/ui/modes/`, `src/ui/preview/` |
 | Points, levels, achievements, extras, goals of the day | `src/progress/` |
 
 ## 3. Adding a mode
@@ -67,7 +68,7 @@ Three things hold for all of it:
 5. **Run the tests.** They tell what is missing: `npx vitest run src/game src/ui src/progress`. If the preview does not
    come to the point of the mode within half a minute, name its moment and a seed in `src/ui/preview/scripts.ts`.
 6. **Look at it in motion.** The first line films the well in a world, played by the built-in player, in about ten
-   seconds (the head of the script lists what else it can do). The second plays the mode in the real game, from its card
+   seconds (the head of the script lists what else it can do). The second plays the mode in the real game, from the menu
    to its result, and leaves a picture with everything around the well in `test-results/modes/`.
 
    ```sh
@@ -75,7 +76,7 @@ Three things hold for all of it:
    npx playwright test e2e/every-mode.spec.ts -g "Landslide"
    ```
 
-Nothing else: the card, the preview, the settings, the score tables, the replays, the statistics and the mode of the day
+Nothing else: its place in both styles of menus, the preview, the settings, the score tables, the replays, the statistics and the mode of the day
 come by themselves.
 
 A setting that changes the rules is a *variant* (what the mode is about) or an *option* (length, speed). Both are part of

@@ -13,6 +13,11 @@ interface NavScopeOptions {
 /** Last focused item per screen (scope test id → item test id), restored when the screen returns. */
 const lastFocus = new Map<string, string>();
 
+/** Lets a screen begin with the item it points at itself: when it is opened for something else than what was left there. */
+export function forgetFocus(...screens: readonly string[]): void {
+  for (const id of screens) lastFocus.delete(id);
+}
+
 function focusInitial(el: HTMLElement): void {
   if (appStore.getState().device === 'touch') {
     // Fingers need no item to start from: only what the screen itself points at. In a text field the focus would open the keyboard of a phone.

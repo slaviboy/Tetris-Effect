@@ -1,9 +1,10 @@
-import { modeOf } from '../../app/modes';
+import { modeOf, rulesLabel } from '../../app/modes';
 import { ownIdOf } from '../../app/ownModes';
 import { isMade, MODES, rankingOf, type ModeDefinition, type ModeId, type Ranking } from '../../game/modes/modes';
 import { isDay } from '../../progress/days';
+import { getCampaign } from '../../stages/registry';
 import { compareEntries, type HighScoreEntry } from '../../storage/repositories';
-import { formatScore, formatTime } from '../format';
+import { formatDate, formatScore, formatTime } from '../format';
 
 /** What a difficulty of 1 to 5 is called. */
 export const DIFFICULTY = ['Easy', 'Light', 'Medium', 'Hard', 'Expert'] as const;
@@ -91,4 +92,16 @@ export function scoredModes(entries: readonly HighScoreEntry[]): readonly Scored
         .sort((a, b) => Number(b.variantId === mode.defaultVariant) - Number(a.variantId === mode.defaultVariant) || lastPlayed(b).localeCompare(lastPlayed(a))),
     }))
     .sort((a, b) => place(a) - place(b) || a.mode.name.localeCompare(b.mode.name));
+}
+
+/** What a score table is called: how its games were set up, and for a Voyage where it set out. */
+export function tableLabel(mode: ModeDefinition, table: ScoreTable): string {
+  const { variantId } = table;
+  if (mode.id === 'daily') return 'The best run of every day';
+  if (mode.id === 'random') return 'The best run of every code';
+  // A mode of the player's own whose rules have changed since: its old tables go by when they were played.
+  if (isMade(mode.id) && variantId !== mode.defaultVariant) return `Rules until ${formatDate(lastPlayed(table))}`;
+  const [, areaId] = variantId.split('@');
+  const area = areaId ? getCampaign('voyage').campaign?.areas.find((a) => a.id === areaId) : undefined;
+  return `${area ? `${area.name}, ` : ''}${rulesLabel(mode, variantId)}`;
 }

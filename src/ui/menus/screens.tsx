@@ -7,14 +7,18 @@ import { dealAnother, modeOf, rulesLabel } from '../../app/modes';
 import { highScoreKey } from '../../game/modes/modes';
 import { tableLimit } from '../../storage/repositories';
 import { MenuItem, MenuList } from '../components/controls';
-import { formatScore, formatTime, piecesPerSecond } from '../format';
+import { formatDuration, formatScore, formatTime, piecesPerSecond } from '../format';
 import { useConfirmBackLabels, useTouch } from '../hints';
+import { useClassic } from '../menuStyle';
 import { ControlHints, MenuScreen } from './MenuScreen';
 import { useNavScope } from '../navigation/useNavScope';
 import { BRAND } from '../../config/branding';
 import { GainsPanel } from '../progress/GainsPanel';
 import { LevelRow } from '../progress/LevelRow';
+import { extrasOf, itemOf } from '../../app/extras';
+import { ACHIEVEMENTS } from '../../progress/achievements';
 import { levelAt } from '../../progress/levels';
+import type { Gains } from '../../progress/record';
 import { toneOf } from './cards';
 import { useLatest } from '../useLatest';
 import { getStage } from '../../stages/registry';
@@ -60,7 +64,9 @@ export function BootScreen(props: { onStart: () => void }): ReactNode {
 
 export function MainMenu(): ReactNode {
   const hints = useHints();
+  const classic = useClassic();
   const xp = useProgress((s) => s.progress.xp);
+  const lifetime = useProgress((s) => s.lifetime);
   const world = useChosenWorld();
   return (
     <MenuScreen testId="main-menu" className="main-menu" footer={<ControlHints hints={hints} />}>
@@ -76,7 +82,13 @@ export function MainMenu(): ReactNode {
         <MenuItem label="Settings" description="Controls, graphics, audio, camera and accessibility." onSelect={() => navigate('settings')} testId="menu-settings" />
         <MenuItem label="Credits" description="Who made what, and the licences of every asset." onSelect={() => navigate('credits')} testId="menu-credits" />
       </MenuList>
-      {xp > 0 ? (
+      {classic ? (
+        lifetime.games > 0 ? (
+          <p className="menu-note" data-testid="menu-played">
+            {lifetime.games} {lifetime.games === 1 ? 'game' : 'games'}, {formatScore(lifetime.lines)} lines and {formatDuration(lifetime.playTimeMs)} played so far
+          </p>
+        ) : null
+      ) : xp > 0 ? (
         <div className="menu-level" style={toneOf(world)} data-testid="menu-level">
           <span>Level {levelAt(xp).level}</span>
           <LevelRow xp={xp} />
@@ -92,7 +104,8 @@ export function LoadingScreen(): ReactNode {
   const loading = useApp((s) => s.loading);
   // The world being entered, until it is there.
   usePicture(loading ? getStage(loading.stageId) : null);
-  const mode = loading?.mode;
+  const classic = useClassic();
+  const mode = classic ? undefined : loading?.mode;
   // One thing worth knowing while there is time to read it; another one with every game.
   const [tip] = useState(() => mode?.tips[Math.floor(Math.random() * mode.tips.length)]);
   return (
@@ -122,8 +135,26 @@ function useWell(): CSSProperties {
   return edge === null ? {} : ({ '--board-edge': `${edge}px`, '--board-top': `${top}px` } as CSSProperties);
 }
 
+/** What a game brought beside its score, for the classic menus: a line, and only when there is something new. */
+function Brought(props: { gains: Gains }): ReactNode {
+  const { from, xp, achievements, extras } = props.gains;
+  const level = levelAt(from + xp).level;
+  const names = (list: readonly string[]): string => list.map((name) => `“${name}”`).join(', ');
+  const said = [
+    ...(level > levelAt(from).level ? [`You are at level ${level} now.`] : []),
+    ...(achievements.length > 0 ? [`${achievements.length === 1 ? 'Achievement' : 'Achievements'}: ${names(ACHIEVEMENTS.filter((a) => achievements.includes(a.id)).map((a) => a.name))}.`] : []),
+    ...(extras.length > 0 ? [`New under Progress: ${names(extrasOf(extras).map((e) => itemOf(e).name))}.`] : []),
+  ];
+  return said.length > 0 ? (
+    <p className="menu-note" data-testid="results-brought">
+      {said.join(' ')}
+    </p>
+  ) : null;
+}
+
 export function ResultsScreen(): ReactNode {
   const r = useApp((s) => s.results);
+  const classic = useClassic();
   const hints = useHints();
   const well = useWell();
   if (!r) return null;
@@ -137,7 +168,7 @@ export function ResultsScreen(): ReactNode {
       title={verdict}
       subtitle={r.voyage ? `Voyage from ${r.voyage.areaName}, ${label}` : `${mode.name}, ${label}`}
       onBack={() => shell.quitToMenu()}
-      className="results-screen"
+      className={`results-screen${classic ? ' classic' : ''}`}
       style={well}
       testId="results-screen"
       // The world stays as the game left it.
@@ -148,7 +179,7 @@ export function ResultsScreen(): ReactNode {
         <span className="results-number" data-testid="results-headline">{headline}</span>
         {r.isPersonalBest ? <span className="results-badge">New personal best</span> : r.rank ? <span className="results-badge quiet">Rank {r.rank} of {tableLimit(highScoreKey(r.modeId, r.variantId))}</span> : null}
       </div>
-      {r.gains ? <GainsPanel gains={r.gains} world={getStage(r.voyage?.lastStageId ?? r.stageId)} /> : null}
+      {r.gains && !classic ? <GainsPanel gains={r.gains} world={getStage(r.voyage?.lastStageId ?? r.stageId)} /> : null}
       <dl className="results-stats">
         {r.voyage ? <div><dt>Worlds cleared</dt><dd data-testid="results-legs">{r.voyage.legsCleared} of {r.voyage.legs}</dd></div> : null}
         <div><dt>Score</dt><dd>{formatScore(r.score)}</dd></div>
@@ -162,11 +193,12 @@ export function ResultsScreen(): ReactNode {
         <div><dt>Back-to-back</dt><dd>{Math.max(0, s.maxBackToBack)}</dd></div>
         <div><dt>Perfect clears</dt><dd>{s.perfectClears}</dd></div>
       </dl>
+      {r.gains && classic ? <Brought gains={r.gains} /> : null}
       <MenuList className="results-actions">
         <MenuItem label="Play again" onSelect={() => shell.restart()} autoFocus testId="results-retry" />
         {r.modeId === 'random' ? <MenuItem label="Deal another" onSelect={another} testId="results-another" /> : null}
         {r.replayId ? <MenuItem label="Watch replay" onSelect={() => void shell.watchReplay(r.replayId as string, r.stageId)} testId="results-replay" /> : null}
-        {r.voyage ? null : <MenuItem label="Another mode" onSelect={() => shell.quitToMenu('modes')} testId="results-modes" />}
+        {r.voyage || classic ? null : <MenuItem label="Another mode" onSelect={() => shell.quitToMenu('modes')} testId="results-modes" />}
         <MenuItem label="Main menu" onSelect={() => shell.quitToMenu()} testId="results-menu" />
       </MenuList>
     </MenuScreen>

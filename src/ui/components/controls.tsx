@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTouch } from '../hints';
+import { useClassic } from '../menuStyle';
 import { useNavAdjust } from '../navigation/useNavScope';
 import { useLatest } from '../useLatest';
 import { hoverFocus } from '../navigation/hoverFocus';
@@ -107,6 +108,16 @@ function RowText(props: RowProps): ReactNode {
       <span className="setting-label">{props.label}</span>
       {props.description ? <span className="setting-desc">{props.description}</span> : null}
     </span>
+  );
+}
+
+/** A row that says how something stands, and leads to where it can be changed. */
+export function ValueRow(props: RowProps & { value: string; onSelect: () => void }): ReactNode {
+  return (
+    <button type="button" className="setting-row value-row" data-focusable data-testid={props.testId} onClick={props.onSelect} onMouseEnter={hoverFocus}>
+      <RowText {...props} />
+      <span className="row-value">{props.value}</span>
+    </button>
   );
 }
 
@@ -271,11 +282,14 @@ function ChoiceStepper<T extends string | number>(props: ChoiceProps<T>): ReactN
 
 /**
  * A row whose choices all stand beside each other: left and right move between them, a press takes the
- * next one, and the pointer picks. For few choices with short names; `ChoiceRow` holds the others.
+ * next one, and the pointer picks. For few choices with short names; `ChoiceRow` holds the others, and
+ * all of them in the classic menus.
  */
-export function SegmentRow<T extends string>(
-  props: RowProps & { value: T; options: readonly { value: T; label: string }[]; onChange: (v: T) => void },
-): ReactNode {
+export function SegmentRow<T extends string>(props: ChoiceProps<T>): ReactNode {
+  return useClassic() ? <ChoiceRow {...props} /> : <Segments {...props} />;
+}
+
+function Segments<T extends string>(props: ChoiceProps<T>): ReactNode {
   const at = Math.max(0, props.options.findIndex((o) => o.value === props.value));
   const take = (i: number): void => {
     const next = props.options[i];

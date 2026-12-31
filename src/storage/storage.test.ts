@@ -25,6 +25,13 @@ describe('settings schema', () => {
     expect(settings.keyboard.hardDrop).toEqual(['Space']);
   });
 
+  it('gives everyone the classic menus until they choose the new ones, in older saves too', () => {
+    expect(defaultSettings().interface.menuStyle).toBe('classic');
+    expect(migrateSettings({ version: 5, interface: { liveWorldPreviews: true } }).settings.interface).toMatchObject({ menuStyle: 'classic', liveWorldPreviews: true });
+    expect(migrateSettings({ interface: { menuStyle: 'baroque' } }).settings.interface.menuStyle).toBe('classic');
+    expect(migrateSettings({ interface: { menuStyle: 'new' } }).settings.interface.menuStyle).toBe('new');
+  });
+
   it('v2 turns camera shake and movement off in older saves, and keeps later choices', () => {
     const old = migrateSettings({ version: 1, camera: { shake: true, movementIntensity: 0.7, fov: 50 } });
     expect(old.migrated).toBe(true);

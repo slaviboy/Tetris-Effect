@@ -15,6 +15,8 @@ export type Screen =
   | 'title'
   | 'main'
   | 'modes'
+  /** In the classic menus: the modes that Play does not list itself. */
+  | 'moreModes'
   | 'setup'
   | 'stages'
   | 'voyage'

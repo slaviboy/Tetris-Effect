@@ -12,3 +12,9 @@ export function pickAbility({ ids, turn }: Loadout, id: AbilityId, least = 1): L
   if (ids.length < ABILITY_SLOTS) return { ids: [...ids, id], turn };
   return { ids: ids.map((x, i) => (i === turn % ABILITY_SLOTS ? id : x)), turn: (turn + 1) % ABILITY_SLOTS };
 }
+
+/** The power-ups with another one in this place, or with none there: then the ones behind it move up. */
+export function withPower(ids: readonly AbilityId[], place: number, id: AbilityId | null): readonly AbilityId[] {
+  if (id === null) return ids.filter((_, i) => i !== place);
+  return place < ids.length ? ids.map((x, i) => (i === place ? id : x)) : [...ids, id];
+}

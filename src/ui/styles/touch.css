@@ -527,7 +527,7 @@ body {
   padding-block: 9px;
 }
 
-[data-device='touch'] :is(.btn, .cards-button, .level-name-input) {
+[data-device='touch'] :is(.btn, .cards-button, .level-name-input, .code-field) {
   min-height: 44px;
 }
 

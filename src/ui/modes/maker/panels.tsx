@@ -10,15 +10,25 @@ import { shapeCells } from '../../../game/pieces/shapes';
 import { getBlockDesign } from '../../../rendering/materials/blockDesigns';
 import type { OwnMode } from '../../../settings/schema';
 import { ChoiceRow, SegmentRow, SliderRow, ToggleRow } from '../../components/controls';
+import { useClassic } from '../../menuStyle';
 import { hoverFocus } from '../../navigation/hoverFocus';
 import { AbilityGrid } from '../AbilityGrid';
 import { ModSign } from '../Emblem';
 import { WorldRow } from '../ModeSetup';
 
-/** The five pages of the mode maker. Each changes a part of the recipe; what no longer fits is put right by `cleanRecipe`. */
-interface PanelProps {
+/** The pages of the mode maker. Each changes a part of the recipe; what no longer fits is put right by `cleanRecipe`. */
+export interface PanelProps {
   readonly recipe: Recipe;
   readonly change: (part: Partial<Recipe>) => void;
+}
+
+/** A page of rows. In the classic menus it is one of the settings. */
+function Rows(props: { children: ReactNode; testId: string }): ReactNode {
+  return (
+    <div className={useClassic() ? 'settings-rows' : 'maker-body setup-rows'} data-testid={props.testId}>
+      {props.children}
+    </div>
+  );
 }
 
 const choices = <T extends string>(all: Readonly<Record<T, string>>): readonly { value: T; label: string }[] => (Object.entries(all) as [T, string][]).map(([value, label]) => ({ value, label }));
@@ -54,6 +64,35 @@ function ModTile(props: { info: ModInfo; strength: number | null; first: boolean
   );
 }
 
+/** Whether modifiers take turns, and whose left is left while the well is turned over: asked only where it matters. */
+export function Turns({ recipe, change }: PanelProps): ReactNode {
+  const turns = takingTurns(recipe).length;
+  return (
+    <>
+      {turns > 1 ? (
+        <SegmentRow
+          label="At a time"
+          description={recipe.atOnce > 0 ? 'They take turns.' : 'All of them, all the time.'}
+          value={String(recipe.atOnce)}
+          options={[{ value: '0', label: 'All' }, ...Array.from({ length: Math.min(5, turns - 1) }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]}
+          onChange={(v) => change({ atOnce: Number(v) })}
+          testId="maker-atonce"
+        />
+      ) : null}
+      {turnsKeys(recipe) ? (
+        <SegmentRow
+          label="Controls"
+          description={recipe.controls === 'screen' ? 'Left is always left on the screen.' : 'The keys turn over with the well.'}
+          value={recipe.controls}
+          options={choices({ screen: 'Normal', board: 'Reversed' })}
+          onChange={(controls) => change({ controls })}
+          testId="maker-controls"
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Every modifier of the catalogue: a press puts it in, further ones make it stronger, the last takes it out. */
 export function Happenings({ recipe, change }: PanelProps): ReactNode {
   const first = recipe.mods[0]?.id ?? MOD_CATALOG[0]?.id;
@@ -61,7 +100,6 @@ export function Happenings({ recipe, change }: PanelProps): ReactNode {
   const info = MOD_CATALOG.find((m) => m.id === shown);
   const strengthOf = (id: ModId): number | null => recipe.mods.find((m) => m.id === id)?.strength ?? null;
   const now = info ? strengthOf(info.id) : null;
-  const turns = takingTurns(recipe).length;
   return (
     <>
       <div className="maker-body" data-testid="maker-mods">
@@ -73,26 +111,7 @@ export function Happenings({ recipe, change }: PanelProps): ReactNode {
             ))}
           </div>
         ))}
-        {turns > 1 ? (
-          <SegmentRow
-            label="At a time"
-            description={recipe.atOnce > 0 ? 'They take turns.' : 'All of them, all the time.'}
-            value={String(recipe.atOnce)}
-            options={[{ value: '0', label: 'All' }, ...Array.from({ length: Math.min(5, turns - 1) }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))]}
-            onChange={(v) => change({ atOnce: Number(v) })}
-            testId="maker-atonce"
-          />
-        ) : null}
-        {turnsKeys(recipe) ? (
-          <SegmentRow
-            label="Controls"
-            description={recipe.controls === 'screen' ? 'Left is always left on the screen.' : 'The keys turn over with the well.'}
-            value={recipe.controls}
-            options={choices({ screen: 'Normal', board: 'Reversed' })}
-            onChange={(controls) => change({ controls })}
-            testId="maker-controls"
-          />
-        ) : null}
+        <Turns recipe={recipe} change={change} />
       </div>
       <p className="maker-note" data-testid="maker-note">
         {info ? (
@@ -167,7 +186,7 @@ export function WellAndPieces({ recipe, change }: PanelProps): ReactNode {
   const height = heightLimits(recipe);
   const twins = hasMod(recipe, 'doubleTrouble');
   return (
-    <div className="maker-body setup-rows" data-testid="maker-well">
+    <Rows testId="maker-well">
       {width.min < width.max ? <SliderRow label="Width" value={recipe.width} {...width} format={(v) => `${v} columns`} onChange={(v) => change({ width: v })} testId="maker-width" /> : null}
       <SliderRow label="Height" value={recipe.height} {...height} format={(v) => `${v} rows`} onChange={(v) => change({ height: v })} testId="maker-height" />
       <PieceRow recipe={recipe} change={change} />
@@ -182,7 +201,7 @@ export function WellAndPieces({ recipe, change }: PanelProps): ReactNode {
         />
       ) : null}
       {twins ? null : <ToggleRow label="Hold" description="Put a piece aside for later." value={recipe.hold} onChange={(hold) => change({ hold })} testId="maker-hold" />}
-    </div>
+    </Rows>
   );
 }
 
@@ -204,7 +223,7 @@ export function SpeedAndGoal({ recipe, change }: PanelProps): ReactNode {
   const { goal, fall } = recipe;
   const clockOnly = hasMod(recipe, 'clockBlocks');
   return (
-    <div className="maker-body setup-rows" data-testid="maker-speed">
+    <Rows testId="maker-speed">
       <SegmentRow
         label="It ends"
         description={clockOnly ? 'Clock blocks need a clock that runs down.' : GOAL_TEXT[goal]}
@@ -242,7 +261,7 @@ export function SpeedAndGoal({ recipe, change }: PanelProps): ReactNode {
         onChange={(settle) => change({ settle })}
         testId="maker-settle"
       />
-    </div>
+    </Rows>
   );
 }
 
@@ -266,7 +285,7 @@ export function Looks({ own, mode }: { readonly own: OwnMode; readonly mode: Mod
   const designs = useBlockDesigns(own.blocks);
   const design = getBlockDesign(own.blocks);
   return (
-    <div className="maker-body setup-rows" data-testid="maker-look">
+    <Rows testId="maker-look">
       <WorldRow mode={mode} />
       <ChoiceRow
         label="Blocks"
@@ -277,6 +296,6 @@ export function Looks({ own, mode }: { readonly own: OwnMode; readonly mode: Mod
         testId="maker-blocks"
       />
       <ToggleRow label="Piece colours" description={own.pieceColors ? 'Each piece has a colour of its own.' : 'All pieces are in the one colour of the world.'} value={own.pieceColors} onChange={(pieceColors) => changeOwn(own.id, { pieceColors })} testId="maker-colors" />
-    </div>
+    </Rows>
   );
 }

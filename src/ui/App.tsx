@@ -11,9 +11,15 @@ import type { ModeDefinition, ModeId } from '../game/modes/modes';
 import type { Recipe } from '../game/modes/recipe';
 import { Hud } from './hud/Hud';
 import { PauseOverlay } from './menus/PauseOverlay';
-import { HighScoresScreen } from './menus/HighScores';
-import { ProgressScreen } from './progress/ProgressScreen';
+import { ClassicHighScores } from './classic/HighScores';
+import { MoreModes, PlayList } from './classic/Play';
+import { ClassicProgress } from './classic/Progress';
+import { ClassicSetup } from './classic/Setup';
+import { useClassic } from './menuStyle';
+import { HighScoreCards } from './menus/HighScores';
+import { ProgressCards } from './progress/ProgressScreen';
 import { BootScreen, CreditsScreen, LoadingScreen, MainMenu, ResultsScreen } from './menus/screens';
+import { forgetFocus } from './navigation/useNavScope';
 import { ChallengeSetup } from './modes/ChallengeSetup';
 import { ModeCards } from './modes/ModeCards';
 import { ModeMaker } from './modes/maker/ModeMaker';
@@ -54,7 +60,7 @@ function Toasts(): ReactNode {
   );
 }
 
-/** The page before a game: each kind of mode has other things to set. */
+/** The page before a game in the new menus: each kind of mode has other things to set. */
 function Setup(props: { modeId: ModeId; onStart: () => void }): ReactNode {
   const { modeId, onStart } = props;
   if (modeId === 'custom') return <ModeMaker onStart={onStart} />;
@@ -70,6 +76,7 @@ export function App(): ReactNode {
   const dashboard = useSettings((s) => s.developer.enabled && s.developer.audioDashboard);
   const colors = useSettings((s) => s.interface.colors);
   const device = useApp((s) => s.device);
+  const classic = useClassic();
   useLayoutEffect(() => {
     for (const [name, value] of Object.entries(colorVars(getColorSet(colors)))) document.documentElement.style.setProperty(name, value);
   }, [colors]);
@@ -94,6 +101,8 @@ export function App(): ReactNode {
   const make = (recipe?: Recipe): void => {
     addOwn(recipe ? { recipe } : {});
     updateSection('setup', { lastMode: 'custom' });
+    // The way back leads to the new one, not to what it was begun with.
+    forgetFocus('more-modes');
     navigate('setup');
   };
   const start = (): void => shell.playMode(lastMode);
@@ -103,15 +112,17 @@ export function App(): ReactNode {
       <WorldBackdrop />
       {screen === 'boot' ? <BootScreen onStart={() => { shell.unlockAudio(); navigate('main', true); }} /> : null}
       {screen === 'main' ? <MainMenu /> : null}
-      {screen === 'modes' ? <ModeCards onPick={setUp} onPlay={play} onMake={make} /> : null}
-      {screen === 'setup' ? <Setup modeId={lastMode} onStart={start} /> : null}
+      {classic && screen === 'modes' ? <PlayList onPick={setUp} /> : null}
+      {classic && screen === 'moreModes' ? <MoreModes onPick={setUp} onMake={make} /> : null}
+      {!classic && (screen === 'modes' || screen === 'moreModes') ? <ModeCards onPick={setUp} onPlay={play} onMake={make} /> : null}
+      {screen === 'setup' ? classic ? <ClassicSetup modeId={lastMode} onStart={start} /> : <Setup modeId={lastMode} onStart={start} /> : null}
       {screen === 'stages' ? <WorldChooser /> : null}
       {screen === 'voyage' ? <VoyageScreen /> : null}
       {screen === 'musicRoom' ? <MusicRoom /> : null}
       {screen === 'loading' ? <LoadingScreen /> : null}
       {screen === 'results' ? <ResultsScreen /> : null}
-      {screen === 'progress' ? <ProgressScreen /> : null}
-      {screen === 'highscores' ? <HighScoresScreen /> : null}
+      {screen === 'progress' ? classic ? <ClassicProgress /> : <ProgressCards /> : null}
+      {screen === 'highscores' ? classic ? <ClassicHighScores /> : <HighScoreCards /> : null}
       {screen === 'settings' ? <SettingsScreen /> : null}
       {screen === 'credits' ? <CreditsScreen /> : null}
       {screen === 'creator' ? <LevelCreatorScreen /> : null}
