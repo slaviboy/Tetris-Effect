@@ -21,7 +21,7 @@ Useful tools:
 - [ ] **ARR** (default 33 ms; 0 = instant): sliding steps are perfectly even. At 0, the piece reaches the wall on the first DAS frame.
 - [ ] **Soft drop** (default 20×; 41 = instant): fast but controllable. A tap moves at least one row. Releasing stops at once.
 - [ ] **Hard drop:** the piece lands, locks, and the sound and impact effect play on the same frame as the key press. They never lag behind.
-- [ ] **Hard drop goes through blocks** (Settings → Gameplay, off by default): with a gap under blocks that the piece fits into, the ghost stands in the gap and the hard drop puts the piece there. A soft drop lands it on top. Where there are several gaps, the one the ghost takes is the one you would have picked.
+- [ ] **Hard drop goes through blocks** (Settings → Gameplay; on in Hexagons and Triangles, elsewhere with "All modes"): with a gap under blocks that the piece fits into, the ghost stands in the gap and the hard drop puts the piece there. A soft drop lands it on top. Where there are several gaps, the one the ghost takes is the one you would have picked.
 - [ ] **Lock delay** (500 ms, up to 15 move/rotate resets): sliding under an overhang or spinning a T at the floor feels possible but not endless. The piece dims as its lock timer runs out ("Lock timer glow").
 - [ ] **Rotation and kicks:** SRS kicks feel familiar. T-spins and I-piece wall kicks behave as expected, and no rotation "teleports" unexpectedly.
 - [ ] **Buffering:** rotate, hold or hard drop pressed during the gap between pieces applies the instant the next piece appears. Both "Buffer" toggles are on by default.
@@ -63,7 +63,7 @@ The modes were played by the built-in player and judged from pictures and film s
 **Play → Hexagons** and **Play → Triangles**, in any level.
 
 - [ ] **The look:** the blocks are the level's own in another shape, and the frame belongs to them. Try your favourite levels.
-- [ ] **Three rows of triangles at once** set off what four rows do elsewhere: the level's great moment and the big chord.
+- [ ] **A line of triangles** (`<><><><>`) clears on its own. What lay above keeps its shape and comes down by half a triangle, and the floor folds over to fit it. It is clear at a glance what has happened, and the next piece is easy to place.
 - [ ] **Reading the well:** it is clear at once where a piece fits, what a row is and how far it is filled.
 - [ ] **Turning and moving:** a sixth of a turn at a time feels natural, and a piece never goes another way than expected.
 - [ ] **How hard they are:** the pieces, the size of the well and the speed make a good game of five to ten minutes.

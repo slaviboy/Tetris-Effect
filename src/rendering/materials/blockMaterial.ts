@@ -37,7 +37,7 @@ import {
   vec4,
 } from 'three/tsl';
 import { FREE_FALL } from '../../config/timing';
-import type { GridKind } from '../../game/grid/lattice';
+import { CELL_HEIGHT, COLUMN, type GridKind } from '../../game/grid/lattice';
 import { frameUniforms, type FloatUniform } from '../shaders/uniforms';
 import type { BlockMaterialPreset } from './blockPresets';
 import { APOTHEM, cubeShape, prismShape } from './blockShape';
@@ -64,9 +64,10 @@ const TURNED_BIT = 15;
 /**
  * The same for the blocks of a lattice: a bit for the neighbour behind each of its up to six sides
  * (in the order of `besideOf`), and whether it is turned half round (a triangle that points to the left).
+ * They never come from the side; `turns` says that a triangle turns round on its way.
  */
-export function packShape(beside: number, turned: boolean, mark = 0, falls = false): number {
-  return packState(beside & 15, mark, 0, falls) + (beside >> 4) * 2 ** MORE_NEIGHBOURS + (turned ? 2 ** TURNED_BIT : 0);
+export function packShape(beside: number, turned: boolean, mark = 0, falls = false, turns = false): number {
+  return packState(beside & 15, mark, turns ? 1 : 0, falls) + (beside >> 4) * 2 ** MORE_NEIGHBOURS + (turned ? 2 ** TURNED_BIT : 0);
 }
 
 const HALF = 0.47;
@@ -115,6 +116,22 @@ function stackToneAt(cellCentre: V3, seenY: F, t: F, hueDrift: F): { hueTurn: F;
       .mul(clamp(phase.div(4.5), 0, 1));
   const hueTurn = mix(field(tone.z as unknown as F), field(tone.w as unknown as F), toneBlend).mul(hueDrift);
   return { hueTurn: hueTurn as unknown as F, toneFront: toneFront as unknown as F };
+}
+
+/** From the middle of a triangle to the upright axis in the middle of its column, in the well's unit. */
+const TO_AXIS = (COLUMN * CELL_HEIGHT.triangle) / 6;
+
+/**
+ * A triangle under a row that went turns round while the floor folds over: about the middle of its column, so that
+ * a column goes round as one, and lower in between, as the floor is flatter then. `left` is how much of the way is
+ * still to go, `way` where its tip points to (1: right, -1: left).
+ */
+function halfTurn(way: F, left: F): { place(v: V3): V3; normal(v: V3): V3 } {
+  const angle = left.mul(Math.PI);
+  const [s, c] = [sin(angle), cos(angle)];
+  const axis = vec3(way.mul(TO_AXIS), 0, 0);
+  const normal = (v: V3): V3 => vec3(v.x.mul(c).add(v.z.mul(s)), v.y, v.z.mul(c).sub(v.x.mul(s))) as unknown as V3;
+  return { normal, place: (v) => normal(v.sub(axis).mul(vec3(1, s.mul(-0.5).add(1), 1)) as unknown as V3).add(axis) as unknown as V3 };
 }
 
 /** A colour turned about the grey axis by `turn` radians (its hue moves, its lightness stays). */
@@ -306,7 +323,9 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const seen = mix(float(1), max(smoothstep(fadeAfter.add(0.5), fadeAfter, sinceLock), glimpse), step(0.001, fadeAfter));
   const own = p.mul(vec3(squash, squash.negate(), squash).add(1)).mul(seen);
   const place = positionLocal.sub(p);
-  const moved = place.add(own).add(vec3(shift.negate().mul(dropRemain), above.add(hover), 0));
+  // Triangles never come from the side: what is there says that one turns round.
+  const turn = upright ? halfTurn(upright as unknown as F, shift.mul(dropRemain) as unknown as F) : null;
+  const moved = place.add(turn ? turn.place(own as unknown as V3) : own).add(vec3(turn ? 0 : shift.negate().mul(dropRemain), above.add(hover), 0));
   const lifted = moved.add(give(moved as unknown as V3, soft as unknown as F, half as unknown as Node<'vec2'>, lean as unknown as Node<'vec4'>)).add(blastPush(moved as unknown as V3));
 
   // Game-over collapse: each block breaks loose (bottom rows first, slightly staggered), tumbles
@@ -412,7 +431,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
 
   const material = new MeshPhysicalNodeMaterial();
   material.positionNode = mix(lifted, collapsed, collapsing);
-  material.normalNode = transformNormalToView(mix(normalLocal, spin(normalLocal), collapsing));
+  material.normalNode = transformNormalToView(mix(turn ? turn.normal(normalLocal as unknown as V3) : normalLocal, spin(normalLocal), collapsing));
   material.colorNode = vec4(albedo, 1);
   if (surf.roughness) material.roughnessNode = surf.roughness;
   if (grid !== 'square') {

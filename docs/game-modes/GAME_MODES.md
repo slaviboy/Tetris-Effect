@@ -163,53 +163,71 @@ node scripts/view-world.ts <world> night day --mode hexagons
 node scripts/view-world.ts <world> night day --mode triangles
 ```
 
-**The great moment of a world is four rows at once, and with triangles that is three.** One piece cannot clear more there,
-because a row is that much higher. So three rows of triangles are as much as a QUAD for the world, the music, the
-controller's rumble and the clear effects (`clearSize`, the `size` of a `lineClear` event). Points, statistics, goals and
-achievements count them as what they are, a triple.
+**How the cells lie** (`src/game/grid/lattice.ts`). Both shapes share one lattice whose columns are upright, so pieces fall
+straight down. A row goes across all columns in a zigzag. Hexagons lie flat side up, one in each column of a row, every
+other column half a cell higher. Triangles stand on their side edges, ▷ and ◁, one in each column of a row: `<><><><>`. In the
+next column and in the next row they point the other way, and a row is half a triangle above the one below it.
 
-**How the cells lie** (`src/game/grid/lattice.ts`). Both shapes share one lattice whose columns are upright. So pieces fall
-straight down, and the rows above a cleared one come down by exactly one, as in any well. A row goes across all columns in a
-zigzag. Hexagons lie flat side up, one in each column of a row, every other column half a cell higher. Triangles stand on
-their side edges, ▷ and ◁, two in each column of a row; the board counts them one by one, so a well of 8 columns has
-`boardWidth` 16. `columnsOf` gives the columns where a width is meant.
+**Every line of triangles clears on its own, and the well folds over then.** On the first day a row was twice as high, two of
+what looks like a line, and the owner asked for the single one. What stood above a cleared line comes down by half a triangle
+and keeps its shape. That fits only if the zigzag of the floor lies the other way from then on, and so it does:
+
+- `Board.fold` says which way: 0 at first, and the other one after every odd number of lines. Whoever asks where a cell is,
+  or which way it points, has to name it (`middleOf`, `pointsRight`, `besideOf`, `outlineOf` in `lattice.ts`). In the
+  picture `cellToWorld` and `isTurned` do that by themselves (`src/rendering/board/well.ts`).
+- Rows that were left open below the cleared one stay where they are, and their triangles turn round.
+- Both ways are different states: the fold is part of the state hash, of undo and of a snapshot.
+- `BoardView` shows it as the lines come down: the floor and the lines of the well lie flat for a moment and go over to the
+  other side, and blocks that turn round do so about the upright line in the middle of their column.
 
 **What is different is asked from the grid** (`grid.ts`): the cells of a piece, what has to be free below it and beside it,
-where it may end up when it turns. Everything else (clears, points, hold, levels, replays) does not know which cells it is
-about. Four things to keep in mind:
+where it may end up when it turns. Everything else (clears, points, hold, levels) does not know which cells it is about. Five
+things to keep in mind:
 
 - A piece turns by 60°, so `Rotation` goes up to 5. `grid.turns` says how many turns there are.
-- The cells of a piece depend on its column, since every other one stands half a row higher. Never keep them for another `x`.
+- The cells of a piece of hexagons depend on its column, since every other one stands half a row higher. Never keep them for
+  another `x`.
+- A piece of triangles falls by two rows at a time (`grid.fall`): the row between them has room for it only the other way
+  round. So it stands on the floor where that slopes like its lower end, and leaves a gap of one triangle elsewhere.
 - On the way to the side a piece takes the step along the row if that is free, and the one round the corner if not. A
   triangle that falls or moves passes through others: `below` and `aside` name those as well.
 - Modifiers were written for squares. None is put together with the new cells, and the workshop does not offer them.
 
 **Pieces** are in `latticePieces.ts`, one for each of the seven letters, because colours, queue and hold go by those: three
-or four hexagons, or one to six triangles. Four rows can clear at once with hexagons, three with triangles.
+or four hexagons, or one to six triangles. Four rows can clear at once with hexagons, five or six with triangles; more than
+four count as a QUAD.
 
-**Triangles has two sets of pieces**, its two "Rules". *Long pieces* (`standard`, the rules of the first day) are three to six
-triangles, some of them bent. The owner found them very hard: they came in lying across the zigzag of the floor, a piece that
-looked as if it fitted often left a gap, and they fell half as fast again as squares do, because a row is that much higher.
-*Short pieces* (`strips`, what a new player gets) put that right:
+**Triangles has two sets of pieces**, its two "Rules" (`RuleConfig.pieceSet`). *Long pieces* (`long`) are three to six
+triangles, some of them bent. The owner found them very hard: they come in lying across the zigzag of the floor, and a piece
+that looks as if it fits often leaves a gap. *Short pieces* (`short`, what a new player gets) put that right:
 
-- Only straight strips of one to five triangles (`RuleConfig.pieceSet: 'strips'`), dealt from a bag of their own in which the
-  strip of three comes twice (`STRIP_BAG`). They come in upright, over one column, so all that counts is how the ground
-  slopes there: a triangle that points left sits on a slope that falls to the right, and the other way round.
-- A well of 6 columns and 13 rows, two thirds of the speed (`gravity.percent`), a little longer on the ground before a piece
-  locks (`lockDelayMs`).
+- Only straight strips of one to five triangles, dealt from a bag of their own in which the strip of three comes twice
+  (`SHORT_BAG`). They come in upright, over one column, so all that counts is how the ground slopes there: a triangle that
+  points left sits on a slope that falls to the right, and the other way round.
 - Half a turn in one go puts the other end down, over the same column (`halfTurn` in `grid.ts`). Every mode with such cells
   has it, whatever the setting says; on a touch screen it is a tap with two fingers, or a button.
 - The outline of the landing place is filled where the piece leaves no gap below it (`fitsGround`), for both sets.
 
-A study with simulated players chose the set. One who sees only a few of the places a piece could go to clears 4 lines in a
-game with the long pieces and 30 with the short ones, 38 with the half turn; that player clears 4 with squares and with
-hexagons as well. One who sees most of them loses no game of 300 pieces with the short ones.
+Both have a well of 8 columns and 28 rows, which is as large on the screen as one of squares, and a line takes about as many
+pieces as with squares. Pieces fall at two thirds of the usual speed (`gravity.percent`), because they fall by a whole
+triangle at a time, and lie a little longer before they lock (`lockDelayMs`).
+
+**Hard drops go through blocks in both modes from the start**, as the owner asked: into a gap that the piece fits, where its
+ghost stands as well. It is a setting with three values (with hexagons and triangles, in all modes, off; `dropsThrough` in
+`src/settings/store.ts`), not a rule of the modes, and it can be changed in the middle of a game.
+
+A study with simulated players chose the pieces and the size. One who sees only a few of the places a piece could go to has
+lost every game with the long pieces after 68 pieces and 20 lines, and every game with squares after 42 pieces and 4 lines.
+With the short ones that player lost no game within 300 pieces and cleared 113 lines in that time; when a row was twice as
+high, 95 of 100 games were lost, after 41 lines.
 
 **Never change a set that was played:** replays hold only which keys were pressed, so its pieces, their turning points and
-where they move to when they turn have to stay. A better set is a new one, with a new variant.
+where they move to when they turn have to stay. A better set is a new one, with a new variant. The games of the first day
+(variants `standard` and `strips`: never use these ids again) cannot be played back any more, and the game says so when one
+is opened (`isReplayable`); their scores stay, in tables called "Rules until …".
 
 **How they are drawn.** `src/rendering/materials/blockShape.ts` is the outline of a block. The surfaces measure from it how
 far a point is from the edge, so all designs and colours go for every shape, and there is no design that exists for one
 shape only. `src/rendering/board/prism.ts` makes the bodies, `outlines.ts` the edge of the well, its lines and the outline of
-the landing place, and `CELL_HEIGHT` says how high a cell is beside a square one. For squares all of it gives what was there
-before. The built-in player for these wells is `src/game/ai/latticeBot.ts`.
+the landing place; `CELL_HEIGHT` says how high a cell is beside a square one, and `ROW_HEIGHT` how far apart rows are. For
+squares all of it gives what was there before. The built-in player for these wells is `src/game/ai/latticeBot.ts`.

@@ -8,13 +8,18 @@ export type LatticeKind = Exclude<GridKind, 'square'>;
 /**
  * Hexagons and triangles lie on one lattice whose steps are as long as a cell is high: `a` goes straight
  * up, `b` up to the right, so a point stands at (b · √3/2, a + b/2). Columns are upright for both, which is
- * why pieces fall straight down and the rows above a cleared one come down by exactly one. A row goes
- * across all columns in a zigzag. Places are counted in thirds of a step: then the middles of triangles
+ * why pieces fall straight down. Places are counted in thirds of a step: then the middles of triangles
  * are whole numbers as well.
  *
- * - Hexagons lie flat side up, one in each column of a row; every other column stands half a cell higher.
- * - Triangles stand on their side edges, ▷ and ◁, two in each column of a row (x = 2 · column for ▷, and one
- *   more for ◁). The floor is high at the walls and low in every other place between two columns.
+ * - Hexagons lie flat side up, one in each column of a row. Every other column stands half a cell higher, so
+ *   a row goes across the well in a zigzag.
+ * - Triangles stand on their side edges, ▷ and ◁, one in each column of a row: <><><><>. A row is half a cell
+ *   above the one below it, and which way they point changes from column to column and from row to row.
+ *
+ * **A well of triangles can lie in two ways**, its `fold`: the zigzag of the floor is high at the walls (0) or low
+ * there (1). When a row goes, what stood above it comes down by half a cell and keeps its shape, which fits
+ * only if the floor lies the other way from then on, and with it whatever is left below that row. A fold
+ * between the two is a floor on its way from one to the other, for drawing.
  */
 export type Spot = readonly [a: number, b: number];
 
@@ -29,128 +34,82 @@ export interface Point {
  */
 export const CELL_HEIGHT: Readonly<Record<GridKind, number>> = { square: 1, hexagon: 1, triangle: 1.4 };
 
-/**
- * How much a clear is to everything that answers it: the world, the music, the hands. As many as its
- * lines, and four is what worlds keep their great moments for, because it is the most one piece can
- * clear. Rows of triangles are higher: there it is three, and they count as four.
- */
-export const clearSize = (kind: GridKind, lines: number): number => (kind === 'triangle' && lines >= 3 ? lines + 1 : lines);
+/** How far a row is above the one below it, in the same measure. */
+export const ROW_HEIGHT: Readonly<Record<GridKind, number>> = { square: 1, hexagon: 1, triangle: CELL_HEIGHT.triangle / 2 };
 
 /** From one column to the next, for cells that are one high. */
 export const COLUMN = Math.sqrt(3) / 2;
 /** The side of a hexagon that is one high. */
 export const HEX_SIDE = 1 / Math.sqrt(3);
 
-const mod = (v: number, n: number): number => ((v % n) + n) % n;
-const isOdd = (v: number): boolean => mod(v, 2) === 1;
+const isOdd = (v: number): boolean => ((v % 2) + 2) % 2 === 1;
 
 /** A sixth of a turn, clockwise. */
 export function turned([a, b]: Spot): Spot {
   return [-b, a + b];
 }
 
-/** Of the two triangles of a column in one row, whether ▷ (or ◁) is the upper one. */
-function isUpper(column: number, right: boolean): boolean {
-  return isOdd(column) !== right;
+/** Whether the triangle in a cell of the well points to the right. */
+export function pointsRight(x: number, y: number, fold = 0): boolean {
+  return isOdd(x + y + fold);
 }
 
-/** The cell of the well whose middle is at a spot. */
+/** The cell whose middle is at a spot. With triangles: in a well whose floor is high at the walls. */
 export function cellOf(kind: LatticeKind, [a, b]: Spot): Cell {
   const column = Math.floor(b / 3);
-  if (kind === 'hexagon') return { x: column, y: a / 3 + Math.floor(column / 2) };
-  const right = mod(b, 3) === 1;
-  return { x: 2 * column + (right ? 0 : 1), y: ((2 * a + b) / 3 - (isUpper(column, right) ? 1 : 0)) / 2 };
-}
-
-/** The middle of a cell. */
-export function spotOf(kind: LatticeKind, x: number, y: number): Spot {
-  if (kind === 'hexagon') return pivotOf(kind, x, y);
-  const column = Math.floor(x / 2);
-  const right = mod(x, 2) === 0;
-  const b = 3 * column + (right ? 1 : 2);
-  return [(3 * (2 * y + (isUpper(column, right) ? 1 : 0)) - b) / 2, b];
+  return { x: column, y: kind === 'hexagon' ? a / 3 + Math.floor(column / 2) : (2 * a + b) / 3 };
 }
 
 /**
- * The point a piece at (x, y) turns around: the middle of that hexagon, or the corner that six triangles
- * share at the left end of the column, where the lower edge of row y begins.
+ * The point a piece at (x, y) turns around: the middle of that hexagon, or the tip of that triangle. The place of
+ * a piece of triangles is always one that points to the left: only there the tip is a point of the lattice.
  */
 export function pivotOf(kind: LatticeKind, x: number, y: number): Spot {
-  if (kind === 'hexagon') return [3 * (y - Math.floor(x / 2)), 3 * x];
-  const column = x / 2;
-  return [3 * (y - Math.ceil(column / 2)), 3 * column];
+  return [kind === 'hexagon' ? 3 * (y - Math.floor(x / 2)) : (3 * (y - x)) / 2, 3 * x];
 }
 
-/** How x and y change when a piece in column `x` goes by a whole step of the lattice. */
+/** How x and y change when something in column `x` goes by a whole step of the lattice. */
 export function moved(kind: LatticeKind, x: number, [a, b]: Spot): Cell {
-  if (kind === 'hexagon') return { x: b, y: a + Math.floor((x + b) / 2) - Math.floor(x / 2) };
-  const column = x / 2;
-  return { x: 2 * b, y: a + Math.ceil((column + b) / 2) - Math.ceil(column / 2) };
-}
-
-/** How many columns a well has that is `width` cells wide. */
-export function columnsOf(kind: GridKind, width: number): number {
-  return kind === 'triangle' ? width / 2 : width;
-}
-
-/** The cells of a column in any one row, from the lower to the upper: one, or two triangles. */
-export function cellsInColumn(kind: GridKind, column: number): readonly number[] {
-  if (kind !== 'triangle') return [column];
-  return isUpper(column, true) ? [2 * column + 1, 2 * column] : [2 * column, 2 * column + 1];
-}
-
-/** The cell right under another one, in the same column. Row -1 is the floor. */
-export function under(kind: GridKind, { x, y }: Cell): Cell {
-  if (kind !== 'triangle') return { x, y: y - 1 };
-  const [lower, upper] = cellsInColumn(kind, Math.floor(x / 2)) as [number, number];
-  return x === upper ? { x: lower, y } : { x: upper, y: y - 1 };
+  return { x: b, y: kind === 'hexagon' ? a + Math.floor((x + b) / 2) - Math.floor(x / 2) : 2 * a + b };
 }
 
 /** Whether cells at rest close no gap: each of them stands on the floor, on a block or on another one of them. */
-export function fitsGround(kind: GridKind, cells: readonly Cell[], isFilled: (x: number, y: number) => boolean): boolean {
-  return cells.every((c) => {
-    const { x, y } = under(kind, c);
-    return y < 0 || isFilled(x, y) || cells.some((o) => o.x === x && o.y === y);
-  });
+export function fitsGround(cells: readonly Cell[], isFilled: (x: number, y: number) => boolean): boolean {
+  return cells.every(({ x, y }) => y === 0 || isFilled(x, y - 1) || cells.some((o) => o.x === x && o.y === y - 1));
 }
 
-/** Steps to the cells on the other side of each side, clockwise, in the order of `cornersOf`. */
-const AROUND: Readonly<Record<'hexagon' | 'right' | 'left', readonly Spot[]>> = {
-  hexagon: [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3]],
-  right: [[1, 1], [-2, 1], [1, -2]],
-  left: [[-1, -1], [2, -1], [-1, 2]],
-};
-const SQUARE_AROUND: readonly Spot[] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+const AROUND_SQUARE: readonly (readonly [number, number])[] = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+/** Steps to the cells on the other side of each side of a hexagon, clockwise. */
+const AROUND_HEXAGON: readonly Spot[] = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
 
-/** Whether a triangle points to the right; hexagons and squares have one kind of cell only. */
-export function pointsRight(x: number): boolean {
-  return mod(x, 2) === 0;
-}
-
-/** The cells on the other side of each of a cell's sides, in the order of its sides (they may be outside the well). */
-export function besideOf(kind: GridKind, x: number, y: number): readonly Cell[] {
-  if (kind === 'square') return SQUARE_AROUND.map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
-  const [a, b] = spotOf(kind, x, y);
-  const steps = AROUND[kind === 'hexagon' ? 'hexagon' : pointsRight(x) ? 'right' : 'left'];
-  return steps.map(([da, db]) => cellOf(kind, [a + da, b + db]));
+/** The cells on the other side of each of a cell's sides, in the order of `cornersOf` (they may be outside the well). */
+export function besideOf(kind: GridKind, x: number, y: number, fold = 0): readonly Cell[] {
+  if (kind === 'square') return AROUND_SQUARE.map(([dx, dy]) => ({ x: x + dx, y: y + dy }));
+  if (kind === 'hexagon') {
+    return AROUND_HEXAGON.map((by) => {
+      const d = moved(kind, x, by);
+      return { x: x + d.x, y: y + d.y };
+    });
+  }
+  // Two are above and below it in its column, and the third is behind its upright side: the other half of a <>.
+  const to = pointsRight(x, y, fold) ? 1 : -1;
+  return [{ x, y: y + to }, { x, y: y - to }, { x: x - to, y }];
 }
 
 // ------------------------------------------------------------------ the picture of it
 
 /** The middle of a cell, seen from the lower left of the box around the well. */
-export function middleOf(kind: GridKind, x: number, y: number): Point {
+export function middleOf(kind: GridKind, x: number, y: number, fold = 0): Point {
   if (kind === 'square') return { x: x + 0.5, y: y + 0.5 };
   if (kind === 'hexagon') return { x: HEX_SIDE + x * COLUMN, y: y + (isOdd(x) ? 1 : 0.5) };
-  const column = Math.floor(x / 2);
-  const right = pointsRight(x);
-  return { x: (column + (right ? 1 / 3 : 2 / 3)) * COLUMN, y: y + (isUpper(column, right) ? 1 : 0.5) };
+  return { x: (x + (pointsRight(x, y, fold) ? 1 / 3 : 2 / 3)) * COLUMN, y: (y + 1) / 2 };
 }
 
 /** The box around a well `width` cells wide. */
 export function boxOf(kind: GridKind, width: number, rows: number): { readonly width: number; readonly height: number } {
   if (kind === 'square') return { width, height: rows };
   if (kind === 'hexagon') return { width: (width - 1) * COLUMN + 2 * HEX_SIDE, height: rows + 0.5 };
-  return { width: (width / 2) * COLUMN, height: rows + 0.5 };
+  return { width: width * COLUMN, height: (rows + 1) / 2 };
 }
 
 const SQUARE_CORNERS: readonly Point[] = [{ x: -0.5, y: 0.5 }, { x: 0.5, y: 0.5 }, { x: 0.5, y: -0.5 }, { x: -0.5, y: -0.5 }];
@@ -165,11 +124,11 @@ const HEX_CORNERS: readonly Point[] = [
 const RIGHT_CORNERS: readonly Point[] = [{ x: -COLUMN / 3, y: 0.5 }, { x: (2 * COLUMN) / 3, y: 0 }, { x: -COLUMN / 3, y: -0.5 }];
 const LEFT_CORNERS: readonly Point[] = [{ x: COLUMN / 3, y: -0.5 }, { x: (-2 * COLUMN) / 3, y: 0 }, { x: COLUMN / 3, y: 0.5 }];
 
-/** The corners of a cell around its middle, clockwise. Side k goes from corner k to the next. */
-export function cornersOf(kind: GridKind, x: number): readonly Point[] {
+/** The corners of a cell around its middle, clockwise. Side k goes from corner k to the next. `right`: a triangle points there. */
+export function cornersOf(kind: GridKind, right = true): readonly Point[] {
   if (kind === 'square') return SQUARE_CORNERS;
   if (kind === 'hexagon') return HEX_CORNERS;
-  return pointsRight(x) ? RIGHT_CORNERS : LEFT_CORNERS;
+  return right ? RIGHT_CORNERS : LEFT_CORNERS;
 }
 
 /** The edge of a well: `wall` from the top right down, along the floor and up on the left; `top` closes it from left to right. */
@@ -178,13 +137,26 @@ export interface Outline {
   readonly top: readonly Point[];
 }
 
+/** The zigzag right under a row of triangles, from wall to wall. */
+export function underRow(width: number, row: number, fold = 0): Point[] {
+  return Array.from({ length: width + 1 }, (_, x) => ({ x: x * COLUMN, y: (row + (isOdd(x + row) ? fold : 1 - fold)) / 2 }));
+}
+
+/** The edge that the cells of a well give it. With triangles it has as many points whatever the fold is, also between the two. */
+export function outlineOf(kind: GridKind, width: number, rows: number, fold = 0): Outline {
+  if (kind !== 'triangle') return aroundCells(kind, width, rows);
+  // The walls end at the same height whichever way the rows lie.
+  const box = boxOf(kind, width, rows);
+  return { wall: [{ x: box.width, y: box.height }, ...underRow(width, 0, fold).reverse(), { x: 0, y: box.height }], top: underRow(width, rows, fold) };
+}
+
 /** Every side of the well's cells that has nothing on its other side, strung together. */
-export function outlineOf(kind: GridKind, width: number, rows: number): Outline {
+function aroundCells(kind: GridKind, width: number, rows: number): Outline {
   const key = (p: Point): string => `${Math.round(p.x * 1000)},${Math.round(p.y * 1000)}`;
   const parts = { wall: new Map<string, [Point, Point]>(), top: new Map<string, [Point, Point]>() };
+  const corners = cornersOf(kind);
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < width; x++) {
-      const corners = cornersOf(kind, x);
       const middle = middleOf(kind, x, y);
       besideOf(kind, x, y).forEach((c, side) => {
         const open = c.y >= rows;

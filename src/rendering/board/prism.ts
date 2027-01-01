@@ -33,7 +33,7 @@ function inradius(corners: readonly Point[]): number {
 
 /** The corners of a block, counter-clockwise: those of its cell drawn in to leave the gap to its neighbours. */
 export function blockCorners(grid: GridKind): Point[] {
-  const cell = cornersOf(grid, 0);
+  const cell = cornersOf(grid);
   const k = APOTHEM[grid] / inradius(cell);
   return cell.map((c) => ({ x: c.x * k, y: c.y * k })).reverse();
 }

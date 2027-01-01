@@ -116,7 +116,7 @@ Every mode has a world it is at home in and settings of its own, such as its len
 |---|---|
 | Today | The **daily challenge**, one for the whole day, and **random challenges**: each has a code of five letters and digits, and whoever types it in gets the same one |
 | My modes | What you put together yourself |
-| Classic | **Marathon**, **Sprint**, **Ultra**, **Endless**, **Time Attack** (every task buys you time), **High Score** (so many pieces and no more), **Hexagons** and **Triangles** (the same game with other blocks, in a well whose edge follows their shape; Triangles has short straight pieces, or long and bent ones for experts). **Voyage**, the journey through the worlds, has its own entry in the main menu |
+| Classic | **Marathon**, **Sprint**, **Ultra**, **Endless**, **Time Attack** (every task buys you time), **High Score** (so many pieces and no more), **Hexagons** and **Triangles** (the same game with other blocks, in a well whose edge follows their shape; the floor of Triangles folds over when a line goes, and it has short straight pieces, or long and bent ones for experts). **Voyage**, the journey through the worlds, has its own entry in the main menu |
 | Relax | **Zen** and **Practice**, which never end, **Jelly** (soft blocks that sink into the gaps), **Floating** (pieces like balloons) |
 | Challenge | **Master** (pieces are down before you blink), **Narrow Well**, **Survival** (rows come up from below), **Countdown** (blocks with time inside), **Target Hunt**, **Purification** (an infection that spreads), **Combo**, **Challenge** (fifteen tasks), **Perfect Clear** (puzzles that end with an empty well), **Colour Challenge**, **Shape Challenge** |
 | Chaos | **Mystery** (a surprise every few pieces), **Upside-Down**, **Mirror**, **Gravity Flip**, **Bomb**, **Double Trouble** (two pieces at once) |
@@ -173,7 +173,7 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
 
 **Mouse control** (Settings → Gameplay, off by default): move the mouse and the piece, with its ghost, follows the pointer across the board. Left click hard drops, right click rotates clockwise and middle click holds. The keyboard and controllers keep working; the mouse steers again as soon as it moves or clicks.
 
-**Hard drop goes through blocks** (Settings → Gameplay, off by default, also in the pause menu): where the piece fits into an empty space further down, its ghost shows there, and a hard drop puts it in, through the blocks above. Of several spaces it is the one where the piece completes the most rows, then the lowest. A soft drop still lands it on top. Results and high scores tell how many drops went through.
+**Hard drop goes through blocks** (Settings → Gameplay, also in the pause menu; on with hexagons and triangles, and for all modes or none if you like): where the piece fits into an empty space further down, its ghost shows there, and a hard drop puts it in, through the blocks above. Of several spaces it is the one where the piece completes the most rows, then the lowest. A soft drop still lands it on top. Results and high scores tell how many drops went through.
 
 ## Saves and data
 

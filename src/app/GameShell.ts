@@ -5,7 +5,6 @@ import { modeWarning, modeWords } from '../xr/modeWords';
 import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
-import { columnsOf } from '../game/grid/lattice';
 import { GAME_ACTIONS } from '../game/core/types';
 import { highScoreKey, MODE_CATEGORIES, modesIn, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
@@ -61,6 +60,7 @@ import { nextShown } from '../game/mods/modifiers/pieces';
 import { panelOf } from '../game/mods/modifier';
 import { screenLayout } from './screenLayout';
 import { timeLeft } from '../game/simulation/clock';
+import { isReplayable } from '../game/simulation/replay';
 import { formatTime } from '../ui/format';
 import { resolveMaterialAudio, type MaterialAudioInput } from '../audio/sound-effects/materialAudio';
 import type { StageManifest } from '../stages/schema';
@@ -126,7 +126,7 @@ export class GameShell {
       if (!rect || !engine) return null;
       // One that goes round is measured with its corners.
       const turning = (engine.mods?.live.turnMs ?? 0) > 0;
-      return { column: turning ? rect.unit : rect.w / columnsOf(engine.grid.kind, engine.board.width), middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
+      return { column: turning ? rect.unit : rect.w / engine.board.width, middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
     },
     piece: () => this.session?.engine.stats.pieces ?? 0,
     halfTurns: () => this.session?.engine.rules.rotation180 ?? false,
@@ -524,7 +524,7 @@ export class GameShell {
     for (const e of events) {
       if (e.type === 'hardDrop') this.rumble(0.25, 0.45, 70);
       else if (e.type === 'lineClear') {
-        const k = Math.min(1, e.size / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
+        const k = Math.min(1, e.lines / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
         this.rumble(0.3 + k * 0.6, 0.4 + k * 0.4, 90 + k * 260);
       } else if (e.type === 'gameOver') this.rumble(0.8, 0.6, 600);
       else if (e.type === 'levelUp') this.rumble(0.2, 0.5, 160);
@@ -681,7 +681,7 @@ export class GameShell {
     subscribeSettings((s) => s.xr, applyBindings);
     subscribeSettings(
       (s) => s.gameplay,
-      () => this.session?.setHandling(handlingFromSettings(getSettings())),
+      () => this.session?.setHandling(handlingFromSettings(getSettings(), this.session.engine.grid.kind)),
     );
     im.setContext('menu');
     this.touch.attach();
@@ -803,7 +803,7 @@ export class GameShell {
     const s = getSettings();
     const config: SessionConfig = {
       ...options,
-      handling: handlingFromSettings(s),
+      handling: handlingFromSettings(s, mode.baseRules.grid ?? 'square'),
       rules: { ...rulesFromSettings(s, mode, options.variantId), ...voyageRules },
     };
     const session = new GameSession(config);
@@ -1101,6 +1101,10 @@ export class GameShell {
       toast('That replay is no longer stored.', 'warning');
       return;
     }
+    if (!isReplayable(replay)) {
+      toast('This game was played by earlier rules of Triangles. It cannot be shown any more.', 'warning');
+      return;
+    }
     this.session = null;
     const from = appStore.getState().screen;
     this.replayReturn = from;
@@ -1360,7 +1364,7 @@ export class GameShell {
     }
     if (events.length > 0 && this.hapticListeners.size > 0) {
       for (const e of events) {
-        const kind = e.type === 'hardDrop' ? 'drop' : e.type === 'lock' ? 'lock' : e.type === 'lineClear' ? (e.size >= 4 ? 'quad' : 'clear') : null;
+        const kind = e.type === 'hardDrop' ? 'drop' : e.type === 'lock' ? 'lock' : e.type === 'lineClear' ? (e.lines >= 4 ? 'quad' : 'clear') : null;
         if (kind) this.hapticListeners.forEach((l) => l(kind));
       }
     }

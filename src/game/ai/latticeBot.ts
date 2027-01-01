@@ -2,7 +2,7 @@ import type { Board } from '../board/board';
 import type { Engine } from '../core/engine';
 import type { CellPos, GameAction } from '../core/types';
 import type { Grid } from '../grid/grid';
-import { cellsInColumn, columnsOf, type LatticeKind } from '../grid/lattice';
+import { CELL_HEIGHT, ROW_HEIGHT, type LatticeKind } from '../grid/lattice';
 import type { PieceType, Rotation } from '../pieces/pieces';
 import type { Placement } from './bot';
 
@@ -37,7 +37,7 @@ function placesOf(board: Board, grid: Grid, type: PieceType, start: CellPos & { 
     let turned = true;
     for (const action of turns) {
       const to = ((rotation + (action === 'rotateCW' ? 1 : grid.turns - 1)) % grid.turns) as Rotation;
-      const kick = grid.kicks(type, undefined, rotation, to, x).find(([dx, dy]) => !board.collidesCells(grid.cells(type, to, undefined, x + dx), x + dx, y + dy));
+      const kick = grid.kicks(type, undefined, rotation, to, x, y).find(([dx, dy]) => !board.collidesCells(grid.cells(type, to, undefined, x + dx), x + dx, y + dy));
       if (!kick) {
         turned = false;
         break;
@@ -53,7 +53,7 @@ function placesOf(board: Board, grid: Grid, type: PieceType, start: CellPos & { 
       for (;;) {
         const below = grid.below(type, rotation, undefined, at.x);
         let floor = at.y;
-        while (!board.collidesCells(below, at.x, floor - 1)) floor--;
+        while (!board.collidesCells(below, at.x, floor - grid.fall)) floor -= grid.fall;
         const { x: column } = at;
         const cells = grid.cells(type, rotation, undefined, column).map((c) => ({ x: column + c.x, y: floor + c.y }));
         const key = cells.map((c) => `${c.x},${c.y}`).sort().join(' ');
@@ -62,7 +62,7 @@ function placesOf(board: Board, grid: Grid, type: PieceType, start: CellPos & { 
           places.push({ rotation, x: column, cells, actions: [...turns, ...moves, 'hardDrop'] });
         }
         const from = at;
-        const way = grid.aside(type, rotation, undefined, from.x, dir).find((w) => !board.collidesCells(w.cells, from.x + w.dx, from.y + w.dy));
+        const way = grid.aside(type, rotation, undefined, from.x, from.y, dir).find((w) => !board.collidesCells(w.cells, from.x + w.dx, from.y + w.dy));
         if (!way) break;
         at = { x: from.x + way.dx, y: from.y + way.dy };
         moves.push(dir < 0 ? 'moveLeft' : 'moveRight');
@@ -91,28 +91,25 @@ function worth(board: Board, kind: LatticeKind, cells: readonly CellPos[]): numb
     if (!before) across++;
   }
 
-  // Each column from the floor up; two triangles in a row stand one over the other.
-  const columns = columnsOf(kind, b.width);
+  // Heights are told in cells: a row of triangles is half of one.
+  const high = ROW_HEIGHT[kind] / CELL_HEIGHT[kind];
   let upwards = 0;
   let holes = 0;
   const heights: number[] = [];
-  for (let column = 0; column < columns; column++) {
-    const order = cellsInColumn(kind, column);
+  for (let x = 0; x < b.width; x++) {
     let before = true;
-    let count = 0;
     let filledCells = 0;
     let top = 0;
-    for (let y = 0; y < rows; y++) for (const x of order) {
+    for (let y = 0; y < rows; y++) {
       const filled = b.get(x, y) !== 0;
       if (filled !== before) upwards++;
       before = filled;
-      count++;
       if (!filled) continue;
       filledCells++;
-      top = count;
+      top = y + 1;
     }
     holes += top - filledCells;
-    heights.push(top / order.length);
+    heights.push(top * high);
   }
   let wells = 0;
   heights.forEach((h, i) => {
@@ -123,7 +120,7 @@ function worth(board: Board, kind: LatticeKind, cells: readonly CellPos[]): numb
   const ys = cells.map((c) => c.y);
   const w = WEIGHTS[kind];
   return (
-    w.height * ((Math.min(...ys) + Math.max(...ys)) / 2 + 1) +
+    w.height * (((Math.min(...ys) + Math.max(...ys)) / 2 + 1) * high) +
     w.eroded * full.length * eroded +
     w.across * across +
     w.upwards * upwards +
@@ -149,8 +146,8 @@ export function choosePlacementOnLattice(engine: Engine, considerHold: boolean):
   if (!considerHold || !rules.holdEnabled || engine.holdUsed) return current;
   const other = engine.hold ?? engine.preview(1)[0];
   if (!other) return current;
-  const at = grid.start(other, undefined, board.width, rules.spawnRow);
+  const at = grid.start(other, undefined, board.width, rules.spawnRow, board.fold);
   if (board.collidesCells(grid.cells(other, 0, undefined, at.x), at.x, at.y)) return current;
-  const held = best(other, { x: at.x, y: at.y - (rules.spawnDrop ? 1 : 0), rotation: 0 }, true);
+  const held = best(other, { x: at.x, y: at.y - (rules.spawnDrop ? grid.fall : 0), rotation: 0 }, true);
   return held && (!current || held.score > current.score + 1e-6) ? held : current;
 }

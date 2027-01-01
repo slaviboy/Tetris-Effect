@@ -1,15 +1,15 @@
-import { test, expect, autoplay, chooseMenus, hooks, openMenu, startAndPlay } from './fixtures';
+import { test, expect, autoplay, chooseMenus, hooks, openMenu, restPointer, startAndPlay } from './fixtures';
 
 /**
  * The modes whose blocks are not squares, in the real game. What their rules do is tested without a
  * browser (src/game/grid); here it is about what everything around a well takes its columns for.
  */
 const SHAPES = [
-  { mode: 'hexagons', grid: 'hexagon', columns: 11, perColumn: 1, world: 'moving-sands', name: 'Moving Sands' },
-  { mode: 'triangles', grid: 'triangle', columns: 6, perColumn: 2, world: 'golden-steppe', name: 'Golden Steppe' },
+  { mode: 'hexagons', grid: 'hexagon', columns: 11, world: 'moving-sands', name: 'Moving Sands' },
+  { mode: 'triangles', grid: 'triangle', columns: 8, world: 'golden-steppe', name: 'Golden Steppe' },
 ] as const;
 
-for (const { mode, grid, columns, perColumn, world, name } of SHAPES) {
+for (const { mode, grid, columns, world, name } of SHAPES) {
   test(`${mode}: chosen under Play, steered with the mouse, and seen again in the replay`, async ({ page }) => {
     await openMenu(page);
     await page.evaluate(() => (window as unknown as { __GAME__: { updateSection: (s: string, v: object) => void } }).__GAME__.updateSection('gameplay', { mouseControl: true }));
@@ -28,7 +28,7 @@ for (const { mode, grid, columns, perColumn, world, name } of SHAPES) {
     // A piece slides under the pointer, wall to wall, and a right click turns it by a sixth.
     const r = await hooks<{ x: number; y: number; w: number; h: number }>(page, 'h.shell.renderSystem.boardRect()');
     const y = r.y + r.h * 0.5;
-    const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => Math.floor(c.x / ${perColumn})))`);
+    const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => c.x))`);
     await page.mouse.move(r.x + r.w * 0.04, y, { steps: 3 });
     await expect.poll(() => across('min')).toBe(0);
     await page.mouse.move(r.x + r.w * 0.96, y, { steps: 3 });
@@ -76,7 +76,7 @@ test('Triangles has easier pieces first and the long ones as a choice, and A tur
     await page.getByTestId('setup-start').click();
     await expect.poll(() => hooks<boolean>(page, 'h.shell.session?.status === "running" && h.shell.session.engine.active !== null'), { timeout: 45_000 }).toBe(true);
   };
-  const rules = (): Promise<unknown> => hooks(page, '(({ pieceSet, boardWidth }) => [pieceSet ?? "first", boardWidth])(h.shell.session.engine.rules)');
+  const rules = (): Promise<unknown> => hooks(page, '(({ pieceSet, boardWidth, visibleRows }) => [pieceSet, boardWidth, visibleRows])(h.shell.session.engine.rules)');
   await page.getByTestId('menu-play').click();
   await page.getByTestId('mode-triangles').click();
   const choice = page.getByTestId('setup-variant');
@@ -84,7 +84,7 @@ test('Triangles has easier pieces first and the long ones as a choice, and A tur
   await expect(page.getByTestId('mode-setup')).toContainText('there its ghost is filled');
   await page.screenshot({ path: 'test-results/shapes/setup-classic.png' });
   await begin();
-  expect(await rules()).toEqual(['strips', 12]);
+  expect(await rules()).toEqual(['short', 8, 28]);
   // The key works although its setting, which is for the other modes, is off.
   expect(await hooks<boolean>(page, 'h.getSettings().gameplay.rotation180')).toBe(false);
   await page.keyboard.press('KeyA');
@@ -102,7 +102,7 @@ test('Triangles has easier pieces first and the long ones as a choice, and A tur
   await page.keyboard.press('ArrowRight');
   await expect(choice).toContainText('Long pieces');
   await begin();
-  expect(await rules()).toEqual(['first', 16]);
+  expect(await rules()).toEqual(['long', 8, 28]);
   await page.keyboard.press('Escape');
   await page.getByTestId('pause-quit').click();
   await chooseMenus(page, 'new');
@@ -110,6 +110,48 @@ test('Triangles has easier pieces first and the long ones as a choice, and A tur
   await page.getByTestId('mode-triangles').click();
   await expect(page.getByTestId('mode-preview')).toHaveAttribute('data-ready', '');
   await page.screenshot({ path: 'test-results/shapes/setup-new.png' });
+});
+
+test('one row of triangles clears by itself, and the floor folds over under what stood on it', async ({ page }) => {
+  await openMenu(page);
+  await page.getByTestId('menu-play').click();
+  await page.getByTestId('mode-triangles').click();
+  await page.getByTestId('setup-start').click();
+  await expect.poll(() => hooks<boolean>(page, 'h.shell.session?.status === "running" && h.shell.session.engine.active !== null'), { timeout: 45_000 }).toBe(true);
+  await restPointer(page);
+  // A piece reaches the floor only where that points its way: in every other column.
+  const reachesTheFloor = (): Promise<boolean> => hooks<boolean>(page, 'h.shell.session.engine.restingCells().some((c) => c.y === 0)');
+  if (!(await reachesTheFloor())) await page.keyboard.press('ArrowRight');
+  await expect.poll(reachesTheFloor).toBe(true);
+  // <><><><> but for the place of the piece in the air, and one block on top of it.
+  const count = await page.evaluate(() => {
+    interface Engine { board: { width: number; cells: Uint8Array; clear(): void; set(x: number, y: number, id: number): void }; active: object; snapshot(): object; restore(s: object): void; restingCells(): { x: number; y: number }[] }
+    const { engine } = (window as unknown as { __GAME__: { shell: { session: { engine: Engine } } } }).__GAME__.shell.session;
+    const { board, active } = engine;
+    board.clear();
+    const put = (): void => engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active });
+    put();
+    const rest = engine.restingCells();
+    for (let x = 0; x < board.width; x++) if (!rest.some((c) => c.x === x && c.y === 0)) board.set(x, 0, 1 + (x % 7));
+    board.set(0, 1, 5);
+    put();
+    return Array.from(board.cells).filter((id) => id !== 0).length;
+  });
+  /** Where one of the blocks at rest is drawn: they are counted along the rows, from the floor up. */
+  const drawn = (i: number): Promise<{ x: number; y: number }> => hooks(page, `((a) => ({ x: a[${i * 16 + 12}], y: a[${i * 16 + 13}] }))(h.shell.renderSystem.board.settled.mesh.instanceMatrix.array)`);
+  await expect.poll(() => hooks<number>(page, 'h.shell.renderSystem.board.settled.mesh.count')).toBe(count);
+  const above = await drawn(count - 1);
+  await page.screenshot({ path: 'test-results/shapes/one-row.png' });
+  await page.keyboard.press('Space');
+  await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.lines')).toBe(1);
+  await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.board.fold')).toBe(1);
+  await page.waitForTimeout(700);
+  // It stands half a cell lower in its place, and so points where it did.
+  expect(await hooks<number>(page, 'h.shell.session.engine.board.get(0, 0)')).toBe(5);
+  const now = await drawn(0);
+  expect(now.x).toBeCloseTo(above.x, 5);
+  expect(above.y - now.y).toBeCloseTo(0.7, 1);
+  await page.screenshot({ path: 'test-results/shapes/one-row-gone.png' });
 });
 
 test('a replay from the high scores has its blocks right after a fresh start, and leads back to them', async ({ page }) => {

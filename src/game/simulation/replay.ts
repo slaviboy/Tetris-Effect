@@ -50,6 +50,14 @@ export function applyEntry(engine: Engine, entry: ReplayEntry): void {
   }
 }
 
+/**
+ * Whether a game can still be played again. On their first day (2027-01-01) rows of triangles were twice as high, and
+ * the rules of those games name no pieces or "strips": the engine plays them no more.
+ */
+export function isReplayable({ rules }: Pick<ReplayData, 'rules'>): boolean {
+  return rules.grid !== 'triangle' || rules.pieceSet === 'short' || rules.pieceSet === 'long';
+}
+
 /** Re-simulates a replay from scratch; returns the resulting engine. */
 export function simulateReplay(replay: ReplayData): Engine {
   const engine = new Engine({ rules: replay.rules, seed: replay.seed, handling: replay.handling });

@@ -12,7 +12,7 @@ export interface EmblemData {
   readonly rows: readonly string[];
   /** Strokes in cells from the upper left corner. */
   readonly stroke?: string;
-  /** What its blocks are, when they are not squares: then a row goes across the columns in a zigzag, as in the well. */
+  /** What its blocks are, when they are not squares: then its rows are those of such a well, half a triangle high. */
   readonly grid?: LatticeKind;
 }
 
@@ -41,7 +41,7 @@ export const EMBLEMS: Readonly<Record<ModeId, EmblemData>> = {
   zen: { rows: ['...w...', '.b.b.b.', '.abbba.', 'aaabaaa', '..aaa..'] },
   practice: { rows: ['..bbb..', '...b...', '.......', '..ooo..', 'dd.o.dd'] },
   hexagons: { rows: ['.bbb.', '.....', 'a...a', 'aaaaa'], grid: 'hexagon' },
-  triangles: { rows: ['....bbbb....', 'aaaa....aaaa', 'aaaaaaaaaaaa'], grid: 'triangle' },
+  triangles: { rows: ['..bb..', '..bb..', 'aa..aa', 'aa..aa', 'aaaaaa', 'aaaaaa'], grid: 'triangle' },
 
   jelly: { rows: ['..RR...', '.RR....', 'r...rr.', 'rr.rrrr', 'rrrrrrr'] },
   floating: { rows: ['..bb...', '...bb..', '.......', '..oo...', '...oo..'], stroke: 'M1 2.1q.6 -.5 1.2 0t1.2 0t1.2 0t1.2 0' },

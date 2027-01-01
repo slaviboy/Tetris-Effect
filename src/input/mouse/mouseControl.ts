@@ -1,6 +1,5 @@
 import type { GameAction } from '../../game/core/types';
 import { gridOf, type Grid } from '../../game/grid/grid';
-import { columnsOf } from '../../game/grid/lattice';
 import type { PieceType, Rotation } from '../../game/pieces/pieces';
 import type { PieceSize } from '../../game/pieces/shapes';
 
@@ -17,11 +16,11 @@ export interface MousePiece {
  * of a well that is `wellWidth` cells wide.
  */
 export function shiftToward(column: number, piece: MousePiece, wellWidth = 10, grid: Grid = gridOf('square')): number {
-  const xs = grid.cells(piece.type, piece.rotation, piece.size, piece.x).map((c) => Math.floor(c.x / grid.perColumn));
+  const xs = grid.cells(piece.type, piece.rotation, piece.size, piece.x).map((c) => c.x);
   const min = Math.min(...xs);
   const width = Math.max(...xs) - min + 1;
-  const left = Math.max(0, Math.min(columnsOf(grid.kind, wellWidth) - width, Math.round(column - width / 2)));
-  return left - (piece.x / grid.perColumn + min);
+  const left = Math.max(0, Math.min(wellWidth - width, Math.round(column - width / 2)));
+  return left - (piece.x + min);
 }
 
 export interface MouseControlHost {

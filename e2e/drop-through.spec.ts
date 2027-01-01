@@ -1,4 +1,4 @@
-import { test, expect, chooseMenus, coverAGap, hooks, openMenu } from './fixtures';
+import { test, expect, chooseMenus, coverAGap, coverItsPlace, hooks, openMenu, turnTo } from './fixtures';
 
 test('a hard drop goes through blocks once it is switched on, also in the middle of a game', async ({ page }) => {
   await openMenu(page);
@@ -14,7 +14,7 @@ test('a hard drop goes through blocks once it is switched on, also in the middle
 
   await page.keyboard.press('Escape');
   await page.getByTestId('pause-settings').click();
-  await page.getByTestId('setting-gameplay-dropThrough').click();
+  await turnTo(page.getByTestId('setting-gameplay-dropThrough'), 'All modes');
   await page.getByTestId('settings-close').click();
   await page.getByTestId('pause-resume').click();
   await expect.poll(() => hooks<string>(page, 'h.shell.session.status'), { timeout: 15_000 }).toBe('running');
@@ -44,5 +44,34 @@ test('a hard drop goes through blocks once it is switched on, also in the middle
   await page.reload();
   await page.getByTestId('boot-start').click();
   await expect(page.getByTestId('main-menu')).toBeVisible();
-  expect(await hooks<boolean>(page, 'h.getSettings().gameplay.dropThrough')).toBe(true);
+  expect(await hooks<string>(page, 'h.getSettings().gameplay.dropThrough')).toBe('always');
 });
+
+for (const mode of ['hexagons', 'triangles'] as const) {
+  test(`${mode}: hard drops go through blocks from the start, until that is switched off`, async ({ page }) => {
+    await openMenu(page);
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId(`mode-${mode}`).click();
+    await expect(page.getByTestId('mode-setup')).toContainText('A hard drop goes through blocks');
+    await page.getByTestId('setup-start').click();
+    await expect.poll(() => hooks<boolean>(page, 'h.shell.session?.status === "running" && h.shell.session.engine.active !== null'), { timeout: 45_000 }).toBe(true);
+    const lands = (): Promise<string[]> => hooks<string[]>(page, 'h.shell.session.engine.restingCells().map((c) => `${c.x},${c.y}`).sort()');
+
+    const gap = await coverItsPlace(page);
+    expect(await lands()).toEqual(gap);
+    await page.screenshot({ path: `test-results/drop-through/${mode}.png` });
+    await page.keyboard.press('Space');
+    await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.stats.through')).toBe(1);
+    const filled = await hooks<string[]>(page, '(({ board: b }) => Array.from(b.cells).map((id, i) => (id ? `${i % b.width},${Math.floor(i / b.width)}` : "")))(h.shell.session.engine)');
+    for (const cell of gap) expect(filled).toContain(cell);
+
+    await page.keyboard.press('Escape');
+    await page.getByTestId('pause-settings').click();
+    await turnTo(page.getByTestId('setting-gameplay-dropThrough'), 'Off');
+    await page.getByTestId('settings-close').click();
+    await page.getByTestId('pause-resume').click();
+    await expect.poll(() => hooks<boolean>(page, 'h.shell.session.status === "running" && h.shell.session.engine.active !== null'), { timeout: 15_000 }).toBe(true);
+    const other = await coverItsPlace(page);
+    expect(await lands()).not.toEqual(other);
+  });
+}

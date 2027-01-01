@@ -1,7 +1,7 @@
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import type { Engine } from '../../game/core/engine';
 import { gridOf, type Grid } from '../../game/grid/grid';
-import { besideOf, boxOf, cornersOf, middleOf } from '../../game/grid/lattice';
+import { besideOf, boxOf, cornersOf, middleOf, pointsRight } from '../../game/grid/lattice';
 import { pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
 import type { BoardRect, GameView, ViewFrame } from '../view';
 
@@ -62,10 +62,10 @@ export class DebugView implements GameView {
     return type ? this.palette[type] : GARBAGE_COLOR;
   }
 
-  /** The outline of a block around its middle (`x` and `y` on the canvas), `inset` pixels inside its cell. */
-  private trace(column: number, x: number, y: number, size: number, inset: number): void {
+  /** The outline of a block around its middle (`x` and `y` on the canvas), `inset` pixels inside its cell. `right`: a triangle points there. */
+  private trace(right: boolean, x: number, y: number, size: number, inset: number): void {
     const c = this.ctx;
-    const corners = cornersOf(this.grid.kind, column);
+    const corners = cornersOf(this.grid.kind, right);
     const reach = Math.min(...corners.map((p, i) => {
       const q = corners[(i + 1) % corners.length] as typeof p;
       return Math.abs(p.x * q.y - p.y * q.x) / Math.hypot(q.x - p.x, q.y - p.y);
@@ -76,12 +76,12 @@ export class DebugView implements GameView {
     c.closePath();
   }
 
-  private drawCell(column: number, x: number, y: number, size: number, color: string, alpha = 1): void {
+  private drawCell(right: boolean, x: number, y: number, size: number, color: string, alpha = 1): void {
     const c = this.ctx;
     c.save();
     c.globalAlpha = alpha;
     c.fillStyle = color;
-    this.trace(column, x, y, size, 1);
+    this.trace(right, x, y, size, 1);
     c.fill();
     c.clip();
     c.globalAlpha = alpha * 0.35;
@@ -96,7 +96,10 @@ export class DebugView implements GameView {
     const at = cells.map((c) => middleOf(this.grid.kind, c.x, c.y));
     const middle = (v: readonly number[]): number => (Math.min(...v) + Math.max(...v)) / 2;
     const [x, y] = [middle(at.map((p) => p.x)), middle(at.map((p) => p.y))];
-    at.forEach((p, i) => this.drawCell(cells[i]?.x ?? 0, cx + (p.x - x) * size, cy - (p.y - y) * size, size, this.palette[type], dim ? 0.35 : 1));
+    at.forEach((p, i) => {
+      const c = cells[i] as (typeof cells)[number];
+      this.drawCell(pointsRight(c.x, c.y), cx + (p.x - x) * size, cy - (p.y - y) * size, size, this.palette[type], dim ? 0.35 : 1);
+    });
   }
 
   render(frame: ViewFrame): void {
@@ -111,17 +114,19 @@ export class DebugView implements GameView {
     if (!r || !e) return;
     const { cols, rows } = this;
     const { kind } = this.grid;
+    const { fold } = e.board;
     const s = r.unit;
     const turned = e.mods?.turned ?? false;
     const flipped = turned !== (e.mods?.mirrored ?? false);
     // Where the middle of a cell is on the canvas.
     const at = (x: number, y: number): readonly [number, number] => {
-      const p = middleOf(kind, x, y);
+      const p = middleOf(kind, x, y, fold);
       return [flipped ? r.x + r.w - p.x * s : r.x + p.x * s, turned ? r.y + p.y * s : r.y + r.h - p.y * s];
     };
+    const right = (x: number, y: number): boolean => pointsRight(x, y, fold) !== flipped;
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
-        this.trace(x, ...at(x, y), s, 0);
+        this.trace(right(x, y), ...at(x, y), s, 0);
         c.fillStyle = 'rgba(255,255,255,0.04)';
         c.fill();
         if (!this.showGrid) continue;
@@ -134,7 +139,7 @@ export class DebugView implements GameView {
     for (let y = 0; y < Math.min(board.height, rows + 2); y++) {
       for (let x = 0; x < board.width; x++) {
         const v = board.get(x, y);
-        if (v !== 0) this.drawCell(x, ...at(x, y), s, this.color(v), y >= rows ? 0.5 : 1);
+        if (v !== 0) this.drawCell(right(x, y), ...at(x, y), s, this.color(v), y >= rows ? 0.5 : 1);
       }
     }
     for (const p of [e.companion, e.active]) {
@@ -144,12 +149,12 @@ export class DebugView implements GameView {
         c.globalAlpha = this.ghostOpacity;
         c.lineWidth = 2;
         for (const cell of e.restingCells(p)) {
-          this.trace(cell.x, ...at(cell.x, cell.y), s, 3);
+          this.trace(right(cell.x, cell.y), ...at(cell.x, cell.y), s, 3);
           c.stroke();
         }
         c.globalAlpha = 1;
       }
-      for (const cell of e.cellsOf(p)) this.drawCell(cell.x, ...at(cell.x, cell.y), s, this.palette[p.type]);
+      for (const cell of e.cellsOf(p)) this.drawCell(right(cell.x, cell.y), ...at(cell.x, cell.y), s, this.palette[p.type]);
     }
     // The frame: every side of a cell with nothing on its other side.
     c.strokeStyle = 'rgba(255,255,255,0.25)';
@@ -158,8 +163,8 @@ export class DebugView implements GameView {
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         const [mx, my] = at(x, y);
-        const corners = cornersOf(kind, x);
-        besideOf(kind, x, y).forEach((o, k) => {
+        const corners = cornersOf(kind, pointsRight(x, y, fold));
+        besideOf(kind, x, y, fold).forEach((o, k) => {
           if (o.x >= 0 && o.x < cols && o.y >= 0 && o.y < rows) return;
           const [a, b] = [corners[k], corners[(k + 1) % corners.length]] as [(typeof corners)[number], (typeof corners)[number]];
           const [sx, sy] = [flipped ? -s : s, turned ? s : -s];

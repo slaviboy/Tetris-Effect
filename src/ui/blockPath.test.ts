@@ -18,16 +18,16 @@ describe('the outlines of blocks in the menus', () => {
   });
 
   it('a hexagon and both triangles keep the same distance from every side of their cell', () => {
-    for (const [grid, x] of [['hexagon', 0], ['triangle', 0], ['triangle', 1]] as const) {
-      const corners = cornersOf(grid, x).map((c) => ({ x: c.x * 20, y: -c.y * 20 }));
-      const ends = points(blockPath(grid, x, 20, 1.5, 2));
+    for (const [grid, right] of [['hexagon', true], ['triangle', true], ['triangle', false]] as const) {
+      const corners = cornersOf(grid, right).map((c) => ({ x: c.x * 20, y: -c.y * 20 }));
+      const ends = points(blockPath(grid, right, 20, 1.5, 2));
       expect(ends).toHaveLength(corners.length * 2);
       corners.forEach((a, i) => {
         const b = corners[(i + 1) % corners.length] as typeof a;
         const distance = (p: { x: number; y: number }): number => Math.abs((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y);
         // The arc of a corner ends on the side that follows it, and the next one begins there.
-        expect(distance(ends[i * 2 + 1] as typeof a), `${grid} ${x} side ${i}`).toBeCloseTo(1.5, 2);
-        expect(distance(ends[(i * 2 + 2) % ends.length] as typeof a), `${grid} ${x} side ${i}`).toBeCloseTo(1.5, 2);
+        expect(distance(ends[i * 2 + 1] as typeof a), `${grid} ${right} side ${i}`).toBeCloseTo(1.5, 2);
+        expect(distance(ends[(i * 2 + 2) % ends.length] as typeof a), `${grid} ${right} side ${i}`).toBeCloseTo(1.5, 2);
       });
     }
   });

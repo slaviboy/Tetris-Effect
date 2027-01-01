@@ -4,7 +4,7 @@ import { gridOf } from '../../game/grid/grid';
 import { PIECE_TYPES } from '../../game/pieces/pieces';
 import type { Rotation } from '../../game/pieces/pieces';
 import { along, edgesAround, rounded } from './outlines';
-import { Band, INSIDE, createBar, createPlate } from './lineGeometry';
+import { Band, INSIDE, Morph, createBar, createPlate, createSheet } from './lineGeometry';
 import { blockCorners, createPrism, createShapeBlock } from './prism';
 import { APOTHEM } from '../materials/blockShape';
 import { BLOCK_GEOMETRIES } from './blockLibrary';
@@ -27,7 +27,7 @@ describe('lines around cells', () => {
     for (const kind of LATTICES) {
       const grid = gridOf(kind);
       for (const type of PIECE_TYPES) for (let r = 0; r < 6; r++) for (const x of [4, 6]) {
-        const cells = grid.cells(type, r as Rotation, undefined, x).map((c) => ({ x: c.x + x, y: c.y + 9 }));
+        const cells = grid.cells(type, r as Rotation, undefined, x).map((c) => ({ x: c.x + x, y: c.y + 10 }));
         const lines = edgesAround(kind, cells);
         expect(lines, `${kind} ${type} ${r}`).toHaveLength(1);
         const line = lines[0] as Point[];
@@ -63,7 +63,7 @@ describe('lines around cells', () => {
 });
 
 describe('the edge of the well', () => {
-  const WELLS = [['hexagon', 11, 20], ['triangle', 16, 14]] as const;
+  const WELLS = [['hexagon', 11, 20, 0], ['triangle', 8, 28, 0], ['triangle', 8, 28, 1], ['triangle', 7, 9, 1]] as const;
 
   it('is a saw at the sides of a honeycomb, and straight beside triangles with a zigzag below', () => {
     const at = (kind: (typeof LATTICES)[number], cols: number, rows: number): { sides: number; floor: number } => {
@@ -73,34 +73,65 @@ describe('the edge of the well', () => {
     };
     const honeycomb = at('hexagon', 11, 20);
     expect(honeycomb.sides).toBeGreaterThan(70);
-    const strips = at('triangle', 16, 14);
+    const triangles = at('triangle', 8, 28);
     // The two upper ends of straight walls, and nothing between them and the floor.
-    expect(strips.sides).toBe(2);
-    expect(strips.floor).toBe(9);
+    expect(triangles.sides).toBe(2);
+    expect(triangles.floor).toBe(9);
   });
 
   it('becomes a bar with faces all around, and a plate that fills it', () => {
-    for (const [kind, cols, rows] of WELLS) {
-      const { wall, top } = outlineOf(kind, cols, rows);
-      const line = rounded(wall, 0.14, false);
+    for (const [kind, cols, rows, fold] of WELLS) {
+      const { wall, top } = outlineOf(kind, cols, rows, fold);
+      const line = rounded(wall, 0.14, false, 0.05);
       const bar = createBar(line, { near: 0.05, far: 0.125, back: 0.16, front: 0.24 });
       const at = bar.getAttribute('position');
       for (const v of at.array) expect(Number.isFinite(v)).toBe(true);
       // Nothing of it reaches into the cells.
       const edge = [...wall, ...top.slice(1, -1)];
       for (let i = 0; i < at.count; i++) expect(inside({ x: at.getX(i), y: at.getY(i) }, edge)).toBe(false);
-      const plate = createPlate(edge, 12, 24);
-      const points = plate.getAttribute('position');
-      const index = plate.index as NonNullable<typeof plate.index>;
-      let area = 0;
-      for (let i = 0; i < index.count; i += 3) {
-        const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
-        area += ((points.getX(b) - points.getX(a)) * (points.getY(c) - points.getY(a)) - (points.getY(b) - points.getY(a)) * (points.getX(c) - points.getX(a))) / 2;
+      const plates = [createPlate(edge, 12, 24), ...(kind === 'triangle' ? [createSheet(wall.slice(1, -1).reverse(), top, 12, 24)] : [])];
+      for (const plate of plates) {
+        const points = plate.getAttribute('position');
+        const index = plate.index as NonNullable<typeof plate.index>;
+        let area = 0;
+        for (let i = 0; i < index.count; i += 3) {
+          const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+          area += ((points.getX(b) - points.getX(a)) * (points.getY(c) - points.getY(a)) - (points.getY(b) - points.getY(a)) * (points.getX(c) - points.getX(a))) / 2;
+        }
+        // The walls of triangles go on beside a last row that is lower there: no glass is needed between them.
+        const beside = kind === 'triangle' ? 0.5 * (wall[0]!.y - top[top.length - 1]!.y + wall[wall.length - 1]!.y - top[0]!.y) * (Math.sqrt(3) / 2) : 0;
+        expect(area + (plate === plates[0] ? 0 : beside), `${kind} ${fold}`).toBeCloseTo(-turning(edge) / 2, 4);
+        plate.dispose();
       }
-      expect(area, kind).toBeCloseTo(-turning(edge) / 2, 4);
       bar.dispose();
-      plate.dispose();
     }
+  });
+
+  it('of triangles folds over without a break: flat halfway, and then as if it had been made that way', () => {
+    const made = (fold: number): readonly [ReturnType<typeof createBar>, ReturnType<typeof createSheet>] => {
+      const { wall, top } = outlineOf('triangle', 8, 28, fold);
+      return [createBar(rounded(wall, 0.14, false, 0.05), { near: 0.05, far: 0.125, back: 0.16, front: 0.24 }), createSheet(wall.slice(1, -1).reverse(), top, 12, 24)];
+    };
+    const floorOf = (g: ReturnType<typeof createBar>): number[] => {
+      const at = g.getAttribute('position');
+      return Array.from({ length: at.count }, (_, i) => at.getY(i)).filter((y) => y < 3);
+    };
+    made(1).forEach((other, i) => {
+      const end = { position: Array.from(other.getAttribute('position').array), normal: Array.from(other.getAttribute('normal').array) };
+      const morph = new Morph(made(0)[i] as ReturnType<typeof createBar>, other);
+      const spread = (): number => Math.max(...floorOf(morph.geometry)) - Math.min(...floorOf(morph.geometry));
+      expect(spread()).toBeGreaterThanOrEqual(0.5);
+      morph.set(0.5);
+      // What is left of a bar is how thick it is.
+      expect(spread()).toBeLessThan(i === 0 ? 0.3 : 1e-6);
+      morph.set(1);
+      expect(spread()).toBeGreaterThanOrEqual(0.5);
+      for (const name of ['position', 'normal'] as const) {
+        const now = morph.geometry.getAttribute(name).array;
+        expect(Math.max(...end[name].map((v, k) => Math.abs(v - (now[k] as number)))), name).toBeLessThan(1e-6);
+      }
+      morph.geometry.dispose();
+    });
   });
 });
 
@@ -127,7 +158,7 @@ describe('the band of a landing outline', () => {
     const band = new Band(40, -0.2, 0.04);
     for (const kind of LATTICES) {
       band.clear();
-      const corners = cornersOf(kind, 2).map((p) => ({ x: p.x + 3, y: p.y + 1 }));
+      const corners = cornersOf(kind).map((p) => ({ x: p.x + 3, y: p.y + 1 }));
       band.fill(corners, 0.4);
       band.add(rounded((edgesAround(kind, [{ x: 2, y: 2 }]) as [Point[]])[0], 0.15, true), 1);
       band.commit();
@@ -147,7 +178,7 @@ describe('the band of a landing outline', () => {
     }
     // Where there is no room left it is left out.
     band.clear();
-    for (let i = 0; i < 60; i++) band.fill(cornersOf('triangle', 0), 1);
+    for (let i = 0; i < 60; i++) band.fill(cornersOf('triangle'), 1);
     band.commit();
     expect(band.geometry.drawRange.count).toBe(20 * 3);
     band.geometry.dispose();

@@ -22,9 +22,12 @@ const type =
 /** An untidy stack, for blocks that sag into gaps. */
 const HOLEY = ['.J......S.', '.J.T..O.SS', 'JJTTT.O..S', 'L..II.OZ.T', 'LLL.S.ZZTT', 'O.O.SSZ..T', 'OOI..SLLL.'];
 
-/** The same for wells of hexagons and triangles, out of their own pieces: every block belongs to one. The column on the right is open. */
+/**
+ * The same for wells of hexagons and triangles, out of their own pieces: every block belongs to one. The column on
+ * the right is open. With triangles another one is as well: the long piece has to wait until that is filled.
+ */
 const HONEYCOMB = ['........ZZ.', 'JIIIISSSOZ.', 'JJLIIIIOOO.', 'JTLLLOOSSS.', 'TTTZZOOTZZ.', 'LIIZJJTTTZ.', 'LLLIIJJSSS.'];
-const STRIPS = ['......O.OO..', '.SSS.IIOTT..', 'SZIIISOOTI..', 'ZZSSSITTII..', 'ZIIIIOOTII..'];
+const STRIPS = ['.....T..', '.O...TS.', 'IO.IZTS.', 'IZ.IZOS.', 'IZ.IZOS.', 'IZ.IZTT.', 'IZ.ISTJ.', 'OTTSSZZ.', 'OTJSZZJ.'];
 
 /** What to see of a mode that has nothing of its own to wait for. */
 const PLAIN: DemoScript = { moment: clear(2), stack: 5, seed: 3 };
@@ -42,7 +45,7 @@ const SCRIPTS: Partial<Record<ModeId, DemoScript>> = {
   timeAttack: { moment: bonus('objective'), stack: 5, seed: 12 },
   zen: { moment: clear(2), stack: 4, seed: 2, pace: 1.6 },
   hexagons: { moment: clear(4), stack: HONEYCOMB, seed: 322 },
-  triangles: { moment: clear(2), stack: STRIPS, seed: 177 },
+  triangles: { moment: clear(4), stack: STRIPS, seed: 11 },
 
   jelly: { moment: type('cellsMoved', (e) => e.cause === 'sag' && e.moves.length >= 2), stack: HOLEY, seed: 7 },
   floating: { moment: type('lock'), stack: 5, seed: 14, soft: true, lead: 3400 },

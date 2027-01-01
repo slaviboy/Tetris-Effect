@@ -8,7 +8,9 @@
  * Shots (default: night day): `menu` the world alone in full light; `night` a run's first seconds
  * with a stack; `dawn` a third of the way; `day` near its end; `hours` one sheet of several moments
  * of a run (`--hours 0,0.2,0.4,0.6,0.8,1`, with `--columns 2`); `lock`, `clear`, `quad` a strip of
- * twelve frames of the world answering a landing, a double and a QUAD; `through` a piece over a gap under
+ * twelve frames of the world answering a landing, a double and a QUAD (`--lines 1` for another number,
+ * `--under 3` with rows below them that stay; `--at x,y,z --target x,y,z` from a camera of its own, as
+ * for `close`); `through` a piece over a gap under
  * blocks, for a player whose drops go through them, and a strip of its drop; `drift` a strip of twelve
  * frames half a second apart (how things move); `drop` the world in the music's drop; `close` a
  * strip of twelve frames from a camera that travels beside one creature (judge a gait there):
@@ -63,7 +65,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name', '--blocks']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name', '--blocks', '--lines', '--under']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -261,9 +263,12 @@ try {
       await strip(`call-${flag('call')}`, Number(flag('step') || 1), 30);
     } else if (shot === 'lock' || shot === 'clear' || shot === 'quad') {
       await set({ progress: Number(flag('progress') || 0.45), board: true, stack: rows(9), section: 'verse' });
+      if (flag('at')) await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), { position: triple('at', [0, 0, 31]), target: triple('target', [0, 0, 0]), fov: Number(flag('fov') || 35) });
       await advance(settle, 20);
-      await page.evaluate((n) => (window as unknown as Win).viewer.drop(n), shot === 'lock' ? 0 : shot === 'clear' ? 2 : 4);
-      await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
+      const lines = Number(flag('lines') || { lock: 0, clear: 2, quad: 4 }[shot]);
+      await page.evaluate(([n, under]) => (window as unknown as Win).viewer.drop(n, under), [lines, Number(flag('under') || 0)] as const);
+      await strip(flag('name') || shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
+      if (flag('at')) await page.evaluate(() => (window as unknown as Win).viewer.camera(null));
     } else if (shot === 'through') {
       await set({ progress: Number(flag('progress') || 0.45), board: true, stack: rows(7), section: 'verse' });
       await advance(settle, 20);
@@ -274,7 +279,7 @@ try {
       await strip(shot, Number(flag('step') || 0.034), 60);
     } else if (shot === 'blocks') {
       const frames: string[] = [];
-      // Rows of triangles are higher than the others.
+      // The small pile of triangles is higher than the others.
       const [up, fov] = flag('mode') === 'triangles' ? [-6.3, 29] : [-7.42, 21];
       await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), { position: triple('at', [-1.15, up, 15]), target: triple('target', [-1.15, up, 0]), fov: Number(flag('fov') || fov) });
       for (const design of designs.length > 0 ? designs : ['']) {

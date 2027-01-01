@@ -42,8 +42,8 @@ const HEXAGONS: Pieces = {
   L: hex([[1, -1], [0, 0], [-1, 1], [0, 1]], 6),
 };
 
-/** The first set of triangles. Hard to play with: it is the choice for experts now. */
-const TRIANGLES: Pieces = {
+/** Three to six triangles, some of them bent: the first pieces there were. They are hard to play with. */
+const LONG: Pieces = {
   // a strip of five
   I: { cells: [[-2, -2], [-1, -1], [-2, 1], [-1, 2], [-2, 4]], positions: 6 },
   // four around a corner: it lies in the floor as in a bowl
@@ -62,13 +62,14 @@ const TRIANGLES: Pieces = {
 const THREE: LatticePiece = { cells: [[-1, -1], [1, -2], [2, -1]], positions: 6 };
 
 /**
- * Triangles that are easy to play with (the owner's wish of 2027-01-01, after playing with the first set):
+ * Triangles that are easy to play with (the owner's wish of 2027-01-01, after playing with the long ones):
  * straight strips only. They come in upright, all in the same column and as wide as it, so that a piece fits
- * wherever the ground slopes like its lower end; a single triangle fits into the smallest gap. Somebody who
- * is new to triangles clears about seven times as many lines with them (a simulation of such a player;
- * round and bent pieces made it harder, every one of them). The deal (`STRIP_BAG`) has the three twice and no L.
+ * wherever the ground slopes like its lower end; a single triangle fits into the smallest gap. In a simulation of
+ * somebody who is new to triangles such a player goes on and on with them, while the long ones fill the well
+ * after seventy pieces or so; round and bent pieces made it harder, every one of them. The deal (`SHORT_BAG`)
+ * has the three twice and no L.
  */
-const STRIPS: Pieces = {
+const SHORT: Pieces = {
   // five, the long side on the left
   I: { cells: [[-2, -2], [-1, -1], [1, -2], [2, -1], [4, -2]], positions: 6 },
   // two: one stays where it is and the other goes round it, as the middle of all even strips does
@@ -82,16 +83,15 @@ const STRIPS: Pieces = {
   L: THREE,
 };
 
-/** What a bag of strips holds. */
-export const STRIP_BAG: readonly PieceType[] = ['I', 'O', 'T', 'T', 'S', 'Z', 'J'];
+/** What a bag of short pieces holds. */
+export const SHORT_BAG: readonly PieceType[] = ['I', 'O', 'T', 'T', 'S', 'Z', 'J'];
 
-/** Another set of pieces than the first one of a grid; the rules of a game name it (`RuleConfig.pieceSet`). */
-export type PieceSet = 'strips';
+/** Triangles come in two sets; the rules of a game name theirs (`RuleConfig.pieceSet`). */
+export type PieceSet = 'short' | 'long';
 
-const FIRST: Readonly<Record<LatticeKind, Pieces>> = { hexagon: HEXAGONS, triangle: TRIANGLES };
-
-export function piecesOf(kind: LatticeKind, set?: PieceSet): Pieces {
-  return set === 'strips' && kind === 'triangle' ? STRIPS : FIRST[kind];
+export function piecesOf(kind: LatticeKind, set: PieceSet = 'short'): Pieces {
+  if (kind === 'hexagon') return HEXAGONS;
+  return set === 'long' ? LONG : SHORT;
 }
 
 /** The cells of a piece in one of its six positions, around the point it turns about. */

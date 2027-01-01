@@ -3,6 +3,7 @@ import { useStore } from 'zustand';
 import { defaultSettings, type Settings, type SettingsSection } from './schema';
 import { applyPreset, detectPreset, type QualityPreset } from './presets';
 import type { HandlingConfig } from '../game/core/types';
+import type { GridKind } from '../game/grid/lattice';
 
 export interface SettingsState {
   readonly settings: Settings;
@@ -63,7 +64,13 @@ export function subscribeSettings<T>(selector: (s: Settings) => T, listener: (va
   });
 }
 
-export function handlingFromSettings(s: Settings): HandlingConfig {
+/** Whether hard drops go through blocks in a game with such cells: as long as the player says nothing else, with hexagons and triangles, whose gaps close over soon. */
+export function dropsThrough(s: Settings, grid: GridKind): boolean {
+  const { dropThrough } = s.gameplay;
+  return dropThrough === 'always' || (dropThrough === 'shapes' && grid !== 'square');
+}
+
+export function handlingFromSettings(s: Settings, grid: GridKind): HandlingConfig {
   const g = s.gameplay;
   return {
     dasMs: g.dasMs,
@@ -72,7 +79,7 @@ export function handlingFromSettings(s: Settings): HandlingConfig {
     dasCutMs: g.dasCutMs,
     bufferInitialActions: g.bufferInitialActions,
     bufferHardDrop: g.bufferHardDrop,
-    dropThrough: g.dropThrough,
+    dropThrough: dropsThrough(s, grid),
   };
 }
 

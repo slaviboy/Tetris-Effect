@@ -11,13 +11,18 @@ export class Board {
   readonly cells: Uint8Array;
   /** What is special about each block (0: nothing). It travels with its block when rows collapse. */
   readonly marks: Uint8Array;
+  /** Its cells are triangles: the well folds over when rows go (`src/game/grid/lattice.ts`). */
+  readonly folds: boolean;
+  /** Which way it lies then: 0 at first, and always with other cells. */
+  fold: 0 | 1 = 0;
   /** Incremented on every mutation so renderers can skip redundant uploads. */
   version = 0;
 
-  constructor(width: number, visibleRows: number, hiddenRows: number) {
+  constructor(width: number, visibleRows: number, hiddenRows: number, folds = false) {
     this.width = width;
     this.visibleRows = visibleRows;
     this.height = visibleRows + hiddenRows;
+    this.folds = folds;
     this.cells = new Uint8Array(width * this.height);
     this.marks = new Uint8Array(width * this.height);
   }
@@ -125,6 +130,8 @@ export class Board {
     }
     this.cells.fill(EMPTY_CELL, write * this.width);
     this.marks.fill(0, write * this.width);
+    // What stood above has come down by as many halves of a cell as rows have gone.
+    if (this.folds && (this.height - write) % 2 === 1) this.fold = this.fold === 0 ? 1 : 0;
     this.version++;
   }
 
@@ -162,13 +169,15 @@ export class Board {
   copyFrom(other: Board): void {
     this.cells.set(other.cells);
     this.marks.set(other.marks);
+    this.fold = other.fold;
     this.version++;
   }
 
   clone(): Board {
-    const b = new Board(this.width, this.visibleRows, this.height - this.visibleRows);
+    const b = new Board(this.width, this.visibleRows, this.height - this.visibleRows, this.folds);
     b.cells.set(this.cells);
     b.marks.set(this.marks);
+    b.fold = this.fold;
     return b;
   }
 

@@ -30,7 +30,7 @@ export type LockResetMode = 'move' | 'step' | 'infinite';
 export type TopOutBehavior = 'gameOver' | 'clearBoard';
 
 export type GravityRule =
-  /** `percent` of it, for wells whose rows are higher than a square: pieces fall as fast on the screen. */
+  /** `percent` of it, for wells whose cells are higher than a square: pieces fall as fast on the screen. */
   | { readonly kind: 'guideline'; readonly percent?: number }
   /** Fixed rows per ms × 2^24; 0 = no gravity. */
   | { readonly kind: 'fixed'; readonly gravity: number };
@@ -44,7 +44,7 @@ export type GoalRule =
 export interface RuleConfig {
   /** What the cells of the well are; absent for squares. */
   readonly grid?: GridKind;
-  /** Which pieces come, where a grid has more than one set; absent for its first. */
+  /** Which pieces come in a well of triangles. */
   readonly pieceSet?: PieceSet;
   /** Cells in a row. */
   readonly boardWidth: number;

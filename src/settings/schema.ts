@@ -8,7 +8,7 @@ import { MODE_IDS } from '../game/modes/types';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 10;
+export const SETTINGS_VERSION = 11;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -209,8 +209,8 @@ export const settingsSchema = z.object({
       rotation180: b(false),
       bufferInitialActions: b(true),
       bufferHardDrop: b(true),
-      /** A hard drop goes through blocks into an empty space the piece fits into. */
-      dropThrough: b(false),
+      /** Where a hard drop goes through blocks into an empty space the piece fits into: with hexagons and triangles, in every game, or never. */
+      dropThrough: e(['shapes', 'always', 'never'] as const, 'shapes'),
       effectsIntensity: n(0, 1.5, 1),
       resumeCountdown: b(true),
       lockIndicator: b(true),
@@ -532,6 +532,15 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
     const setup = data.setup as { variants?: Record<string, unknown> };
     const chosen = setup.variants?.triangles;
     if (typeof chosen === 'string') data.setup = { ...setup, variants: { ...setup.variants, triangles: chosen.replace(/^standard/, 'strips') } };
+  }
+  if (from < 11) {
+    // v11: where hard drops go through blocks is a choice, and with hexagons and triangles they do by themselves. Who had switched it on keeps it everywhere.
+    const play = data.gameplay as Record<string, unknown> | undefined;
+    if (play && typeof play === 'object') data.gameplay = { ...play, dropThrough: play.dropThrough === true ? 'always' : 'shapes' };
+    // The rows of Triangles are half as high: its two sets of pieces go on under other ids, as it is another game.
+    const setup = data.setup as { variants?: Record<string, unknown> } | undefined;
+    const chosen = setup?.variants?.triangles;
+    if (typeof chosen === 'string') data.setup = { ...setup, variants: { ...setup?.variants, triangles: chosen.replace(/^strips/, 'short').replace(/^standard/, 'long') } };
   }
   data.version = SETTINGS_VERSION;
   const parsed = settingsSchema.safeParse(data);

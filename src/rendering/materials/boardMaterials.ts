@@ -132,6 +132,8 @@ export interface PlateUniforms {
   readonly cells: UniformNode<'vec2', Vector2>;
   /** Time stands still: rime creeps in from the walls (0..1). */
   readonly frost: FloatUniform;
+  /** Which way a well of triangles lies (`src/game/grid/lattice.ts`), or how far it is from one way to the other. */
+  readonly fold: FloatUniform;
 }
 
 /** Half the thickness of a line of the plate's grid, where it has run out. */
@@ -146,11 +148,12 @@ export function plateUniforms(): PlateUniforms {
     opacity: uniform(0.6),
     cells: uniform(new Vector2(10, 20)),
     frost: uniform(0),
+    fold: uniform(0),
   };
 }
 
 /** How far a point of the plate is from the nearest edge of a cell of a lattice, in cells. `st` counts from the lower left of the box around the well. */
-function latticeEdge(grid: LatticeKind, st: Node<'vec2'>): Node<'float'> {
+function latticeEdge(grid: LatticeKind, st: Node<'vec2'>, fold: FloatUniform): Node<'float'> {
   if (grid === 'hexagon') {
     // Hexagons stand in two sets, every other column half a cell higher: the nearer middle is that of this one.
     const from = (x: number, y: number): Node<'vec2'> => mod(st.sub(vec2(x, y)).add(vec2(COLUMN, 0.5)), vec2(COLUMN * 2, 1)).sub(vec2(COLUMN, 0.5)) as unknown as Node<'vec2'>;
@@ -158,11 +161,13 @@ function latticeEdge(grid: LatticeKind, st: Node<'vec2'>): Node<'float'> {
     const at = abs(mix(b, a, step(dot(a, a), dot(b, b))));
     return float(0.5).sub(max(at.y, at.x.mul(COLUMN).add(at.y.mul(0.5)))) as unknown as Node<'float'>;
   }
-  // Three sets of straight lines: upright ones, and two that lean.
+  // Upright lines between the columns, and in every column two sets that lean: the other way in the next one, and flat
+  // halfway from one fold to the other.
   const line = (v: Node<'float'>): Node<'float'> => abs(fract(v.add(0.5)).sub(0.5)).mul(COLUMN) as unknown as Node<'float'>;
-  const across = st.x.mul(0.5 / COLUMN);
-  const up = st.y.sub(0.5);
-  return min(line(st.x.div(COLUMN) as unknown as Node<'float'>), min(line(up.add(across) as unknown as Node<'float'>), line(up.sub(across) as unknown as Node<'float'>))) as unknown as Node<'float'>;
+  const column = st.x.div(COLUMN);
+  const way = mod(floor(column), 2).mul(-2).add(1).mul(fold.mul(-2).add(1));
+  const lean = fract(column).sub(0.5).mul(way).sub(0.5).mul(0.5);
+  return min(line(column as unknown as Node<'float'>), min(line(st.y.add(lean) as unknown as Node<'float'>), line(st.y.sub(lean) as unknown as Node<'float'>))) as unknown as Node<'float'>;
 }
 
 /** Back plate of the well: dark glass with a fine grid, danger tint and beat shimmer along the floor. */
@@ -172,7 +177,7 @@ export function createPlateMaterial(u: PlateUniforms = plateUniforms(), grid: Gr
   const lineW = GRID_LINE;
   const gx = smoothstep(lineW, 0, min(cell.x, cell.x.oneMinus()));
   const gy = smoothstep(lineW, 0, min(cell.y, cell.y.oneMinus()));
-  const edges = grid === 'square' ? max(gx, gy) : smoothstep(lineW, 0, latticeEdge(grid, st as unknown as Node<'vec2'>));
+  const edges = grid === 'square' ? max(gx, gy) : smoothstep(lineW, 0, latticeEdge(grid, st as unknown as Node<'vec2'>, u.fold));
   const gridLine = edges.mul(u.grid);
   const vy = uv().y;
   const floorGlow = exp(vy.mul(-9)).mul(0.35);

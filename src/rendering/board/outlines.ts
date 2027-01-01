@@ -1,4 +1,4 @@
-import { besideOf, cornersOf, middleOf, type GridKind, type Point } from '../../game/grid/lattice';
+import { besideOf, cornersOf, middleOf, pointsRight, type GridKind, type Point } from '../../game/grid/lattice';
 import type { CellPos } from '../../game/core/types';
 
 /** A point of a line with the way out of what the line goes around (one long). */
@@ -17,8 +17,9 @@ export interface Line {
  * Rounds the corners of a line that goes clockwise around something. The line can then be drawn at
  * any distance from it (`along`) and keeps its thickness in every corner, which is why each corner
  * is an arc: one that bends outwards (a block that sticks out) as well as one that bends inwards.
+ * A sharp corner is rounded less where more than `most` would be cut off it.
  */
-export function rounded(points: readonly Point[], radius: number, closed: boolean, steps = 5): Line {
+export function rounded(points: readonly Point[], radius: number, closed: boolean, most = Infinity, steps = 5): Line {
   const n = points.length;
   const line: LinePoint[] = [];
   const way = (a: Point, b: Point): { x: number; y: number; length: number } => {
@@ -40,7 +41,8 @@ export function rounded(points: readonly Point[], radius: number, closed: boolea
       line.push({ x: p.x, y: p.y, outX: -d.y, outY: d.x });
       return;
     }
-    const reach = Math.min(radius * Math.tan(Math.abs(turn) / 2), d.length * 0.48, e.length * 0.48);
+    const round = Math.min(radius, most / (1 / Math.cos(turn / 2) - 1));
+    const reach = Math.min(round * Math.tan(Math.abs(turn) / 2), d.length * 0.48, e.length * 0.48);
     const r = reach / Math.tan(Math.abs(turn) / 2);
     const side = turn > 0 ? 1 : -1;
     const from = { x: p.x - d.x * reach, y: p.y - d.y * reach };
@@ -63,16 +65,16 @@ export function along(p: LinePoint, distance: number): Point {
 /**
  * The edges of a group of cells: every side that has no cell of the group on its other side, strung
  * together clockwise. More than one line when the group falls apart or has a hole. `place` says where
- * the middle of a cell is, for cells of height `size`.
+ * the middle of a cell is, for cells of height `size`; `fold` is which way a well of triangles lies.
  */
-export function edgesOf(grid: GridKind, cells: readonly CellPos[], place: (x: number, y: number) => Point, size: number, mirrored = false): Point[][] {
+export function edgesOf(grid: GridKind, cells: readonly CellPos[], place: (x: number, y: number) => Point, size: number, { mirrored = false, fold = 0 } = {}): Point[][] {
   const key = (p: Point): string => `${Math.round(p.x * 1000)},${Math.round(p.y * 1000)}`;
   const has = (x: number, y: number): boolean => cells.some((c) => c.x === x && c.y === y);
   const sides = new Map<string, [Point, Point][]>();
   for (const c of cells) {
     const middle = place(c.x, c.y);
-    const corners = cornersOf(grid, c.x).map((o) => ({ x: middle.x + (mirrored ? -o.x : o.x) * size, y: middle.y + o.y * size }));
-    besideOf(grid, c.x, c.y).forEach((o, k) => {
+    const corners = cornersOf(grid, pointsRight(c.x, c.y, fold)).map((o) => ({ x: middle.x + (mirrored ? -o.x : o.x) * size, y: middle.y + o.y * size }));
+    besideOf(grid, c.x, c.y, fold).forEach((o, k) => {
       if (has(o.x, o.y)) return;
       const [a, b] = [corners[k] as Point, corners[(k + 1) % corners.length] as Point];
       // In a mirror the corners go round the other way.

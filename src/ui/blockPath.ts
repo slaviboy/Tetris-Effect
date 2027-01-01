@@ -20,10 +20,11 @@ export function roundedPath(points: readonly Point[], radius: number): string {
 
 /**
  * A hexagon or a triangle as the signs and the small pictures in the menus draw it, around the middle
- * of its cell and with y downwards: how high the cell is, and how far inside it the block ends.
+ * of its cell and with y downwards: whether a triangle points to the right, how high the cell is, and how far
+ * inside it the block ends.
  */
-export function blockPath(grid: LatticeKind, x: number, height: number, inset: number, radius: number): string {
-  const corners = cornersOf(grid, x);
+export function blockPath(grid: LatticeKind, right: boolean, height: number, inset: number, radius: number): string {
+  const corners = cornersOf(grid, right);
   const [a, b] = corners as readonly [Point, Point];
   // All sides of a block are equally far from its middle.
   const reach = Math.abs(a.x * b.y - a.y * b.x) / Math.hypot(b.x - a.x, b.y - a.y);

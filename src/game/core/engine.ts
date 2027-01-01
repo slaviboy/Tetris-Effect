@@ -1,6 +1,6 @@
 import { Board } from '../board/board';
 import { gridOf, type Grid, type Step } from '../grid/grid';
-import { CELL_HEIGHT, clearSize } from '../grid/lattice';
+import { ROW_HEIGHT } from '../grid/lattice';
 import { ModRuntime, type EngineControl } from '../mods/runtime';
 import { pieceCellId, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
 import { centredColumn, shapeOf, spawnBottom } from '../pieces/shapes';
@@ -53,6 +53,8 @@ export interface EngineOptions {
 
 export interface EngineSnapshot {
   readonly cells: Uint8Array;
+  /** Which way a well of triangles lies. */
+  readonly fold?: 0 | 1;
   readonly active: ActivePiece | null;
   readonly hold: PieceType | null;
   readonly holdUsed: boolean;
@@ -131,7 +133,7 @@ export class Engine {
     this.seed = options.seed >>> 0;
     this.handling = options.handling ?? DEFAULT_HANDLING;
     this.grid = gridOf(this.rules.grid, this.rules.pieceSet);
-    this.board = new Board(this.rules.boardWidth, this.rules.visibleRows, Math.max(4, this.rules.hiddenRows));
+    this.board = new Board(this.rules.boardWidth, this.rules.visibleRows, Math.max(4, this.rules.hiddenRows), this.grid.kind === 'triangle');
     this.queue = new PieceQueue(this.seed, this.rules.randomizer);
     this.level = Math.max(1, this.rules.startLevel);
     this.entryTimer = 0;
@@ -147,7 +149,7 @@ export class Engine {
 
   /** How much room is left between that height and the top of the well, in rows of square blocks. */
   get roomAbove(): number {
-    return (this.board.visibleRows - this.dangerHeight) * CELL_HEIGHT[this.grid.kind];
+    return (this.board.visibleRows - this.dangerHeight) * ROW_HEIGHT[this.grid.kind];
   }
 
   get isOver(): boolean {
@@ -175,7 +177,7 @@ export class Engine {
     return Math.min(1, this.fall.lockTimer / Math.max(1, this.currentLockDelay));
   }
 
-  /** How far the piece is on its way to the row below, in [0, 1): 0 where something is under it. For drawing only. */
+  /** How far the piece is on its way to where it falls next, in [0, 1): 0 where something is under it. For drawing only. */
   get fallProgress(): number {
     if (!this.active || this.fall.grounded || this.mods?.live.rising) return 0;
     return Math.min(1, this.fall.gravityAcc / GRAVITY_ONE);
@@ -246,14 +248,16 @@ export class Engine {
    */
   private gapUnder(p: ActivePiece): number | null {
     if (!this.handling.dropThrough) return null;
+    const { fall } = this.grid;
     const cells = this.grid.cells(p.type, p.rotation, p.size, p.x);
     const below = this.grid.below(p.type, p.rotation, p.size, p.x);
     const top = this.dropFrom(p, p.x, p.y);
     let gap: number | null = null;
     let most = -1;
     // 0 minus it, as the lowest place is 0 and never -0: it ends up in saved states.
-    for (let y = 0 - Math.min(...cells.map((c) => c.y)); y < top; y++) {
-      if (this.taken(p, cells, p.x, y) || !this.taken(p, below, p.x, y - 1)) continue;
+    const floor = 0 - Math.min(...cells.map((c) => c.y));
+    for (let y = floor + ((top - floor) % fall); y < top; y += fall) {
+      if (this.taken(p, cells, p.x, y) || !this.taken(p, below, p.x, y - fall)) continue;
       const rows = this.rowsFilled(cells, y);
       if (rows > most) [gap, most] = [y, rows];
     }
@@ -273,9 +277,10 @@ export class Engine {
   }
 
   private dropFrom(p: ActivePiece, x: number, from: number, also: readonly CellPos[] = NO_CELLS): number {
+    const { fall } = this.grid;
     const way = this.grid.below(p.type, p.rotation, p.size, x);
     let y = from;
-    while (!this.hits(way, x, y - 1, also)) y--;
+    while (!this.hits(way, x, y - fall, also)) y -= fall;
     return y;
   }
 
@@ -435,6 +440,7 @@ export class Engine {
   snapshot(): EngineSnapshot {
     return {
       cells: this.board.cells.slice(),
+      ...(this.board.folds ? { fold: this.board.fold } : {}),
       active: this.active ? { ...this.active } : null,
       hold: this.hold,
       holdUsed: this.holdUsed,
@@ -451,6 +457,7 @@ export class Engine {
 
   restore(s: EngineSnapshot): void {
     this.board.cells.set(s.cells);
+    this.board.fold = s.fold ?? 0;
     this.board.version++;
     this.active = s.active ? { ...s.active } : null;
     this.hold = s.hold;
@@ -495,6 +502,7 @@ export class Engine {
       mix(this.active.y + 100);
     }
     for (const p of this.queue.peek(7)) mix(pieceCellId(p));
+    if (this.board.folds) mix(this.board.fold);
     if (this.mods) {
       for (const v of this.mods.state()) mix(v);
       const second = this.other?.piece;
@@ -539,17 +547,17 @@ export class Engine {
 
   /** The piece cannot fall: something is right under it, be it the other piece in the air. */
   private lies(p: ActivePiece): boolean {
-    return this.taken(p, this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - 1);
+    return this.taken(p, this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - this.grid.fall);
   }
 
   /** The stack or the floor holds the piece (the other piece in the air does not). */
   private stands(p: ActivePiece): boolean {
-    return this.board.collidesCells(this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - 1);
+    return this.board.collidesCells(this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - this.grid.fall);
   }
 
   /** The step to the side that is free, null if none is. */
   private aside(p: ActivePiece, dir: number): Step | null {
-    const ways = this.grid.aside(p.type, p.rotation, p.size, p.x, dir * this.unit);
+    const ways = this.grid.aside(p.type, p.rotation, p.size, p.x, p.y, dir * this.unit);
     return ways.find((way) => !this.taken(p, way.cells, p.x + way.dx, p.y + way.dy)) ?? null;
   }
 
@@ -613,7 +621,7 @@ export class Engine {
       this.turn(delta);
     }
     if (this.rules.spawnDrop && this.active && !this.lies(this.active)) {
-      this.active.y--;
+      this.active.y -= this.grid.fall;
       this.fall.lowestY = this.active.y;
     }
     if (!this.active) return;
@@ -635,7 +643,7 @@ export class Engine {
   /** Puts a piece where new ones come in: in the middle, or beside the one that is already in the air. */
   private toSpawn(p: ActivePiece): void {
     const { width } = this.board;
-    const middle = this.grid.start(p.type, p.size, width, this.rules.spawnRow);
+    const middle = this.grid.start(p.type, p.size, width, this.rules.spawnRow, this.board.fold);
     p.x = middle.x - (middle.x % this.unit);
     p.y = middle.y;
     if (!this.mods?.live.twin) return;
@@ -767,7 +775,7 @@ export class Engine {
         this.fall.gravityAcc = 0;
         break;
       }
-      p.y--;
+      p.y -= this.grid.fall;
       rows++;
     }
     if (rows > 0) this.onFell(rows, soft);
@@ -813,7 +821,7 @@ export class Engine {
     }
     p.slide--;
     p.x += dir;
-    while (!this.lies(p)) p.y--;
+    while (!this.lies(p)) p.y -= this.grid.fall;
     this.fall.lastActionRotation = false;
     this.pieceVersion++;
     this.emit({ type: 'slide', tick: this.tick, dx: dir });
@@ -825,7 +833,7 @@ export class Engine {
     if (!p) return;
     let rows = 0;
     while (!this.lies(p)) {
-      p.y--;
+      p.y -= this.grid.fall;
       rows++;
     }
     this.fall.gravityAcc = 0;
@@ -891,7 +899,7 @@ export class Engine {
     if (!p || p.slide !== undefined) return false;
     const from = p.rotation;
     const to = ((from + delta) % this.grid.turns) as Rotation;
-    const tests = this.grid.kicks(p.type, p.size, from, to, p.x);
+    const tests = this.grid.kicks(p.type, p.size, from, to, p.x, p.y);
     for (let i = 0; i < tests.length; i++) {
       const [dx, dy] = tests[i] as readonly [number, number];
       if (dx % this.unit === 0 && !this.collides(p, dx, dy, to)) {
@@ -926,14 +934,15 @@ export class Engine {
         return;
       }
     }
+    const { fall } = this.grid;
     let rows = 0;
     if (gap !== null) {
-      rows = p.y - gap;
+      rows = (p.y - gap) / fall;
       p.y = gap;
       this.stats.through++;
     }
     while (!this.lies(p)) {
-      p.y--;
+      p.y -= fall;
       rows++;
     }
     if (rows > 0) this.fall.lastActionRotation = false;
@@ -1143,7 +1152,6 @@ export class Engine {
         tick: this.tick,
         rows,
         lines,
-        size: clearSize(this.grid.kind, lines),
         spin,
         kind: result.kind,
         backToBack: result.backToBack,

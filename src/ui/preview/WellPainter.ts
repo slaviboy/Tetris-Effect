@@ -2,7 +2,7 @@ import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { blastDelay, FREE_FALL } from '../../config/timing';
 import type { Engine } from '../../game/core/engine';
 import type { ActivePiece, CellPos, GameEvent, GoneCell } from '../../game/core/types';
-import { CELL_HEIGHT, COLUMN, cornersOf, fitsGround, middleOf, outlineOf, pivotOf, pointsRight, type LatticeKind, type Point } from '../../game/grid/lattice';
+import { CELL_HEIGHT, COLUMN, ROW_HEIGHT, cornersOf, fitsGround, middleOf, outlineOf, pivotOf, pointsRight, underRow, type LatticeKind, type Point } from '../../game/grid/lattice';
 import { MARK } from '../../game/mods/config';
 import { noFlags, type LiveFlags } from '../../game/mods/modifier';
 import { REVERSED_WINDOW } from '../../game/mods/modifiers/pieces';
@@ -36,7 +36,17 @@ const HOT: Rgb = [255, 132, 48];
 const ACID: Rgb = [150, 255, 96];
 const ICE: Rgb = [120, 226, 255];
 
-interface Ghost extends CellPos {
+/**
+ * The middle of a cell in blocks from the middle of the well, y upwards, as if there were no mirror; its column, and
+ * whether a triangle there points to the right. What is kept for a moment keeps this and not the cell: a well of
+ * triangles may have folded over since.
+ */
+interface Standing extends Point {
+  readonly column: number;
+  readonly right: boolean;
+}
+
+interface Ghost extends Standing {
   readonly color: Rgb;
   /** When it turns white, for how long it stands, and how white it gets. */
   readonly at: number;
@@ -57,7 +67,7 @@ interface Dust {
 }
 
 interface Trail {
-  readonly cells: readonly CellPos[];
+  readonly cells: readonly Standing[];
   readonly rows: number;
   readonly color: Rgb;
   readonly at: number;
@@ -92,7 +102,7 @@ function pathOf(line: Line, distance: number): Path2D {
 
 export class WellPainter {
   private readonly times = new CellTimes();
-  private well: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square' };
+  private well: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square', fold: 0 };
   /** The size of the well in blocks: the width of a square one is the unit, whatever its cells are. */
   private box = wellBox(this.well);
   private readonly motion = new WellMotion(
@@ -105,6 +115,8 @@ export class WellPainter {
   private readonly sprites = new Map<string, HTMLCanvasElement>();
   private spriteSize = 0;
   private latticePlate: LatticePlate | null = null;
+  /** How far a well of triangles is from one way it can lie (0) to the other (1). */
+  private folded = 0;
   private ghosts: Ghost[] = [];
   private dust: Dust[] = [];
   private trails: Trail[] = [];
@@ -126,7 +138,8 @@ export class WellPainter {
   open(engine: Engine, events: readonly GameEvent[]): void {
     const { board, grid, mods } = engine;
     if (grid.kind !== this.well.grid) this.sprites.clear();
-    this.well = { cols: board.width, rows: board.visibleRows, mirrored: false, grid: grid.kind };
+    this.well = { cols: board.width, rows: board.visibleRows, mirrored: false, grid: grid.kind, fold: board.fold };
+    this.folded = board.fold;
     this.box = wellBox(this.well);
     this.times.reset(board.width);
     this.ghosts = [];
@@ -150,7 +163,7 @@ export class WellPainter {
       this.times.handle(engine, e, now, { settle: SETTLE, fall: FALL, blast: last });
       switch (e.type) {
         case 'hardDrop':
-          if (e.rows > 2) this.trails.push({ cells: e.cells, rows: e.rows, color: this.colorOf(PIECE_TYPES.indexOf(e.piece) + 1), at: now });
+          if (e.rows > 2) this.trails.push({ cells: e.cells.map((c) => this.place(c.x, c.y)), rows: e.rows, color: this.colorOf(PIECE_TYPES.indexOf(e.piece) + 1), at: now });
           break;
         case 'lineClear':
           this.clearedAt = now;
@@ -179,7 +192,7 @@ export class WellPainter {
   }
 
   private go(cells: readonly GoneCell[], at: number, hold: number, white: number, dust: number, tint?: Rgb): void {
-    for (const c of cells) this.ghosts.push({ x: c.x, y: c.y, color: this.colorOf(c.cell), at, hold, white });
+    for (const c of cells) this.ghosts.push({ ...this.place(c.x, c.y), color: this.colorOf(c.cell), at, hold, white });
     this.spray(cells, at + hold, dust, tint);
   }
 
@@ -213,6 +226,7 @@ export class WellPainter {
     const live = mods?.live ?? NO_FLAGS;
     const turning = live.turnMs > 0;
     this.motion.update(now, dt, mods?.turned ?? false, turning, mods?.angle ?? 0);
+    this.fold(engine.board.fold, now);
     const { box } = this;
 
     const size = Math.floor(Math.min((height * 0.97) / box.height, (width * 0.94) / box.width, height * 0.0655));
@@ -246,29 +260,38 @@ export class WellPainter {
     this.motes(ctx, size, now, dt);
   }
 
-  /** The middle of a cell in blocks from the middle of the well, y upwards, as if there were no mirror. */
-  private place(x: number, y: number): Point {
-    const { grid } = this.well;
-    const p = middleOf(grid, x, y);
-    return { x: p.x * CELL_HEIGHT[grid] - this.box.width / 2, y: p.y * CELL_HEIGHT[grid] - this.box.height / 2 };
+  /** The floor of a well of triangles folds over while the rows above one that went come down. */
+  private fold(to: 0 | 1, now: number): void {
+    if (to !== this.well.fold) this.well = { ...this.well, fold: to };
+    if (this.folded !== to) this.folded = Math.abs(1 - to - this.comeDown(now - this.clearedAt - SETTLE));
   }
 
-  /** The middle of a cell on the canvas, from the middle of the well. */
-  private at(x: number, y: number, size: number): readonly [number, number] {
-    const p = this.place(x, y);
+  /** How much of their way rows have come down (0 to 1), `since` seconds after they set off. */
+  private comeDown(since: number): number {
+    return clamp(since / FALL) ** 2;
+  }
+
+  private place(x: number, y: number): Standing {
+    const { grid, fold } = this.well;
+    const p = middleOf(grid, x, y, fold);
+    return { x: p.x * CELL_HEIGHT[grid] - this.box.width / 2, y: p.y * CELL_HEIGHT[grid] - this.box.height / 2, column: x, right: pointsRight(x, y, fold) };
+  }
+
+  /** A place on the canvas, from the middle of the well. */
+  private at(p: Point, size: number): readonly [number, number] {
     return [(this.well.mirrored ? -p.x : p.x) * size, -p.y * size];
   }
 
-  /** Whether the block of a cell points to the left. */
-  private isLeft(x: number): boolean {
-    return this.well.grid === 'triangle' && pointsRight(x) === this.well.mirrored;
+  /** Whether the block of a cell is seen pointing to the left. */
+  private isLeft({ right }: Standing): boolean {
+    return this.well.grid === 'triangle' && right === this.well.mirrored;
   }
 
   /** The outline of a block around the middle of its cell. */
   private shape(left: boolean, inset: number, radius: number): Path2D {
     const { grid } = this.well;
     const size = this.spriteSize;
-    if (grid !== 'square') return new Path2D(blockPath(grid, left ? 1 : 0, size * CELL_HEIGHT[grid], inset, radius));
+    if (grid !== 'square') return new Path2D(blockPath(grid, !left, size * CELL_HEIGHT[grid], inset, radius));
     const path = new Path2D();
     path.roundRect(inset - size / 2, inset - size / 2, size - inset * 2, size - inset * 2, radius);
     return path;
@@ -313,25 +336,25 @@ export class WellPainter {
   /** What stands still in a well of another shape, worked out once: its edges follow the cells. */
   private latticeOf(grid: LatticeKind, size: number, thick: number): LatticePlate {
     const { cols, rows, mirrored } = this.well;
-    const key = [grid, size, cols, rows, mirrored].join();
+    const key = [grid, size, cols, rows, mirrored, this.folded].join();
     if (this.latticePlate?.key === key) return this.latticePlate;
     const { box } = this;
     const cell = CELL_HEIGHT[grid] * size;
     const put = (p: Point): Point => ({ x: (p.x * CELL_HEIGHT[grid] - box.width / 2) * size, y: (p.y * CELL_HEIGHT[grid] - box.height / 2) * size });
-    const { wall, top } = outlineOf(grid, cols, rows);
+    const { wall, top } = outlineOf(grid, cols, rows, this.folded);
     const ground = pathOf({ points: [...wall, ...top].map((p) => ({ ...put(p), outX: 0, outY: 0 })), closed: true }, 0);
     const lines = new Path2D();
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        const middle = put(middleOf(grid, x, y));
-        const corners = cornersOf(grid, x).map((c) => [middle.x + c.x * cell, -middle.y - c.y * cell] as const);
-        // Half of a cell's sides are enough: the others belong to its neighbours.
-        if (grid === 'triangle' && !pointsRight(x)) continue;
-        const half = grid === 'triangle' ? corners.length : corners.length / 2;
-        for (let k = 0; k <= half; k++) {
-          const [cx, cy] = corners[k % corners.length] as readonly [number, number];
-          if (k === 0) lines.moveTo(cx, cy);
-          else lines.lineTo(cx, cy);
+    const through = (points: readonly Point[]): void => points.forEach(({ x, y }, i) => (i === 0 ? lines.moveTo(x, -y) : lines.lineTo(x, -y)));
+    if (grid === 'triangle') {
+      // The zigzags between the rows, and the upright lines between the columns.
+      for (let y = 1; y < rows; y++) through(underRow(cols, y, this.folded).map(put));
+      for (let x = 1; x < cols; x++) through([wall[wall.length - 2 - x] as Point, top[x] as Point].map(put));
+    } else {
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const middle = put(middleOf(grid, x, y));
+          // Half of a cell's sides are enough: the others belong to its neighbours.
+          through(cornersOf(grid).slice(0, 4).map((c) => ({ x: middle.x + c.x * cell, y: middle.y + c.y * cell })));
         }
       }
     }
@@ -472,7 +495,8 @@ export class WellPainter {
     const { board } = engine;
     const { times } = this;
     const { cols, grid, mirrored } = this.well;
-    const cellHigh = size * CELL_HEIGHT[grid];
+    const rowHigh = size * ROW_HEIGHT[grid];
+    const toAxis = (size * CELL_HEIGHT[grid] * COLUMN) / 6;
     const fade = live.fadeMs / 1000;
     const since = now - this.clearedAt;
     const glimpse = fade > 0 ? clamp(since / 0.1) * clamp((1.3 - since) / 0.7) : 0;
@@ -487,7 +511,7 @@ export class WellPainter {
         let up = 0;
         if (rows !== 0) {
           if (times.free[i]) up = Math.max(0, rows - 0.5 * FREE_FALL * Math.max(0, t) ** 2);
-          else if (rows > 0) up = rows * (1 - clamp(t / FALL) ** 2);
+          else if (rows > 0) up = rows * (1 - this.comeDown(t));
           else up = rows * (1 - out(clamp(t / 0.18)));
         }
         const side = -(times.shift[i] as number) * (1 - out(clamp(t / 0.24))) * (mirrored ? -1 : 1);
@@ -495,16 +519,29 @@ export class WellPainter {
         const light = landed < 0.1 ? clamp(landed / 0.1) : Math.exp(-(landed - 0.1) / 0.24);
         const alpha = fade > 0 ? Math.max(clamp((fade + 0.5 - landed) / 0.5), glimpse) : 1;
         const squash = live.jelly ? 0.3 * Math.exp(-6 * landed) * Math.cos(24 * landed) + 0.09 * Math.exp(-4 * since) * Math.sin(20 * since + x + y * 0.7) : 0;
-        const [px, py] = this.at(x, y, size);
-        this.block(ctx, this.isLeft(x), px + side * size, py - up * cellHigh, this.colorOf(cell), light, alpha * over, live.jelly, squash);
-        this.mark(ctx, px + side * size, py - up * cellHigh, board.markAt(x, y), now, alpha * over);
+        const spot = this.place(x, y);
+        const left = this.isLeft(spot);
+        const [sx, sy] = this.at(spot, size);
+        const [px, py] = [sx + side * size, sy - up * rowHigh];
+        const round = times.turns[i] ? Math.PI * (1 - this.comeDown(t)) : 0;
+        if (round > 0) {
+          // A triangle under a row that went turns round as the floor folds over, about the middle of its column.
+          const axis = px + (left ? -toAxis : toAxis);
+          ctx.save();
+          ctx.translate(axis, py);
+          ctx.scale(Math.cos(round), 1 - Math.sin(round) / 2);
+          ctx.translate(-axis, -py);
+        }
+        this.block(ctx, left, px, py, this.colorOf(cell), light, alpha * over, live.jelly, squash);
+        this.mark(ctx, px, py, board.markAt(x, y), now, alpha * over);
+        if (round > 0) ctx.restore();
       }
     }
     // Blocks that are on their way out stand where they were.
     this.ghosts = this.ghosts.filter((g) => now < g.at + g.hold + GONE);
     for (const g of this.ghosts) {
-      const [px, py] = this.at(g.x, g.y, size);
-      const left = this.isLeft(g.x);
+      const [px, py] = this.at(g, size);
+      const left = this.isLeft(g);
       if (now < g.at) {
         this.block(ctx, left, px, py, g.color, 0, 1, live.jelly);
         continue;
@@ -526,7 +563,7 @@ export class WellPainter {
     const steered = p === engine.active;
     if (!live.noGhost) {
       const rest = engine.restingCells(p);
-      const fits = this.well.grid === 'triangle' && fitsGround('triangle', rest, (x, y) => engine.board.get(x, y) !== 0);
+      const fits = this.well.grid === 'triangle' && fitsGround(rest, (x, y) => engine.board.get(x, y) !== 0);
       this.outline(ctx, rest, size, mix(color, WHITE_RGB, 0.5), steered ? 0.6 : 0.25, fits);
     }
     let [dx, dy] = [0, 0];
@@ -544,8 +581,9 @@ export class WellPainter {
     }
     const marked = engine.mods?.markedCell(p);
     for (const c of cells) {
-      const [px, py] = this.at(c.x, c.y, size);
-      this.block(ctx, this.isLeft(c.x), px + dx * size, py - dy * size, color, steered ? 0.42 : 0.1, 1, live.jelly);
+      const spot = this.place(c.x, c.y);
+      const [px, py] = this.at(spot, size);
+      this.block(ctx, this.isLeft(spot), px + dx * size, py - dy * size, color, steered ? 0.42 : 0.1, 1, live.jelly);
       if (marked && marked.x === c.x && marked.y === c.y) this.mark(ctx, px + dx * size, py - dy * size, p.mark?.id ?? 0, now);
     }
   }
@@ -561,7 +599,7 @@ export class WellPainter {
   /** The line round a set of cells; filled where a piece of triangles fits the ground. */
   private outline(ctx: CanvasRenderingContext2D, cells: readonly CellPos[], size: number, color: Rgb, alpha: number, filled = false): void {
     const has = (x: number, y: number): boolean => cells.some((c) => c.x === x && c.y === y);
-    const { grid, mirrored } = this.well;
+    const { grid, mirrored, fold } = this.well;
     const flip = mirrored ? -1 : 1;
     ctx.strokeStyle = css(color, alpha);
     ctx.lineWidth = Math.max(1, size * 0.08);
@@ -569,11 +607,11 @@ export class WellPainter {
     const i = ctx.lineWidth / 2 + size * 0.03;
     if (grid !== 'square') {
       const place = (x: number, y: number): Point => {
-        const [px, py] = this.at(x, y, size);
+        const [px, py] = this.at(this.place(x, y), size);
         return { x: px, y: -py };
       };
       ctx.fillStyle = css(color, alpha * 0.4);
-      for (const edge of edgesOf(grid, cells, place, size * CELL_HEIGHT[grid], mirrored)) {
+      for (const edge of edgesOf(grid, cells, place, size * CELL_HEIGHT[grid], { mirrored, fold })) {
         const path = pathOf(rounded(edge, size * 0.14, true), -i);
         if (filled) ctx.fill(path);
         ctx.stroke(path);
@@ -586,7 +624,7 @@ export class WellPainter {
     };
     ctx.beginPath();
     for (const c of cells) {
-      const [mx, my] = this.at(c.x, c.y, size);
+      const [mx, my] = this.at(this.place(c.x, c.y), size);
       const [x, y] = [mx - size / 2, my - size / 2];
       const [left, right, up, down] = [has(c.x - flip, c.y), has(c.x + flip, c.y), has(c.x, c.y + 1), has(c.x, c.y - 1)];
       const [x0, x1, y0, y1] = [x + (left ? 0 : i), x + size - (right ? 0 : i), y + (up ? 0 : i), y + size - (down ? 0 : i)];
@@ -603,13 +641,11 @@ export class WellPainter {
     this.trails = this.trails.filter((t) => now - t.at < 0.24);
     const { grid } = this.well;
     const cell = size * CELL_HEIGHT[grid];
-    // Two triangles share a column.
-    const columnOf = (c: CellPos): number => (grid === 'triangle' ? Math.floor(c.x / 2) : c.x);
     const wide = (grid === 'square' ? 1 : COLUMN) * cell;
     for (const t of this.trails) {
       const k = 1 - (now - t.at) / 0.24;
-      for (const column of new Set(t.cells.map(columnOf))) {
-        const ways = t.cells.filter((c) => columnOf(c) === column).map((c) => [c, ...this.at(c.x, c.y, size)] as const);
+      for (const column of new Set(t.cells.map((c) => c.column))) {
+        const ways = t.cells.filter((c) => c.column === column).map((c) => [c, ...this.at(c, size)] as const);
         const [top, x, y] = ways.reduce((a, b) => (b[2] < a[2] ? b : a));
         const py = y - cell / 2;
         const length = Math.min(t.rows, 11) * cell;
@@ -622,7 +658,7 @@ export class WellPainter {
           continue;
         }
         // A triangle slopes up to the wall it has on one side of the column, and its middle is nearer to that.
-        const out = this.isLeft(top.x) ? 1 : -1;
+        const out = this.isLeft(top) ? 1 : -1;
         const px = x - (out * wide) / 6;
         ctx.beginPath();
         ctx.moveTo(px - out * wide * 0.44, py - length);
@@ -637,7 +673,7 @@ export class WellPainter {
     const pulse = 0.7 + 0.3 * Math.sin(now * 5);
     for (const g of mods.glow) {
       if (g.hit) continue;
-      const [mx, my] = this.at(g.x, g.y, size);
+      const [mx, my] = this.at(this.place(g.x, g.y), size);
       const [px, py] = [mx - size / 2, my - size / 2];
       ctx.fillStyle = `rgba(255, 200, 92, ${0.24 * pulse})`;
       ctx.strokeStyle = `rgba(255, 224, 150, ${0.95 * pulse})`;
@@ -645,7 +681,7 @@ export class WellPainter {
       ctx.fillRect(px, py, size, size);
       ctx.strokeRect(px + size * 0.08, py + size * 0.08, size * 0.84, size * 0.84);
     }
-    const waiting = Math.min(this.well.rows, mods.pendingRows) * CELL_HEIGHT[grid];
+    const waiting = Math.min(this.well.rows, mods.pendingRows) * ROW_HEIGHT[grid];
     if (waiting > 0) {
       ctx.fillStyle = `rgba(255, 94, 135, ${pulse})`;
       ctx.fillRect((-this.box.width * size) / 2, (this.box.height / 2 - waiting) * size, size * 0.2, waiting * size);
@@ -656,7 +692,7 @@ export class WellPainter {
   private night(ctx: CanvasRenderingContext2D, engine: Engine, radius: number, size: number, now: number): void {
     const { width, height } = this.box;
     const p = engine.active;
-    const middles = (p ? engine.cellsOf(p) : []).map((c) => this.at(c.x, c.y, size));
+    const middles = (p ? engine.cellsOf(p) : []).map((c) => this.at(this.place(c.x, c.y), size));
     const [cx, cy] = middles.length > 0 ? [middles.reduce((n, m) => n + m[0], 0) / middles.length, middles.reduce((n, m) => n + m[1], 0) / middles.length] : [0, -height * size];
     const since = now - this.clearedAt;
     const reveal = since < 0 ? 0 : clamp(since / 0.12) * clamp((1.3 - since) / 0.7) * 0.9;

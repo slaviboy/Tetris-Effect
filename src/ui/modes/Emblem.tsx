@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { boxOf, CELL_HEIGHT, middleOf, type GridKind, type LatticeKind } from '../../game/grid/lattice';
+import { boxOf, CELL_HEIGHT, middleOf, pointsRight, type GridKind, type LatticeKind } from '../../game/grid/lattice';
 import type { ModeDefinition } from '../../game/modes/modes';
 import type { ModId } from '../../game/mods/config';
 import { blockPath } from '../blockPath';
@@ -28,7 +28,7 @@ function LatticeBlock(props: { grid: LatticeKind; letter: string; x: number; y: 
   const { grid, letter, x, y } = props;
   const size = heightOfBlock(grid);
   const at = middleOf(grid, x, y);
-  return <path d={blockPath(grid, x, size, GAP, 1.7)} transform={`translate(${at.x * size} ${props.height - at.y * size})`} fill={TONES[letter] ?? TONES.a} />;
+  return <path d={blockPath(grid, pointsRight(x, y), size, GAP, 1.7)} transform={`translate(${at.x * size} ${props.height - at.y * size})`} fill={TONES[letter] ?? TONES.a} />;
 }
 
 const boxOfSign = (data: EmblemData): { readonly width: number; readonly height: number } => {

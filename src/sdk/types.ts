@@ -296,7 +296,7 @@ export interface ClearInfo {
   /** The rows that went, and with them all their cells. */
   readonly rows: readonly number[];
   readonly cells: readonly { readonly x: number; readonly y: number; readonly color: readonly [number, number, number] }[];
-  /** How much that is: as many as the rows, four for a QUAD. Three rows of triangles, the most one piece can clear there, count as four (since SDK 1.19). */
+  /** How many rows that is: four are a QUAD, and so are the five or six that one piece of triangles can clear. */
   readonly lines: number;
   readonly intensity: number;
   readonly spin: boolean;
@@ -316,7 +316,7 @@ export interface EffectContext {
   readonly bursts: BurstSystem;
   readonly uniforms: FrameUniforms;
   readonly palette: StagePalette;
-  /** Converts a board cell to board-space world coordinates. In a well of hexagons or triangles (SDK 1.18) a row goes up and down from cell to cell. */
+  /** Converts a board cell to board-space world coordinates. In a well of hexagons or triangles (SDK 1.18) a row goes up and down from cell to cell, and one of triangles is only 0.7 high. */
   cellToWorld(x: number, y: number): { x: number; y: number; z: number };
   /**
    * Cells in a row of the well that is being played: 10 in most of them, never to be counted on (since SDK 1.19).

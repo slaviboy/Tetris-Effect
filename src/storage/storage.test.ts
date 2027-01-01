@@ -90,13 +90,23 @@ describe('settings schema', () => {
     expect(older.keyboard.mute).toEqual(['KeyM']);
   });
 
-  it('v10 puts the easier pieces into Triangles for whoever had set it up before there were two kinds', () => {
+  it('v10 and v11 put the easier pieces into Triangles for whoever had set it up before there were two kinds, and keep the long ones of who chose them', () => {
     const variants = (version: number, triangles?: string): Record<string, string> => migrateSettings({ version, setup: { variants: { marathon: 'standard', ...(triangles ? { triangles } : {}) } } }).settings.setup.variants as Record<string, string>;
-    expect(variants(9, 'standard+length.short+speed.fast')).toEqual({ marathon: 'standard', triangles: 'strips+length.short+speed.fast' });
+    expect(variants(9, 'standard+length.short+speed.fast')).toEqual({ marathon: 'standard', triangles: 'short+length.short+speed.fast' });
     expect(variants(9)).toEqual({ marathon: 'standard' });
-    // Who picks the long pieces from now on keeps them.
-    expect(variants(10, 'standard')).toEqual({ marathon: 'standard', triangles: 'standard' });
-    expect(migrateSettings({ version: 9, setup: { variants: 'broken' } }).valid).toBe(true);
+    // In version 10 "standard" was the long ones, beside "strips".
+    expect(variants(10, 'standard+speed.slow')).toEqual({ marathon: 'standard', triangles: 'long+speed.slow' });
+    expect(variants(10, 'strips')).toEqual({ marathon: 'standard', triangles: 'short' });
+    expect(variants(11, 'long')).toEqual({ marathon: 'standard', triangles: 'long' });
+    for (const version of [9, 10]) expect(migrateSettings({ version, setup: { variants: 'broken' } }).valid).toBe(true);
+  });
+
+  it('v11 lets hard drops go through blocks with hexagons and triangles, and everywhere for who had switched it on', () => {
+    const through = (version: number, dropThrough?: unknown): string => migrateSettings({ version, gameplay: { dasMs: 90, ...(dropThrough === undefined ? {} : { dropThrough }) } }).settings.gameplay.dropThrough;
+    expect(defaultSettings().gameplay.dropThrough).toBe('shapes');
+    expect([through(10, true), through(10, false), through(10), through(6)]).toEqual(['always', 'shapes', 'shapes', 'shapes']);
+    expect([through(11, 'never'), through(11, 'always'), through(11, 'broken')]).toEqual(['never', 'always', 'shapes']);
+    expect(migrateSettings({ version: 10, gameplay: 'broken' }).settings.gameplay).toEqual(defaultSettings().gameplay);
   });
 
   it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {

@@ -55,7 +55,10 @@ export interface Viewer {
   call(layer: string, action: string, params: Readonly<Record<string, unknown>>): void;
   /** A piece over a gap of its own shape that lies under blocks, for a player whose drops go through them. */
   gap(): void;
-  /** Drops a piece: `clear` lines (1 to 4) with an I piece into a prepared well, or 0 for a plain landing. */
-  drop(clear: number): void;
+  /**
+   * Drops a piece: `clear` lines (1 to 4) with the longest piece into a prepared well, or 0 for a plain landing. Below
+   * the lines that go are `under` rows with a hole in them, which stay.
+   */
+  drop(clear: number, under?: number): void;
   stats(): { drawCalls: number; triangles: number; geometries: number; textures: number; frameMs: number };
 }

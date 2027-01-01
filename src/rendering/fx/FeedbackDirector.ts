@@ -170,7 +170,7 @@ export class FeedbackDirector {
     const i = this.ghostCursor;
     this.ghostCursor = (this.ghostCursor + 1) % GHOST_CAP;
     const p = cellToWorld(x, y);
-    this.ghostData.set([p.x, p.y, p.z, now, color[0], color[1], color[2], hold, wait, white, isTurned(x) ? 1 : 0, 0], i * GHOST_STRIDE);
+    this.ghostData.set([p.x, p.y, p.z, now, color[0], color[1], color[2], hold, wait, white, isTurned(x, y) ? 1 : 0, 0], i * GHOST_STRIDE);
     this.ghostBuffer.needsUpdate = true;
     this.ghostsUntil = Math.max(this.ghostsUntil, now + hold + GHOST_FADE);
   }
@@ -409,21 +409,21 @@ export class FeedbackDirector {
           break;
         }
         case 'lineClear': {
-          const intensity = Math.min(1.6, e.size / 4 + (e.spin !== 'none' ? 0.35 : 0) + (e.backToBack ? 0.2 : 0) + (e.perfectClear ? 0.6 : 0) + Math.min(0.3, Math.max(0, e.combo) * 0.04));
+          const intensity = Math.min(1.6, e.lines / 4 + (e.spin !== 'none' ? 0.35 : 0) + (e.backToBack ? 0.2 : 0) + (e.perfectClear ? 0.6 : 0) + Math.min(0.3, Math.max(0, e.combo) * 0.04));
           const cells = e.clearedCells.map((c) => ({ x: c.x, y: c.y, color: this.cellColor(c.cell) }));
           // The rows stand as white blocks for a moment (as long as the mode's clear delay allows),
           // then break up into dust; the world's own clear effect goes off as they break.
           const hold = clearHold(engine?.rules.lineClearDelayMs ?? 250);
           for (const c of cells) this.ghost(c.x, c.y, c.color, nowSec, hold);
-          this.clearDust(cells, e.size, e.perfectClear, nowSec, hold);
+          this.clearDust(cells, e.lines, e.perfectClear, nowSec, hold);
           if (e.combo >= 3) this.comboDust(e.rows, e.combo, nowSec + hold);
-          if (live?.jelly) frameUniforms.softClear.value.set(cellToWorld(0, Math.min(...e.rows)).y, nowSec + hold, Math.min(1, 0.45 + e.size * 0.15), 0);
+          if (live?.jelly) frameUniforms.softClear.value.set(cellToWorld(0, Math.min(...e.rows)).y, nowSec + hold, Math.min(1, 0.45 + e.lines * 0.15), 0);
           // The stack's tone moves on with every clear, further for a bigger one; the change leaves
           // the cleared rows as they break up and ripples through the blocks left standing.
           const tone = frameUniforms.stackTone.value;
           const midRow = e.rows.reduce((sum, r) => sum + r, 0) / Math.max(1, e.rows.length);
-          tone.set(cellToWorld(0, midRow).y, nowSec + hold, tone.w, tone.w + toneStep(e.size));
-          const info: ClearInfo = { rows: e.rows, cells, lines: e.size, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack, time: nowSec + hold };
+          tone.set(cellToWorld(0, midRow).y, nowSec + hold, tone.w, tone.w + toneStep(e.lines));
+          const info: ClearInfo = { rows: e.rows, cells, lines: e.lines, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack, time: nowSec + hold };
           const effect = registries.lineClearEffects.get(this.lineClearEffect.effect) ?? registries.lineClearEffects.get('prismBurst');
           try {
             effect?.trigger(this.effectContext(), info, this.lineClearEffect.params);
@@ -432,10 +432,10 @@ export class FeedbackDirector {
           }
           frameUniforms.clearPulse.value = Math.min(1.6, frameUniforms.clearPulse.value + intensity * 0.8 * frameUniforms.flashLimit.value);
           this.camera.addTrauma(0.12 + intensity * 0.3);
-          if (e.size >= 4 || e.perfectClear || e.spin !== 'none') this.camera.addPush(0.5 + intensity * 0.4);
+          if (e.lines >= 4 || e.perfectClear || e.spin !== 'none') this.camera.addPush(0.5 + intensity * 0.4);
           // In a mode that is all perfect clears it would be one ring after another.
           if (e.perfectClear && !engine?.mods?.has('perfectClear')) this.shockwave(this.hex(this.palette.highlight), 30, nowSec, 1);
-          this.onStageEvent?.({ kind: 'clear', lines: e.size, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack });
+          this.onStageEvent?.({ kind: 'clear', lines: e.lines, intensity, spin: e.spin !== 'none', perfectClear: e.perfectClear, combo: e.combo, backToBack: e.backToBack });
           break;
         }
         case 'levelUp':

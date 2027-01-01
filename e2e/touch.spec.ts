@@ -245,7 +245,7 @@ test.describe('a phone held upright', () => {
     expect([await rotation(page), await left(page), await pieces(page)]).toEqual([turn, at, 0]);
   });
 
-  for (const [mode, columns, perColumn] of [['hexagons', 11, 1], ['triangles', 6, 2]] as const) {
+  for (const [mode, columns] of [['hexagons', 11], ['triangles', 8]] as const) {
     test(`${mode}: a piece goes with the finger from column to column, and a tap turns it by a sixth, one with two fingers by a half`, async ({ page }) => {
       await openWithAFinger(page);
       await play(page, mode);
@@ -254,7 +254,7 @@ test.describe('a phone held upright', () => {
       expect(r.x, 'the whole well is on the screen').toBeGreaterThanOrEqual(0);
       expect(r.x + r.w).toBeLessThanOrEqual(PHONE.width);
       const middle: Point = { x: r.x + r.w / 2, y: r.y + r.h * 0.55 };
-      const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => Math.floor(c.x / ${perColumn})))`);
+      const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => c.x))`);
       await hand.down(middle);
       await hand.move({ x: 8, y: middle.y }, 12, 16);
       await expect.poll(() => across('min')).toBe(0);
@@ -298,7 +298,7 @@ test.describe('a phone held upright', () => {
     const row = page.getByTestId('setting-gameplay-dropThrough');
     await row.scrollIntoViewIfNeeded();
     await expectToHit(row, PHONE);
-    await row.tap();
+    await row.locator('select').selectOption({ label: 'All modes' });
     await page.getByTestId('settings-close').tap();
     await page.getByTestId('pause-resume').tap();
     await expect.poll(() => hooks<string>(page, 'h.shell.session.status'), { timeout: 15_000 }).toBe('running');

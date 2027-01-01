@@ -91,7 +91,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   mode('ultra', 'Every second counts', 'Score 25,000 in Ultra.', bestOf('ultra', 'score'), 25_000),
   linesIn('endless', 'Endless', 'Still going', 200),
   linesIn('hexagons', 'Hexagons', 'Honeycomb', 60),
-  linesIn('triangles', 'Triangles', 'To the point', 40),
+  linesIn('triangles', 'Triangles', 'To the point', 60),
   mode('timeAttack', 'To do, done', 'Do five of the tasks in one game of Time Attack.', bestOf('timeAttack', 'objectives'), 5),
   mode('highScore', 'Well spent', 'Score 80,000 in High Score.', bestOf('highScore', 'score'), 80_000),
   minutesIn('zen', 'A deep breath', 'Spend an hour in Zen.', allOf('zen', 'timeMs'), 60),

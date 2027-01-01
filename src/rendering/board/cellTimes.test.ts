@@ -4,7 +4,7 @@ import { choosePlacement } from '../../game/ai/bot';
 import { Engine } from '../../game/core/engine';
 import type { GameEvent } from '../../game/core/types';
 import { MARK, type ModSpec } from '../../game/mods/config';
-import { MODES, buildModeRules } from '../../game/modes/modes';
+import { MODES, buildModeRules, getMode } from '../../game/modes/modes';
 import { makeRules } from '../../game/rules/rules';
 import { tap } from '../../game/testing/play';
 import { packShape, packState } from '../materials/blockMaterial';
@@ -85,6 +85,35 @@ describe('the notes about every block', () => {
   });
 });
 
+describe('the notes about triangles', () => {
+  /** A game of Triangles in which something lies in every row, and what the notes say after these rows went. */
+  const cleared = (...rows: number[]): { rows: number[]; turns: number[]; start: number[] } => {
+    const engine = new Engine({ rules: buildModeRules('triangles', getMode('triangles').defaultVariant), seed: 1 });
+    const cells = new CellTimes();
+    cells.reset(8);
+    cells.handle(engine, { type: 'lineClear', tick: 1, rows, lines: rows.length } as unknown as GameEvent, 5, TIMES);
+    const at = (a: ArrayLike<number>): number[] => [0, 1, 2, 3, 4].map((y) => Math.round((a[cells.index(2, y)] as number) * 10) / 10);
+    return { rows: at(cells.rows), turns: at(cells.turns), start: at(cells.start) };
+  };
+
+  it('what was above a row that went comes down and keeps its shape; what was below it turns round', () => {
+    expect(cleared(0)).toEqual({ rows: [1, 1, 1, 1, 1], turns: [0, 0, 0, 0, 0], start: [5.1, 5.1, 5.1, 5.1, 5.1] });
+    expect(cleared(2)).toEqual({ rows: [0, 0, 1, 1, 1], turns: [1, 1, 0, 0, 0], start: [5.1, 5.1, 5.1, 5.1, 5.1] });
+  });
+
+  it('nothing turns where an even number of rows went above it', () => {
+    expect(cleared(2, 3)).toEqual({ rows: [0, 0, 2, 2, 2], turns: [0, 0, 0, 0, 0], start: [-1000, -1000, 5.1, 5.1, 5.1] });
+    // Between two of them it comes down and turns round.
+    expect(cleared(1, 3)).toEqual({ rows: [0, 1, 2, 2, 2], turns: [0, 1, 0, 0, 0], start: [-1000, 5.1, 5.1, 5.1, 5.1] });
+  });
+
+  it('no other block ever turns round', () => {
+    const { engine, cells } = game();
+    cells.handle(engine, { type: 'lineClear', tick: 1, rows: [2], lines: 1 } as unknown as GameEvent, 5, TIMES);
+    expect(cells.turns.some((t) => t !== 0)).toBe(false);
+  });
+});
+
 describe('every small number of a block in one', () => {
   it('fits into a float without a loss, and leaves an ordinary block its neighbours', () => {
     const seen = new Set<number>();
@@ -98,9 +127,11 @@ describe('every small number of a block in one', () => {
   });
 
   it('say of a hexagon or a triangle which of up to six neighbours it has, and how it stands', () => {
-    for (const beside of [0, 5, 32, 48, 63]) for (const turned of [false, true]) for (const mark of [0, 7]) for (const falls of [false, true]) {
-      const v = packShape(beside, turned, mark, falls);
+    for (const beside of [0, 5, 32, 48, 63]) for (const turned of [false, true]) for (const mark of [0, 7]) for (const falls of [false, true]) for (const turns of [false, true]) {
+      const v = packShape(beside, turned, mark, falls, turns);
       expect(Math.fround(v)).toBe(v);
+      // Where a square says from how far to the side it comes.
+      expect((Math.floor(v / 256) % 16) - 8).toBe(turns ? 1 : 0);
       const bit = (i: number): number => Math.floor(v / 2 ** i) % 2;
       expect([0, 1, 2, 3, 13, 14].reduce((sum, at, side) => sum + bit(at) * 2 ** side, 0)).toBe(beside);
       expect([Math.floor(v / 16) % 16, bit(12) === 1, bit(15) === 1]).toEqual([mark, falls, turned]);

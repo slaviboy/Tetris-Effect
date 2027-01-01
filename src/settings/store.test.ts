@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addOwn } from '../app/ownModes';
 import { defaultSettings } from './schema';
-import { getSettings, replaceSettings, restoreDefaults, updateSection } from './store';
+import { dropsThrough, getSettings, handlingFromSettings, replaceSettings, restoreDefaults, updateSection } from './store';
+
+describe('hard drops that go through blocks', () => {
+  it('are on by themselves with hexagons and triangles, and a choice for every game', () => {
+    const s = defaultSettings();
+    const with_ = (dropThrough: 'shapes' | 'always' | 'never'): boolean[] => (['square', 'hexagon', 'triangle'] as const).map((grid) => dropsThrough({ ...s, gameplay: { ...s.gameplay, dropThrough } }, grid));
+    expect([with_('shapes'), with_('always'), with_('never')]).toEqual([[false, true, true], [true, true, true], [false, false, false]]);
+    expect([handlingFromSettings(s, 'square').dropThrough, handlingFromSettings(s, 'triangle').dropThrough]).toEqual([false, true]);
+  });
+});
 
 describe('restoring the settings', () => {
   beforeEach(() => replaceSettings(defaultSettings()));

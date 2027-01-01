@@ -74,7 +74,6 @@ describe('feedback director: a clear', () => {
     tick: 0,
     rows,
     lines: rows.length,
-    size: rows.length,
     spin: 'none',
     kind: 'single',
     backToBack: false,
@@ -117,7 +116,7 @@ describe('feedback director: a clear', () => {
     expect(clearSettle(0)).toBeCloseTo(clearHold(0));
   });
 
-  it('tells the world how much a clear is in its well, and which rows they were', () => {
+  it('tells the world how many lines went, and which rows they were', () => {
     const { system } = recorder();
     const fd = make(system);
     const seen: StageGameEvent[] = [];
@@ -125,9 +124,9 @@ describe('feedback director: a clear', () => {
     const infos: ClearInfo[] = [];
     registries.lineClearEffects.register({ id: 'test-listener', description: '', trigger: (ctx, info) => void (infos.push(info), expect(ctx.cols).toBe(10)) });
     fd.lineClearEffect = { effect: 'test-listener', params: {} };
-    fd.handle([clear([0, 1, 2]), clear([0, 1, 2], { size: 4 })], null, 1);
-    expect(seen.map((e) => e.kind === 'clear' && e.lines)).toEqual([3, 4]);
-    expect(infos.map((i) => [i.lines, i.rows.length])).toEqual([[3, 3], [4, 3]]);
+    fd.handle([clear([0]), clear([0, 1, 2, 3, 5])], null, 1);
+    expect(seen.map((e) => e.kind === 'clear' && e.lines)).toEqual([1, 5]);
+    expect(infos.map((i) => [i.lines, i.rows])).toEqual([[1, [0]], [5, [0, 1, 2, 3, 5]]]);
     fd.dispose();
   });
 

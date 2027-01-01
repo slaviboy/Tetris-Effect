@@ -16,6 +16,8 @@ export interface Well {
   readonly mirrored: boolean;
   /** What its cells are. */
   readonly grid: GridKind;
+  /** Which way a well of triangles lies (`src/game/grid/lattice.ts`). */
+  readonly fold: 0 | 1;
 }
 
 /** What is asked of a well to know its size; cells are squares unless it says so. */
@@ -41,7 +43,7 @@ export const MAX_ROWS = 28 + ROWS_ABOVE;
  * landings, dust and trails have the same measures in every well. A cell of another shape is
  * `CELL_HEIGHT` of it high.
  */
-let current: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square' };
+let current: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square', fold: 0 };
 
 export function getWell(): Well {
   return current;
@@ -150,20 +152,19 @@ export function boardFrame(half: WellHalf, above: boolean, shown: number, turned
 
 /**
  * A place between the cells of a lattice, for what runs along a row: half a cell before the first
- * is the wall, half a cell after the last the other one. It goes up and down with the row.
+ * is the wall, half a cell after the last the other one. It goes up and down with a row of hexagons;
+ * one of triangles is straight.
  */
 function between(grid: Exclude<GridKind, 'square'>, x: number, y: number): Point {
-  const column = grid === 'hexagon' ? x : (x + 0.5) / 2;
-  // Every other hexagon stands half a cell higher; a row of triangles is highest at the walls and at every other line between columns.
-  const way = Math.abs((((column % 2) + 2) % 2) - 1);
-  return { x: (grid === 'hexagon' ? HEX_SIDE : 0) + column * COLUMN, y: y + 0.5 + 0.5 * (grid === 'hexagon' ? 1 - way : way) };
+  if (grid === 'triangle') return { x: (x + 0.5) * COLUMN, y: (y + 1) / 2 };
+  return { x: HEX_SIDE + x * COLUMN, y: y + 1 - 0.5 * Math.abs((((x % 2) + 2) % 2) - 1) };
 }
 
 /** The middle of a cell in the well's own space (a square cell is one unit, the middle of the well is the origin). */
 export function cellToWorld(x: number, y: number, out = new Vector3()): Vector3 {
-  const { cols, rows, mirrored, grid } = current;
+  const { cols, rows, mirrored, grid, fold } = current;
   if (grid === 'square') return out.set((mirrored ? cols - 1 - x : x) - cols / 2 + 0.5, y - rows / 2 + 0.5, 0);
-  const at = Number.isInteger(x) ? middleOf(grid, x, y) : between(grid, x, y);
+  const at = Number.isInteger(x) ? middleOf(grid, x, y, fold) : between(grid, x, y);
   const size = CELL_HEIGHT[grid];
   const { width, height } = wellBox();
   const right = at.x * size - width / 2;
@@ -183,8 +184,8 @@ export function middleOfCells(cells: readonly { readonly x: number; readonly y: 
 }
 
 /** Whether the block of a cell is drawn turned half round: a triangle that points to the left. */
-export function isTurned(x: number): boolean {
-  return current.grid === 'triangle' && pointsRight(x) === current.mirrored;
+export function isTurned(x: number, y: number): boolean {
+  return current.grid === 'triangle' && pointsRight(x, y, current.fold) === current.mirrored;
 }
 
 /** The column (from 0, the wall of the engine's first column) at a distance from the middle of the well. */

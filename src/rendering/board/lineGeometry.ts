@@ -61,6 +61,48 @@ export function createPlate(outline: readonly Point[], width: number, height: nu
   return g;
 }
 
+/**
+ * A plate between two lines that run from left to right, every point of `top` right above one of `bottom`. However they
+ * bend, its parts stay the same (`Morph`).
+ */
+export function createSheet(bottom: readonly Point[], top: readonly Point[], width: number, height: number): BufferGeometry {
+  const g = new BufferGeometry();
+  const points = bottom.flatMap((p, i) => [p, top[i] as Point]);
+  const flat = <T extends Point>(of: readonly T[], each: (p: T) => readonly number[], size: number): BufferAttribute => new BufferAttribute(new Float32Array(of.flatMap(each)), size);
+  g.setAttribute('position', flat(points, (p) => [p.x, p.y, 0], 3));
+  g.setAttribute('normal', flat(points, () => [0, 0, 1], 3));
+  g.setAttribute('uv', flat(points, (p) => [p.x / width + 0.5, p.y / height + 0.5], 2));
+  g.setIndex(bottom.slice(1).flatMap((_, i) => [0, 2, 1, 1, 2, 3].map((k) => i * 2 + k)));
+  return g;
+}
+
+/**
+ * A mesh's shape on its way between two others that have the same parts: the floor of a well of
+ * triangles as it folds over.
+ */
+export class Morph {
+  readonly geometry: BufferGeometry;
+  private readonly moving: readonly { readonly to: BufferAttribute; readonly a: Float32Array; readonly b: Float32Array }[];
+
+  /** Takes both; the one that is drawn has the parts of the first. */
+  constructor(a: BufferGeometry, b: BufferGeometry) {
+    this.geometry = a;
+    this.moving = Object.keys(a.attributes).map((name) => {
+      const to = a.getAttribute(name) as BufferAttribute;
+      return { to: to.setUsage(DynamicDrawUsage), a: Float32Array.from(to.array), b: Float32Array.from(b.getAttribute(name).array) };
+    });
+    b.dispose();
+  }
+
+  /** 0: the first, 1: the second. */
+  set(k: number): void {
+    for (const { to, a, b } of this.moving) {
+      for (let i = 0; i < a.length; i++) to.array[i] = (a[i] as number) + ((b[i] as number) - (a[i] as number)) * k;
+      to.needsUpdate = true;
+    }
+  }
+}
+
 /** `across` of what is filled: further inside a line than any band reaches. */
 export const INSIDE = -9;
 

@@ -47,9 +47,14 @@ export function variantNow(settings: Pick<Settings, 'creator' | 'setup'>, modeId
   }
 }
 
-/** What the rules of a run are called: its variant; for a mode of the player's own that has other rules by now, that they were others. */
+/** Whether a run was played by rules its mode has no more: one of the player's own that they changed, or Triangles on its first day. */
+export function isEarlier(mode: ModeDefinition, variantId: string): boolean {
+  return isMade(mode.id) ? variantId !== mode.defaultVariant : mode.variants.every((v) => v.id !== variantId.split(/[@+]/)[0]);
+}
+
+/** What the rules of a run are called: its variant, or that they were others. */
 export function rulesLabel(mode: ModeDefinition, variantId: string): string {
-  return isMade(mode.id) && variantId !== mode.defaultVariant ? 'Earlier rules' : variantLabel(mode, variantId);
+  return isEarlier(mode, variantId) ? 'Earlier rules' : variantLabel(mode, variantId);
 }
 
 /** A mode as it is set now. */

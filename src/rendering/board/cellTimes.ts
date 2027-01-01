@@ -27,6 +27,8 @@ export class CellTimes {
   /** When it sets off, and whether it falls freely or comes down with the rows above a clear. */
   readonly start = new Float32Array(MAX_COLS * MAX_ROWS).fill(LONG_AGO);
   readonly free = new Uint8Array(MAX_COLS * MAX_ROWS);
+  /** It turns round on the way: a triangle under a row that went. */
+  readonly turns = new Uint8Array(MAX_COLS * MAX_ROWS);
   cols = 10;
 
   reset(cols: number): void {
@@ -36,6 +38,7 @@ export class CellTimes {
     this.shift.fill(0);
     this.start.fill(LONG_AGO);
     this.free.fill(0);
+    this.turns.fill(0);
   }
 
   index(x: number, y: number): number {
@@ -47,10 +50,11 @@ export class CellTimes {
     this.shift[i] = 0;
     this.start[i] = LONG_AGO;
     this.free[i] = 0;
+    this.turns[i] = 0;
   }
 
   private copy(from: number, to: number): void {
-    for (const a of [this.locked, this.rows, this.shift, this.start, this.free]) a[to] = a[from] as number;
+    for (const a of [this.locked, this.rows, this.shift, this.start, this.free, this.turns]) a[to] = a[from] as number;
   }
 
   /** A block falls freely from `more` rows above where it is now, at `at` or when it is done with what it does. */
@@ -85,12 +89,15 @@ export class CellTimes {
             below++;
             continue;
           }
+          // Triangles come down by halves of a cell. Every row that goes above one of theirs turns it round, and every other one back.
+          const turns = engine.board.folds && (gone.size - below) % 2 === 1;
           for (let x = 0; x < cols; x++) {
             const to = this.index(x, y - below);
             this.locked[to] = this.locked[this.index(x, y)] as number;
             this.still(to);
-            if (below === 0) continue;
+            if (below === 0 && !turns) continue;
             this.rows[to] = below;
+            this.turns[to] = turns ? 1 : 0;
             this.start[to] = now + o.settle;
           }
         }
@@ -126,7 +133,7 @@ export class CellTimes {
       case 'garbage': {
         if (e.blocked) break;
         const n = e.rows * cols;
-        for (const a of [this.locked, this.rows, this.shift, this.start, this.free]) a.copyWithin(n, 0, cols * MAX_ROWS - n);
+        for (const a of [this.locked, this.rows, this.shift, this.start, this.free, this.turns]) a.copyWithin(n, 0, cols * MAX_ROWS - n);
         for (let i = 0; i < cols * MAX_ROWS; i++) {
           this.still(i);
           // They come from below, so for a moment everything is still that much lower.

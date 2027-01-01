@@ -1,35 +1,47 @@
 import { describe, expect, it } from 'vitest';
 import { CELL_HEIGHT, boxOf } from '../grid/lattice';
-import { gravityForLevel, guidelineGravity, makeRules } from '../rules/rules';
+import { gridOf } from '../grid/grid';
+import { gravityForLevel, guidelineGravity } from '../rules/rules';
 import { buildModeRules, getMode, highScoreKey, variantLabel } from './modes';
 
 describe('the modes with other blocks than squares', () => {
   const triangles = getMode('triangles');
 
-  it('begin Triangles with the easier pieces, and keep the first ones as a choice', () => {
-    expect(triangles.variants.map((v) => v.id)).toEqual(['strips', 'standard']);
-    expect(triangles.defaultVariant).toBe('strips');
-    const easy = buildModeRules('triangles', 'strips');
-    expect(easy).toMatchObject({ grid: 'triangle', pieceSet: 'strips', boardWidth: 12, visibleRows: 13 });
-    expect(variantLabel(triangles, 'strips+length.short')).toBe('Short pieces · 30 lines');
+  it('begin Triangles with the easier pieces, and keep the long ones as a choice', () => {
+    expect(triangles.variants.map((v) => v.id)).toEqual(['short', 'long']);
+    expect(triangles.defaultVariant).toBe('short');
+    // The well is the same: a line of four pairs, <><><><>.
+    for (const id of ['short', 'long']) expect(buildModeRules('triangles', id)).toMatchObject({ grid: 'triangle', pieceSet: id, boardWidth: 8, visibleRows: 28, spawnRow: 28, goal: { kind: 'lines', lines: 100 } });
+    expect(variantLabel(triangles, 'long+length.short')).toBe('Long pieces · 40 lines');
   });
 
-  it('play the games from before there were easier pieces by the rules they had, in tables of their own', () => {
-    const first = buildModeRules('triangles', 'standard', { rotation180: false });
-    expect(first).toEqual(makeRules({ grid: 'triangle', lineClearDelayMs: 220, maxLevel: 15, boardWidth: 16, visibleRows: 14, spawnRow: 14, linesPerLevel: 8, startLevel: 1, goal: { kind: 'lines', lines: 75 } }));
-    expect(first.pieceSet).toBeUndefined();
-    expect(highScoreKey('triangles', 'standard')).not.toBe(highScoreKey('triangles', 'strips'));
+  it('keep the games of the first day, when a row of triangles was twice as high, in tables of their own', () => {
+    for (const id of ['standard', 'strips']) {
+      expect(triangles.variants.map((v) => v.id)).not.toContain(id);
+      expect(['short', 'long'].map((v) => highScoreKey('triangles', v))).not.toContain(highScoreKey('triangles', id));
+    }
   });
 
-  it('let pieces fall as fast on the screen as squares do, although rows are higher', () => {
-    const rules = buildModeRules('triangles', 'strips');
-    // How high a row is on a screen that has room for twenty squares.
-    const row = 20 / boxOf('triangle', rules.boardWidth, rules.visibleRows).height;
-    expect(row).toBeGreaterThan(CELL_HEIGHT.triangle);
-    for (let level = 1; level <= 15; level++) expect((gravityForLevel(rules, level) * row) / guidelineGravity(level), `level ${level}`).toBeCloseTo(1, 1);
+  it('let pieces fall about as fast on the screen as squares do, although they fall by more at a time', () => {
+    const rules = buildModeRules('triangles', 'short');
+    // How far a piece falls at a time, on a screen that has room for twenty squares.
+    const step = 20 / boxOf('triangle', rules.boardWidth, rules.visibleRows).height;
+    expect(step).toBeCloseTo(CELL_HEIGHT.triangle, 1);
+    for (let level = 1; level <= 15; level++) {
+      const pace = (gravityForLevel(rules, level) * step) / guidelineGravity(level);
+      expect(pace, `level ${level}`).toBeGreaterThan(0.9);
+      expect(pace, `level ${level}`).toBeLessThan(1);
+    }
     // Every other game is as fast as ever.
     for (const mode of ['marathon', 'hexagons'] as const) expect(gravityForLevel(buildModeRules(mode, getMode(mode).defaultVariant), 7), mode).toBe(guidelineGravity(7));
-    expect(gravityForLevel(buildModeRules('triangles', 'standard'), 7)).toBe(guidelineGravity(7));
+  });
+
+  it('take about as many pieces for a line as squares do', () => {
+    const pieces = (mode: 'marathon' | 'hexagons' | 'triangles'): number => {
+      const { boardWidth, grid, pieceSet } = buildModeRules(mode, getMode(mode).defaultVariant);
+      return boardWidth / gridOf(grid, pieceSet).blocks;
+    };
+    for (const mode of ['hexagons', 'triangles'] as const) expect(Math.abs(pieces(mode) - pieces('marathon')), mode).toBeLessThan(0.6);
   });
 
   it('always have the key for half a turn', () => {

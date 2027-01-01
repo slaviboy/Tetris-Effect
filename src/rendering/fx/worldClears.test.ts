@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { clearSize, type GridKind } from '../../game/grid/lattice';
+import type { GridKind } from '../../game/grid/lattice';
 import { Rng } from '../../game/random/rng';
 import { registries } from '../../sdk/registry';
 import type { ClearInfo, EffectContext } from '../../sdk/types';
@@ -11,7 +11,7 @@ import { registerBuiltinEffects } from './lineClearEffects';
 
 /*
  * The clear effect of every world, in every kind of well. They were made for ten squares in a row;
- * one that counts on those would throw all its sparks to one side in a row of twelve triangles, or
+ * one that counts on those would throw all its sparks to one side in a row of eight triangles, or
  * start some of them outside the walls.
  */
 
@@ -24,8 +24,7 @@ const TEN: Cells = { grid: 'square', cols: 10, rows: 20 };
 const OTHERS: readonly Cells[] = [
   { grid: 'square', cols: 6, rows: 20 },
   { grid: 'hexagon', cols: 11, rows: 20 },
-  { grid: 'triangle', cols: 12, rows: 13 },
-  { grid: 'triangle', cols: 16, rows: 14 },
+  { grid: 'triangle', cols: 8, rows: 28 },
 ];
 
 registerBuiltinEffects();
@@ -37,7 +36,7 @@ beforeAll(async () => {
 afterAll(() => setWell(before));
 
 /** Everything an effect throws when so many rows clear at once, the same every time, and many times as much of it: enough for an average. */
-function thrown(id: string, params: Readonly<Record<string, unknown>>, well: Cells, lines: number, size: number): BurstParticle[] {
+function thrown(id: string, params: Readonly<Record<string, unknown>>, well: Cells, lines: number): BurstParticle[] {
   setWell({ ...well, mirrored: false });
   const out: BurstParticle[] = [];
   const ctx: EffectContext = {
@@ -53,8 +52,8 @@ function thrown(id: string, params: Readonly<Record<string, unknown>>, well: Cel
   const clear: ClearInfo = {
     rows,
     cells: rows.flatMap((y) => Array.from({ length: well.cols }, (_, x) => ({ x, y, color: [0.3, 0.6, 1] as const }))),
-    lines: size,
-    intensity: size / 4,
+    lines,
+    intensity: lines / 4,
     spin: false,
     perfectClear: false,
     combo: 0,
@@ -85,11 +84,10 @@ const wallOf = (well: Cells): number => {
 describe('the clear effects of the worlds', () => {
   it.each(worlds.map((w) => [w.id, w.manifest!.effects.lineClear] as const))('%s: the same in every well', (_id, { effect, params }) => {
     for (const well of OTHERS) {
-      for (const rows of well.grid === 'triangle' ? [1, 2, 3] : [1, 2, 3, 4]) {
-        // Three rows of triangles are as much as four of anything else.
-        const size = clearSize(well.grid, rows);
-        const usual = thrown(effect, params, TEN, rows, size);
-        const sparks = thrown(effect, params, well, rows, size);
+      // The longest pieces of triangles stand upright in six rows.
+      for (const rows of well.grid === 'triangle' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4]) {
+        const usual = thrown(effect, params, TEN, rows);
+        const sparks = thrown(effect, params, well, rows);
         const name = `${well.grid} ${well.cols}, ${rows} rows`;
         expect(Math.min(usual.length, sparks.length), name).toBeGreaterThan(50);
         expect(sparks.filter((s) => !Object.values(s).every((v) => typeof v !== 'number' || Number.isFinite(v))), name).toEqual([]);

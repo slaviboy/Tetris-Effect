@@ -21,7 +21,7 @@ import { PIECE_TYPES, pieceTypeFromCell, type PieceType } from '../../game/piece
 import { shapeCells, type PieceSize } from '../../game/pieces/shapes';
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { blastDelay, winDelay } from '../../config/timing';
-import { CELL_HEIGHT, besideOf, cornersOf, fitsGround, middleOf, outlineOf, type GridKind, type LatticeKind } from '../../game/grid/lattice';
+import { CELL_HEIGHT, ROW_HEIGHT, besideOf, cornersOf, fitsGround, middleOf, outlineOf, pointsRight, type GridKind, type LatticeKind, type Point } from '../../game/grid/lattice';
 import { BLOCK_STRIDE, createBlockMaterial, packShape, packState, type BlockMaterialHandle } from '../materials/blockMaterial';
 import { clearLandings, flipWell, frameUniforms } from '../shaders/uniforms';
 import { GHOST_IN, GHOST_OUT, GHOST_SCALE, createDarknessMaterial, createDimMaterial, createFrameLineMaterial, createFrameMaterial, createGhostBandMaterial, createGhostDepthMaterial, createGhostMaterial, createPlateMaterial, createTargetMaterial, createWarningMaterial } from '../materials/boardMaterials';
@@ -29,7 +29,7 @@ import type { BlockMaterialPreset } from '../materials/blockPresets';
 import { createRoundedBlock } from './blockGeometry';
 import { CellTimes } from './cellTimes';
 import { Glide } from './glide';
-import { Band, createBar, createPlate, type BarSize } from './lineGeometry';
+import { Band, Morph, createBar, createPlate, createSheet, type BarSize } from './lineGeometry';
 import { edgesOf, rounded } from './outlines';
 import { MAX_COLS, MAX_ROWS, ROWS_ABOVE, WellMotion, boardFrame, cellToWorld, columnUnder, getWell, holdPlace, isTurned, middleOfCells, nextPlace, setWell, wellBox, wellHalf, type BoardFrame, type PodPlace, type WellHalf } from './well';
 
@@ -53,6 +53,8 @@ const WELL_LINE = 0.075;
 const SHAPE_LINE: BarSize = { near: 0.05, far: 0.05 + WELL_LINE, back: 0.2 - WELL_LINE / 2, front: 0.2 + WELL_LINE / 2 };
 const SHAPE_RAIL: BarSize = { near: 0.02, far: 0.24, back: -0.6, front: 0.6 };
 const SHAPE_CORNER = { line: 0.14, rail: 0.27, ghost: 0.15 } as const;
+/** How much of a corner of the well may be cut off: where the floor of triangles runs down to the wall it is sharp, and a block lies in it. */
+const CORNER_CUT = 0.05;
 /** The front of a ghost: just before the faces of the blocks. */
 const GHOST_FRONT = 0.48;
 /** Room a piece of hexagons or triangles has beside the well, and in the row above it, in blocks. */
@@ -257,6 +259,8 @@ export class BoardView {
   private inLight = false;
   /** What the cells of the well were when its parts were last made. */
   private shaped: GridKind = 'square';
+  /** What folds over with a well of triangles, how far it is from one way it can lie to the other, and when it set off. */
+  private folding: { parts: readonly Morph[]; at: number; start: number } = { parts: [], at: 0, start: -1000 };
   private readonly plateMesh: Mesh;
   private readonly dimMesh: Mesh;
   /** Night in the well, places to clear, and rows that wait below: only seen in modes that have them. */
@@ -428,18 +432,32 @@ export class BoardView {
   private layOutShape(grid: LatticeKind, cols: number, rows: number): void {
     const size = CELL_HEIGHT[grid];
     const { width, height } = wellBox();
-    const { wall, top } = outlineOf(grid, cols, rows);
-    const place = (p: { readonly x: number; readonly y: number }): { x: number; y: number } => ({ x: p.x * size - width / 2, y: p.y * size - height / 2 });
-    const edge = wall.map(place);
-    this.shapeLine.geometry.dispose();
-    this.shapeLine.geometry = createBar(rounded(edge, SHAPE_CORNER.line, false), SHAPE_LINE);
-    this.shapeRail.geometry.dispose();
-    this.shapeRail.geometry = createBar(rounded(edge, SHAPE_CORNER.rail, false), SHAPE_RAIL);
-    this.plateMesh.geometry.dispose();
-    this.plateMesh.geometry = createPlate([...edge, ...top.slice(1, -1).map(place)], width, height);
+    const place = (p: Point): Point => ({ x: p.x * size - width / 2, y: p.y * size - height / 2 });
+    /** The line of light, the rails and the glass, for a well that lies like this. */
+    const partsOf = (fold: 0 | 1): readonly BufferGeometry[] => {
+      const { wall, top } = outlineOf(grid, cols, rows, fold);
+      const edge = wall.map(place);
+      const glass = grid === 'triangle' ? createSheet(edge.slice(1, -1).reverse(), top.map(place), width, height) : createPlate([...edge, ...top.slice(1, -1).map(place)], width, height);
+      return [createBar(rounded(edge, SHAPE_CORNER.line, false, CORNER_CUT), SHAPE_LINE), createBar(rounded(edge, SHAPE_CORNER.rail, false, CORNER_CUT), SHAPE_RAIL), glass];
+    };
+    const parts = partsOf(0);
+    const folded = grid === 'triangle' ? partsOf(1) : [];
+    this.folding.parts = folded.map((to, i) => new Morph(parts[i] as BufferGeometry, to));
+    [this.shapeLine, this.shapeRail, this.plateMesh].forEach((mesh, i) => {
+      mesh.geometry.dispose();
+      mesh.geometry = parts[i] as BufferGeometry;
+    });
     this.plateMesh.scale.set(1, 1, 1);
     this.plateMesh.material = this.plateOf(grid);
     this.plate.u.cells.value.set(width / size, height / size);
+    this.fold(getWell().fold);
+  }
+
+  /** Lays a well of triangles one way (0), the other (1), or in between. */
+  private fold(at: number): void {
+    this.folding.at = at;
+    for (const part of this.folding.parts) part.set(at);
+    this.plate.u.fold.value = at;
   }
 
   private plateOf(grid: LatticeKind): ReturnType<typeof createPlateMaterial>['material'] {
@@ -582,6 +600,7 @@ export class BoardView {
     this.blastEnds = 0;
     for (const e of events) if (e.type === 'explosion') this.blastEnds = Math.max(this.blastEnds, blastDelay(e.order) + BLAST_HOLD);
     for (const e of events) this.handleEvent(engine, e, nowSec);
+    this.syncFold(engine, events, nowSec);
     // Game over: the settled stack collapses (block material); the piece that failed is hidden. A
     // game that was won ends the other way round: row by row, from the bottom up, it turns to light.
     if (engine.phase === 'gameOver' && this.collapseAt < 0) this.collapseAt = frameUniforms.time.value;
@@ -608,6 +627,20 @@ export class BoardView {
     this.active.handle.intensity.value = (this.lockIndicator ? 1 - engine.lockProgress * 0.45 : 1) * flicker;
   }
 
+  /** Where a row of triangles went, the floor folds over while what stood above it comes down. */
+  private syncFold({ board, rules }: Engine, events: readonly GameEvent[], now: number): void {
+    const { fold } = board;
+    if (fold !== getWell().fold) {
+      setWell({ fold });
+      this.folding.start = events.some((e) => e.type === 'lineClear') ? now + clearSettle(rules.lineClearDelayMs) : -1000;
+      this.boardVersion = -1;
+    }
+    if (this.folding.at === fold) return;
+    // As the blocks do that fall or turn round with it (the block material).
+    const left = (1 - Math.min(1, Math.max(0, now - this.folding.start) / this.settled.handle.dropDuration.value)) ** 3;
+    this.fold(fold === 1 ? 1 - left : left);
+  }
+
   /** The rows whose light has gone up are no longer there as blocks. */
   private syncWin(height: number, now: number): void {
     if (this.wonAt < 0) this.wonAt = now;
@@ -627,7 +660,11 @@ export class BoardView {
     this.collapseAt = -1000;
     this.wonAt = -1000;
     this.litRows = 0;
-    const { cols, rows, grid } = getWell();
+    const { cols, rows, grid, fold } = getWell();
+    if (engine && engine.board.fold !== fold) {
+      setWell({ fold: engine.board.fold });
+      this.fold(engine.board.fold);
+    }
     if (engine && (engine.board.width !== cols || engine.board.visibleRows !== rows || engine.grid.kind !== grid)) {
       setWell({ cols: engine.board.width, rows: engine.board.visibleRows, grid: engine.grid.kind });
       if (engine.grid.kind !== this.shaped) {
@@ -728,7 +765,7 @@ export class BoardView {
 
     const { rows, grid } = getWell();
     const box = wellBox();
-    const waiting = Math.min(rows, mods?.pendingRows ?? 0) * CELL_HEIGHT[grid];
+    const waiting = Math.min(rows, mods?.pendingRows ?? 0) * ROW_HEIGHT[grid];
     this.warning.strength.value = ease(this.warning.strength.value, waiting > 0 ? 1 : 0, 0.12);
     this.warningMesh.visible = this.warning.strength.value > 0.01;
     if (waiting > 0) {
@@ -833,25 +870,25 @@ export class BoardView {
 
   /** The same for hexagons and triangles: a bit for each side with a block behind it. */
   private besideMask(engine: Engine, grid: LatticeKind, x: number, y: number): number {
-    const { cols, mirrored } = getWell();
+    const { cols, mirrored, fold } = getWell();
     let mask = 0;
-    besideOf(grid, x, y).forEach((c, side) => {
+    besideOf(grid, x, y, fold).forEach((c, side) => {
       if (c.x < 0 || c.x >= cols || c.y < 0 || engine.board.get(c.x, c.y) === 0) return;
       mask |= 1 << (mirrored ? (MIRRORED_SIDES[grid][side] as number) : side);
     });
     return mask;
   }
 
-  /** How a block of a column stands: triangles that point to the left are turned half round. */
-  private stand(x: number): Quaternion {
-    return isTurned(x) ? HALF_ROUND : UPRIGHT;
+  /** How the block of a cell stands: triangles that point to the left are turned half round. */
+  private stand(x: number, y: number): Quaternion {
+    return isTurned(x, y) ? HALF_ROUND : UPRIGHT;
   }
 
   private rebuildSettled(engine: Engine): void {
     const { board } = engine;
     const { cells } = this;
     const { cols, mirrored, grid } = getWell();
-    const size = CELL_HEIGHT[grid];
+    const row = ROW_HEIGHT[grid];
     let n = 0;
     const rows = Math.min(board.height, board.visibleRows + ROWS_ABOVE, MAX_ROWS);
     for (let y = this.litRows; y < rows; y++) {
@@ -862,9 +899,9 @@ export class BoardView {
         const glyph = this.glyphsOn ? cell : 0;
         const shift = (cells.shift[i] as number) * (mirrored ? -1 : 1);
         const [mark, falls] = [board.markAt(x, y), cells.free[i] === 1];
-        const state = grid === 'square' ? packState(this.aoMask(engine, x, y), mark, shift, falls) : packShape(this.besideMask(engine, grid, x, y), isTurned(x), mark, falls);
-        this.settled.write(n, this.colorOf(cell), glyph, state, (cells.rows[i] as number) * size, cells.start[i] as number, cells.locked[i] as number);
-        this.m.compose(cellToWorld(x, y, this.v), this.stand(x), this.s.set(1, 1, 1));
+        const state = grid === 'square' ? packState(this.aoMask(engine, x, y), mark, shift, falls) : packShape(this.besideMask(engine, grid, x, y), isTurned(x, y), mark, falls, cells.turns[i] === 1);
+        this.settled.write(n, this.colorOf(cell), glyph, state, (cells.rows[i] as number) * row, cells.start[i] as number, cells.locked[i] as number);
+        this.m.compose(cellToWorld(x, y, this.v), this.stand(x, y), this.s.set(1, 1, 1));
         this.settled.mesh.setMatrixAt(n, this.m);
         n++;
       }
@@ -888,8 +925,8 @@ export class BoardView {
       for (const c of cells) {
         const mark = marked && marked.x === c.x && marked.y === c.y ? (p.mark?.id ?? 0) : 0;
         // The piece that waits for its turn holds less light than the one in hand.
-        this.active.write(n, color, glyph, grid === 'square' ? packState(0, mark) : packShape(0, isTurned(c.x), mark), 0, -1000, -1000, steered ? 1 : 0.5);
-        this.active.mesh.setMatrixAt(n, this.m.compose(cellToWorld(c.x, c.y, this.v), this.stand(c.x), this.s.set(1, 1, 1)));
+        this.active.write(n, color, glyph, grid === 'square' ? packState(0, mark) : packShape(0, isTurned(c.x, c.y), mark), 0, -1000, -1000, steered ? 1 : 0.5);
+        this.active.mesh.setMatrixAt(n, this.m.compose(cellToWorld(c.x, c.y, this.v), this.stand(c.x, c.y), this.s.set(1, 1, 1)));
         n++;
       }
       if (steered) this.ghost.color.value.set(color.r, color.g, color.b);
@@ -897,7 +934,7 @@ export class BoardView {
       const moves = rest.some((c, i) => c.y !== cells[i]?.y || c.x !== cells[i]?.x);
       if (!this.showGhost || live.noGhost || !moves) continue;
       if (grid === 'square') ghosts = this.outline(rest, ghosts, steered ? 1 : 0.4);
-      else this.outlineShape(grid, rest, steered ? 1 : 0.4, grid === 'triangle' && fitsGround(grid, rest, (x, y) => engine.board.get(x, y) !== 0));
+      else this.outlineShape(grid, rest, steered ? 1 : 0.4, grid === 'triangle' && fitsGround(rest, (x, y) => engine.board.get(x, y) !== 0));
     }
     this.active.commit(n);
     this.ghostBandMesh.visible = !this.ghostBand.empty;
@@ -934,15 +971,15 @@ export class BoardView {
       const at = cellToWorld(x, y, this.v);
       return { x: at.x, y: at.y };
     };
-    const { mirrored } = getWell();
+    const { mirrored, fold } = getWell();
     const size = CELL_HEIGHT[grid];
     if (fits) {
       for (const c of cells) {
         const at = place(c.x, c.y);
-        this.ghostBand.fill(cornersOf(grid, c.x).map((o) => ({ x: at.x + (mirrored ? -o.x : o.x) * size, y: at.y + o.y * size })), strength);
+        this.ghostBand.fill(cornersOf(grid, pointsRight(c.x, c.y, fold)).map((o) => ({ x: at.x + (mirrored ? -o.x : o.x) * size, y: at.y + o.y * size })), strength);
       }
     }
-    for (const line of edgesOf(grid, cells, place, size, mirrored)) this.ghostBand.add(rounded(line, SHAPE_CORNER.ghost, true), strength);
+    for (const line of edgesOf(grid, cells, place, size, { mirrored, fold })) this.ghostBand.add(rounded(line, SHAPE_CORNER.ghost, true), strength);
   }
 
   // ------------------------------------------------------------------ beside the well
@@ -973,10 +1010,10 @@ export class BoardView {
     const square = kind === 'square';
     const cells = square ? shapeCells(type, 0, shown).map((c) => ({ x: c.x, y: c.y, turned: false })) : engine.grid.cells(type, 0, shown, 0).map((c) => {
       const at = middleOf(kind, c.x, c.y);
-      return { x: at.x * CELL_HEIGHT[kind], y: at.y * CELL_HEIGHT[kind], turned: kind === 'triangle' && c.x % 2 !== 0 };
+      return { x: at.x * CELL_HEIGHT[kind], y: at.y * CELL_HEIGHT[kind], turned: kind === 'triangle' && !pointsRight(c.x, c.y) };
     });
     // Squares are centred by their middles, the others by their corners, which do not lie evenly around the middle.
-    const reach = square ? [{ x: 0, y: 0 }] : cornersOf(kind, 0).map((o) => ({ x: o.x * CELL_HEIGHT[kind], y: o.y * CELL_HEIGHT[kind] }));
+    const reach = square ? [{ x: 0, y: 0 }] : cornersOf(kind).map((o) => ({ x: o.x * CELL_HEIGHT[kind], y: o.y * CELL_HEIGHT[kind] }));
     const xs = cells.flatMap((c) => reach.map((o) => c.x + (c.turned ? -o.x : o.x)));
     const ys = cells.flatMap((c) => reach.map((o) => c.y + o.y));
     const [left, right, low, high] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];

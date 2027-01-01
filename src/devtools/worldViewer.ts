@@ -10,7 +10,7 @@ import { MetronomeFeatureSource } from '../audio/analysis/features';
 import { choosePlacement } from '../game/ai/bot';
 import { Engine } from '../game/core/engine';
 import type { GameAction, GameEvent } from '../game/core/types';
-import { cellsInColumn, columnsOf, fitsGround, type GridKind } from '../game/grid/lattice';
+import { fitsGround, pointsRight, type GridKind } from '../game/grid/lattice';
 import { buildModeRules, getMode, type ModeId } from '../game/modes/modes';
 import { makeRules } from '../game/rules/rules';
 import { registerBuiltinComponents } from '../rendering/environments/builtins';
@@ -108,10 +108,10 @@ const music = new MetronomeFeatureSource(100);
 const STILL = { gravity: { kind: 'fixed', gravity: 0 }, lockResetMode: 'infinite' } as const;
 
 /** Whether a cell is in the column on the right. */
-const isLast = (x: number): boolean => Math.floor(x / engine.grid.perColumn) === columnsOf(engine.grid.kind, engine.board.width) - 1;
+const isLast = (x: number): boolean => x === engine.board.width - 1;
 
-/** A ragged pile `rows` high with a column left open on the right, the same for every world. */
-function pile(rows: number, full: number): void {
+/** A ragged pile `rows` high with a column left open on the right, the same for every world; the first `under` rows have a hole as well, the next `full` none. */
+function pile(rows: number, full: number, under = 0): void {
   const { board } = engine;
   board.clear();
   let seed = 4242;
@@ -122,7 +122,7 @@ function pile(rows: number, full: number): void {
       const run = 2 + Math.floor(rnd() * 3);
       const colour = 1 + Math.floor(rnd() * 7);
       for (let i = 0; i < run && x < board.width; i++, x++) {
-        const gap = y < full ? isLast(x) : isLast(x) || rnd() < 0.18 + (y / Math.max(1, rows)) * 0.3;
+        const gap = y < under + full ? isLast(x) || (y < under && x === 2) : isLast(x) || rnd() < 0.18 + (y / Math.max(1, rows)) * 0.3;
         if (!gap) board.set(x, y, colour);
       }
     }
@@ -137,8 +137,8 @@ interface Sample {
   readonly lands: readonly [type: PieceType, cells: Cells];
   readonly hangs: readonly [type: PieceType, cells: Cells];
 }
-/** The pile of the block pictures. `strips` is the set of short pieces that Triangles has by default. */
-const SAMPLES: Readonly<Record<GridKind | 'strips', Sample>> = {
+/** The pile of the block pictures. */
+const SAMPLES: Readonly<Record<GridKind, Sample>> = {
   square: {
     rows: ['J.ZZ......', 'JJJZZSS..L', 'IIIISS.LLL'],
     lands: ['O', [[3, 3], [4, 3], [3, 4], [4, 4]]],
@@ -150,16 +150,17 @@ const SAMPLES: Readonly<Record<GridKind | 'strips', Sample>> = {
     hangs: ['T', [[0, 3], [1, 3], [2, 3], [1, 4]]],
   },
   triangle: {
-    rows: ['.IIIIJJJLLL.....', 'IOJJJJJTTTZLLL..', 'OOOSSSSJJJJZZZ..'],
-    lands: ['I', [[11, 2], [12, 2], [13, 2], [9, 3], [10, 3]]],
-    hangs: ['T', [[0, 3], [1, 4], [2, 4]]],
-  },
-  strips: {
-    rows: ['....ZZZOOT..', '..ISSSSZTTOO', '..JIIIIOOTTT'],
-    lands: ['I', [[10, 2], [11, 2], [10, 3], [11, 3], [10, 4]]],
-    hangs: ['T', [[0, 1], [1, 1], [1, 2]]],
+    rows: ['.I......', '.IZ.....', '.IZ.T.T.', 'OIZJTOT.', 'OIZOTOT.', 'ZSIOZZZ.'],
+    lands: ['S', [[5, 3], [5, 4], [5, 5], [5, 6]]],
+    hangs: ['O', [[3, 5], [3, 6]]],
   },
 };
+
+/** Whether a piece can be at a place: one of triangles stands only where one points to the left. */
+const isPlace = (x: number, y: number): boolean => engine.grid.kind !== 'triangle' || !pointsRight(x, y, engine.board.fold);
+
+/** Where the piece of a shot hangs: an even column, so a place in every even row. */
+const inMiddle = (): number => (engine.grid.kind === 'square' ? 3 : 4);
 
 /** The position of a piece in which it takes these cells. */
 function posed(type: PieceType, cells: Cells): { type: PieceType; rotation: Rotation; x: number; y: number } {
@@ -167,8 +168,9 @@ function posed(type: PieceType, cells: Cells): { type: PieceType; rotation: Rota
   const wanted = cells.map(String).sort().join(' ');
   for (let rotation = 0; rotation < grid.turns; rotation++) {
     // The point a piece turns about may lie outside the well.
-    for (let x = -4 * grid.perColumn; x <= board.width + 4 * grid.perColumn; x += grid.perColumn) {
-      for (let y = -3; y < board.visibleRows; y++) {
+    for (let x = -4; x <= board.width + 4; x++) {
+      for (let y = -6; y < board.visibleRows; y++) {
+        if (!isPlace(x, y)) continue;
         const taken = grid.cells(type, rotation as Rotation, undefined, x).map((c) => String([x + c.x, y + c.y]));
         if (taken.sort().join(' ') === wanted) return { type, rotation: rotation as Rotation, x, y };
       }
@@ -182,19 +184,19 @@ function stands(active: { type: PieceType; rotation: Rotation; x: number; y: num
   const { grid, board } = engine;
   if (grid.kind !== 'triangle') return true;
   engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active });
-  return fitsGround('triangle', engine.restingCells(), (x, y) => engine.board.get(x, y) !== 0);
+  return fitsGround(engine.restingCells(), (x, y) => engine.board.get(x, y) !== 0);
 }
 
 /** The longest piece, upright over the open column on the right. */
 function upright(): { type: PieceType; rotation: Rotation; x: number; y: number } {
   const { grid, board } = engine;
-  const y = board.visibleRows - 5;
-  if (grid.kind === 'square') return { type: 'I', rotation: 1, x: board.width - 3, y };
+  const high = board.visibleRows - 5 * grid.fall;
+  if (grid.kind === 'square') return { type: 'I', rotation: 1, x: board.width - 3, y: high };
   const length = (type: PieceType): number => grid.cells(type, 0, undefined, 0).length;
   for (const type of [...PIECE_TYPES].sort((a, b) => length(b) - length(a))) {
     for (let rotation = 0; rotation < grid.turns; rotation++) {
-      for (let x = board.width - 2 * grid.perColumn; x <= board.width; x += grid.perColumn) {
-        const piece = { type, rotation: rotation as Rotation, x, y };
+      for (let x = board.width - 2; x <= board.width; x++) {
+        const piece = { type, rotation: rotation as Rotation, x, y: isPlace(x, high) ? high : high - 1 };
         if (grid.cells(type, piece.rotation, undefined, x).every((c) => isLast(x + c.x)) && stands(piece)) return piece;
       }
     }
@@ -318,7 +320,7 @@ const viewer: Viewer = {
   },
   async sample() {
     const { board } = engine;
-    const { rows, lands, hangs } = SAMPLES[engine.grid.set ?? engine.grid.kind];
+    const { rows, lands, hangs } = SAMPLES[engine.grid.kind];
     const put = ([type, cells]: readonly [PieceType, Cells], up: number): void => {
       const at = posed(type, cells);
       engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { ...at, y: at.y + up } });
@@ -327,7 +329,7 @@ const viewer: Viewer = {
     render.boardRoot.visible = true;
     board.clear();
     rows.forEach((row, i) => [...row].forEach((c, x) => c !== '.' && board.set(x, rows.length - 1 - i, pieceCellId(c as PieceType))));
-    put(lands, 5);
+    put(lands, 5 * engine.grid.fall);
     await viewer.advance(6, 30);
     tap('hardDrop');
     put(hangs, 0);
@@ -351,11 +353,12 @@ const viewer: Viewer = {
     state = next;
     render.boardRoot.visible = next.board;
     render.fxRoot.visible = true;
-    pile(next.stack, 0);
+    const { fall } = engine.grid;
+    pile(next.stack * fall, 0);
     const snap = engine.snapshot();
     // Above the pile, in low wells too.
-    const y = Math.max(engine.board.visibleRows - 6, next.stack + 2);
-    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: { type: 'T', rotation: 0, x: engine.grid.kind === 'square' ? 3 : 4, y }, hold: 'J' });
+    const y = Math.max(engine.board.visibleRows - 6 * fall, (next.stack + 2) * fall);
+    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: { type: 'T', rotation: 0, x: inMiddle(), y }, hold: 'J' });
     // The light follows the run over seconds; a still picture starts where it would have settled.
     (render.environments as unknown as { daylight: number }).daylight = daylightTarget(next.progress ?? 1, next.progress !== null);
   },
@@ -380,19 +383,18 @@ const viewer: Viewer = {
   },
   gap() {
     const { grid, board } = engine;
-    const x = grid.kind === 'square' ? 3 : 4;
-    const cells = grid.cells('T', 0, undefined, x).map((c) => ({ x: x + c.x, y: 2 + c.y }));
-    for (const c of cells) for (let y = 0; y < Math.max(7, state.stack); y++) if (board.get(c.x, y) === 0) board.set(c.x, y, 3);
+    const x = inMiddle();
+    const cells = grid.cells('T', 0, undefined, x).map((c) => ({ x: x + c.x, y: 2 * grid.fall + c.y }));
+    for (const c of cells) for (let y = 0; y < Math.max(7, state.stack) * grid.fall; y++) if (board.get(c.x, y) === 0) board.set(c.x, y, 3);
     for (const c of cells) board.set(c.x, c.y, 0);
-    engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type: 'T', rotation: 0, x, y: board.visibleRows - 5 } });
+    engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type: 'T', rotation: 0, x, y: board.visibleRows - (grid.fall === 2 ? 10 : 5) } });
     engine.setHandling({ ...engine.handling, dropThrough: true });
   },
-  drop(clear) {
-    if (clear > 0) pile(Math.max(8, state.stack), clear);
-    // Three rows of triangles, the most there is, take the longest strip and one more under it.
-    if (engine.grid.kind === 'triangle' && clear > 2) engine.board.set(cellsInColumn('triangle', engine.board.width / 2 - 1)[0]!, 0, 1);
+  drop(clear, under = 0) {
+    const { fall } = engine.grid;
+    if (clear > 0) pile(Math.max(8, state.stack) * fall, clear, under);
     const snap = engine.snapshot();
-    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: clear > 0 ? upright() : { type: 'T', rotation: 0, x: engine.grid.kind === 'square' ? 3 : 4, y: engine.board.visibleRows - 5 } });
+    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: clear > 0 ? upright() : { type: 'T', rotation: 0, x: inMiddle(), y: engine.board.visibleRows - (fall === 2 ? 10 : 5) } });
     frame(1 / 60);
     engine.press('hardDrop');
     engine.release('hardDrop');

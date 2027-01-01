@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Fails the test on any console error or uncaught page error. */
 export const test = base.extend<{ errors: string[] }>({
@@ -157,6 +157,34 @@ export async function coverAGap(page: Page): Promise<void> {
     }
     engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type: 'O', rotation: 0, x: 4, y: 16 } });
   });
+}
+
+/**
+ * The same for the piece in the air, whatever its blocks are: a gap of its own shape where it would land in an empty
+ * well, under two rows of blocks. The column on the right stays open. Gives the cells of the gap.
+ */
+export async function coverItsPlace(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    interface Cell { x: number; y: number }
+    interface Engine { board: { width: number; cells: Uint8Array; clear(): void; set(x: number, y: number, id: number): void }; active: object; snapshot(): object; restore(s: object): void; restingCells(): Cell[] }
+    const { engine } = (window as unknown as { __GAME__: { shell: { session: { engine: Engine } } } }).__GAME__.shell.session;
+    const { board, active } = engine;
+    const put = (): void => engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active });
+    board.clear();
+    put();
+    const gap = engine.restingCells();
+    const rows = Math.max(...gap.map((c) => c.y)) + 3;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < board.width - 1; x++) if (!gap.some((c) => c.x === x && c.y === y)) board.set(x, y, 1 + ((x + y * 3) % 7));
+    put();
+    return gap.map((c) => `${c.x},${c.y}`).sort();
+  });
+}
+
+/** Presses a row of the settings until it shows this value. */
+export async function turnTo(row: Locator, value: string): Promise<void> {
+  const shown = row.locator('.choice-value');
+  for (let i = 0; i < 40 && (await shown.textContent()) !== value; i++) await row.click();
+  await expect(shown).toHaveText(value);
 }
 
 /**

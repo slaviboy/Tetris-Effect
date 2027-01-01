@@ -1,4 +1,4 @@
-import { modeOf, rulesLabel } from '../../app/modes';
+import { isEarlier, modeOf, rulesLabel } from '../../app/modes';
 import { ownIdOf } from '../../app/ownModes';
 import { isMade, MODES, rankingOf, type ModeDefinition, type ModeId, type Ranking } from '../../game/modes/modes';
 import { isDay } from '../../progress/days';
@@ -104,8 +104,8 @@ export function tableLabel(mode: ModeDefinition, table: ScoreTable): string {
   const { variantId } = table;
   if (mode.id === 'daily') return 'The best run of every day';
   if (mode.id === 'random') return 'The best run of every code';
-  // A mode of the player's own whose rules have changed since: its old tables go by when they were played.
-  if (isMade(mode.id) && variantId !== mode.defaultVariant) return `Rules until ${formatDate(lastPlayed(table))}`;
+  // Where the rules have changed since, old tables go by when they were played.
+  if (isEarlier(mode, variantId)) return `Rules until ${formatDate(lastPlayed(table))}`;
   const [, areaId] = variantId.split('@');
   const area = areaId ? getCampaign('voyage').campaign?.areas.find((a) => a.id === areaId) : undefined;
   return `${area ? `${area.name}, ` : ''}${rulesLabel(mode, variantId)}`;

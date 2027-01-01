@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { MODE_CATEGORIES, MODES } from '../src/game/modes/modes';
-import { test, expect, openMenu, hooks, autoplay, restPointer } from './fixtures';
+import { test, expect, openMenu, hooks, autoplay, restPointer, turnTo } from './fixtures';
 
 /**
  * The menus as a player gets them: plain lists over the picture of a world. The ones with a card for
@@ -22,13 +22,6 @@ const setup = (page: Page): Promise<Setup> => hooks<Setup>(page, 'h.getSettings(
 const saved = (page: Page): Promise<Own[]> => hooks<Own[]>(page, 'h.getSettings().creator.modes');
 const running = (page: Page): Promise<void> => expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 40_000 }).toBe('running');
 const tab = (page: Page, name: string): Locator => page.getByRole('tab', { name, exact: true });
-
-/** Presses a row until it shows this value. */
-async function turnTo(row: Locator, value: string): Promise<void> {
-  const shown = row.locator('.choice-value');
-  for (let i = 0; i < 40 && (await shown.textContent()) !== value; i++) await row.click();
-  await expect(shown).toHaveText(value);
-}
 
 /** The tab a mode stands in. */
 const tabOf = (id: string): string => MODE_CATEGORIES.find((c) => c.id === MODES.find((m) => m.id === id)?.category)?.name ?? '';

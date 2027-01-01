@@ -104,8 +104,6 @@ export type GameEvent =
       readonly tick: number;
       readonly rows: readonly number[];
       readonly lines: number;
-      /** How much that is in this well, from 1 to 4 and more (`clearSize`): for what shows and sounds, never for points. */
-      readonly size: number;
       readonly spin: SpinKind;
       readonly kind: ClearKind;
       readonly backToBack: boolean;
