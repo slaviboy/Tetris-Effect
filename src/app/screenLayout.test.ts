@@ -41,6 +41,8 @@ describe('the layout of a screen', () => {
     expect(notch.insets.bottom).toBeCloseTo(34);
     expect(screenLayout(screen(390, 844, { panel: 1 })).insets.top).toBeGreaterThan(plain.insets.top + 20);
     expect(screenLayout(screen(390, 844, { panel: 2 })).insets.top).toBeGreaterThan(plain.insets.top + 45);
+    // On a narrow phone the writing is small; the buttons at both ends of the numbers are not.
+    expect(screenLayout(screen(340, 700)).insets.top).toBeGreaterThanOrEqual(48);
     const power = screenLayout(screen(390, 844, { power: true }));
     expect(power.insets.bottom).toBeGreaterThan(80);
     const both = screenLayout(screen(390, 844, { power: true, buttons: 1 }));

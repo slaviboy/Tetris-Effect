@@ -145,6 +145,7 @@ All gameplay controls can be rebound in **Settings → Controls** (keyboard and 
 | Hold | C, Left Shift | L1 / LB, R1 / RB | Either grip |
 | Power-ups 1, 2 and 3 (in modes that have them) | 1, 2, 3 or Q, W, E | L2 / LT, R2 / RT, either stick pressed | Right B, right thumbstick press, left thumbstick up |
 | Pause | Esc, P | Options / Menu | Left Y, left thumbstick press |
+| Mute and unmute (also the speaker at the top of the screen) | M | Touchpad / Share | unbound |
 | Practice: undo | Backspace | Create / View | Left X |
 | Practice: reset board | R | unbound | unbound |
 | Confirm (menus) | Enter, Num Enter | Cross / A | Right trigger, right A |

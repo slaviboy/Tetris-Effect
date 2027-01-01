@@ -8,7 +8,7 @@ import { MODE_IDS } from '../game/modes/types';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 8;
+export const SETTINGS_VERSION = 9;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -20,6 +20,7 @@ export const INPUT_ACTIONS = [
   'rotate180',
   'hold',
   'pause',
+  'mute',
   'practiceUndo',
   'practiceReset',
   'ability1',
@@ -49,6 +50,7 @@ export const DEFAULT_KEYBOARD: Record<InputAction, string[]> = {
   rotate180: ['KeyA'],
   hold: ['KeyC', 'ShiftLeft'],
   pause: ['Escape', 'KeyP'],
+  mute: ['KeyM'],
   practiceUndo: ['Backspace'],
   practiceReset: ['KeyR'],
   ability1: ['Digit1', 'KeyQ'],
@@ -69,6 +71,8 @@ export const DEFAULT_GAMEPAD: Record<InputAction, string[]> = {
   rotate180: ['button:3'],
   hold: ['button:4', 'button:5'],
   pause: ['button:9'],
+  // The touchpad of a PlayStation pad, Share on an Xbox one.
+  mute: ['button:17'],
   practiceUndo: ['button:8'],
   practiceReset: [],
   ability1: ['button:6'],
@@ -93,6 +97,7 @@ export const DEFAULT_XR: Record<InputAction, string[]> = {
   hold: ['xr:right:squeeze', 'xr:left:squeeze'],
   // Stick press (or a touchpad centre press) pauses on controllers without face buttons.
   pause: ['xr:left:y', 'xr:left:stick-press'],
+  mute: [],
   practiceUndo: ['xr:left:x'],
   practiceReset: [],
   ability1: ['xr:right:b'],
@@ -492,11 +497,12 @@ export function defaultSettings(): Settings {
 /** Brings any stored object (possibly older/corrupt) to the current schema. */
 const ABILITY_ACTIONS = ['ability1', 'ability2', 'ability3'] as const;
 
-function withAbilityKeys(bindings: unknown, defaults: Record<InputAction, string[]>): unknown {
+/** Gives actions that are new their usual keys. One that the player already uses for something else stays theirs. */
+function withKeysFor(actions: readonly InputAction[], bindings: unknown, defaults: Record<InputAction, string[]>): unknown {
   if (!bindings || typeof bindings !== 'object') return bindings;
   // Keys of the menus do not count: they mean something else there.
   const taken = new Set(Object.entries(bindings).flatMap(([action, keys]) => (action !== 'confirm' && action !== 'back' && Array.isArray(keys) ? (keys as unknown[]) : [])));
-  return { ...bindings, ...Object.fromEntries(ABILITY_ACTIONS.map((a) => [a, defaults[a].filter((k) => !taken.has(k))])) };
+  return { ...bindings, ...Object.fromEntries(actions.map((a) => [a, defaults[a].filter((k) => !taken.has(k))])) };
 }
 
 export function migrateSettings(raw: unknown): { settings: Settings; migrated: boolean; valid: boolean } {
@@ -514,8 +520,11 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
   // is gone (old saves still carry `setup.unlockAll`, which is dropped on parsing).
   // v6: one next piece is shown by default; saves still on the old default of five follow it.
   if (from < 6 && data.gameplay && typeof data.gameplay === 'object' && (data.gameplay as Record<string, unknown>).nextCount === 5) data.gameplay = { ...(data.gameplay as Record<string, unknown>), nextCount: 1 };
-  // v8: keys for the three power-ups. A key the player already uses for something else stays theirs.
-  if (from < 8) for (const [device, defaults] of [['keyboard', DEFAULT_KEYBOARD], ['gamepad', DEFAULT_GAMEPAD], ['xr', DEFAULT_XR]] as const) data[device] = withAbilityKeys(data[device], defaults);
+  const devices = [['keyboard', DEFAULT_KEYBOARD], ['gamepad', DEFAULT_GAMEPAD], ['xr', DEFAULT_XR]] as const;
+  // v8: keys for the three power-ups.
+  if (from < 8) for (const [device, defaults] of devices) data[device] = withKeysFor(ABILITY_ACTIONS, data[device], defaults);
+  // v9: a key that mutes the game.
+  if (from < 9) for (const [device, defaults] of devices) data[device] = withKeysFor(['mute'], data[device], defaults);
   data.version = SETTINGS_VERSION;
   const parsed = settingsSchema.safeParse(data);
   if (!parsed.success) return { settings: defaultSettings(), migrated: false, valid: false };

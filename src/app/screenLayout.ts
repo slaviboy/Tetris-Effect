@@ -43,6 +43,8 @@ const LEAST_SCALE = 0.72;
 const TALL = 0.8;
 /** At full size, from the top of a tall screen: the numbers, and what the mode shows under them, or some air. */
 const NUMBERS = 54;
+/** What the buttons at both ends of the numbers take, however small the writing is. */
+const TOP_BUTTONS = 48;
 const PANEL = [9, 35, 62] as const;
 /** The three power-ups with their energy under them, and the air round them. */
 const POWER = 84;
@@ -66,7 +68,7 @@ export function screenLayout(s: Screen): ScreenLayout {
     const scale = size * s.hud;
     const pad = s.buttons === null ? null : { width: Math.min(WIDEST_BUTTON, (s.width - PAD_GAP * 5) / 4), height: Math.max(LEAST_BUTTON, BUTTON * size * s.buttons) };
     const bottom = s.safe.bottom + (s.power ? POWER * scale + POWER_AIR : 0) + (pad ? padHeight(pad.height) : 0) + (s.replay ? REPLAY_BAR.tall : 0);
-    return { tall: true, low: false, insets: { top: s.safe.top + (NUMBERS + PANEL[s.panel]) * scale, right: 0, bottom, left: 0 }, scale, pad };
+    return { tall: true, low: false, insets: { top: s.safe.top + Math.max(TOP_BUTTONS, NUMBERS * scale) + PANEL[s.panel] * scale, right: 0, bottom, left: 0 }, scale, pad };
   }
   const cell = Math.min(s.width / BESIDE.width, s.height / BESIDE.height);
   const low = cell < LOW_CELL;

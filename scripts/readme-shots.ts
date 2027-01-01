@@ -171,6 +171,8 @@ const onItsWay = async ({ page, live }: Game): Promise<void> => {
 /** The picture, once the notes in the corner and the messages over the well are gone: they go by the wall clock, and the game waits for them. */
 const photograph = async ({ page }: Game, name: string): Promise<void> => {
   await page.waitForFunction(() => !document.querySelector('.toasts > *, .callout'));
+  // It was played without sound, which the speaker over the game need not say.
+  await page.evaluate(() => (window as unknown as Page).__GAME__.updateSection('audio', { enabled: true }));
   await page.screenshot({ path: join(out, `${name}.jpg`), type: 'jpeg', quality: 82 });
 };
 

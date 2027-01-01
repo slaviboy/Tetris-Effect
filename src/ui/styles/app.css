@@ -771,6 +771,8 @@ kbd {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* What stands in the corner at the top right begins here, under the two buttons. */
+  --corner: 72px;
 }
 
 .hud-column {
@@ -953,7 +955,8 @@ kbd {
   }
 }
 
-.hud-pause {
+/* Pause and mute, in the corner at the top right. */
+.hud-button {
   position: absolute;
   top: 20px;
   right: 22px;
@@ -962,17 +965,37 @@ kbd {
   border-radius: 50%;
   border: 1px solid rgba(var(--starlight-rgb), 0.2);
   background: rgba(var(--night-rgb), 0.4);
+  color: var(--starlight);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   cursor: pointer;
   pointer-events: auto;
   opacity: 0.55;
 }
 
-.hud-pause:hover {
+/* It works in the pause menu as well, which lies over the rest of the display. */
+.hud-mute {
+  right: 74px;
+  z-index: 1;
+}
+
+.hud-mute svg {
+  width: 21px;
+  height: 21px;
+}
+
+/* No sound: that should be plain to see. */
+.hud-mute[aria-pressed='true'] {
+  opacity: 0.9;
+}
+
+.hud-button:hover {
   opacity: 1;
+}
+
+.hud-pause {
+  gap: 5px;
 }
 
 .hud-pause span {
@@ -1502,6 +1525,11 @@ kbd {
   background: linear-gradient(90deg, rgba(var(--night-rgb), 0.92) 0%, rgba(var(--night-rgb), 0.72) 40%, rgba(var(--night-rgb), 0.35) 100%);
   display: flex;
   align-items: center;
+}
+
+/* The settings have a switch for the sound themselves. */
+.pause-overlay.settings {
+  z-index: 1;
 }
 
 .pause-panel {

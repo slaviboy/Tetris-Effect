@@ -137,6 +137,7 @@ Use headphones first, then speakers. Play each world for several minutes: in men
   - the web hum is a soft plucked shimmer in the music's key;
   - on headphones, each sound is placed where it is played.
 - [ ] **Pause audio:** "Quieter and muffled" ducks smoothly, and "Stop" freezes the music, which resumes in place.
+- [ ] **Mute while playing:** the speaker beside Pause and the M key silence the game at once, without a click, and the music is still in time when it comes back. On a controller the touchpad (PlayStation) or Share (Xbox) does the same.
 - [ ] **Transitions:** world changes in Voyage crossfade the music on a bar line without a gap or a tempo jolt.
 - [ ] **Your own music:** a file added in the Music Room plays, gets a sensible BPM estimate, and drives the world's reactivity in free play.
 

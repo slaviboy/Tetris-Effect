@@ -3,7 +3,7 @@ import type { InputContext, InputDevice, MenuAction } from '../types';
 
 export type Bindings = Readonly<Record<InputAction, readonly string[]>>;
 
-export const GAMEPLAY_ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'ability1', 'ability2', 'ability3', 'pause', 'practiceUndo', 'practiceReset'];
+export const GAMEPLAY_ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'ability1', 'ability2', 'ability3', 'pause', 'mute', 'practiceUndo', 'practiceReset'];
 export const MENU_BINDABLE: readonly InputAction[] = ['confirm', 'back'];
 /** Actions that must always keep at least one binding so the player can't lock themselves out. */
 export const REQUIRED_ACTIONS: readonly InputAction[] = ['pause', 'confirm', 'back'];
@@ -18,6 +18,7 @@ export const ACTION_LABELS: Record<InputAction, string> = {
   rotate180: 'Rotate 180°',
   hold: 'Hold',
   pause: 'Pause',
+  mute: 'Mute',
   practiceUndo: 'Practice: Undo',
   practiceReset: 'Practice: Reset Board',
   ability1: 'Power-up 1',
@@ -83,6 +84,8 @@ export function buildLookup(
     const back = swapConfirmBack && device === 'gamepad' ? bindings.confirm : bindings.back;
     for (const control of confirm) add(control, 'confirm');
     for (const control of back) add(control, 'back');
+    // Sound can be turned off here too, unless its key is one that leads through the menus.
+    for (const control of bindings.mute) if (!map.has(control)) add(control, 'mute');
   }
   return map;
 }

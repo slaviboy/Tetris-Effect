@@ -74,6 +74,22 @@ describe('settings schema', () => {
     expect(migrateSettings(own).settings.keyboard).toEqual(own.keyboard);
   });
 
+  it('v9 gives muting a key, but none the player already uses for something else', () => {
+    const plain = migrateSettings({ version: 8 }).settings;
+    expect(plain.keyboard.mute).toEqual(['KeyM']);
+    expect(plain.gamepad.mute).toEqual(['button:17']);
+    const own = migrateSettings({ version: 8, keyboard: { hold: ['KeyM'], ability1: ['KeyF'] }, gamepad: { ability3: ['button:17'] } }).settings;
+    expect(own.keyboard.hold).toEqual(['KeyM']);
+    expect(own.keyboard.ability1).toEqual(['KeyF']);
+    expect(own.keyboard.mute).toEqual([]);
+    expect(own.gamepad.mute).toEqual([]);
+    expect(migrateSettings(own).settings.keyboard).toEqual(own.keyboard);
+    // A save from before the power-ups gets the keys of both.
+    const older = migrateSettings({ version: 7, keyboard: { hold: ['KeyC'] } }).settings;
+    expect(older.keyboard.ability1).toEqual(['Digit1', 'KeyQ']);
+    expect(older.keyboard.mute).toEqual(['KeyM']);
+  });
+
   it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {
     expect(defaultSettings().gameplay.nextCount).toBe(1);
     const old = migrateSettings({ version: 5, gameplay: { nextCount: 5, dasMs: 120 } });

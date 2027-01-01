@@ -496,6 +496,18 @@ export class GameShell {
     void this.audio.unlock().then((ok) => appStore.setState({ audioUnlocked: ok }));
   }
 
+  /** Turns the sound off at a press, and on again. The music goes on unheard, so it is still in time when it comes back. */
+  toggleMute(): void {
+    const { enabled, muted } = getSettings().audio;
+    if (enabled && !muted) {
+      updateSection('audio', { muted: true });
+      return;
+    }
+    updateSection('audio', { enabled: true, muted: false });
+    // With sound turned off in the settings there may never have been any.
+    this.unlockAudio();
+  }
+
   /** Gamepad rumble scaled by the controller settings; a phone hums for a moment instead. */
   rumble(strong: number, weak: number, ms: number): void {
     if (this.input.lastDevice === 'touch') {
@@ -718,6 +730,11 @@ export class GameShell {
   }
 
   private handleGameplayAction(e: ActionEvent<InputAction>): void {
+    if (e.action === 'mute') {
+      // Wherever its button is: in a game, paused or not, and in a replay.
+      if (e.down && ['game', 'replay'].includes(appStore.getState().screen)) this.toggleMute();
+      return;
+    }
     if (e.down) this.mouse.yieldToOtherDevice();
     if (e.action === 'pause') {
       if (e.down) this.togglePause();

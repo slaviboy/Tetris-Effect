@@ -193,7 +193,8 @@ export class InputManager {
   }
 
   private emit(action: string, down: boolean, time: number, device: InputDevice): void {
-    if (this.context === 'gameplay') {
+    // Muting is no step through a menu: in every context it goes to who looks after the game.
+    if (this.context === 'gameplay' || (this.context === 'menu' && action === 'mute')) {
       const ev: ActionEvent<InputAction> = { action: action as InputAction, down, time, device, repeat: false };
       this.gameplayListeners.forEach((l) => l(ev));
     } else if (this.context === 'menu') {

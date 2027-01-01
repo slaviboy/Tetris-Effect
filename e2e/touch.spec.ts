@@ -198,6 +198,53 @@ test.describe('a phone held upright', () => {
     await expect(page.getByTestId('main-menu')).toBeVisible();
   });
 
+  test('mute and pause have a corner each, and the numbers fit between them however long they get', async ({ page }) => {
+    await openWithAFinger(page);
+    await play(page);
+    const speaker = page.getByTestId('hud-mute');
+    const pause = page.getByTestId('hud-pause');
+    for (const width of [412, 390, 360, 320]) {
+      await page.setViewportSize({ width, height: PHONE.height });
+      for (const score of [0, 1_234_567]) {
+        await page.evaluate((s) => Object.assign((window as unknown as { __GAME__: { shell: { session: { engine: object } } } }).__GAME__.shell.session.engine, { score: s, lines: s ? 149 : 0 }), score);
+        await expect(page.getByTestId('hud-score')).toHaveText(score.toLocaleString('en-US'));
+        for (const button of [speaker, pause]) await expectToHit(button, { width, height: PHONE.height });
+        const row: readonly [string, Rect][] = [
+          ['mute', await box(speaker)],
+          ...(await page.locator('.hud-numbers .hud-stat').evaluateAll((all) => all.map((e) => {
+            const b = e.getBoundingClientRect();
+            return [e.className, { x: b.x, y: b.y, w: b.width, h: b.height }] as [string, { x: number; y: number; w: number; h: number }];
+          }))),
+          ['pause', await box(pause)],
+        ];
+        expect(row.length, 'score, level, lines and time').toBe(6);
+        for (let i = 1; i < row.length; i++) expect(row[i]![1].x - row[i - 1]![1].x - row[i - 1]![1].w, `${row[i - 1]![0]} and ${row[i]![0]}, ${width} wide, score ${score}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+    await page.setViewportSize(PHONE);
+
+    // Without any numbers there is nothing to fit, and they are as large as ever when they come back.
+    const large = (): Promise<number> => page.getByTestId('hud-level').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    const numbers = (on: boolean): Promise<void> => page.evaluate((v) => (window as unknown as { __GAME__: { updateSection(s: string, p: object): void } }).__GAME__.updateSection('interface', { showScore: v, showLevel: v, showLines: v, showTime: v }), on);
+    await page.evaluate(() => Object.assign((window as unknown as { __GAME__: { shell: { session: { engine: object } } } }).__GAME__.shell.session.engine, { score: 0, lines: 0 }));
+    await expect(page.getByTestId('hud-score')).toHaveText('0');
+    const usual = await large();
+    await numbers(false);
+    await expect(page.locator('.hud-numbers .hud-stat')).toHaveCount(0);
+    await numbers(true);
+    await expect.poll(large).toBeCloseTo(usual, 1);
+
+    // A tap on the speaker is none for the piece.
+    await notTheSquare(page, () => hooks(page, "h.shell.session.engine.active.type === 'O' && h.shell.session.handleAction('hold', true, performance.now())"));
+    const [turn, at] = [await rotation(page), await left(page)];
+    await speaker.tap();
+    await expect(speaker).toHaveAttribute('aria-pressed', 'true');
+    expect(await hooks<boolean>(page, 'h.getSettings().audio.muted')).toBe(true);
+    await speaker.tap();
+    await expect(speaker).toHaveAttribute('aria-pressed', 'false');
+    expect([await rotation(page), await left(page), await pieces(page)]).toEqual([turn, at, 0]);
+  });
+
   for (const [mode, columns, perColumn] of [['hexagons', 11, 1], ['triangles', 8, 2]] as const) {
     test(`${mode}: a piece goes with the finger from column to column, and a tap turns it by a sixth`, async ({ page }) => {
       await openWithAFinger(page);
@@ -360,6 +407,11 @@ test.describe('a phone held sideways', () => {
       expect(apart(number, r), id).toBe(true);
       expect(apart(number, await box(page.getByTestId('touch-moveRight'))), `${id} above the thumb`).toBe(true);
     }
+    // Mute stands beside Pause, far enough away for a finger.
+    const [speaker, pause] = [await box(page.getByTestId('hud-mute')), await box(page.getByTestId('hud-pause'))];
+    for (const id of ['hud-mute', 'hud-pause']) await expectToHit(page.getByTestId(id), SIDEWAYS);
+    expect(pause.x - speaker.x - speaker.w).toBeGreaterThanOrEqual(12);
+    expect(apart(speaker, r)).toBe(true);
     // Both at once: a finger on the well and the thumbs on their buttons.
     const start = await left(page);
     await page.getByTestId('touch-moveLeft').tap();

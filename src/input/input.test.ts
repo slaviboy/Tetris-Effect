@@ -32,6 +32,14 @@ describe('bindings', () => {
     expect(pad.get('button:1')).toContain('confirm'); // swapped
   });
 
+  it('has the mute key in games and menus, but a key that leads through the menus stays one', () => {
+    for (const context of ['gameplay', 'menu'] as const) expect(buildLookup(DEFAULT_KEYBOARD, 'keyboard', context).get('KeyM')).toEqual(['mute']);
+    const moved = { ...DEFAULT_KEYBOARD, mute: ['KeyS', 'F8'] };
+    expect(buildLookup(moved, 'keyboard', 'gameplay').get('KeyS')).toEqual(['mute']);
+    expect(buildLookup(moved, 'keyboard', 'menu').get('KeyS')).toEqual(['down']);
+    expect(buildLookup(moved, 'keyboard', 'menu').get('F8')).toEqual(['mute']);
+  });
+
   it('detects conflicts only within the same context', () => {
     expect(findConflicts(DEFAULT_KEYBOARD, 'hold', 'Space')).toEqual(['hardDrop']);
     expect(findConflicts(DEFAULT_KEYBOARD, 'confirm', 'Space')).toEqual([]); // menu vs gameplay
@@ -188,6 +196,20 @@ describe('input manager', () => {
     im.setContext('menu');
     key(im, 'Enter', true);
     expect(menu.at(-1)?.action).toBe('confirm');
+  });
+
+  it('hands muting to who looks after the game, also out of a menu', () => {
+    const { im, game, menu, pads } = manager();
+    for (const context of ['gameplay', 'menu'] as const) {
+      im.setContext(context);
+      key(im, 'KeyM', true);
+      key(im, 'KeyM', false);
+    }
+    // The touchpad of a pad that has one is its eighteenth button.
+    press(pads[0]!, 17);
+    im.poll();
+    expect(game.map((e) => [e.action, e.device, e.down])).toEqual([['mute', 'keyboard', true], ['mute', 'keyboard', false], ['mute', 'keyboard', true], ['mute', 'keyboard', false], ['mute', 'gamepad', true]]);
+    expect(menu).toEqual([]);
   });
 
   it('merges multiple controls bound to one action (keyboard + gamepad simultaneously)', () => {

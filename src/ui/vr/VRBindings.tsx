@@ -6,7 +6,7 @@ import { getSettings, updateSection, useSettings } from '../../settings/store';
 import { Button, ChoiceRow } from '../components/controls';
 import { registerCustomPanel } from '../settings/customPanels';
 
-const ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'ability1', 'ability2', 'ability3', 'pause', 'practiceUndo', 'confirm', 'back'];
+const ACTIONS: readonly InputAction[] = ['moveLeft', 'moveRight', 'softDrop', 'hardDrop', 'rotateCW', 'rotateCCW', 'rotate180', 'hold', 'ability1', 'ability2', 'ability3', 'pause', 'mute', 'practiceUndo', 'confirm', 'back'];
 
 const NONE = '';
 const OPTIONS: readonly { value: string; label: string }[] = [{ value: NONE, label: 'None' }, ...XR_CONTROLS.map((c) => ({ value: c, label: controlLabel(c) }))];

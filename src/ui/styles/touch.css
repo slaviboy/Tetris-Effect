@@ -45,13 +45,14 @@ body {
 .hud-numbers,
 .hud-strip {
   position: absolute;
-  left: calc(var(--safe-left) + 14px);
   max-width: 480px;
   margin-inline: auto;
 }
 
+/* Between the two buttons. */
 .hud-numbers {
   top: calc(var(--safe-top) + 5px * var(--hud-scale));
+  left: calc(var(--safe-left) + 62px);
   right: calc(var(--safe-right) + 62px);
   display: flex;
   justify-content: space-between;
@@ -59,14 +60,9 @@ body {
   gap: calc(12px * var(--hud-scale));
 }
 
-@media (min-width: 620px) {
-  .hud-numbers {
-    left: calc(var(--safe-left) + 62px);
-  }
-}
-
 .is-tall .hud-stat {
   gap: 0;
+  white-space: nowrap;
 }
 
 .is-tall .hud-label {
@@ -86,7 +82,9 @@ body {
 }
 
 .hud-strip {
-  top: calc(var(--safe-top) + 51px * var(--hud-scale));
+  /* Under the buttons, however small the numbers between them are. */
+  top: calc(var(--safe-top) + max(48px, 51px * var(--hud-scale)));
+  left: calc(var(--safe-left) + 14px);
   right: calc(var(--safe-right) + 14px);
 }
 
@@ -241,7 +239,7 @@ body {
   font-size: min(calc((22px + 22px * var(--intensity, 0.5)) * var(--hud-scale)), calc(var(--well) * 1.7 / var(--long, 10)));
 }
 
-.hud:is(.is-tall, .is-touch, .is-low) .hud-pause {
+.hud:is(.is-tall, .is-touch, .is-low) .hud-button {
   top: calc(var(--safe-top) + 3px);
   right: calc(var(--safe-right) + 8px);
   width: 44px;
@@ -249,8 +247,22 @@ body {
   opacity: 0.8;
 }
 
+.hud:is(.is-touch, .is-low) {
+  --corner: calc(var(--safe-top) + 54px);
+}
+
+.hud:is(.is-touch, .is-low) .hud-mute {
+  right: calc(var(--safe-right) + 68px);
+}
+
+/* On a high screen they have a corner each, with the numbers between them. */
+.hud.is-tall .hud-mute {
+  right: auto;
+  left: calc(var(--safe-left) + 8px);
+}
+
 /* A finger may come down beside it. */
-.is-touch .hud-pause::after {
+.is-touch .hud-button::after {
   content: '';
   position: absolute;
   inset: -8px;

@@ -144,6 +144,7 @@ How to read the Evidence column:
 | Requirement | Status | Evidence |
 |---|---|---|
 | HUD: next, hold, score, level, lines, combo, timer, pause button, callouts | Done | `Hud.tsx`; `e2e/smoke.spec.ts` |
+| Mute while playing (the owner's request of 2027-01-01) | Done | The speaker beside Pause, the M key, or the touchpad / Share of a controller; also in the pause menu and in a replay. The music goes on unheard, so it is in time when it comes back. `HudButtons.tsx`, `GameShell.toggleMute`; `e2e/mute.spec.ts`, `e2e/touch.spec.ts` (room for it on a phone) |
 | Customisable HUD: next on/off and count, per-element visibility, scale, opacity, mirroring | Done | Interface and Gameplay tabs (`src/ui/settings/definitions.ts`), `Hud.tsx` |
 | Every listed menu: main, modes, campaign, stage select, pause, results, high scores, settings tabs | Done | `src/ui/menus/`, `src/ui/settings/`; `e2e/smoke.spec.ts`, `e2e/screens.spec.ts` |
 | Keyboard and controller navigation everywhere | Done | `src/ui/navigation/MenuNavigator.ts`; `e2e/smoke.spec.ts`, `e2e/gamepad.spec.ts`. With a finger too: every menu has its way back and keeps within the screen (`e2e/touch.spec.ts`) |
