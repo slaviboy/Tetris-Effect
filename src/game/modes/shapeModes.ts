@@ -67,7 +67,7 @@ export const SHAPE_MODES: readonly ModeDefinition[] = [
     minutes: [4, 10],
     tips: [
       'A piece fits where the ground slopes like its lower end: there its ghost is filled.',
-      `Turn it over to put the other end down: ${HALF_TURN}.`,
+      `Turn a piece over to put its other end down: ${HALF_TURN}.`,
       THROUGH,
     ],
   }),

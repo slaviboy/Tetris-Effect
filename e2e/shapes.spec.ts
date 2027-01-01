@@ -174,6 +174,32 @@ test('a replay from the high scores has its blocks right after a fresh start, an
   await expect(scores).toBeVisible();
 });
 
+test('a game of Triangles from its first day keeps its score, and says that it cannot be shown any more', async ({ page }) => {
+  await openMenu(page);
+  await startAndPlay(page, 'triangles', 6);
+  await page.evaluate(() => (window as unknown as { __GAME__: { shell: { session: { engine: { complete(): void } } } } }).__GAME__.shell.session.engine.complete());
+  await expect(page.getByTestId('results-replay')).toBeVisible();
+  // The same game as it was stored when a row was twice as high.
+  interface Run { readonly key: string; readonly replayId: string | null }
+  await expect.poll(() => page.evaluate(async () => {
+    interface Shell { highScores: { all(): Promise<Run[]>; add(run: object, ranking: string): Promise<unknown> }; replays: { load(id: string): Promise<{ rules: object } | null>; save(id: string, replay: object, pinned: boolean): Promise<void> } }
+    const { highScores, replays } = (window as unknown as { __GAME__: { shell: Shell } }).__GAME__.shell;
+    const run = (await highScores.all()).find((r) => r.key.startsWith('triangles:'));
+    const replay = run?.replayId ? await replays.load(run.replayId) : null;
+    if (!replay) return false;
+    await replays.save('first-day', { ...replay, variantId: 'standard', rules: { ...replay.rules, pieceSet: undefined, boardWidth: 16, visibleRows: 14, spawnRow: 14 } }, true);
+    await highScores.add({ ...run, id: 'first-day', key: 'triangles:standard', replayId: 'first-day', date: new Date(Date.now() + 1000).toISOString() }, 'score');
+    return true;
+  })).toBe(true);
+  await page.getByTestId('results-menu').click();
+  await page.getByTestId('menu-highscores').click();
+  await expect(page.getByTestId('highscores-table')).toContainText('Triangles: Rules until');
+  await page.screenshot({ path: 'test-results/shapes/first-day.png' });
+  await page.getByTestId('highscores-list').getByRole('button', { name: 'Replay' }).click();
+  await expect(page.getByText('This game was played by earlier rules of Triangles.')).toBeVisible();
+  await expect(page.getByTestId('highscores-screen')).toBeVisible();
+});
+
 test('the new menus show both with what they are made of', async ({ page }) => {
   await openMenu(page);
   await chooseMenus(page, 'new');
