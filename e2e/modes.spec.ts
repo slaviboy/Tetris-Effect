@@ -30,9 +30,9 @@ test.describe('the mode screen', () => {
     await page.getByTestId('menu-play').click();
     await restPointer(page);
     await expect(page.getByTestId('mode-marathon')).toBeFocused();
-    // Two challenges, forty modes, and the card to make one.
-    await expect(page.locator('.mode-tile')).toHaveCount(43);
-    await expect(page.locator('.mode-tile .mode-emblem')).toHaveCount(43);
+    // Two challenges, forty-two modes, and the card to make one.
+    await expect(page.locator('.mode-tile')).toHaveCount(45);
+    await expect(page.locator('.mode-tile .mode-emblem')).toHaveCount(45);
     await expect(page.locator('.mode-section h2')).toHaveText([/^Today/, /^Classic/, /^Relax/, /^Challenge/, /^Chaos/, /^Experimental/, /^My modes/]);
 
     // The keys for tabs go from one category to the next, and round.

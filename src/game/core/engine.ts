@@ -1,7 +1,9 @@
 import { Board } from '../board/board';
+import { gridOf, type Grid, type Step } from '../grid/grid';
+import { CELL_HEIGHT } from '../grid/lattice';
 import { ModRuntime, type EngineControl } from '../mods/runtime';
-import { pieceCellId, rotateState, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
-import { centredColumn, kicksFor, shapeCells, shapeOf, spawnBottom } from '../pieces/shapes';
+import { pieceCellId, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
+import { centredColumn, shapeOf, spawnBottom } from '../pieces/shapes';
 import { PieceQueue } from '../random/randomizer';
 import { GRAVITY_ONE, TWENTY_G, gravityForLevel, guidelineGravity, lockDelayForLevel, type RuleConfig } from '../rules/rules';
 import { detectSpin } from '../rules/spin';
@@ -71,6 +73,8 @@ export interface EngineSnapshot {
 export class Engine {
   readonly rules: RuleConfig;
   readonly seed: number;
+  /** What the cells are, and with that how pieces look, move and turn. */
+  readonly grid: Grid;
   readonly board: Board;
   readonly queue: PieceQueue;
   handling: HandlingConfig;
@@ -108,7 +112,8 @@ export class Engine {
   private autoShifting = false;
   private dasCutUntil = 0;
 
-  private bufferedRotation: 0 | 1 | 2 | 3 = 0;
+  /** Turns clockwise a piece that is yet to come begins with. */
+  private bufferedRotation = 0;
   private bufferedHold = false;
   private bufferedHardDrop = false;
 
@@ -125,6 +130,7 @@ export class Engine {
     this.rules = options.rules;
     this.seed = options.seed >>> 0;
     this.handling = options.handling ?? DEFAULT_HANDLING;
+    this.grid = gridOf(this.rules.grid);
     this.board = new Board(this.rules.boardWidth, this.rules.visibleRows, Math.max(4, this.rules.hiddenRows));
     this.queue = new PieceQueue(this.seed, this.rules.randomizer);
     this.level = Math.max(1, this.rules.startLevel);
@@ -137,6 +143,11 @@ export class Engine {
   /** How high the stack is that can end the game; walls that belong to a mode do not count. */
   get dangerHeight(): number {
     return this.mods?.dangerHeight() ?? this.board.stackHeight();
+  }
+
+  /** How much room is left between that height and the top of the well, in rows of square blocks. */
+  get roomAbove(): number {
+    return (this.board.visibleRows - this.dangerHeight) * CELL_HEIGHT[this.grid.kind];
   }
 
   get isOver(): boolean {
@@ -195,7 +206,7 @@ export class Engine {
 
   /** The cells a piece fills in the well. */
   cellsOf(p: ActivePiece): CellPos[] {
-    return shapeCells(p.type, p.rotation, p.size).map((c) => ({ x: p.x + c.x, y: p.y + c.y }));
+    return this.grid.cells(p.type, p.rotation, p.size, p.x).map((c) => ({ x: p.x + c.x, y: p.y + c.y }));
   }
 
   /**
@@ -210,7 +221,7 @@ export class Engine {
     let y = this.dropFrom(p, x, p.y, first);
     const dir = (p.momentum ?? 0) * this.unit;
     for (let left = p.slide ?? this.mods?.live.slide ?? 0; left > 0 && dir !== 0; left--) {
-      if (this.blockedAt(p, x + dir, y, first)) break;
+      if (this.hits(this.grid.cells(p.type, p.rotation, p.size, x + dir), x + dir, y, first)) break;
       x += dir;
       y = this.dropFrom(p, x, y, first);
     }
@@ -227,15 +238,15 @@ export class Engine {
     return this.cellsOf({ ...p, y: this.dropFrom(p, p.x, p.y) });
   }
 
-  private blockedAt(p: ActivePiece, x: number, y: number, also: readonly CellPos[]): boolean {
-    const cells = shapeCells(p.type, p.rotation, p.size);
+  private hits(cells: readonly Cell[], x: number, y: number, also: readonly CellPos[]): boolean {
     if (this.board.collidesCells(cells, x, y)) return true;
     return also.length > 0 && cells.some((c) => also.some((o) => o.x === x + c.x && o.y === y + c.y));
   }
 
   private dropFrom(p: ActivePiece, x: number, from: number, also: readonly CellPos[] = NO_CELLS): number {
+    const way = this.grid.below(p.type, p.rotation, p.size, x);
     let y = from;
-    while (!this.blockedAt(p, x, y - 1, also)) y--;
+    while (!this.hits(way, x, y - 1, also)) y--;
     return y;
   }
 
@@ -310,9 +321,10 @@ export class Engine {
       case 'rotateCW':
       case 'rotateCCW':
       case 'rotate180': {
-        const delta = action === 'rotateCW' ? 1 : action === 'rotateCCW' ? 3 : 2;
-        if (delta === 2 && !this.rules.rotation180) break;
-        if (this.active) this.rotate(delta);
+        const { turns } = this.grid;
+        const delta = action === 'rotateCW' ? 1 : action === 'rotateCCW' ? turns - 1 : turns / 2;
+        if (action === 'rotate180' && !this.rules.rotation180) break;
+        if (this.active) this.turn(delta);
         else if (this.phase === 'entry' && this.handling.bufferInitialActions) this.bufferedRotation = delta;
         break;
       }
@@ -479,21 +491,35 @@ export class Engine {
     this.fall.grounded = this.active ? this.stands(this.active) : false;
   }
 
-  /** Something is in the way: a wall, the stack, or the other piece in the air. */
+  /** Something is in the way where the piece would be: a wall, the stack, or the other piece in the air. */
   private collides(p: ActivePiece, dx: number, dy: number, rotation: Rotation = p.rotation): boolean {
-    const cells = shapeCells(p.type, rotation, p.size);
-    if (this.board.collidesCells(cells, p.x + dx, p.y + dy)) return true;
-    return this.other !== null && this.other.piece !== p && this.meets(cells, p.x + dx, p.y + dy, this.other.piece);
+    return this.taken(p, this.grid.cells(p.type, rotation, p.size, p.x + dx), p.x + dx, p.y + dy);
+  }
+
+  private taken(p: ActivePiece, cells: readonly Cell[], x: number, y: number): boolean {
+    if (this.board.collidesCells(cells, x, y)) return true;
+    return this.other !== null && this.other.piece !== p && this.meets(cells, x, y, this.other.piece);
   }
 
   private meets(cells: readonly Cell[], x: number, y: number, other: ActivePiece): boolean {
-    const theirs = shapeCells(other.type, other.rotation, other.size);
+    const theirs = this.grid.cells(other.type, other.rotation, other.size, other.x);
     return cells.some((c) => theirs.some((o) => o.x + other.x === c.x + x && o.y + other.y === c.y + y));
+  }
+
+  /** The piece cannot fall: something is right under it, be it the other piece in the air. */
+  private lies(p: ActivePiece): boolean {
+    return this.taken(p, this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - 1);
   }
 
   /** The stack or the floor holds the piece (the other piece in the air does not). */
   private stands(p: ActivePiece): boolean {
-    return this.board.collidesCells(shapeCells(p.type, p.rotation, p.size), p.x, p.y - 1);
+    return this.board.collidesCells(this.grid.below(p.type, p.rotation, p.size, p.x), p.x, p.y - 1);
+  }
+
+  /** The step to the side that is free, null if none is. */
+  private aside(p: ActivePiece, dir: number): Step | null {
+    const ways = this.grid.aside(p.type, p.rotation, p.size, p.x, dir * this.unit);
+    return ways.find((way) => !this.taken(p, way.cells, p.x + way.dx, p.y + way.dy)) ?? null;
   }
 
   /** The well may still have something to do before the next piece comes. */
@@ -523,7 +549,7 @@ export class Engine {
       this.mods.dress(piece, forced !== null);
     }
     this.toSpawn(piece);
-    if (this.board.collidesCells(shapeCells(type, 0, piece.size), piece.x, piece.y)) {
+    if (this.board.collidesCells(this.grid.cells(type, 0, piece.size, piece.x), piece.x, piece.y)) {
       if (this.mods?.toppedOut()) {
         // A mode made room: the next piece tries again.
         if (!this.isOver) this.spawn(null, false, aside);
@@ -553,9 +579,9 @@ export class Engine {
     if (this.bufferedRotation !== 0) {
       const delta = this.bufferedRotation;
       this.bufferedRotation = 0;
-      this.rotate(delta);
+      this.turn(delta);
     }
-    if (this.rules.spawnDrop && this.active && !this.collides(this.active, 0, -1)) {
+    if (this.rules.spawnDrop && this.active && !this.lies(this.active)) {
       this.active.y--;
       this.fall.lowestY = this.active.y;
     }
@@ -578,9 +604,9 @@ export class Engine {
   /** Puts a piece where new ones come in: in the middle, or beside the one that is already in the air. */
   private toSpawn(p: ActivePiece): void {
     const { width } = this.board;
-    p.x = centredColumn(p.type, p.size, width);
-    p.x -= p.x % this.unit;
-    p.y = spawnBottom(p.type, p.size, this.rules.spawnRow);
+    const middle = this.grid.start(p.type, p.size, width, this.rules.spawnRow);
+    p.x = middle.x - (middle.x % this.unit);
+    p.y = middle.y;
     if (!this.mods?.live.twin) return;
     const half = Math.floor(width / 2);
     const box = shapeOf(p.type, p.size).boxSize;
@@ -603,13 +629,14 @@ export class Engine {
 
   private shift(dir: number, auto: boolean): boolean {
     const p = this.active;
-    const dx = dir * this.unit;
-    if (!p || p.slide !== undefined || this.collides(p, dx, 0)) return false;
-    p.x += dx;
-    if (this.mods) p.momentum = dx > 0 ? 1 : -1;
+    const way = p && p.slide === undefined ? this.aside(p, dir) : null;
+    if (!p || !way) return false;
+    p.x += way.dx;
+    p.y += way.dy;
+    if (this.mods) p.momentum = way.dx > 0 ? 1 : -1;
     this.fall.lastActionRotation = false;
     this.afterMove();
-    this.emit({ type: 'move', tick: this.tick, dx, auto });
+    this.emit({ type: 'move', tick: this.tick, dx: way.dx, auto });
     return true;
   }
 
@@ -617,10 +644,10 @@ export class Engine {
     const p = this.active;
     if (!p || p.slide !== undefined) return;
     let moved = 0;
-    const dx = dir * this.unit;
-    while (!this.collides(p, dx, 0)) {
-      p.x += dx;
-      moved += dx;
+    for (let way = this.aside(p, dir); way; way = this.aside(p, dir)) {
+      p.x += way.dx;
+      p.y += way.dy;
+      moved += way.dx;
     }
     if (moved !== 0) {
       if (this.mods) p.momentum = moved > 0 ? 1 : -1;
@@ -697,7 +724,7 @@ export class Engine {
       this.sonicDrop(soft);
       return;
     }
-    if (this.collides(p, 0, -1)) {
+    if (this.lies(p)) {
       this.fall.gravityAcc = 0;
       return;
     }
@@ -705,7 +732,7 @@ export class Engine {
     let rows = 0;
     while (this.fall.gravityAcc >= GRAVITY_ONE) {
       this.fall.gravityAcc -= GRAVITY_ONE;
-      if (this.collides(p, 0, -1)) {
+      if (this.lies(p)) {
         this.fall.gravityAcc = 0;
         break;
       }
@@ -755,7 +782,7 @@ export class Engine {
     }
     p.slide--;
     p.x += dir;
-    while (!this.collides(p, 0, -1)) p.y--;
+    while (!this.lies(p)) p.y--;
     this.fall.lastActionRotation = false;
     this.pieceVersion++;
     this.emit({ type: 'slide', tick: this.tick, dx: dir });
@@ -766,7 +793,7 @@ export class Engine {
     const p = this.active;
     if (!p) return;
     let rows = 0;
-    while (!this.collides(p, 0, -1)) {
+    while (!this.lies(p)) {
       p.y--;
       rows++;
     }
@@ -827,17 +854,13 @@ export class Engine {
     if (this.fall.lockTimer >= this.currentLockDelay && !this.beginSlide()) this.lockPiece();
   }
 
-  private rotate(delta: 1 | 2 | 3): boolean {
-    if (delta === 2 && !this.rules.rotation180) return false;
-    return this.turn(delta);
-  }
-
-  private turn(delta: 1 | 2 | 3): boolean {
+  /** Turns the piece clockwise, by `delta` of the turns the grid knows. */
+  private turn(delta: number): boolean {
     const p = this.active;
     if (!p || p.slide !== undefined) return false;
     const from = p.rotation;
-    const to = rotateState(from, delta);
-    const tests = kicksFor(p.type, p.size, from, to);
+    const to = ((from + delta) % this.grid.turns) as Rotation;
+    const tests = this.grid.kicks(p.type, p.size, from, to, p.x);
     for (let i = 0; i < tests.length; i++) {
       const [dx, dy] = tests[i] as readonly [number, number];
       if (dx % this.unit === 0 && !this.collides(p, dx, dy, to)) {
@@ -871,7 +894,7 @@ export class Engine {
       }
     }
     let rows = 0;
-    while (!this.collides(p, 0, -1)) {
+    while (!this.lies(p)) {
       p.y--;
       rows++;
     }
@@ -886,7 +909,7 @@ export class Engine {
   /** The other piece in the air is in the way of this one down. */
   private otherIsUnder(p: ActivePiece): boolean {
     let y = p.y;
-    const cells = shapeCells(p.type, p.rotation, p.size);
+    const cells = this.grid.cells(p.type, p.rotation, p.size, p.x);
     while (!this.board.collidesCells(cells, p.x, y - 1)) {
       y--;
       if (this.other && this.meets(cells, p.x, y, this.other.piece)) return true;
@@ -939,7 +962,7 @@ export class Engine {
     this.other = { piece: first, fall: this.fall };
     const probe: ActivePiece = { type, rotation: 0, x: 0, y: 0, ...(mods.live.size === 'normal' ? {} : { size: mods.live.size }) };
     this.toSpawn(probe);
-    if (this.meets(shapeCells(type, 0, probe.size), probe.x, probe.y, first)) {
+    if (this.meets(this.grid.cells(type, 0, probe.size, probe.x), probe.x, probe.y, first)) {
       // The player's piece is still in the way.
       this.other = null;
       return;
@@ -975,14 +998,15 @@ export class Engine {
   private lockPiece(): void {
     const p = this.active;
     if (!p) return;
-    const spin: SpinKind = p.size
+    // Spins are what a T does between squares.
+    const spin: SpinKind = p.size || this.grid.kind !== 'square'
       ? 'none'
       : detectSpin(
           this.board,
           { type: p.type, rotation: p.rotation, x: p.x, y: p.y, lastActionRotation: this.fall.lastActionRotation, lastKickIndex: this.fall.lastKickIndex },
           this.rules.allSpin,
         );
-    let cells: CellPos[] = this.board.placeCells(shapeCells(p.type, p.rotation, p.size), p.x, p.y, pieceCellId(p.type));
+    let cells: CellPos[] = this.board.placeCells(this.grid.cells(p.type, p.rotation, p.size, p.x), p.x, p.y, pieceCellId(p.type));
     this.active = null;
     this.pieceVersion++;
     this.stats.pieces++;

@@ -1,3 +1,4 @@
+import type { GridKind } from '../grid/lattice';
 import type { ModsConfig } from '../mods/config';
 import type { RandomizerConfig } from '../random/randomizer';
 import type { ScoringTable } from '../scoring/scoring';
@@ -39,6 +40,9 @@ export type GoalRule =
   | { readonly kind: 'pieces'; readonly pieces: number };
 
 export interface RuleConfig {
+  /** What the cells of the well are; absent for squares. */
+  readonly grid?: GridKind;
+  /** Cells in a row. */
   readonly boardWidth: number;
   readonly visibleRows: number;
   readonly hiddenRows: number;

@@ -1,13 +1,11 @@
 import { abs, clamp, cos, dot, exp, float, floor, fract, fwidth, length, max, mix, mx_fractal_noise_float, mx_noise_float, mx_worley_noise_vec2, normalize, sin, smoothstep, step, vec2, vec3 } from 'three/tsl';
-import { HALF, LUMA, borderDistance, cast, faceUV, fineLine, hash, heated, type F, type SurfaceInputs, type SurfaceOutputs, type V2, type V3 } from './surfaceKit';
+import { HALF, LUMA, cast, fineLine, hash, heated, type F, type SurfaceInputs, type SurfaceOutputs, type V2, type V3 } from './surfaceKit';
 
 /**
  * The surfaces of the block designs a player earns. All of them hold the light of a landing, each
  * in its own way: in the gold of a mended bowl, in the windows of a little house.
  */
 
-/** The size of a pixel on the block. */
-const footprint = (uv: V2): F => cast<F>(max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4)));
 /** What a block holds of light: up to full, and past it at the top of a landing's swell. */
 const light = (lit: F): { held: F; over: F } => ({ held: cast<F>(lit.clamp(0, 1)), over: cast<F>(lit.sub(1).clamp(0, 1)) });
 
@@ -21,9 +19,9 @@ const satin = (d: F): Pick<SurfaceOutputs, 'clearcoat' | 'specular'> => {
 };
 
 /** Mended pottery: a deep, glossy glaze in the piece colour, broken once and put together again with gold. */
-function kintsugi({ p, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
+function kintsugi({ p, faceAt, border, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
   const q = p.add(cell.mul(7.31));
-  const uv = faceUV(p);
+  const uv = faceAt;
   const { held, over } = light(lit);
   // The shards are cells whose borders wander, so that a crack looks broken and not cut.
   const bend = vec3(mx_noise_float(q.mul(2.3)), mx_noise_float(q.mul(2.3).add(17.3)), mx_noise_float(q.mul(2.3).add(41.7))).mul(0.24);
@@ -42,7 +40,7 @@ function kintsugi({ p, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
   const emissive = gold
     .mul(seam.mul(crest.mul(0.55).add(0.45)).mul(held.mul(0.95).add(over.mul(0.8)).add(0.2)))
     .add(heated(base).mul(seam.oneMinus()).mul(held.mul(0.3).add(over.mul(0.35)).add(ndv.pow(2).mul(0.05))));
-  const face = smoothstep(0.03, 0.17, borderDistance(p));
+  const face = smoothstep(0.03, 0.17, border);
   return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(mix(float(0.1), float(0.3), face), float(0.34), seam)), clearcoat: cast<F>(mix(float(1), float(0.4), face)), specular: cast<F>(mix(float(1), float(0.5), face)) };
 }
 
@@ -63,8 +61,8 @@ function damascus({ p, cell, base, edge, lit }: SurfaceInputs): SurfaceOutputs {
 }
 
 /** Knitted wool: seven stitches by seven, with a diamond whose points meet those of the next blocks. */
-function knit({ p, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
+function knit({ p, faceAt, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
   const { held, over } = light(lit);
   const n = 7;
   const gx = uv.x.div(2 * HALF).add(0.5).mul(n);
@@ -96,10 +94,10 @@ function knit({ p, cell, base, ndv, lit }: SurfaceInputs): SurfaceOutputs {
 }
 
 /** Level meters: four columns of small lamps that dance with the music, all of them lit in a piece that lands. */
-function meter({ p, cell, base, time, music, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
-  const d = borderDistance(p);
-  const px = footprint(uv);
+function meter({ faceAt, pixel, border, cell, base, time, music, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
+  const d = border;
+  const px = pixel;
   const { held, over } = light(lit);
   const g = vec2(uv.x.div(0.7).add(0.5).mul(4), uv.y.div(0.72).add(0.5).mul(6));
   const inside = step(0, g.x).mul(step(g.x, 4)).mul(step(0, g.y)).mul(step(g.y, 6));
@@ -160,10 +158,10 @@ function planet({ p, cell, base, ndv, time, lit }: SurfaceInputs): SurfaceOutput
 }
 
 /** A lava lamp the size of the well: slow drops of light rise from block to block, meet and part. */
-function lava({ p, at, base, time, music, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
-  const d = borderDistance(p);
-  const px = footprint(uv);
+function lava({ faceAt, pixel, border, at, base, time, music, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
+  const d = border;
+  const px = pixel;
   const { held, over } = light(lit);
   const large = mx_noise_float(vec3(at.x.mul(0.62), at.y.mul(0.5).sub(time.mul(0.11)), time.mul(0.05)));
   const small = mx_noise_float(vec3(at.x.mul(1.45).add(3.7), at.y.mul(1.2).sub(time.mul(0.2)), time.mul(0.07).add(5.3)));
@@ -181,9 +179,9 @@ function lava({ p, at, base, time, music, lit }: SurfaceInputs): SurfaceOutputs 
 }
 
 /** Little houses at night: in a piece that lands every lamp is on, and then one after the other goes out. */
-function houses({ p, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
-  const px = footprint(uv);
+function houses({ faceAt, pixel, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
+  const px = pixel;
   const { held, over } = light(lit);
   const g = uv.div(2 * HALF).add(0.5).mul(3);
   const id = floor(g);
@@ -217,10 +215,10 @@ function houses({ p, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
 }
 
 /** A piece of the night sky: five stars and the lines that make a sign of them. */
-function stars({ p, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
-  const d = borderDistance(p);
-  const px = footprint(uv);
+function stars({ p, faceAt, pixel, border, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
+  const d = border;
+  const px = pixel;
   const { held, over } = light(lit);
   const at = [0, 1, 2, 3, 4].map((k) => {
     const a = hash(cast<V3>(cell.add(vec3(k * 1.7, 0, k))));
@@ -260,10 +258,10 @@ function stars({ p, cell, base, time, lit }: SurfaceInputs): SurfaceOutputs {
 }
 
 /** A gold bar: a raised, brushed face with the marks of its mint, soft and hot as it falls and set where it lands. */
-function bullion({ p, cell, base, ndv, edge, lit }: SurfaceInputs): SurfaceOutputs {
-  const uv = faceUV(p);
-  const d = borderDistance(p);
-  const px = footprint(uv);
+function bullion({ faceAt, pixel, border, cell, base, ndv, edge, lit }: SurfaceInputs): SurfaceOutputs {
+  const uv = faceAt;
+  const d = border;
+  const px = pixel;
   const { held, over } = light(lit);
   const h = hash(cell);
   // The slope between the rim and the face; it is lit from above, dark on the side below.

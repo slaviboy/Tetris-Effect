@@ -314,7 +314,7 @@ export interface EffectContext {
   readonly bursts: BurstSystem;
   readonly uniforms: FrameUniforms;
   readonly palette: StagePalette;
-  /** Converts a board cell to board-space world coordinates. */
+  /** Converts a board cell to board-space world coordinates. In a well of hexagons or triangles (SDK 1.18) a row goes up and down from cell to cell. */
   cellToWorld(x: number, y: number): { x: number; y: number; z: number };
   readonly intensityScale: number;
   readonly reducedMotion: boolean;

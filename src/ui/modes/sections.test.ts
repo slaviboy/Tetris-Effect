@@ -18,7 +18,7 @@ describe('where the modes stand in the menus', () => {
     expect(all.at(-1)?.entries.map((e) => e.key)).toEqual(['new', 'own-b', 'own-a']);
   });
 
-  it('in the classic menus none is missing either: five stand under Play, and the others behind "Modes"', () => {
+  it('in the classic menus none is missing either: some stand under Play, and the others behind "Modes"', () => {
     const others = otherModes(all);
     expect([...PLAY_LIST, ...keys(others)].sort()).toEqual(keys(all).sort());
     expect(others.map((s) => s.id)).toEqual(['classic', 'relax', 'challenge', 'chaos', 'experimental', 'today', 'mine']);

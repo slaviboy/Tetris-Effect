@@ -71,10 +71,11 @@ React is never inside this loop. The HUD updates on events through a zustand van
 
 [docs/game-modes/GAME_MODES.md](docs/game-modes/GAME_MODES.md) is the guide to this part: how it is built, how to add to it and what must not change.
 
-- **A mode is data** (`src/game/modes`): words, a world, settings and rules. All 41 run in the one engine.
+- **A mode is data** (`src/game/modes`): words, a world, settings and rules. All 43 run in the one engine.
 - **A modifier** (`src/game/mods`) is a small module that acts at set moments of the game: when a piece appears, when it has been placed, when rows clear, at every tick. `Engine.mods` runs those that a mode names, and any set of them can be put together. A mode without modifiers has `Engine.mods === null` and runs the code it always ran; games recorded before there were modifiers prove it (`golden.test.ts`).
 - Modifiers work on whole cells and draw their chance from the engine's own generator, so replays, undo and the challenges that are dealt by day or code hold for them as well.
 - **The picture follows.** `BoardView` turns, mirrors, scales and darkens the well from the switches and events the engine publishes, and never the other way round.
+- **What a cell is** comes from a grid (`src/game/grid`): squares, hexagons or triangles. The engine asks it which cells a piece takes, what has to be free below and beside it and where it may turn to; clears, points and replays do not know the difference. Hexagons and triangles share one lattice of upright columns, so pieces fall straight down in every well.
 - **Controls stay on the player's side.** When the well is turned, `mods.mapAction` exchanges left and right after the input manager and before the engine, so keyboard, controller, fingers and VR all behave alike.
 - **Beside the well:** `GameShell` copies `mods.status()` (tasks, gauges, chances, power-ups) into a store of its own when it has changed, and `ModHud` shows it.
 
@@ -88,6 +89,7 @@ React is never inside this loop. The HUD updates on events through a zustand van
   - A setting forces WebGL 2; it applies on reload.
   - All materials and post effects are written in TSL, so there is one shader codebase for both backends.
 - **Board:** instanced meshes. Per-instance data is packed into one interleaved buffer, which keeps every pipeline within 8 vertex buffers.
+- **The shape of a block** is one more outline, not another set of materials (`src/rendering/materials/blockShape.ts`): every surface measures from it how far a point is from the edge, so all designs and colours go for squares, hexagons and triangles. The bodies (`board/prism.ts`), the edge of the well, its lines and the outline of the landing place (`board/outlines.ts`) follow the same cells. Only worlds that list a shape under `blocks.shapes` offer it.
 - **Particles:** instanced billboards animated statelessly in shaders. Burst effects use a GPU ring buffer that the CPU writes only when an event spawns particles.
 - **Lighting:** a fixed global light rig. Stages only configure it, which avoids shader recompiles in the middle of a game.
 - **World reactions:** the renderer turns the clears it presents into long-lived signals (`heat`, the long `clearWave`) and up to four clear fronts that roll out through the world (`src/rendering/environments/worldSignals.ts`, `src/rendering/shaders/clearFront.ts`). Stage environments also track song sections (section states, `onSection`) and dispatch manifest event call-ins quantised to the music (`callins.ts`). All of it is derived from presented events and engine read-outs, never from inside the engine, so the simulation stays deterministic. See CONTENT_GUIDE.md, section 6.

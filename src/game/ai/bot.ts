@@ -3,6 +3,7 @@ import type { Engine } from '../core/engine';
 import type { CellPos, GameAction } from '../core/types';
 import { rotateState, type PieceType, type Rotation } from '../pieces/pieces';
 import { centredColumn, kicksFor, shapeCells, spawnBottom, type PieceSize } from '../pieces/shapes';
+import { choosePlacementOnLattice } from './latticeBot';
 
 /** El-Tetris feature weights (Islam El-Ashi), tuned for line-clearing survival. */
 const W = {
@@ -169,6 +170,7 @@ function bestFor(board: Board, type: PieceType, start: Start, useHold: boolean):
 export function choosePlacement(engine: Engine, considerHold = true): Placement | null {
   const active = engine.active;
   if (!active || active.slide !== undefined) return null;
+  if (engine.grid.kind !== 'square') return choosePlacementOnLattice(engine, considerHold);
   const live = engine.mods?.live;
   const around = engine.companion ? engine.cellsOf(engine.companion) : [];
   const step = engine.mods?.unit ?? 1;

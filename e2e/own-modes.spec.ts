@@ -73,7 +73,7 @@ test.describe('modes the player makes', () => {
     await expect(page.getByTestId('results-screen')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByTestId('results-screen')).toContainText('Pudding mine');
     await page.getByTestId('results-replay').click();
-    await expect.poll(() => hooks<number>(page, 'h.shell.replaySession.positionMs')).toBeGreaterThan(300);
+    await expect.poll(() => hooks<number>(page, 'h.shell.replaySession?.positionMs ?? 0')).toBeGreaterThan(300);
     await expect(page.getByTestId('replay-bar')).toContainText('Pudding mine');
     await page.getByTestId('replay-close').click();
     await page.getByTestId('results-menu').click();

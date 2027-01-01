@@ -5,6 +5,7 @@ import { modeWarning, modeWords } from '../xr/modeWords';
 import { XRManager, type XRHost } from '../xr/XRManager';
 import type { GameAction, GameEvent, GameOverReason } from '../game/core/types';
 import type { Engine } from '../game/core/engine';
+import { columnsOf } from '../game/grid/lattice';
 import { GAME_ACTIONS } from '../game/core/types';
 import { highScoreKey, MODE_CATEGORIES, modesIn, rankingOf, type ModeDefinition, type ModeId } from '../game/modes/modes';
 import { InputManager } from '../input/inputManager';
@@ -54,7 +55,7 @@ import { describeEnding, verdictOf } from './ending';
 import { tellGains } from './gains';
 import { rulesFromSettings } from './gameRules';
 import { modeNow, modeOf, variantNow } from './modes';
-import { blocksFor, worldFor } from './modeWorlds';
+import { blocksFor, suits, worldFor } from './modeWorlds';
 import { countsKey, dropOwn, ownIdOf } from './ownModes';
 import { nextShown } from '../game/mods/modifiers/pieces';
 import { panelOf } from '../game/mods/modifier';
@@ -108,7 +109,7 @@ export class GameShell {
     columnAt: (x, y) => this.renderSystem?.boardColumnAt(x, y) ?? null,
     piece: () => {
       const e = this.session?.engine;
-      return e?.active ? { piece: e.active, serial: e.stats.pieces, columns: e.board.width } : null;
+      return e?.active ? { piece: e.active, serial: e.stats.pieces, width: e.board.width, grid: e.grid } : null;
     },
     pending: () => this.session?.runner.hasPendingInputs ?? false,
     send: (action, time) => {
@@ -125,7 +126,7 @@ export class GameShell {
       if (!rect || !engine) return null;
       // One that goes round is measured with its corners.
       const turning = (engine.mods?.live.turnMs ?? 0) > 0;
-      return { column: turning ? rect.unit : rect.w / engine.board.width, middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
+      return { column: turning ? rect.unit : rect.w / columnsOf(engine.grid.kind, engine.board.width), middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
     },
     piece: () => this.session?.engine.stats.pieces ?? 0,
     press: (action, down, time, finger) => this.input.handleTouch(action, down, time, finger),
@@ -768,6 +769,7 @@ export class GameShell {
     const mode = modeOf(options.modeId, options.variantId);
     this.renderSystem?.setGameLook(blocksFor(mode, level && level.stageId === options.stageId ? levelBlocks(level) : null), mode.look.pieceColors);
     await this.ensureStage(options.stageId, options.modeId === 'voyage' ? undefined : mode);
+    await this.renderSystem?.prepareShape(mode.baseRules.grid ?? 'square');
     const stageInfo = getStage(options.stageId);
     const manifest = stageInfo?.manifest;
     // Free play with world music: the world's tracks take turns, one game each (the first game
@@ -838,7 +840,10 @@ export class GameShell {
 
   /** The world a mode is played in now: the player's pick for it, its home, or the one chosen for play in general. */
   worldFor(mode: ModeDefinition): string {
-    return worldFor(getSettings().setup, mode, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
+    return worldFor(getSettings().setup, mode, (id) => {
+      const world = getStage(id);
+      return Boolean(world?.available && world.manifest && suits(mode, world.manifest));
+    });
   }
 
   /** Begins a game with what is set for a mode. */
@@ -1081,10 +1086,21 @@ export class GameShell {
       return;
     }
     this.session = null;
-    this.replayReturn = appStore.getState().screen;
-    this.replaySession = new ReplaySession(replay, stageId);
-    const { mode } = this.replaySession;
+    const from = appStore.getState().screen;
+    this.replayReturn = from;
+    const played = new ReplaySession(replay, stageId);
+    const { mode } = played;
     this.renderSystem?.setGameLook(blocksFor(mode, null), mode.look.pieceColors);
+    // A replay is seen in the world that is there. One without blocks of this shape gives way to the one it was played in.
+    if (!suits(mode, getStage(this.stageManager?.activeId ?? '')?.manifest)) await this.ensureStage(stageId, mode);
+    await this.renderSystem?.prepareShape(mode.baseRules.grid ?? 'square');
+    const { screen } = appStore.getState();
+    if (screen === 'loading') {
+      // The way back leads to where the replay was opened, not to the loading screen.
+      navigate(from, true);
+      appStore.setState({ loading: null });
+    } else if (screen !== from) return; // Getting ready took a moment: whoever has gone elsewhere meanwhile stays there.
+    this.replaySession = played;
     this.modsReadTick = -1;
     this.panel = 0;
     this.syncMods(this.replaySession.engine, performance.now());
@@ -1417,7 +1433,7 @@ export class GameShell {
     const intro = this.session?.introPhase(now) ?? null;
     const countdown = this.session?.countdownValue(now) ?? null;
     const shown = getSettings().gameplay.showNext ? nextShown(e, getSettings().gameplay.nextCount) : 0;
-    const danger = !e.isOver && e.dangerHeight >= e.board.visibleRows - 3;
+    const danger = !e.isOver && e.roomAbove <= 3;
     if (intro !== h.intro && intro !== null) this.audio.play(intro === 'go' ? 'go' : 'countdown');
     if (countdown !== h.countdown && countdown !== null) this.audio.play('countdown');
     if (

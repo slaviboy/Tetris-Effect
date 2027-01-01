@@ -7,6 +7,8 @@ export const MODE_IDS = [
   'voyage', 'marathon', 'sprint', 'ultra', 'zen', 'practice',
   // classic
   'endless', 'timeAttack', 'highScore',
+  // other cells than squares
+  'hexagons', 'triangles',
   // relax
   'jelly', 'floating',
   // challenge

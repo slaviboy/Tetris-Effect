@@ -63,7 +63,7 @@ const linesIn = (of: ModeId, called: string, name: string, goal: number, xp = MI
 
 /** Modes that count as seen: those of the mode screen. What a player makes or is dealt is not one of them. */
 const APART: readonly string[] = ['voyage', 'daily', 'random'];
-export const MODES_TO_SEE = 40;
+export const MODES_TO_SEE = 42;
 export function modesSeen(p: Progress): number {
   return Object.entries(p.modes).filter(([key, m]) => !APART.includes(key) && !key.startsWith('custom:') && (m.sum.games ?? 0) > 0).length;
 }
@@ -90,6 +90,8 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   mode('sprint', 'A minute and a quarter', 'Clear 40 lines in Sprint in 75 seconds or less.', within('sprint', '40', 75_000), 1, LARGE, 'sprint.75'),
   mode('ultra', 'Every second counts', 'Score 25,000 in Ultra.', bestOf('ultra', 'score'), 25_000),
   linesIn('endless', 'Endless', 'Still going', 200),
+  linesIn('hexagons', 'Hexagons', 'Honeycomb', 60),
+  linesIn('triangles', 'Triangles', 'To the point', 40),
   mode('timeAttack', 'To do, done', 'Do five of the tasks in one game of Time Attack.', bestOf('timeAttack', 'objectives'), 5),
   mode('highScore', 'Well spent', 'Score 80,000 in High Score.', bestOf('highScore', 'score'), 80_000),
   minutesIn('zen', 'A deep breath', 'Spend an hour in Zen.', allOf('zen', 'timeMs'), 60),
@@ -130,7 +132,7 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   // ------------------------------------------------------------------ places
   { id: 'modes.10', name: 'Curious', text: 'Play ten different modes.', group: 'places', value: modesSeen, goal: 10, xp: SMALL },
   { id: 'modes.25', name: 'More, please', text: 'Play 25 different modes.', group: 'places', value: modesSeen, goal: 25, xp: MIDDLE },
-  { id: 'modes.all', name: 'Seen it all', text: 'Play all forty modes.', group: 'places', value: modesSeen, goal: MODES_TO_SEE, xp: LARGE },
+  { id: 'modes.all', name: 'Seen it all', text: 'Play all forty-two modes.', group: 'places', value: modesSeen, goal: MODES_TO_SEE, xp: LARGE },
   { id: 'worlds.10', name: 'Traveler', text: 'Play in ten worlds.', group: 'places', value: (p) => Object.values(p.stages).filter((s) => s.plays > 0).length, goal: 10, xp: SMALL },
   { id: 'worlds.30', name: 'Far and wide', text: 'Play in 30 worlds.', group: 'places', value: (p) => Object.values(p.stages).filter((s) => s.plays > 0).length, goal: 30, xp: LARGE },
   { id: 'voyage.1', name: 'Land in sight', text: 'Complete an area of Voyage.', group: 'places', mode: 'voyage', value: (p) => p.voyage.completedAreas.length, goal: 1, xp: MIDDLE },

@@ -1,4 +1,5 @@
 import { Vector3 } from 'three/webgpu';
+import { CELL_HEIGHT, COLUMN, HEX_SIDE, boxOf, middleOf, pointsRight, type GridKind, type Point } from '../../game/grid/lattice';
 
 /**
  * The well as it stands on the screen. Everything in it (blocks, outline, dust, trails) lives in one
@@ -8,12 +9,17 @@ import { Vector3 } from 'three/webgpu';
  * turned inside out would turn their light inside out as well.
  */
 export interface Well {
-  /** Columns and visible rows. */
+  /** Cells in a row, and visible rows. */
   readonly cols: number;
   readonly rows: number;
   /** The first column stands on the right. */
   readonly mirrored: boolean;
+  /** What its cells are. */
+  readonly grid: GridKind;
 }
+
+/** What is asked of a well to know its size; cells are squares unless it says so. */
+export type WellCells = Pick<Well, 'cols' | 'rows'> & Partial<Pick<Well, 'grid'>>;
 
 /** Height of the ordinary well, and the widest there is room for, in units of the board's space. */
 const HEIGHT = 20;
@@ -30,7 +36,12 @@ export const MAX_COLS = 16;
 export const ROWS_ABOVE = 4;
 export const MAX_ROWS = 28 + ROWS_ABOVE;
 
-let current: Well = { cols: 10, rows: 20, mirrored: false };
+/*
+ * The unit of the well's group is the width of a square block whatever the cells are, so that rims,
+ * landings, dust and trails have the same measures in every well. A cell of another shape is
+ * `CELL_HEIGHT` of it high.
+ */
+let current: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square' };
 
 export function getWell(): Well {
   return current;
@@ -40,12 +51,19 @@ export function setWell(change: Partial<Well>): void {
   current = { ...current, ...change };
 }
 
-/** How many units of the board's space a cell takes. */
-export function cellSize({ cols, rows }: Pick<Well, 'cols' | 'rows'>, turning = false): number {
-  return Math.min(HEIGHT / rows, WIDEST / cols, LARGEST_CELL) * (turning ? TURNING : 1);
+/** Width and height of a well in the unit of its group. */
+export function wellBox({ cols, rows, grid = 'square' }: WellCells = current): { readonly width: number; readonly height: number } {
+  const { width, height } = boxOf(grid, cols, rows);
+  return { width: width * CELL_HEIGHT[grid], height: height * CELL_HEIGHT[grid] };
 }
 
-/** Half the width and height of a well in the board's space, and the size of its cells there. */
+/** How many units of the board's space the unit of the well's group takes: the width of a square cell. */
+export function cellSize(well: WellCells, turning = false): number {
+  const { width, height } = wellBox(well);
+  return Math.min(HEIGHT / height, WIDEST / width, LARGEST_CELL) * (turning ? TURNING : 1);
+}
+
+/** Half the width and height of a well in the board's space, and how high its cells are there. */
 export interface WellHalf {
   readonly x: number;
   readonly y: number;
@@ -53,10 +71,12 @@ export interface WellHalf {
 }
 
 /** A turning well is as wide as it is high. */
-export function wellHalf(well: Pick<Well, 'cols' | 'rows'>, turning = false): WellHalf {
-  const cell = cellSize(well, turning);
-  const x = (well.cols * cell) / 2;
-  const y = (well.rows * cell) / 2;
+export function wellHalf(well: WellCells, turning = false): WellHalf {
+  const size = cellSize(well, turning);
+  const { width, height } = wellBox(well);
+  const x = (width * size) / 2;
+  const y = (height * size) / 2;
+  const cell = CELL_HEIGHT[well.grid ?? 'square'] * size;
   if (!turning) return { x, y, cell };
   const corner = Math.hypot(x, y);
   return { x: corner, y: corner, cell };
@@ -128,10 +148,53 @@ export function boardFrame(half: WellHalf, above: boolean, shown: number, turned
   return { width: (rowEdge(half) + FRAME_REST) * 2, height: half.y * 2 + row + under, centre: (row - under) / 2, margin: 1, row };
 }
 
-/** The middle of a cell in the well's own space (a cell is one unit, the middle of the well is the origin). */
+/**
+ * A place between the cells of a lattice, for what runs along a row: half a cell before the first
+ * is the wall, half a cell after the last the other one. It goes up and down with the row.
+ */
+function between(grid: Exclude<GridKind, 'square'>, x: number, y: number): Point {
+  const column = grid === 'hexagon' ? x : (x + 0.5) / 2;
+  // Every other hexagon stands half a cell higher; a row of triangles is highest at the walls and at every other line between columns.
+  const way = Math.abs((((column % 2) + 2) % 2) - 1);
+  return { x: (grid === 'hexagon' ? HEX_SIDE : 0) + column * COLUMN, y: y + 0.5 + 0.5 * (grid === 'hexagon' ? 1 - way : way) };
+}
+
+/** The middle of a cell in the well's own space (a square cell is one unit, the middle of the well is the origin). */
 export function cellToWorld(x: number, y: number, out = new Vector3()): Vector3 {
-  const { cols, rows, mirrored } = current;
-  return out.set((mirrored ? cols - 1 - x : x) - cols / 2 + 0.5, y - rows / 2 + 0.5, 0);
+  const { cols, rows, mirrored, grid } = current;
+  if (grid === 'square') return out.set((mirrored ? cols - 1 - x : x) - cols / 2 + 0.5, y - rows / 2 + 0.5, 0);
+  const at = Number.isInteger(x) ? middleOf(grid, x, y) : between(grid, x, y);
+  const size = CELL_HEIGHT[grid];
+  const { width, height } = wellBox();
+  const right = at.x * size - width / 2;
+  return out.set(mirrored ? -right : right, at.y * size - height / 2, 0);
+}
+
+/** The middle of several cells in the well's own space. */
+export function middleOfCells(cells: readonly { readonly x: number; readonly y: number }[], out = new Vector3()): Vector3 {
+  let x = 0;
+  let y = 0;
+  for (const c of cells) {
+    cellToWorld(c.x, c.y, out);
+    x += out.x;
+    y += out.y;
+  }
+  return out.set(x / Math.max(1, cells.length), y / Math.max(1, cells.length), 0);
+}
+
+/** Whether the block of a cell is drawn turned half round: a triangle that points to the left. */
+export function isTurned(x: number): boolean {
+  return current.grid === 'triangle' && pointsRight(x) === current.mirrored;
+}
+
+/** The column (from 0, the wall of the engine's first column) at a distance from the middle of the well. */
+export function columnUnder(x: number): number {
+  const { cols, mirrored, grid } = current;
+  const right = mirrored ? -x : x;
+  if (grid === 'square') return right + cols / 2;
+  const column = (right + wellBox().width / 2) / (COLUMN * CELL_HEIGHT[grid]);
+  // The first hexagon reaches further out than its column.
+  return grid === 'hexagon' ? column - (HEX_SIDE / COLUMN - 0.5) : column;
 }
 
 /** Seconds a well takes to turn over, and to show its other side like a revolving door. */

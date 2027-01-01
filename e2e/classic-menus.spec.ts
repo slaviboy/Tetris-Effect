@@ -51,13 +51,13 @@ async function againToModes(page: Page): Promise<void> {
 }
 
 test.describe('the classic menus', () => {
-  test('Play lists the five modes it always had, and Modes leads to all the others, by the keys alone', async ({ page }) => {
+  test('Play lists the five modes it always had and the two new shapes, and Modes leads to all the others, by the keys alone', async ({ page }) => {
     await openMenu(page);
     await restPointer(page);
     await page.getByTestId('menu-play').focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('mode-select')).toBeVisible();
-    await expect(page.getByTestId('mode-select').locator('[data-focusable]')).toHaveText([/^Marathon/, /^Sprint/, /^Ultra/, /^Zen/, /^Practice/, /^Modes/]);
+    await expect(page.getByTestId('mode-select').locator('[data-focusable]')).toHaveText([/^Marathon/, /^Sprint/, /^Ultra/, /^Zen/, /^Practice/, /^Hexagons/, /^Triangles/, /^Modes/]);
     await expect(page.locator('.mode-tile')).toHaveCount(0);
     await expect(page.getByTestId('mode-marathon')).toBeFocused();
     await page.keyboard.press('ArrowUp');
@@ -65,7 +65,7 @@ test.describe('the classic menus', () => {
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('more-modes')).toBeVisible();
 
-    const others = MODES.filter((m) => m.id !== 'voyage' && !['marathon', 'sprint', 'ultra', 'zen', 'practice'].includes(m.id));
+    const others = MODES.filter((m) => m.id !== 'voyage' && !['marathon', 'sprint', 'ultra', 'zen', 'practice', 'hexagons', 'triangles'].includes(m.id));
     const tabs = [...MODE_CATEGORIES.map((c) => ({ name: c.name, ids: others.filter((m) => m.category === c.id).map((m) => m.id as string) })), { name: 'Today', ids: ['daily', 'random'] }, { name: 'My modes', ids: ['new'] }];
     await expect(page.getByRole('tab')).toHaveText(tabs.map((t) => t.name));
     for (const { name, ids } of tabs) {
@@ -296,7 +296,7 @@ test.describe('the classic menus', () => {
     await page.waitForTimeout(700);
     await openMenu(page);
     await page.getByTestId('menu-play').click();
-    await expect(page.locator('.mode-tile')).toHaveCount(43);
+    await expect(page.locator('.mode-tile')).toHaveCount(45);
     await expect(page.getByTestId('mode-more')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await choose('Classic');

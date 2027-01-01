@@ -7,7 +7,7 @@ import { MARK, type ModSpec } from '../../game/mods/config';
 import { MODES, buildModeRules } from '../../game/modes/modes';
 import { makeRules } from '../../game/rules/rules';
 import { tap } from '../../game/testing/play';
-import { packState } from '../materials/blockMaterial';
+import { packShape, packState } from '../materials/blockMaterial';
 import { resolveBlockPreset } from '../materials/blockPresets';
 import { BoardView } from './BoardView';
 import { CellTimes, type CellTimesOptions } from './cellTimes';
@@ -96,6 +96,16 @@ describe('every small number of a block in one', () => {
     }
     expect(seen.size).toBe(3 * 8 * 4 * 2);
   });
+
+  it('say of a hexagon or a triangle which of up to six neighbours it has, and how it stands', () => {
+    for (const beside of [0, 5, 32, 48, 63]) for (const turned of [false, true]) for (const mark of [0, 7]) for (const falls of [false, true]) {
+      const v = packShape(beside, turned, mark, falls);
+      expect(Math.fround(v)).toBe(v);
+      const bit = (i: number): number => Math.floor(v / 2 ** i) % 2;
+      expect([0, 1, 2, 3, 13, 14].reduce((sum, at, side) => sum + bit(at) * 2 ** side, 0)).toBe(beside);
+      expect([Math.floor(v / 16) % 16, bit(12) === 1, bit(15) === 1]).toEqual([mark, falls, turned]);
+    }
+  });
 });
 
 /** Everything the picture of the settled blocks is made from. */
@@ -103,6 +113,7 @@ interface Inside {
   settled: { mesh: { count: number }; data: Float32Array };
   active: { mesh: { count: number } };
   ghostMesh: { count: number };
+  ghostBandMesh: { visible: boolean };
   pods: { mesh: { count: number } };
   cells: CellTimes;
 }
@@ -131,7 +142,7 @@ describe('the board view in every mode', () => {
           for (let b = 0; b < blocks; b++) {
             const [state, above, start, locked] = [4, 5, 6, 7].map((k) => inside.settled.data[b * 8 + k] as number) as [number, number, number, number];
             expect(state, mode.id).toBeGreaterThanOrEqual(0);
-            expect(state).toBeLessThan(8192);
+            expect(state, mode.id).toBeLessThan(engine.grid.kind === 'square' ? 2 ** 13 : 2 ** 16);
             expect(Math.abs(above), mode.id).toBeLessThan(MAX_ROWS);
             // Nothing landed or set off in the future, but for the moment a bomb or a clear takes.
             expect(start, mode.id).toBeLessThan(now + 1);
@@ -140,7 +151,11 @@ describe('the board view in every mode', () => {
           const falling = (engine.active ? engine.activeCells().length : 0) + (engine.companion ? engine.cellsOf(engine.companion).length : 0);
           expect(inside.active.mesh.count, mode.id).toBe(falling);
           expect(inside.ghostMesh.count, mode.id).toBeLessThanOrEqual(falling);
-          expect(inside.pods.mesh.count).toBeLessThanOrEqual(28);
+          // Around hexagons and triangles the outline is one line, around squares it is drawn cell by cell.
+          expect(inside.ghostMesh.count > 0 && inside.ghostBandMesh.visible, mode.id).toBe(false);
+          if (engine.grid.kind === 'square') expect(inside.ghostBandMesh.visible, mode.id).toBe(false);
+          else if (engine.active && engine.ghostY() < engine.active.y) expect(inside.ghostBandMesh.visible, mode.id).toBe(true);
+          expect(inside.pods.mesh.count).toBeLessThanOrEqual(engine.grid.kind === 'square' ? 28 : 42);
         }
       }
       expect(engine.stats.pieces, mode.id).toBeGreaterThan(5);

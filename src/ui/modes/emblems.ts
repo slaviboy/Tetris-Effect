@@ -1,4 +1,5 @@
 import { DEFAULT_PALETTE } from '../../config/palette';
+import type { LatticeKind } from '../../game/grid/lattice';
 import type { ModeDefinition, ModeId } from '../../game/modes/modes';
 import type { ModId } from '../../game/mods/config';
 import { PIECE_TYPES } from '../../game/pieces/pieces';
@@ -11,6 +12,8 @@ export interface EmblemData {
   readonly rows: readonly string[];
   /** Strokes in cells from the upper left corner. */
   readonly stroke?: string;
+  /** What its blocks are, when they are not squares: then a row goes across the columns in a zigzag, as in the well. */
+  readonly grid?: LatticeKind;
 }
 
 /** Colours of the letters; the world's own accent leads. */
@@ -37,6 +40,8 @@ export const EMBLEMS: Readonly<Record<ModeId, EmblemData>> = {
   highScore: { rows: ['y..w..y', 'yy.y.yy', 'yyyyyyy', 'yyyyyyy'] },
   zen: { rows: ['...w...', '.b.b.b.', '.abbba.', 'aaabaaa', '..aaa..'] },
   practice: { rows: ['..bbb..', '...b...', '.......', '..ooo..', 'dd.o.dd'] },
+  hexagons: { rows: ['.bbb.', '.....', 'a...a', 'aaaaa'], grid: 'hexagon' },
+  triangles: { rows: ['....bbbb....', 'aaaa....aaaa', 'aaaaaaaaaaaa'], grid: 'triangle' },
 
   jelly: { rows: ['..RR...', '.RR....', 'r...rr.', 'rr.rrrr', 'rrrrrrr'] },
   floating: { rows: ['..bb...', '...bb..', '.......', '..oo...', '...oo..'], stroke: 'M1 2.1q.6 -.5 1.2 0t1.2 0t1.2 0t1.2 0' },

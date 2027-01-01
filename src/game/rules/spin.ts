@@ -14,12 +14,12 @@ export interface SpinContext {
 }
 
 /** Front corners (the side the T's nub points to) for each rotation state, as [dx, dy] from centre. */
-const T_FRONT: Record<Rotation, readonly (readonly [number, number])[]> = {
-  0: [[-1, 1], [1, 1]],
-  1: [[1, 1], [1, -1]],
-  2: [[-1, -1], [1, -1]],
-  3: [[-1, 1], [-1, -1]],
-};
+const T_FRONT: readonly (readonly (readonly [number, number])[])[] = [
+  [[-1, 1], [1, 1]],
+  [[1, 1], [1, -1]],
+  [[-1, -1], [1, -1]],
+  [[-1, 1], [-1, -1]],
+];
 const T_CORNERS: readonly (readonly [number, number])[] = [[-1, 1], [1, 1], [-1, -1], [1, -1]];
 
 /**
@@ -36,7 +36,7 @@ export function detectSpin(board: Board, ctx: SpinContext, allSpin: boolean): Sp
     let corners = 0;
     for (const [dx, dy] of T_CORNERS) if (board.isBlocked(cx + dx, cy + dy)) corners++;
     if (corners < 3) return 'none';
-    const front = T_FRONT[ctx.rotation].filter(([dx, dy]) => board.isBlocked(cx + dx, cy + dy)).length;
+    const front = (T_FRONT[ctx.rotation] ?? []).filter(([dx, dy]) => board.isBlocked(cx + dx, cy + dy)).length;
     if (front === 2 || ctx.lastKickIndex === 4) return 'full';
     return 'mini';
   }

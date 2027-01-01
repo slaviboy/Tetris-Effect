@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { GameAction } from '../../game/core/types';
 import { Engine } from '../../game/core/engine';
 import { DEFAULT_HANDLING } from '../../game/core/types';
+import { columnsOf } from '../../game/grid/lattice';
+import { buildModeRules } from '../../game/modes/modes';
 import { makeRules } from '../../game/rules/rules';
 import { MouseControl, shiftToward, type MouseControlHost } from './mouseControl';
 
@@ -21,7 +23,7 @@ function setup(): { e: Engine; mouse: MouseControl; sent: GameAction[]; host: Mo
     isPlaying: true,
     playing: () => host.isPlaying,
     columnAt: (x: number) => x / 100,
-    piece: () => (e.active ? { piece: e.active, serial: e.stats.pieces, columns: e.board.width } : null),
+    piece: () => (e.active ? { piece: e.active, serial: e.stats.pieces, width: e.board.width, grid: e.grid } : null),
     pending: () => false,
     send: (a: GameAction) => {
       sent.push(a);
@@ -48,6 +50,39 @@ function fakeWindow(): Window & { fire: (type: string, init: Partial<PointerEven
   };
   return w as unknown as Window & { fire: (type: string, init: Partial<PointerEvent>) => PointerEvent };
 }
+
+describe('shiftToward with hexagons and triangles', () => {
+  it('takes a piece in any position under every column it fits under, from wall to wall', () => {
+    for (const mode of ['hexagons', 'triangles'] as const) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed < 200 && seen.size < 7; seed++) {
+        const e = new Engine({ rules: { ...buildModeRules(mode, 'standard'), gravity: { kind: 'fixed', gravity: 0 } }, seed });
+        e.start();
+        const type = e.active?.type ?? '';
+        if (seen.has(type)) continue;
+        seen.add(type);
+        const columns = columnsOf(e.grid.kind, e.board.width);
+        for (let turn = 0; turn < 6; turn++) {
+          for (const column of [0.1, columns - 0.1, columns / 2, 2.4, columns - 3.3]) {
+            const by = shiftToward(column, e.active as NonNullable<typeof e.active>, e.board.width, e.grid);
+            for (let i = 0; i < Math.abs(by); i++) {
+              e.press(by < 0 ? 'nudgeLeft' : 'nudgeRight');
+              e.release(by < 0 ? 'nudgeLeft' : 'nudgeRight');
+            }
+            const at = e.activeCells().map((c) => Math.floor(c.x / e.grid.perColumn));
+            const [left, right] = [Math.min(...at), Math.max(...at) + 1];
+            if (column < 1) expect(left, `${mode} ${type} ${turn}`).toBe(0);
+            else if (column > columns - 1) expect(right, `${mode} ${type} ${turn}`).toBe(columns);
+            else expect(Math.abs((left + right) / 2 - column), `${mode} ${type} ${turn}`).toBeLessThanOrEqual(0.5 + 1e-9);
+          }
+          e.press('rotateCW');
+          e.release('rotateCW');
+        }
+      }
+      expect(seen.size, mode).toBe(7);
+    }
+  });
+});
 
 describe('shiftToward', () => {
   it('centres each piece under the pointer and clamps at the walls', () => {

@@ -1,6 +1,8 @@
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import type { Engine } from '../../game/core/engine';
-import { pieceCells, pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
+import { gridOf, type Grid } from '../../game/grid/grid';
+import { besideOf, boxOf, cornersOf, middleOf } from '../../game/grid/lattice';
+import { pieceTypeFromCell, type PieceType } from '../../game/pieces/pieces';
 import type { BoardRect, GameView, ViewFrame } from '../view';
 
 /**
@@ -13,6 +15,7 @@ export class DebugView implements GameView {
   private rect: BoardRect | null = null;
   private cols = 10;
   private rows = 20;
+  private grid: Grid = gridOf('square');
   palette: PiecePalette;
   showGhost = true;
   showGrid = true;
@@ -36,16 +39,17 @@ export class DebugView implements GameView {
     this.canvas.width = Math.max(1, Math.round(w * dpr));
     this.canvas.height = Math.max(1, Math.round(h * dpr));
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const { cols, rows } = this;
-    const cell = Math.floor(Math.min((h * 0.86) / rows, (w * 0.5) / cols));
-    this.rect = { x: Math.round((w - cell * cols) / 2), y: Math.round((h - cell * rows) / 2), w: cell * cols, h: cell * rows, unit: cell, row: 0 };
+    const { width, height } = boxOf(this.grid.kind, this.cols, this.rows);
+    const cell = Math.floor(Math.min((h * 0.86) / height, (w * 0.5) / width));
+    this.rect = { x: Math.round((w - cell * width) / 2), y: Math.round((h - cell * height) / 2), w: cell * width, h: cell * height, unit: cell, row: 0 };
   }
 
   /** The well of the game on show: its size, and where a cell is when a mode has turned it over or mirrors it. */
-  private fit({ board }: Engine): void {
-    if (board.width === this.cols && board.visibleRows === this.rows) return;
+  private fit({ board, grid }: Engine): void {
+    if (board.width === this.cols && board.visibleRows === this.rows && grid === this.grid) return;
     this.cols = board.width;
     this.rows = board.visibleRows;
+    this.grid = grid;
     this.resize();
   }
 
@@ -58,29 +62,41 @@ export class DebugView implements GameView {
     return type ? this.palette[type] : GARBAGE_COLOR;
   }
 
-  private drawCell(x: number, y: number, size: number, color: string, alpha = 1): void {
+  /** The outline of a block around its middle (`x` and `y` on the canvas), `inset` pixels inside its cell. */
+  private trace(column: number, x: number, y: number, size: number, inset: number): void {
     const c = this.ctx;
+    const corners = cornersOf(this.grid.kind, column);
+    const reach = Math.min(...corners.map((p, i) => {
+      const q = corners[(i + 1) % corners.length] as typeof p;
+      return Math.abs(p.x * q.y - p.y * q.x) / Math.hypot(q.x - p.x, q.y - p.y);
+    }));
+    const k = size - inset / reach;
+    c.beginPath();
+    for (const p of corners) c.lineTo(x + p.x * k, y - p.y * k);
+    c.closePath();
+  }
+
+  private drawCell(column: number, x: number, y: number, size: number, color: string, alpha = 1): void {
+    const c = this.ctx;
+    c.save();
     c.globalAlpha = alpha;
     c.fillStyle = color;
-    c.fillRect(x + 1, y + 1, size - 2, size - 2);
+    this.trace(column, x, y, size, 1);
+    c.fill();
+    c.clip();
     c.globalAlpha = alpha * 0.35;
     c.fillStyle = '#ffffff';
-    c.fillRect(x + 1, y + 1, size - 2, Math.max(2, size * 0.18));
-    c.globalAlpha = 1;
+    c.fillRect(x - size, y - size / 2 + 1, size * 2, Math.max(2, size * 0.18));
+    c.restore();
   }
 
   private drawMini(type: PieceType | null, cx: number, cy: number, size: number, dim = false): void {
     if (!type) return;
-    const cells = pieceCells(type, 0);
-    const xs = cells.map((c) => c.x);
-    const ys = cells.map((c) => c.y);
-    const w = Math.max(...xs) - Math.min(...xs) + 1;
-    const h = Math.max(...ys) - Math.min(...ys) + 1;
-    for (const c of cells) {
-      const px = cx - (w * size) / 2 + (c.x - Math.min(...xs)) * size;
-      const py = cy + (h * size) / 2 - (c.y - Math.min(...ys) + 1) * size;
-      this.drawCell(px, py, size, this.palette[type], dim ? 0.35 : 1);
-    }
+    const cells = this.grid.cells(type, 0, undefined, 0);
+    const at = cells.map((c) => middleOf(this.grid.kind, c.x, c.y));
+    const middle = (v: readonly number[]): number => (Math.min(...v) + Math.max(...v)) / 2;
+    const [x, y] = [middle(at.map((p) => p.x)), middle(at.map((p) => p.y))];
+    at.forEach((p, i) => this.drawCell(cells[i]?.x ?? 0, cx + (p.x - x) * size, cy - (p.y - y) * size, size, this.palette[type], dim ? 0.35 : 1));
   }
 
   render(frame: ViewFrame): void {
@@ -94,34 +110,31 @@ export class DebugView implements GameView {
     const r = this.rect;
     if (!r || !e) return;
     const { cols, rows } = this;
-    const s = r.w / cols;
+    const { kind } = this.grid;
+    const s = r.unit;
     const turned = e.mods?.turned ?? false;
     const flipped = turned !== (e.mods?.mirrored ?? false);
-    c.fillStyle = 'rgba(255,255,255,0.04)';
-    c.fillRect(r.x, r.y, r.w, r.h);
-    if (this.showGrid) {
-      c.strokeStyle = 'rgba(255,255,255,0.06)';
-      c.lineWidth = 1;
-      for (let i = 1; i < cols; i++) {
-        c.beginPath();
-        c.moveTo(r.x + i * s + 0.5, r.y);
-        c.lineTo(r.x + i * s + 0.5, r.y + r.h);
-        c.stroke();
-      }
-      for (let j = 1; j < rows; j++) {
-        c.beginPath();
-        c.moveTo(r.x, r.y + j * s + 0.5);
-        c.lineTo(r.x + r.w, r.y + j * s + 0.5);
+    // Where the middle of a cell is on the canvas.
+    const at = (x: number, y: number): readonly [number, number] => {
+      const p = middleOf(kind, x, y);
+      return [flipped ? r.x + r.w - p.x * s : r.x + p.x * s, turned ? r.y + p.y * s : r.y + r.h - p.y * s];
+    };
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        this.trace(x, ...at(x, y), s, 0);
+        c.fillStyle = 'rgba(255,255,255,0.04)';
+        c.fill();
+        if (!this.showGrid) continue;
+        c.strokeStyle = 'rgba(255,255,255,0.04)';
+        c.lineWidth = 1;
         c.stroke();
       }
     }
-    const toX = (x: number): number => r.x + (flipped ? cols - 1 - x : x) * s;
-    const toY = (row: number): number => (turned ? r.y + row * s : r.y + r.h - (row + 1) * s);
     const board = e.board;
     for (let y = 0; y < Math.min(board.height, rows + 2); y++) {
       for (let x = 0; x < board.width; x++) {
         const v = board.get(x, y);
-        if (v !== 0) this.drawCell(toX(x), toY(y), s, this.color(v), y >= rows ? 0.5 : 1);
+        if (v !== 0) this.drawCell(x, ...at(x, y), s, this.color(v), y >= rows ? 0.5 : 1);
       }
     }
     for (const p of [e.companion, e.active]) {
@@ -130,14 +143,32 @@ export class DebugView implements GameView {
         c.strokeStyle = this.palette[p.type];
         c.globalAlpha = this.ghostOpacity;
         c.lineWidth = 2;
-        for (const cell of e.restingCells(p)) c.strokeRect(toX(cell.x) + 3, toY(cell.y) + 3, s - 6, s - 6);
+        for (const cell of e.restingCells(p)) {
+          this.trace(cell.x, ...at(cell.x, cell.y), s, 3);
+          c.stroke();
+        }
         c.globalAlpha = 1;
       }
-      for (const cell of e.cellsOf(p)) this.drawCell(toX(cell.x), toY(cell.y), s, this.palette[p.type]);
+      for (const cell of e.cellsOf(p)) this.drawCell(cell.x, ...at(cell.x, cell.y), s, this.palette[p.type]);
     }
+    // The frame: every side of a cell with nothing on its other side.
     c.strokeStyle = 'rgba(255,255,255,0.25)';
     c.lineWidth = 2;
-    c.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2);
+    c.beginPath();
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const [mx, my] = at(x, y);
+        const corners = cornersOf(kind, x);
+        besideOf(kind, x, y).forEach((o, k) => {
+          if (o.x >= 0 && o.x < cols && o.y >= 0 && o.y < rows) return;
+          const [a, b] = [corners[k], corners[(k + 1) % corners.length]] as [(typeof corners)[number], (typeof corners)[number]];
+          const [sx, sy] = [flipped ? -s : s, turned ? s : -s];
+          c.moveTo(mx + a.x * sx, my + a.y * sy);
+          c.lineTo(mx + b.x * sx, my + b.y * sy);
+        });
+      }
+    }
+    c.stroke();
     const mini = s * 0.7;
     if (this.showHold) this.drawMini(e.hold, r.x - mini * 3.5, r.y + mini * 2, mini, e.holdUsed);
     if (this.showNext) e.preview(this.nextCount).forEach((t, i) => this.drawMini(t, r.x + r.w + mini * 3.5, r.y + mini * 2 + i * mini * 3, mini));

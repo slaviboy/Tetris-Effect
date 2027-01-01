@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { MIRROR_SECONDS, ROWS_ABOVE, TURN_SECONDS, WellMotion, boardFrame, cellSize, cellToWorld, getWell, holdPlace, nextPlace, setWell, wellHalf } from './well';
+import { CELL_HEIGHT, besideOf, columnsOf, pointsRight, type GridKind } from '../../game/grid/lattice';
+import { MIRROR_SECONDS, ROWS_ABOVE, TURN_SECONDS, WellMotion, boardFrame, cellSize, cellToWorld, columnUnder, getWell, holdPlace, isTurned, middleOfCells, nextPlace, setWell, wellBox, wellHalf } from './well';
 
-afterEach(() => setWell({ cols: 10, rows: 20, mirrored: false }));
+afterEach(() => setWell({ cols: 10, rows: 20, mirrored: false, grid: 'square' }));
 
 describe('the shape of the well', () => {
   it('leaves the ordinary well where it always was', () => {
@@ -61,6 +62,74 @@ describe('the shape of the well', () => {
     const before = [0, 3, 9].map((x) => cellToWorld(x, 4).toArray());
     setWell({ mirrored: true });
     expect([9, 6, 0].map((x) => cellToWorld(x, 4).toArray())).toEqual(before);
+  });
+});
+
+describe('a well of hexagons or triangles', () => {
+  const WELLS = [['hexagon', 11, 20], ['triangle', 16, 14]] as const;
+
+  it('is as large on the screen as the ordinary one, and a block as large as a square block', () => {
+    for (const [grid, cols, rows] of WELLS) {
+      const half = wellHalf({ cols, rows, grid });
+      expect(half.y, grid).toBeCloseTo(10, 9);
+      expect(half.x, grid).toBeGreaterThan(4.5);
+      expect(half.x, grid).toBeLessThan(5.2);
+      // Rims, landings and dust are measured in the unit of the well: it has to stay what it is for squares.
+      expect(cellSize({ cols, rows, grid }), grid).toBeGreaterThan(0.95);
+      expect(cellSize({ cols, rows, grid }), grid).toBeLessThanOrEqual(1);
+      expect(half.cell, grid).toBeCloseTo(CELL_HEIGHT[grid] * cellSize({ cols, rows, grid }), 9);
+    }
+  });
+
+  it('puts every cell inside its box, and neighbours side by side', () => {
+    for (const [grid, cols, rows] of WELLS) {
+      setWell({ cols, rows, grid });
+      const { width, height } = wellBox();
+      const gap = { hexagon: 1, triangle: (CELL_HEIGHT.triangle * Math.sqrt(3)) / 3 }[grid];
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const at = cellToWorld(x, y).clone();
+          expect(Math.abs(at.x)).toBeLessThan(width / 2);
+          expect(Math.abs(at.y)).toBeLessThan(height / 2);
+          for (const c of besideOf(grid, x, y)) expect(at.distanceTo(cellToWorld(c.x, c.y)), `${grid} ${x},${y}`).toBeCloseTo(gap, 9);
+        }
+      }
+      // A row above is exactly one cell higher, whatever the column.
+      for (const x of [0, 1, 2, 3]) expect(cellToWorld(x, 5).y - cellToWorld(x, 4).y).toBeCloseTo(CELL_HEIGHT[grid], 9);
+    }
+  });
+
+  it('finds the column under a point, from wall to wall', () => {
+    for (const [grid, cols, rows] of [['square', 10, 20], ...WELLS] as readonly (readonly [GridKind, number, number])[]) {
+      for (const mirrored of [false, true]) {
+        setWell({ cols, rows, grid, mirrored });
+        const perColumn = cols / columnsOf(grid, cols);
+        for (let column = 0; column < columnsOf(grid, cols); column++) {
+          const cells = Array.from({ length: perColumn }, (_, i) => ({ x: column * perColumn + i, y: 3 }));
+          expect(columnUnder(middleOfCells(cells).x), `${grid} ${column}`).toBeCloseTo(column + 0.5, 9);
+        }
+      }
+    }
+  });
+
+  it('runs along a row from one wall to the other', () => {
+    for (const [grid, cols, rows] of WELLS) {
+      setWell({ cols, rows, grid });
+      const { width } = wellBox();
+      expect(cellToWorld(-0.5, 4).x, grid).toBeLessThan(-width / 2 + 0.2);
+      expect(cellToWorld(cols - 0.5, 4).x, grid).toBeGreaterThan(width / 2 - 0.2);
+      // It passes through the cells: close to the middle of each, never as far away as the next row.
+      for (let x = 0; x < cols; x++) expect(cellToWorld(x + 0.001, 4).distanceTo(cellToWorld(x, 4)), `${grid} ${x}`).toBeLessThan(0.45);
+    }
+  });
+
+  it('turns the triangles round that point to the left, and the others in a mirror', () => {
+    setWell({ cols: 16, rows: 14, grid: 'triangle' });
+    expect([0, 1, 2, 3].map(isTurned)).toEqual([0, 1, 2, 3].map((x) => !pointsRight(x)));
+    setWell({ mirrored: true });
+    expect([0, 1, 2, 3].map(isTurned)).toEqual([0, 1, 2, 3].map(pointsRight));
+    setWell({ cols: 11, rows: 20, grid: 'hexagon', mirrored: false });
+    expect([0, 1, 2, 3].map(isTurned)).toEqual([false, false, false, false]);
   });
 });
 

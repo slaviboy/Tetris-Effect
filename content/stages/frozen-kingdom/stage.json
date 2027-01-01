@@ -88,6 +88,7 @@
   "blocks": {
     "geometry": "soft",
     "material": "litGlass",
+    "shapes": ["hexagon", "triangle"],
     "palette": {
       "I": "#68d9f3",
       "O": "#76d9f4",

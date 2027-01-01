@@ -11,6 +11,8 @@ import {
   fract,
   instancedBufferAttribute,
   length,
+  materialClearcoatRoughness,
+  materialRoughness,
   max,
   mrt,
   min,
@@ -35,8 +37,10 @@ import {
   vec4,
 } from 'three/tsl';
 import { FREE_FALL } from '../../config/timing';
+import type { GridKind } from '../../game/grid/lattice';
 import { frameUniforms, type FloatUniform } from '../shaders/uniforms';
 import type { BlockMaterialPreset } from './blockPresets';
+import { APOTHEM, cubeShape, prismShape } from './blockShape';
 import { buildSurface, type BlockSurface } from './blockSurfaces';
 import { markInlay } from './blockMarks';
 
@@ -52,7 +56,22 @@ export function packState(ao: number, mark = 0, shift = 0, falls = false): numbe
   return ao + mark * 16 + (Math.max(-8, Math.min(7, shift)) + 8) * 256 + (falls ? 4096 : 0);
 }
 
+const FALLS_BIT = 12;
+/** A hexagon has two neighbours more than there is room for in the first four bits. */
+const MORE_NEIGHBOURS = 13;
+const TURNED_BIT = 15;
+
+/**
+ * The same for the blocks of a lattice: a bit for the neighbour behind each of its up to six sides
+ * (in the order of `besideOf`), and whether it is turned half round (a triangle that points to the left).
+ */
+export function packShape(beside: number, turned: boolean, mark = 0, falls = false): number {
+  return packState(beside & 15, mark, 0, falls) + (beside >> 4) * 2 ** MORE_NEIGHBOURS + (turned ? 2 ** TURNED_BIT : 0);
+}
+
 const HALF = 0.47;
+/** How round the edges of a prism are (`prism.ts`). */
+const EDGE_RADIUS = 0.113;
 /** Fraction of block glow that reaches the bloom pass. */
 const BLOOM_SHARE = 0.35;
 
@@ -174,6 +193,8 @@ export interface BlockMaterialHandle {
   readonly glowScale: FloatUniform;
   /** Surface kind baked into this material (a different surface needs a new material). */
   readonly surface: BlockSurface;
+  /** Shape of the blocks, baked in as well: where their edges are, and how their state is packed. */
+  readonly grid: GridKind;
   /** Game-over collapse start (frame time, s); -1000 = standing. */
   readonly collapseAt: FloatUniform;
   /** Spin of the collapsing blocks (1 normal, lower with reduced motion). */
@@ -204,7 +225,7 @@ export interface BlockMaterialHandle {
  * Bevelled glass/metal block material in TSL (works on WebGPU and WebGL 2).
  * All animation (collapse, lock flash, music glow) is computed on the GPU from per-instance times.
  */
-export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: BlockMaterialPreset): BlockMaterialHandle {
+export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: BlockMaterialPreset, grid: GridKind = 'square'): BlockMaterialHandle {
   const a0 = instancedBufferAttribute<'vec4'>(buffer, 'vec4', BLOCK_STRIDE, 0);
   const a1 = instancedBufferAttribute<'vec4'>(buffer, 'vec4', BLOCK_STRIDE, 4);
   const u = {
@@ -241,31 +262,33 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const t = frameUniforms.time;
   // Whole numbers only: a value handed from the vertex to the fragment stage may lose a hair.
   const state = floor(a1.x.add(0.5));
+  const bit = (i: number) => mod(floor(state.div(2 ** i)), 2);
 
   // Per-cell shading uses the raw geometry position: on an InstancedMesh, positionLocal already
   // includes the instance matrix (board space), which put edge glow and crease shading on the
-  // board's centre lines instead of each cell's own edges.
-  const p = positionGeometry;
-  const ap = abs(p);
-  const m1 = max(ap.x, max(ap.y, ap.z));
-  const mn = min(ap.x, min(ap.y, ap.z));
-  const m2 = ap.x.add(ap.y).add(ap.z).sub(m1).sub(mn);
-  const edge = smoothstep(HALF - 0.075, HALF - 0.008, m2);
+  // board's centre lines instead of each cell's own edges. A block that is turned half round (its
+  // matrix turns it) is measured upright, so that it is lit from above like the others.
+  const upright = grid === 'triangle' ? bit(TURNED_BIT).mul(-2).add(1) : null;
+  const p = (upright ? positionGeometry.mul(vec3(upright, upright, 1)) : positionGeometry) as unknown as V3;
+  const shape = grid === 'square' ? cubeShape(p) : prismShape(grid, positionGeometry as unknown as V3, p);
+  const edge = smoothstep(HALF - 0.075, HALF - 0.008, float(HALF).sub(shape.border));
 
-  // Crease occlusion from the neighbour bitmask (bits: left, right, down, up).
-  const bit = (i: number) => mod(floor(state.div(2 ** i)), 2);
-  const near = (v: Parameters<typeof smoothstep>[2]) => smoothstep(0.12, HALF, v);
-  const occl = max(
-    max(bit(0).mul(near(p.x.negate())), bit(1).mul(near(p.x))),
-    max(bit(2).mul(near(p.y.negate())), bit(3).mul(near(p.y))),
-  );
+  // Crease occlusion from the neighbour bitmask (a cube's bits: left, right, down, up).
+  const near = (v: Parameters<typeof smoothstep>[2], half = HALF) => smoothstep((0.12 * half) / HALF, half, v);
+  const occl =
+    grid === 'square'
+      ? max(
+          max(bit(0).mul(near(p.x.negate())), bit(1).mul(near(p.x))),
+          max(bit(2).mul(near(p.y.negate())), bit(3).mul(near(p.y))),
+        )
+      : shape.sides.map((side, k) => bit(k < 4 ? k : MORE_NEIGHBOURS + k - 4).mul(near(side, APOTHEM[grid])) as unknown as F).reduce((a, b) => max(a, b) as unknown as F);
   const ao = float(1).sub(occl.mul(u.ao));
 
   // Row-collapse animation: blocks start `dropRows` higher (or `shift` columns to the side) and
   // ease into place. Blocks that lost their footing fall instead, faster and faster, and rebound a
   // little when they land.
   const shift = mod(floor(state.div(256)), 16).sub(8);
-  const falls = step(4096, state);
+  const falls = grid === 'square' ? step(2 ** FALLS_BIT, state) : bit(FALLS_BIT);
   const dropAge = max(t.sub(a1.z), 0);
   const dropRemain = clamp(dropAge.div(dropDuration), 0, 1).oneMinus().pow(3);
   const fallTime = sqrt(abs(a1.y).mul(2 / FREE_FALL));
@@ -281,15 +304,15 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const revealed = t.sub(revealAt);
   const glimpse = smoothstep(0, 0.14, revealed).mul(smoothstep(1.15, 0.6, revealed)).mul(step(0, revealed));
   const seen = mix(float(1), max(smoothstep(fadeAfter.add(0.5), fadeAfter, sinceLock), glimpse), step(0.001, fadeAfter));
-  const own = positionGeometry.mul(vec3(squash, squash.negate(), squash).add(1)).mul(seen);
-  const place = positionLocal.sub(positionGeometry);
+  const own = p.mul(vec3(squash, squash.negate(), squash).add(1)).mul(seen);
+  const place = positionLocal.sub(p);
   const moved = place.add(own).add(vec3(shift.negate().mul(dropRemain), above.add(hover), 0));
   const lifted = moved.add(give(moved as unknown as V3, soft as unknown as F, half as unknown as Node<'vec2'>, lean as unknown as Node<'vec4'>)).add(blastPush(moved as unknown as V3));
 
   // Game-over collapse: each block breaks loose (bottom rows first, slightly staggered), tumbles
   // about its own axis, falls with a sideways spread, bounces once on the well floor and shrinks away.
   // The exact instance translation (cell centres sit on half units, so rounding would merge columns).
-  const cellCentre = positionLocal.sub(positionGeometry);
+  const cellCentre = positionLocal.sub(p);
   const hash = (k: Parameters<typeof dot>[1]) => fract(sin(dot(cellCentre, k)).mul(43758.5453));
   const r1 = hash(vec3(127.1, 311.7, 74.7));
   const r2 = hash(vec3(269.5, 183.3, 246.1));
@@ -316,7 +339,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const sa = sin(angle);
   const spin = (v: Node<'vec3'>) => v.mul(ca).add(cross(axis, v).mul(sa)).add(axis.mul(dot(axis, v).mul(ca.oneMinus())));
   const shrink = float(1).sub(smoothstep(1.25, 2.1, ct));
-  const collapsed = cellCentre.add(spin(positionGeometry).mul(shrink)).add(offset);
+  const collapsed = cellCentre.add(spin(p).mul(shrink)).add(offset);
 
   // Lock flash and spawn materialize pulse: only on surfaces that do not hold a landing's light.
   const flares = clamp(u.landing, 0, 1).oneMinus();
@@ -367,8 +390,8 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   const raw = max(turnHue(a0.xyz as unknown as V3, hueTurn), 0);
   const base = max(mix(vec3(dot(raw, vec3(0.2126, 0.7152, 0.0722))), raw, u.saturation), 0);
   // Themed surface pattern; the cell position (rounded instance translation) varies it per block.
-  const seed = round(positionLocal.sub(positionGeometry));
-  const surf = buildSurface(preset.surface, { p, at: cellCentre.add(p) as unknown as V3, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
+  const seed = round(positionLocal.sub(p));
+  const surf = buildSurface(preset.surface, { p, faceAt: shape.face, border: shape.border, pixel: shape.pixel, at: cellCentre.add(p) as unknown as V3, seed, cell: floor(cellCentre.add(0.25)), base, ndv, edge, time: t, music: frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(frameUniforms.reactivity), lit });
   const music = frameUniforms.bass.mul(0.6).add(frameUniforms.beatPulse.mul(0.4)).mul(u.musicGlow).mul(frameUniforms.reactivity);
   // What is special about a block is drawn as light inside it, on a body that steps back for it.
   const sign = markInlay(mod(floor(state.div(16)), 16) as unknown as F, p as unknown as V3, smoothstep(0.35, 0.8, normalGeometry.z) as unknown as F, seed as unknown as V3, t as unknown as F);
@@ -392,6 +415,14 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
   material.normalNode = transformNormalToView(mix(normalLocal, spin(normalLocal), collapsing));
   material.colorNode = vec4(albedo, 1);
   if (surf.roughness) material.roughnessNode = surf.roughness;
+  if (grid !== 'square') {
+    // The glint on a polished edge is thinner than a pixel. Along the edges of a cube that is a clean
+    // line; along a slanted edge it would come and go from pixel to pixel. There the edge is as rough
+    // as it turns away within one pixel, and its glint a line again.
+    const turns = clamp(shape.pixel.div(EDGE_RADIUS * 2), 0, 0.5).mul(smoothstep(EDGE_RADIUS * 1.5, EDGE_RADIUS * 0.5, shape.border));
+    material.roughnessNode = clamp((surf.roughness ?? materialRoughness).add(turns), 0, 1);
+    material.clearcoatRoughnessNode = clamp(materialClearcoatRoughness.add(turns), 0, 1);
+  }
   if (surf.clearcoat) material.clearcoatNode = surf.clearcoat;
   if (surf.specular) material.specularIntensityNode = surf.specular;
   material.emissiveNode = glow;
@@ -408,6 +439,7 @@ export function createBlockMaterial(buffer: InstancedInterleavedBuffer, preset: 
     dropDuration,
     glowScale,
     surface: preset.surface,
+    grid,
     collapseAt,
     collapseSpin,
     lit: litBase,

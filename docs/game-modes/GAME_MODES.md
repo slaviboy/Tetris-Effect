@@ -1,6 +1,6 @@
 # Game modes: how they are built and how to add one
 
-There are 41 modes, and players can make their own. All of them run in one engine. This guide says where everything is,
+There are 43 modes, and players can make their own. All of them run in one engine. This guide says where everything is,
 what to do for a new mode, a new modifier or a new power-up, and what must not change any more.
 What was asked for and decided is in [PLAN.md](PLAN.md).
 
@@ -25,6 +25,7 @@ Three things hold for all of it:
 | What | Where |
 |---|---|
 | The list of modes, variant ids, score tables | `src/game/modes/modes.ts`; the entries in `classicModes.ts` and `specialModes.ts` |
+| Hexagons and Triangles (section 9) | the modes in `src/game/modes/shapeModes.ts`, their cells and pieces in `src/game/grid/` |
 | Settings of a mode (length, speed, power-ups, controls) | `src/game/modes/options.ts` |
 | Modifiers: their numbers, their words, their code | `src/game/mods/config.ts`, `catalog.ts`, `modifiers/*.ts` |
 | What runs them, and the switches they turn | `src/game/mods/runtime.ts`, `modifier.ts` (`ModFlags`, `ModStatus`) |
@@ -145,3 +146,45 @@ points (`record.ts`), the achievements (a number and the value that has to be re
 achievement therefore needs no code during a game, and one that is added later is earned at once by whoever has already
 done it. Worlds, modes and block designs that a game needs are never locked; only the extras in `extras.ts` are earned,
 and *Settings → Interface* opens those as well.
+
+## 9. Blocks that are not squares
+
+*Hexagons* and *Triangles* are the plain rules with other cells. `RuleConfig.grid` names them; a mode without it has
+squares and runs the same code as before.
+
+**The world has to be ready for them.** A mode with such cells is offered only in worlds whose `stage.json` lists the
+shape under `blocks.shapes`. At the moment that is Frozen Kingdom alone: the owner wanted to try both modes in one level
+before the others get them. Another level needs nothing but that line and a look at it:
+
+```sh
+node scripts/view-world.ts <world> night day --mode hexagons
+node scripts/view-world.ts <world> night day --mode triangles
+```
+
+With two or more such worlds the page before the game offers the choice by itself. A replay is otherwise seen in the world
+that is there; if that one does not have the shape, the world it was played in comes up for it.
+
+**How the cells lie** (`src/game/grid/lattice.ts`). Both shapes share one lattice whose columns are upright. So pieces fall
+straight down, and the rows above a cleared one come down by exactly one, as in any well. A row goes across all columns in a
+zigzag. Hexagons lie flat side up, one in each column of a row, every other column half a cell higher. Triangles stand on
+their side edges, ▷ and ◁, two in each column of a row; the board counts them one by one, so a well of 8 columns has
+`boardWidth` 16. `columnsOf` gives the columns where a width is meant.
+
+**What is different is asked from the grid** (`grid.ts`): the cells of a piece, what has to be free below it and beside it,
+where it may end up when it turns. Everything else (clears, points, hold, levels, replays) does not know which cells it is
+about. Four things to keep in mind:
+
+- A piece turns by 60°, so `Rotation` goes up to 5. `grid.turns` says how many turns there are.
+- The cells of a piece depend on its column, since every other one stands half a row higher. Never keep them for another `x`.
+- On the way to the side a piece takes the step along the row if that is free, and the one round the corner if not. A
+  triangle that falls or moves passes through others: `below` and `aside` name those as well.
+- Modifiers were written for squares. None is put together with the new cells, and the workshop does not offer them.
+
+**Pieces** are in `latticePieces.ts`, one for each of the seven letters, because colours, queue and hold go by those: three
+or four hexagons, or three to six triangles. Four rows can clear at once with hexagons, three with triangles.
+
+**How they are drawn.** `src/rendering/materials/blockShape.ts` is the outline of a block. The surfaces measure from it how
+far a point is from the edge, so all designs and colours go for every shape, and there is no design that exists for one
+shape only. `src/rendering/board/prism.ts` makes the bodies, `outlines.ts` the edge of the well, its lines and the outline of
+the landing place, and `CELL_HEIGHT` says how high a cell is beside a square one. For squares all of it gives what was there
+before. The built-in player for these wells is `src/game/ai/latticeBot.ts`.

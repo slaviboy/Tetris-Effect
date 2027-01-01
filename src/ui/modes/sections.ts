@@ -51,7 +51,7 @@ export function lastKey(s: Pick<Settings, 'setup' | 'creator'>): string {
 }
 
 /** The modes that stand on the page Play of the classic menus. All others are behind its last entry, "Modes". */
-export const PLAY_LIST: readonly ModeId[] = ['marathon', 'sprint', 'ultra', 'zen', 'practice'];
+export const PLAY_LIST: readonly ModeId[] = ['marathon', 'sprint', 'ultra', 'zen', 'practice', 'hexagons', 'triangles'];
 
 /** The other modes for the classic menus, section by section; the ones for today come after the ones that are always there. */
 export function otherModes(sections: readonly Section[]): readonly Section[] {

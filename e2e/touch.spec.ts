@@ -198,6 +198,38 @@ test.describe('a phone held upright', () => {
     await expect(page.getByTestId('main-menu')).toBeVisible();
   });
 
+  for (const [mode, columns, perColumn] of [['hexagons', 11, 1], ['triangles', 8, 2]] as const) {
+    test(`${mode}: a piece goes with the finger from column to column, and a tap turns it by a sixth`, async ({ page }) => {
+      await openWithAFinger(page);
+      await play(page, mode);
+      const hand = await Hand.of(page);
+      const r = await well(page);
+      expect(r.x, 'the whole well is on the screen').toBeGreaterThanOrEqual(0);
+      expect(r.x + r.w).toBeLessThanOrEqual(PHONE.width);
+      const middle: Point = { x: r.x + r.w / 2, y: r.y + r.h * 0.55 };
+      const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => Math.floor(c.x / ${perColumn})))`);
+      await hand.down(middle);
+      await hand.move({ x: 8, y: middle.y }, 12, 16);
+      await expect.poll(() => across('min')).toBe(0);
+      await hand.move({ x: PHONE.width - 4, y: middle.y + 6 }, 20, 16);
+      await expect.poll(() => across('max')).toBe(columns - 1);
+      await hand.up();
+      // A column of the well for each column of the finger's way; the first step comes sooner, after six tenths of one.
+      const at = await across('max');
+      const column = Math.min(42, Math.max(24, r.w / columns));
+      await hand.down(middle);
+      await hand.move({ x: middle.x - column * 2.9, y: middle.y }, 12, 16);
+      await hand.up();
+      await expect.poll(() => across('max')).toBe(at - 3);
+      const turn = await rotation(page);
+      await page.touchscreen.tap(r.x + r.w * 0.8, middle.y);
+      await expect.poll(() => rotation(page)).toBe((turn + 1) % 6);
+      expect(await pieces(page), 'nothing was dropped').toBe(0);
+      await autoplay(page, 14);
+      await page.screenshot({ path: `test-results/modes/${mode}-phone.png` });
+    });
+  }
+
   test('buttons for the thumbs: chosen in the settings, pressed, held and slid across', async ({ page }) => {
     await openWithAFinger(page);
     await page.getByTestId('menu-settings').tap();

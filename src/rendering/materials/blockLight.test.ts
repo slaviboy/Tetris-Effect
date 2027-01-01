@@ -70,4 +70,14 @@ describe('blocks that hold light', () => {
       handle.material.dispose();
     }
   });
+
+  it('builds every surface for hexagons and triangles as well', () => {
+    for (const grid of ['hexagon', 'triangle'] as const) {
+      for (const id of Object.keys(BLOCK_PRESETS)) {
+        const handle = createBlockMaterial(buffer(), resolveBlockPreset(id), grid);
+        expect([handle.grid, handle.surface], id).toEqual([grid, resolveBlockPreset(id).surface]);
+        handle.material.dispose();
+      }
+    }
+  });
 });

@@ -10,6 +10,12 @@ export type V3 = Node<'vec3'>;
 export interface SurfaceInputs {
   /** Position in the block's own geometry space (about ±0.47). */
   readonly p: V3;
+  /** Coordinates on the face this point belongs to, whatever the shape of the block (`faceUV` for a cube). */
+  readonly faceAt: V2;
+  /** Distance from the border of that face (`borderDistance` for a cube). */
+  readonly border: F;
+  /** The size of a pixel on the block: lines thinner than that dim instead of breaking up (`fineLine`). */
+  readonly pixel: F;
   /** Position in the well: it runs on from block to block, for patterns that do as well. */
   readonly at: V3;
   /** Stable per-cell offset (different blocks get different patterns). */

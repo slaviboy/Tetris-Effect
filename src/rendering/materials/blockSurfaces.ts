@@ -7,7 +7,6 @@ import {
   float,
   floor,
   fract,
-  fwidth,
   length,
   max,
   min,
@@ -25,7 +24,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { EARNED_SURFACES, type EarnedSurface } from './earnedSurfaces';
-import { LUMA, borderDistance, cast, faceUV, fineLine, type F, type SurfaceInputs, type SurfaceOutputs, type V3 } from './surfaceKit';
+import { HALF, LUMA, cast, fineLine, type F, type SurfaceInputs, type SurfaceOutputs, type V3 } from './surfaceKit';
 
 /**
  * Procedural block surfaces for stage block themes. Every surface keeps the piece colour as its
@@ -57,8 +56,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const ring = fract(r.mul(3.1));
       const rings = smoothstep(0.0, 0.18, ring).mul(smoothstep(1.0, 0.55, ring));
       const fibre = mx_noise_float(q.mul(vec3(2.5, 46, 46))).mul(0.5).add(0.5);
-      const front = max(abs(p.x), abs(p.y));
-      const groove = smoothstep(0.012, 0.0, abs(front.sub(0.355))).mul(step(0.43, abs(p.z)));
+      const groove = smoothstep(0.012, 0.0, abs(i.border.sub(HALF - 0.355))).mul(step(0.43, abs(p.z)));
       // Knots: a few darker swirls per block.
       const knot = smoothstep(0.85, 1.0, mx_worley_noise_float(q.mul(vec3(1.2, 2.4, 2.4)))).mul(0.35);
       const tone = mix(float(0.42), float(1.18), rings.mul(0.6).add(fibre.mul(0.4))).mul(float(1).sub(knot));
@@ -154,7 +152,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     }
     case 'lumen': {
       // Dark smoked tile with one crisp lit line inset around every face, like a lit glass edge.
-      const d = borderDistance(p);
+      const d = i.border;
       const line = smoothstep(0.026, 0.01, abs(d.sub(0.06)));
       const fill = smoothstep(0.08, 0.22, d).mul(ndv.pow(2)).mul(0.06);
       const albedo = base.mul(0.05).add(0.004);
@@ -175,7 +173,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     }
     case 'ingot': {
       // Polished, anodised metal in the piece colour: a brushed grain and an engraved inset panel.
-      const d = borderDistance(p);
+      const d = i.border;
       const groove = smoothstep(0.012, 0.0, abs(d.sub(0.085)));
       const brushed = mx_noise_float(q.mul(vec3(2.5, 90, 90))).mul(0.5).add(0.5);
       const metal = mix(base, vec3(dot(base, LUMA)), 0.15).mul(0.92).add(0.05);
@@ -203,7 +201,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     }
     case 'rosette': {
       // Lacquered tile with a gilded eight-petal rosette pressed into each face.
-      const uv = faceUV(p);
+      const uv = i.faceAt;
       const r = length(uv);
       const ang = atan(uv.y, uv.x);
       const edgeR = float(0.24).add(cos(ang.mul(8)).mul(0.045));
@@ -232,7 +230,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const warm = mix(base, vec3(1, 0.8, 0.55), 0.35);
       const albedo = mix(base.mul(0.62).add(0.05), vec3(0.08, 0.05, 0.03), rib).mul(mix(float(1), float(0.6), edge));
       // Lit from a flame inside: brightest in the middle of each face, dim towards the frame.
-      const centre = smoothstep(0.03, 0.32, borderDistance(p));
+      const centre = smoothstep(0.03, 0.32, i.border);
       const light = ndv.pow(2).mul(centre).mul(float(0.36).add(music.mul(0.08))).mul(float(0.82).add(fibres.mul(0.18))).mul(rib.oneMinus());
       return { albedo: cast<V3>(albedo), emissive: cast<V3>(warm.mul(light)), roughness: cast<F>(float(0.88)) };
     }
@@ -258,7 +256,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // lit line just inside every edge. Dense enough that the seven colours stay apart.
       const drift = vec3(time.mul(0.021), time.mul(0.034), time.mul(-0.017));
       const mist = mx_fractal_noise_float(q.mul(1.7).add(drift), 3, 2, 0.5).mul(0.5).add(0.5);
-      const d = borderDistance(p);
+      const d = i.border;
       const core = smoothstep(0.03, 0.3, d);
       const tint = mix(vec3(dot(base, LUMA)), base, 0.9);
       const smoke = vec3(0.03, 0.036, 0.046);
@@ -273,8 +271,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // mottling and fine fibrous grain, a carved inset border around each face with a thin gold
       // inlay in the groove, small stepped-fret notches at the corners, a faint translucent inner
       // light and fine pitting. The colour stays saturated so the seven pieces read apart.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const cloud = mx_fractal_noise_float(q.mul(2.4), 4, 2, 0.55).mul(0.5).add(0.5);
       const fibre = mx_noise_float(q.mul(vec3(26, 7, 26))).mul(0.5).add(0.5);
       const pits = smoothstep(0.8, 1.0, mx_worley_noise_float(q.mul(9.0))).mul(0.35);
@@ -294,8 +292,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // fly-cut tool arcs and a brushed grain, bright bare-metal chamfers, an engraved groove with a
       // fine red-lit line, a small indicator lamp in one corner and the odd fine scratch. Dark
       // metal, but the colour stays saturated so the seven pieces read apart.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const arcs = sin(length(uv.sub(0.95)).mul(330)).mul(0.5).add(0.5);
       const brushed = mx_noise_float(q.mul(vec3(2.2, 70, 70))).mul(0.5).add(0.5);
       const scratch = smoothstep(0.86, 0.95, mx_noise_float(q.mul(vec3(36, 2.5, 36)).add(seed.mul(3.3)))).mul(0.6);
@@ -316,8 +314,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // Frontier timber (The Last Frontier): weathered oak planks painted in the piece colour, two
       // boards per face with a seam, open grain and the odd knot, paint worn back to bare wood on
       // the arrises, forged-iron corner straps with brass rivet heads. No glow: lit like the town.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const board = fract(uv.y.mul(2.13).add(0.5));
       const seam = smoothstep(0.04, 0.0, min(board, float(1).sub(board)));
       const grain = mx_noise_float(q.mul(vec3(3, 3, 3)).add(vec3(uv.x.mul(1.5), uv.y.mul(38), 0))).mul(0.5).add(0.5);
@@ -343,8 +341,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // charge filaments far inside it (a slow, steady glow, never a flicker), a fine silver bevel
       // on every edge and beads of rain standing on the faces. The colour stays saturated and the
       // glow low, so the seven pieces read as solid, distinct cubes in the dark.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const depth = mx_fractal_noise_float(q.mul(1.9), 3, 2, 0.5).mul(0.5).add(0.5);
       const graphite = vec3(0.022, 0.025, 0.03);
       const crystal = mix(graphite, base.mul(0.84), float(0.8).add(depth.mul(0.16)));
@@ -371,9 +369,9 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // and a polygonal capture spiral, inlaid with silver-violet silk that catches the light as a
       // sheen (lit, barely self-lit). Each block turns its web and a few threads are broken. The
       // threads are filtered to the pixel size, so at a distance the web softens, never shimmers.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
-      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const uv = i.faceAt;
+      const d = i.border;
+      const px = i.pixel;
       const h1 = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
       const h2 = fract(sin(dot(cell, vec3(39.346, 11.135, 83.155))).mul(24634.6345));
       const qc = p.add(cell.mul(7.31));
@@ -441,9 +439,9 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // further in, as if a smaller cube sat inside; the face is lighter towards the top and deep
       // at the bottom, and a soft sheen crosses it slowly. The glow sits on the lines, so the body
       // stays a solid, saturated colour.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
-      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const uv = i.faceAt;
+      const d = i.border;
+      const px = i.pixel;
       const outer = fineLine(abs(d.sub(0.05)), 0.012, px);
       const inner = fineLine(abs(d.sub(0.17)), 0.006, px);
       const well = smoothstep(0.17, 0.3, d);
@@ -467,9 +465,9 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       // whole face glows, paler towards the middle; the light then drains back to the rim. A
       // landing nearby lends it light for a moment, and the piece that landed goes past full: its
       // faces turn towards white at the top of the swell.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
-      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const uv = i.faceAt;
+      const d = i.border;
+      const px = i.pixel;
       const band = smoothstep(0.17, 0.015, d);
       const line = fineLine(abs(d.sub(0.05)), 0.012, px);
       const bevel = fineLine(abs(d.sub(0.165)), 0.009, px);
@@ -515,7 +513,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'hologram': {
       // A projected block: dark glass carrying fine scan lines that drift upward, a lit frame, a
       // band of interference rolling through now and then and a faint shimmer with the music.
-      const d = borderDistance(p);
+      const d = i.border;
       const scan = sin(p.y.mul(150).sub(time.mul(5))).mul(0.5).add(0.5);
       const roll = smoothstep(0.92, 1.0, sin(p.y.mul(2.4).sub(time.mul(0.9)).add(seed.y.mul(1.7))).mul(0.5).add(0.5));
       const frame = smoothstep(0.03, 0.012, abs(d.sub(0.045)));
@@ -530,7 +528,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'gemcut': {
       // A cut gem: each face is a table surrounded by eight crown facets, every facet catching the
       // light at its own angle, with hairline bright facet edges and the odd glint that travels.
-      const uv = faceUV(p);
+      const uv = i.faceAt;
       const r = length(uv);
       const ang = atan(uv.y, uv.x);
       const sector = floor(ang.div(Math.PI / 4).add(8.5));
@@ -552,7 +550,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const warp = vec3(mx_noise_float(q.mul(1.6).add(vec3(0, time.mul(0.12), 0))), mx_noise_float(q.mul(1.6).add(vec3(7.1, 0, time.mul(0.1)))), mx_noise_float(q.mul(1.6).add(vec3(time.mul(0.09), 3.3, 0))));
       const field = mx_noise_float(q.mul(2.6).add(warp.mul(1.4)));
       const filament = smoothstep(0.16, 0.0, abs(field)).add(smoothstep(0.09, 0.0, abs(field.sub(0.32))).mul(0.6));
-      const depth = smoothstep(0.0, 0.25, borderDistance(p));
+      const depth = smoothstep(0.0, 0.25, i.border);
       const hot = mix(base, vec3(1, 1, 1), 0.12);
       const albedo = base.mul(0.24).add(0.006);
       const emissive = hot.mul(filament.mul(depth).mul(float(0.5).add(music.mul(0.35)))).add(base.mul(ndv.pow(2).mul(0.06)));
@@ -561,9 +559,9 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'enamel': {
       // An enamel badge: glossy fired enamel in the piece colour inside a raised, polished gold
       // rim, with a second fine gold wire set in from it and a small four-point star in one corner.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
-      const px = max(max(fwidth(uv.x), fwidth(uv.y)), float(1e-4));
+      const uv = i.faceAt;
+      const d = i.border;
+      const px = i.pixel;
       const rim = smoothstep(0.075, 0.06, d);
       const wire = fineLine(abs(d.sub(0.13)), 0.008, px);
       const sp = uv.sub(vec2(0.24, 0.24));
@@ -578,8 +576,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'circuit': {
       // A circuit board: dark laminate with right-angled copper traces and solder pads in the piece
       // colour; pulses of light run along the traces, quicker with the music.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const g = uv.mul(7);
       const cellId = floor(g);
       const f = fract(g).sub(0.5);
@@ -602,7 +600,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     }
     case 'honeycomb': {
       // Honeycomb glass: hexagonal cells, each a slightly different depth of colour, with lit walls.
-      const uv = faceUV(p).mul(8.5);
+      const uv = i.faceAt.mul(8.5);
       const r3 = 1.7320508;
       const a1 = vec2(fract(uv.x.div(r3)).sub(0.5).mul(r3), fract(uv.y).sub(0.5));
       const a2 = vec2(fract(uv.x.div(r3).add(0.5)).sub(0.5).mul(r3), fract(uv.y.add(0.5)).sub(0.5));
@@ -612,7 +610,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const wallDist = float(0.5).sub(max(abs(hx.y), abs(hx.x).mul(0.8660254).add(abs(hx.y).mul(0.5))));
       const wall = smoothstep(0.07, 0.02, wallDist);
       const tone = fract(sin(dot(vec3(id.x, id.y, seed.x.add(seed.y.mul(5)).add(seed.z.mul(11))), vec3(12.9898, 78.233, 37.719))).mul(43758.5453));
-      const inside = smoothstep(0.02, 0.07, borderDistance(p));
+      const inside = smoothstep(0.02, 0.07, i.border);
       const albedo = base.mul(mix(float(0.36), float(0.8), tone)).mul(float(1).sub(wall.mul(0.35)));
       const emissive = mix(base, vec3(1, 0.92, 0.7), 0.25).mul(wall.mul(inside).mul(float(0.3).add(music.mul(0.15)))).add(base.mul(ndv.pow(2.5).mul(tone).mul(0.08)));
       return { albedo: cast<V3>(albedo), emissive: cast<V3>(emissive), roughness: cast<F>(mix(float(0.08), float(0.3), wall)) };
@@ -620,7 +618,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'pixel': {
       // Pixel art: each face is a six-by-six tile drawn in flat steps, lit from the top left and
       // shaded to the bottom right, with one bright corner pixel. No glow: flat, crisp colour.
-      const uv = faceUV(p);
+      const uv = i.faceAt;
       const n = 6;
       const g = floor(uv.add(0.47).div(0.94).mul(n).clamp(0, n - 0.001));
       const fx = g.x;
@@ -638,8 +636,8 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'carbon': {
       // Carbon fibre: a two-by-two twill weave under a coloured clear coat, each tow catching the
       // light along its own direction, with a fine pinstripe in the piece colour inside the edge.
-      const uv = faceUV(p);
-      const d = borderDistance(p);
+      const uv = i.faceAt;
+      const d = i.border;
       const g = uv.mul(15);
       const cx = floor(g.x);
       const cy = floor(g.y);
@@ -662,7 +660,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
       const lead = smoothstep(0.07, 0.03, cells.y.sub(cells.x));
       const pane = mx_cell_noise_float(floor(q.mul(4.2).add(mx_noise_float(q.mul(4.2)).mul(0.3))));
       const ripple = mx_noise_float(q.mul(18)).mul(0.5).add(0.5);
-      const frame = smoothstep(0.035, 0.015, borderDistance(p));
+      const frame = smoothstep(0.035, 0.015, i.border);
       const tint = mix(base, vec3(dot(base, vec3(0.4, 0.2, 0.4)), dot(base, vec3(0.3, 0.5, 0.2)), dot(base, vec3(0.2, 0.3, 0.6))), pane.mul(0.3));
       const glass = tint.mul(mix(float(0.5), float(0.95), pane)).mul(float(0.9).add(ripple.mul(0.14)));
       const dark = max(lead, frame);
@@ -687,7 +685,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     }
     case 'mosaic': {
       // Mosaic: small glazed tiles set in pale grout, no two quite the same shade, some set a little askew.
-      const uv = faceUV(p);
+      const uv = i.faceAt;
       const n = 5;
       const g = uv.add(0.47).div(0.94).mul(n);
       const cellId = floor(g);
@@ -704,7 +702,7 @@ export function buildSurface(kind: BlockSurface, i: SurfaceInputs): SurfaceOutpu
     case 'ink': {
       // Ink on paper: warm handmade paper with one loaded brush stroke of the piece colour swept
       // across each face, dry and streaked where the brush ran out, and a small vermilion seal.
-      const uv = faceUV(p);
+      const uv = i.faceAt;
       const fibres = mx_noise_float(q.mul(vec3(34, 9, 34))).mul(0.5).add(0.5);
       const bend = mx_noise_float(vec3(uv.x.mul(2.2), seed.x.mul(3.3), seed.y.mul(1.7))).mul(0.12);
       const across = uv.y.sub(uv.x.mul(0.22)).sub(bend);

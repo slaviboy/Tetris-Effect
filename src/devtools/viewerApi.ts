@@ -31,6 +31,8 @@ export interface CloseUp {
 export interface Viewer {
   /** Another game: a mode as it is played, with the bot at the keys, one piece every `pace` seconds. */
   mode(id: string, variantId: string | undefined, seed: number, pace: number, progress: number): void;
+  /** The well and the pieces of a mode for the shots that are no game: hexagons and triangles. */
+  well(id: string): void;
   /**
    * Plays on until an event of this type (and, for modifiers, bonuses and abilities, of this id) was
    * just drawn. False when `seconds` of the game went by without one.

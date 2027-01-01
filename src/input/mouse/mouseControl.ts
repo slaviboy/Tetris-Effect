@@ -1,6 +1,8 @@
 import type { GameAction } from '../../game/core/types';
+import { gridOf, type Grid } from '../../game/grid/grid';
+import { columnsOf } from '../../game/grid/lattice';
 import type { PieceType, Rotation } from '../../game/pieces/pieces';
-import { shapeCells, type PieceSize } from '../../game/pieces/shapes';
+import type { PieceSize } from '../../game/pieces/shapes';
 
 export interface MousePiece {
   readonly type: PieceType;
@@ -10,15 +12,16 @@ export interface MousePiece {
 }
 
 /**
- * Signed number of one-cell shifts that centres `piece` under a fractional board column
- * (0 = left wall, `columns` = right wall), clamped so the piece stays inside the walls.
+ * Signed number of one-column shifts that centres `piece` under a fractional board column
+ * (0 = left wall, the number of columns = right wall), clamped so the piece stays inside the walls
+ * of a well that is `wellWidth` cells wide.
  */
-export function shiftToward(column: number, piece: MousePiece, columns = 10): number {
-  const xs = shapeCells(piece.type, piece.rotation, piece.size).map((c) => c.x);
+export function shiftToward(column: number, piece: MousePiece, wellWidth = 10, grid: Grid = gridOf('square')): number {
+  const xs = grid.cells(piece.type, piece.rotation, piece.size, piece.x).map((c) => Math.floor(c.x / grid.perColumn));
   const min = Math.min(...xs);
   const width = Math.max(...xs) - min + 1;
-  const left = Math.max(0, Math.min(columns - width, Math.round(column - width / 2)));
-  return left - (piece.x + min);
+  const left = Math.max(0, Math.min(columnsOf(grid.kind, wellWidth) - width, Math.round(column - width / 2)));
+  return left - (piece.x / grid.perColumn + min);
 }
 
 export interface MouseControlHost {
@@ -29,8 +32,8 @@ export interface MouseControlHost {
    * where the well is seen in a mirror or upside down.
    */
   columnAt(clientX: number, clientY: number): number | null;
-  /** The falling piece, a value that changes with each new piece, and how wide the well is. */
-  piece(): { piece: MousePiece; serial: number; columns: number } | null;
+  /** The falling piece, a value that changes with each new piece, how many cells wide the well is and what they are. */
+  piece(): { piece: MousePiece; serial: number; width: number; grid: Grid } | null;
   /** True while inputs are queued but not yet simulated (the piece position is stale). */
   pending(): boolean;
   send(action: GameAction, time: number): void;
@@ -78,7 +81,7 @@ export class MouseControl {
     if (!this.enabled || !this.steering || !this.hasPointer || !this.host.playing() || this.host.pending()) return;
     const current = this.host.piece();
     if (!current) return;
-    const { piece, serial, columns } = current;
+    const { piece, serial, width, grid } = current;
     // Re-aim only when the pointer moved or the piece changed (new piece, rotation, hold), so a
     // blocked shift is not retried every frame.
     const key = `${serial}:${piece.type}:${piece.rotation}:${piece.size ?? ''}`;
@@ -87,7 +90,7 @@ export class MouseControl {
     if (column === null) return;
     this.moved = false;
     this.lastKey = key;
-    const n = shiftToward(column, piece, columns);
+    const n = shiftToward(column, piece, width, grid);
     const action: GameAction = n < 0 ? 'nudgeLeft' : 'nudgeRight';
     for (let i = 0; i < Math.abs(n); i++) this.host.send(action, time);
   }

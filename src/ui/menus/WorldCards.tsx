@@ -1,13 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useProgress } from '../../app/progressStore';
-import { discoverStages, type StageInfo } from '../../stages/registry';
+import type { StageInfo } from '../../stages/registry';
 import type { StageProgress } from '../../storage/repositories';
 import { formatScore } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
 import { hoverFocus, restFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
 import { KeyCap } from './MenuScreen';
-import { StageArt, orderedStages, useWorldChoice } from './StageSelect';
+import { StageArt, useWorldChoice } from './StageSelect';
 import { usePicture } from './WorldBackdrop';
 import { Icon, REST_MS, bring, toneOf, useOverflow, useRested, useTabInView } from './cards';
 import { anyOther, groupsOf, type WorldGroup } from './themes';
@@ -91,10 +91,10 @@ function About(props: { info: StageInfo; record: StageProgress | undefined }): R
  */
 export function WorldCards(): ReactNode {
   const progress = useProgress((s) => s.progress);
-  const { selected, focus, look, choose, cancel } = useWorldChoice();
+  const { worlds: there, broken, selected, focus, look, choose, cancel } = useWorldChoice();
   const { confirm, back } = useConfirmBackLabels();
   const keys = useTabLabels();
-  const worlds = [...orderedStages(), ...discoverStages().filter((s) => !s.available)];
+  const worlds = [...there, ...broken];
   const groups = groupsOf(worlds);
   const [tab, setTab] = useState(() => (groups.find((g) => g.id === lastTab)?.worlds.some((w) => w.id === selected) ? lastTab : 'all'));
   const at = Math.max(0, groups.findIndex((g) => g.id === tab));

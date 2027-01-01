@@ -2,6 +2,7 @@ import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { blastDelay, FREE_FALL } from '../../config/timing';
 import type { Engine } from '../../game/core/engine';
 import type { ActivePiece, CellPos, GameEvent, GoneCell } from '../../game/core/types';
+import { CELL_HEIGHT, COLUMN, cornersOf, middleOf, outlineOf, pivotOf, pointsRight, type LatticeKind, type Point } from '../../game/grid/lattice';
 import { MARK } from '../../game/mods/config';
 import { noFlags, type LiveFlags } from '../../game/mods/modifier';
 import { REVERSED_WINDOW } from '../../game/mods/modifiers/pieces';
@@ -9,7 +10,9 @@ import { PIECE_TYPES, type PieceType } from '../../game/pieces/pieces';
 import { shapeCells } from '../../game/pieces/shapes';
 import { CellTimes } from '../../rendering/board/cellTimes';
 import { Glide } from '../../rendering/board/glide';
-import { MAX_ROWS, WellMotion, type Well } from '../../rendering/board/well';
+import { along, edgesOf, rounded, type Line } from '../../rendering/board/outlines';
+import { MAX_ROWS, WellMotion, wellBox, type Well } from '../../rendering/board/well';
+import { blockPath } from '../blockPath';
 
 /**
  * Draws a game small, on a canvas, for the menus: the same rules and the same events as in the big
@@ -41,6 +44,7 @@ interface Ghost extends CellPos {
   readonly white: number;
 }
 
+/** In blocks from the middle of the well, y upwards. */
 interface Dust {
   x: number;
   y: number;
@@ -59,6 +63,14 @@ interface Trail {
   readonly at: number;
 }
 
+/** A well of hexagons or triangles without its blocks: what is behind them, the lines between the cells, and the frame. */
+interface LatticePlate {
+  readonly key: string;
+  readonly ground: Path2D;
+  readonly lines: Path2D;
+  readonly frame: Path2D;
+}
+
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 const css = (c: Rgb, a = 1): string => `rgba(${c.map((v) => Math.round(Math.min(255, Math.max(0, v)))).join(',')},${a})`;
 const mix = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
@@ -67,9 +79,22 @@ const WHITE_RGB: Rgb = [255, 255, 255];
 const clamp = (v: number): number => Math.min(1, Math.max(0, v));
 const out = (k: number): number => 1 - (1 - k) ** 3;
 
+/** A line as a path, `distance` outside what it goes around and y downwards. */
+function pathOf(line: Line, distance: number): Path2D {
+  const path = new Path2D();
+  for (const p of line.points) {
+    const { x, y } = along(p, distance);
+    path.lineTo(x, -y);
+  }
+  if (line.closed) path.closePath();
+  return path;
+}
+
 export class WellPainter {
   private readonly times = new CellTimes();
-  private well: Well = { cols: 10, rows: 20, mirrored: false };
+  private well: Well = { cols: 10, rows: 20, mirrored: false, grid: 'square' };
+  /** The size of the well in blocks: the width of a square one is the unit, whatever its cells are. */
+  private box = wellBox(this.well);
   private readonly motion = new WellMotion(
     () => this.well,
     (to) => {
@@ -79,6 +104,7 @@ export class WellPainter {
   private readonly colors = new Map<number, Rgb>();
   private readonly sprites = new Map<string, HTMLCanvasElement>();
   private spriteSize = 0;
+  private latticePlate: LatticePlate | null = null;
   private ghosts: Ghost[] = [];
   private dust: Dust[] = [];
   private trails: Trail[] = [];
@@ -98,8 +124,10 @@ export class WellPainter {
 
   /** A game that has been going on for a while: `events` is everything that happened in it. */
   open(engine: Engine, events: readonly GameEvent[]): void {
-    const { board, mods } = engine;
-    this.well = { cols: board.width, rows: board.visibleRows, mirrored: false };
+    const { board, grid, mods } = engine;
+    if (grid.kind !== this.well.grid) this.sprites.clear();
+    this.well = { cols: board.width, rows: board.visibleRows, mirrored: false, grid: grid.kind };
+    this.box = wellBox(this.well);
     this.times.reset(board.width);
     this.ghosts = [];
     this.dust = [];
@@ -158,11 +186,12 @@ export class WellPainter {
   private spray(cells: readonly (CellPos & { readonly cell?: number })[], at: number, count: number, tint?: Rgb): void {
     for (const c of cells) {
       const color = tint ?? this.colorOf(c.cell ?? 8);
+      const middle = this.place(c.x, c.y);
       for (let i = 0; i < count && this.dust.length < MOST_DUST; i++) {
         this.dust.push({
-          x: c.x + Math.random(),
-          y: c.y + Math.random(),
-          vx: (Math.random() - 0.5) * 5 + (c.x - this.well.cols / 2) * 0.35,
+          x: middle.x + Math.random() - 0.5,
+          y: middle.y + Math.random() - 0.5,
+          vx: (Math.random() - 0.5) * 5 + middle.x * 0.35,
           vy: (Math.random() - 0.3) * 5,
           color: Math.random() < 0.4 ? WHITE_RGB : mix(color, WHITE_RGB, 0.25),
           size: 0.05 + Math.random() * 0.09,
@@ -184,15 +213,15 @@ export class WellPainter {
     const live = mods?.live ?? NO_FLAGS;
     const turning = live.turnMs > 0;
     this.motion.update(now, dt, mods?.turned ?? false, turning, mods?.angle ?? 0);
-    const { cols, rows } = this.well;
+    const { box } = this;
 
-    const size = Math.floor(Math.min((height * 0.97) / rows, (width * 0.94) / cols, height * 0.0655));
+    const size = Math.floor(Math.min((height * 0.97) / box.height, (width * 0.94) / box.width, height * 0.0655));
     if (size !== this.spriteSize) {
       this.sprites.clear();
       this.spriteSize = size;
     }
     // A well that turns stays in the picture with all of its corners.
-    const [hw, hh] = [(cols * size) / 2 + size * 0.2, (rows * size) / 2 + size * 0.2];
+    const [hw, hh] = [(box.width * size) / 2 + size * 0.2, (box.height * size) / 2 + size * 0.2];
     const [cos, sin] = [Math.abs(Math.cos(this.motion.z)), Math.abs(Math.sin(this.motion.z))];
     const corner = Math.hypot(hw, hh);
     const fit = turning ? Math.min(1, width / 2 / corner, height / 2 / corner) : Math.min(1, width / 2 / (cos * hw + sin * hh), height / 2 / (sin * hw + cos * hh));
@@ -207,7 +236,7 @@ export class WellPainter {
     this.plate(ctx, size);
     ctx.save();
     ctx.beginPath();
-    ctx.rect((-cols * size) / 2, (-rows * size) / 2 - size * 3, cols * size, rows * size + size * 3);
+    ctx.rect((-box.width * size) / 2, (-box.height * size) / 2 - size * 3, box.width * size, box.height * size + size * 3);
     ctx.clip();
     this.stack(ctx, engine, live, size, now);
     for (const p of [engine.companion, engine.active]) if (p && !engine.isOver) this.piece(ctx, engine, p, live, size, now, dt);
@@ -217,19 +246,53 @@ export class WellPainter {
     this.motes(ctx, size, now, dt);
   }
 
-  /** The left edge of a column and the upper edge of a row, from the middle of the well. */
+  /** The middle of a cell in blocks from the middle of the well, y upwards, as if there were no mirror. */
+  private place(x: number, y: number): Point {
+    const { grid } = this.well;
+    const p = middleOf(grid, x, y);
+    return { x: p.x * CELL_HEIGHT[grid] - this.box.width / 2, y: p.y * CELL_HEIGHT[grid] - this.box.height / 2 };
+  }
+
+  /** The middle of a cell on the canvas, from the middle of the well. */
   private at(x: number, y: number, size: number): readonly [number, number] {
-    const { cols, rows, mirrored } = this.well;
-    return [((mirrored ? cols - 1 - x : x) - cols / 2) * size, (rows / 2 - 1 - y) * size];
+    const p = this.place(x, y);
+    return [(this.well.mirrored ? -p.x : p.x) * size, -p.y * size];
+  }
+
+  /** Whether the block of a cell points to the left. */
+  private isLeft(x: number): boolean {
+    return this.well.grid === 'triangle' && pointsRight(x) === this.well.mirrored;
+  }
+
+  /** The outline of a block around the middle of its cell. */
+  private shape(left: boolean, inset: number, radius: number): Path2D {
+    const { grid } = this.well;
+    const size = this.spriteSize;
+    if (grid !== 'square') return new Path2D(blockPath(grid, left ? 1 : 0, size * CELL_HEIGHT[grid], inset, radius));
+    const path = new Path2D();
+    path.roundRect(inset - size / 2, inset - size / 2, size - inset * 2, size - inset * 2, radius);
+    return path;
   }
 
   private plate(ctx: CanvasRenderingContext2D, size: number): void {
-    const { cols, rows } = this.well;
+    const { cols, rows, grid } = this.well;
     const [w, h] = [cols * size, rows * size];
+    const t = Math.max(2, size * 0.14);
+    const accent = typeof this.accent === 'string' ? this.accent : css(this.accent);
     ctx.fillStyle = `rgba(${NIGHT}, 0.8)`;
-    ctx.fillRect(-w / 2, -h / 2, w, h);
     ctx.strokeStyle = 'rgba(238, 240, 255, 0.055)';
     ctx.lineWidth = Math.max(1, size * 0.03);
+    if (grid !== 'square') {
+      const { ground, lines, frame } = this.latticeOf(grid, size, t);
+      ctx.fill(ground);
+      ctx.stroke(lines);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = t;
+      ctx.lineJoin = 'round';
+      ctx.stroke(frame);
+      return;
+    }
+    ctx.fillRect(-w / 2, -h / 2, w, h);
     ctx.beginPath();
     for (let x = 1; x < cols; x++) {
       ctx.moveTo(-w / 2 + x * size, -h / 2);
@@ -241,78 +304,114 @@ export class WellPainter {
     }
     ctx.stroke();
     // Two walls and a floor, open at the top.
-    const t = Math.max(2, size * 0.14);
-    ctx.fillStyle = typeof this.accent === 'string' ? this.accent : css(this.accent);
+    ctx.fillStyle = accent;
     ctx.fillRect(-w / 2 - t, -h / 2, t, h + t);
     ctx.fillRect(w / 2, -h / 2, t, h + t);
     ctx.fillRect(-w / 2, h / 2, w, t);
   }
 
-  /** A block as it looks at rest or full of light, drawn once and used many times. */
-  private sprite(color: Rgb, lit: boolean, round: boolean): HTMLCanvasElement {
+  /** What stands still in a well of another shape, worked out once: its edges follow the cells. */
+  private latticeOf(grid: LatticeKind, size: number, thick: number): LatticePlate {
+    const { cols, rows, mirrored } = this.well;
+    const key = [grid, size, cols, rows, mirrored].join();
+    if (this.latticePlate?.key === key) return this.latticePlate;
+    const { box } = this;
+    const cell = CELL_HEIGHT[grid] * size;
+    const put = (p: Point): Point => ({ x: (p.x * CELL_HEIGHT[grid] - box.width / 2) * size, y: (p.y * CELL_HEIGHT[grid] - box.height / 2) * size });
+    const { wall, top } = outlineOf(grid, cols, rows);
+    const ground = pathOf({ points: [...wall, ...top].map((p) => ({ ...put(p), outX: 0, outY: 0 })), closed: true }, 0);
+    const lines = new Path2D();
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const middle = put(middleOf(grid, x, y));
+        const corners = cornersOf(grid, x).map((c) => [middle.x + c.x * cell, -middle.y - c.y * cell] as const);
+        // Half of a cell's sides are enough: the others belong to its neighbours.
+        if (grid === 'triangle' && !pointsRight(x)) continue;
+        const half = grid === 'triangle' ? corners.length : corners.length / 2;
+        for (let k = 0; k <= half; k++) {
+          const [cx, cy] = corners[k % corners.length] as readonly [number, number];
+          if (k === 0) lines.moveTo(cx, cy);
+          else lines.lineTo(cx, cy);
+        }
+      }
+    }
+    const frame = pathOf(rounded(wall.map(put), cell * 0.12, false), thick / 2);
+    const turned = (path: Path2D): Path2D => {
+      if (!mirrored) return path;
+      const other = new Path2D();
+      other.addPath(path, new DOMMatrix([-1, 0, 0, 1, 0, 0]));
+      return other;
+    };
+    this.latticePlate = { key, ground: turned(ground), lines: turned(lines), frame: turned(frame) };
+    return this.latticePlate;
+  }
+
+  /** A block as it looks at rest or full of light, drawn once around its middle and used many times. */
+  private sprite(color: Rgb, lit: boolean, round: boolean, left = false): HTMLCanvasElement {
     const size = this.spriteSize;
-    const key = `${color.join()}${lit}${round}`;
+    const { grid } = this.well;
+    const key = `${color.join()}${lit}${round}${left}`;
     let canvas = this.sprites.get(key);
     if (canvas) return canvas;
     canvas = document.createElement('canvas');
-    canvas.width = canvas.height = Math.max(1, size);
+    // A hexagon is wider than it is high, and a triangle has its middle near one side.
+    const cell = size * CELL_HEIGHT[grid];
+    const side = Math.max(1, grid === 'square' ? size : 2 * Math.ceil(cell * 0.6));
+    canvas.width = canvas.height = side;
     this.sprites.set(key, canvas);
     const g = canvas.getContext('2d');
     if (!g) return canvas;
+    g.translate(side / 2, side / 2);
     const gap = size * 0.035;
     const r = size * (round ? 0.34 : 0.16);
-    const shape = (inset: number): void => {
-      g.beginPath();
-      g.roundRect(inset, inset, size - inset * 2, size - inset * 2, Math.max(0, r - inset * 0.6));
-    };
-    const body = g.createLinearGradient(0, 0, 0, size);
+    const shape = (inset: number): Path2D => this.shape(left, inset, Math.max(0, r - inset * 0.6));
+    const body = g.createLinearGradient(0, -cell / 2, 0, cell / 2);
     body.addColorStop(0, css(lit ? mix(color, WHITE_RGB, 0.3) : dim(color, 0.62)));
     body.addColorStop(1, css(dim(color, lit ? 0.86 : 0.3)));
-    shape(gap);
+    const whole = shape(gap);
     g.fillStyle = body;
-    g.fill();
-    const heart = g.createRadialGradient(size / 2, size * 0.6, 0, size / 2, size * 0.6, size * 0.52);
+    g.fill(whole);
+    const heart = g.createRadialGradient(0, size * 0.1, 0, 0, size * 0.1, size * 0.52);
     heart.addColorStop(0, css(lit ? mix(color, WHITE_RGB, 0.55) : color, lit ? 0.9 : 0.5));
     heart.addColorStop(1, css(color, 0));
     g.fillStyle = heart;
-    g.fill();
-    const rim = g.createLinearGradient(0, 0, 0, size);
+    g.fill(whole);
+    const rim = g.createLinearGradient(0, -cell / 2, 0, cell / 2);
     rim.addColorStop(0, css(mix(color, WHITE_RGB, lit ? 0.85 : 0.42)));
     rim.addColorStop(1, css(lit ? mix(color, WHITE_RGB, 0.35) : dim(color, 0.8)));
     g.strokeStyle = rim;
     g.lineWidth = Math.max(1, size * 0.075);
-    shape(gap + g.lineWidth / 2);
-    g.stroke();
+    g.stroke(shape(gap + g.lineWidth / 2));
     if (round) {
       // Something wet catches the light.
       g.fillStyle = 'rgba(255, 255, 255, 0.5)';
       g.beginPath();
-      g.ellipse(size * 0.36, size * 0.27, size * 0.13, size * 0.07, -0.5, 0, Math.PI * 2);
+      g.ellipse(-size * 0.14, -size * 0.23, size * 0.13, size * 0.07, -0.5, 0, Math.PI * 2);
       g.fill();
     }
     return canvas;
   }
 
-  /** One block, `light` full of light, squashed by `squash` (jelly). */
-  private block(ctx: CanvasRenderingContext2D, px: number, py: number, color: Rgb, light: number, alpha: number, round: boolean, squash = 0): void {
+  /** One block with its middle at (px, py), `light` full of light, squashed by `squash` (jelly). */
+  private block(ctx: CanvasRenderingContext2D, left: boolean, px: number, py: number, color: Rgb, light: number, alpha: number, round: boolean, squash = 0): void {
     if (alpha <= 0.01) return;
-    const size = this.spriteSize;
-    const [w, h] = [size * (1 + squash * 0.6), size * (1 - squash)];
-    const [x, y] = [px - (w - size) / 2, py + (size - h)];
+    const dark = this.sprite(color, false, round, left);
+    const side = dark.width;
+    const [w, h] = [side * (1 + squash * 0.6), side * (1 - squash)];
+    const [x, y] = [px - w / 2, py + side / 2 - h];
     ctx.globalAlpha = alpha;
-    ctx.drawImage(this.sprite(color, false, round), x, y, w, h);
+    ctx.drawImage(dark, x, y, w, h);
     if (light > 0.01) {
       ctx.globalAlpha = alpha * Math.min(1, light);
-      ctx.drawImage(this.sprite(color, true, round), x, y, w, h);
+      ctx.drawImage(this.sprite(color, true, round, left), x, y, w, h);
     }
     ctx.globalAlpha = 1;
   }
 
   /** What is special about a block, as a sign on its face. */
-  private mark(ctx: CanvasRenderingContext2D, px: number, py: number, id: number, now: number, alpha = 1): void {
+  private mark(ctx: CanvasRenderingContext2D, cx: number, cy: number, id: number, now: number, alpha = 1): void {
     if (id === MARK.none || alpha <= 0.01) return;
     const s = this.spriteSize;
-    const [cx, cy] = [px + s / 2, py + s / 2];
     const beat = 0.75 + 0.25 * Math.sin(now * 7 + cx * 0.05);
     ctx.save();
     ctx.globalAlpha = alpha;
@@ -372,7 +471,8 @@ export class WellPainter {
   private stack(ctx: CanvasRenderingContext2D, engine: Engine, live: LiveFlags, size: number, now: number): void {
     const { board } = engine;
     const { times } = this;
-    const { cols, mirrored } = this.well;
+    const { cols, grid, mirrored } = this.well;
+    const cellHigh = size * CELL_HEIGHT[grid];
     const fade = live.fadeMs / 1000;
     const since = now - this.clearedAt;
     const glimpse = fade > 0 ? clamp(since / 0.1) * clamp((1.3 - since) / 0.7) : 0;
@@ -396,26 +496,27 @@ export class WellPainter {
         const alpha = fade > 0 ? Math.max(clamp((fade + 0.5 - landed) / 0.5), glimpse) : 1;
         const squash = live.jelly ? 0.3 * Math.exp(-6 * landed) * Math.cos(24 * landed) + 0.09 * Math.exp(-4 * since) * Math.sin(20 * since + x + y * 0.7) : 0;
         const [px, py] = this.at(x, y, size);
-        this.block(ctx, px + side * size, py - up * size, this.colorOf(cell), light, alpha * over, live.jelly, squash);
-        this.mark(ctx, px + side * size, py - up * size, board.markAt(x, y), now, alpha * over);
+        this.block(ctx, this.isLeft(x), px + side * size, py - up * cellHigh, this.colorOf(cell), light, alpha * over, live.jelly, squash);
+        this.mark(ctx, px + side * size, py - up * cellHigh, board.markAt(x, y), now, alpha * over);
       }
     }
     // Blocks that are on their way out stand where they were.
     this.ghosts = this.ghosts.filter((g) => now < g.at + g.hold + GONE);
     for (const g of this.ghosts) {
       const [px, py] = this.at(g.x, g.y, size);
+      const left = this.isLeft(g.x);
       if (now < g.at) {
-        this.block(ctx, px, py, g.color, 0, 1, live.jelly);
+        this.block(ctx, left, px, py, g.color, 0, 1, live.jelly);
         continue;
       }
       const k = clamp((now - g.at - g.hold) / GONE);
       ctx.globalAlpha = (1 - k) * g.white;
       ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.roundRect(px + size * 0.04, py + size * 0.04, size * 0.92, size * 0.92, size * (live.jelly ? 0.3 : 0.14));
-      ctx.fill();
+      ctx.translate(px, py);
+      ctx.fill(this.shape(left, size * 0.04, size * (live.jelly ? 0.3 : 0.14)));
+      ctx.translate(-px, -py);
       ctx.globalAlpha = 1;
-      if (g.white < 1) this.block(ctx, px, py, g.color, 0, (1 - k) * (1 - g.white), live.jelly);
+      if (g.white < 1) this.block(ctx, left, px, py, g.color, 0, (1 - k) * (1 - g.white), live.jelly);
     }
   }
 
@@ -430,38 +531,57 @@ export class WellPainter {
     let [dx, dy] = [0, 0];
     if (steered) {
       const { lag } = this;
-      if (lag.piece !== p) Object.assign(lag, { piece: p, x: p.x, y: p.y, dx: 0, dy: 0 });
+      const at = this.whereabouts(p);
+      if (lag.piece !== p) Object.assign(lag, { piece: p, x: at.x, y: at.y, dx: 0, dy: 0 });
       // It glides from cell to cell instead of jumping.
-      lag.dx = Math.max(-2, Math.min(2, lag.dx + lag.x - p.x)) * Math.exp(-dt / 0.035);
-      lag.dy = live.hover ? 0 : Math.max(-2, Math.min(2, lag.dy + lag.y - p.y)) * Math.exp(-dt / 0.045);
-      lag.x = p.x;
-      lag.y = p.y;
+      lag.dx = Math.max(-2, Math.min(2, lag.dx + lag.x - at.x)) * Math.exp(-dt / 0.035);
+      lag.dy = live.hover ? 0 : Math.max(-2, Math.min(2, lag.dy + lag.y - at.y)) * Math.exp(-dt / 0.045);
+      lag.x = at.x;
+      lag.y = at.y;
       dx = lag.dx * (this.well.mirrored ? -1 : 1);
-      dy = lag.dy + this.glide.update(engine, live.hover, dt) + (live.hover ? 0.09 * Math.sin(now * 3.2) : 0);
+      dy = lag.dy + this.glide.update(engine, live.hover, dt) * CELL_HEIGHT[this.well.grid] + (live.hover ? 0.09 * Math.sin(now * 3.2) : 0);
     }
     const marked = engine.mods?.markedCell(p);
     for (const c of cells) {
       const [px, py] = this.at(c.x, c.y, size);
-      this.block(ctx, px + dx * size, py - dy * size, color, steered ? 0.42 : 0.1, 1, live.jelly);
+      this.block(ctx, this.isLeft(c.x), px + dx * size, py - dy * size, color, steered ? 0.42 : 0.1, 1, live.jelly);
       if (marked && marked.x === c.x && marked.y === c.y) this.mark(ctx, px + dx * size, py - dy * size, p.mark?.id ?? 0, now);
     }
+  }
+
+  /** Where a piece is, in blocks: the point it turns about. */
+  private whereabouts(p: ActivePiece): Point {
+    const { grid } = this.well;
+    if (grid === 'square') return p;
+    const [a, b] = pivotOf(grid, p.x, p.y);
+    return { x: (b / 3) * COLUMN * CELL_HEIGHT[grid], y: (a / 3 + b / 6) * CELL_HEIGHT[grid] };
   }
 
   /** The line round a set of cells. */
   private outline(ctx: CanvasRenderingContext2D, cells: readonly CellPos[], size: number, color: Rgb, alpha: number): void {
     const has = (x: number, y: number): boolean => cells.some((c) => c.x === x && c.y === y);
-    const flip = this.well.mirrored ? -1 : 1;
+    const { grid, mirrored } = this.well;
+    const flip = mirrored ? -1 : 1;
     ctx.strokeStyle = css(color, alpha);
     ctx.lineWidth = Math.max(1, size * 0.08);
     ctx.lineCap = 'round';
     const i = ctx.lineWidth / 2 + size * 0.03;
+    if (grid !== 'square') {
+      const place = (x: number, y: number): Point => {
+        const [px, py] = this.at(x, y, size);
+        return { x: px, y: -py };
+      };
+      for (const edge of edgesOf(grid, cells, place, size * CELL_HEIGHT[grid], mirrored)) ctx.stroke(pathOf(rounded(edge, size * 0.14, true), -i));
+      return;
+    }
     const line = (x0: number, y0: number, x1: number, y1: number): void => {
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
     };
     ctx.beginPath();
     for (const c of cells) {
-      const [x, y] = this.at(c.x, c.y, size);
+      const [mx, my] = this.at(c.x, c.y, size);
+      const [x, y] = [mx - size / 2, my - size / 2];
       const [left, right, up, down] = [has(c.x - flip, c.y), has(c.x + flip, c.y), has(c.x, c.y + 1), has(c.x, c.y - 1)];
       const [x0, x1, y0, y1] = [x + (left ? 0 : i), x + size - (right ? 0 : i), y + (up ? 0 : i), y + size - (down ? 0 : i)];
       if (!up) line(x0, y + i, x1, y + i);
@@ -475,17 +595,35 @@ export class WellPainter {
   /** Trails of hard drops, places to clear, rows that are about to push up. */
   private lights(ctx: CanvasRenderingContext2D, engine: Engine, size: number, now: number): void {
     this.trails = this.trails.filter((t) => now - t.at < 0.24);
+    const { grid } = this.well;
+    const cell = size * CELL_HEIGHT[grid];
+    // Two triangles share a column.
+    const columnOf = (c: CellPos): number => (grid === 'triangle' ? Math.floor(c.x / 2) : c.x);
+    const wide = (grid === 'square' ? 1 : COLUMN) * cell;
     for (const t of this.trails) {
       const k = 1 - (now - t.at) / 0.24;
-      for (const x of new Set(t.cells.map((c) => c.x))) {
-        const top = Math.max(...t.cells.filter((c) => c.x === x).map((c) => c.y));
-        const [px, py] = this.at(x, top, size);
-        const length = Math.min(t.rows, 11) * size;
+      for (const column of new Set(t.cells.map(columnOf))) {
+        const ways = t.cells.filter((c) => columnOf(c) === column).map((c) => [c, ...this.at(c.x, c.y, size)] as const);
+        const [top, x, y] = ways.reduce((a, b) => (b[2] < a[2] ? b : a));
+        const py = y - cell / 2;
+        const length = Math.min(t.rows, 11) * cell;
         const g = ctx.createLinearGradient(0, py - length, 0, py);
         g.addColorStop(0, css(t.color, 0));
         g.addColorStop(1, css(mix(t.color, WHITE_RGB, 0.3), 0.34 * k));
         ctx.fillStyle = g;
-        ctx.fillRect(px + size * 0.06, py - length, size * 0.88, length);
+        if (grid !== 'triangle') {
+          ctx.fillRect(x - wide * 0.44, py - length, wide * 0.88, length);
+          continue;
+        }
+        // A triangle slopes up to the wall it has on one side of the column, and its middle is nearer to that.
+        const out = this.isLeft(top.x) ? 1 : -1;
+        const px = x - (out * wide) / 6;
+        ctx.beginPath();
+        ctx.moveTo(px - out * wide * 0.44, py - length);
+        ctx.lineTo(px + out * wide * 0.44, py - length);
+        ctx.lineTo(px + out * wide * 0.44, py + cell * 0.03);
+        ctx.lineTo(px - out * wide * 0.44, py + cell * 0.47);
+        ctx.fill();
       }
     }
     const { mods } = engine;
@@ -493,38 +631,38 @@ export class WellPainter {
     const pulse = 0.7 + 0.3 * Math.sin(now * 5);
     for (const g of mods.glow) {
       if (g.hit) continue;
-      const [px, py] = this.at(g.x, g.y, size);
+      const [mx, my] = this.at(g.x, g.y, size);
+      const [px, py] = [mx - size / 2, my - size / 2];
       ctx.fillStyle = `rgba(255, 200, 92, ${0.24 * pulse})`;
       ctx.strokeStyle = `rgba(255, 224, 150, ${0.95 * pulse})`;
       ctx.lineWidth = size * 0.11;
       ctx.fillRect(px, py, size, size);
       ctx.strokeRect(px + size * 0.08, py + size * 0.08, size * 0.84, size * 0.84);
     }
-    const waiting = Math.min(this.well.rows, mods.pendingRows);
+    const waiting = Math.min(this.well.rows, mods.pendingRows) * CELL_HEIGHT[grid];
     if (waiting > 0) {
       ctx.fillStyle = `rgba(255, 94, 135, ${pulse})`;
-      ctx.fillRect((-this.well.cols * size) / 2, (this.well.rows / 2 - waiting) * size, size * 0.2, waiting * size);
+      ctx.fillRect((-this.box.width * size) / 2, (this.box.height / 2 - waiting) * size, size * 0.2, waiting * size);
     }
   }
 
   /** Dark but for a light that goes with the falling piece, and a moment after a clear. */
   private night(ctx: CanvasRenderingContext2D, engine: Engine, radius: number, size: number, now: number): void {
-    const { cols, rows } = this.well;
+    const { width, height } = this.box;
     const p = engine.active;
-    const cells = p ? engine.cellsOf(p) : [];
-    const [x, y] = cells.length > 0 ? this.at(cells.reduce((n, c) => n + c.x, 0) / cells.length, cells.reduce((n, c) => n + c.y, 0) / cells.length, size) : [0, -rows * size];
+    const middles = (p ? engine.cellsOf(p) : []).map((c) => this.at(c.x, c.y, size));
+    const [cx, cy] = middles.length > 0 ? [middles.reduce((n, m) => n + m[0], 0) / middles.length, middles.reduce((n, m) => n + m[1], 0) / middles.length] : [0, -height * size];
     const since = now - this.clearedAt;
     const reveal = since < 0 ? 0 : clamp(since / 0.12) * clamp((1.3 - since) / 0.7) * 0.9;
-    const [cx, cy] = [x + size / 2, y + size / 2];
     const g = ctx.createRadialGradient(cx, cy, radius * size * 0.5, cx, cy, radius * size * 1.15);
     g.addColorStop(0, `rgba(${NIGHT}, 0)`);
     g.addColorStop(1, `rgba(${NIGHT}, ${0.97 * (1 - reveal)})`);
     ctx.fillStyle = g;
-    ctx.fillRect((-cols * size) / 2, (-rows * size) / 2 - size * 3, cols * size, (rows + 3) * size);
+    ctx.fillRect((-width * size) / 2, (-height * size) / 2 - size * 3, width * size, (height + 3) * size);
   }
 
   private motes(ctx: CanvasRenderingContext2D, size: number, now: number, dt: number): void {
-    const { cols, rows, mirrored } = this.well;
+    const flip = this.well.mirrored ? -1 : 1;
     this.dust = this.dust.filter((d) => now < d.at + d.life);
     ctx.globalCompositeOperation = 'lighter';
     for (const d of this.dust) {
@@ -536,7 +674,7 @@ export class WellPainter {
       d.y += d.vy * dt;
       ctx.fillStyle = css(d.color, 0.95 * (1 - (now - d.at) / d.life));
       const s = d.size * size * 2;
-      ctx.fillRect(((mirrored ? cols - d.x : d.x) - cols / 2) * size - s / 2, (rows / 2 - d.y) * size - s / 2, s, s);
+      ctx.fillRect(d.x * flip * size - s / 2, -d.y * size - s / 2, s, s);
     }
     ctx.globalCompositeOperation = 'source-over';
   }

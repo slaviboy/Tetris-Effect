@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
+import { boxOf, CELL_HEIGHT, middleOf, type GridKind, type LatticeKind } from '../../game/grid/lattice';
 import type { ModeDefinition } from '../../game/modes/modes';
 import type { ModId } from '../../game/mods/config';
+import { blockPath } from '../blockPath';
 import { emblemOfMod, emblemsOf, TONES, type EmblemData } from './emblems';
 
 const CELL = 10;
@@ -8,6 +10,8 @@ const GAP = 0.7;
 /** Room between the signs of a mode that has several, and above one whose stroke stands out over its blocks. */
 const BETWEEN = 16;
 const LIFT = 15;
+/** How high a block is. */
+const heightOfBlock = (grid: GridKind): number => CELL * CELL_HEIGHT[grid];
 
 function Block(props: { letter: string; x: number; y: number }): ReactNode {
   const { letter, x, y } = props;
@@ -19,8 +23,21 @@ function Block(props: { letter: string; x: number; y: number }): ReactNode {
   return <rect {...at(GAP)} rx={round ? 4 : 1.7} fill={TONES[round ? (letter === 'R' ? 'b' : 'a') : letter] ?? TONES.a} />;
 }
 
-const widthOf = (data: EmblemData): number => Math.max(...data.rows.map((r) => r.length)) * CELL;
-const heightOf = (data: EmblemData): number => data.rows.length * CELL;
+/** A hexagon or a triangle; `x` counts as in a well, `y` the rows from the floor up. */
+function LatticeBlock(props: { grid: LatticeKind; letter: string; x: number; y: number; height: number }): ReactNode {
+  const { grid, letter, x, y } = props;
+  const size = heightOfBlock(grid);
+  const at = middleOf(grid, x, y);
+  return <path d={blockPath(grid, x, size, GAP, 1.7)} transform={`translate(${at.x * size} ${props.height - at.y * size})`} fill={TONES[letter] ?? TONES.a} />;
+}
+
+const boxOfSign = (data: EmblemData): { readonly width: number; readonly height: number } => {
+  const grid: GridKind = data.grid ?? 'square';
+  const { width, height } = boxOf(grid, Math.max(...data.rows.map((r) => r.length)), data.rows.length);
+  return { width: width * heightOfBlock(grid), height: height * heightOfBlock(grid) };
+};
+const widthOf = (data: EmblemData): number => boxOfSign(data).width;
+const heightOf = (data: EmblemData): number => boxOfSign(data).height;
 const liftOf = (data: EmblemData): number => (data.stroke?.includes('V-') ? LIFT : 0);
 
 /** One or more signs in a row, each in the middle of the height. */
@@ -33,7 +50,13 @@ function Signs(props: { signs: readonly EmblemData[] }): ReactNode {
     <svg className="mode-emblem" viewBox={`0 0 ${width} ${height}`} aria-hidden>
       {signs.map((data, n) => (
         <g key={n} transform={`translate(${starts[n]} ${(height - heightOf(data) - liftOf(data)) / 2 + liftOf(data)})`}>
-          {data.rows.flatMap((row, y) => [...row].map((letter, x) => (letter === '.' ? null : <Block key={`${x},${y}`} letter={letter} x={x} y={y} />)))}
+          {data.rows.flatMap((row, y) =>
+            [...row].map((letter, x) => {
+              if (letter === '.') return null;
+              const key = `${x},${y}`;
+              return data.grid ? <LatticeBlock key={key} grid={data.grid} letter={letter} x={x} y={data.rows.length - 1 - y} height={heightOf(data)} /> : <Block key={key} letter={letter} x={x} y={y} />;
+            }),
+          )}
           {data.stroke ? <path d={data.stroke} transform={`scale(${CELL})`} fill="none" stroke="#ffffff" strokeWidth={0.26} strokeLinecap="round" strokeLinejoin="round" /> : null}
         </g>
       ))}

@@ -2628,8 +2628,12 @@ kbd {
   font-size: 14px;
 }
 
+.setup-world.is-only {
+  cursor: default;
+}
+
 .setup-world:focus .setup-world-art,
-.setup-world:hover .setup-world-art {
+.setup-world:not(.is-only):hover .setup-world-art {
   border-color: var(--starlight);
 }
 

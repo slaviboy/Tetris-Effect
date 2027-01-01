@@ -1,6 +1,7 @@
 import { Color, DoubleSide, MeshBasicNodeMaterial, MeshStandardNodeMaterial, Vector2, Vector3, type InstancedBufferAttribute, type Node, type UniformNode } from 'three/webgpu';
 import {
   abs,
+  attribute,
   clamp,
   dot,
   exp,
@@ -27,10 +28,14 @@ import {
   vec3,
   vec4,
 } from 'three/tsl';
+import { COLUMN, HEX_SIDE, type GridKind, type LatticeKind } from '../../game/grid/lattice';
 import { frameUniforms, noBloom, type ColorUniform, type FloatUniform } from '../shaders/uniforms';
 
 /** Half size of the ghost's unit box. */
 const GHOST_HALF = 0.5;
+/** Thickness of the ghost's line in a cell, and how much larger than its cell the box is drawn, so that the lines of neighbours join. */
+const GHOST_LINE = 0.075;
+export const GHOST_SCALE = 1.06;
 
 /**
  * Depth-only pre-pass for the ghost, so the translucent ghost colours only its front-most surface;
@@ -68,7 +73,7 @@ export function createGhostMaterial(mask: InstancedBufferAttribute): { material:
   const q = abs(p.xy.sub(lo.add(hi).mul(0.5))).sub(hi.sub(lo).mul(0.5).sub(radius));
   // Signed distance to the rounded silhouette: negative inside it.
   const sd = length(max(q, 0)).add(min(max(q.x, q.y), 0)).sub(radius);
-  const width = 0.075;
+  const width = GHOST_LINE;
   const line = smoothstep(-width - 0.014, -width + 0.004, sd).mul(smoothstep(0.004, -0.012, sd));
   // A faint glow inside the line, so it reads as light and not as a drawn frame.
   const glow = smoothstep(-0.36, -width, sd).mul(smoothstep(0.004, -0.012, sd)).mul(0.1);
@@ -83,20 +88,49 @@ export function createGhostMaterial(mask: InstancedBufferAttribute): { material:
   return { material, color, opacity };
 }
 
+/** How far outside the edge of its cells the outer border of a ghost's line runs. */
+export const GHOST_OUT = (GHOST_SCALE - 1) / 2;
+/** How far inwards the glow of a band reaches: not as far as in a square, so that it does not meet itself in a narrow corner. */
+const BAND_GLOW = 0.24;
+export const GHOST_IN = BAND_GLOW * GHOST_SCALE - GHOST_OUT;
+
+/**
+ * The same line around a piece of hexagons or triangles: a band that follows its outline (`Band`),
+ * with the same thickness, softness and light as around squares.
+ */
+export function createGhostBandMaterial(color: ColorUniform, opacity: FloatUniform): MeshBasicNodeMaterial {
+  const across = attribute<'vec2'>('across', 'vec2');
+  // As if the cells were drawn enlarged, like the boxes of the squares.
+  const sd = across.x.sub(GHOST_OUT).div(GHOST_SCALE);
+  const line = smoothstep(-GHOST_LINE - 0.014, -GHOST_LINE + 0.004, sd).mul(smoothstep(0.004, -0.012, sd));
+  const glow = smoothstep(-BAND_GLOW, -GHOST_LINE, sd).mul(smoothstep(0.004, -0.012, sd)).mul(0.1);
+  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))), 0, 1).mul(across.y);
+  const material = new MeshBasicNodeMaterial();
+  material.colorNode = vec4(mix(color, vec3(1, 1, 1), 0.82).mul(1.25), alpha as unknown as Node<'float'>);
+  material.transparent = true;
+  material.depthWrite = false;
+  // In a well that has turned over it is seen from behind.
+  material.side = DoubleSide;
+  noBloom(material);
+  return material;
+}
+
 export interface PlateUniforms {
   readonly tint: ColorUniform;
   readonly accent: ColorUniform;
   readonly grid: FloatUniform;
   readonly opacity: FloatUniform;
-  /** Columns and rows of the grid. */
+  /** Columns and rows of the grid; for a lattice the size of the box around it, in cells that are one high. */
   readonly cells: UniformNode<'vec2', Vector2>;
   /** Time stands still: rime creeps in from the walls (0..1). */
   readonly frost: FloatUniform;
 }
 
-/** Back plate of the well: dark glass with a fine grid, danger tint and beat shimmer along the floor. */
-export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: PlateUniforms } {
-  const u: PlateUniforms = {
+/** Half the thickness of a line of the plate's grid, where it has run out. */
+const GRID_LINE = 0.035;
+
+export function plateUniforms(): PlateUniforms {
+  return {
     tint: uniform(new Vector3(0.006, 0.006, 0.018)),
     accent: uniform(new Vector3(0.45, 0.55, 1)),
     grid: uniform(1),
@@ -105,12 +139,33 @@ export function createPlateMaterial(): { material: MeshBasicNodeMaterial; u: Pla
     cells: uniform(new Vector2(10, 20)),
     frost: uniform(0),
   };
+}
+
+/** How far a point of the plate is from the nearest edge of a cell of a lattice, in cells. `st` counts from the lower left of the box around the well. */
+function latticeEdge(grid: LatticeKind, st: Node<'vec2'>): Node<'float'> {
+  if (grid === 'hexagon') {
+    // Hexagons stand in two sets, every other column half a cell higher: the nearer middle is that of this one.
+    const from = (x: number, y: number): Node<'vec2'> => mod(st.sub(vec2(x, y)).add(vec2(COLUMN, 0.5)), vec2(COLUMN * 2, 1)).sub(vec2(COLUMN, 0.5)) as unknown as Node<'vec2'>;
+    const [a, b] = [from(HEX_SIDE, 0.5), from(HEX_SIDE + COLUMN, 1)];
+    const at = abs(mix(b, a, step(dot(a, a), dot(b, b))));
+    return float(0.5).sub(max(at.y, at.x.mul(COLUMN).add(at.y.mul(0.5)))) as unknown as Node<'float'>;
+  }
+  // Three sets of straight lines: upright ones, and two that lean.
+  const line = (v: Node<'float'>): Node<'float'> => abs(fract(v.add(0.5)).sub(0.5)).mul(COLUMN) as unknown as Node<'float'>;
+  const across = st.x.mul(0.5 / COLUMN);
+  const up = st.y.sub(0.5);
+  return min(line(st.x.div(COLUMN) as unknown as Node<'float'>), min(line(up.add(across) as unknown as Node<'float'>), line(up.sub(across) as unknown as Node<'float'>))) as unknown as Node<'float'>;
+}
+
+/** Back plate of the well: dark glass with a fine grid, danger tint and beat shimmer along the floor. */
+export function createPlateMaterial(u: PlateUniforms = plateUniforms(), grid: GridKind = 'square'): { material: MeshBasicNodeMaterial; u: PlateUniforms } {
   const st = uv().mul(u.cells);
   const cell = fract(st);
-  const lineW = 0.035;
+  const lineW = GRID_LINE;
   const gx = smoothstep(lineW, 0, min(cell.x, cell.x.oneMinus()));
   const gy = smoothstep(lineW, 0, min(cell.y, cell.y.oneMinus()));
-  const gridLine = max(gx, gy).mul(u.grid);
+  const edges = grid === 'square' ? max(gx, gy) : smoothstep(lineW, 0, latticeEdge(grid, st as unknown as Node<'vec2'>));
+  const gridLine = edges.mul(u.grid);
   const vy = uv().y;
   const floorGlow = exp(vy.mul(-9)).mul(0.35);
   const danger = frameUniforms.danger.mul(smoothstep(0.55, 1, vy)).mul(0.5);

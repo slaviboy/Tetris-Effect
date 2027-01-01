@@ -1,7 +1,9 @@
+import { gridOf } from '../grid/grid';
 import { mergeMods } from '../mods/config';
 import { makeRules, type RuleConfig } from '../rules/rules';
 import { CLASSIC_MODES } from './classicModes';
 import type { ModeChoice, ModeOption } from './options';
+import { SHAPE_MODES } from './shapeModes';
 import { SPECIAL_MODES } from './specialModes';
 import type { ModeCategory, ModeDefinition, ModeId, ModeVariant } from './types';
 
@@ -10,7 +12,7 @@ export type { MadeModeId, ModeCategory, ModeDefinition, ModeId, ModeLook, ModeVa
 export type { ModeChoice, ModeOption } from './options';
 
 /** Every mode of the game. To add one, add a line of rules to `specialModes.ts` (docs/game-modes/GAME_MODES.md). */
-export const MODES: readonly ModeDefinition[] = [...CLASSIC_MODES, ...SPECIAL_MODES];
+export const MODES: readonly ModeDefinition[] = [...CLASSIC_MODES, ...SHAPE_MODES, ...SPECIAL_MODES];
 
 export const MODE_CATEGORIES: readonly { readonly id: ModeCategory; readonly name: string; readonly text: string }[] = [
   { id: 'classic', name: 'Classic', text: 'The rules you know: endurance, races and scores.' },
@@ -107,8 +109,8 @@ export function usesPower(mode: ModeId | ModeDefinition, variantId: string): boo
 
 /** Seconds a quick and an unhurried player take for a piece. */
 const PACE = [0.9, 2] as const;
-/** Blocks in a piece; tiny ones have one, two or three. */
-const BLOCKS = { normal: 4, giant: 16, tiny: 15 / 7, single: 1 } as const;
+/** Blocks in a piece of another size than usual; tiny ones have one, two or three. */
+const BLOCKS = { giant: 16, tiny: 15 / 7, single: 1 } as const;
 
 /** Minutes a game set up like this takes, from a quick player to an unhurried one; null: as long as it lasts. */
 export function minutesOf(mode: ModeDefinition, variantId: string): readonly [number, number] | null {
@@ -121,7 +123,7 @@ export function minutesOf(mode: ModeDefinition, variantId: string): readonly [nu
     return length && length[1].id !== length[0].standard ? null : mode.minutes;
   }
   const size = rules.mods?.list.find((m) => m.id === 'size');
-  const blocks = BLOCKS[size && 'size' in size && size.size ? size.size : 'normal'];
+  const blocks = size && 'size' in size && size.size ? BLOCKS[size.size] : gridOf(rules.grid).blocks;
   const pieces = goal.kind === 'pieces' ? goal.pieces : (goal.lines * rules.boardWidth) / blocks;
   return [(pieces * PACE[0]) / 60, (pieces * PACE[1]) / 60];
 }

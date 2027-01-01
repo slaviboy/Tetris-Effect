@@ -57,6 +57,16 @@ The modes were played by the built-in player and judged from pictures and film s
 - [ ] **Levels and goals:** a level comes often enough to be pleased about, and the goals of the day are something to look forward to.
 - [ ] **Shake:** explosions and quakes move the picture a little and never hide the well. Settings → Camera switches it off.
 
+## Hexagons and Triangles
+
+In Frozen Kingdom only, until they are approved: **Play → Hexagons** and **Play → Triangles**.
+
+- [ ] **The look:** the blocks are Frozen Kingdom's own in another shape, and the frame belongs to them.
+- [ ] **Reading the well:** it is clear at once where a piece fits, what a row is and how far it is filled.
+- [ ] **Turning and moving:** a sixth of a turn at a time feels natural, and a piece never goes another way than expected.
+- [ ] **How hard they are:** the pieces, the size of the well and the speed make a good game of five to ten minutes.
+- [ ] **Squares:** every other mode, in every level, is exactly as before.
+
 ## Listening
 
 Use headphones first, then speakers. Play each world for several minutes: in menus, quiet early play, then busy play with combos and quads.

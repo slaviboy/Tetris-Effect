@@ -32,6 +32,7 @@
  * there on, and `event --event explosion` a strip from the moment something happens (`--id cross`
  * narrows it down, `--press ability1` presses a key first). A still world is enough for most of it:
  *   ember-core event --mode bomb --event explosion --frames 12 --step 0.04
+ * With `--mode hexagons` or `--mode triangles` every other shot is taken in a well with such blocks.
  *
  * `blocks --blocks kintsugi,knit` photographs block designs, each in a picture of a few settled
  * blocks and one that has just landed, side by side; `--blocks <id>` alone puts a design into any
@@ -210,7 +211,9 @@ try {
   const wear = (design: string): Promise<void> => page.evaluate((d) => (window as unknown as Win).viewer.blocks(d), design);
   if (designs[0]) await wear(designs[0]);
   for (const shot of shots) {
-    if (shot === 'play' || shot === 'film' || shot === 'event') {
+    const played = shot === 'play' || shot === 'film' || shot === 'event';
+    if (flag('mode') && !played) await page.evaluate((m) => (window as unknown as Win).viewer.well(m), flag('mode') as string);
+    if (played) {
       const name = await startMode();
       const seconds = Number(flag('seconds') || 20);
       if (shot === 'event') {
@@ -262,7 +265,9 @@ try {
       await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
     } else if (shot === 'blocks') {
       const frames: string[] = [];
-      await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), { position: triple('at', [-1.15, -7.42, 15]), target: triple('target', [-1.15, -7.42, 0]), fov: Number(flag('fov') || 21) });
+      // Rows of triangles are higher than the others.
+      const [up, fov] = flag('mode') === 'triangles' ? [-6.3, 29] : [-7.42, 21];
+      await page.evaluate((c) => (window as unknown as Win).viewer.camera(c), { position: triple('at', [-1.15, up, 15]), target: triple('target', [-1.15, up, 0]), fov: Number(flag('fov') || fov) });
       for (const design of designs.length > 0 ? designs : ['']) {
         await wear(design);
         await page.evaluate(() => (window as unknown as Win).viewer.sample());

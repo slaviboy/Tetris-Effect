@@ -1,0 +1,108 @@
+import { test, expect, autoplay, chooseMenus, hooks, openMenu, startAndPlay } from './fixtures';
+
+/**
+ * The modes whose blocks are not squares, in the real game. What their rules do is tested without a
+ * browser (src/game/grid); here it is about what everything around a well takes its columns for.
+ */
+const SHAPES = [
+  { mode: 'hexagons', grid: 'hexagon', columns: 11, perColumn: 1 },
+  { mode: 'triangles', grid: 'triangle', columns: 8, perColumn: 2 },
+] as const;
+
+for (const { mode, grid, columns, perColumn } of SHAPES) {
+  test(`${mode}: chosen under Play, steered with the mouse, and seen again in the replay`, async ({ page }) => {
+    await openMenu(page);
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection: (s: string, v: object) => void } }).__GAME__.updateSection('gameplay', { mouseControl: true }));
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId(`mode-${mode}`).click();
+
+    // There is one world with these blocks so far: its card says so, and opens no chooser.
+    await expect(page.getByTestId('setup-world-only')).toContainText(`The only world with ${mode}`);
+    await expect(page.getByTestId('setup-world')).toHaveCount(0);
+    await page.getByTestId('setup-start').click();
+    await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 45_000 }).toBe('running');
+    expect(await hooks<string>(page, 'h.shell.session.engine.grid.kind')).toBe(grid);
+
+    // A piece slides under the pointer, wall to wall, and a right click turns it by a sixth.
+    const r = await hooks<{ x: number; y: number; w: number; h: number }>(page, 'h.shell.renderSystem.boardRect()');
+    const y = r.y + r.h * 0.5;
+    const across = (pick: 'min' | 'max'): Promise<number> => hooks<number>(page, `Math.${pick}(...h.shell.session.engine.activeCells().map((c) => Math.floor(c.x / ${perColumn})))`);
+    await page.mouse.move(r.x + r.w * 0.04, y, { steps: 3 });
+    await expect.poll(() => across('min')).toBe(0);
+    await page.mouse.move(r.x + r.w * 0.96, y, { steps: 3 });
+    await expect.poll(() => across('max')).toBe(columns - 1);
+    await page.mouse.move(r.x + r.w * 0.5, y, { steps: 3 });
+    const turn = await hooks<number>(page, 'h.shell.session.engine.active.rotation');
+    await page.mouse.click(r.x + r.w * 0.5, y, { button: 'right' });
+    await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.active.rotation')).toBe((turn + 1) % 6);
+
+    // Rows clear, and the game that is saved ends as it did.
+    await page.evaluate(() => (window as unknown as { __GAME__: { updateSection: (s: string, v: object) => void } }).__GAME__.updateSection('gameplay', { mouseControl: false }));
+    for (let i = 0; i < 8 && (await hooks<number>(page, 'h.shell.session.engine.lines')) < 3; i++) await autoplay(page, 12);
+    expect(await hooks<number>(page, 'h.shell.session.engine.lines')).toBeGreaterThanOrEqual(3);
+    const end = await page.evaluate(() => {
+      const { engine } = (window as unknown as { __GAME__: { shell: { session: { engine: { complete(): void; stats: { pieces: number }; lines: number; score: number } } } } }).__GAME__.shell.session;
+      engine.complete();
+      return { pieces: engine.stats.pieces, lines: engine.lines, score: engine.score };
+    });
+    await expect(page.getByTestId('results-replay')).toBeVisible();
+    await page.getByTestId('results-replay').click();
+    await expect.poll(() => hooks<number>(page, 'h.shell.replaySession?.positionMs ?? 0')).toBeGreaterThan(300);
+    expect(await hooks<string>(page, 'h.shell.replaySession.engine.grid.kind')).toBe(grid);
+    while ((await hooks<number>(page, 'h.shell.replaySession.durationMs - h.shell.replaySession.positionMs')) > 50) {
+      await page.getByTestId('replay-forward').click();
+    }
+    expect(await hooks<object>(page, '(({ engine: e }) => ({ pieces: e.stats.pieces, lines: e.lines, score: e.score }))(h.shell.replaySession)')).toEqual(end);
+    await page.getByTestId('replay-close').click();
+    await page.getByTestId('results-menu').click();
+
+    // The next game with squares has squares again, in a well of ten columns.
+    await page.getByTestId('menu-play').click();
+    await page.getByTestId('mode-marathon').click();
+    await expect(page.getByTestId('setup-world')).toBeVisible();
+    await page.getByTestId('setup-start').click();
+    await expect.poll(() => hooks<string>(page, 'h.shell.session?.status'), { timeout: 45_000 }).toBe('running');
+    expect(await hooks<string>(page, 'h.shell.session.engine.grid.kind')).toBe('square');
+    await autoplay(page, 6);
+    expect(await hooks<string>(page, 'h.shell.renderSystem.grid')).toBe('square');
+  });
+}
+
+test('a replay from the high scores is seen in a world that has its blocks, and leads back to them', async ({ page }) => {
+  await openMenu(page);
+  await startAndPlay(page, 'hexagons', 8);
+  await page.evaluate(() => (window as unknown as { __GAME__: { shell: { session: { engine: { complete(): void } } } } }).__GAME__.shell.session.engine.complete());
+  await expect(page.getByTestId('results-replay')).toBeVisible();
+
+  // After a fresh start the world chosen for play in general comes up, and it has squares only.
+  await page.waitForTimeout(700);
+  await page.reload();
+  await page.getByTestId('boot-start').click();
+  await page.getByTestId('menu-highscores').click();
+  const scores = page.getByTestId('highscores-screen');
+  await scores.getByRole('button', { name: 'Replay' }).first().click();
+  await expect(page.getByTestId('replay-bar')).toContainText('Hexagons', { timeout: 45_000 });
+  expect(await hooks<string>(page, 'h.shell.replaySession.engine.grid.kind')).toBe('hexagon');
+  expect(await hooks<string>(page, 'h.shell.stageManager.activeId')).toBe('frozen-kingdom');
+  await page.getByTestId('replay-close').click();
+  await expect(scores).toBeVisible();
+});
+
+test('the new menus show both with what they are made of, and name the one world they are in', async ({ page }) => {
+  await openMenu(page);
+  await chooseMenus(page, 'new');
+  await page.getByTestId('menu-play').click();
+  for (const { mode } of SHAPES) {
+    const card = page.getByTestId(`mode-${mode}`);
+    // Hexagons have six corners and triangles three: an arc for each in the outline of every block.
+    const outlines = await card.locator('.mode-emblem path').evaluateAll((all) => all.map((p) => (p.getAttribute('d') ?? '').split('A').length - 1));
+    expect(outlines.length).toBeGreaterThan(8);
+    expect(new Set(outlines)).toEqual(new Set([mode === 'hexagons' ? 6 : 3]));
+    await card.click();
+    await expect(page.getByTestId('mode-setup').locator('h1')).toHaveText(mode, { ignoreCase: true });
+    await expect(page.getByTestId('mode-preview')).toHaveAttribute('data-ready', '');
+    await expect(page.getByTestId('setup-world-only')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(card).toBeVisible();
+  }
+});

@@ -1,9 +1,11 @@
-import { ACESFilmicToneMapping, AgXToneMapping, Group, Matrix4, NeutralToneMapping, PMREMGenerator, Scene, type Object3D, SRGBColorSpace, Vector3, WebGPURenderer } from 'three/webgpu';
+import { ACESFilmicToneMapping, AgXToneMapping, type BufferGeometry, Group, Matrix4, NeutralToneMapping, PMREMGenerator, Scene, type Object3D, SRGBColorSpace, Vector3, WebGPURenderer } from 'three/webgpu';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { Settings } from '../../settings/schema';
 import { reducedMotion } from '../../settings/store';
 import { DEFAULT_PALETTE, paletteFor, type PiecePalette } from '../../config/palette';
 import { BoardView } from '../board/BoardView';
+import type { GridKind } from '../../game/grid/lattice';
+import { createShapeBlock } from '../board/prism';
 import { getWell } from '../board/well';
 import { CameraRig } from '../camera/CameraRig';
 import { DefaultBackdrop } from '../environments/DefaultBackdrop';
@@ -215,8 +217,12 @@ export class RenderSystem implements GameView {
   }
 
   private blockDesign = 'procedural';
+  /** What the blocks of the last game were: squares, hexagons or triangles. */
+  private grid: GridKind = 'square';
+  /** The cube of the current design, and the blocks of other shapes made so far. */
+  private cube: BufferGeometry | null = null;
+  private readonly prisms = new Map<string, BufferGeometry>();
 
-  /** Switches the block geometry to a Blender-authored design (falls back to procedural). */
   /** The active stage's block theme (preset, colours, geometry); combined with settings in applyBlockStyle. */
   private stageBlocks: { preset: BlockMaterialPreset; palette: PiecePalette | null; geometry: string } = { preset: resolveBlockPreset('prism'), palette: null, geometry: 'framed' };
 
@@ -256,17 +262,42 @@ export class RenderSystem implements GameView {
     void this.setBlockDesign(classic ? 'framed' : design ? design.geometry : this.stageBlocks.geometry);
   }
 
+  /** Switches the block geometry to a Blender-authored design (falls back to procedural). */
   async setBlockDesign(id: string): Promise<void> {
     if (id === this.blockDesign) return;
     this.blockDesign = id;
+    if (this.grid !== 'square') this.showBlocks();
     const geometry = proceduralBlock(id) ?? (await loadBlockGeometry(id));
     if (this.blockDesign !== id) {
       geometry?.dispose();
       return;
     }
-    const g = geometry ?? createRoundedBlock();
+    const old = this.cube;
+    this.cube = geometry ?? createRoundedBlock();
+    this.showBlocks();
+    old?.dispose();
+  }
+
+  /** Puts the blocks of the current design on the board, in the shape the game is played with. */
+  private showBlocks(): void {
+    const { grid, blockDesign: design } = this;
+    let g = grid === 'square' ? this.cube : this.prisms.get(`${grid}:${design}`);
+    if (!g) {
+      g = grid === 'square' ? createRoundedBlock() : createShapeBlock(grid, design);
+      if (grid === 'square') this.cube = g;
+      else this.prisms.set(`${grid}:${design}`, g);
+    }
     this.board.setBlockGeometry(g);
     this.feedback.setGeometry(g);
+  }
+
+  /** Compiles what blocks of a shape need, so that the first game with them does not begin with a stall. */
+  async prepareShape(grid: GridKind): Promise<void> {
+    try {
+      await this.board.prepareShape(grid, (root) => this.precompile(root));
+    } catch (err) {
+      console.warn('[render] blocks will compile on first use', err);
+    }
   }
 
   addHook(hook: RenderHook): () => void {
@@ -412,7 +443,7 @@ export class RenderSystem implements GameView {
     const engine = frame.engine;
     const audio = frame.audio ?? this.idleAudio;
     const sig = this.signals;
-    const dangerTarget = engine ? Math.min(1, Math.max(0, (engine.dangerHeight - engine.board.visibleRows + 8) / 6)) : 0;
+    const dangerTarget = engine ? Math.min(1, Math.max(0, (8 - engine.roomAbove) / 6)) : 0;
     sig.danger += (dangerTarget - sig.danger) * Math.min(1, frame.dt * 4);
     sig.combo = engine?.combo ?? -1;
     sig.backToBack = engine && engine.backToBackActive ? engine.backToBackCount : -1;
@@ -452,6 +483,10 @@ export class RenderSystem implements GameView {
     // Screen-space world effects (heat refraction, world shake) are off in VR for comfort.
     frameUniforms.screenEffects.value = this.presenter ? 0 : (this.settings?.accessibility.screenEffects ?? 1);
 
+    if (engine && engine.grid.kind !== this.grid) {
+      this.grid = engine.grid.kind;
+      this.showBlocks();
+    }
     this.feedback.handle(frame.events, engine, time);
     this.board.podsAbove = this.layout.tall && !this.presenter;
     this.board.sync(engine, frame.events, time);
@@ -568,6 +603,8 @@ export class RenderSystem implements GameView {
     this.boardBursts.dispose();
     this.post.dispose();
     this.board.dispose();
+    this.cube?.dispose();
+    for (const g of this.prisms.values()) g.dispose();
     this.backdrop.dispose();
     this.scene.environment?.dispose();
     this.renderer.dispose();

@@ -7,7 +7,8 @@
 
 export const PIECE_TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'] as const;
 export type PieceType = (typeof PIECE_TYPES)[number];
-export type Rotation = 0 | 1 | 2 | 3;
+/** How often a piece was turned: quarters for tetrominoes, sixths for pieces of hexagons and triangles. */
+export type Rotation = 0 | 1 | 2 | 3 | 4 | 5;
 
 /** Cell ids stored on the board: 0 = empty, 1..7 = piece type (index + 1), 8 = garbage. */
 export const EMPTY_CELL = 0;

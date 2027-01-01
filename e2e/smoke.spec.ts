@@ -45,7 +45,7 @@ test('plays a complete Sprint session to the results screen and records it', asy
   // The replay viewer: plays, pauses, changes speed, seeks and restarts.
   await page.getByTestId('results-replay').click();
   await expect(page.getByTestId('replay-bar')).toBeVisible();
-  await expect.poll(() => hooks<number>(page, 'h.shell.replaySession.positionMs')).toBeGreaterThan(300);
+  await expect.poll(() => hooks<number>(page, 'h.shell.replaySession?.positionMs ?? 0')).toBeGreaterThan(300);
   await page.getByTestId('replay-pause').click();
   const paused = await hooks<number>(page, 'h.shell.replaySession.positionMs');
   await page.waitForTimeout(300);

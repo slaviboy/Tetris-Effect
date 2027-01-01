@@ -11,7 +11,8 @@ import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
 import { blastDelay, freeFallSeconds, winDelay } from '../../config/timing';
 import { BLAST_HOLD, clearHold } from '../board/BoardView';
-import { cellToWorld, getWell } from '../board/well';
+import { CELL_HEIGHT } from '../../game/grid/lattice';
+import { cellToWorld, getWell, isTurned, middleOfCells, wellBox } from '../board/well';
 import { emitBlast, emitLanding, flipWell, frameUniforms, placeInWell } from '../shaders/uniforms';
 import { DropBeams } from './DropBeams';
 
@@ -40,7 +41,12 @@ export function columnOf(cells: readonly { readonly x: number }[]): number {
   for (const c of cells) sum += c.x;
   return sum / cells.length + 0.5;
 }
-export const GHOST_STRIDE = 12; // [x y z t0] [r g b hold] [wait white - -]
+
+/** The same in the well of the game: in a well that is not made of squares, by where the cells stand in it. */
+function columnInWell(cells: readonly { readonly x: number; readonly y: number }[]): number {
+  return getWell().grid === 'square' || cells.length === 0 ? columnOf(cells) : (middleOfCells(cells).x / wellBox().width + 0.5) * 10;
+}
+export const GHOST_STRIDE = 12; // [x y z t0] [r g b hold] [wait white turned -]
 
 type Rgb = readonly [number, number, number];
 
@@ -110,7 +116,9 @@ export class FeedbackDirector {
     const alive = step(a2.x.negate(), age).mul(step(age, hold.add(GHOST_FADE)));
     const onset = exp(max(age, 0).mul(-42)).mul(waits.oneMinus()).mul(a2.y);
     const shrink = float(1).sub(k.mul(0.2));
-    const scale = vec3(float(1).add(onset.mul(0.6)), float(1).sub(onset.mul(0.5)), 1).mul(shrink).mul(alive);
+    // A triangle that points to the left is the other one turned half round.
+    const turned = a2.z.mul(-2).add(1);
+    const scale = vec3(float(1).add(onset.mul(0.6)), float(1).sub(onset.mul(0.5)), 1).mul(shrink).mul(alive).mul(vec3(turned, turned, 1));
     const white = vec3(1.12, 1.12, 1.12).mul(mix(float(0.6), float(1), frameUniforms.flashLimit));
     const own = a1.xyz.mul(1.2).add(a2.y.mul(0.45));
     const color = mix(mix(own, white, a2.y), own, max(k.mul(0.7), waits)).mul(float(1).sub(k).pow(1.6)).mul(alive);
@@ -161,7 +169,7 @@ export class FeedbackDirector {
     const i = this.ghostCursor;
     this.ghostCursor = (this.ghostCursor + 1) % GHOST_CAP;
     const p = cellToWorld(x, y);
-    this.ghostData.set([p.x, p.y, p.z, now, color[0], color[1], color[2], hold, wait, white, 0, 0], i * GHOST_STRIDE);
+    this.ghostData.set([p.x, p.y, p.z, now, color[0], color[1], color[2], hold, wait, white, isTurned(x) ? 1 : 0, 0], i * GHOST_STRIDE);
     this.ghostBuffer.needsUpdate = true;
     this.ghostsUntil = Math.max(this.ghostsUntil, now + hold + GHOST_FADE);
   }
@@ -252,7 +260,7 @@ export class FeedbackDirector {
     }
     if (lines >= 3 && !calm) {
       // Some of it is thrown clear of the well, from both ends of every row.
-      const wall = getWell().cols / 2;
+      const wall = wellBox().width / 2;
       const rows = [...new Set(cells.map((c) => c.y))];
       const count = this.bursts.budget((big ? 14 : 8) * k);
       for (const row of rows) {
@@ -275,22 +283,21 @@ export class FeedbackDirector {
   private dropLight(cells: readonly { x: number; y: number }[], rows: number, color: readonly [number, number, number], now: number): void {
     const k = Math.min(1.2, this.settings.intensity);
     if (rows < 3 || k <= 0.01 || cells.length === 0) return;
-    let minX = 99;
-    let maxX = -99;
+    let left = 99;
+    let right = -99;
     let low = 99;
     for (const c of cells) {
-      minX = Math.min(minX, c.x);
-      maxX = Math.max(maxX, c.x);
-      low = Math.min(low, c.y);
+      const p = cellToWorld(c.x, c.y);
+      left = Math.min(left, p.x);
+      right = Math.max(right, p.x);
+      low = Math.min(low, p.y);
     }
-    const left = cellToWorld(minX, low);
-    const right = cellToWorld(maxX, low);
-    const foot = left.y - 0.5;
-    const top = Math.min(getWell().rows / 2, left.y + rows + 2.5);
+    const foot = low - 0.5;
+    const top = Math.min(wellBox().height / 2, low + rows * CELL_HEIGHT[getWell().grid] + 2.5);
     if (top - foot < 1.5) return;
     const hi = this.hex(this.palette.highlight);
     const gain = (0.2 + 0.22 * Math.min(1, rows / 12)) * k;
-    this.beams.emit({ x: (left.x + right.x) / 2, y: (foot + top) / 2, width: right.x - left.x + 1.25, height: top - foot, r: (color[0] * 0.8 + hi[0] * 0.2) * gain, g: (color[1] * 0.8 + hi[1] * 0.2) * gain, b: (color[2] * 0.8 + hi[2] * 0.2) * gain, duration: 0.22 }, now);
+    this.beams.emit({ x: (left + right) / 2, y: (foot + top) / 2, width: right - left + 1.25, height: top - foot, r: (color[0] * 0.8 + hi[0] * 0.2) * gain, g: (color[1] * 0.8 + hi[1] * 0.2) * gain, b: (color[2] * 0.8 + hi[2] * 0.2) * gain, duration: 0.22 }, now);
   }
 
   /**
@@ -301,14 +308,8 @@ export class FeedbackDirector {
   private landing(cells: readonly { x: number; y: number }[], rows: number, now: number, soft: boolean): void {
     const k = soft ? 1 : Math.min(1, this.settings.intensity) * Math.min(1, this.landingLight);
     if (k <= 0.01 || cells.length === 0) return;
-    let x = 0;
-    let y = 0;
-    for (const c of cells) {
-      const p = cellToWorld(c.x, c.y);
-      x += p.x;
-      y += p.y;
-    }
-    emitLanding(x / cells.length, y / cells.length, now, landingStrength(rows) * k);
+    const { x, y } = middleOfCells(cells);
+    emitLanding(x, y, now, landingStrength(rows) * k);
   }
 
   private hex(hex: string, scale = 1): [number, number, number] {
@@ -331,7 +332,7 @@ export class FeedbackDirector {
       this.show(events.slice(flip + 1), engine, nowSec + 0.008);
     }
     if (engine) {
-      const danger = engine.dangerHeight >= engine.board.visibleRows - 4;
+      const danger = engine.roomAbove <= 4;
       if (danger !== this.dangerActive) {
         this.dangerActive = danger;
         this.onStageEvent?.({ kind: 'danger', active: danger });
@@ -345,7 +346,7 @@ export class FeedbackDirector {
   private show(events: readonly GameEvent[], engine: Engine | null, nowSec: number): void {
     // The active piece's column (0 = left wall .. 10 = right wall), worked out once per frame.
     let pieceColumn: number | null = null;
-    const column = (): number => (pieceColumn ??= engine ? columnOf(engine.activeCells()) : 5);
+    const column = (): number => (pieceColumn ??= engine ? columnInWell(engine.activeCells()) : 5);
     const live = engine?.mods?.live;
     this.special(events, engine, nowSec);
     for (const e of events) {
@@ -388,7 +389,7 @@ export class FeedbackDirector {
             }
           }
           this.camera.addTrauma(Math.min(0.35, 0.08 + e.rows * 0.012));
-          this.onStageEvent?.({ kind: 'hardDrop', rows: e.rows, column: columnOf(e.cells) });
+          this.onStageEvent?.({ kind: 'hardDrop', rows: e.rows, column: columnInWell(e.cells) });
           break;
         }
         case 'lock': {
@@ -403,7 +404,7 @@ export class FeedbackDirector {
             }
           }
           this.dropped = 0;
-          this.onStageEvent?.({ kind: 'lock', column: columnOf(e.cells) });
+          this.onStageEvent?.({ kind: 'lock', column: columnInWell(e.cells) });
           break;
         }
         case 'lineClear': {
@@ -497,7 +498,7 @@ export class FeedbackDirector {
           break;
         case 'rowShift': {
           this.camera.addEventTrauma(Math.min(0.75, 0.35 + e.shifts.length * 0.08));
-          const wall = getWell().cols / 2;
+          const wall = wellBox().width / 2;
           for (const { y, dx } of e.shifts) this.puff(Math.sign(dx) * (wall - 0.3), cellToWorld(0, y).y, 0.5, 7, [0.8, 0.8, 0.9], now, { speed: 2.6, size: 0.16, up: 0.3, life: 0.6 });
           break;
         }
@@ -602,7 +603,7 @@ export class FeedbackDirector {
     const level = Math.min(1, (combo - 2) / 8);
     const hi = this.hex(this.palette.highlight);
     const accent = this.hex(this.palette.accent);
-    const wall = getWell().cols / 2;
+    const wall = wellBox().width / 2;
     const y = cellToWorld(0, Math.max(...rows)).y;
     const n = this.bursts.budget((calm ? 8 : 16 + 44 * level) * k);
     for (const side of [-1, 1]) {
@@ -703,12 +704,12 @@ export class FeedbackDirector {
 
   /** While pieces climb, motes drift up through the well: they show which way things fall. */
   private motes(ms: number, now: number): void {
-    const { cols, rows } = getWell();
+    const { width, height } = wellBox();
     const n = this.bursts.budget((this.settings.reducedMotion ? 24 : 90) * this.settings.intensity);
     for (let i = 0; i < n; i++) {
       const life = 0.9 + Math.random() * 0.9;
       this.bursts.emit(
-        { x: (Math.random() - 0.5) * cols, y: -rows / 2 + Math.random() * rows * 0.7, z: 0.2 + Math.random() * 0.8, vx: (Math.random() - 0.5) * 0.3, vy: 3 + Math.random() * 4, vz: 0, r: 0.5, g: 1.5, b: 1.4, size: 0.05 + Math.random() * 0.07, life, delay: Math.random() * Math.max(0, ms / 1000 - life), gravity: -1, drag: 0.3, shape: 'soft', swirl: 0.3 },
+        { x: (Math.random() - 0.5) * width, y: -height / 2 + Math.random() * height * 0.7, z: 0.2 + Math.random() * 0.8, vx: (Math.random() - 0.5) * 0.3, vy: 3 + Math.random() * 4, vz: 0, r: 0.5, g: 1.5, b: 1.4, size: 0.05 + Math.random() * 0.07, life, delay: Math.random() * Math.max(0, ms / 1000 - life), gravity: -1, drag: 0.3, shape: 'soft', swirl: 0.3 },
         now,
       );
     }

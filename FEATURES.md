@@ -21,10 +21,10 @@ How to read the Evidence column:
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Only the seven tetrominoes (I, O, T, S, Z, J, L) | Done | `src/game/pieces/pieces.ts`; `pieces.test.ts` ("exactly the seven tetrominoes") |
+| Only the seven tetrominoes (I, O, T, S, Z, J, L) | Done | `src/game/pieces/pieces.ts`; `pieces.test.ts` ("exactly the seven tetrominoes"). Two modes the owner asked for later have pieces of their own: see "Hexagons and triangles" below |
 | Falling, moving, rotating, soft and hard drop, locking, line clears, scoring, levels, previews, hold, combos | Done | `src/game/core/engine.ts`; `engine.test.ts` |
 | SRS rotation with wall kicks | Done | `pieces.ts`, `engine.ts`; `pieces.test.ts` (SRS states, kick tables), `engine.test.ts` (I kick off the wall) |
-| Every mode stays the same game | Done | One engine and the seven pieces for all of them. The first modes only set `RuleConfig` values; the special ones add modifiers, which the owner asked for (`src/game/mods/`, see the section on game modes below). Modes without modifiers run the same code as before (`golden.test.ts`) |
+| Every mode stays the same game | Done | One engine and the seven pieces for all of them. The first modes only set `RuleConfig` values; the special ones add modifiers, which the owner asked for (`src/game/mods/`, see the section on game modes below). Hexagons and Triangles, also at the owner's request, have seven pieces of their own for the same seven letters (`src/game/grid/`). Modes without modifiers run the same code as before (`golden.test.ts`) |
 
 ## §1 Non-negotiable requirements
 
@@ -157,6 +157,7 @@ How to read the Evidence column:
 | Marathon (150 lines, endless), Sprint (20, 40, 100), Ultra (2, 3, 5 min), Zen (still, flowing), Practice | Done | `modes.ts`; `engine.test.ts` (Zen top-out, Ultra goal, AI Sprint), `e2e/smoke.spec.ts`, `e2e/practice.spec.ts` |
 | One engine with per-mode rules | Done | `modes.ts` → `RuleConfig` |
 | Thirty-five modes more, power-ups, modes of one's own | Done | See "Game modes, power-ups and progress" below |
+| Hexagons and Triangles | Done / Manual check | See "Hexagons and triangles" below |
 
 ## §11 Settings
 
@@ -418,7 +419,7 @@ The request asked for many new modes and what belongs to them, inspired by the v
 | §5. A world for each mode, smooth turns of the well, explosions, light, shake with a switch, a chain that grows, sounds, a close for every game | Done / Manual check | `modeWorlds.ts`, `BoardView.ts`, `modeSounds.ts`, `ending.ts`. Explosions are white blocks and dust, as a clear is; the shake of special events has its own switch (Camera), and a landing still shakes nothing. Nobody has listened to the sounds yet |
 | §6. The mode screen: categories, cards, a preview that plays, words, difficulty, duration, best score, settings, Play | Done | One of the two styles of menus (Settings → Interface → Menu style), and not the one a player begins with; see the request of 2026-12-31 below. `src/ui/modes/`; the preview is the real engine in a small well (`src/ui/preview/`); `e2e/modes.spec.ts`, `modeFacts.test.ts` |
 | §7. Modes of one's own: 27 modifiers with strengths, well, pieces, speed, goal, time, power-ups, world and look; saved, changed, played again | Done | `src/ui/modes/maker/`, `recipe.ts`, `made.ts`, `ownModes.ts`; `e2e/own-modes.spec.ts`, `recipe.test.ts`, `ownModes.test.ts` |
-| §8. Levels and points, 70 achievements, extras to earn, score tables for each mode, the daily and random challenges, statistics | Done | `src/progress/`, `src/ui/progress/`, `deal.ts`; `e2e/progress.spec.ts`, `e2e/challenges.spec.ts` and the tests beside the modules. Only the 18 new extras (ten block designs, eight sets of colours) are earned, and Settings → Interface opens those as well: worlds, modes and older blocks stay open |
+| §8. Levels and points, 72 achievements, extras to earn, score tables for each mode, the daily and random challenges, statistics | Done | `src/progress/`, `src/ui/progress/`, `deal.ts`; `e2e/progress.spec.ts`, `e2e/challenges.spec.ts` and the tests beside the modules. Only the 18 new extras (ten block designs, eight sets of colours) are earned, and Settings → Interface opens those as well: worlds, modes and older blocks stay open |
 | §9. Keyboard, mouse, controller, touch | Done / Manual check | Gestures, buttons for the thumbs, or both (Settings → Touch); `e2e/touch.spec.ts`. Tried in Chrome's emulation of phones and tablets, not on a real one |
 | §9. The interface on small and high screens | Done | `src/app/screenLayout.ts`, `TallHud.tsx`, `touch.css`; `screenLayout.test.ts`, `e2e/touch.spec.ts` (nothing outside the screen, nothing over the well, everything large enough) |
 | §9. Switches for animations, shake and sounds | Done | Menu animations (Interface), Shake on special events (Camera), Reduced motion (Accessibility), volumes (Audio) |
@@ -429,9 +430,21 @@ The request asked for many new modes and what belongs to them, inspired by the v
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Play lists Marathon, Sprint, Ultra, Zen and Practice as before, and "Modes", which leads to the other modes | Done | `src/ui/classic/Play.tsx`; `sections.test.ts` (no mode is missing, none stands twice), `e2e/classic-menus.spec.ts`; `e2e/every-mode.spec.ts` goes through these lists into every mode |
+| Play lists Marathon, Sprint, Ultra, Zen and Practice as before (and Hexagons and Triangles since 2027-01-01), and "Modes", which leads to the other modes | Done | `src/ui/classic/Play.tsx`; `sections.test.ts` (no mode is missing, none stands twice), `e2e/classic-menus.spec.ts`; `e2e/every-mode.spec.ts` goes through these lists into every mode |
 | The other screens look as before too | Done | Home, set-up, results and high scores as they were; the pages that came with the modes (challenges, modes of one's own, power-ups, progress) in the same plain rows: `src/ui/classic/`, `classic.css`; `e2e/classic-menus.spec.ts`, also on a phone held upright and sideways |
 | The new design by a setting, off by default | Done | Settings → Interface → Menu style (`interface.menuStyle`, also for saves from before); `storage.test.ts`, `e2e/classic-menus.spec.ts` ("one row in the settings") |
+
+## Hexagons and triangles (the owner's request of 2027-01-01)
+
+Two new modes with other blocks, in one level first, and waiting there for the owner's word: "Make only 1 level with these new modes, once i test and approve we can do the other levels as well". How they are built is in [docs/game-modes/GAME_MODES.md](docs/game-modes/GAME_MODES.md), section 9.
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| A mode with hexagons and one with triangles, for the player to choose | Done / Manual check | Play → Hexagons, Play → Triangles, in both styles of menus. `src/game/grid/` (`grid.test.ts`: every turn, step and fall; `play.test.ts`: whole games and their replays), `e2e/shapes.spec.ts`, `e2e/every-mode.spec.ts`, `e2e/touch.spec.ts` |
+| The same design and colours as the squares of the level | Done / Manual check | The same surfaces, measured from another outline (`blockShape.ts`); all 57 block designs work in every shape |
+| A frame whose outer edges follow the shape | Done / Manual check | Steps of hexagons at the walls and the floor, a zigzag floor under triangles; plate, lines and the outline of the landing place as well (`outlines.ts`, `outlines.test.ts`) |
+| One level only | Done | Frozen Kingdom (`blocks.shapes` in its `stage.json`); `modeWorlds.test.ts`. Replays of the two modes are seen there as well, whichever level is chosen (`e2e/shapes.spec.ts`). The other 47 levels follow when the owner has approved this one |
+| All levels stay as they are | Done | The board of all 48 levels was photographed with the version before and with this one: 46 are the same to the last pixel, the other two differ no more than two pictures of one version do ([PROTECTED_PLAYFIELD.md](PROTECTED_PLAYFIELD.md)). The 57 block designs were compared in the same way, and `golden.test.ts` holds the recorded games |
 
 ## Known limitations
 
@@ -470,3 +483,4 @@ The request asked for many new modes and what belongs to them, inspired by the v
 28. **The sounds of the modes have been measured, not heard:** no gaps, no clipping, no clicks (`modeSynth.test.ts`), but nobody has listened to them yet.
 29. **Touch has been tried in Chrome's emulation of phones and tablets only.** How a drag, a flick and the thumb buttons feel, the hum of the phone and the frame rate of the worlds on a phone have to be judged on a real one.
 30. **A replay of a special mode plays by the rules of today.** It holds the keys of the game. If a modifier is changed later, older replays of it play differently from there; those of the first modes are held by a test.
+31. **Hexagons and Triangles have been played by the built-in player, not by the owner.** The pieces, the size of the wells, the lines to a level and the speed were set from games it played and from film strips. They cannot be put together with modifiers, so no mode of one's own has them, and the mode of the day never asks for them.

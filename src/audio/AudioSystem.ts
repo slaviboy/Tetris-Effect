@@ -537,8 +537,7 @@ export class AudioSystem {
     // Music follows the game: level, combos, recent clears and danger raise intensity. With
     // adaptive music off the arrangement holds steady; the intensity setting scales the build-up.
     this.clearEnergy = Math.max(0, this.clearEnergy - dt * 0.12);
-    const height = engine.dangerHeight;
-    this.danger = height >= engine.board.visibleRows - 4;
+    this.danger = engine.roomAbove <= 4;
     const a = this.settings?.audio;
     const adaptive = a?.adaptiveMusic ?? true;
     const scale = a?.musicIntensity ?? 1;
