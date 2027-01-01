@@ -75,6 +75,8 @@ const MODES: Readonly<Record<string, ModeShot>> = {
   darkness: { world: 'echo-hollow', progress: 0.03, at: 30, pieces: 22, seed: 7 },
   purification: { world: 'blackwater', progress: 0.1, at: 30, pieces: 20, seed: 5 },
   mystery: { world: 'enchanted-wilderness', progress: 0.4, at: 30, pieces: 14, seed: 2, until: ['surprises', 1.6] },
+  hexagons: { world: 'coral-shallows', progress: 0.9, at: 30, pieces: 17, seed: 7 },
+  triangles: { world: 'folded-sky', progress: 0.9, at: 30, pieces: 17, seed: 7 },
 };
 /** The same in the hand, on a phone held upright. */
 const PHONES: typeof MODES = {
