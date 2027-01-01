@@ -123,7 +123,7 @@ export function minutesOf(mode: ModeDefinition, variantId: string): readonly [nu
     return length && length[1].id !== length[0].standard ? null : mode.minutes;
   }
   const size = rules.mods?.list.find((m) => m.id === 'size');
-  const blocks = size && 'size' in size && size.size ? BLOCKS[size.size] : gridOf(rules.grid).blocks;
+  const blocks = size && 'size' in size && size.size ? BLOCKS[size.size] : gridOf(rules.grid, rules.pieceSet).blocks;
   const pieces = goal.kind === 'pieces' ? goal.pieces : (goal.lines * rules.boardWidth) / blocks;
   return [(pieces * PACE[0]) / 60, (pieces * PACE[1]) / 60];
 }

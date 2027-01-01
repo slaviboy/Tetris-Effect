@@ -1,4 +1,5 @@
 import type { GridKind } from '../grid/lattice';
+import type { PieceSet } from '../grid/latticePieces';
 import type { ModsConfig } from '../mods/config';
 import type { RandomizerConfig } from '../random/randomizer';
 import type { ScoringTable } from '../scoring/scoring';
@@ -29,7 +30,8 @@ export type LockResetMode = 'move' | 'step' | 'infinite';
 export type TopOutBehavior = 'gameOver' | 'clearBoard';
 
 export type GravityRule =
-  | { readonly kind: 'guideline' }
+  /** `percent` of it, for wells whose rows are higher than a square: pieces fall as fast on the screen. */
+  | { readonly kind: 'guideline'; readonly percent?: number }
   /** Fixed rows per ms × 2^24; 0 = no gravity. */
   | { readonly kind: 'fixed'; readonly gravity: number };
 
@@ -42,6 +44,8 @@ export type GoalRule =
 export interface RuleConfig {
   /** What the cells of the well are; absent for squares. */
   readonly grid?: GridKind;
+  /** Which pieces come, where a grid has more than one set; absent for its first. */
+  readonly pieceSet?: PieceSet;
   /** Cells in a row. */
   readonly boardWidth: number;
   readonly visibleRows: number;
@@ -110,7 +114,9 @@ export function makeRules(overrides: Partial<RuleConfig> = {}): RuleConfig {
 }
 
 export function gravityForLevel(rules: RuleConfig, level: number): number {
-  return rules.gravity.kind === 'fixed' ? rules.gravity.gravity : guidelineGravity(level);
+  const { gravity } = rules;
+  if (gravity.kind === 'fixed') return gravity.gravity;
+  return gravity.percent === undefined ? guidelineGravity(level) : Math.floor((guidelineGravity(level) * gravity.percent) / 100);
 }
 
 export function lockDelayForLevel(rules: RuleConfig, level: number): number {

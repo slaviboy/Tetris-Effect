@@ -61,7 +61,7 @@ export const GAMEPLAY_TAB: TabDef = {
     { kind: 'toggle', section: 'gameplay', key: 'bufferInitialActions', label: 'Buffer rotate and hold', description: 'Rotate or hold pressed between pieces applies the moment the next piece appears.' },
     { kind: 'toggle', section: 'gameplay', key: 'bufferHardDrop', label: 'Buffer hard drop', description: 'A hard drop pressed between pieces drops the next piece immediately.' },
     { kind: 'toggle', section: 'gameplay', key: 'dropThrough', label: 'Hard drop goes through blocks', description: 'Where the piece fits into an empty space further down, its ghost shows there and a hard drop puts it in, through the blocks above. A soft drop still lands it on top.' },
-    { kind: 'toggle', section: 'gameplay', key: 'rotation180', label: '180° rotation', description: 'Enables the rotate 180° control.' },
+    { kind: 'toggle', section: 'gameplay', key: 'rotation180', label: '180° rotation', description: 'Enables the rotate 180° control: on a touch screen a tap with two fingers, or a button. Hexagons and Triangles always have it.' },
     { kind: 'toggle', section: 'gameplay', key: 'mouseControl', label: 'Mouse control', description: 'Move the mouse and the piece and its ghost follow it. Left click hard drops, right click rotates, middle click holds. Keyboard and controller still work.' },
     { kind: 'group', label: 'Playfield' },
     { kind: 'toggle', section: 'gameplay', key: 'showNext', label: 'Show next pieces' },
@@ -530,7 +530,7 @@ export const TOUCH_TAB: TabDef = {
       section: 'touch',
       key: 'controls',
       label: 'Moving the pieces',
-      description: 'Gestures work anywhere on the screen: drag to move, tap to turn, pull down to drop softly, flick down to drop, flick up to hold. Buttons stand under your thumbs.',
+      description: 'Gestures work anywhere on the screen: drag to move, tap to turn, pull down to drop softly, flick down to drop, flick up to hold. Where a game has half a turn, tap with two fingers. Buttons stand under your thumbs.',
       options: [
         { value: 'gestures', label: 'Gestures' },
         { value: 'buttons', label: 'Buttons' },

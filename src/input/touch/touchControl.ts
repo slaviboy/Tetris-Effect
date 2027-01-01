@@ -11,6 +11,8 @@ export interface TouchControlHost {
   well(): { readonly column: number; readonly middle: number; readonly up: boolean } | null;
   /** A value that changes with each new piece. */
   piece(): number;
+  /** Whether this game lets a piece turn half round in one go. */
+  halfTurns(): boolean;
   /** A press or a release, as of a key. `finger` tells one finger from another. */
   press(action: TouchAction, down: boolean, time: number, finger: number): void;
 }
@@ -37,6 +39,8 @@ const FLICK_WAY = 40;
 /** Speed is measured over the last moments of the way. */
 const SPEED_MS = 34;
 const TAP_MS = 400;
+/** Two fingers of one tap never come down at quite the same moment. */
+const TOGETHER_MS = 140;
 
 interface Finger {
   /** Where the way that is counted began: it starts anew with each step to the side. */
@@ -62,8 +66,9 @@ interface Finger {
 
 /**
  * Play with the fingers, anywhere on the screen: a piece follows a finger from column to column,
- * a tap turns it, a finger that goes down drops it softly, a flick down drops it at once and a
- * flick up holds it. Down is where the pieces fall: in a well that stands on its head it is up.
+ * a tap turns it, a tap with two fingers turns it half round where the game allows that, a finger
+ * that goes down drops it softly, a flick down drops it at once and a flick up holds it.
+ * Down is where the pieces fall: in a well that stands on its head it is up.
  * Buttons on the screen, where the player wants them, are pressed and held like keys. Everything
  * becomes presses and releases of the actions a key has too, so that modes which exchange left and
  * right do so here as well, and replays need to know nothing about it.
@@ -264,6 +269,13 @@ export class TouchControl {
     const way = Math.hypot(e.clientX - f.startX, e.clientY - f.startY);
     const took = e.timeStamp - f.startTime;
     if (way < LEAST && took <= TAP_MS) {
+      const second = [...this.fingers.values()].find((o) => !o.used && Math.abs(o.startTime - f.startTime) <= TOGETHER_MS);
+      if (second && this.host.halfTurns()) {
+        // The turn is made: the other finger has no tap left.
+        second.used = true;
+        this.send('rotate180', e.timeStamp, e.pointerId);
+        return;
+      }
       const middle = this.host.well()?.middle ?? 0;
       this.send(this.tapSides && e.clientX < middle ? 'rotateCCW' : 'rotateCW', e.timeStamp, e.pointerId);
     }

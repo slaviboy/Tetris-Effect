@@ -130,7 +130,7 @@ export class Engine {
     this.rules = options.rules;
     this.seed = options.seed >>> 0;
     this.handling = options.handling ?? DEFAULT_HANDLING;
-    this.grid = gridOf(this.rules.grid);
+    this.grid = gridOf(this.rules.grid, this.rules.pieceSet);
     this.board = new Board(this.rules.boardWidth, this.rules.visibleRows, Math.max(4, this.rules.hiddenRows));
     this.queue = new PieceQueue(this.seed, this.rules.randomizer);
     this.level = Math.max(1, this.rules.startLevel);

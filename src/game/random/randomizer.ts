@@ -3,6 +3,8 @@ import { Rng } from './rng';
 
 export type RandomizerConfig =
   | { readonly kind: 'bag7' }
+  /** The same with a bag of its own, which may hold a piece more than once. */
+  | { readonly kind: 'bag'; readonly pieces: readonly PieceType[] }
   | { readonly kind: 'random' }
   /** Practice drill: random choice among a fixed subset of tetrominoes. */
   | { readonly kind: 'drill'; readonly pieces: readonly PieceType[] };
@@ -25,8 +27,9 @@ export class PieceQueue {
   private refill(): void {
     while (this.items.length < PieceQueue.MIN_LOOKAHEAD) {
       switch (this.config.kind) {
-        case 'bag7': {
-          const bag = [...PIECE_TYPES];
+        case 'bag7':
+        case 'bag': {
+          const bag = this.config.kind === 'bag7' || this.config.pieces.length === 0 ? [...PIECE_TYPES] : [...this.config.pieces];
           for (let i = bag.length - 1; i > 0; i--) {
             const j = this.rng.nextInt(i + 1);
             [bag[i], bag[j]] = [bag[j] as PieceType, bag[i] as PieceType];

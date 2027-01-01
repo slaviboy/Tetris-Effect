@@ -29,6 +29,7 @@ import {
   vec4,
 } from 'three/tsl';
 import { COLUMN, HEX_SIDE, type GridKind, type LatticeKind } from '../../game/grid/lattice';
+import { INSIDE } from '../board/lineGeometry';
 import { frameUniforms, noBloom, type ColorUniform, type FloatUniform } from '../shaders/uniforms';
 
 /** Half size of the ghost's unit box. */
@@ -94,9 +95,13 @@ export const GHOST_OUT = (GHOST_SCALE - 1) / 2;
 const BAND_GLOW = 0.24;
 export const GHOST_IN = BAND_GLOW * GHOST_SCALE - GHOST_OUT;
 
+/** How much light a ghost is filled with where its piece fits the ground. */
+const GHOST_FILL = 0.19;
+
 /**
  * The same line around a piece of hexagons or triangles: a band that follows its outline (`Band`),
- * with the same thickness, softness and light as around squares.
+ * with the same thickness, softness and light as around squares. What is filled glows softly in the
+ * colour of the piece.
  */
 export function createGhostBandMaterial(color: ColorUniform, opacity: FloatUniform): MeshBasicNodeMaterial {
   const across = attribute<'vec2'>('across', 'vec2');
@@ -104,9 +109,12 @@ export function createGhostBandMaterial(color: ColorUniform, opacity: FloatUnifo
   const sd = across.x.sub(GHOST_OUT).div(GHOST_SCALE);
   const line = smoothstep(-GHOST_LINE - 0.014, -GHOST_LINE + 0.004, sd).mul(smoothstep(0.004, -0.012, sd));
   const glow = smoothstep(-BAND_GLOW, -GHOST_LINE, sd).mul(smoothstep(0.004, -0.012, sd)).mul(0.1);
-  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))), 0, 1).mul(across.y);
+  const filled = step(across.x, INSIDE / 2);
+  const fill = filled.mul(opacity.mul(0.7).add(0.65)).mul(GHOST_FILL);
+  const alpha = clamp(line.mul(opacity.mul(0.7).add(0.62)).add(glow.mul(opacity.mul(1.4))).add(fill), 0, 1).mul(across.y);
   const material = new MeshBasicNodeMaterial();
-  material.colorNode = vec4(mix(color, vec3(1, 1, 1), 0.82).mul(1.25), alpha as unknown as Node<'float'>);
+  const white = mix(float(0.82), float(0.06), filled);
+  material.colorNode = vec4(mix(color, vec3(1, 1, 1), white).mul(1.25), alpha as unknown as Node<'float'>);
   material.transparent = true;
   material.depthWrite = false;
   // In a well that has turned over it is seen from behind.

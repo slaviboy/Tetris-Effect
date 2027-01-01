@@ -66,6 +66,7 @@ In Frozen Kingdom only, until they are approved: **Play → Hexagons** and **Pla
 - [ ] **Reading the well:** it is clear at once where a piece fits, what a row is and how far it is filled.
 - [ ] **Turning and moving:** a sixth of a turn at a time feels natural, and a piece never goes another way than expected.
 - [ ] **How hard they are:** the pieces, the size of the well and the speed make a good game of five to ten minutes.
+- [ ] **Triangles, easier:** the short pieces of "Rules" are a game you want to go on with, not too hard and not too easy. A filled landing place tells you at a glance that the piece fits. Turning a piece over (A, Y or Triangle on a controller, two fingers) is what you want it to be.
 - [ ] **Squares:** every other mode, in every level, is exactly as before.
 
 ## Listening

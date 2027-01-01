@@ -130,7 +130,7 @@ export function Hud(): ReactNode {
       {touch ? <GestureHint rect={r} /> : null}
       <EndingWords rect={r} />
       {hud.danger ? <div className="hud-danger" style={{ left: r.x - 6, top: r.y - 6, width: r.w + 12, height: r.h + 12 }} aria-hidden /> : null}
-      {pad ? <TouchPad pad={pad} mirrored={ui.mirrored} turned={mods?.turned ?? false} /> : null}
+      {pad ? <TouchPad pad={pad} mirrored={ui.mirrored} turned={mods?.turned ?? false} halfTurns={hud.halfTurns} /> : null}
       <HudButtons />
     </div>
   );

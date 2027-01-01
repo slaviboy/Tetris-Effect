@@ -12,15 +12,17 @@ interface Hand {
 }
 
 /** What was sent: a press and release at once as the name of the action, a hold as `name+` and `name-`. */
-function setup(change: Partial<TouchControl> = {}): { sent: string[]; host: TouchControlHost & { isPlaying: boolean; up: boolean; serial: number }; hand: Hand; touch: TouchControl; fire: (type: string, init: object) => boolean } {
+function setup(change: Partial<TouchControl> = {}): { sent: string[]; host: TouchControlHost & { isPlaying: boolean; up: boolean; serial: number; half: boolean }; hand: Hand; touch: TouchControl; fire: (type: string, init: object) => boolean } {
   const sent: string[] = [];
   const host = {
     isPlaying: true,
     up: false,
     serial: 1,
+    half: false,
     playing: () => host.isPlaying,
     well: () => ({ column: COLUMN, middle: 200, up: host.up }),
     piece: () => host.serial,
+    halfTurns: () => host.half,
     press: (action: GameAction, down: boolean) => {
       if (!down && sent[sent.length - 1] === `${action}+`) sent[sent.length - 1] = action;
       else sent.push(`${action}${down ? '+' : '-'}`);
@@ -78,6 +80,35 @@ describe('a finger on the screen', () => {
     touch.tapSides = false;
     hand.stroke([], { at: [90, 300] });
     expect(sent[2]).toBe('rotateCW');
+  });
+
+  it('turns the piece half round with a tap of two, where the game allows that', () => {
+    const { sent, host, hand } = setup();
+    const both = (between: number, at: readonly [number, number] = [90, 420]): void => {
+      hand.stroke([], { id: 1, stay: true });
+      hand.wait(between);
+      hand.stroke([], { id: 2, at, stay: true });
+      hand.wait(64);
+      hand.lift(2);
+      hand.lift(1);
+    };
+    both(32);
+    expect(sent, 'two taps, one on each side').toEqual(['rotateCCW', 'rotateCW']);
+    sent.length = 0;
+    host.half = true;
+    both(32);
+    both(0, [300, 500]);
+    expect(sent).toEqual(['rotate180', 'rotate180']);
+    // One that taps while another rests is a tap of its own.
+    sent.length = 0;
+    both(260);
+    expect(sent).toEqual(['rotateCCW', 'rotateCW']);
+    // And one that goes on to move the piece still does.
+    sent.length = 0;
+    hand.stroke([], { id: 1, stay: true });
+    hand.stroke([], { id: 2 });
+    hand.stroke([[COLUMN * 1.7, 0, 300]], { id: 1 });
+    expect(sent).toEqual(['rotate180', 'moveRight', 'moveRight']);
   });
 
   it('does nothing when it only rests', () => {

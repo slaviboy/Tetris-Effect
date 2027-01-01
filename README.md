@@ -116,7 +116,7 @@ Every mode has a world it is at home in and settings of its own, such as its len
 |---|---|
 | Today | The **daily challenge**, one for the whole day, and **random challenges**: each has a code of five letters and digits, and whoever types it in gets the same one |
 | My modes | What you put together yourself |
-| Classic | **Marathon**, **Sprint**, **Ultra**, **Endless**, **Time Attack** (every task buys you time), **High Score** (so many pieces and no more), **Hexagons** and **Triangles** (the same game with other blocks, in a well whose edge follows their shape). **Voyage**, the journey through the worlds, has its own entry in the main menu |
+| Classic | **Marathon**, **Sprint**, **Ultra**, **Endless**, **Time Attack** (every task buys you time), **High Score** (so many pieces and no more), **Hexagons** and **Triangles** (the same game with other blocks, in a well whose edge follows their shape; Triangles has short straight pieces, or long and bent ones for experts). **Voyage**, the journey through the worlds, has its own entry in the main menu |
 | Relax | **Zen** and **Practice**, which never end, **Jelly** (soft blocks that sink into the gaps), **Floating** (pieces like balloons) |
 | Challenge | **Master** (pieces are down before you blink), **Narrow Well**, **Survival** (rows come up from below), **Countdown** (blocks with time inside), **Target Hunt**, **Purification** (an infection that spreads), **Combo**, **Challenge** (fifteen tasks), **Perfect Clear** (puzzles that end with an empty well), **Colour Challenge**, **Shape Challenge** |
 | Chaos | **Mystery** (a surprise every few pieces), **Upside-Down**, **Mirror**, **Gravity Flip**, **Bomb**, **Double Trouble** (two pieces at once) |
@@ -141,7 +141,7 @@ All gameplay controls can be rebound in **Settings → Controls** (keyboard and 
 | Hard drop | Space | D-pad up | Right A, right thumbstick up |
 | Rotate clockwise | ↑, X | Cross / A | Right trigger |
 | Rotate counter-clockwise | Z, Left Ctrl | Circle / B, Square / X | Left trigger |
-| Rotate 180° (off until enabled in Gameplay settings) | A | Triangle / Y | unbound |
+| Rotate 180° (always in Hexagons and Triangles, elsewhere off until enabled in Gameplay settings) | A | Triangle / Y | unbound |
 | Hold | C, Left Shift | L1 / LB, R1 / RB | Either grip |
 | Power-ups 1, 2 and 3 (in modes that have them) | 1, 2, 3 or Q, W, E | L2 / LT, R2 / RT, either stick pressed | Right B, right thumbstick press, left thumbstick up |
 | Pause | Esc, P | Options / Menu | Left Y, left thumbstick press |
@@ -161,7 +161,7 @@ Button names and glyphs follow the detected controller family (PlayStation, Xbox
 
 In play, the mouse wheel zooms the camera. With developer tools enabled (Settings → Data), F9 toggles the audio analysis dashboard. Every world and every Voyage area is open from the first launch: nothing has to be unlocked.
 
-**Touch:** phones and tablets are played with gestures anywhere on the screen: drag to move, tap to turn (on the left of the well the other way), pull down slowly to drop softly, flick down to drop, flick up to hold. **Settings → Touch** puts buttons under your thumbs instead, or both, and sets how fast a piece follows the finger. On a screen that is higher than wide, the held piece and the next ones are above the well.
+**Touch:** phones and tablets are played with gestures anywhere on the screen: drag to move, tap to turn (on the left of the well the other way), pull down slowly to drop softly, flick down to drop, flick up to hold, and tap with two fingers for half a turn where a game has it. **Settings → Touch** puts buttons under your thumbs instead, or both, and sets how fast a piece follows the finger. On a screen that is higher than wide, the held piece and the next ones are above the well.
 
 **Choosing a world:** picture cards, in tabs by theme (Q/E, L1/R1 or a click), beside a large view of the one in focus, whose music plays. Random picks another one. Settings → Interface → Choosing a world switches to a simple list, and Live worlds in the menus shows them moving in 3D instead of as pictures.
 

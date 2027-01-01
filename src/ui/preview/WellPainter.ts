@@ -2,7 +2,7 @@ import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { blastDelay, FREE_FALL } from '../../config/timing';
 import type { Engine } from '../../game/core/engine';
 import type { ActivePiece, CellPos, GameEvent, GoneCell } from '../../game/core/types';
-import { CELL_HEIGHT, COLUMN, cornersOf, middleOf, outlineOf, pivotOf, pointsRight, type LatticeKind, type Point } from '../../game/grid/lattice';
+import { CELL_HEIGHT, COLUMN, cornersOf, fitsGround, middleOf, outlineOf, pivotOf, pointsRight, type LatticeKind, type Point } from '../../game/grid/lattice';
 import { MARK } from '../../game/mods/config';
 import { noFlags, type LiveFlags } from '../../game/mods/modifier';
 import { REVERSED_WINDOW } from '../../game/mods/modifiers/pieces';
@@ -526,7 +526,8 @@ export class WellPainter {
     const steered = p === engine.active;
     if (!live.noGhost) {
       const rest = engine.restingCells(p);
-      this.outline(ctx, rest, size, mix(color, WHITE_RGB, 0.5), steered ? 0.6 : 0.25);
+      const fits = this.well.grid === 'triangle' && fitsGround('triangle', rest, (x, y) => engine.board.get(x, y) !== 0);
+      this.outline(ctx, rest, size, mix(color, WHITE_RGB, 0.5), steered ? 0.6 : 0.25, fits);
     }
     let [dx, dy] = [0, 0];
     if (steered) {
@@ -557,8 +558,8 @@ export class WellPainter {
     return { x: (b / 3) * COLUMN * CELL_HEIGHT[grid], y: (a / 3 + b / 6) * CELL_HEIGHT[grid] };
   }
 
-  /** The line round a set of cells. */
-  private outline(ctx: CanvasRenderingContext2D, cells: readonly CellPos[], size: number, color: Rgb, alpha: number): void {
+  /** The line round a set of cells; filled where a piece of triangles fits the ground. */
+  private outline(ctx: CanvasRenderingContext2D, cells: readonly CellPos[], size: number, color: Rgb, alpha: number, filled = false): void {
     const has = (x: number, y: number): boolean => cells.some((c) => c.x === x && c.y === y);
     const { grid, mirrored } = this.well;
     const flip = mirrored ? -1 : 1;
@@ -571,7 +572,12 @@ export class WellPainter {
         const [px, py] = this.at(x, y, size);
         return { x: px, y: -py };
       };
-      for (const edge of edgesOf(grid, cells, place, size * CELL_HEIGHT[grid], mirrored)) ctx.stroke(pathOf(rounded(edge, size * 0.14, true), -i));
+      ctx.fillStyle = css(color, alpha * 0.4);
+      for (const edge of edgesOf(grid, cells, place, size * CELL_HEIGHT[grid], mirrored)) {
+        const path = pathOf(rounded(edge, size * 0.14, true), -i);
+        if (filled) ctx.fill(path);
+        ctx.stroke(path);
+      }
       return;
     }
     const line = (x0: number, y0: number, x1: number, y1: number): void => {

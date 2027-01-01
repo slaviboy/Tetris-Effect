@@ -20,7 +20,16 @@ describe('what the settings add to the rules of a mode', () => {
   it('practice is all settings; other modes do not look at them', () => {
     const s = { ...settings, practice: { ...settings.practice, gravityMode: 'none' as const, holdMode: 'infinite' as const, previewCount: 4 } };
     expect(buildModeRules('practice', 'custom', rulesFromSettings(s, getMode('practice'), 'custom'))).toMatchObject({ gravity: { kind: 'fixed', gravity: 0 }, infiniteHold: true, previewCount: 4 });
-    expect(rulesFromSettings(s, getMode('marathon'), 'standard')).toEqual({ rotation180: false });
+    expect(rulesFromSettings(s, getMode('marathon'), 'standard')).toEqual({});
+  });
+
+  it('half a turn comes with its setting, and always in the modes whose pieces turn by a sixth', () => {
+    const half = (mode: 'marathon' | 'hexagons' | 'triangles', rotation180: boolean): boolean => {
+      const s = { ...settings, gameplay: { ...settings.gameplay, rotation180 } };
+      return buildModeRules(mode, getMode(mode).defaultVariant, rulesFromSettings(s, getMode(mode), getMode(mode).defaultVariant)).rotation180;
+    };
+    expect([half('marathon', false), half('marathon', true)]).toEqual([false, true]);
+    for (const mode of ['hexagons', 'triangles'] as const) expect([half(mode, false), half(mode, true)], mode).toEqual([true, true]);
   });
 
   it('a mode of the player’s own brings its own power-ups, whatever goes along elsewhere', () => {

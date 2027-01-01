@@ -2,7 +2,7 @@ import type { PieceType } from '../pieces/pieces';
 import { turned, type LatticeKind, type Spot } from './lattice';
 
 /**
- * The seven pieces of the two other grids. Each takes the place, and so the colour, of a tetromino it
+ * The pieces of the two other grids. Each takes the place, and so the colour, of a tetromino it
  * is like: a bar for I, the compact one for O, the one that is the same on both sides for T, and two pairs of
  * mirrored ones for S and Z, J and L. They were chosen by playing thousands of games with every set of
  * such pieces: with these, lines come about as often, and a stack stays about as tidy, as with tetrominoes.
@@ -24,7 +24,9 @@ const hex = (cells: readonly Spot[], positions: 2 | 3 | 6, shift?: readonly Spot
 });
 const thrice = ([a, b]: Spot): Spot => [3 * a, 3 * b];
 
-const HEXAGONS: Readonly<Record<PieceType, LatticePiece>> = {
+type Pieces = Readonly<Record<PieceType, LatticePiece>>;
+
+const HEXAGONS: Pieces = {
   // four in a line
   I: hex([[0, -1], [0, 0], [0, 1], [0, 2]], 3, [[0, 0], [0, 0], [0, 1]]),
   // four close together
@@ -40,7 +42,8 @@ const HEXAGONS: Readonly<Record<PieceType, LatticePiece>> = {
   L: hex([[1, -1], [0, 0], [-1, 1], [0, 1]], 6),
 };
 
-const TRIANGLES: Readonly<Record<PieceType, LatticePiece>> = {
+/** The first set of triangles. Hard to play with: it is the choice for experts now. */
+const TRIANGLES: Pieces = {
   // a strip of five
   I: { cells: [[-2, -2], [-1, -1], [-2, 1], [-1, 2], [-2, 4]], positions: 6 },
   // four around a corner: it lies in the floor as in a bowl
@@ -55,14 +58,44 @@ const TRIANGLES: Readonly<Record<PieceType, LatticePiece>> = {
   L: { cells: [[-4, 5], [-2, 4], [-1, 2], [1, 1], [2, -1], [4, -2]], positions: 3, shift: [[0, 0], [3, 0], [3, 0]] },
 };
 
-export const LATTICE_PIECES: Readonly<Record<LatticeKind, Readonly<Record<PieceType, LatticePiece>>>> = {
-  hexagon: HEXAGONS,
-  triangle: TRIANGLES,
+/** Three triangles, the long side on the right. They turn about its middle. */
+const THREE: LatticePiece = { cells: [[-1, -1], [1, -2], [2, -1]], positions: 6 };
+
+/**
+ * Triangles that are easy to play with (the owner's wish of 2027-01-01, after playing with the first set):
+ * straight strips only. They come in upright, all in the same column and as wide as it, so that a piece fits
+ * wherever the ground slopes like its lower end; a single triangle fits into the smallest gap. Somebody who
+ * is new to triangles clears about seven times as many lines with them (a simulation of such a player;
+ * round and bent pieces made it harder, every one of them). The deal (`STRIP_BAG`) has the three twice and no L.
+ */
+const STRIPS: Pieces = {
+  // five, the long side on the left
+  I: { cells: [[-2, -2], [-1, -1], [1, -2], [2, -1], [4, -2]], positions: 6 },
+  // two: one stays where it is and the other goes round it, as the middle of all even strips does
+  O: { cells: [[-1, -1], [1, -2]], positions: 3, shift: [[0, 0], [-3, 0], [-3, 0]] },
+  T: THREE,
+  // four, mirrored
+  S: { cells: [[-1, -1], [1, -2], [2, -1], [4, -2]], positions: 3, shift: [[0, 0], [0, 0], [3, -3]] },
+  Z: { cells: [[-2, -2], [-1, -1], [1, -2], [2, -1]], positions: 3, shift: [[0, 0], [-3, 0], [-3, 0]] },
+  // one
+  J: { cells: [[1, -2]], positions: 2 },
+  L: THREE,
 };
 
+/** What a bag of strips holds. */
+export const STRIP_BAG: readonly PieceType[] = ['I', 'O', 'T', 'T', 'S', 'Z', 'J'];
+
+/** Another set of pieces than the first one of a grid; the rules of a game name it (`RuleConfig.pieceSet`). */
+export type PieceSet = 'strips';
+
+const FIRST: Readonly<Record<LatticeKind, Pieces>> = { hexagon: HEXAGONS, triangle: TRIANGLES };
+
+export function piecesOf(kind: LatticeKind, set?: PieceSet): Pieces {
+  return set === 'strips' && kind === 'triangle' ? STRIPS : FIRST[kind];
+}
+
 /** The cells of a piece in one of its six positions, around the point it turns about. */
-export function spotsOf(kind: LatticeKind, type: PieceType, rotation: number): readonly Spot[] {
-  const piece = LATTICE_PIECES[kind][type];
+export function spotsOf(piece: LatticePiece, rotation: number): readonly Spot[] {
   const position = rotation % piece.positions;
   let cells = piece.cells;
   for (let i = 0; i < position; i++) cells = cells.map(turned);

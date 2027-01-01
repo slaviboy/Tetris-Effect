@@ -22,7 +22,8 @@ export function practiceRules(p: Settings['practice']): Partial<RuleConfig> {
 /** What the settings add to a mode's own rules: the power-ups that go along, and Practice as a whole. Modes made from a recipe bring their own power-ups. */
 export function rulesFromSettings(s: Pick<Settings, 'gameplay' | 'practice' | 'setup'>, mode: ModeDefinition, variantId: string): Partial<RuleConfig> {
   return {
-    rotation180: s.gameplay.rotation180,
+    // Some modes have the key for half a turn whatever the setting says.
+    ...(s.gameplay.rotation180 ? { rotation180: true } : {}),
     ...(!isMade(mode.id) && usesPower(mode, variantId) ? { mods: { list: [], abilities: s.setup.loadout } } : {}),
     ...(mode.id === 'practice' ? practiceRules(s.practice) : {}),
   };

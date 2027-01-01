@@ -1,7 +1,7 @@
 import { PIECE_TYPES, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
 import { centredColumn, kicksFor, shapeCells, spawnBottom, type PieceSize } from '../pieces/shapes';
 import { besideOf, cellOf, moved, pivotOf, spotOf, type GridKind, type LatticeKind, type Spot } from './lattice';
-import { LATTICE_PIECES, spotsOf } from './latticePieces';
+import { piecesOf, spotsOf, type LatticePiece, type PieceSet } from './latticePieces';
 
 /** A way to go: by how much, and every cell that has to be free for it, seen from where the piece is then. */
 export interface Step {
@@ -19,6 +19,8 @@ export type Kick = readonly [dx: number, dy: number];
  */
 export interface Grid {
   readonly kind: GridKind;
+  /** Which of its sets of pieces; absent for the first. */
+  readonly set?: PieceSet;
   /** Turns until a piece has gone round once. */
   readonly turns: 4 | 6;
   /** Cells of a row in one column: one, or the two triangles. */
@@ -80,12 +82,12 @@ function passed(x: number, y: number, [a, b]: Spot): Cell[] {
   return besideOf('triangle', x, y).filter((c) => near.some((n) => n.x === c.x && n.y === c.y));
 }
 
-function poseOf(kind: LatticeKind, type: PieceType, rotation: number, column: 0 | 1): Pose {
+function poseOf(kind: LatticeKind, piece: LatticePiece, rotation: number, column: 0 | 1): Pose {
   // A place far enough from 0 that nothing is negative; only odd or even matters.
   const x = (10 + column) * (kind === 'triangle' ? 2 : 1);
   const y = 50;
   const [pa, pb] = pivotOf(kind, x, y);
-  const here = spotsOf(kind, type, rotation)
+  const here = spotsOf(piece, rotation)
     .map(([a, b]) => cellOf(kind, [a + pa, b + pb]))
     .sort((p, q) => p.y - q.y || p.x - q.x);
   const seenFrom = (cells: readonly Cell[], at: Cell): Cell[] => cells.map((c) => ({ x: c.x - at.x, y: c.y - at.y }));
@@ -116,28 +118,46 @@ const KICKS_LEFT: readonly (readonly Spot[])[] = [0, 1].map((low) => {
   return [[0, 0], ...side(UP_LEFT, DOWN_LEFT), ...side(UP_RIGHT, DOWN_RIGHT), UP, [1, -2], [-1, 2], DOWN, [2, 0]];
 });
 
-function latticeGrid(kind: LatticeKind): Grid {
+/**
+ * The same places for half a turn, the ones first where the middle of the piece stays nearest to where it is. A
+ * strip that stands in a column stands in it again, its other end down, instead of in the next one.
+ */
+function halfTurn(piece: LatticePiece, from: number, places: readonly Spot[]): readonly Spot[] {
+  const middleOf = (spots: readonly Spot[]): readonly [number, number] => [0, 1].map((k) => spots.reduce((sum, s) => sum + (s[k] as number), 0) / spots.length / 3) as [number, number];
+  const [[a0, b0], [a1, b1]] = [middleOf(spotsOf(piece, from)), middleOf(spotsOf(piece, from + 3))];
+  // Two steps of the lattice stand at an angle of 60 degrees.
+  const way = ([a, b]: Spot): number => {
+    const [da, db] = [a1 + a - a0, b1 + b - b0];
+    return Math.round((da * da + da * db + db * db) * 1000);
+  };
+  return [...places].sort((p, q) => way(p) - way(q));
+}
+
+function latticeGrid(kind: LatticeKind, set?: PieceSet): Grid {
+  const pieces = piecesOf(kind, set);
   const perColumn = kind === 'triangle' ? 2 : 1;
   const columnOf = (x: number): 0 | 1 => (((((x / perColumn) % 2) + 2) % 2) === 0 ? 0 : 1);
   const poses = new Map<PieceType, readonly (readonly [Pose, Pose])[]>(
-    PIECE_TYPES.map((type) => [type, [0, 1, 2, 3, 4, 5].map((r) => [poseOf(kind, type, r, 0), poseOf(kind, type, r, 1)] as const)]),
+    PIECE_TYPES.map((type) => [type, [0, 1, 2, 3, 4, 5].map((r) => [poseOf(kind, pieces[type], r, 0), poseOf(kind, pieces[type], r, 1)] as const)]),
   );
   const pose = (type: PieceType, rotation: Rotation, x: number): Pose => (poses.get(type) as readonly (readonly [Pose, Pose])[])[rotation]?.[columnOf(x)] as Pose;
   // In which order the two half steps to a side come depends on the column alone.
-  const kicks = [KICKS_LEFT, KICKS_RIGHT].map((lists) =>
-    [0, 1].map((column) => {
-      const upFirst = (column === 0) === (kind === 'hexagon');
-      return (lists[upFirst ? 0 : 1] as readonly Spot[]).map((by): Kick => {
-        const d = moved(kind, (10 + column) * perColumn, by);
-        return [d.x, d.y];
-      });
-    }),
+  const upFirst = (column: number): boolean => (column === 0) === (kind === 'hexagon');
+  const kickOf = (column: number) => (by: Spot): Kick => {
+    const d = moved(kind, (10 + column) * perColumn, by);
+    return [d.x, d.y];
+  };
+  const kicks = [KICKS_LEFT, KICKS_RIGHT].map((lists) => [0, 1].map((column) => (lists[upFirst(column) ? 0 : 1] as readonly Spot[]).map(kickOf(column))));
+  // Games with the first sets were recorded with half turns like any other.
+  const halves = set && new Map(
+    PIECE_TYPES.map((type) => [type, [0, 1, 2, 3, 4, 5].map((from) => [0, 1].map((column) => halfTurn(pieces[type], from, KICKS_RIGHT[upFirst(column) ? 0 : 1] as readonly Spot[]).map(kickOf(column))))]),
   );
   return {
     kind,
+    ...(set ? { set } : {}),
     turns: 6,
     perColumn,
-    blocks: PIECE_TYPES.reduce((sum, type) => sum + LATTICE_PIECES[kind][type].cells.length, 0) / PIECE_TYPES.length,
+    blocks: PIECE_TYPES.reduce((sum, type) => sum + pieces[type].cells.length, 0) / PIECE_TYPES.length,
     start: (type, _size, width, row) => {
       const x = Math.floor(width / perColumn / 2) * perColumn;
       const rows = pose(type, 0, x).cells.map((c) => c.y);
@@ -148,15 +168,19 @@ function latticeGrid(kind: LatticeKind): Grid {
     cells: (type, rotation, _size, x) => pose(type, rotation, x).cells,
     below: (type, rotation, _size, x) => pose(type, rotation, x).below,
     aside: (type, rotation, _size, x, columns) => (columns < 0 ? pose(type, rotation, x).left : pose(type, rotation, x).right),
-    kicks: (_type, _size, from, to, x) => {
-      const clockwise = (to - from + 6) % 6 <= 3;
+    kicks: (type, _size, from, to, x) => {
+      const turns = (to - from + 6) % 6;
+      if (halves && turns === 3) return halves.get(type)?.[from]?.[columnOf(x)] as readonly Kick[];
+      const clockwise = turns <= 3;
       return kicks[clockwise ? 1 : 0]?.[columnOf(x)] as readonly Kick[];
     },
   };
 }
 
 const GRIDS: Readonly<Record<GridKind, Grid>> = { square: SQUARES, hexagon: latticeGrid('hexagon'), triangle: latticeGrid('triangle') };
+const STRIPS = latticeGrid('triangle', 'strips');
 
-export function gridOf(kind: GridKind | undefined): Grid {
-  return GRIDS[kind ?? 'square'];
+/** What the cells of a game are, and which pieces it brings: both are in its rules. */
+export function gridOf(kind: GridKind | undefined, set?: PieceSet): Grid {
+  return kind === 'triangle' && set === 'strips' ? STRIPS : GRIDS[kind ?? 'square'];
 }

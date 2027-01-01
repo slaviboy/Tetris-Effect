@@ -61,6 +61,9 @@ export function createPlate(outline: readonly Point[], width: number, height: nu
   return g;
 }
 
+/** `across` of what is filled: further inside a line than any band reaches. */
+export const INSIDE = -9;
+
 /**
  * A flat band along lines that change all the time (the outline of where a piece will land). Each
  * point of it knows how far outside the line it is and how strong it shows: `across`, for the material.
@@ -104,6 +107,20 @@ export class Band {
       for (const corner of [a, b, a + 1, a + 1, b, b + 1]) this.index.setX(this.corners++, corner);
     });
     this.points += n;
+  }
+
+  /** Fills a cell with these corners. */
+  fill(corners: readonly Point[], strength: number): void {
+    // Every point of a line has room for two corners.
+    const first = this.points * 2;
+    const points = Math.ceil(corners.length / 2);
+    if (this.points + points > this.most) return;
+    corners.forEach(({ x, y }, i) => {
+      this.position.setXYZ(first + i, x, y, 0);
+      this.across.setXY(first + i, INSIDE, strength);
+    });
+    for (let i = 2; i < corners.length; i++) for (const corner of [0, i - 1, i]) this.index.setX(this.corners++, first + corner);
+    this.points += points;
   }
 
   /** Hands what was added to the renderer. */

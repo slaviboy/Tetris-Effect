@@ -21,7 +21,7 @@ import { PIECE_TYPES, pieceTypeFromCell, type PieceType } from '../../game/piece
 import { shapeCells, type PieceSize } from '../../game/pieces/shapes';
 import { GARBAGE_COLOR, type PiecePalette } from '../../config/palette';
 import { blastDelay, winDelay } from '../../config/timing';
-import { CELL_HEIGHT, besideOf, cornersOf, middleOf, outlineOf, type GridKind, type LatticeKind } from '../../game/grid/lattice';
+import { CELL_HEIGHT, besideOf, cornersOf, fitsGround, middleOf, outlineOf, type GridKind, type LatticeKind } from '../../game/grid/lattice';
 import { BLOCK_STRIDE, createBlockMaterial, packShape, packState, type BlockMaterialHandle } from '../materials/blockMaterial';
 import { clearLandings, flipWell, frameUniforms } from '../shaders/uniforms';
 import { GHOST_IN, GHOST_OUT, GHOST_SCALE, createDarknessMaterial, createDimMaterial, createFrameLineMaterial, createFrameMaterial, createGhostBandMaterial, createGhostDepthMaterial, createGhostMaterial, createPlateMaterial, createTargetMaterial, createWarningMaterial } from '../materials/boardMaterials';
@@ -897,7 +897,7 @@ export class BoardView {
       const moves = rest.some((c, i) => c.y !== cells[i]?.y || c.x !== cells[i]?.x);
       if (!this.showGhost || live.noGhost || !moves) continue;
       if (grid === 'square') ghosts = this.outline(rest, ghosts, steered ? 1 : 0.4);
-      else this.outlineShape(grid, rest, steered ? 1 : 0.4);
+      else this.outlineShape(grid, rest, steered ? 1 : 0.4, grid === 'triangle' && fitsGround(grid, rest, (x, y) => engine.board.get(x, y) !== 0));
     }
     this.active.commit(n);
     this.ghostBandMesh.visible = !this.ghostBand.empty;
@@ -925,13 +925,24 @@ export class BoardView {
     return n;
   }
 
-  /** The same for hexagons and triangles: a line along the edges of the piece, its corners as round as those around squares. */
-  private outlineShape(grid: LatticeKind, cells: readonly CellPos[], strength: number): void {
+  /**
+   * The same for hexagons and triangles: a line along the edges of the piece, its corners as round as those
+   * around squares. Filled where a piece of triangles fits the ground: between slopes that is hard to see.
+   */
+  private outlineShape(grid: LatticeKind, cells: readonly CellPos[], strength: number, fits: boolean): void {
     const place = (x: number, y: number): { x: number; y: number } => {
       const at = cellToWorld(x, y, this.v);
       return { x: at.x, y: at.y };
     };
-    for (const line of edgesOf(grid, cells, place, CELL_HEIGHT[grid], getWell().mirrored)) this.ghostBand.add(rounded(line, SHAPE_CORNER.ghost, true), strength);
+    const { mirrored } = getWell();
+    const size = CELL_HEIGHT[grid];
+    if (fits) {
+      for (const c of cells) {
+        const at = place(c.x, c.y);
+        this.ghostBand.fill(cornersOf(grid, c.x).map((o) => ({ x: at.x + (mirrored ? -o.x : o.x) * size, y: at.y + o.y * size })), strength);
+      }
+    }
+    for (const line of edgesOf(grid, cells, place, size, mirrored)) this.ghostBand.add(rounded(line, SHAPE_CORNER.ghost, true), strength);
   }
 
   // ------------------------------------------------------------------ beside the well

@@ -245,8 +245,8 @@ test.describe('a phone held upright', () => {
     expect([await rotation(page), await left(page), await pieces(page)]).toEqual([turn, at, 0]);
   });
 
-  for (const [mode, columns, perColumn] of [['hexagons', 11, 1], ['triangles', 8, 2]] as const) {
-    test(`${mode}: a piece goes with the finger from column to column, and a tap turns it by a sixth`, async ({ page }) => {
+  for (const [mode, columns, perColumn] of [['hexagons', 11, 1], ['triangles', 6, 2]] as const) {
+    test(`${mode}: a piece goes with the finger from column to column, and a tap turns it by a sixth, one with two fingers by a half`, async ({ page }) => {
       await openWithAFinger(page);
       await play(page, mode);
       const hand = await Hand.of(page);
@@ -271,7 +271,18 @@ test.describe('a phone held upright', () => {
       const turn = await rotation(page);
       await page.touchscreen.tap(r.x + r.w * 0.8, middle.y);
       await expect.poll(() => rotation(page)).toBe((turn + 1) % 6);
+      await hand.down({ x: r.x + r.w * 0.3, y: middle.y });
+      await hand.down({ x: r.x + r.w * 0.7, y: middle.y + 30 }, 1);
+      await hand.up(1);
+      await hand.up();
+      await expect.poll(() => rotation(page)).toBe((turn + 4) % 6);
+      // Who plays with buttons has one for it, beside the one that drops.
+      await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: object): void } }).__GAME__.updateSection('touch', { controls: 'buttons' }));
+      for (const action of ['rotateCCW', 'rotateCW', 'rotate180', 'hardDrop']) await expectToHit(page.getByTestId(`touch-${action}`), PHONE);
+      await page.getByTestId('touch-rotate180').tap();
+      await expect.poll(() => rotation(page)).toBe((turn + 1) % 6);
       expect(await pieces(page), 'nothing was dropped').toBe(0);
+      await page.evaluate(() => (window as unknown as { __GAME__: { updateSection(s: string, p: object): void } }).__GAME__.updateSection('touch', { controls: 'gestures' }));
       await autoplay(page, 14);
       await page.screenshot({ path: `test-results/modes/${mode}-phone.png` });
     });
@@ -314,6 +325,7 @@ test.describe('a phone held upright', () => {
     const pad = page.getByTestId('touch-pad');
     await expect(pad).toBeVisible();
     await expect(page.getByTestId('gesture-hint')).toHaveCount(0);
+    await expect(page.getByTestId('touch-rotate180'), 'only where a game has half a turn').toHaveCount(0);
     const r = await well(page);
     const buttons = ['moveLeft', 'moveRight', 'softDrop', 'hold', 'rotateCCW', 'rotateCW', 'hardDrop'].map((a) => page.getByTestId(`touch-${a}`));
     for (const b of buttons) {

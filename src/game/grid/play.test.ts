@@ -7,11 +7,14 @@ import { deserializeReplay, serializeReplay, simulateReplay } from '../simulatio
 import { GameRunner } from '../simulation/runner';
 import { choosePlacement } from '../ai/bot';
 import { mash, playWithBot, tap } from '../testing/play';
-import { boxOf, middleOf, type LatticeKind } from './lattice';
+import { boxOf, fitsGround, middleOf, type LatticeKind } from './lattice';
+import { STRIP_BAG } from './latticePieces';
 
 const HEXAGONS: Partial<RuleConfig> = { grid: 'hexagon', boardWidth: 11 };
 const TRIANGLES: Partial<RuleConfig> = { grid: 'triangle', boardWidth: 16, visibleRows: 14, spawnRow: 14 };
-const WELLS: readonly (readonly [LatticeKind, Partial<RuleConfig>])[] = [['hexagon', HEXAGONS], ['triangle', TRIANGLES]];
+/** The easier way to play with triangles, as the mode has it. */
+const STRIPS: Partial<RuleConfig> = { grid: 'triangle', pieceSet: 'strips', randomizer: { kind: 'bag', pieces: STRIP_BAG }, boardWidth: 12, visibleRows: 13, spawnRow: 13 };
+const WELLS: readonly (readonly [LatticeKind, Partial<RuleConfig>])[] = [['hexagon', HEXAGONS], ['triangle', TRIANGLES], ['triangle', STRIPS]];
 
 function begin(rules: Partial<RuleConfig>, seed = 7): Engine {
   const engine = new Engine({ rules: makeRules({ gravity: { kind: 'fixed', gravity: 0 }, rotation180: true, ...rules }), seed });
@@ -59,7 +62,9 @@ describe('a game between hexagons or triangles', () => {
         tap(engine, 'rotateCCW');
         expect(seen(engine, kind), kind).toBe(before);
         tap(engine, 'rotate180');
-        expect(seen(engine, kind), kind).toBe(half);
+        // Strips stay over their column with that key (see below); the others stand where three turns take them.
+        if (rules.pieceSet) expect(engine.active?.rotation).toBe(3);
+        else expect(seen(engine, kind), kind).toBe(half);
         // Against a wall it finds its place beside it.
         for (let i = 0; i < 12; i++) tap(engine, 'moveLeft');
         for (let i = 0; i < 6; i++) {
@@ -84,7 +89,7 @@ describe('a game between hexagons or triangles', () => {
         expect(Math.min(...rest.map((c) => c.y)), kind).toBe(0);
         tap(engine, 'moveRight');
       }
-      expect(columns.size, kind).toBeGreaterThan(5);
+      expect(columns.size, kind).toBeGreaterThan(rules.pieceSet ? 4 : 5);
       const rest = engine.restingCells();
       tap(engine, 'hardDrop');
       const locked = engine.drainEvents().find((e) => e.type === 'lock');
@@ -210,7 +215,7 @@ describe('a game between hexagons or triangles', () => {
         tap(engine, 'hardDrop');
         engine.advanceTo(engine.tick + 5);
       }
-      expect([...types].sort(), kind).toEqual([...PIECE_TYPES].sort());
+      expect([...types].sort(), kind).toEqual(rules.pieceSet ? [...new Set(STRIP_BAG)].sort() : [...PIECE_TYPES].sort());
       const first = engine.active?.type;
       tap(engine, 'hold');
       expect(engine.hold, kind).toBe(first);
@@ -218,11 +223,56 @@ describe('a game between hexagons or triangles', () => {
     }
   });
 
-  it('fills as much of the screen as a well of squares', () => {
+  it('fills as much of the screen as a well of squares; the one for short strips is narrower', () => {
     const hexagons = boxOf('hexagon', 11, 20);
     expect(hexagons.width).toBeGreaterThan(9.7);
     expect(hexagons.width).toBeLessThan(10);
-    const triangles = boxOf('triangle', 16, 14);
-    expect(triangles.width / triangles.height).toBeGreaterThan(0.47);
+    const shape = (width: number, rows: number): number => boxOf('triangle', width, rows).width / boxOf('triangle', width, rows).height;
+    expect(shape(16, 14)).toBeGreaterThan(0.47);
+    expect(shape(12, 13)).toBeGreaterThan(0.38);
+  });
+});
+
+describe('a game with short strips of triangles', () => {
+  it('has a place without a gap for every piece nearly always, and the built-in player keeps it low', () => {
+    const engine = new Engine({ rules: makeRules({ ...STRIPS, gravity: { kind: 'fixed', gravity: 0 } }), seed: 5 });
+    engine.start();
+    let [pieces, fits, high] = [0, 0, 0];
+    for (; pieces < 200 && !engine.isOver; pieces++) {
+      const choice = choosePlacement(engine);
+      if (choice?.useHold) tap(engine, 'hold');
+      for (const action of choice?.actions ?? []) {
+        if (action === 'hardDrop' && fitsGround('triangle', engine.restingCells(), (x, y) => engine.board.get(x, y) !== 0)) fits++;
+        tap(engine, action);
+      }
+      engine.advanceTo(engine.tick + 2);
+      high = Math.max(high, engine.board.stackHeight());
+    }
+    expect(pieces).toBe(200);
+    expect(fits).toBeGreaterThan(190);
+    expect(high).toBeLessThan(8);
+    expect(engine.lines).toBeGreaterThan(45);
+  });
+
+  it('turns every strip over in its column with the key for half a turn, so that its other end comes down', () => {
+    const engine = begin(STRIPS);
+    const columns = (): number[] => [...new Set(engine.activeCells().map((c) => c.x >> 1))];
+    const foot = (): number => engine.activeCells().reduce((a, b) => (middleOf('triangle', a.x, a.y).y < middleOf('triangle', b.x, b.y).y ? a : b)).x & 1;
+    for (const type of STRIP_BAG) for (const x of [2, 4, 6, 8, 10, 12]) {
+      engine.restore({ ...engine.snapshot(), active: { type, rotation: 0, x, y: 8 } });
+      const before = { columns: columns(), foot: foot() };
+      expect(before.columns, type).toEqual([x / 2 - 1]);
+      tap(engine, 'rotate180');
+      expect(engine.active?.rotation).toBe(3);
+      expect(columns(), `${type} ${x}`).toEqual(before.columns);
+      // One, three and five have another end there; two and four are the same again.
+      expect(foot() !== before.foot, `${type} ${x}`).toBe('JTI'.includes(type));
+      tap(engine, 'rotate180');
+      expect({ columns: columns(), foot: foot() }, `${type} ${x}`).toEqual(before);
+    }
+    // It does not work where the rules have no such key.
+    const without = begin({ ...STRIPS, rotation180: false });
+    tap(without, 'rotate180');
+    expect(without.active?.rotation).toBe(0);
   });
 });

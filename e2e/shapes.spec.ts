@@ -6,7 +6,7 @@ import { test, expect, autoplay, chooseMenus, hooks, openMenu, startAndPlay } fr
  */
 const SHAPES = [
   { mode: 'hexagons', grid: 'hexagon', columns: 11, perColumn: 1 },
-  { mode: 'triangles', grid: 'triangle', columns: 8, perColumn: 2 },
+  { mode: 'triangles', grid: 'triangle', columns: 6, perColumn: 2 },
 ] as const;
 
 for (const { mode, grid, columns, perColumn } of SHAPES) {
@@ -67,6 +67,48 @@ for (const { mode, grid, columns, perColumn } of SHAPES) {
     expect(await hooks<string>(page, 'h.shell.renderSystem.grid')).toBe('square');
   });
 }
+
+test('Triangles has easier pieces first and the long ones as a choice, and A turns a piece half round', async ({ page }) => {
+  await openMenu(page);
+  const begin = async (): Promise<void> => {
+    await page.getByTestId('setup-start').click();
+    await expect.poll(() => hooks<boolean>(page, 'h.shell.session?.status === "running" && h.shell.session.engine.active !== null'), { timeout: 45_000 }).toBe(true);
+  };
+  const rules = (): Promise<unknown> => hooks(page, '(({ pieceSet, boardWidth }) => [pieceSet ?? "first", boardWidth])(h.shell.session.engine.rules)');
+  await page.getByTestId('menu-play').click();
+  await page.getByTestId('mode-triangles').click();
+  const choice = page.getByTestId('setup-variant');
+  await expect(choice).toContainText('Short pieces');
+  await expect(page.getByTestId('mode-setup')).toContainText('there its ghost is filled');
+  await page.screenshot({ path: 'test-results/shapes/setup-classic.png' });
+  await begin();
+  expect(await rules()).toEqual(['strips', 12]);
+  // The key works although its setting, which is for the other modes, is off.
+  expect(await hooks<boolean>(page, 'h.getSettings().gameplay.rotation180')).toBe(false);
+  await page.keyboard.press('KeyA');
+  await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.active.rotation')).toBe(3);
+  await autoplay(page, 10);
+  await page.screenshot({ path: 'test-results/shapes/triangles.png' });
+  await page.keyboard.press('Escape');
+  await page.getByTestId('pause-quit').click();
+
+  await page.getByTestId('menu-play').click();
+  await page.getByTestId('mode-triangles').click();
+  // A row under the pointer takes the focus.
+  await page.mouse.move(1500, 120);
+  await choice.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(choice).toContainText('Long pieces');
+  await begin();
+  expect(await rules()).toEqual(['first', 16]);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('pause-quit').click();
+  await chooseMenus(page, 'new');
+  await page.getByTestId('menu-play').click();
+  await page.getByTestId('mode-triangles').click();
+  await expect(page.getByTestId('mode-preview')).toHaveAttribute('data-ready', '');
+  await page.screenshot({ path: 'test-results/shapes/setup-new.png' });
+});
 
 test('a replay from the high scores is seen in a world that has its blocks, and leads back to them', async ({ page }) => {
   await openMenu(page);

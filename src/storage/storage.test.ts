@@ -90,6 +90,15 @@ describe('settings schema', () => {
     expect(older.keyboard.mute).toEqual(['KeyM']);
   });
 
+  it('v10 puts the easier pieces into Triangles for whoever had set it up before there were two kinds', () => {
+    const variants = (version: number, triangles?: string): Record<string, string> => migrateSettings({ version, setup: { variants: { marathon: 'standard', ...(triangles ? { triangles } : {}) } } }).settings.setup.variants as Record<string, string>;
+    expect(variants(9, 'standard+length.short+speed.fast')).toEqual({ marathon: 'standard', triangles: 'strips+length.short+speed.fast' });
+    expect(variants(9)).toEqual({ marathon: 'standard' });
+    // Who picks the long pieces from now on keeps them.
+    expect(variants(10, 'standard')).toEqual({ marathon: 'standard', triangles: 'standard' });
+    expect(migrateSettings({ version: 9, setup: { variants: 'broken' } }).valid).toBe(true);
+  });
+
   it('v6 shows one next piece in saves still on the old default of five, and keeps any other choice', () => {
     expect(defaultSettings().gameplay.nextCount).toBe(1);
     const old = migrateSettings({ version: 5, gameplay: { nextCount: 5, dasMs: 120 } });

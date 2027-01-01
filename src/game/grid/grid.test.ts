@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { PIECE_TYPES, type Rotation } from '../pieces/pieces';
-import { gridOf } from './grid';
-import { besideOf, boxOf, cellOf, cornersOf, middleOf, moved, outlineOf, pivotOf, spotOf, type GridKind, type LatticeKind, type Point } from './lattice';
+import { gridOf, type Grid } from './grid';
+import { besideOf, boxOf, cellOf, cornersOf, fitsGround, middleOf, moved, outlineOf, pivotOf, spotOf, under, type GridKind, type LatticeKind, type Point } from './lattice';
+import { STRIP_BAG } from './latticePieces';
 
 const LATTICES: readonly LatticeKind[] = ['hexagon', 'triangle'];
 const KINDS: readonly GridKind[] = ['square', ...LATTICES];
+/** Every set of pieces there is, and how wide its well is. */
+const SETS: readonly { readonly name: string; readonly kind: LatticeKind; readonly grid: Grid; readonly width: number }[] = [
+  { name: 'hexagons', kind: 'hexagon', grid: gridOf('hexagon'), width: 11 },
+  { name: 'triangles', kind: 'triangle', grid: gridOf('triangle'), width: 16 },
+  { name: 'strips of triangles', kind: 'triangle', grid: gridOf('triangle', 'strips'), width: 12 },
+];
 const TURNS: readonly Rotation[] = [0, 1, 2, 3, 4, 5];
 const WELL: Readonly<Record<GridKind, number>> = { square: 10, hexagon: 11, triangle: 16 };
 const distance = (p: Point, q: Point): number => Math.hypot(p.x - q.x, p.y - q.y);
@@ -87,8 +94,7 @@ describe('the lattice', () => {
 
 describe('pieces of hexagons and triangles', () => {
   it('hang together, whatever way they are turned and in every column', () => {
-    for (const kind of LATTICES) {
-      const grid = gridOf(kind);
+    for (const { name, kind, grid } of SETS) {
       for (const type of PIECE_TYPES) for (const r of TURNS) for (const column of [3, 4]) {
         const x = column * grid.perColumn;
         const cells = grid.cells(type, r, undefined, x).map((c) => ({ x: x + c.x, y: 5 + c.y }));
@@ -100,7 +106,7 @@ describe('pieces of hexagons and triangles', () => {
             if (besideOf(kind, c.x, c.y).some((n) => cells.some((o, k) => reached.has(k) && o.x === n.x && o.y === n.y))) again = Boolean(reached.add(i));
           });
         }
-        expect(reached.size, `${kind} ${type} ${r}`).toBe(cells.length);
+        expect(reached.size, `${name} ${type} ${r}`).toBe(cells.length);
       }
     }
   });
@@ -110,29 +116,27 @@ describe('pieces of hexagons and triangles', () => {
       const points = cells.map((c) => middleOf(kind, x + c.x, 9 + c.y));
       return points.flatMap((p, i) => points.slice(i + 1).map((q) => distance(p, q).toFixed(3))).sort().join(' ');
     };
-    for (const kind of LATTICES) {
-      const grid = gridOf(kind);
+    for (const { name, kind, grid } of SETS) {
       for (const type of PIECE_TYPES) {
         const first = shape(kind, grid.cells(type, 0, undefined, 4 * grid.perColumn), 4 * grid.perColumn);
-        for (const r of TURNS) for (const column of [2, 3, 4, 5]) expect(shape(kind, grid.cells(type, r, undefined, column * grid.perColumn), column * grid.perColumn), `${kind} ${type} ${r}`).toBe(first);
+        for (const r of TURNS) for (const column of [2, 3, 4, 5]) expect(shape(kind, grid.cells(type, r, undefined, column * grid.perColumn), column * grid.perColumn), `${name} ${type} ${r}`).toBe(first);
       }
     }
   });
 
   it('turn by a sixth each time, around a middle that stays where it is', () => {
-    for (const kind of LATTICES) {
-      const grid = gridOf(kind);
+    for (const { name, kind, grid } of SETS) {
       for (const type of PIECE_TYPES) {
         const x = 4 * grid.perColumn;
         const at = (r: number): Point => middle(grid.cells(type, (r % 6) as Rotation, undefined, x).map((c) => middleOf(kind, x + c.x, 9 + c.y)));
-        for (const r of TURNS) expect(distance(at(r), at(r + 1)), `${kind} ${type} ${r}`).toBeLessThan(0.62);
+        for (const r of TURNS) expect(distance(at(r), at(r + 1)), `${name} ${type} ${r}`).toBeLessThan(0.62);
       }
     }
   });
 
   it('come as mirrored pairs where tetrominoes do', () => {
-    for (const kind of LATTICES) {
-      const grid = gridOf(kind);
+    // The strips have one pair, which comes in over the same column: turned, each goes its own way.
+    for (const { name, kind, grid } of SETS.filter((s) => !s.grid.set)) {
       const x = 4 * grid.perColumn;
       const wall = 8 * grid.perColumn;
       const width = boxOf(kind, kind === 'hexagon' ? 9 : wall, 12).width;
@@ -145,28 +149,77 @@ describe('pieces of hexagons and triangles', () => {
           .join(' ');
       for (const r of TURNS) {
         const back = ((6 - r) % 6) as Rotation;
-        expect(look('L', back, true), `${kind} J ${r}`).toBe(look('J', r, false));
+        expect(look('L', back, true), `${name} J ${r}`).toBe(look('J', r, false));
         // Hexagons have a bend and a clover there instead of a pair.
-        if (kind === 'triangle') expect(look('Z', back, true), `${kind} S ${r}`).toBe(look('S', r, false));
+        if (kind === 'triangle') expect(look('Z', back, true), `${name} S ${r}`).toBe(look('S', r, false));
       }
     }
   });
 
   it('come in around the middle column, just above the well and no higher than two rows', () => {
-    for (const kind of LATTICES) {
-      const grid = gridOf(kind);
-      const width = WELL[kind];
+    for (const { name, kind, grid, width } of SETS) {
       for (const type of PIECE_TYPES) {
         const at = grid.start(type, undefined, width, 20);
         const cells = grid.cells(type, 0, undefined, at.x);
         const rows = cells.map((c) => at.y + c.y);
-        // A strip of six triangles is three rows high: it begins with its foot in the well.
-        expect(Math.min(...rows), `${kind} ${type}`).toBe(kind === 'triangle' && (type === 'J' || type === 'L') ? 19 : 20);
-        expect(Math.max(...rows), `${kind} ${type}`).toBeLessThanOrEqual(21);
+        // Six triangles in a strip are three rows high, and so are five or a pair of fours that begin in the middle of a row: they come in with their foot in the well.
+        const high = grid.set ? type === 'I' || type === 'Z' : kind === 'triangle' && (type === 'J' || type === 'L');
+        expect(Math.min(...rows), `${name} ${type}`).toBe(high ? 19 : 20);
+        expect(Math.max(...rows), `${name} ${type}`).toBeLessThanOrEqual(21);
         const where = middle(cells.map((c) => middleOf(kind, at.x + c.x, at.y + c.y)));
-        expect(Math.abs(where.x - boxOf(kind, width, 20).width / 2), `${kind} ${type}`).toBeLessThan(0.5);
+        expect(Math.abs(where.x - boxOf(kind, width, 20).width / 2), `${name} ${type}`).toBeLessThan(grid.set ? 0.6 : 0.5);
       }
     }
+  });
+});
+
+describe('short strips of triangles', () => {
+  const grid = gridOf('triangle', 'strips');
+  const columnsOf = (type: (typeof PIECE_TYPES)[number], r: Rotation, x: number): number[] => [...new Set(grid.cells(type, r, undefined, x).map((c) => Math.floor((x + c.x) / 2)))].sort();
+
+  it('are one to five triangles in a straight line, and the three comes twice', () => {
+    const sizes = STRIP_BAG.map((type) => grid.cells(type, 0, undefined, 6).length);
+    expect([...sizes].sort()).toEqual([1, 2, 3, 3, 4, 4, 5]);
+    expect(grid.blocks).toBeCloseTo(sizes.reduce((a, b) => a + b, 0) / sizes.length, 9);
+    for (const type of STRIP_BAG) {
+      // In a strip nobody has more than two neighbours, and their middles go along one line in small steps to both sides of it.
+      const at = grid.cells(type, 0, undefined, 6).map((c) => middleOf('triangle', 6 + c.x, 9 + c.y)).sort((p, q) => p.y - q.y);
+      at.slice(2).forEach((p, i) => expect(distance(p, at[i] as Point), type).toBeCloseTo(1, 9));
+    }
+  });
+
+  it('come in upright, all over the same column, and stand in one again after half a turn', () => {
+    for (const type of STRIP_BAG) {
+      const { x } = grid.start(type, undefined, 12, 13);
+      expect(columnsOf(type, 0, x), type).toEqual([2]);
+      expect(columnsOf(type, 3, x).length, type).toBe(1);
+      // In between they lie across two columns or three, but for a single one.
+      for (const r of [1, 2, 4, 5] as const) expect(columnsOf(type, r, x).length, `${type} ${r}`).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('put their other end down after half a turn: every one can stand on both kinds of slope', () => {
+    const foot = (type: (typeof PIECE_TYPES)[number], r: Rotation): boolean => {
+      const cells = grid.cells(type, r, undefined, 6);
+      const lowest = cells.reduce((a, b) => (middleOf('triangle', 6 + a.x, 9 + a.y).y < middleOf('triangle', 6 + b.x, 9 + b.y).y ? a : b));
+      return Math.abs(lowest.x % 2) === 0;
+    };
+    for (const type of ['J', 'T', 'I'] as const) expect(foot(type, 3), type).toBe(!foot(type, 0));
+    // Strips of two and four are the same again; of the two fours one fits each slope, and the two fits both.
+    expect(foot('S', 0)).toBe(!foot('Z', 0));
+    expect(foot('O', 1)).toBe(!foot('O', 0));
+  });
+
+  it('fit the ground or do not: a cell under every one of theirs has to be taken', () => {
+    // ▷ is the upper one in column 0, which slopes down to the right, and the lower one in column 1.
+    expect([under('triangle', { x: 0, y: 4 }), under('triangle', { x: 1, y: 4 }), under('triangle', { x: 2, y: 4 }), under('triangle', { x: 3, y: 4 })]).toEqual([{ x: 1, y: 4 }, { x: 0, y: 3 }, { x: 3, y: 3 }, { x: 2, y: 4 }]);
+    expect(under('hexagon', { x: 3, y: 4 })).toEqual({ x: 3, y: 3 });
+    const filled = new Set(['1,0', '0,0']);
+    const isFilled = (x: number, y: number): boolean => filled.has(`${x},${y}`);
+    expect(fitsGround('triangle', [{ x: 1, y: 1 }, { x: 0, y: 1 }], isFilled)).toBe(true);
+    expect(fitsGround('triangle', [{ x: 0, y: 1 }], isFilled)).toBe(false);
+    expect(fitsGround('triangle', [{ x: 2, y: 0 }], isFilled)).toBe(true);
+    expect(fitsGround('triangle', [{ x: 3, y: 0 }], isFilled)).toBe(false);
   });
 });
 

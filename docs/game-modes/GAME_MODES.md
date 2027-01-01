@@ -181,7 +181,28 @@ about. Four things to keep in mind:
 - Modifiers were written for squares. None is put together with the new cells, and the workshop does not offer them.
 
 **Pieces** are in `latticePieces.ts`, one for each of the seven letters, because colours, queue and hold go by those: three
-or four hexagons, or three to six triangles. Four rows can clear at once with hexagons, three with triangles.
+or four hexagons, or one to six triangles. Four rows can clear at once with hexagons, three with triangles.
+
+**Triangles has two sets of pieces**, its two "Rules". *Long pieces* (`standard`, the rules of the first day) are three to six
+triangles, some of them bent. The owner found them very hard: they came in lying across the zigzag of the floor, a piece that
+looked as if it fitted often left a gap, and they fell half as fast again as squares do, because a row is that much higher.
+*Short pieces* (`strips`, what a new player gets) put that right:
+
+- Only straight strips of one to five triangles (`RuleConfig.pieceSet: 'strips'`), dealt from a bag of their own in which the
+  strip of three comes twice (`STRIP_BAG`). They come in upright, over one column, so all that counts is how the ground
+  slopes there: a triangle that points left sits on a slope that falls to the right, and the other way round.
+- A well of 6 columns and 13 rows, two thirds of the speed (`gravity.percent`), a little longer on the ground before a piece
+  locks (`lockDelayMs`).
+- Half a turn in one go puts the other end down, over the same column (`halfTurn` in `grid.ts`). Every mode with such cells
+  has it, whatever the setting says; on a touch screen it is a tap with two fingers, or a button.
+- The outline of the landing place is filled where the piece leaves no gap below it (`fitsGround`), for both sets.
+
+A study with simulated players chose the set. One who sees only a few of the places a piece could go to clears 4 lines in a
+game with the long pieces and 30 with the short ones, 38 with the half turn; that player clears 4 with squares and with
+hexagons as well. One who sees most of them loses no game of 300 pieces with the short ones.
+
+**Never change a set that was played:** replays hold only which keys were pressed, so its pieces, their turning points and
+where they move to when they turn have to stay. A better set is a new one, with a new variant.
 
 **How they are drawn.** `src/rendering/materials/blockShape.ts` is the outline of a block. The surfaces measure from it how
 far a point is from the edge, so all designs and colours go for every shape, and there is no design that exists for one

@@ -54,6 +54,21 @@ describe('7-bag randomizer', () => {
     expect(Array.from({ length: 6 }, () => b.next())).toEqual(peeked);
   });
 
+  it('deals a bag of its own, in which a piece may come more than once', () => {
+    const pieces = ['I', 'O', 'T', 'T', 'S'] as const;
+    const q = new PieceQueue(5, { kind: 'bag', pieces });
+    const orders = new Set<string>();
+    for (let bag = 0; bag < 30; bag++) {
+      const dealt = pieces.map(() => q.next());
+      expect([...dealt].sort()).toEqual([...pieces].sort());
+      orders.add(dealt.join(''));
+    }
+    expect(orders.size).toBeGreaterThan(10);
+    // A bag with all seven is the ordinary one, piece for piece.
+    const [own, usual] = [new PieceQueue(9, { kind: 'bag', pieces: PIECE_TYPES }), new PieceQueue(9)];
+    for (let i = 0; i < 50; i++) expect(own.next()).toBe(usual.next());
+  });
+
   it('drill mode only deals the chosen tetrominoes', () => {
     const q = new PieceQueue(3, { kind: 'drill', pieces: ['T', 'I'] });
     for (let i = 0; i < 100; i++) expect(['T', 'I']).toContain(q.next());

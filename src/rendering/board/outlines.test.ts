@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { outlineOf, middleOf, type Point } from '../../game/grid/lattice';
+import { cornersOf, outlineOf, middleOf, type Point } from '../../game/grid/lattice';
 import { gridOf } from '../../game/grid/grid';
 import { PIECE_TYPES } from '../../game/pieces/pieces';
 import type { Rotation } from '../../game/pieces/pieces';
 import { along, edgesAround, rounded } from './outlines';
-import { Band, createBar, createPlate } from './lineGeometry';
+import { Band, INSIDE, createBar, createPlate } from './lineGeometry';
 import { blockCorners, createPrism, createShapeBlock } from './prism';
 import { APOTHEM } from '../materials/blockShape';
 import { BLOCK_GEOMETRIES } from './blockLibrary';
@@ -120,6 +120,36 @@ describe('the band of a landing outline', () => {
     expect(band.geometry.drawRange.count).toBeLessThanOrEqual(100 * 6);
     band.clear();
     expect(band.empty).toBe(true);
+    band.geometry.dispose();
+  });
+
+  it('can be filled, cell by cell, beside the lines of the same band', () => {
+    const band = new Band(40, -0.2, 0.04);
+    for (const kind of LATTICES) {
+      band.clear();
+      const corners = cornersOf(kind, 2).map((p) => ({ x: p.x + 3, y: p.y + 1 }));
+      band.fill(corners, 0.4);
+      band.add(rounded((edgesAround(kind, [{ x: 2, y: 2 }]) as [Point[]])[0], 0.15, true), 1);
+      band.commit();
+      const across = band.geometry.getAttribute('across');
+      const at = band.geometry.getAttribute('position');
+      const index = band.geometry.getIndex()!;
+      // Triangles that cover the cell exactly, marked as its inside.
+      let area = 0;
+      for (let i = 0; i < (corners.length - 2) * 3; i += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => index.getX(i + k)) as [number, number, number];
+        for (const k of [a, b, c]) expect([across.getX(k), Math.round(across.getY(k) * 100) / 100], kind).toEqual([INSIDE, 0.4]);
+        area += Math.abs((at.getX(b) - at.getX(a)) * (at.getY(c) - at.getY(a)) - (at.getY(b) - at.getY(a)) * (at.getX(c) - at.getX(a))) / 2;
+      }
+      expect(area, kind).toBeCloseTo(Math.abs(turning(corners)) / 2, 5);
+      // The line that follows does not touch its corners.
+      expect(index.getX((corners.length - 2) * 3), kind).toBeGreaterThanOrEqual(corners.length);
+    }
+    // Where there is no room left it is left out.
+    band.clear();
+    for (let i = 0; i < 60; i++) band.fill(cornersOf('triangle', 0), 1);
+    band.commit();
+    expect(band.geometry.drawRange.count).toBe(20 * 3);
     band.geometry.dispose();
   });
 });

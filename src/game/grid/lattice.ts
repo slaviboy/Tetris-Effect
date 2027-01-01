@@ -92,6 +92,21 @@ export function cellsInColumn(kind: GridKind, column: number): readonly number[]
   return isUpper(column, true) ? [2 * column + 1, 2 * column] : [2 * column, 2 * column + 1];
 }
 
+/** The cell right under another one, in the same column. Row -1 is the floor. */
+export function under(kind: GridKind, { x, y }: Cell): Cell {
+  if (kind !== 'triangle') return { x, y: y - 1 };
+  const [lower, upper] = cellsInColumn(kind, Math.floor(x / 2)) as [number, number];
+  return x === upper ? { x: lower, y } : { x: upper, y: y - 1 };
+}
+
+/** Whether cells at rest close no gap: each of them stands on the floor, on a block or on another one of them. */
+export function fitsGround(kind: GridKind, cells: readonly Cell[], isFilled: (x: number, y: number) => boolean): boolean {
+  return cells.every((c) => {
+    const { x, y } = under(kind, c);
+    return y < 0 || isFilled(x, y) || cells.some((o) => o.x === x && o.y === y);
+  });
+}
+
 /** Steps to the cells on the other side of each side, clockwise, in the order of `cornersOf`. */
 const AROUND: Readonly<Record<'hexagon' | 'right' | 'left', readonly Spot[]>> = {
   hexagon: [[3, 0], [0, 3], [-3, 3], [-3, 0], [0, -3], [3, -3]],

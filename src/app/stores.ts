@@ -171,6 +171,8 @@ export interface HudState {
   readonly pieces: number;
   /** Pieces the game is over after, where it counts them. */
   readonly piecesGoal: number | null;
+  /** A piece can turn half round in one go: fingers need to know, and a button for it. */
+  readonly halfTurns: boolean;
   readonly inputs: number;
   readonly callouts: readonly Callout[];
   readonly intro: 'ready' | 'go' | null;
@@ -206,6 +208,7 @@ export const hudStore = createStore<HudState>(() => ({
   nextShown: 1,
   pieces: 0,
   piecesGoal: null,
+  halfTurns: false,
   inputs: 0,
   callouts: [],
   intro: null,

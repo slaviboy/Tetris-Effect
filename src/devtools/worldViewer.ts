@@ -19,7 +19,7 @@ import { registerBuiltinTransitions } from '../rendering/fx/transitions';
 import { perfStore } from '../rendering/renderer/perfStore';
 import { RenderSystem } from '../rendering/renderer/RenderSystem';
 import { daylightTarget } from '../rendering/environments/daylight';
-import { pieceCellId, type PieceType, type Rotation } from '../game/pieces/pieces';
+import { PIECE_TYPES, pieceCellId, type PieceType, type Rotation } from '../game/pieces/pieces';
 import { defaultSettings, type Settings } from '../settings/schema';
 import type { CallAction } from '../sdk/types';
 import { getStage } from '../stages/registry';
@@ -137,8 +137,8 @@ interface Sample {
   readonly lands: readonly [type: PieceType, cells: Cells];
   readonly hangs: readonly [type: PieceType, cells: Cells];
 }
-/** The pile of the block pictures. */
-const SAMPLES: Readonly<Record<GridKind, Sample>> = {
+/** The pile of the block pictures. `strips` is the set of short pieces that Triangles has by default. */
+const SAMPLES: Readonly<Record<GridKind | 'strips', Sample>> = {
   square: {
     rows: ['J.ZZ......', 'JJJZZSS..L', 'IIIISS.LLL'],
     lands: ['O', [[3, 3], [4, 3], [3, 4], [4, 4]]],
@@ -154,6 +154,11 @@ const SAMPLES: Readonly<Record<GridKind, Sample>> = {
     lands: ['I', [[11, 2], [12, 2], [13, 2], [9, 3], [10, 3]]],
     hangs: ['T', [[0, 3], [1, 4], [2, 4]]],
   },
+  strips: {
+    rows: ['....ZZZOOT..', '..ISSSSZTTOO', '..JIIIIOOTTT'],
+    lands: ['I', [[10, 2], [11, 2], [10, 3], [11, 3], [10, 4]]],
+    hangs: ['T', [[0, 1], [1, 1], [1, 2]]],
+  },
 };
 
 /** The position of a piece in which it takes these cells. */
@@ -161,7 +166,8 @@ function posed(type: PieceType, cells: Cells): { type: PieceType; rotation: Rota
   const { grid, board } = engine;
   const wanted = cells.map(String).sort().join(' ');
   for (let rotation = 0; rotation < grid.turns; rotation++) {
-    for (let x = -4 * grid.perColumn; x < board.width; x += grid.perColumn) {
+    // The point a piece turns about may lie outside the well.
+    for (let x = -4 * grid.perColumn; x <= board.width + 4 * grid.perColumn; x += grid.perColumn) {
       for (let y = -3; y < board.visibleRows; y++) {
         const taken = grid.cells(type, rotation as Rotation, undefined, x).map((c) => String([x + c.x, y + c.y]));
         if (taken.sort().join(' ') === wanted) return { type, rotation: rotation as Rotation, x, y };
@@ -176,7 +182,8 @@ function upright(): { type: PieceType; rotation: Rotation; x: number; y: number 
   const { grid, board } = engine;
   const y = board.visibleRows - 5;
   if (grid.kind === 'square') return { type: 'I', rotation: 1, x: board.width - 3, y };
-  for (const type of ['J', 'I'] as const) {
+  const length = (type: PieceType): number => grid.cells(type, 0, undefined, 0).length;
+  for (const type of [...PIECE_TYPES].sort((a, b) => length(b) - length(a))) {
     for (let rotation = 0; rotation < grid.turns; rotation++) {
       for (let x = board.width - 2 * grid.perColumn; x <= board.width; x += grid.perColumn) {
         if (grid.cells(type, rotation as Rotation, undefined, x).every((c) => isLast(x + c.x))) return { type, rotation: rotation as Rotation, x, y };
@@ -302,7 +309,7 @@ const viewer: Viewer = {
   },
   async sample() {
     const { board } = engine;
-    const { rows, lands, hangs } = SAMPLES[engine.grid.kind];
+    const { rows, lands, hangs } = SAMPLES[engine.grid.set ?? engine.grid.kind];
     const put = ([type, cells]: readonly [PieceType, Cells], up: number): void => {
       const at = posed(type, cells);
       engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { ...at, y: at.y + up } });
@@ -337,7 +344,9 @@ const viewer: Viewer = {
     render.fxRoot.visible = true;
     pile(next.stack, 0);
     const snap = engine.snapshot();
-    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: { type: 'T', rotation: 0, x: engine.grid.kind === 'square' ? 3 : 4, y: engine.board.visibleRows - 6 }, hold: 'J' });
+    // Above the pile, in low wells too.
+    const y = Math.max(engine.board.visibleRows - 6, next.stack + 2);
+    engine.restore({ ...snap, cells: engine.board.cells.slice(), active: { type: 'T', rotation: 0, x: engine.grid.kind === 'square' ? 3 : 4, y }, hold: 'J' });
     // The light follows the run over seconds; a still picture starts where it would have settled.
     (render.environments as unknown as { daylight: number }).daylight = daylightTarget(next.progress ?? 1, next.progress !== null);
   },

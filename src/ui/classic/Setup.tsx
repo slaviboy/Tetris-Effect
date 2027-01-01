@@ -79,7 +79,8 @@ function ModePage(props: { modeId: ModeId; onStart: () => void }): ReactNode {
   const variantId = cleanVariantId(mode, setup.variants[mode.id]);
   const variant = getVariant(mode, variantId);
   const choices = getChoices(mode, variantId);
-  const known = PLAY_LIST.includes(mode.id);
+  // Blocks of another shape are new to everyone, so these two are explained although they are on the list.
+  const known = PLAY_LIST.includes(mode.id) && !mode.baseRules.grid;
   const set = (change: Parameters<typeof changeVariant>[2]): void => updateSection('setup', { variants: { ...setup.variants, [mode.id]: changeVariant(mode, variantId, change) } });
   return (
     <SetupScreen mode={mode} subtitle={mode.tagline} onStart={props.onStart} testId="mode-setup">

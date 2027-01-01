@@ -8,7 +8,7 @@ import { MODE_IDS } from '../game/modes/types';
  * Persistent settings. Every field has a default so partial or older data parses
  * into a complete object; `migrateSettings` handles structural changes between versions.
  */
-export const SETTINGS_VERSION = 9;
+export const SETTINGS_VERSION = 10;
 
 export const INPUT_ACTIONS = [
   'moveLeft',
@@ -527,6 +527,12 @@ export function migrateSettings(raw: unknown): { settings: Settings; migrated: b
   if (from < 8) for (const [device, defaults] of devices) data[device] = withKeysFor(ABILITY_ACTIONS, data[device], defaults);
   // v9: a key that mutes the game.
   if (from < 9) for (const [device, defaults] of devices) data[device] = withKeysFor(['mute'], data[device], defaults);
+  // v10: Triangles got easier pieces. A save that knew only the first ones follows, with the length and speed chosen then.
+  if (from < 10 && data.setup && typeof data.setup === 'object') {
+    const setup = data.setup as { variants?: Record<string, unknown> };
+    const chosen = setup.variants?.triangles;
+    if (typeof chosen === 'string') data.setup = { ...setup, variants: { ...setup.variants, triangles: chosen.replace(/^standard/, 'strips') } };
+  }
   data.version = SETTINGS_VERSION;
   const parsed = settingsSchema.safeParse(data);
   if (!parsed.success) return { settings: defaultSettings(), migrated: false, valid: false };

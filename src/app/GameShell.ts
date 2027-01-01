@@ -129,6 +129,7 @@ export class GameShell {
       return { column: turning ? rect.unit : rect.w / columnsOf(engine.grid.kind, engine.board.width), middle: rect.x + rect.w / 2, up: engine.mods?.turned ?? false };
     },
     piece: () => this.session?.engine.stats.pieces ?? 0,
+    halfTurns: () => this.session?.engine.rules.rotation180 ?? false,
     press: (action, down, time, finger) => this.input.handleTouch(action, down, time, finger),
   });
   /** WebXR immersive mode (created once the renderer exists). */
@@ -834,6 +835,7 @@ export class GameShell {
       next: session.engine.preview(6),
       pieces: 0,
       piecesGoal: session.engine.rules.goal.kind === 'pieces' ? session.engine.rules.goal.pieces : null,
+      halfTurns: session.engine.rules.rotation180,
       inputs: 0,
       callouts: [],
       intro: 'ready',
