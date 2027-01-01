@@ -525,7 +525,7 @@ export class WellPainter {
     const color = this.colorOf(PIECE_TYPES.indexOf(p.type) + 1);
     const steered = p === engine.active;
     if (!live.noGhost) {
-      const rest = engine.mods ? engine.restingCells(p) : cells.map((c) => ({ x: c.x, y: c.y + engine.ghostY() - p.y }));
+      const rest = engine.restingCells(p);
       this.outline(ctx, rest, size, mix(color, WHITE_RGB, 0.5), steered ? 0.6 : 0.25);
     }
     let [dx, dy] = [0, 0];

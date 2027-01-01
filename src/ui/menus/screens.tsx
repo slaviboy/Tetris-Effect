@@ -192,6 +192,7 @@ export function ResultsScreen(): ReactNode {
         <div><dt>Best combo</dt><dd>{Math.max(0, s.maxCombo)}</dd></div>
         <div><dt>Back-to-back</dt><dd>{Math.max(0, s.maxBackToBack)}</dd></div>
         <div><dt>Perfect clears</dt><dd>{s.perfectClears}</dd></div>
+        {s.through > 0 ? <div><dt>Drops through blocks</dt><dd data-testid="results-through">{s.through}</dd></div> : null}
       </dl>
       {r.gains && classic ? <Brought gains={r.gains} /> : null}
       <MenuList className="results-actions">

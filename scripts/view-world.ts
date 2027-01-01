@@ -8,7 +8,8 @@
  * Shots (default: night day): `menu` the world alone in full light; `night` a run's first seconds
  * with a stack; `dawn` a third of the way; `day` near its end; `hours` one sheet of several moments
  * of a run (`--hours 0,0.2,0.4,0.6,0.8,1`, with `--columns 2`); `lock`, `clear`, `quad` a strip of
- * twelve frames of the world answering a landing, a double and a QUAD; `drift` a strip of twelve
+ * twelve frames of the world answering a landing, a double and a QUAD; `through` a piece over a gap under
+ * blocks, for a player whose drops go through them, and a strip of its drop; `drift` a strip of twelve
  * frames half a second apart (how things move); `drop` the world in the music's drop; `close` a
  * strip of twelve frames from a camera that travels beside one creature (judge a gait there):
  *   close --layer zebras [--child 0] [--offset 8,2,0] [--look 0,1.5,0] [--fov 35] [--step 0.12]
@@ -263,6 +264,14 @@ try {
       await advance(settle, 20);
       await page.evaluate((n) => (window as unknown as Win).viewer.drop(n), shot === 'lock' ? 0 : shot === 'clear' ? 2 : 4);
       await strip(shot, Number(flag('step') || (shot === 'quad' ? 0.75 : 0.25)), 30);
+    } else if (shot === 'through') {
+      await set({ progress: Number(flag('progress') || 0.45), board: true, stack: rows(7), section: 'verse' });
+      await advance(settle, 20);
+      await page.evaluate(() => (window as unknown as Win).viewer.gap());
+      await advance(0.3, 30);
+      await save('through-shadow');
+      await page.evaluate(() => (window as unknown as Win).viewer.press('hardDrop'));
+      await strip(shot, Number(flag('step') || 0.034), 60);
     } else if (shot === 'blocks') {
       const frames: string[] = [];
       // Rows of triangles are higher than the others.

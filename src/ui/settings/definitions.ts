@@ -60,6 +60,7 @@ export const GAMEPLAY_TAB: TabDef = {
     { kind: 'slider', section: 'gameplay', key: 'dasCutMs', label: 'Auto-shift pause after rotating', description: 'Briefly holds auto shift after spawning or rotating, to avoid overshooting.', min: 0, max: 200, step: 1, format: ms },
     { kind: 'toggle', section: 'gameplay', key: 'bufferInitialActions', label: 'Buffer rotate and hold', description: 'Rotate or hold pressed between pieces applies the moment the next piece appears.' },
     { kind: 'toggle', section: 'gameplay', key: 'bufferHardDrop', label: 'Buffer hard drop', description: 'A hard drop pressed between pieces drops the next piece immediately.' },
+    { kind: 'toggle', section: 'gameplay', key: 'dropThrough', label: 'Hard drop goes through blocks', description: 'Where the piece fits into an empty space further down, its ghost shows there and a hard drop puts it in, through the blocks above. A soft drop still lands it on top.' },
     { kind: 'toggle', section: 'gameplay', key: 'rotation180', label: '180° rotation', description: 'Enables the rotate 180° control.' },
     { kind: 'toggle', section: 'gameplay', key: 'mouseControl', label: 'Mouse control', description: 'Move the mouse and the piece and its ghost follow it. Left click hard drops, right click rotates, middle click holds. Keyboard and controller still work.' },
     { kind: 'group', label: 'Playfield' },

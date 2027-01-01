@@ -6,7 +6,7 @@ import { PLAIN_RECIPE } from '../../game/modes/recipe';
 import { defaultSettings, type OwnMode } from '../../settings/schema';
 import { replaceSettings } from '../../settings/store';
 import type { HighScoreEntry } from '../../storage/repositories';
-import { bestOfEach, minutesText, resultText, scoredModes } from './modeFacts';
+import { bestOfEach, minutesText, resultText, runText, scoredModes } from './modeFacts';
 
 let id = 0;
 const run = (key: string, score: number, timeMs = 60_000, date = '2026-12-20T10:00:00.000Z'): HighScoreEntry => ({
@@ -24,6 +24,15 @@ const run = (key: string, score: number, timeMs = 60_000, date = '2026-12-20T10:
 });
 
 describe('what the menus tell about a mode', () => {
+  it('tells of a run in which drops went through blocks, and nothing of it otherwise', () => {
+    const run = { lines: 40, level: 5, stats: emptyStats() };
+    expect(runText(run)).toBe('40 lines, level 5');
+    expect(runText({ ...run, stats: { ...run.stats, through: 12 } })).toBe('40 lines, level 5, 12 through blocks');
+    // Runs from before there was this have no such number.
+    const { through: _, ...before } = emptyStats();
+    expect(runText({ ...run, stats: before as typeof run.stats })).toBe('40 lines, level 5');
+  });
+
   it('says how long a game takes in whole minutes', () => {
     expect(minutesText(null)).toBe('As long as you like');
     expect(minutesText([3, 3])).toBe('3 min');

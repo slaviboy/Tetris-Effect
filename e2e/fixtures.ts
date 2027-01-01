@@ -142,6 +142,24 @@ export async function startAndPlay(page: Page, mode = 'zen', pieces = 12): Promi
 }
 
 /**
+ * A gap of two by two at the bottom of the well (columns 4 and 5) under a row that lacks its last block, and an
+ * O high above it: it lands on that row, or in the gap for a player whose hard drops go through blocks.
+ */
+export async function coverAGap(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    interface Board { width: number; cells: Uint8Array; clear(): void; set(x: number, y: number, id: number): void }
+    const { engine } = (window as unknown as { __GAME__: { shell: { session: { engine: { board: Board; snapshot(): object; restore(s: object): void } } } } }).__GAME__.shell.session;
+    const { board } = engine;
+    board.clear();
+    for (let x = 0; x < board.width; x++) {
+      for (const y of [0, 1]) if (x !== 4 && x !== 5) board.set(x, y, 1 + (x % 7));
+      if (x < board.width - 1) board.set(x, 2, 2 + (x % 6));
+    }
+    engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type: 'O', rotation: 0, x: 4, y: 16 } });
+  });
+}
+
+/**
  * Installs a scriptable standard-mapping gamepad (navigator.getGamepads is replaced before the app
  * loads). Use `padPress` to tap a button by its standard index.
  */

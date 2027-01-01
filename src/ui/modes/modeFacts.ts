@@ -21,6 +21,11 @@ export function resultText(mode: Pick<ModeDefinition, 'metric'>, run: Pick<HighS
   return mode.metric === 'time' ? formatTime(run.timeMs) : formatScore(run.score);
 }
 
+/** What stands beside the result of a run. Drops that went through blocks make a game easier, so they are told. */
+export function runText(run: Pick<HighScoreEntry, 'lines' | 'level' | 'stats'>): string {
+  return `${run.lines} lines, level ${run.level}${run.stats.through > 0 ? `, ${run.stats.through} through blocks` : ''}`;
+}
+
 /** How the runs of a table are ranked; null for tables of modes there are no more. Modes made on the spot go by the score. */
 function rankingOfTable(key: string): Ranking | null {
   const id = key.slice(0, key.indexOf(':')) as ModeId;

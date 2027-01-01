@@ -76,6 +76,7 @@ React is never inside this loop. The HUD updates on events through a zustand van
 - Modifiers work on whole cells and draw their chance from the engine's own generator, so replays, undo and the challenges that are dealt by day or code hold for them as well.
 - **The picture follows.** `BoardView` turns, mirrors, scales and darkens the well from the switches and events the engine publishes, and never the other way round.
 - **What a cell is** comes from a grid (`src/game/grid`): squares, hexagons or triangles. The engine asks it which cells a piece takes, what has to be free below and beside it and where it may turn to; clears, points and replays do not know the difference. Hexagons and triangles share one lattice of upright columns, so pieces fall straight down in every well.
+- **How a player's drops behave** is part of their controls (`HandlingConfig`), with the repeat rates of the keys: `dropThrough` lets a hard drop go through blocks into an empty space (`Engine.gapUnder`). It can be switched in the middle of a game, and a replay holds every such change. Whoever draws a landing place asks `Engine.restingCells`, never the height of the stack.
 - **Controls stay on the player's side.** When the well is turned, `mods.mapAction` exchanges left and right after the input manager and before the engine, so keyboard, controller, fingers and VR all behave alike.
 - **Beside the well:** `GameShell` copies `mods.status()` (tasks, gauges, chances, power-ups) into a store of its own when it has changed, and `ModHud` shows it.
 

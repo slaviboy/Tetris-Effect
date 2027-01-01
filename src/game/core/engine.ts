@@ -195,9 +195,7 @@ export class Engine {
 
   /** Y position the active piece would land at (ghost). */
   ghostY(): number {
-    const p = this.active;
-    if (!p) return 0;
-    return this.dropFrom(p, p.x, p.y);
+    return this.resting()?.y ?? 0;
   }
 
   activeCells(): CellPos[] {
@@ -211,10 +209,13 @@ export class Engine {
 
   /**
    * Where a falling piece would come to rest if it were dropped now: on the stack, after its slide
-   * on slippery ground, and on top of the other piece when that one gets there first.
+   * on slippery ground, and on top of the other piece when that one gets there first. Or under
+   * blocks, where the player lets their drops go through them.
    */
   resting(p: ActivePiece | null = this.active): { x: number; y: number } | null {
     if (!p) return null;
+    const gap = p === this.active ? this.gapUnder(p) : null;
+    if (gap !== null) return { x: p.x, y: gap };
     const below = p === this.active ? this.companion : this.active;
     const first = below && below.y < p.y ? this.restCells(below) : NO_CELLS;
     let x = p.x;
@@ -236,6 +237,34 @@ export class Engine {
 
   private restCells(p: ActivePiece): CellPos[] {
     return this.cellsOf({ ...p, y: this.dropFrom(p, p.x, p.y) });
+  }
+
+  /**
+   * With drops that go through blocks: the empty space under the stack's top that a piece fits into. It
+   * lies on something there, as everywhere. Of several it is the one where the piece fills the most
+   * rows, then the lowest. Null where there is none: the piece lands on the stack.
+   */
+  private gapUnder(p: ActivePiece): number | null {
+    if (!this.handling.dropThrough) return null;
+    const cells = this.grid.cells(p.type, p.rotation, p.size, p.x);
+    const below = this.grid.below(p.type, p.rotation, p.size, p.x);
+    const top = this.dropFrom(p, p.x, p.y);
+    let gap: number | null = null;
+    let most = -1;
+    // 0 minus it, as the lowest place is 0 and never -0: it ends up in saved states.
+    for (let y = 0 - Math.min(...cells.map((c) => c.y)); y < top; y++) {
+      if (this.taken(p, cells, p.x, y) || !this.taken(p, below, p.x, y - 1)) continue;
+      const rows = this.rowsFilled(cells, y);
+      if (rows > most) [gap, most] = [y, rows];
+    }
+    return gap;
+  }
+
+  /** How many rows would be full with a piece's cells at height `y`. */
+  private rowsFilled(cells: readonly Cell[], y: number): number {
+    const added = new Map<number, number>();
+    for (const c of cells) added.set(y + c.y, (added.get(y + c.y) ?? 0) + 1);
+    return [...added].filter(([row, n]) => this.board.filledInRow(row) + n === this.board.width).length;
   }
 
   private hits(cells: readonly Cell[], x: number, y: number, also: readonly CellPos[]): boolean {
@@ -260,6 +289,8 @@ export class Engine {
   // ------------------------------------------------------------------ control
 
   setHandling(handling: HandlingConfig): void {
+    // The piece may land somewhere else from now on.
+    if (handling.dropThrough !== this.handling.dropThrough) this.pieceVersion++;
     this.handling = handling;
   }
 
@@ -879,13 +910,15 @@ export class Engine {
     return false;
   }
 
-  private hardDrop(): void {
+  /** `through`: the piece may go through blocks, if the player's drops do (`gapUnder`). */
+  private hardDrop(through = true): void {
     const p = this.active;
     if (!p || p.slide !== undefined) return;
-    if (this.other && this.otherIsUnder(p)) {
+    const gap = through ? this.gapUnder(p) : null;
+    if (gap === null && this.other && this.otherIsUnder(p)) {
       // The piece below goes down first, then this one lands on it.
       this.exchange();
-      this.hardDrop();
+      this.hardDrop(false);
       if (this.isOver) return;
       if (this.other) {
         // It slides on slippery ground and is not out of the way yet.
@@ -894,6 +927,11 @@ export class Engine {
       }
     }
     let rows = 0;
+    if (gap !== null) {
+      rows = p.y - gap;
+      p.y = gap;
+      this.stats.through++;
+    }
     while (!this.lies(p)) {
       p.y--;
       rows++;
@@ -902,8 +940,9 @@ export class Engine {
     this.stats.hardDropRows += rows;
     this.addScore(rows * this.rules.scoring.hardDropPerRow);
     this.pieceVersion++;
-    this.emit({ type: 'hardDrop', tick: this.tick, rows, piece: p.type, cells: this.activeCells() });
-    if (!this.beginSlide()) this.lockPiece();
+    this.emit({ type: 'hardDrop', tick: this.tick, rows, piece: p.type, cells: this.activeCells(), ...(gap === null ? {} : { through: true }) });
+    // In a gap there is nowhere to slide to.
+    if (gap !== null || !this.beginSlide()) this.lockPiece();
   }
 
   /** The other piece in the air is in the way of this one down. */

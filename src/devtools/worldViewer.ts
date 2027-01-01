@@ -360,6 +360,15 @@ const viewer: Viewer = {
     if (!layer) throw new Error(`no layer "${id}"`);
     layer.call({ action: action as CallAction, params, trigger: 'review', strength: 1, time: clock / 1000 });
   },
+  gap() {
+    const { grid, board } = engine;
+    const x = grid.kind === 'square' ? 3 : 4;
+    const cells = grid.cells('T', 0, undefined, x).map((c) => ({ x: x + c.x, y: 2 + c.y }));
+    for (const c of cells) for (let y = 0; y < Math.max(7, state.stack); y++) if (board.get(c.x, y) === 0) board.set(c.x, y, 3);
+    for (const c of cells) board.set(c.x, c.y, 0);
+    engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active: { type: 'T', rotation: 0, x, y: board.visibleRows - 5 } });
+    engine.setHandling({ ...engine.handling, dropThrough: true });
+  },
   drop(clear) {
     if (clear > 0) pile(Math.max(8, state.stack), clear);
     const snap = engine.snapshot();

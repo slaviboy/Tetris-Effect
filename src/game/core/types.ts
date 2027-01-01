@@ -36,6 +36,8 @@ export interface HandlingConfig {
   readonly bufferInitialActions: boolean;
   /** Hard drop pressed during entry delay applies at spawn. */
   readonly bufferHardDrop: boolean;
+  /** A hard drop goes through blocks where the piece fits into an empty space under them (replays from before there was this have none). */
+  readonly dropThrough?: boolean;
 }
 
 export const DEFAULT_HANDLING: HandlingConfig = {
@@ -45,6 +47,7 @@ export const DEFAULT_HANDLING: HandlingConfig = {
   dasCutMs: 0,
   bufferInitialActions: true,
   bufferHardDrop: true,
+  dropThrough: false,
 };
 
 export interface ActivePiece {
@@ -92,7 +95,7 @@ export type GameEvent =
   | { readonly type: 'rotate'; readonly tick: number; readonly from: Rotation; readonly to: Rotation; readonly kick: number }
   | { readonly type: 'rotateFailed'; readonly tick: number }
   | { readonly type: 'softDrop'; readonly tick: number; readonly rows: number }
-  | { readonly type: 'hardDrop'; readonly tick: number; readonly rows: number; readonly piece: PieceType; readonly cells: readonly CellPos[] }
+  | { readonly type: 'hardDrop'; readonly tick: number; readonly rows: number; readonly piece: PieceType; readonly cells: readonly CellPos[]; /** It went through blocks. */ readonly through?: boolean }
   | { readonly type: 'land'; readonly tick: number }
   | { readonly type: 'lockReset'; readonly tick: number; readonly remaining: number }
   | { readonly type: 'lock'; readonly tick: number; readonly piece: PieceType; readonly cells: readonly CellPos[]; readonly spin: SpinKind }
@@ -168,6 +171,8 @@ export interface SessionStats {
   softDropRows: number;
   hardDropRows: number;
   holds: number;
+  /** Hard drops that went through blocks into an empty space. */
+  through: number;
 }
 
 export function emptyStats(): SessionStats {
@@ -187,5 +192,6 @@ export function emptyStats(): SessionStats {
     softDropRows: 0,
     hardDropRows: 0,
     holds: 0,
+    through: 0,
   };
 }

@@ -53,6 +53,8 @@ export interface Viewer {
   advance(seconds: number, hz?: number, every?: boolean): Promise<void>;
   /** Calls something of a layer in, as the world's events do: an animal's pass, a clip. */
   call(layer: string, action: string, params: Readonly<Record<string, unknown>>): void;
+  /** A piece over a gap of its own shape that lies under blocks, for a player whose drops go through them. */
+  gap(): void;
   /** Drops a piece: `clear` lines (1 to 4) with an I piece into a prepared well, or 0 for a plain landing. */
   drop(clear: number): void;
   stats(): { drawCalls: number; triangles: number; geometries: number; textures: number; frameMs: number };

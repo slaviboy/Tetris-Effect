@@ -209,6 +209,8 @@ export const settingsSchema = z.object({
       rotation180: b(false),
       bufferInitialActions: b(true),
       bufferHardDrop: b(true),
+      /** A hard drop goes through blocks into an empty space the piece fits into. */
+      dropThrough: b(false),
       effectsIntensity: n(0, 1.5, 1),
       resumeCountdown: b(true),
       lockIndicator: b(true),

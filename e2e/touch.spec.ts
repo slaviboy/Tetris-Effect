@@ -1,5 +1,5 @@
 import type { CDPSession, Locator, Page } from '@playwright/test';
-import { test, expect, autoplay, chooseMenus, hooks } from './fixtures';
+import { test, expect, autoplay, chooseMenus, coverAGap, hooks } from './fixtures';
 
 interface Point {
   readonly x: number;
@@ -276,6 +276,27 @@ test.describe('a phone held upright', () => {
       await page.screenshot({ path: `test-results/modes/${mode}-phone.png` });
     });
   }
+
+  test('a flick goes through blocks once that is switched on in the pause menu', async ({ page }) => {
+    await openWithAFinger(page);
+    await play(page);
+    await coverAGap(page);
+    expect(await hooks<number>(page, 'h.shell.session.engine.ghostY()')).toBe(3);
+    await page.getByTestId('hud-pause').tap();
+    await page.getByTestId('pause-settings').tap();
+    const row = page.getByTestId('setting-gameplay-dropThrough');
+    await row.scrollIntoViewIfNeeded();
+    await expectToHit(row, PHONE);
+    await row.tap();
+    await page.getByTestId('settings-close').tap();
+    await page.getByTestId('pause-resume').tap();
+    await expect.poll(() => hooks<string>(page, 'h.shell.session.status'), { timeout: 15_000 }).toBe('running');
+    expect(await hooks<number>(page, 'h.shell.session.engine.ghostY()')).toBe(0);
+    const hand = await Hand.of(page);
+    await hand.flick(middleOf(await well(page)), 220);
+    await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.stats.through')).toBe(1);
+    await expect.poll(() => hooks<number>(page, 'h.shell.session.engine.lines')).toBe(2);
+  });
 
   test('buttons for the thumbs: chosen in the settings, pressed, held and slid across', async ({ page }) => {
     await openWithAFinger(page);

@@ -181,7 +181,7 @@ describe('a game between hexagons or triangles', () => {
   it('survives whatever keys are pressed, and a recording ends in the same state', () => {
     for (const [kind, rules] of WELLS) {
       for (const seed of [1, 2, 3]) {
-        const engine = new Engine({ rules: makeRules({ ...rules, topOut: 'clearBoard', rotation180: true }), seed });
+        const engine = new Engine({ rules: makeRules({ ...rules, topOut: 'clearBoard', rotation180: true }), seed, handling: { ...DEFAULT_HANDLING, dropThrough: seed === 2 } });
         mash(engine, 40_000, seed, 60);
         for (const c of engine.activeCells()) expect(c.x >= 0 && c.x < engine.board.width && engine.board.get(c.x, c.y) === 0, kind).toBe(true);
       }

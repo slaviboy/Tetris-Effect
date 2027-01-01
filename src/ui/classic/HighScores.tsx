@@ -8,7 +8,7 @@ import { Button, ChoiceRow } from '../components/controls';
 import { formatDate } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
 import { ControlHints, MenuScreen } from '../menus/MenuScreen';
-import { resultText, variantOfRun } from '../modes/modeFacts';
+import { resultText, runText, variantOfRun } from '../modes/modeFacts';
 import { classicTables, lastTable, type NamedTable } from './scores';
 
 function Runs(props: { of: NamedTable }): ReactNode {
@@ -21,9 +21,7 @@ function Runs(props: { of: NamedTable }): ReactNode {
         <li key={run.id}>
           <span className="rank">{dealt ? modeOf(mode.id, variantOfRun(run)).variants[0]?.label : i + 1}</span>
           <span className="primary">{resultText(mode, run)}</span>
-          <span className="secondary">
-            {run.lines} lines, level {run.level}
-          </span>
+          <span className="secondary">{runText(run)}</span>
           <span className="secondary">{dealt ? recipeName(modeOf(mode.id, variantOfRun(run)).recipe ?? { mods: [] }) : formatDate(run.date)}</span>
           {run.replayId ? <Button onClick={() => void shell.watchReplay(run.replayId as string, run.stageId)}>Replay</Button> : <span />}
         </li>

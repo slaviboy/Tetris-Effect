@@ -10,7 +10,7 @@ import { SegmentRow } from '../components/controls';
 import { formatDate } from '../format';
 import { useConfirmBackLabels, useTabLabels } from '../hints';
 import { Emblem } from '../modes/Emblem';
-import { resultText, scoredModes, tableLabel, variantOfRun, type ScoreTable } from '../modes/modeFacts';
+import { resultText, runText, scoredModes, tableLabel, variantOfRun, type ScoreTable } from '../modes/modeFacts';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
 import { REST_MS, toneOf, useRested } from './cards';
@@ -26,9 +26,7 @@ function Runs(props: { mode: ModeDefinition; table: ScoreTable }): ReactNode {
         <li key={run.id}>
           <span className="rank">{dealt ? modeOf(props.mode.id, variantOfRun(run)).variants[0]?.label : i + 1}</span>
           <span className="primary">{resultText(props.mode, run)}</span>
-          <span className="secondary">
-            {run.lines} lines, level {run.level}
-          </span>
+          <span className="secondary">{runText(run)}</span>
           <span className="secondary">{dealt ? recipeName(modeOf(props.mode.id, variantOfRun(run)).recipe ?? { mods: [] }) : `${getStage(run.stageId)?.manifest?.name}, ${formatDate(run.date)}`}</span>
           {run.replayId ? (
             <button type="button" className="btn" data-focusable data-nav-aside onMouseEnter={hoverFocus} onClick={() => void shell.watchReplay(run.replayId as string, run.stageId)}>

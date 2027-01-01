@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { choosePlacement } from '../ai/bot';
 import { buildModeRules } from '../modes/modes';
-import { GAME_ACTIONS, type GameAction, type GameEvent } from './types';
+import { GAME_ACTIONS, type GameAction, type GameEvent, type HandlingConfig } from './types';
 import { Engine } from './engine';
 import { makeRules, type RuleConfig } from '../rules/rules';
 import { Rng } from '../random/rng';
@@ -260,6 +260,120 @@ describe('gravity, drops and locking', () => {
     const e = engine({ gravity: { kind: 'fixed', gravity: 20132659 } });
     expect(e.isGrounded).toBe(true);
     expect(Math.min(...e.activeCells().map((c) => c.y))).toBe(0);
+  });
+});
+
+describe('hard drops that go through blocks', () => {
+  const THROUGH = { ...DEFAULT_HANDLING, dropThrough: true };
+  /** A well with these rows (top first) and a piece high above them. */
+  const over = (rows: readonly string[], type: 'O' | 'I' | 'T', x: number, handling: HandlingConfig = THROUGH, rotation: 0 | 1 = 0): Engine => {
+    const e = engine({}, 1, handling);
+    e.restore({ ...e.snapshot(), active: { type, rotation, x, y: 15 } });
+    e.board.loadRows(rows);
+    collect(e);
+    return e;
+  };
+  const places = (cells: readonly { x: number; y: number }[]): string => cells.map((c) => `${c.x},${c.y}`).sort().join(' ');
+  /** Room for an O under a lid, and a row that it completes. */
+  const CLOSED = ['XXXXXX.XXX', 'XXXX..XXX.', 'XXXX..XXXX', 'XXXXXXXXX.'];
+
+  it('land on top, as ever, unless the player wants them to', () => {
+    for (const handling of [DEFAULT_HANDLING, { ...DEFAULT_HANDLING, dropThrough: undefined }]) {
+      const e = over(CLOSED, 'O', 4, handling);
+      expect(places(e.restingCells())).toBe('4,4 4,5 5,4 5,5');
+      tap(e, 'hardDrop');
+      expect(e.lines).toBe(0);
+      expect(e.stats.through).toBe(0);
+      expect(collect(e).find((ev) => ev.type === 'hardDrop')).not.toHaveProperty('through');
+    }
+  });
+
+  it('fill an empty space the piece fits into, where its shadow was', () => {
+    const e = over(CLOSED, 'O', 4);
+    const shadow = e.restingCells();
+    expect(places(shadow)).toBe('4,1 4,2 5,1 5,2');
+    expect(e.ghostY()).toBe(e.resting()!.y);
+    const from = Math.min(...e.activeCells().map((c) => c.y));
+    tap(e, 'hardDrop');
+    const all = collect(e);
+    expect(all.find((ev) => ev.type === 'hardDrop')).toMatchObject({ through: true, rows: from - 1, cells: shadow });
+    expect(all.find((ev) => ev.type === 'lock')).toMatchObject({ cells: shadow });
+    expect(all.find((ev) => ev.type === 'lineClear')).toMatchObject({ rows: [1], lines: 1 });
+    expect(e.stats.through).toBe(1);
+    // The rest of the stack is still there, one row lower where a row went.
+    expect(e.board.get(4, 1)).toBe(2);
+    expect(e.board.filledCount()).toBe(9 + 9 + 9);
+  });
+
+  it('reach the floor of the well', () => {
+    const e = over(['XXXXXX.XXX', 'XXXX..XXXX', 'XXXX..XXXX'], 'O', 4);
+    // `toBe` tells 0 from -0.
+    expect(e.ghostY()).toBe(0);
+    tap(e, 'hardDrop');
+    expect(e.lines).toBe(2);
+  });
+
+  it('land on top where the piece does not fit, and where nothing is under blocks', () => {
+    const narrow = over(['XXXXXX.XXX', 'XXXX.XXXX.', 'XXXX.XXXX.'], 'O', 4);
+    expect(places(narrow.restingCells())).toBe('4,3 4,4 5,3 5,4');
+    const open = over(['XXXX..XXX.', 'XXXX..XXX.'], 'O', 4);
+    tap(open, 'hardDrop');
+    expect(open.stats.through).toBe(0);
+    expect(open.board.filledInRow(0)).toBe(9);
+  });
+
+  it('come to lie on something in there, they do not hang in the air', () => {
+    const e = over(['XXXXXX.XXX', 'XXXX..XXX.', 'XXXX..XXXX', 'XXXX..XXX.', 'XXXX..XXX.'], 'O', 4);
+    // In the middle of the space the piece would fill a row, but it would not stay there.
+    expect(places(e.restingCells())).toBe('4,0 4,1 5,0 5,1');
+  });
+
+  it('choose the space where a row gets full, otherwise the lowest', () => {
+    const two = (last: string): string[] => ['XXXXXX.XXX', 'XXXX..XXX.', `XXXX..XXX${last}`, 'XXXXXX.XXX', 'XXXX..XXX.', 'XXXX..XXX.'];
+    expect(Math.min(...over(two('X'), 'O', 4).restingCells().map((c) => c.y))).toBe(3);
+    expect(Math.min(...over(two('.'), 'O', 4).restingCells().map((c) => c.y))).toBe(0);
+  });
+
+  it('leave a soft drop on top: that is how to land there', () => {
+    const e = over(CLOSED, 'O', 4, { ...THROUGH, softDropFactor: Infinity });
+    tap(e, 'softDrop');
+    expect(places(e.activeCells())).toBe('4,4 4,5 5,4 5,5');
+    e.advanceTo(e.tick + 500);
+    expect(e.stats.pieces).toBe(1);
+    expect(e.stats.through).toBe(0);
+    expect(e.board.get(4, 4)).not.toBe(0);
+  });
+
+  it('can be switched on and off in the middle of a game, and a recording goes the same way', () => {
+    const r = new GameRunner({ rules: makeRules({ gravity: { kind: 'fixed', gravity: 0 }, topOut: 'clearBoard' }), seed: 5, handling: DEFAULT_HANDLING, modeId: 'test', variantId: 'a' });
+    r.start(0);
+    const rng = new Rng(3);
+    let now = 0;
+    const through: number[] = [];
+    for (let i = 0; i < 400; i++) {
+      if (i % 100 === 50) {
+        const before = r.engine.pieceVersion;
+        r.setHandling(i % 200 === 50 ? THROUGH : DEFAULT_HANDLING);
+        // The shadow has to be drawn anew.
+        expect(r.engine.pieceVersion).toBe(before + 1);
+      }
+      // Anywhere, without a thought: the stack gets full of holes.
+      for (const a of [...Array.from({ length: rng.nextInt(4) }, () => 'rotateCW' as const), ...Array.from({ length: rng.nextInt(6) }, () => (i % 2 ? 'moveLeft' : 'moveRight') as GameAction), 'hardDrop' as const]) {
+        now += 5;
+        r.enqueue(a, true, now);
+        r.enqueue(a, false, now + 2);
+        r.update(now + 3);
+      }
+      through.push(r.engine.stats.through);
+    }
+    expect(through[49]).toBe(0);
+    expect(through[149]).toBeGreaterThan(5);
+    expect(through[249]).toBe(through[149]);
+    expect(through[349]).toBeGreaterThan(through[249] as number);
+    const replay = deserializeReplay(serializeReplay(r.exportReplay()));
+    const again = simulateReplay(replay);
+    expect(again.stateHash()).toBe(replay.finalHash);
+    expect(again.stats.through).toBe(r.engine.stats.through);
   });
 });
 

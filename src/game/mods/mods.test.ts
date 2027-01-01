@@ -564,6 +564,33 @@ describe('two pieces at once', () => {
     expect(e.isOver).toBe(false);
   });
 
+  it('a drop that goes through blocks passes the other piece as well, and leaves it in the air', () => {
+    const e = two();
+    e.setHandling({ ...e.handling, dropThrough: true });
+    e.board.loadRows(['XXXXXXXXX.', 'XXXX..XXX.', 'XXXX..XXX.']);
+    const other = e.companion!;
+    Object.assign(other, { type: 'O', rotation: 0, x: 4, y: 6 });
+    hold(e, 'O', 0, 4, 12);
+    const shadow = e.restingCells();
+    expect(Math.min(...shadow.map((c) => c.y))).toBe(0);
+    // The one that falls by itself has no drops of its own: it will land on top.
+    expect(Math.min(...e.restingCells(other).map((c) => c.y))).toBe(3);
+    tap(e, 'hardDrop');
+    expect(e.stats.pieces).toBe(1);
+    expect(events(e, 'lock')).toMatchObject([{ cells: shadow }]);
+    expect(e.active).toBe(other);
+    // Dropped on a piece with a space under it: that one lands on top, and this one on it.
+    const f = two();
+    f.setHandling({ ...f.handling, dropThrough: true });
+    f.board.loadRows(['XXXXXXXXX.', 'XXXX..XXX.', 'XXXX..XXX.']);
+    Object.assign(f.companion!, { type: 'O', rotation: 0, x: 4, y: 6 });
+    hold(f, 'I', 1, 2, 12);
+    tap(f, 'hardDrop');
+    expect(f.stats.pieces).toBe(2);
+    expect(f.stats.through).toBe(0);
+    expect(f.board.stackHeight()).toBe(9);
+  });
+
   it('the bot can hold out for a hundred pieces', () => {
     const e = game([{ id: 'doubleTrouble' }], { gravity: { kind: 'guideline' } });
     expect(playWithBot(e, 100, 700).pieces).toBe(100);

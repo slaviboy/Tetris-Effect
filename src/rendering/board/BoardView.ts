@@ -893,7 +893,7 @@ export class BoardView {
         n++;
       }
       if (steered) this.ghost.color.value.set(color.r, color.g, color.b);
-      const rest = engine.mods ? engine.restingCells(p) : cells.map((c) => ({ x: c.x, y: c.y + engine.ghostY() - p.y }));
+      const rest = engine.restingCells(p);
       const moves = rest.some((c, i) => c.y !== cells[i]?.y || c.x !== cells[i]?.x);
       if (!this.showGhost || live.noGhost || !moves) continue;
       if (grid === 'square') ghosts = this.outline(rest, ghosts, steered ? 1 : 0.4);

@@ -72,6 +72,7 @@ export function handlingFromSettings(s: Settings): HandlingConfig {
     dasCutMs: g.dasCutMs,
     bufferInitialActions: g.bufferInitialActions,
     bufferHardDrop: g.bufferHardDrop,
+    dropThrough: g.dropThrough,
   };
 }
 

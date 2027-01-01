@@ -173,6 +173,8 @@ In play, the mouse wheel zooms the camera. With developer tools enabled (Setting
 
 **Mouse control** (Settings → Gameplay, off by default): move the mouse and the piece, with its ghost, follows the pointer across the board. Left click hard drops, right click rotates clockwise and middle click holds. The keyboard and controllers keep working; the mouse steers again as soon as it moves or clicks.
 
+**Hard drop goes through blocks** (Settings → Gameplay, off by default, also in the pause menu): where the piece fits into an empty space further down, its ghost shows there, and a hard drop puts it in, through the blocks above. Of several spaces it is the one where the piece completes the most rows, then the lowest. A soft drop still lands it on top. Results and high scores tell how many drops went through.
+
 ## Saves and data
 
 - **Where saves live:** in the browser's IndexedDB (database `prismfall`, the game's first name: it stays, so that no save is lost). If IndexedDB is unavailable, web storage is used instead.

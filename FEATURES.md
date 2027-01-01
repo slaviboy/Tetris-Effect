@@ -77,6 +77,7 @@ How to read the Evidence column:
 | 10 × 20 playfield with configurable hidden rows | Done | `src/game/rules/rules.ts` (20 hidden rows by default; set per rules, not a player option); `board.test.ts` |
 | 7-bag randomiser and deterministic seeds | Done | `src/game/random/`; `randomizer.test.ts` |
 | Movement, CW, CCW and optional 180° rotation, soft and hard drop, ghost, hold, next queue (1–6), gravity, lock delay, collision | Done | `engine.ts`; `engine.test.ts` (movement, rotation, gravity and locking, hold), `board.test.ts` |
+| A switch that lets hard drops go through blocks into an empty space the piece fits into, with the ghost there (the owner's wish of 2027-01-01) | Done | Settings → Gameplay, "Hard drop goes through blocks", off by default; it takes effect in the middle of a game and is part of its replay. `Engine.gapUnder`; `engine.test.ts` ("hard drops that go through blocks"), `mods.test.ts` (two pieces in the air), `grid/play.test.ts` (hexagons and triangles), `e2e/drop-through.spec.ts`, `e2e/touch.spec.ts`. Results and high scores tell of it |
 | Line clears, scoring, levels, combos, back-to-back, T-spins and minis, perfect clears | Done | `src/game/scoring/scoring.ts`, `src/game/rules/spin.ts`; `scoring.test.ts`, `engine.test.ts` |
 | Game over, pause and resume, restart | Done | `engine.test.ts`, `e2e/smoke.spec.ts` ("pauses, resumes, restarts and quits") |
 | High scores and session statistics | Done | `src/storage/repositories.ts`; `storage.test.ts`, `e2e/smoke.spec.ts` (Sprint result recorded) |
