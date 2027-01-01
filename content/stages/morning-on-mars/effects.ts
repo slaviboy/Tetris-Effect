@@ -47,7 +47,7 @@ function sand(ctx: EffectContext, clear: ClearInfo, strength: number, far: numbe
           size: bright ? 0.035 + rand() * 0.04 : 0.028 + rand() * rand() * 0.075,
           life: bright ? 1.1 + rand() * 0.9 : 0.75 + rand() * 0.8,
           // It is blown away from the side the wind comes from.
-          delay: cell.x * 0.026 + rand() * 0.11,
+          delay: (cell.x / (ctx.cols - 1)) * 0.234 + rand() * 0.11,
           gravity: 0.9 + rand() * 1.2,
           drag: 0.35,
           swirl: 0.7 + rand() * 0.9,

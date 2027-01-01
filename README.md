@@ -110,7 +110,7 @@ To run one test file: `npx vitest run src/game/core/engine.test.ts`, or `npx pla
 
 **Play** in the main menu lists Marathon, Sprint, Ultra, Zen, Practice, Hexagons and Triangles, and its last entry, **Modes**, leads to all the others, in tabs. **Settings → Interface → Menu style** puts on the new menus instead: a card for every mode, a well beside the cards in which the mode in focus plays itself, and more to see before and after a game. Everything is in both.
 
-Every mode has a world it is at home in and settings of its own, such as its length, the speed, power-ups or which way the keys go in a well that is turned. The world can be swapped for any other (Hexagons and Triangles are played in Frozen Kingdom only, so far). Each combination of settings has its own high scores, with replays.
+Every mode has a world it is at home in and settings of its own, such as its length, the speed, power-ups or which way the keys go in a well that is turned. The world can be swapped for any other. Each combination of settings has its own high scores, with replays.
 
 | Tab | Modes |
 |---|---|

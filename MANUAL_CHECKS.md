@@ -60,9 +60,10 @@ The modes were played by the built-in player and judged from pictures and film s
 
 ## Hexagons and Triangles
 
-In Frozen Kingdom only, until they are approved: **Play → Hexagons** and **Play → Triangles**.
+**Play → Hexagons** and **Play → Triangles**, in any level.
 
-- [ ] **The look:** the blocks are Frozen Kingdom's own in another shape, and the frame belongs to them.
+- [ ] **The look:** the blocks are the level's own in another shape, and the frame belongs to them. Try your favourite levels.
+- [ ] **Three rows of triangles at once** set off what four rows do elsewhere: the level's great moment and the big chord.
 - [ ] **Reading the well:** it is clear at once where a piece fits, what a row is and how far it is filled.
 - [ ] **Turning and moving:** a sixth of a turn at a time feels natural, and a piece never goes another way than expected.
 - [ ] **How hard they are:** the pieces, the size of the well and the speed make a good game of five to ten minutes.

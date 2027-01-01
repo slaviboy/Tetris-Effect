@@ -29,7 +29,8 @@ function cut(ctx: EffectContext, clear: ClearInfo, strength: number): void {
     const p = ctx.cellToWorld(cell.x, cell.y);
     const row = rows.indexOf(cell.y);
     // From the right to the left, the next row back again.
-    const along = row % 2 ? cell.x / 9 : 1 - cell.x / 9;
+    const at = cell.x / (ctx.cols - 1);
+    const along = row % 2 ? at : 1 - at;
     const wait = row * 0.07 + along * CUT;
     const heading = row % 2 ? 1 : -1;
     // The edge of the blade: fine sparks that stay on the line and go out where they are.

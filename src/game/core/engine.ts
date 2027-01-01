@@ -1,6 +1,6 @@
 import { Board } from '../board/board';
 import { gridOf, type Grid, type Step } from '../grid/grid';
-import { CELL_HEIGHT } from '../grid/lattice';
+import { CELL_HEIGHT, clearSize } from '../grid/lattice';
 import { ModRuntime, type EngineControl } from '../mods/runtime';
 import { pieceCellId, type Cell, type PieceType, type Rotation } from '../pieces/pieces';
 import { centredColumn, shapeOf, spawnBottom } from '../pieces/shapes';
@@ -1143,6 +1143,7 @@ export class Engine {
         tick: this.tick,
         rows,
         lines,
+        size: clearSize(this.grid.kind, lines),
         spin,
         kind: result.kind,
         backToBack: result.backToBack,

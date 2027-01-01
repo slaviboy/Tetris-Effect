@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
+import { awayFromMiddle, type ClearInfo, type EffectContext, type LineClearEffect } from '@game/sdk';
 
 /**
  * The Veil's line clears: the cleared blocks come apart into mist. Every block dissolves into delicate
@@ -21,7 +21,6 @@ function dissolve(ctx: EffectContext, clear: ClearInfo, strength: number): void 
   for (const cell of clear.cells) {
     const n = ctx.bursts.budget(per);
     const p = ctx.cellToWorld(cell.x, cell.y);
-    const away = cell.x < 4.5 ? -1 : 1;
     for (let i = 0; i < n; i++) {
       const tint = mixc(cell.color, FOG, 0.45 + rand() * 0.35);
       const b = 0.32 + rand() * 0.22;
@@ -30,7 +29,7 @@ function dissolve(ctx: EffectContext, clear: ClearInfo, strength: number): void 
           x: p.x + (rand() - 0.5) * 0.9,
           y: p.y + (rand() - 0.5) * 0.9,
           z: p.z + 0.2 + rand() * 0.4,
-          vx: away * (0.6 + rand() * 1.6),
+          vx: awayFromMiddle(p.x) * (0.6 + rand() * 1.6),
           vy: 0.4 + rand() * 1.1,
           vz: -0.4 - rand() * 1.2,
           r: tint[0] * b,
@@ -51,7 +50,7 @@ function dissolve(ctx: EffectContext, clear: ClearInfo, strength: number): void 
     const m = ctx.bursts.budget(per * 0.5);
     for (let i = 0; i < m; i++) {
       const c = mixc(cell.color, [0.8, 0.86, 0.95], 0.5);
-      ctx.bursts.emit({ x: p.x + (rand() - 0.5) * 0.8, y: p.y + (rand() - 0.5) * 0.8, z: p.z + 0.4, vx: away * rand() * 2.2, vy: 0.6 + rand() * 1.8, vz: -rand() * 1.5, r: c[0] * 0.9, g: c[1] * 0.9, b: c[2] * 0.9, size: 0.07 + rand() * 0.08, life: 1.4 + rand() * 1.2, delay: rand() * 0.2, gravity: 0.8, drag: 1.1, shape: 'soft', swirl: 2.4 }, clear.time);
+      ctx.bursts.emit({ x: p.x + (rand() - 0.5) * 0.8, y: p.y + (rand() - 0.5) * 0.8, z: p.z + 0.4, vx: awayFromMiddle(p.x) * rand() * 2.2, vy: 0.6 + rand() * 1.8, vz: -rand() * 1.5, r: c[0] * 0.9, g: c[1] * 0.9, b: c[2] * 0.9, size: 0.07 + rand() * 0.08, life: 1.4 + rand() * 1.2, delay: rand() * 0.2, gravity: 0.8, drag: 1.1, shape: 'soft', swirl: 2.4 }, clear.time);
     }
   }
 }

@@ -25,7 +25,7 @@ function leaves(ctx: EffectContext, clear: ClearInfo, strength: number, lift: nu
   for (const cell of clear.cells) {
     const p = ctx.cellToWorld(cell.x, cell.y);
     // The wind takes them from the left.
-    const wait = cell.x * 0.026;
+    const wait = (cell.x / (ctx.cols - 1)) * 0.234;
     const many = ctx.bursts.budget(3 * share);
     for (let i = 0; i < many; i++) {
       const c = between(GOLD, PALE, rand() * rand());

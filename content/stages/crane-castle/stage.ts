@@ -12,7 +12,7 @@ import { skyLayer } from './sky';
  * beside his fire, and for every line light runs through the lanterns of the garden.
  */
 export default defineStage({
-  sdkVersion: '1.17.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [airLayer, skyLayer, castleLayer, fireLayer, petalLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(petalCut);

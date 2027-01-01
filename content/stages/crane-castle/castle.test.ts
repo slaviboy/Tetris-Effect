@@ -262,7 +262,7 @@ describe('a clear', () => {
   interface Bit { x: number; y: number; vx: number; vy: number; delay: number; life: number; size: number; shape: string; r: number; g: number; b: number }
   const cut = (lines: number, o: { reducedMotion?: boolean; intensityScale?: number; combo?: number } = {}): Bit[] => {
     const out: Bit[] = [];
-    const ctx = { intensityScale: 1, reducedMotion: false, ...o, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), bursts: { budget: (n: number) => Math.round(n), emit: (b: never) => out.push(b) } };
+    const ctx = { intensityScale: 1, reducedMotion: false, ...o, cols: 10, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), bursts: { budget: (n: number) => Math.round(n), emit: (b: never) => out.push(b) } };
     const cells = Array.from({ length: lines * 10 }, (_, i) => ({ x: i % 10, y: Math.floor(i / 10), color: [0.6, 0.1, 1] }));
     petalCut.trigger(ctx as never, { cells, lines, intensity: lines / 4, combo: o.combo ?? 0, perfectClear: false, time: 0 } as never, {} as never);
     return out;

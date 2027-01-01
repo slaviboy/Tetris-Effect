@@ -42,8 +42,8 @@ const OTHERS: readonly DailyGoal[] = [
   { id: 'random', text: 'Play a random challenge', goal: 1, mode: 'random', from: (g, id) => (id === 'random' && (g.pieces ?? 0) >= PLAYED ? 1 : 0) },
 ];
 
-/** Modes that no day asks for: one has no rules of its own, and the other shapes are still being tried out in a single world. */
-const NOT_ASKED_FOR: readonly ModeId[] = ['voyage', 'practice', 'hexagons', 'triangles'];
+/** Modes that no day asks for: Voyage has an entry of its own in the main menu, and Practice is no game. */
+const NOT_ASKED_FOR: readonly ModeId[] = ['voyage', 'practice'];
 
 const ofMode = ({ id, name }: Pick<ModeDefinition, 'id' | 'name'>): DailyGoal => ({ id: `mode.${id}`, text: `Play a game of ${name}`, goal: 1, mode: id, from: (g, played) => (played === id && (g.pieces ?? 0) >= PLAYED ? 1 : 0) });
 

@@ -12,7 +12,7 @@ import { spiderLayer } from './spider';
  * the hour and its light, the dew, what touches the web, and what the lens is not focused on.
  */
 export default defineStage({
-  sdkVersion: '1.14.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [skyLayer, meadowLayer, thistleLayer, spiderLayer, silkLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(silkUnravel);

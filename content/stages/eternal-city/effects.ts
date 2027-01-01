@@ -25,7 +25,7 @@ function roses(ctx: EffectContext, clear: ClearInfo, strength: number, lift: num
   for (const cell of clear.cells) {
     const p = ctx.cellToWorld(cell.x, cell.y);
     // It begins in the middle of the rows and runs to their ends.
-    const wait = Math.abs(cell.x - 4.5) * 0.022;
+    const wait = Math.abs(p.x) * 0.022;
     const leaves = ctx.bursts.budget(3.4 * share);
     for (let i = 0; i < leaves; i++) {
       const own = rand();
@@ -36,7 +36,7 @@ function roses(ctx: EffectContext, clear: ClearInfo, strength: number, lift: num
           x: p.x + (rand() - 0.5) * 0.9,
           y: p.y + (rand() - 0.5) * 0.9,
           z: p.z + rand() * 0.5,
-          vx: ((cell.x - 4.5) * 0.42 + (rand() - 0.5) * 3.4) * pace,
+          vx: (p.x * 0.42 + (rand() - 0.5) * 3.4) * pace,
           vy: (2.2 + rand() * 5.6) * lift * pace,
           vz: (0.6 + rand() * 2.8) * pace,
           r: c[0] * k,

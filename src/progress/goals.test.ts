@@ -16,7 +16,7 @@ describe('the goals of a day', () => {
 
   it('go round, so that no mode comes twice in a month', () => {
     const modes = days.map((day) => goalsOf(day)[1]!.id);
-    expect(new Set(modes).size).toBe(39);
+    expect(new Set(modes).size).toBe(41);
     for (const goal of [0, 2]) expect(new Set(days.slice(0, 40).map((day) => goalsOf(day)[goal]!.id)).size).toBe(9);
   });
 

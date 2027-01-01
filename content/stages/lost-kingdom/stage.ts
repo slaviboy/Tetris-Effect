@@ -10,7 +10,7 @@ import { poolLayer } from './pool';
 import { skyLayer } from './sky';
 
 export default defineStage({
-  sdkVersion: '1.17.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [airLayer, skyLayer, gateLayer, poolLayer, fallLayer, fliersLayer, jaguarLayer, fliesLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(jadeAwakening);

@@ -403,7 +403,7 @@
   border-radius: calc(18 * var(--u));
 }
 
-.setup-screen .setup-world:not(.is-only):hover {
+.setup-screen .setup-world:hover {
   background: rgba(var(--starlight-rgb), 0.05);
 }
 

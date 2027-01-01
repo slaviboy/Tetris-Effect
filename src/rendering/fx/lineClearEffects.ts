@@ -1,8 +1,12 @@
 import { Color } from 'three/webgpu';
 import { registries } from '../../sdk/registry';
 import type { ClearInfo, EffectContext, LineClearEffect } from '../../sdk/types';
-import { getWell } from '../board/well';
 import type { ParticleShape } from '../particles/BurstSystem';
+
+/** Which way a spark leaves from here: away from the middle of the well. What stands in the very middle, as in a row of eleven, goes to both sides. */
+export function awayFromMiddle(x: number): -1 | 1 {
+  return Math.abs(x) < 0.499 ? (Math.random() < x + 0.5 ? 1 : -1) : x < 0 ? -1 : 1;
+}
 
 /** Data-driven line-clear recipe; stages pick a named recipe and may override any field. */
 export interface ClearRecipe {
@@ -117,10 +121,13 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
   const swirl = recipe.swirl * (1 + Math.min(1, clear.combo / 6));
   const rand = Math.random;
   const centerX = 0;
-  const { cols, mirrored } = getWell();
-  for (const cell of clear.cells) {
+  const places = clear.cells.map((cell) => ctx.cellToWorld(cell.x, cell.y));
+  // The middle of all that went: no single cell stands for it where rows go up and down.
+  const middle = (axis: 'x' | 'y'): number => places.reduce((sum, p) => sum + p[axis], 0) / Math.max(1, places.length);
+  const c = { x: middle('x'), y: middle('y') };
+  for (const [k, cell] of clear.cells.entries()) {
     const n = ctx.bursts.budget(perCell);
-    const p = ctx.cellToWorld(cell.x, cell.y);
+    const p = places[k]!;
     for (let i = 0; i < n; i++) {
       const speed = recipe.speed[0] + rand() * (recipe.speed[1] - recipe.speed[0]);
       let vx: number;
@@ -141,14 +148,12 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
           vy = speed * (0.6 + rand() * 0.6);
           break;
         case 'sweep':
-          vx = (cell.x < cols / 2 !== mirrored ? -1 : 1) * speed;
+          vx = awayFromMiddle(p.x) * speed;
           vy = (rand() - 0.3) * recipe.spread * speed;
-          delay = Math.abs(cell.x - (cols - 1) / 2) * 0.012;
+          delay = Math.abs(p.x) * 0.012;
           break;
         case 'spiral': {
           // Tangential to the cleared rows' centre (counter-clockwise), drifting outward and up.
-          const cy = clear.rows.reduce((sum, r) => sum + r, 0) / Math.max(1, clear.rows.length);
-          const c = ctx.cellToWorld((cols - 1) / 2, cy);
           const dx = p.x - c.x;
           const dy = p.y - c.y + (rand() - 0.5);
           const len = Math.hypot(dx, dy) || 1;
@@ -206,9 +211,9 @@ export function runRecipe(ctx: EffectContext, clear: ClearInfo, recipe: ClearRec
       const n = ctx.bursts.budget(18 * ctx.intensityScale);
       for (let i = 0; i < n; i++) {
         const t = i / Math.max(1, n - 1);
-        const p = ctx.cellToWorld(-0.5 + t * cols, row);
-        const c = pickColor('highlight', [1, 1, 1], ctx, 1);
-        ctx.bursts.emit({ x: p.x, y: p.y, z: 0.7, vx: 0, vy: 0.4, vz: 0, r: c[0] * 2.5, g: c[1] * 2.5, b: c[2] * 2.5, size: 0.9, life: 0.32, delay: t * 0.08, drag: 2, shape: 'soft' }, clear.time);
+        const p = ctx.cellToWorld(-0.5 + t * ctx.cols, row);
+        const light = pickColor('highlight', [1, 1, 1], ctx, 1);
+        ctx.bursts.emit({ x: p.x, y: p.y, z: 0.7, vx: 0, vy: 0.4, vz: 0, r: light[0] * 2.5, g: light[1] * 2.5, b: light[2] * 2.5, size: 0.9, life: 0.32, delay: t * 0.08, drag: 2, shape: 'soft' }, clear.time);
       }
     }
   }

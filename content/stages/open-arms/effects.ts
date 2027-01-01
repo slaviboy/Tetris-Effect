@@ -25,7 +25,7 @@ function open(ctx: EffectContext, clear: ClearInfo, strength: number, reach: num
   for (const cell of clear.cells) {
     const p = ctx.cellToWorld(cell.x, cell.y);
     // From the middle outwards: the inner ones go first and the outer ones farthest.
-    const aside = (cell.x - 4.5) / 4.5;
+    const aside = p.x / 4.5;
     const wait = Math.abs(aside) * 0.14;
     const stars = ctx.bursts.budget(3.2 * share);
     for (let i = 0; i < stars; i++) {

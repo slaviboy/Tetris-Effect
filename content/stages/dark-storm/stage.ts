@@ -14,7 +14,7 @@ import { sprayLayer } from './spray';
  * Every layer shares one gale (`air.ts`): the hour, the waves, the wind, the strikes, the ship.
  */
 export default defineStage({
-  sdkVersion: '1.14.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [seaLayer, skyLayer, shipLayer, fireLayer, sprayLayer, rainLayer, lightningLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(stormSurge);

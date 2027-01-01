@@ -41,7 +41,7 @@ function pulse(ctx: EffectContext, clear: ClearInfo, scale: number): void {
   for (const row of clear.rows) {
     for (const dir of [-1, 1]) {
       for (let i = 0; i < n / 2; i++) {
-        const x = 4.5 + dir * (i / (n / 2)) * 5.2;
+        const x = (ctx.cols - 1) / 2 + dir * (i / (n / 2)) * ctx.cols * 0.52;
         const p = ctx.cellToWorld(x, row);
         const delay = (i / (n / 2)) * 0.18;
         emit(ctx, clear.time, p.x, p.y + (Math.random() - 0.5) * 0.3, p.z + 0.45, dir * 2.5, 0.2, 0, JADE, 1.6, 0.55, 0.45, { delay, drag: 3, swirl: 0.2, shape: 'soft' });
@@ -62,7 +62,7 @@ function quad(ctx: EffectContext, clear: ClearInfo, scale: number): void {
   const gold = ctx.bursts.budget(90 * scale);
   const mid = clear.rows.reduce((a, r) => a + r, 0) / Math.max(1, clear.rows.length);
   for (let i = 0; i < gold; i++) {
-    const p = ctx.cellToWorld(rand() * 9, mid + (rand() - 0.5) * clear.rows.length);
+    const p = ctx.cellToWorld(rand() * (ctx.cols - 1), mid + (rand() - 0.5) * clear.rows.length);
     emit(ctx, clear.time, p.x, p.y, p.z + 0.4, (rand() - 0.5) * 3, 3 + rand() * 5, (rand() - 0.2) * 2, GOLD, 2.0, 0.06 + rand() * 0.06, 1.0 + rand() * 0.8, { delay: 0.2 + rand() * 0.2, gravity: -4, drag: 1.0, swirl: 1.0, shape: 'spark' });
   }
 }

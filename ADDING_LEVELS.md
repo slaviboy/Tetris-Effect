@@ -334,6 +334,7 @@ A track is a score in code: `composition({ … })` in `music/main.ts`, instrumen
 ```sh
 node scripts/view-world.ts <id> night dawn day drop menu             # stills
 node scripts/view-world.ts <id> hours --hours 0,0.2,0.4,1 --columns 2  # the run's light, several moments on one sheet
+node scripts/view-world.ts <id> night day --mode hexagons            # its blocks with six sides; --mode triangles: with three
 node scripts/view-world.ts <id> lock clear quad drift                # strips of twelve frames
 node scripts/view-world.ts <id> quad --size 1920x810 --frames 6 --columns 2 --step 1.4
 node scripts/view-world.ts <id> call --call herd.clip --params '{"clip":"LookUp"}'

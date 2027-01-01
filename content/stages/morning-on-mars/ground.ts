@@ -1,6 +1,6 @@
 import { DoubleSide, Group, Mesh, MeshBasicNodeMaterial, RingGeometry, type BufferGeometry, type Texture } from 'three/webgpu';
 import { atan, float, floor, hash, length, mix, normalize, positionWorld, sin, smoothstep, texture, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
+import { asShown, bakedNoise, floatUniform, noBloom, underWell, z, type ComponentFactory } from '@game/sdk';
 import { COPTER_STANDS, FACTS, ROVER_STANDS, calm, f, marsOf, nearAir, nearLight, releaseMars, ringLight, seenAt, tick, v2, v3, v4, type F, type Mars, type Stand, type V2, type V3 } from './air';
 import { picture } from './pictures';
 import { EYE, METRE, NEAR, UP, WIND } from './place';
@@ -120,6 +120,8 @@ export const groundLayer: ComponentFactory<Params> = {
     near.frustumCulled = false;
     // Over the canyon, and under everything that shines.
     near.renderOrder = -9;
+    // The sand rises a little over the floor of the well.
+    const foot = underWell(near, EYE);
     group.add(near);
 
     // ---- Beyond what a screen shows (a headset looks round): plain sand.
@@ -137,6 +139,7 @@ export const groundLayer: ComponentFactory<Params> = {
     round.position.set(EYE[0], EYE[1] - (UP + 0.35) * METRE, EYE[2]);
     round.renderOrder = -9.5;
     wide.transparent = true;
+    wide.depthWrite = false;
     group.add(round);
 
     ctx.ground.provide(() => EYE[1] - UP * METRE);
@@ -167,6 +170,7 @@ export const groundLayer: ComponentFactory<Params> = {
       },
       dispose() {
         ctx.ground.provide(null);
+        foot.dispose();
         m.dispose();
         wide.dispose();
         round.geometry.dispose();

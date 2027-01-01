@@ -293,8 +293,10 @@ export interface ComponentFactory<P = unknown> {
 
 /** Information about a line clear given to line-clear effects. */
 export interface ClearInfo {
+  /** The rows that went, and with them all their cells. */
   readonly rows: readonly number[];
   readonly cells: readonly { readonly x: number; readonly y: number; readonly color: readonly [number, number, number] }[];
+  /** How much that is: as many as the rows, four for a QUAD. Three rows of triangles, the most one piece can clear there, count as four (since SDK 1.19). */
   readonly lines: number;
   readonly intensity: number;
   readonly spin: boolean;
@@ -316,6 +318,12 @@ export interface EffectContext {
   readonly palette: StagePalette;
   /** Converts a board cell to board-space world coordinates. In a well of hexagons or triangles (SDK 1.18) a row goes up and down from cell to cell. */
   cellToWorld(x: number, y: number): { x: number; y: number; z: number };
+  /**
+   * Cells in a row of the well that is being played: 10 in most of them, never to be counted on (since SDK 1.19).
+   * What runs along a row goes from `cellToWorld(-0.5, y)`, one wall, to `cellToWorld(cols - 0.5, y)`, the other;
+   * places are measured from the middle, so which side a cell is on is the sign of its `x` there.
+   */
+  readonly cols: number;
   readonly intensityScale: number;
   readonly reducedMotion: boolean;
 }

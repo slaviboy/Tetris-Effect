@@ -1,10 +1,9 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { shell } from '../../app/GameShell';
 import { modeNow } from '../../app/modes';
-import { chooseWorld, suits } from '../../app/modeWorlds';
+import { chooseWorld } from '../../app/modeWorlds';
 import { goBack, toast } from '../../app/stores';
 import { useProgress } from '../../app/progressStore';
-import type { ModeDefinition } from '../../game/modes/modes';
 import type { Progress } from '../../storage/repositories';
 import { availableStages, discoverStages, getStage, type StageInfo } from '../../stages/registry';
 import type { StageManifest } from '../../stages/schema';
@@ -16,9 +15,9 @@ import { ControlHints, MenuScreen } from './MenuScreen';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { thumbnailUrl } from './WorldBackdrop';
 
-/** Stages in play order (manifest `order`, then name); for a mode, those it can be played in. */
-export function orderedStages(mode?: ModeDefinition): StageInfo[] {
-  return availableStages().filter((s) => !mode || suits(mode, s.manifest)).sort((a, b) => (a.manifest?.order ?? 1000) - (b.manifest?.order ?? 1000) || (a.manifest?.name ?? a.id).localeCompare(b.manifest?.name ?? b.id));
+/** Stages in play order (manifest `order`, then name). */
+export function orderedStages(): StageInfo[] {
+  return [...availableStages()].sort((a, b) => (a.manifest?.order ?? 1000) - (b.manifest?.order ?? 1000) || (a.manifest?.name ?? a.id).localeCompare(b.manifest?.name ?? b.id));
 }
 
 /** Whether the menus build focused worlds live (heavy) rather than showing their pictures. */
@@ -61,7 +60,7 @@ function WorldDetails(props: { info: StageInfo | undefined }): ReactNode {
 }
 
 export interface WorldChoice {
-  /** The worlds there are for the mode, and those whose files are not valid: they stay listed, with the reason, instead of vanishing. */
+  /** The worlds there are, and those whose files are not valid: they stay listed, with the reason, instead of vanishing. */
   readonly worlds: readonly StageInfo[];
   readonly broken: readonly StageInfo[];
   /** The world chosen now, and the one in focus. */
@@ -82,10 +81,10 @@ export function useWorldChoice(): WorldChoice {
   const mode = useSettings((s) => modeNow(s, s.setup.lastMode));
   const selected = shell.worldFor(mode);
   const [focusId, setFocusId] = useState(selected);
-  const worlds = orderedStages(mode);
+  const worlds = orderedStages();
   return {
     worlds,
-    broken: discoverStages().filter((info) => !info.available && suits(mode, info.manifest)),
+    broken: discoverStages().filter((info) => !info.available),
     selected,
     focus: getStage(focusId) ?? worlds[0],
     look: (info) => {

@@ -55,7 +55,7 @@ import { describeEnding, verdictOf } from './ending';
 import { tellGains } from './gains';
 import { rulesFromSettings } from './gameRules';
 import { modeNow, modeOf, variantNow } from './modes';
-import { blocksFor, suits, worldFor } from './modeWorlds';
+import { blocksFor, worldFor } from './modeWorlds';
 import { countsKey, dropOwn, ownIdOf } from './ownModes';
 import { nextShown } from '../game/mods/modifiers/pieces';
 import { panelOf } from '../game/mods/modifier';
@@ -524,7 +524,7 @@ export class GameShell {
     for (const e of events) {
       if (e.type === 'hardDrop') this.rumble(0.25, 0.45, 70);
       else if (e.type === 'lineClear') {
-        const k = Math.min(1, e.lines / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
+        const k = Math.min(1, e.size / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
         this.rumble(0.3 + k * 0.6, 0.4 + k * 0.4, 90 + k * 260);
       } else if (e.type === 'gameOver') this.rumble(0.8, 0.6, 600);
       else if (e.type === 'levelUp') this.rumble(0.2, 0.5, 160);
@@ -859,10 +859,7 @@ export class GameShell {
 
   /** The world a mode is played in now: the player's pick for it, its home, or the one chosen for play in general. */
   worldFor(mode: ModeDefinition): string {
-    return worldFor(getSettings().setup, mode, (id) => {
-      const world = getStage(id);
-      return Boolean(world?.available && world.manifest && suits(mode, world.manifest));
-    });
+    return worldFor(getSettings().setup, mode, (id) => Boolean(getStage(id)?.available && getStage(id)?.manifest));
   }
 
   /** Begins a game with what is set for a mode. */
@@ -1110,15 +1107,9 @@ export class GameShell {
     const played = new ReplaySession(replay, stageId);
     const { mode } = played;
     this.renderSystem?.setGameLook(blocksFor(mode, null), mode.look.pieceColors);
-    // A replay is seen in the world that is there. One without blocks of this shape gives way to the one it was played in.
-    if (!suits(mode, getStage(this.stageManager?.activeId ?? '')?.manifest)) await this.ensureStage(stageId, mode);
     await this.renderSystem?.prepareShape(mode.baseRules.grid ?? 'square');
-    const { screen } = appStore.getState();
-    if (screen === 'loading') {
-      // The way back leads to where the replay was opened, not to the loading screen.
-      navigate(from, true);
-      appStore.setState({ loading: null });
-    } else if (screen !== from) return; // Getting ready took a moment: whoever has gone elsewhere meanwhile stays there.
+    // That took a moment: whoever has gone elsewhere meanwhile stays there.
+    if (appStore.getState().screen !== from) return;
     this.replaySession = played;
     this.modsReadTick = -1;
     this.panel = 0;
@@ -1369,7 +1360,7 @@ export class GameShell {
     }
     if (events.length > 0 && this.hapticListeners.size > 0) {
       for (const e of events) {
-        const kind = e.type === 'hardDrop' ? 'drop' : e.type === 'lock' ? 'lock' : e.type === 'lineClear' ? (e.lines >= 4 ? 'quad' : 'clear') : null;
+        const kind = e.type === 'hardDrop' ? 'drop' : e.type === 'lock' ? 'lock' : e.type === 'lineClear' ? (e.size >= 4 ? 'quad' : 'clear') : null;
         if (kind) this.hapticListeners.forEach((l) => l(kind));
       }
     }

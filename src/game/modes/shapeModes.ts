@@ -4,9 +4,6 @@ import type { RuleConfig } from '../rules/rules';
 import { length, speed } from './options';
 import type { ModeDefinition, ModeVariant } from './types';
 
-/** The world these modes are tried out in. Others offer them once `blocks.shapes` in their files says so. */
-const PILOT = 'frozen-kingdom';
-
 /** How that is done: it is new to most players, and here they need it. */
 const HALF_TURN = 'A, Y (Triangle) on a controller, or a tap with two fingers';
 
@@ -32,7 +29,7 @@ function shapeMode({ grid, rules, variants, lines, ...rest }: Given): ModeDefini
     baseRules: { grid, lineClearDelayMs: 220, maxLevel: 15, rotation180: true, ...rules },
     category: 'classic',
     options: [length('full', lines), speed('calm')],
-    look: { stage: PILOT },
+    look: {},
   };
 }
 

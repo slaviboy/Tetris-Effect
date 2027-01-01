@@ -38,7 +38,7 @@ function pulse(ctx: EffectContext, clear: ClearInfo, strength: number): void {
       const t = i / Math.max(1, n - 1);
       const side = t < 0.5 ? -1 : 1;
       const x = Math.abs(t - 0.5) * 2;
-      const p = ctx.cellToWorld(4.5 + side * x * 5, row);
+      const p = ctx.cellToWorld((ctx.cols - 1) / 2 + (side * x * ctx.cols) / 2, row);
       const k = (1.6 - x * 0.6) * strength * soft;
       ctx.bursts.emit({ x: p.x, y: p.y, z: 0.75, vx: side * 7, vy: 0, vz: 0, r: RED[0] * 2.6 * k, g: RED[1] * 2.6 * k + 0.05, b: RED[2] * 2.6 * k, size: 0.8, life: 0.36, delay: x * 0.09, drag: 2.6, shape: 'soft' }, clear.time);
     }
@@ -54,7 +54,7 @@ function arcs(ctx: EffectContext, clear: ClearInfo, bolts: number): void {
     let y = row;
     const steps = 22;
     for (let s = 0; s <= steps; s++) {
-      const x = -0.5 + (s / steps) * 10;
+      const x = -0.5 + (s / steps) * ctx.cols;
       y += (rand() - 0.5) * 0.55;
       y = row + Math.max(-0.9, Math.min(0.9, y - row));
       const p = ctx.cellToWorld(x, y);

@@ -13,7 +13,7 @@ import { woodLayer } from './wood';
  * air (`air.ts`): the hour, the mist and how far it has cleared, the lights, the rings of his steps.
  */
 export default defineStage({
-  sdkVersion: '1.14.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [waterLayer, woodLayer, mistLayer, stagLayer, lightsLayer, skyLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(veilDissolve);

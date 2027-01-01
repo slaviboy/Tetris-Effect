@@ -3,7 +3,8 @@ import { BoxGeometry } from 'three/webgpu';
 import { Engine } from '../../game/core/engine';
 import type { GameEvent } from '../../game/core/types';
 import { buildModeRules } from '../../game/modes/modes';
-import type { StageGameEvent } from '../../sdk/types';
+import { registries } from '../../sdk/registry';
+import type { ClearInfo, StageGameEvent } from '../../sdk/types';
 import type { BurstSystem } from '../particles/BurstSystem';
 import type { CameraRig } from '../camera/CameraRig';
 import type { BurstParticle } from '../particles/BurstSystem';
@@ -73,6 +74,7 @@ describe('feedback director: a clear', () => {
     tick: 0,
     rows,
     lines: rows.length,
+    size: rows.length,
     spin: 'none',
     kind: 'single',
     backToBack: false,
@@ -113,6 +115,20 @@ describe('feedback director: a clear', () => {
     }
     // Without a clear delay nothing waits on the dust: the stack falls as the rows break up.
     expect(clearSettle(0)).toBeCloseTo(clearHold(0));
+  });
+
+  it('tells the world how much a clear is in its well, and which rows they were', () => {
+    const { system } = recorder();
+    const fd = make(system);
+    const seen: StageGameEvent[] = [];
+    fd.onStageEvent = (e) => seen.push(e);
+    const infos: ClearInfo[] = [];
+    registries.lineClearEffects.register({ id: 'test-listener', description: '', trigger: (ctx, info) => void (infos.push(info), expect(ctx.cols).toBe(10)) });
+    fd.lineClearEffect = { effect: 'test-listener', params: {} };
+    fd.handle([clear([0, 1, 2]), clear([0, 1, 2], { size: 4 })], null, 1);
+    expect(seen.map((e) => e.kind === 'clear' && e.lines)).toEqual([3, 4]);
+    expect(infos.map((i) => [i.lines, i.rows.length])).toEqual([[3, 3], [4, 3]]);
+    fd.dispose();
   });
 
   it('stands every cleared block up as light, then breaks it into fine dust once it stops standing', () => {

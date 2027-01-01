@@ -2,8 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { getMode } from '../game/modes/modes';
 import { defaultSettings } from '../settings/schema';
 import { getSettings, replaceSettings } from '../settings/store';
-import { availableStages, getStage } from '../stages/registry';
-import { blocksFor, chooseWorld, homeOf, pickWorld, suits, worldFor } from './modeWorlds';
+import { blocksFor, chooseWorld, homeOf, pickWorld, worldFor } from './modeWorlds';
 import { modeNow } from './modes';
 import { addOwn } from './ownModes';
 
@@ -18,8 +17,10 @@ describe('the world a mode is played in', () => {
   });
 
   it('is the world chosen for play in general for modes without a home', () => {
-    expect(homeOf(marathon)).toBeNull();
-    expect(worldFor({ worlds: {}, stageId: 'moving-sands' }, marathon, all)).toBe('moving-sands');
+    for (const mode of [marathon, getMode('hexagons'), getMode('triangles')]) {
+      expect(homeOf(mode), mode.id).toBeNull();
+      expect(worldFor({ worlds: {}, stageId: 'moving-sands' }, mode, all), mode.id).toBe('moving-sands');
+    }
   });
 
   it('passes over worlds that are not there any more', () => {
@@ -33,28 +34,6 @@ describe('the world a mode is played in', () => {
     expect(pickWorld({ ...setup, worlds: { bomb: 'the-abyss', jelly: 'night-train' } }, jelly, homeOf(jelly)!)).toEqual({ worlds: { bomb: 'the-abyss' } });
     // The old modes go on sharing one choice.
     expect(pickWorld(setup, marathon, 'night-train')).toEqual({ stageId: 'night-train' });
-  });
-});
-
-describe('worlds and the shapes of blocks', () => {
-  const shaped = (...shapes: ('hexagon' | 'triangle')[]): Parameters<typeof suits>[1] => ({ blocks: { shapes } });
-  const [hexagons, triangles] = [getMode('hexagons'), getMode('triangles')];
-
-  it('squares are in every world, hexagons and triangles where its file says so', () => {
-    for (const world of [shaped(), shaped('hexagon'), null, undefined]) expect(suits(marathon, world)).toBe(true);
-    expect(suits(hexagons, shaped('hexagon'))).toBe(true);
-    expect(suits(triangles, shaped('hexagon'))).toBe(false);
-    expect(suits(triangles, shaped('hexagon', 'triangle'))).toBe(true);
-    for (const world of [shaped(), null, undefined]) expect(suits(hexagons, world)).toBe(false);
-  });
-
-  it('the home of such a mode has its blocks, and a pick of a world without them does not count', () => {
-    for (const mode of [hexagons, triangles]) {
-      const there = (id: string): boolean => suits(mode, getStage(id)?.manifest);
-      expect(there(homeOf(mode)!), mode.id).toBe(true);
-      const without = availableStages().find((s) => !suits(mode, s.manifest));
-      if (without) expect(worldFor({ worlds: { [mode.id]: without.id }, stageId: without.id }, mode, there), mode.id).toBe(homeOf(mode));
-    }
   });
 });
 

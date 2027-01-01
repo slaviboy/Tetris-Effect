@@ -191,8 +191,6 @@ export const stageManifestSchema = z.object({
     .object({
       geometry: z.string().default('framed'),
       material: z.string().default('prism'),
-      /** Shapes of blocks beside squares this world is ready for: its modes Hexagons and Triangles can be played in it (since SDK 1.18). */
-      shapes: z.array(z.enum(['hexagon', 'triangle'])).default([]),
       overrides: z.record(z.string(), z.unknown()).default({}),
       /** Theme colours for the seven pieces (each keeps its hue family so pieces stay distinct). */
       palette: z.object({ I: color, O: color, T: color, S: color, Z: color, J: color, L: color }).optional(),

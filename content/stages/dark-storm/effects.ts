@@ -20,7 +20,7 @@ const FOAM: Color = [0.5, 0.58, 0.72];
 const between = (a: Color, b: Color, t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** The gust comes from the right: the blocks there go first. */
-const reaches = (x: number): number => (9 - x) * 0.013;
+const reaches = (ctx: EffectContext, x: number): number => (1 - x / (ctx.cols - 1)) * 0.117;
 
 function drops(ctx: EffectContext, clear: ClearInfo, strength: number, far: number): void {
   const rand = Math.random;
@@ -46,7 +46,7 @@ function drops(ctx: EffectContext, clear: ClearInfo, strength: number, far: numb
           b: c[2] * k,
           size: 0.03 + rand() * rand() * 0.07,
           life: 0.6 + rand() * 0.7,
-          delay: reaches(cell.x) + rand() * 0.1,
+          delay: reaches(ctx, cell.x) + rand() * 0.1,
           gravity: 4.5,
           drag: 0.25,
           shape: 'spark',
@@ -64,7 +64,7 @@ function veils(ctx: EffectContext, clear: ClearInfo, count: number, far: number)
   for (const row of clear.rows) {
     const n = ctx.bursts.budget(count * ctx.intensityScale * (ctx.reducedMotion ? 0.4 : 1));
     for (let i = 0; i < n; i++) {
-      const x = rand() * 9;
+      const x = rand() * (ctx.cols - 1);
       const p = ctx.cellToWorld(x, row);
       const k = 0.1 + rand() * 0.12;
       ctx.bursts.emit(
@@ -80,7 +80,7 @@ function veils(ctx: EffectContext, clear: ClearInfo, count: number, far: number)
           b: FOAM[2] * k,
           size: 0.4 + rand() * 0.6,
           life: 0.7 + rand() * 0.7,
-          delay: reaches(x) + rand() * 0.14,
+          delay: reaches(ctx, x) + rand() * 0.14,
           gravity: 0.6,
           drag: 0.5,
           shape: 'soft',

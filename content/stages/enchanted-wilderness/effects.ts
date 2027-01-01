@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect } from '@game/sdk';
+import { awayFromMiddle, type ClearInfo, type EffectContext, type LineClearEffect } from '@game/sdk';
 
 /**
  * Enchanted Wilderness' line clears: the cleared blocks go up in spores, as a puffball does when
@@ -27,10 +27,10 @@ function spores(ctx: EffectContext, clear: ClearInfo, strength: number, far: num
   for (const cell of clear.cells) {
     const n = ctx.bursts.budget(per);
     const p = ctx.cellToWorld(cell.x, cell.y);
-    const away = cell.x < 4.5 ? -1 : 1;
     // The gust starts in the middle: what is there has the longest way.
-    const out = 1.25 - Math.abs(cell.x - 4.5) * 0.06;
+    const out = 1.25 - Math.abs(p.x) * 0.06;
     for (let i = 0; i < n; i++) {
+      const away = awayFromMiddle(p.x);
       const own = rand();
       const golden = own > 1 - gold;
       const c = golden ? GOLD : own < 0.55 ? cell.color : between(cell.color, FOX, 0.6);
@@ -48,7 +48,7 @@ function spores(ctx: EffectContext, clear: ClearInfo, strength: number, far: num
           b: c[2] * k,
           size: golden ? 0.05 + rand() * 0.05 : 0.03 + rand() * rand() * 0.07,
           life: golden ? 1.9 + rand() * 1.4 : 0.9 + rand() * 0.9,
-          delay: Math.abs(cell.x - 4.5) * 0.012 + rand() * 0.12,
+          delay: Math.abs(p.x) * 0.012 + rand() * 0.12,
           gravity: -0.25,
           drag: 0.75,
           swirl: 1.1 + rand() * 1.1,

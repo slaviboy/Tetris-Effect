@@ -1,24 +1,13 @@
 import { isMade, type ModeDefinition } from '../game/modes/modes';
 import type { Settings } from '../settings/schema';
-import type { StageManifest } from '../stages/schema';
 import { getSettings, updateSection } from '../settings/store';
 import { changeOwn, ownIdOf } from './ownModes';
 
 type Setup = Settings['setup'];
 
 /**
- * Whether a mode can be played in a world. Square blocks are in all of them; hexagons and triangles
- * come world by world, and a world that has them says so in its file (`blocks.shapes`).
- */
-export function suits(mode: Pick<ModeDefinition, 'baseRules'>, world: { readonly blocks: Pick<StageManifest['blocks'], 'shapes'> } | null | undefined): boolean {
-  const grid = mode.baseRules.grid ?? 'square';
-  return grid === 'square' || (world?.blocks.shapes.includes(grid) ?? false);
-}
-
-/**
  * The world a mode is played in: the one the player picked for this mode, else the one the mode is at
- * home in, else the world chosen for play in general. Worlds that are not there, or do not suit the
- * mode, are passed over.
+ * home in, else the world chosen for play in general. Worlds that are not there are passed over.
  */
 export function worldFor(setup: Pick<Setup, 'worlds' | 'stageId'>, mode: ModeDefinition, there: (stageId: string) => boolean): string {
   for (const id of [setup.worlds[mode.id], homeOf(mode)]) if (id && there(id)) return id;

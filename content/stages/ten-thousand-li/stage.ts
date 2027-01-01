@@ -12,7 +12,7 @@ import { wallLayer } from './wall';
  * (`scripts/build-watch.ts`); its towers pass on what the player does, with fire at night and smoke by day.
  */
 export default defineStage({
-  sdkVersion: '1.17.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [airLayer, skyLayer, wallLayer, beaconLayer, leafLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(risingSparks);

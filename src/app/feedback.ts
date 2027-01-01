@@ -23,7 +23,7 @@ export function describeEvents(events: readonly GameEvent[], chainShown = false)
     switch (e.type) {
       case 'lineClear': {
         const spin = e.spin !== 'none';
-        const intensity = Math.min(1.5, e.lines / 4 + (spin ? 0.35 : 0) + (e.backToBack ? 0.2 : 0) + (e.perfectClear ? 0.6 : 0));
+        const intensity = Math.min(1.5, e.size / 4 + (spin ? 0.35 : 0) + (e.backToBack ? 0.2 : 0) + (e.perfectClear ? 0.6 : 0));
         if (e.perfectClear) out.push({ title: 'Perfect Clear', detail: `+${e.score.perfectClearBonus.toLocaleString()}`, intensity: 1.5, tone: 'pc' });
         if (e.lines >= 2 || spin) {
           const detail = e.backToBack ? `Back-to-back${e.backToBackCount > 1 ? ` ×${e.backToBackCount}` : ''}` : `+${e.score.total.toLocaleString()}`;

@@ -23,7 +23,7 @@ function rise(ctx: EffectContext, clear: ClearInfo, strength: number, lift: numb
   for (const cell of clear.cells) {
     const p = ctx.cellToWorld(cell.x, cell.y);
     // Hot air goes up in the middle first and draws the rest in after it.
-    const aside = (cell.x - 4.5) / 4.5;
+    const aside = p.x / 4.5;
     const wait = Math.abs(aside) * 0.12;
     const sparks = ctx.bursts.budget(3.4 * share);
     for (let i = 0; i < sparks; i++) {

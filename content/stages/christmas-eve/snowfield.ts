@@ -1,11 +1,11 @@
 import { BufferAttribute, BufferGeometry, Group, LinearMipmapLinearFilter, Mesh, MeshBasicNodeMaterial, NoColorSpace, RepeatWrapping, TextureLoader } from 'three/webgpu';
 import { abs, attribute, dot, exp, float, floor, fract, length, max, mix, normalize, positionWorld, sin, smoothstep, step, texture, varying, vec2, vec3, vec4 } from 'three/tsl';
-import { asShown, bakedNoise, clearFrontMotion, floatUniform, noBloom, z, type ComponentFactory } from '@game/sdk';
+import { asShown, bakedNoise, clearFrontMotion, floatUniform, noBloom, underWell, z, type ComponentFactory } from '@game/sdk';
 import { eveOf, f, lampLight, moonOut, nearLit, releaseEve, seenFrom, sideOf, tick, v2, v3, type F, type V2 } from './air';
 import { flightOf, inTracks, tracksOf } from './flight';
 import { groundAt, moonlitAt, openAt } from './land';
 import { shadesOf, treesOf } from './plants';
-import { PARKED, placed } from './place';
+import { EYE, PARKED, placed } from './place';
 
 const schema = z.object({
   /** Share of its light the snow keeps under the board. */
@@ -162,6 +162,8 @@ export const snowfieldLayer: ComponentFactory<Params> = {
     mesh.name = 'snowfield';
     mesh.frustumCulled = false;
     mesh.renderOrder = -7;
+    // Under the well the snow lies a good metre higher than its floor.
+    const foot = underWell(mesh, [EYE.x, EYE.y, EYE.z]);
     group.add(mesh);
     return {
       object: group,
@@ -178,7 +180,7 @@ export const snowfieldLayer: ComponentFactory<Params> = {
         presence.value = v;
       },
       dispose() {
-        mesh.geometry.dispose();
+        foot.dispose();
         material.dispose();
         map.dispose();
         releaseEve(ctx);

@@ -24,7 +24,7 @@ function rise(ctx: EffectContext, clear: ClearInfo, strength: number, reach: num
   for (const cell of clear.cells) {
     const p = ctx.cellToWorld(cell.x, cell.y);
     // The wind comes from the left: that end goes first.
-    const wait = (cell.x / 9) * 0.16;
+    const wait = (cell.x / (ctx.cols - 1)) * 0.16;
     const embers = ctx.bursts.budget(4.2 * share);
     for (let i = 0; i < embers; i++) {
       const lot = rand();

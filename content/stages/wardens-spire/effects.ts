@@ -29,21 +29,21 @@ export const wardenRend: LineClearEffect = {
     const scale = (0.6 + clear.intensity * 0.6) * ctx.intensityScale * ramp * calm;
     const brightness = typeof params.brightness === 'number' ? params.brightness : 1;
     const dir = rand() < 0.5 ? 1 : -1;
-    const frontSpeed = 0.022; // seconds per cell
+    const frontSpeed = 0.022; // seconds for a tenth of the row
     for (const row of clear.rows) {
       // The molten front: a bright crawl across the row.
       const fronts = ctx.bursts.budget(26 * scale);
       for (let i = 0; i < fronts; i++) {
         const k = i / Math.max(1, fronts - 1);
-        const cx = dir > 0 ? -0.5 + k * 10 : 9.5 - k * 10;
+        const cx = -0.5 + (dir > 0 ? k : 1 - k) * ctx.cols;
         const p = ctx.cellToWorld(cx, row);
         emit(ctx, { x: p.x, y: p.y + (rand() - 0.5) * 0.5, z: p.z + 0.55, vx: dir * (1.5 + rand() * 2), vy: (rand() - 0.3) * 1.2, vz: 0.3, r: HOT[0] * 2.6 * brightness, g: HOT[1] * 2.6 * brightness, b: HOT[2] * 2.6 * brightness, size: 0.42 + rand() * 0.3, life: 0.22 + rand() * 0.12, delay: k * 10 * frontSpeed, drag: 3, shape: 'spark' }, t);
       }
     }
     for (const cell of clear.cells) {
       const p = ctx.cellToWorld(cell.x, cell.y);
-      const order = dir > 0 ? cell.x + 0.5 : 9.5 - cell.x;
-      const after = order * frontSpeed + 0.03;
+      const at = (cell.x + 0.5) / ctx.cols;
+      const after = (dir > 0 ? at : 1 - at) * 10 * frontSpeed + 0.03;
       // Embers: the block's colour heated towards molten orange, rising and cooling away.
       const embers = ctx.bursts.budget(5 * scale);
       for (let i = 0; i < embers; i++) {
@@ -66,7 +66,7 @@ export const wardenRend: LineClearEffect = {
       for (let i = 0; i < sheet; i++) {
         const side = i % 2 === 0 ? 1 : -1;
         const row = clear.rows[i % clear.rows.length]!;
-        const p = ctx.cellToWorld(side > 0 ? 9.5 : -0.5, row);
+        const p = ctx.cellToWorld(side > 0 ? ctx.cols - 0.5 : -0.5, row);
         const sp = (9 + rand() * 12) * calm;
         emit(ctx, { x: p.x, y: p.y + (rand() - 0.5) * 0.8, z: p.z + 0.3, vx: side * sp, vy: (rand() - 0.5) * 2.5, vz: (rand() - 0.5) * 3, r: MOLTEN[0] * 2 * brightness, g: MOLTEN[1] * 2 * brightness, b: MOLTEN[2] * 2 * brightness, size: 0.16 + rand() * 0.2, life: 0.5 + rand() * 0.35, delay: 0.12 + rand() * 0.06, drag: 1.6, shape: 'spark' }, t);
       }
@@ -74,18 +74,19 @@ export const wardenRend: LineClearEffect = {
     if (lines >= 4 || clear.perfectClear) {
       // QUAD: dark-energy implosion then a slow column of embers rising off the board.
       const cy = clear.rows.reduce((s, r) => s + r, 0) / clear.rows.length;
-      const c = ctx.cellToWorld(4.5, cy);
+      const c = ctx.cellToWorld((ctx.cols - 1) / 2, cy);
+      const wall = Math.abs(ctx.cellToWorld(-0.5, cy).x);
       const n = ctx.bursts.budget(160 * scale);
       for (let i = 0; i < n; i++) {
         const a = rand() * Math.PI * 2;
-        const r = 4 + rand() * 6;
+        const r = wall - 1 + rand() * 6;
         const x = c.x + Math.cos(a) * r;
         const y = c.y + Math.sin(a) * r * 0.9;
         emit(ctx, { x, y, z: c.z + 0.5, vx: (c.x - x) * 1.6, vy: (c.y - y) * 1.6 + 1.5, vz: (rand() - 0.5) * 2, r: DEEP[0] * 2.4, g: DEEP[1] * 2.4, b: DEEP[2] * 2.4, size: 0.18 + rand() * 0.22, life: 0.55 + rand() * 0.3, delay: rand() * 0.08, drag: 2.4, shape: 'soft', swirl: 1.4 }, t);
       }
       const col = ctx.bursts.budget(120 * scale);
       for (let i = 0; i < col; i++) {
-        emit(ctx, { x: c.x + (rand() - 0.5) * 9, y: c.y + (rand() - 0.5) * 3, z: c.z + rand() * 0.8, vx: (rand() - 0.5) * 1.5, vy: (2.5 + rand() * 4) * calm, vz: (rand() - 0.5) * 1.2, r: MOLTEN[0] * 2.4, g: MOLTEN[1] * 2.2, b: MOLTEN[2] * 2, size: 0.12 + rand() * 0.18, life: 1.6 + rand() * 1.2, delay: 0.35 + rand() * 0.5, gravity: 1.2, drag: 0.9, shape: 'soft', swirl: 1.2 }, t);
+        emit(ctx, { x: c.x + (rand() - 0.5) * (wall * 2 - 1), y: c.y + (rand() - 0.5) * 3, z: c.z + rand() * 0.8, vx: (rand() - 0.5) * 1.5, vy: (2.5 + rand() * 4) * calm, vz: (rand() - 0.5) * 1.2, r: MOLTEN[0] * 2.4, g: MOLTEN[1] * 2.2, b: MOLTEN[2] * 2, size: 0.12 + rand() * 0.18, life: 1.6 + rand() * 1.2, delay: 0.35 + rand() * 0.5, gravity: 1.2, drag: 0.9, shape: 'soft', swirl: 1.2 }, t);
       }
     }
   },

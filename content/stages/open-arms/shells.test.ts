@@ -223,7 +223,7 @@ describe('a clear', () => {
   const run = (lines: number, reducedMotion = false): Spark[] => {
     const sparks: Spark[] = [];
     const cells = Array.from({ length: lines * 10 }, (_, i) => ({ x: i % 10, y: Math.floor(i / 10), color: [0.06, 0.86, 0.58] }));
-    const ctx = { bursts: { emit: (s: never) => void sparks.push(s), budget: (n: number) => Math.round(n) }, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), intensityScale: 1, reducedMotion };
+    const ctx = { bursts: { emit: (s: never) => void sparks.push(s), budget: (n: number) => Math.round(n) }, cols: 10, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), intensityScale: 1, reducedMotion };
     goldenRain.trigger(ctx as never, { cells, lines, combo: 0, perfectClear: false, intensity: lines / 4, time: 0 } as never, {} as never);
     return sparks;
   };

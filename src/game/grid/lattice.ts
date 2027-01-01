@@ -29,6 +29,13 @@ export interface Point {
  */
 export const CELL_HEIGHT: Readonly<Record<GridKind, number>> = { square: 1, hexagon: 1, triangle: 1.4 };
 
+/**
+ * How much a clear is to everything that answers it: the world, the music, the hands. As many as its
+ * lines, and four is what worlds keep their great moments for, because it is the most one piece can
+ * clear. Rows of triangles are higher: there it is three, and they count as four.
+ */
+export const clearSize = (kind: GridKind, lines: number): number => (kind === 'triangle' && lines >= 3 ? lines + 1 : lines);
+
 /** From one column to the next, for cells that are one high. */
 export const COLUMN = Math.sqrt(3) / 2;
 /** The side of a hexagon that is one high. */

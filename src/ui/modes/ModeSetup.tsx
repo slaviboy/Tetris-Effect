@@ -11,7 +11,7 @@ import { useConfirmBackLabels } from '../hints';
 import { toneOf } from '../menus/cards';
 import { KeyCap } from '../menus/MenuScreen';
 import { PracticeOptions } from '../menus/PracticeOptions';
-import { orderedStages, StageArt } from '../menus/StageSelect';
+import { StageArt } from '../menus/StageSelect';
 import { usePicture } from '../menus/WorldBackdrop';
 import { hoverFocus } from '../navigation/hoverFocus';
 import { useNavScope } from '../navigation/useNavScope';
@@ -35,30 +35,16 @@ export function WorldRow(props: { mode: ModeDefinition }): ReactNode {
     chooseWorld(mode, world);
     shell.browse(world || shell.menuStageId(), true);
   };
-  // Hexagons and triangles are not in every world: with a single one there is nothing to choose, and the card only says where it is played.
-  const only = orderedStages(mode).length === 1;
-  const where = level ? `In ${name}. ` : '';
-  const card = (
-    <>
-      <StageArt info={world} className="setup-world-art" />
-      <span className="setup-world-text">
-        <span className="setup-world-label">{level ? 'Your level' : 'World'}</span>
-        <span className="setup-world-name">{level ? level.name : name}</span>
-        <span className="setup-world-desc">{only ? `${where}The only world with ${mode.name.toLowerCase()} so far` : `${where}Change world`}</span>
-      </span>
-    </>
-  );
   return (
     <div className="setup-world-row">
-      {only ? (
-        <div className="setup-world is-only" data-testid="setup-world-only">
-          {card}
-        </div>
-      ) : (
-        <button type="button" className="setup-world" data-focusable onClick={() => navigate('stages')} onMouseEnter={hoverFocus} data-testid="setup-world">
-          {card}
-        </button>
-      )}
+      <button type="button" className="setup-world" data-focusable onClick={() => navigate('stages')} onMouseEnter={hoverFocus} data-testid="setup-world">
+        <StageArt info={world} className="setup-world-art" />
+        <span className="setup-world-text">
+          <span className="setup-world-label">{level ? 'Your level' : 'World'}</span>
+          <span className="setup-world-name">{level ? level.name : name}</span>
+          <span className="setup-world-desc">{level ? `In ${name}. Change world` : 'Change world'}</span>
+        </span>
+      </button>
       {level ? (
         <Button onClick={() => updateSection('setup', { levelId: '' })} testId="setup-clear-level">
           Play {name} as it is

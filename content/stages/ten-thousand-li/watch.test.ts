@@ -272,7 +272,7 @@ describe('the fires that can be seen', () => {
 describe('a clear', () => {
   it('goes up in sparks that the wind takes to the right', () => {
     const out: { x: number; vx: number; vy: number; delay: number; life: number; r: number; g: number; b: number }[] = [];
-    const ctx = { intensityScale: 1, reducedMotion: false, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), bursts: { budget: (n: number) => Math.round(n), emit: (o: never) => out.push(o) } };
+    const ctx = { intensityScale: 1, reducedMotion: false, cols: 10, cellToWorld: (x: number, y: number) => ({ x: x - 4.5, y: y - 9.5, z: 0 }), bursts: { budget: (n: number) => Math.round(n), emit: (o: never) => out.push(o) } };
     const cells = Array.from({ length: 20 }, (_, i) => ({ x: i % 10, y: Math.floor(i / 10), color: [1, 0.1, 0.1] }));
     risingSparks.trigger(ctx as never, { cells, lines: 2, intensity: 0.5, combo: 0, perfectClear: false, time: 0 } as never, {} as never);
     expect(out.length).toBeGreaterThan(60);

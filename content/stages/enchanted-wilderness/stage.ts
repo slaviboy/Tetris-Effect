@@ -17,7 +17,7 @@ import { trunksLayer } from './trunks';
  * mushrooms that shine at night, the wind.
  */
 export default defineStage({
-  sdkVersion: '1.14.0',
+  sdkVersion: '1.19.0',
   register(sdk) {
     for (const layer of [groundLayer, behindLayer, trunksLayer, fernsLayer, stumpLayer, foxfireLayer, herdLayer, leavesLayer, fliesLayer]) sdk.components.register(layer as unknown as ComponentFactory);
     sdk.lineClearEffects.register(sporesAway);

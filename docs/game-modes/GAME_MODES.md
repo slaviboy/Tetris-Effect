@@ -152,17 +152,21 @@ and *Settings → Interface* opens those as well.
 *Hexagons* and *Triangles* are the plain rules with other cells. `RuleConfig.grid` names them; a mode without it has
 squares and runs the same code as before.
 
-**The world has to be ready for them.** A mode with such cells is offered only in worlds whose `stage.json` lists the
-shape under `blocks.shapes`. At the moment that is Frozen Kingdom alone: the owner wanted to try both modes in one level
-before the others get them. Another level needs nothing but that line and a look at it:
+**Every world has them.** The shape comes from the mode, the design and the colours from the world, so a world needs
+nothing in its files. They began in Frozen Kingdom alone, for the owner to try, and went into all the others when they had
+approved them. What a world does over the board by itself, its clear effect, must not count on ten cells in a row: it asks
+`ctx.cols`, and measures from the middle of the well with `ctx.cellToWorld`. `worldClears.test.ts` plays the effect of every
+world in every kind of well. Look at a new world once in both shapes:
 
 ```sh
 node scripts/view-world.ts <world> night day --mode hexagons
 node scripts/view-world.ts <world> night day --mode triangles
 ```
 
-With two or more such worlds the page before the game offers the choice by itself. A replay is otherwise seen in the world
-that is there; if that one does not have the shape, the world it was played in comes up for it.
+**The great moment of a world is four rows at once, and with triangles that is three.** One piece cannot clear more there,
+because a row is that much higher. So three rows of triangles are as much as a QUAD for the world, the music, the
+controller's rumble and the clear effects (`clearSize`, the `size` of a `lineClear` event). Points, statistics, goals and
+achievements count them as what they are, a triple.
 
 **How the cells lie** (`src/game/grid/lattice.ts`). Both shapes share one lattice whose columns are upright. So pieces fall
 straight down, and the rows above a cleared one come down by exactly one, as in any well. A row goes across all columns in a

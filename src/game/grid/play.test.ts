@@ -7,7 +7,7 @@ import { deserializeReplay, serializeReplay, simulateReplay } from '../simulatio
 import { GameRunner } from '../simulation/runner';
 import { choosePlacement } from '../ai/bot';
 import { mash, playWithBot, tap } from '../testing/play';
-import { boxOf, fitsGround, middleOf, type LatticeKind } from './lattice';
+import { boxOf, cellsInColumn, clearSize, fitsGround, middleOf, type LatticeKind } from './lattice';
 import { STRIP_BAG } from './latticePieces';
 
 const HEXAGONS: Partial<RuleConfig> = { grid: 'hexagon', boardWidth: 11 };
@@ -252,6 +252,26 @@ describe('a game with short strips of triangles', () => {
     expect(fits).toBeGreaterThan(190);
     expect(high).toBeLessThan(8);
     expect(engine.lines).toBeGreaterThan(45);
+  });
+
+  it('can clear three rows at once: the most there is, and for the world as much as four', () => {
+    const engine = begin(STRIPS);
+    const { board } = engine;
+    // The longest strip stands on one triangle, in a well that is full otherwise.
+    board.set(cellsInColumn('triangle', 2)[0]!, 0, 1);
+    const fits = (): boolean => fitsGround('triangle', engine.restingCells(), (x, y) => board.get(x, y) !== 0);
+    engine.restore({ ...engine.snapshot(), active: { type: 'I', rotation: 0, x: 6, y: 8 } });
+    if (!fits()) tap(engine, 'rotate180');
+    expect(fits()).toBe(true);
+    const landing = engine.restingCells();
+    expect(new Set(landing.map((c) => c.y))).toEqual(new Set([0, 1, 2]));
+    for (const y of [0, 1, 2]) for (let x = 0; x < board.width; x++) if (board.get(x, y) === 0 && !landing.some((c) => c.x === x && c.y === y)) board.set(x, y, 2);
+    board.set(0, 3, 5);
+    tap(engine, 'hardDrop');
+    // Points are those of three rows.
+    expect(engine.drainEvents().find((e) => e.type === 'lineClear')).toMatchObject({ lines: 3, size: 4, kind: 'triple', score: { base: 500 } });
+    expect([engine.lines, engine.stats.triples, engine.stats.quads, board.filledCount()]).toEqual([3, 1, 0, 1]);
+    for (const kind of ['square', 'hexagon', 'triangle'] as const) expect([1, 2, 3, 4].map((n) => clearSize(kind, n)), kind).toEqual(kind === 'triangle' ? [1, 2, 4, 5] : [1, 2, 3, 4]);
   });
 
   it('turns every strip over in its column with the key for half a turn, so that its other end comes down', () => {

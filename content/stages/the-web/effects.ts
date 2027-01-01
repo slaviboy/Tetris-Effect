@@ -1,4 +1,4 @@
-import type { ClearInfo, EffectContext, LineClearEffect, TransitionEffect } from '@game/sdk';
+import { awayFromMiddle, type ClearInfo, type EffectContext, type LineClearEffect, type TransitionEffect } from '@game/sdk';
 
 /**
  * The Web's line clears, made of what is there: dew and silk.
@@ -26,8 +26,8 @@ function drops(ctx: EffectContext, clear: ClearInfo, strength: number, far: numb
   for (const cell of clear.cells) {
     const n = ctx.bursts.budget(per);
     const p = ctx.cellToWorld(cell.x, cell.y);
-    const away = cell.x < 4.5 ? -1 : 1;
     for (let i = 0; i < n; i++) {
+      const away = awayFromMiddle(p.x);
       const own = rand() < 0.3;
       const c = own ? between(cell.color, VIOLET, 0.35) : between(cell.color, WATER, 0.7);
       const k = own ? 1 + rand() * 0.5 : 0.45 + rand() * 0.4;
@@ -60,7 +60,9 @@ function threads(ctx: EffectContext, clear: ClearInfo, count: number, reach: num
   const rand = Math.random;
   const scale = ctx.intensityScale * (ctx.reducedMotion ? 0.4 : 1);
   const rows = clear.rows.length ? clear.rows : [0];
-  const centre = ctx.cellToWorld(4.5, rows.reduce((a, b) => a + b, 0) / rows.length);
+  const middle = rows.reduce((a, b) => a + b, 0) / rows.length;
+  const centre = ctx.cellToWorld((ctx.cols - 1) / 2, middle);
+  const wall = Math.abs(ctx.cellToWorld(-0.5, middle).x);
   const n = Math.max(4, Math.round(count * scale));
   for (let s = 0; s < n; s++) {
     // To the sides, out of the board, never up over the playfield.
@@ -75,7 +77,7 @@ function threads(ctx: EffectContext, clear: ClearInfo, count: number, reach: num
       const k = brightness * (1 - f * 0.4);
       ctx.bursts.emit(
         {
-          x: centre.x + dx * 5.2,
+          x: centre.x + dx * (wall + 0.2),
           y: centre.y + dy * 2,
           z: centre.z - 0.4,
           vx: dx * speed,

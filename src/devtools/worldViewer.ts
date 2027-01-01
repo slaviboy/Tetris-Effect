@@ -10,7 +10,7 @@ import { MetronomeFeatureSource } from '../audio/analysis/features';
 import { choosePlacement } from '../game/ai/bot';
 import { Engine } from '../game/core/engine';
 import type { GameAction, GameEvent } from '../game/core/types';
-import { columnsOf, type GridKind } from '../game/grid/lattice';
+import { cellsInColumn, columnsOf, fitsGround, type GridKind } from '../game/grid/lattice';
 import { buildModeRules, getMode, type ModeId } from '../game/modes/modes';
 import { makeRules } from '../game/rules/rules';
 import { registerBuiltinComponents } from '../rendering/environments/builtins';
@@ -177,6 +177,14 @@ function posed(type: PieceType, cells: Cells): { type: PieceType; rotation: Rota
   throw new Error(`no ${type} lies in ${wanted}`);
 }
 
+/** Triangles can come down on a point, with a hole under them: this one does not. */
+function stands(active: { type: PieceType; rotation: Rotation; x: number; y: number }): boolean {
+  const { grid, board } = engine;
+  if (grid.kind !== 'triangle') return true;
+  engine.restore({ ...engine.snapshot(), cells: board.cells.slice(), active });
+  return fitsGround('triangle', engine.restingCells(), (x, y) => engine.board.get(x, y) !== 0);
+}
+
 /** The longest piece, upright over the open column on the right. */
 function upright(): { type: PieceType; rotation: Rotation; x: number; y: number } {
   const { grid, board } = engine;
@@ -186,7 +194,8 @@ function upright(): { type: PieceType; rotation: Rotation; x: number; y: number 
   for (const type of [...PIECE_TYPES].sort((a, b) => length(b) - length(a))) {
     for (let rotation = 0; rotation < grid.turns; rotation++) {
       for (let x = board.width - 2 * grid.perColumn; x <= board.width; x += grid.perColumn) {
-        if (grid.cells(type, rotation as Rotation, undefined, x).every((c) => isLast(x + c.x))) return { type, rotation: rotation as Rotation, x, y };
+        const piece = { type, rotation: rotation as Rotation, x, y };
+        if (grid.cells(type, piece.rotation, undefined, x).every((c) => isLast(x + c.x)) && stands(piece)) return piece;
       }
     }
   }
@@ -380,6 +389,8 @@ const viewer: Viewer = {
   },
   drop(clear) {
     if (clear > 0) pile(Math.max(8, state.stack), clear);
+    // Three rows of triangles, the most there is, take the longest strip and one more under it.
+    if (engine.grid.kind === 'triangle' && clear > 2) engine.board.set(cellsInColumn('triangle', engine.board.width / 2 - 1)[0]!, 0, 1);
     const snap = engine.snapshot();
     engine.restore({ ...snap, cells: engine.board.cells.slice(), active: clear > 0 ? upright() : { type: 'T', rotation: 0, x: engine.grid.kind === 'square' ? 3 : 4, y: engine.board.visibleRows - 5 } });
     frame(1 / 60);

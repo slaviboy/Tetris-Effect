@@ -3,7 +3,7 @@ import type { GameEvent } from '../game/core/types';
 import { describeEvents } from './feedback';
 
 const clear = (over: Partial<Extract<GameEvent, { type: 'lineClear' }>> = {}): GameEvent => ({
-  type: 'lineClear', tick: 1, piece: 'I', kind: 'double', lines: 2, spin: 'none', rows: [0, 1], cells: [], combo: 0, backToBack: false, backToBackCount: 0, perfectClear: false,
+  type: 'lineClear', tick: 1, piece: 'I', kind: 'double', lines: 2, size: 2, spin: 'none', rows: [0, 1], cells: [], combo: 0, backToBack: false, backToBackCount: 0, perfectClear: false,
   score: { base: 300, comboBonus: 0, perfectClearBonus: 0, total: 300 },
   ...over,
 } as unknown as GameEvent);

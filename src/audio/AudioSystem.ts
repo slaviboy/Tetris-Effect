@@ -473,9 +473,9 @@ export class AudioSystem {
           this.caption('Hold already used (buzz)', 'info', 'holdDenied');
           break;
         case 'lineClear': {
-          const id = (['clear1', 'clear2', 'clear3', 'clear4'] as const)[Math.min(4, e.lines) - 1] ?? 'clear1';
+          const id = (['clear1', 'clear2', 'clear3', 'clear4'] as const)[Math.min(4, e.size) - 1] ?? 'clear1';
           this.sfx.play(id);
-          if (e.lines >= 4 || e.perfectClear) this.sfx.play('signature');
+          if (e.size >= 4 || e.perfectClear) this.sfx.play('signature');
           if (e.spin !== 'none') this.sfx.play('tspin');
           if (e.combo >= 1) {
             const tier = e.combo >= 6 ? 'comboHigh' : e.combo >= 3 ? 'comboMid' : 'combo';
@@ -487,12 +487,12 @@ export class AudioSystem {
             this.sfx.play('perfect');
             this.caption('Perfect clear fanfare', 'music', 'perfect');
           }
-          const strength = Math.min(1, e.lines / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
+          const strength = Math.min(1, e.size / 4 + (e.spin !== 'none' ? 0.3 : 0) + (e.perfectClear ? 0.5 : 0));
           // Beat-quantised musical accent layer: a run up the track's chord on every clear, longer and
           // higher for bigger clears and combos, the whole chord on a QUAD. The SFX above always
           // play instantly.
           if (accents) {
-            if (musical) this.director.touch('clear', { lines: e.perfectClear ? 4 : e.lines, combo: Math.max(0, e.combo), strength, level: Math.max(0.5, playAlong) });
+            if (musical) this.director.touch('clear', { lines: e.perfectClear ? 4 : e.size, combo: Math.max(0, e.combo), strength, level: Math.max(0.5, playAlong) });
             else this.director.stinger(strength >= 0.75 ? strength : Math.max(0.1, strength * 0.5));
           }
           this.clearEnergy = Math.min(1, this.clearEnergy + strength * 0.6);
