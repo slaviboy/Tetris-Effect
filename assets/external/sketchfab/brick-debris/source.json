@@ -1,0 +1,25 @@
+{
+  "uid": "574936e3c130421e97e503c8dba2e5d5",
+  "name": "Pile of brick debris on the grass",
+  "page": "https://sketchfab.com/3d-models/pile-of-brick-debris-on-the-grass-574936e3c130421e97e503c8dba2e5d5",
+  "author": {
+    "name": "Оrрндп ЯТG",
+    "username": "orphanrtg",
+    "profile": "https://sketchfab.com/orphanrtg"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Pile of brick debris on the grass\" by Оrрндп ЯТG (https://sketchfab.com/3d-models/pile-of-brick-debris-on-the-grass-574936e3c130421e97e503c8dba2e5d5), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 49985,
+  "vertices": 25182,
+  "animations": 0,
+  "files": [
+    {
+      "path": "brick-debris.gltf.zip",
+      "md5": "e20094962a99e6ddf9abbd68857b5843",
+      "size": 38509318,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

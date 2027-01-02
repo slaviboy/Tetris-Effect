@@ -1,0 +1,25 @@
+{
+  "uid": "47913b7cf26d4c7da98a6262f0b68355",
+  "name": "High facade of the factory with exit gates",
+  "page": "https://sketchfab.com/3d-models/high-facade-of-the-factory-with-exit-gates-47913b7cf26d4c7da98a6262f0b68355",
+  "author": {
+    "name": "archiwum_xyz",
+    "username": "archiwum_xyz",
+    "profile": "https://sketchfab.com/archiwum_xyz"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"High facade of the factory with exit gates\" by archiwum_xyz (https://sketchfab.com/3d-models/high-facade-of-the-factory-with-exit-gates-47913b7cf26d4c7da98a6262f0b68355), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 1000028,
+  "vertices": 506167,
+  "animations": 0,
+  "files": [
+    {
+      "path": "factory-front.gltf.zip",
+      "md5": "313dfd06122020ea88fe02f6fb4c5ec3",
+      "size": 81751218,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

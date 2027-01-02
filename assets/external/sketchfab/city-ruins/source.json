@@ -1,0 +1,25 @@
+{
+  "uid": "0d32be87779243749417ec783fb3ef60",
+  "name": "City Ruins Environment",
+  "page": "https://sketchfab.com/3d-models/city-ruins-environment-0d32be87779243749417ec783fb3ef60",
+  "author": {
+    "name": "falk lochmann",
+    "username": "falk",
+    "profile": "https://sketchfab.com/falk"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"City Ruins Environment\" by falk lochmann (https://sketchfab.com/3d-models/city-ruins-environment-0d32be87779243749417ec783fb3ef60), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 55992,
+  "vertices": 35462,
+  "animations": 0,
+  "files": [
+    {
+      "path": "city-ruins.gltf.zip",
+      "md5": "9a1777ab3c5cfe1aed4358e49d7fc69a",
+      "size": 11813246,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

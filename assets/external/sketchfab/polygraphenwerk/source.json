@@ -1,0 +1,25 @@
+{
+  "uid": "6fa85b289def499c95afd232173ecc27",
+  "name": "Abandoned Building: Polygraphenwerk Leipzig",
+  "page": "https://sketchfab.com/3d-models/abandoned-building-polygraphenwerk-leipzig-6fa85b289def499c95afd232173ecc27",
+  "author": {
+    "name": "Geddart",
+    "username": "geddart",
+    "profile": "https://sketchfab.com/geddart"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Abandoned Building: Polygraphenwerk Leipzig\" by Geddart (https://sketchfab.com/3d-models/abandoned-building-polygraphenwerk-leipzig-6fa85b289def499c95afd232173ecc27), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 295894,
+  "vertices": 154593,
+  "animations": 0,
+  "files": [
+    {
+      "path": "polygraphenwerk.gltf.zip",
+      "md5": "864476ce15702c0519880d1409766b69",
+      "size": 639245975,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

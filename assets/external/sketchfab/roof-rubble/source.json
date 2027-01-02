@@ -1,0 +1,25 @@
+{
+  "uid": "c7544d9183c24ed3a716f8255536afa8",
+  "name": "Roof Rubble Pile Debris Tiles Scan",
+  "page": "https://sketchfab.com/3d-models/roof-rubble-pile-debris-tiles-scan-c7544d9183c24ed3a716f8255536afa8",
+  "author": {
+    "name": "Pers Scans",
+    "username": "perz_scans",
+    "profile": "https://sketchfab.com/perz_scans"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Roof Rubble Pile Debris Tiles Scan\" by Pers Scans (https://sketchfab.com/3d-models/roof-rubble-pile-debris-tiles-scan-c7544d9183c24ed3a716f8255536afa8), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 26810,
+  "vertices": 13256,
+  "animations": 0,
+  "files": [
+    {
+      "path": "roof-rubble.gltf.zip",
+      "md5": "ba17f7418fac92ab94f71f40d99755f3",
+      "size": 75900000,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

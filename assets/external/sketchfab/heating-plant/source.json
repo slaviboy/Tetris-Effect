@@ -1,0 +1,25 @@
+{
+  "uid": "67ce905f1f9643ff8c5b31424467e9ec",
+  "name": "Abandoned Heating Plant - Scan",
+  "page": "https://sketchfab.com/3d-models/abandoned-heating-plant-scan-67ce905f1f9643ff8c5b31424467e9ec",
+  "author": {
+    "name": "illusoXR",
+    "username": "illusoXR",
+    "profile": "https://sketchfab.com/illusoXR"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Abandoned Heating Plant - Scan\" by illusoXR (https://sketchfab.com/3d-models/abandoned-heating-plant-scan-67ce905f1f9643ff8c5b31424467e9ec), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 1205448,
+  "vertices": 602686,
+  "animations": 0,
+  "files": [
+    {
+      "path": "heating-plant.gltf.zip",
+      "md5": "2ea1a1f386d9132619f5f4ea2a233f3a",
+      "size": 44729292,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

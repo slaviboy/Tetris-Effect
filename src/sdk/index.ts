@@ -81,6 +81,9 @@ export {
 // Since SDK 1.13: stars for a `dotCloud`.
 export { starField, type StarFieldOptions } from '../rendering/environments/components/starField';
 export { stillLake, LakeRings, type LakeOptions, type LakePoint, type StillLake } from '../rendering/environments/components/stillLake';
+// Since SDK 1.20: a view drawn once by a renderer and lit live, and simulated smoke as sheets of pictures.
+export { greyOf, heldBack, metresOf, paintedView, unrooted, type PaintedLook, type PaintedPicture, type PaintedPlace, type PaintedPoint, type PaintedView } from '../rendering/environments/components/paintedView';
+export { flipAt, flipbook, flipCorner, type Flip, type FlipMoves, type FlipSheet } from '../rendering/shaders/flipbook';
 export { currents, currentsAt, CURRENTS_MAX } from '../rendering/shaders/currents';
 export { pixelSize } from '../rendering/shaders/pixels';
 export { bakedNoise, noiseAt } from '../rendering/shaders/bakedNoise';

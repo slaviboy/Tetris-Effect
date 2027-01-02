@@ -1,0 +1,39 @@
+{
+  "id": "concrete_debris",
+  "name": "Concrete Debris",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/concrete_debris",
+  "api": {
+    "info": "https://api.polyhaven.com/info/concrete_debris",
+    "files": "https://api.polyhaven.com/files/concrete_debris"
+  },
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2000,
+    2000
+  ],
+  "resolution": "2k",
+  "filesHash": "5d84bb0ab4e9ed647dbcbb1d12a44a8db6ca32e2",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "concrete_debris_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_debris/concrete_debris_diff_2k.jpg",
+      "size": 3149052,
+      "md5": "e180527f2807ce7762c254553924d9c5"
+    },
+    {
+      "map": "Displacement",
+      "path": "concrete_debris_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_debris/concrete_debris_disp_2k.jpg",
+      "size": 1469635,
+      "md5": "94b68280e986535249a75b1795205a98"
+    }
+  ],
+  "downloaded": "2027-01-02"
+}

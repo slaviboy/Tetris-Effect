@@ -1,0 +1,39 @@
+{
+  "id": "rubble",
+  "name": "Rubble",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/rubble",
+  "api": {
+    "info": "https://api.polyhaven.com/info/rubble",
+    "files": "https://api.polyhaven.com/files/rubble"
+  },
+  "authors": {
+    "Amal Kumar": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2000,
+    2000
+  ],
+  "resolution": "2k",
+  "filesHash": "dab7525034645f723358161e6e9c24b618f13730",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "rubble_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rubble/rubble_diff_2k.jpg",
+      "size": 3004880,
+      "md5": "3830df0a751c1c9dceb1ab9042a96283"
+    },
+    {
+      "map": "Displacement",
+      "path": "rubble_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rubble/rubble_disp_2k.jpg",
+      "size": 1328135,
+      "md5": "e6cbf9eae8e2047623f49044138c22e7"
+    }
+  ],
+  "downloaded": "2027-01-02"
+}

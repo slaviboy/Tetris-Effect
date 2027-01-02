@@ -1,0 +1,25 @@
+{
+  "uid": "f307711cf52c4bbfa67ba95d487de775",
+  "name": "Destroyed building",
+  "page": "https://sketchfab.com/3d-models/destroyed-building-f307711cf52c4bbfa67ba95d487de775",
+  "author": {
+    "name": "soleares2018",
+    "username": "soleares2018",
+    "profile": "https://sketchfab.com/soleares2018"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Destroyed building\" by soleares2018 (https://sketchfab.com/3d-models/destroyed-building-f307711cf52c4bbfa67ba95d487de775), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 879818,
+  "vertices": 441013,
+  "animations": 0,
+  "files": [
+    {
+      "path": "destroyed-building.gltf.zip",
+      "md5": "80f36c2c9003e24b9366a2900308b616",
+      "size": 27488837,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

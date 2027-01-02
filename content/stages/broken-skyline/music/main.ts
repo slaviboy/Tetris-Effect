@@ -1,0 +1,195 @@
+import { arp, bassline, beat, composition, hold, melody, once, riff } from '@game/sdk';
+import { SIGH, geiger, left, written } from '../songs';
+
+/**
+ * "Eight, Four, Two, One": a melody with a half-life. It has eight notes to the phrase when it is first played; each time
+ * it returns, half of them are gone and those that are left last on in their place, until there is one. A Geiger counter
+ * ticks beside it, and the less there is of the melody the faster it goes. Original composition for this game.
+ */
+
+const ROUND = ['i', 'VI', 'iv', 'V'] as const;
+const SLOW = ['i', 'i', 'VI', 'VI', 'iv', 'iv', 'V', 'V'] as const;
+/** After no half-life, one, two and three. */
+const [EIGHT, FOUR, TWO, ONE] = [0, 1, 2, 3].map((n) => written(left(SIGH, n))) as [string, string, string, string];
+/** A second voice that only comes down, half a bar at a time. */
+const UNDER = '3:16 3:16 4:16 2:16';
+
+export default composition({
+  id: 'broken-skyline-main',
+  title: 'Eight, Four, Two, One',
+  bpm: 72,
+  beatsPerBar: 4,
+  key: 'C',
+  scale: 'harmonicMinor',
+  swing: 0,
+  space: { decay: 4.6, wet: 0.34, damping: 0.5 },
+  stinger: 'glass',
+  instruments: {
+    drone: { kind: 'pad', wave: 'sawtooth', voices: 3, detune: 9, cutoff: 430, attack: 2, release: 4, gain: 0.34, reverb: 0.5 },
+    deep: { kind: 'sub', attack: 0.06, release: 0.6, gain: 0.34 },
+    piano: { kind: 'epiano', ratio: 1, index: 1.2, decay: 2.8, gain: 0.46, reverb: 0.44, delay: 0.14, pan: -0.06 },
+    cello: { kind: 'lead', wave: 'sawtooth', voices: 1, cutoff: 1500, envAmount: 0.5, resonance: 1.2, attack: 0.12, release: 0.35, glide: 0.07, gain: 0.52, pan: 0.12, reverb: 0.42 },
+    strings: { kind: 'strings', attack: 0.3, release: 1.1, cutoff: 2600, gain: 0.4, reverb: 0.5 },
+    low: { kind: 'bass', wave: 'sawtooth', cutoff: 620, envAmount: 1.2, decay: 0.16, gain: 0.34, pan: -0.14, reverb: 0.16, duck: 0.25 },
+    voices: { kind: 'choir', attack: 0.3, release: 1.2, gain: 0.44, reverb: 0.62 },
+    horns: { kind: 'brass', attack: 0.09, release: 0.35, cutoff: 1300, gain: 0.44, pan: 0.08, reverb: 0.5 },
+    bell: { kind: 'bell', ratio: 1.41, index: 2.3, decay: 7, gain: 0.26, pan: -0.2, reverb: 0.64 },
+    glass: { kind: 'bell', ratio: 3.01, index: 0.8, decay: 2, gain: 0.22, pan: 0.36, reverb: 0.55, delay: 0.22 },
+    counter: { kind: 'hat', tone: 5200, decay: 0.006, gain: 0.5, pan: -0.38, reverb: 0.06 },
+    kick: { kind: 'kick', tone: 62, decay: 0.5, gain: 0.82 },
+    drum: { kind: 'tom', tone: 45, decay: 1.1, gain: 0.8, reverb: 0.42 },
+    snare: { kind: 'snare', gain: 0.46, reverb: 0.44 },
+    metal: { kind: 'perc', gain: 0.5, pan: 0.26, reverb: 0.4 },
+    cymbal: { kind: 'crash', tone: 3600, decay: 2.4, gain: 0.3, reverb: 0.4 },
+    rise: { kind: 'riser', gain: 0.17, reverb: 0.4 },
+    far: { kind: 'impact', gain: 0.5, reverb: 0.5 },
+  },
+  sections: [
+    {
+      name: 'ash',
+      kind: 'intro',
+      bars: 4,
+      intensity: 0.14,
+      chords: ['i'],
+      parts: {
+        drone: hold({ octave: 2, voicing: 'open', vel: 0.5, every: 4 }),
+        bell: melody('1:64', { octave: 3, vel: 0.5 }),
+        drum: beat('x...............|................', { vel: 0.5 }),
+        counter: geiger(2, 5),
+      },
+    },
+    {
+      name: 'eight',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.32,
+      chords: [...ROUND],
+      parts: {
+        piano: melody(EIGHT, { octave: 4, vel: 0.6, gate: 0.98 }),
+        drone: hold({ octave: 2, voicing: 'open', vel: 0.42 }),
+        deep: bassline('x...............', { octave: 1, gate: 0.9, vel: 0.5 }),
+        counter: geiger(4, 7),
+      },
+    },
+    {
+      name: 'four',
+      kind: 'verse',
+      bars: 8,
+      intensity: 0.48,
+      chords: [...ROUND],
+      parts: {
+        cello: melody(FOUR, { octave: 3, vel: 0.62, gate: 0.98 }),
+        piano: arp({ rate: 2, octave: 4, span: 2, order: 'pendulum', gate: 0.9, vel: 0.28 }),
+        strings: hold({ octave: 3, voicing: 'open', vel: 0.34 }),
+        deep: bassline('x.......x.......', { octave: 1, gate: 0.9, vel: 0.52 }),
+        drum: beat('X.........x.....|x...............', { vel: 0.62 }),
+        counter: geiger(8, 13),
+      },
+    },
+    {
+      name: 'two',
+      kind: 'build',
+      bars: 8,
+      intensity: 0.68,
+      chords: [...SLOW],
+      parts: {
+        horns: melody(TWO, { octave: 3, vel: 0.5, gate: 0.97, ramp: [0.6, 1.15] }),
+        low: riff('xxxxxxxxxxxxxxxx', [1, 1, 5, 1, 8, 1, 5, 1], { octave: 2, gate: 0.6, vel: 0.5, ramp: [0.45, 1.15] }),
+        voices: hold({ octave: 4, voicing: 'close', vel: 0.34, every: 2 }),
+        strings: hold({ octave: 3, voicing: 'spread', vel: 0.4, every: 2 }),
+        drum: beat('X.......x.......|X.......x.......|X.......x.......|X.......x.......|X...x...X...x...|X...x...X...x...|X.x.X.x.X.x.X.x.|XxxxXxxxXxxxXxxx', { vel: 0.74, ramp: [0.7, 1.08] }),
+        rise: once({ step: 64, dur: 64, vel: 0.6 }),
+        counter: geiger(14, 34),
+      },
+    },
+    {
+      name: 'all of it at once',
+      kind: 'drop',
+      bars: 8,
+      intensity: 0.9,
+      chords: [...ROUND],
+      parts: {
+        horns: melody(EIGHT, { octave: 3, vel: 0.68, gate: 0.97 }),
+        strings: [melody(EIGHT, { octave: 4, vel: 0.5, gate: 0.98 }), hold({ octave: 3, voicing: 'open', vel: 0.34 })],
+        voices: [melody(UNDER, { octave: 4, vel: 0.48, gate: 0.99 }), hold({ octave: 3, voicing: 'close', vel: 0.24 })],
+        low: riff('xxxxxxxxxxxxxxxx', [1, 1, 5, 1, 8, 1, 5, 1], { octave: 2, gate: 0.6, vel: 0.56 }),
+        deep: bassline('x.......x.....x.', { octave: 1, gate: 0.8, vel: 0.66 }),
+        kick: beat('X.....x...x.....', { vel: 0.9 }),
+        snare: beat('........X.......|........X.....o.', { vel: 0.7 }),
+        drum: beat('x..x......x..x..', { vel: 0.66, fillLastBar: 'x..x..x.xxxxXXXX' }),
+        cymbal: once({ step: 0, dur: 16, vel: 0.7 }),
+        far: once({ step: 0, dur: 16, vel: 0.8 }),
+        bell: melody('1:64', { octave: 3, vel: 0.5 }),
+      },
+    },
+    {
+      name: 'rain',
+      kind: 'break',
+      bars: 8,
+      intensity: 0.22,
+      chords: [...ROUND],
+      parts: {
+        piano: melody(TWO, { octave: 4, vel: 0.5, gate: 0.99 }),
+        glass: arp({ rate: 6, octave: 5, span: 2, order: 'random', gate: 0.8, vel: 0.3 }),
+        drone: hold({ octave: 2, voicing: 'open', vel: 0.44 }),
+        deep: bassline('x...............', { octave: 1, gate: 0.95, vel: 0.4 }),
+        counter: geiger(30, 58, 0.36),
+      },
+    },
+    {
+      name: 'the wind turns',
+      kind: 'build',
+      bars: 8,
+      intensity: 0.72,
+      chords: [...SLOW],
+      parts: {
+        cello: melody(FOUR, { octave: 3, vel: 0.6, gate: 0.98, ramp: [0.7, 1.15] }),
+        horns: melody(TWO, { octave: 3, vel: 0.46, gate: 0.97, ramp: [0.3, 1.2] }),
+        low: riff('xxxxxxxxxxxxxxxx', [1, 1, 8, 1, 5, 1, 8, 5], { octave: 2, gate: 0.6, vel: 0.52, ramp: [0.4, 1.2] }),
+        voices: hold({ octave: 4, voicing: 'open', vel: 0.4, every: 2 }),
+        strings: hold({ octave: 3, voicing: 'spread', vel: 0.42, every: 2 }),
+        metal: beat('....x.......x...|....x.......x.x.', { vel: 0.5, ramp: [0.5, 1.1] }),
+        drum: beat('X.......x.......|X.......x.......|X.......x..x....|X.......x..x....|X...x...X...x...|X...x...X...x...|X.x.X.x.X.x.X.x.|XxxxXxxxXxxxXxxx', { vel: 0.78, ramp: [0.7, 1.1] }),
+        rise: once({ step: 64, dur: 64, vel: 0.66 }),
+        counter: geiger(20, 44),
+      },
+    },
+    {
+      name: 'eight, four, two, one',
+      kind: 'drop',
+      bars: 16,
+      intensity: 0.97,
+      chords: [...ROUND],
+      parts: {
+        horns: melody(`${EIGHT} ${FOUR} ${TWO} ${ONE}`, { octave: 3, vel: 0.7, gate: 0.97 }),
+        strings: [melody(`${EIGHT} ${FOUR} ${TWO} ${ONE}`, { octave: 4, vel: 0.54, gate: 0.98 }), hold({ octave: 3, voicing: 'open', vel: 0.36 })],
+        voices: [melody(UNDER, { octave: 4, vel: 0.52, gate: 0.99 }), hold({ octave: 3, voicing: 'close', vel: 0.28 })],
+        piano: arp({ rate: 1, octave: 4, span: 2, order: 'updown', gate: 0.8, vel: 0.24 }),
+        low: riff('xxxxxxxxxxxxxxxx', [1, 1, 5, 1, 8, 1, 5, 1], { octave: 2, gate: 0.6, vel: 0.6 }),
+        deep: bassline('x..x....x..x..x.', { octave: 1, gate: 0.75, vel: 0.7 }),
+        kick: beat('X..x....x.x.....|X..x....x.x..x..', { vel: 0.96 }),
+        snare: beat('....X.......X...|....X.......X..o', { vel: 0.72, fillLastBar: '....X...x.xxXXXX' }),
+        metal: beat('..x...x...x..x..', { vel: 0.5 }),
+        drum: beat('x..x......x..x..', { vel: 0.7, fillLastBar: 'x..x..x.xxxxXXXX' }),
+        cymbal: beat('x...............|................|................|................', { vel: 0.72 }),
+        far: once({ step: 0, dur: 16, vel: 0.9 }),
+        bell: melody('1:64', { octave: 3, vel: 0.52 }),
+      },
+    },
+    {
+      name: 'one',
+      kind: 'outro',
+      bars: 8,
+      intensity: 0.2,
+      chords: [...ROUND],
+      parts: {
+        piano: melody(ONE, { octave: 4, vel: 0.5, gate: 1 }),
+        voices: hold({ octave: 4, voicing: 'open', vel: 0.24, every: 2 }),
+        drone: hold({ octave: 2, voicing: 'open', vel: 0.46 }),
+        drum: beat('x...............|................', { vel: 0.5, ramp: [1, 0.4] }),
+        counter: geiger(40, 3, 0.44),
+      },
+    },
+  ],
+  loopFrom: 1,
+});

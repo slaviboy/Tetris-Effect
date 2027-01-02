@@ -1,0 +1,25 @@
+{
+  "uid": "d19549af2c6c45638cedaa70f805414b",
+  "name": "Forest house ruin",
+  "page": "https://sketchfab.com/3d-models/forest-house-ruin-d19549af2c6c45638cedaa70f805414b",
+  "author": {
+    "name": "matousekfoto",
+    "username": "matousekfoto",
+    "profile": "https://sketchfab.com/matousekfoto"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Forest house ruin\" by matousekfoto (https://sketchfab.com/3d-models/forest-house-ruin-d19549af2c6c45638cedaa70f805414b), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 990000,
+  "vertices": 507188,
+  "animations": 0,
+  "files": [
+    {
+      "path": "forest-house-ruin.gltf.zip",
+      "md5": "00b54e531eee496a1f1b48cc7855de99",
+      "size": 83917889,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

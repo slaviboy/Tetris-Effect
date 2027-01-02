@@ -268,6 +268,21 @@ Measured with `node scripts/perf.ts --quick --stages lost-kingdom --settle 5000 
 
 376,000 to 483,000 triangles in 54 to 69 draw calls. The place, its wood and the picture of it that stands in the pool are three pictures, worked out beforehand one light at a time; what is worked out live are the waves (a picture of 1024 by 608 cells, up to sixty times a second), the strips and drops of the fall, and the animals. Not measured: the Low and Medium presets, all bats at once.
 
+## Broken Skyline — 2027-01-02
+
+Measured with `node scripts/perf.ts --quick --stages broken-skyline --settle 5000 --seconds 4` at `--progress 0.02` (the beginning: fires in the dark, the first bomb), `--progress 0.56` (the black rain while the sun goes down) and `--progress 1` (night, heavy rain, lightning), bombs for every line. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2027-01-02T16-52-09-460Z.json`, `perf-2027-01-02T16-53-45-141Z.json` and `perf-2027-01-02T16-55-24-634Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.
+
+| Moment | Backend | 2560×1080 High | 2560×1080 Ultra | 3840×2160 High | 3840×2160 Ultra |
+|---|---|---|---|---|---|
+| Beginning | WebGPU | 615 (2.1) · 0.9 | 517 (2.8) · 1.2 | 251 (4.4) · 2.4 | 267 (4.1) · 2.8 |
+| Beginning | WebGL 2 | 318 (3.7) | 282 (4.1) | 192 (5.8) | 172 (7.2) |
+| Evening rain | WebGPU | 540 (2.3) · 1.0 | 492 (2.6) · 1.3 | 247 (4.4) · 2.4 | 245 (4.5) · 3.2 |
+| Evening rain | WebGL 2 | 290 (4.2) | 319 (4.0) | 200 (5.7) | 183 (6.1) |
+| Night | WebGPU | 430 (3.9) · 1.1 | 389 (5.2) · 1.4 | 170 (10.8) · 3.0 | 217 (6.5) · 3.4 |
+| Night | WebGL 2 | 299 (4.0) | 275 (4.9) | 178 (6.4) | 170 (6.8) |
+
+40 to 51 draw calls. The city is one sheet with up to fourteen pictures, worked out beforehand one light at a time; bombs, smoke and flames are films that were simulated beforehand, and the rain is points of light. Not measured: the Low and Medium presets, and laptops.
+
 ## Earthlight — 2026-12-31
 
 Measured with `node scripts/perf.ts --quick --stages earthlight --settle 5000 --seconds 4` at `--progress 0.02` (night: the light of the full Earth, the Milky Way) and `--progress 1` (day: the sun on most of the land), stones and rings for every line and landing. 4 s a cell, the AI playing Zen, uncapped, other programs running beside it. Raw data: `perf-results/perf-2026-12-31T04-08-10-590Z.json` and `perf-2026-12-31T04-09-39-823Z.json`. Each cell is **fps (p95 frame time in ms) · GPU time in ms**.

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "broken-skyline",
+  "name": "Broken Skyline",
+  "description": "A bombed city, seen from a gutted tower. Mushroom clouds rise beyond its broken towers and light up every ruin; after a few minutes radioactive rain begins to fall, the streets turn to mirrors, and the red sun goes down. For every line you clear a bomb goes off, and a QUAD sets off the great one.",
+  "order": 71,
+  "theme": "cities",
+  "tags": ["ruins", "atomic bomb", "fire", "radioactive rain", "red sun", "night"],
+  "intensity": 0.8,
+  "recommendedQuality": "high",
+  "module": "stage.ts",
+  "palette": { "accent": "#a9f23c", "secondary": "#ff8a3c", "highlight": "#fff0d4", "fog": "#1c110c", "plate": "#0b0807" },
+  "fog": { "color": "#1c110c", "density": 0.0005 },
+  "backdrop": { "top": "#1a0f0b", "bottom": "#0e0907", "glow": "#8a3a18" },
+  "lighting": {
+    "key": { "color": "#ffe6c8", "intensity": 1.2, "azimuth": 24, "elevation": 34 },
+    "rim": { "color": "#ff9a5a", "intensity": 0.7 },
+    "ambient": { "sky": "#3a2a24", "ground": "#120c0a", "intensity": 0.5 },
+    "accents": [
+      { "color": "#a9f23c", "intensity": 6, "x": -9, "y": -6, "z": 6 },
+      { "color": "#ff8a3c", "intensity": 5, "x": 9, "y": 8, "z": 6 }
+    ],
+    "beatResponse": 0.15
+  },
+  "grade": { "exposure": 1, "saturation": 1.04, "contrast": 1.05, "tint": [1, 1, 1], "vignette": 0.34, "bloomThreshold": 0.28, "bloomRadius": 0.55, "toneMapping": "neutral", "envIntensity": 0.25 },
+  "camera": { "pitch": 1, "yaw": 0, "sway": 0.8, "targetY": 0 },
+  "blocks": {
+    "geometry": "soft",
+    "material": "litGlass",
+    "overrides": { "hueDrift": 1 },
+    "palette": { "I": "#b0f542", "O": "#b8f24c", "T": "#a2ee2a", "S": "#a9f23c", "Z": "#9ae81c", "J": "#a5ef33", "L": "#b3f147" }
+  },
+  "requires": { "sdk": "^1.20.0" },
+  "clearWave": { "far": 900, "travel": 2.6 },
+  "environment": {
+    "layers": [
+      { "id": "air", "type": "skylineAir", "params": {} },
+      { "id": "sky", "type": "skylineSky", "params": {} },
+      { "id": "bombs", "type": "skylineBombs", "params": {} },
+      { "id": "storm", "type": "skylineStorm", "params": {} },
+      { "id": "bolts", "type": "skylineBolts", "params": {} },
+      { "id": "city", "type": "skylineCity", "params": {} },
+      { "id": "smoke", "type": "skylineSmoke", "params": {} },
+      { "id": "fires", "type": "skylineFires", "params": {} },
+      { "id": "ash", "type": "skylineAsh", "params": {} },
+      { "id": "rain", "type": "skylineRain", "params": {} }
+    ]
+  },
+  "effects": {
+    "lineClear": { "effect": "skylineBurnAway", "params": {} },
+    "landing": { "shape": "spark" },
+    "transition": { "effect": "embers", "params": { "colors": ["#8a8078", "#4a3c34", "#ff7a2a", "#ffc070"] } }
+  },
+  "music": {
+    "bpm": 72,
+    "beatsPerBar": 4,
+    "tracks": [
+      { "id": "broken-skyline-main", "title": "Eight, Four, Two, One", "kind": "composition", "src": "music/main.ts" },
+      { "id": "broken-skyline-line-nine", "title": "Line Nine, No Stops", "kind": "composition", "src": "music/line-nine.ts", "bpm": 126 },
+      { "id": "broken-skyline-umbrella", "title": "Umbrella for One", "kind": "composition", "src": "music/umbrella.ts", "bpm": 92 }
+    ],
+    "defaultTrack": "broken-skyline-main"
+  },
+  "ambience": { "preset": "volcanic", "level": 0.34 },
+  "sfx": { "preset": "stone", "material": "glass" },
+  "unlock": { "type": "always" },
+  "thumbnail": "previews/thumb.jpg"
+}

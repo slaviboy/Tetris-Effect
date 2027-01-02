@@ -1958,6 +1958,48 @@ Measured on "Paper Wind" (136 BPM, first 92 s):
 | settle | break | 0.25 | 0.25 / 0.42 | 0.54 / 0.66 | 0.21 / 0.45 | 0.39 / 0.69 | 0.00 / 0.00 | 0.66 / 0.88 | 0 |
 | **whole track** | | | 0.55 / 0.77 | 0.54 / 0.70 | 0.52 / 0.78 | 0.51 / 0.77 | 0.08 / 0.50 | 0.39 / 0.90 | 62.1 |
 
+## Broken Skyline (`broken-skyline`)
+
+The dead city hears the music. Its fires burn higher with the bass and throw more sparks into the fine notes, the wind that bends the smoke blows as strongly as the piece does, the mushroom clouds glow on the great swells, and the wet streets mirror more of it all. In the quiet parts the poison in the puddles begins to shine. A drop sets off a bomb beyond the skyline, and when the music winds itself up in the black rain, lightning comes down.
+
+| Role | Layer target | Drive | Amount |
+|---|---|---|---|
+| Large (bass, slow) | air.fires | body | ×0.32 |
+| Large (bass, slow) | bombs.fire | swell | ×0.35 |
+| Large (bass, slow) | city.mirror | swell | ×0.3 |
+| Medium (mids) | air.wind | motion | ×0.5 |
+| Fine (treble) | fires.sparks | detail | ×0.9 |
+| Fine (treble) | ash.brightness | shimmer | ×0.55 |
+| Beat | fires.exposure | beat | ×0.1 |
+| Song structure | city.sick | calm | ×0.9 |
+| Song structure | storm.exposure | intensity | ×0.16 |
+| Song structure | smoke.thick | tension | ×0.18 |
+| Song structure | rain.brightness | energy | ×0.3 |
+
+| When | What | Limits |
+|---|---|---|
+| music drop | air burst {"what":"other","strength":1} | cooldown 24 s |
+| music section | air burst {"what":"other","strength":0.3} | cooldown 45 s |
+| music build | air burst {"what":"lightning","strength":0.85} | cooldown 12 s |
+| music peak | air burst {"what":"lightning","strength":1} | cooldown 9 s |
+
+Class overrides: `air.fires` → light, `air.wind` → motion, `air.glow` → light, `air.storm` → atmosphere, `air.rain` → particles, `sky.exposure` → atmosphere, `sky.sun` → light, `bombs.exposure` → light, `bombs.fire` → light, `bombs.lit` → light, `storm.exposure` → atmosphere, `bolts.brightness` → light, `city.exposure` → light, `city.fires` → light, `city.bombs` → light, `city.mirror` → light, `city.sick` → light, `smoke.exposure` → atmosphere, `smoke.thick` → atmosphere, `fires.exposure` → light, `fires.sparks` → particles, `ash.brightness` → particles, `rain.brightness` → particles.
+
+Measured on "Eight, Four, Two, One" (72 BPM, first 253 s):
+
+| Section | Kind | Composed | body | motion | detail | intensity | tension | calm | accents/min |
+|---|---|---|---|---|---|---|---|---|---|
+| ash | intro | 0.14 | 0.69 / 0.92 | 0.66 / 0.95 | 0.16 / 0.47 | 0.18 / 0.25 | 0.00 / 0.00 | 0.81 / 0.94 | 31.5 |
+| eight | verse | 0.32 | 0.51 / 0.71 | 0.57 / 0.75 | 0.26 / 0.56 | 0.33 / 0.35 | 0.00 / 0.00 | 0.73 / 0.87 | 29.2 |
+| four | verse | 0.48 | 0.48 / 0.61 | 0.51 / 0.67 | 0.53 / 0.76 | 0.43 / 0.46 | 0.20 / 0.69 | 0.50 / 0.64 | 36 |
+| two | build | 0.68 | 0.61 / 0.76 | 0.54 / 0.65 | 0.56 / 0.73 | 0.55 / 0.62 | 0.85 / 1.00 | 0.24 / 0.44 | 49.5 |
+| all of it at once | drop | 0.90 | 0.56 / 0.65 | 0.54 / 0.66 | 0.42 / 0.67 | 0.66 / 0.67 | 0.01 / 0.00 | 0.01 / 0.04 | 27 |
+| rain | break | 0.22 | 0.48 / 0.66 | 0.45 / 0.76 | 0.38 / 0.66 | 0.38 / 0.54 | 0.20 / 0.69 | 0.65 / 0.72 | 54 |
+| the wind turns | build | 0.72 | 0.64 / 0.75 | 0.56 / 0.66 | 0.56 / 0.75 | 0.57 / 0.63 | 0.85 / 1.00 | 0.24 / 0.60 | 47.3 |
+| eight, four, two, one | drop | 0.97 | 0.60 / 0.69 | 0.52 / 0.66 | 0.46 / 0.72 | 0.73 / 0.75 | 0.00 / 0.00 | 0.00 / 0.00 | 45 |
+| one | outro | 0.20 | 0.34 / 0.70 | 0.38 / 0.68 | 0.29 / 0.54 | 0.27 / 0.36 | 0.00 / 0.00 | 0.85 / 0.99 | 33.8 |
+| **whole track** | | | 0.55 / 0.72 | 0.52 / 0.70 | 0.42 / 0.70 | 0.50 / 0.73 | 0.22 / 0.90 | 0.38 / 0.87 | 40.3 |
+
 ## The Web (`the-web`)
 
 A meadow at a lens's distance: the bass is the wind in the web and the grass, the middle of the music breathes in fireflies and in what glitters between the stems, the treble trembles in the dew. Her feet pluck the threads at the music's accents, and a drop of the music shakes some of the dew loose.

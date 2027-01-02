@@ -1150,6 +1150,33 @@ Downloaded on 2026-12-26 and 2026-12-27. `scripts/build-kingdom.ts` made of them
 
 Downloaded on 2026-12-31 (the models on 2026-12-25). `scripts/build-crater.ts` made of them what the game uses. The photographed panorama "Montorfano" that the level had before is gone.
 
+### Ruins, rubble and wrecks in Broken Skyline (Sketchfab, Poly Haven)
+
+| Name in the project | Title and author | Source URL | Licence | What became of it |
+|---|---|---|---|---|
+| `polygraphenwerk` | Abandoned Building: Polygraphenwerk Leipzig, by Geddart | https://sketchfab.com/3d-models/abandoned-building-polygraphenwerk-leipzig-6fa85b289def499c95afd232173ecc27 | CC BY 4.0 | the great factory on the left |
+| `speicher-lindenau` | Abandoned Building: Speicher Leipzig Lindenau 01, by Geddart | https://sketchfab.com/3d-models/abandoned-building-speicher-leipzig-lindenau-01-e3b0e2eab89e4967b0163745d52cd479 | CC BY 4.0 | the warehouse on the right, its end torn open |
+| `old-preventorium` | Old Preventorium, by LZCreation | https://sketchfab.com/3d-models/old-preventorium-8c6dcec66a6e413cae864348b1c9c37c | CC BY 4.0 | a ruin along the street, twice |
+| `tenement-front` | Moscow Dobroslobodskaya 10 s3 building facade, by trolleway | https://sketchfab.com/3d-models/moscow-dobroslobodskaya-10-s3-building-facade-4d820c20a8e84d24b463b996f4dd1cb7 | CC BY 4.0 | fronts of houses |
+| `factory-front` | High facade of the factory with exit gates, by archiwum_xyz | https://sketchfab.com/3d-models/high-facade-of-the-factory-with-exit-gates-47913b7cf26d4c7da98a6262f0b68355 | CC BY 4.0 | a wall and its gate |
+| `heating-plant` | Abandoned Heating Plant - Scan, by illusoXR | https://sketchfab.com/3d-models/abandoned-heating-plant-scan-67ce905f1f9643ff8c5b31424467e9ec | CC BY 4.0 | the heating plant behind the street |
+| `destroyed-building` | Destroyed building, by soleares2018 | https://sketchfab.com/3d-models/destroyed-building-f307711cf52c4bbfa67ba95d487de775 | CC BY 4.0 | a collapsed house, several times |
+| `forest-house-ruin` | Forest house ruin, by matousekfoto | https://sketchfab.com/3d-models/forest-house-ruin-d19549af2c6c45638cedaa70f805414b | CC BY 4.0 | walls in the middle distance |
+| `wrecked-van` | Old decayed van wreck with garbage, by Оrрндп ЯТG | https://sketchfab.com/3d-models/old-decayed-van-wreck-with-garbage-4bdaf5ebd80644cf91960d398ffaf0f8 | CC BY 4.0 | a wreck in the street |
+| `rubble-corner` | Rubble and bricks corner / RealityScan, by hhdev | https://sketchfab.com/3d-models/rubble-and-bricks-corner-realityscan-02999d7959be4f1e82c38e4724c8c415 | CC BY 4.0 | rubble |
+| `burnt-suv` | Burnt SUV, by Azad Balabanian | https://sketchfab.com/3d-models/burnt-suv-3aeb4275cbec4daba93af13a27993567 | CC BY 4.0 | wrecks in the street |
+| `burnt-car` | Burnt Out Car, by Dodge | https://sketchfab.com/3d-models/burnt-out-car-302b06d2004d406290b2ff8347be3a8d | CC BY 4.0 | wrecks in the street |
+| `roof-rubble` | Roof Rubble Pile Debris Tiles Scan, by Pers Scans | https://sketchfab.com/3d-models/roof-rubble-pile-debris-tiles-scan-c7544d9183c24ed3a716f8255536afa8 | CC BY 4.0 | rubble |
+| `brick-debris` | Pile of brick debris on the grass, by Оrрндп ЯТG | https://sketchfab.com/3d-models/pile-of-brick-debris-on-the-grass-574936e3c130421e97e503c8dba2e5d5 | CC BY 4.0 | rubble |
+| `city-ruins` | City Ruins Environment, by falk lochmann | https://sketchfab.com/3d-models/city-ruins-environment-0d32be87779243749417ec783fb3ef60 | CC BY 4.0 | collapsed concrete blocks |
+| `post-apocalyptic-buildings` | Post-apocalyptic buildings, by Helindu | https://sketchfab.com/3d-models/post-apocalyptic-buildings-fc251a699395458ebc6063f4f0452029 | CC BY 4.0 | the towers of the skyline |
+| `dead-oak-12m` | Realistic HD Northern red oak (128/138), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-128138-286556fc0fea4d6e94d65e8e82385963 | CC BY 4.0 | dead trees |
+| `dead-oak-9m` | Realistic HD Northern red oak (127/138), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-northern-red-oak-127138-ee8ae23ae8f242ec837f6094542b86d3 | CC BY 4.0 | dead trees |
+| `dead-poplar-snag` | Realistic HD Black poplar (103/105), by PlantCatalog | https://sketchfab.com/3d-models/realistic-hd-black-poplar-103105-3af42ffb38504b03b884402b6a78098f | CC BY 4.0 | dead trees |
+| `asphalt_04`, `rubble`, `brick_gravel`, `concrete_debris`, `street_lamp_01` | Surfaces and a street lamp, by Poly Haven's artists | https://polyhaven.com | CC0 1.0 | street, heaps of rubble, lamps |
+
+Downloaded on 2027-01-01 and 2027-01-02. `scripts/build-skyline.ts` made of them what the game uses; the clouds, the smoke and the flames come from no download at all (`scripts/fluid.ts`).
+
 ### The Moon's south pole, Earth and sky in Earthlight (NASA, Yale)
 
 | Name in the project | Title and author | Source URL | Licence | What became of it |

@@ -1,0 +1,25 @@
+{
+  "uid": "02999d7959be4f1e82c38e4724c8c415",
+  "name": "Rubble and bricks corner / RealityScan",
+  "page": "https://sketchfab.com/3d-models/rubble-and-bricks-corner-realityscan-02999d7959be4f1e82c38e4724c8c415",
+  "author": {
+    "name": "hhdev",
+    "username": "hhdev",
+    "profile": "https://sketchfab.com/hhdev"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Rubble and bricks corner / RealityScan\" by hhdev (https://sketchfab.com/3d-models/rubble-and-bricks-corner-realityscan-02999d7959be4f1e82c38e4724c8c415), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 999828,
+  "vertices": 500094,
+  "animations": 0,
+  "files": [
+    {
+      "path": "rubble-corner.gltf.zip",
+      "md5": "bcc11e272a4224d5f3887ce432ad7c2b",
+      "size": 167929374,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

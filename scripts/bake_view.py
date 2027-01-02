@@ -604,7 +604,10 @@ def passes(oiio, file):
 
 
 def view(folder, jobfile, put_together):
-    """`put_together(scene, folder, told, job)` fills the scene; `told` is the scene's own file, `job` what is asked for."""
+    """
+    `put_together(scene, folder, told, job)` fills the scene; `told` is the scene's own file, `job` what is asked for. A job
+    with `mist` or `mirrored` gives what is seen as it is: its things have no colours to divide it by.
+    """
     import OpenImageIO as oiio
 
     with open(os.path.join(folder, 'scene.json'), encoding='utf-8') as f:
@@ -623,6 +626,9 @@ def view(folder, jobfile, put_together):
     c, r = scene.cycles, scene.render
     c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.transmission_bounces = 4, 4, job.get('glossy', 0), 4
     c.transparent_max_bounces = 48
+    # No picture larger than this many points a side: dozens of scans with four times as many fill the memory.
+    if 'pictures' in job:
+        r.use_simplify, c.texture_limit_render = True, str(job['pictures'])
     c.use_adaptive_sampling = False
     # What is left of the noise is taken out with the help of colours and shapes.
     c.use_denoising = job.get('calm', True)
@@ -661,7 +667,7 @@ def view(folder, jobfile, put_together):
             only(scene, job, part)
             bpy.ops.render.render(write_still=True)
             got = passes(oiio, r.filepath)
-            if 'mist' in job:
+            if 'mist' in job or job.get('mirrored'):
                 arrives.add(part, got['Combined'][:, :, :3].mean(2))
                 continue
             if first:
@@ -677,13 +683,13 @@ def view(folder, jobfile, put_together):
                 colours.append(np.maximum(colour.sum(2), 0.004).astype(np.float32))
             # What arrives: what is seen, divided by the colour of what it falls on.
             arrives.add(part, got['Combined'][:, :, :3].sum(2) / colours[k])
-        if first and 'mist' not in job:
+        if first and 'mist' not in job and not job.get('mirrored'):
             save(paint, np.float16, 'paint.f16')
             save(far, np.float32, 'far.f32')
             save(soft_, np.float16, 'soft.f16')
             del paint, far, soft_
         light = arrives.done()
         light.astype(np.float16).tofile(os.path.join(out, f'{what["name"]}.f16'))
-        said(f'{what["name"]}{" in the air" if "mist" in job else ""}: {time.time() - t:.1f} s, mean {float(light.mean()):.4f}, most {float(light.max()):.3f}, memory {most_memory():.1f} GB')
+        said(f'{what["name"]}{" in the air" if "mist" in job else " on wet ground" if job.get("mirrored") else ""}: {time.time() - t:.1f} s, mean {float(light.mean()):.4f}, most {float(light.max()):.3f}, memory {most_memory():.1f} GB')
     os.remove(os.path.join(out, 'pass.exr'))
     said('done')

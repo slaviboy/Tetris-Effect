@@ -1,0 +1,25 @@
+{
+  "uid": "4d820c20a8e84d24b463b996f4dd1cb7",
+  "name": "Moscow Dobroslobodskaya 10 s3 building facade",
+  "page": "https://sketchfab.com/3d-models/moscow-dobroslobodskaya-10-s3-building-facade-4d820c20a8e84d24b463b996f4dd1cb7",
+  "author": {
+    "name": "trolleway",
+    "username": "trolleway",
+    "profile": "https://sketchfab.com/trolleway"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Moscow Dobroslobodskaya 10 s3 building facade\" by trolleway (https://sketchfab.com/3d-models/moscow-dobroslobodskaya-10-s3-building-facade-4d820c20a8e84d24b463b996f4dd1cb7), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 414715,
+  "vertices": 222454,
+  "animations": 0,
+  "files": [
+    {
+      "path": "tenement-front.gltf.zip",
+      "md5": "cd4862395e3f90599336eb8a9f660bb6",
+      "size": 41196286,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

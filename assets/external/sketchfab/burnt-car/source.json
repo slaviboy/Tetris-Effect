@@ -1,0 +1,25 @@
+{
+  "uid": "302b06d2004d406290b2ff8347be3a8d",
+  "name": "Burnt Out Car",
+  "page": "https://sketchfab.com/3d-models/burnt-out-car-302b06d2004d406290b2ff8347be3a8d",
+  "author": {
+    "name": "Dodge",
+    "username": "Dodge",
+    "profile": "https://sketchfab.com/Dodge"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Burnt Out Car\" by Dodge (https://sketchfab.com/3d-models/burnt-out-car-302b06d2004d406290b2ff8347be3a8d), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 183294,
+  "vertices": 93293,
+  "animations": 0,
+  "files": [
+    {
+      "path": "burnt-car.gltf.zip",
+      "md5": "b6a9f72f716f984ea35e0e302b9007a0",
+      "size": 8931980,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

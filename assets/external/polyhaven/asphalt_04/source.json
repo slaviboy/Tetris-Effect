@@ -1,0 +1,40 @@
+{
+  "id": "asphalt_04",
+  "name": "Asphalt 04",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/asphalt_04",
+  "api": {
+    "info": "https://api.polyhaven.com/info/asphalt_04",
+    "files": "https://api.polyhaven.com/files/asphalt_04"
+  },
+  "authors": {
+    "Jenelle van Heerden": "Processing",
+    "Sergej Majboroda": "Photography"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    4039.9999618530273,
+    4039.9999618530273
+  ],
+  "resolution": "2k",
+  "filesHash": "26e1e0e364666ffa6d5c90795fb911eefa08ea57",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "asphalt_04_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_04/asphalt_04_diff_2k.jpg",
+      "size": 3999385,
+      "md5": "a9c6f84cfd568368607898351fce9b51"
+    },
+    {
+      "map": "Displacement",
+      "path": "asphalt_04_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_04/asphalt_04_disp_2k.jpg",
+      "size": 1812846,
+      "md5": "b5eec308b9a246373c254037dc9f4ed5"
+    }
+  ],
+  "downloaded": "2027-01-02"
+}

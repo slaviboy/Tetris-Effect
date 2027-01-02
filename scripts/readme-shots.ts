@@ -48,6 +48,7 @@ const GAMES: Readonly<Record<string, Shot>> = {
   'dawn-patrol': { progress: 0.3, at: 30, pieces: 17, quad: 2.6 },
   'open-arms': { progress: 0.42, at: 30, pieces: 17, quad: 2.8 },
   'ten-thousand-li': { progress: 0.03, at: 30, pieces: 17, quad: 4.4 },
+  'broken-skyline': { progress: 0.56, at: 30, pieces: 17, quad: 7 },
   'crane-castle': { progress: 0.03, at: 30, pieces: 17, quad: 1.5 },
   'earthlight': { progress: 0.5, at: 30, pieces: 17, quad: 4 },
   'lost-kingdom': { progress: 0.97, at: 30, pieces: 17, quad: 5.1 },

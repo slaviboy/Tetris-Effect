@@ -52,7 +52,7 @@ Then replace it piece by piece, and look after every piece. Read [content/templa
 
 ## 3. What a good level is
 
-These are the owner's own wishes, gathered over 48 levels. They decide whether a level stays.
+These are the owner's own wishes, gathered over 49 levels. They decide whether a level stays.
 
 - **One strong subject and air around it.** A place that can be named at a glance. *A finished level is not filled up with objects:* Star Atlas got four well-made models added and the owner had them taken out again ("better before these new objects"). Ask what the picture lacks before you add anything.
 - **What is an object is a solid 3D model, in every level.** Animals, trees, buildings, trains, boats, rocks: real models in the level's own light, with a shadow under them. That is what everybody sees unless they switch it to dots (*Settings*, *Graphics*, "Animals and objects"), so a level has to look good both ways, and solid first.
@@ -194,6 +194,8 @@ It prints the real size, the clips, the names inside, and saves a sheet of pictu
 | is a person or an animal that was scanned standing still, and has to move | `scripts/build-shinobi.ts` with `scripts/shinobi-rig.ts`, in commit `ce8dfad` (they made Crane Castle's ninja, which the owner had taken out again): bones where the scan has its joints, and movements out of free recordings of real people |
 | flies past, alone or in a flock | `flips.ts`, `flock.ts`, `flight.ts` and `ways.ts` of The Lost Kingdom: its clip in a picture, its way as places with seconds, its lean out of the way, and tests that fly it ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Water that knows the stones, and animals with ways of their own") |
 | is land under a sun that moves, or dust in thousands of grains | `scripts/build-moon.ts`, `land.ts` and `dust.ts` of Earthlight: shadows that travel instead of fading, and grains that know where the light begins ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A world without air, and a sun that only looks over the edge") |
+| is smoke, fire or a cloud that has to look real | `scripts/fluid.ts` simulates it, `flipbook` of the SDK shows it: `clouds.ts` and `fires.ts` of Broken Skyline ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "Bombs, and rain that makes a mirror") |
+| is a place that becomes wet while one plays, or a large light that moves over painted things | `city.ts` and `hours.ts` of Broken Skyline with `mirrored` in the builder's job (the same section) |
 | stays in view the whole time | `rest.ts` and `jaguar.ts` of The Lost Kingdom: calm, and now and then something to do; a head that looks where something happens; a shadow on a painted ground (the same section) |
 | is a whole tree in leaf, a million triangles, and stands more than fifty metres away | `scripts/build-bosque.ts`: pictures of it with the way every leaf faces, which a shader can light (the same section) |
 | is an animal scanned in one piece, without a skeleton | `scripts/spider-rig.ts` finds the joints of legs by itself; `scripts/build-web.ts` hangs the skin on them ([CONTENT_GUIDE.md](CONTENT_GUIDE.md), section 9, "A web in the dew, through a lens held close") |

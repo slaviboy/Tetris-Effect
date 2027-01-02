@@ -1,0 +1,39 @@
+{
+  "id": "brick_gravel",
+  "name": "Brick Gravel",
+  "type": "texture",
+  "generator": "scripts/fetch-polyhaven-textures.ts",
+  "page": "https://polyhaven.com/a/brick_gravel",
+  "api": {
+    "info": "https://api.polyhaven.com/info/brick_gravel",
+    "files": "https://api.polyhaven.com/files/brick_gravel"
+  },
+  "authors": {
+    "Dimitrios Savva": "All"
+  },
+  "license": "CC0 1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "dimensionsMm": [
+    2000,
+    2000
+  ],
+  "resolution": "2k",
+  "filesHash": "047c561b95f0a53e69ca4083501a9b21eaced364",
+  "files": [
+    {
+      "map": "Diffuse",
+      "path": "brick_gravel_diffuse_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_gravel/brick_gravel_diff_2k.jpg",
+      "size": 3745118,
+      "md5": "00d25834ea36c3d1b0c09df6e22293ce"
+    },
+    {
+      "map": "Displacement",
+      "path": "brick_gravel_displacement_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brick_gravel/brick_gravel_disp_2k.jpg",
+      "size": 1704524,
+      "md5": "eb41c3ad31d8e1a8d6dd424a2ab99e3a"
+    }
+  ],
+  "downloaded": "2027-01-02"
+}

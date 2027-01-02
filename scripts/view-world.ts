@@ -20,7 +20,8 @@
  *   --progress 0..1 sets the time of day (default 0.95), --board draws the board as well;
  *   --call <layer>.<action> [--params '{"clip":"LookUp"}'] calls something in before the first frame.
  * `call` is a strip in the game's own camera from the moment something is called in, a second apart:
- *   call --call hunter.pass [--progress 0.6].
+ *   call --call hunter.pass [--progress 0.6]. `--wait 6.5` starts it so many seconds later, for what
+ *   comes long after the call: the blast of a bomb.
  * Animals and things are solid 3D models, as the player sees them; `--dots` draws them in dots (the
  * setting "Animals and objects").
  * Strips take --frames <n> (12), --columns <n> (3) and --step <seconds>: fewer, larger pictures
@@ -65,7 +66,7 @@ const flag = (name: string): string | undefined => {
   const v = argv[i + 1];
   return v === undefined || v.startsWith('--') ? '' : v;
 };
-const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name', '--blocks', '--lines', '--under']);
+const VALUED = new Set(['--out', '--size', '--detail', '--settle', '--layer', '--child', '--offset', '--look', '--fov', '--step', '--at', '--target', '--progress', '--frames', '--columns', '--call', '--params', '--hours', '--stack', '--mode', '--variant', '--seed', '--pace', '--seconds', '--event', '--id', '--press', '--name', '--blocks', '--lines', '--under', '--wait']);
 const triple = (name: string, fallback?: [number, number, number]): [number, number, number] | undefined => {
   const v = flag(name)?.split(',').map(Number);
   return v?.length === 3 && v.every(Number.isFinite) ? (v as [number, number, number]) : fallback;
@@ -260,6 +261,7 @@ try {
       await set({ progress: Number(flag('progress') || 0.6), board: true, stack: rows(7), section: 'verse' });
       await advance(settle, 20);
       await callIn();
+      if (flag('wait')) await advance(Number(flag('wait')), 30);
       await strip(`call-${flag('call')}`, Number(flag('step') || 1), 30);
     } else if (shot === 'lock' || shot === 'clear' || shot === 'quad') {
       await set({ progress: Number(flag('progress') || 0.45), board: true, stack: rows(9), section: 'verse' });

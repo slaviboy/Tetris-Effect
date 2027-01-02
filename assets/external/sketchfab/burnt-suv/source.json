@@ -1,0 +1,25 @@
+{
+  "uid": "3aeb4275cbec4daba93af13a27993567",
+  "name": "Burnt SUV",
+  "page": "https://sketchfab.com/3d-models/burnt-suv-3aeb4275cbec4daba93af13a27993567",
+  "author": {
+    "name": "Azad Balabanian",
+    "username": "azadbal",
+    "profile": "https://sketchfab.com/azadbal"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Burnt SUV\" by Azad Balabanian (https://sketchfab.com/3d-models/burnt-suv-3aeb4275cbec4daba93af13a27993567), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 259217,
+  "vertices": 130225,
+  "animations": 0,
+  "files": [
+    {
+      "path": "burnt-suv.gltf.zip",
+      "md5": "472369df5eea022eea7f9909f85dd798",
+      "size": 91474516,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

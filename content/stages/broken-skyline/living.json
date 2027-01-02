@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "description": "The dead city hears the music. Its fires burn higher with the bass and throw more sparks into the fine notes, the wind that bends the smoke blows as strongly as the piece does, the mushroom clouds glow on the great swells, and the wet streets mirror more of it all. In the quiet parts the poison in the puddles begins to shine. A drop sets off a bomb beyond the skyline, and when the music winds itself up in the black rain, lightning comes down.",
+  "classes": {
+    "air.fires": "light",
+    "air.wind": "motion",
+    "air.glow": "light",
+    "air.storm": "atmosphere",
+    "air.rain": "particles",
+    "sky.exposure": "atmosphere",
+    "sky.sun": "light",
+    "bombs.exposure": "light",
+    "bombs.fire": "light",
+    "bombs.lit": "light",
+    "storm.exposure": "atmosphere",
+    "bolts.brightness": "light",
+    "city.exposure": "light",
+    "city.fires": "light",
+    "city.bombs": "light",
+    "city.mirror": "light",
+    "city.sick": "light",
+    "smoke.exposure": "atmosphere",
+    "smoke.thick": "atmosphere",
+    "fires.exposure": "light",
+    "fires.sparks": "particles",
+    "ash.brightness": "particles",
+    "rain.brightness": "particles"
+  },
+  "music": [
+    { "layer": "air", "target": "fires", "drive": "body", "amount": 0.32, "role": "large" },
+    { "layer": "air", "target": "wind", "drive": "motion", "amount": 0.5, "role": "mid" },
+    { "layer": "bombs", "target": "fire", "drive": "swell", "amount": 0.35, "role": "large" },
+    { "layer": "city", "target": "mirror", "drive": "swell", "amount": 0.3, "role": "large" },
+    { "layer": "city", "target": "sick", "drive": "calm", "amount": 0.9, "role": "section" },
+    { "layer": "storm", "target": "exposure", "drive": "intensity", "amount": 0.16, "role": "section" },
+    { "layer": "smoke", "target": "thick", "drive": "tension", "amount": 0.18, "role": "section" },
+    { "layer": "fires", "target": "exposure", "drive": "beat", "amount": 0.1, "role": "beat" },
+    { "layer": "fires", "target": "sparks", "drive": "detail", "amount": 0.9, "role": "fine" },
+    { "layer": "ash", "target": "brightness", "drive": "shimmer", "amount": 0.55, "role": "fine" },
+    { "layer": "rain", "target": "brightness", "drive": "energy", "amount": 0.3, "role": "section" }
+  ],
+  "events": [
+    { "layer": "air", "on": "music:drop", "action": "burst", "params": { "what": "other", "strength": 1 }, "quantize": "bar", "cooldown": 24 },
+    { "layer": "air", "on": "music:section", "action": "burst", "params": { "what": "other", "strength": 0.3 }, "quantize": "bar", "cooldown": 45 },
+    { "layer": "air", "on": "music:build", "action": "burst", "params": { "what": "lightning", "strength": 0.85 }, "quantize": "bar", "cooldown": 12 },
+    { "layer": "air", "on": "music:peak", "action": "burst", "params": { "what": "lightning", "strength": 1 }, "quantize": "beat", "cooldown": 9 }
+  ]
+}

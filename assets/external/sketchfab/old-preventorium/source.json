@@ -1,0 +1,25 @@
+{
+  "uid": "8c6dcec66a6e413cae864348b1c9c37c",
+  "name": "Old Preventorium",
+  "page": "https://sketchfab.com/3d-models/old-preventorium-8c6dcec66a6e413cae864348b1c9c37c",
+  "author": {
+    "name": "LZCreation",
+    "username": "jmch",
+    "profile": "https://sketchfab.com/jmch"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Old Preventorium\" by LZCreation (https://sketchfab.com/3d-models/old-preventorium-8c6dcec66a6e413cae864348b1c9c37c), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 895096,
+  "vertices": 447420,
+  "animations": 0,
+  "files": [
+    {
+      "path": "old-preventorium.gltf.zip",
+      "md5": "01934afb21661473da1e3d5d5fc19922",
+      "size": 67192420,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

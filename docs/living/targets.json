@@ -9286,5 +9286,191 @@
   ],
   "events": [],
   "warnings": []
+ },
+ "broken-skyline": {
+  "layers": [
+   {
+    "id": "air",
+    "type": "skylineAir"
+   },
+   {
+    "id": "sky",
+    "type": "skylineSky"
+   },
+   {
+    "id": "bombs",
+    "type": "skylineBombs"
+   },
+   {
+    "id": "storm",
+    "type": "skylineStorm"
+   },
+   {
+    "id": "bolts",
+    "type": "skylineBolts"
+   },
+   {
+    "id": "city",
+    "type": "skylineCity"
+   },
+   {
+    "id": "smoke",
+    "type": "skylineSmoke"
+   },
+   {
+    "id": "fires",
+    "type": "skylineFires"
+   },
+   {
+    "id": "ash",
+    "type": "skylineAsh"
+   },
+   {
+    "id": "rain",
+    "type": "skylineRain"
+   }
+  ],
+  "targets": [
+   {
+    "layer": "air",
+    "type": "skylineAir",
+    "target": "fires",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "skylineAir",
+    "target": "wind",
+    "cls": "motion"
+   },
+   {
+    "layer": "air",
+    "type": "skylineAir",
+    "target": "glow",
+    "cls": "light"
+   },
+   {
+    "layer": "air",
+    "type": "skylineAir",
+    "target": "storm",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "air",
+    "type": "skylineAir",
+    "target": "rain",
+    "cls": "particles"
+   },
+   {
+    "layer": "sky",
+    "type": "skylineSky",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "sky",
+    "type": "skylineSky",
+    "target": "sun",
+    "cls": "light"
+   },
+   {
+    "layer": "bombs",
+    "type": "skylineBombs",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "bombs",
+    "type": "skylineBombs",
+    "target": "fire",
+    "cls": "light"
+   },
+   {
+    "layer": "bombs",
+    "type": "skylineBombs",
+    "target": "lit",
+    "cls": "light"
+   },
+   {
+    "layer": "storm",
+    "type": "skylineStorm",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "bolts",
+    "type": "skylineBolts",
+    "target": "brightness",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "skylineCity",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "skylineCity",
+    "target": "fires",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "skylineCity",
+    "target": "bombs",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "skylineCity",
+    "target": "mirror",
+    "cls": "light"
+   },
+   {
+    "layer": "city",
+    "type": "skylineCity",
+    "target": "sick",
+    "cls": "light"
+   },
+   {
+    "layer": "smoke",
+    "type": "skylineSmoke",
+    "target": "exposure",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "smoke",
+    "type": "skylineSmoke",
+    "target": "thick",
+    "cls": "atmosphere"
+   },
+   {
+    "layer": "fires",
+    "type": "skylineFires",
+    "target": "exposure",
+    "cls": "light"
+   },
+   {
+    "layer": "fires",
+    "type": "skylineFires",
+    "target": "sparks",
+    "cls": "particles"
+   },
+   {
+    "layer": "ash",
+    "type": "skylineAsh",
+    "target": "brightness",
+    "cls": "particles"
+   },
+   {
+    "layer": "rain",
+    "type": "skylineRain",
+    "target": "brightness",
+    "cls": "particles"
+   }
+  ],
+  "events": [],
+  "warnings": []
  }
 }

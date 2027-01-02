@@ -113,6 +113,8 @@ The SDK exports:
 | `starField` | since 1.13, the stars of a real sky for a `dotCloud`: a few bright and many faint, thicker along the Milky Way (section 9) |
 | `revealMask` | since 1.11, the dithered fade by which the built-in layers cross from one world into the next, for a solid material of your own |
 | `bodyDots`, `restOf` | since 1.14, for an animal that a component of your own poses and lights: `restOf(mesh, root)` gives the places of its corners at rest, `bodyDots(many)` turns its solid material into dots that sit on its skin, for whoever chose dots (Christmas Eve's team, The Veil's stag) |
+| `paintedView`, `metresOf`, `unrooted`, `greyOf`, `heldBack` | since 1.20, a whole view that `scripts/baked-view.ts` has worked out once: the walls it is shown on, the place every point of it has in the world, what is hidden behind what (`shows`), and the numbers of its pictures as light again (section 9, "A whole view worked out in a renderer" and "Bombs, and rain that makes a mirror") |
+| `flipbook`, `flipAt`, `flipCorner` | since 1.20, simulated smoke, clouds and flames as a sheet of pictures: each point moves on along the way it goes until the next picture, so that few pictures make a smooth film (`scripts/fluid.ts` makes the sheets; section 9, "Bombs, and rain that makes a mirror") |
 | `makeRecipeEffect`, `runRecipe`, `BASE_RECIPE`, `ClearRecipe` | line-clear particle recipes |
 | `resolveBlockPreset`, `BLOCK_PRESETS` | block surface presets |
 | `composition`, `hold`, `arp`, `bassline`, `beat`, `melody`, `stab`, `once` | the music composition DSL |
@@ -120,7 +122,7 @@ The SDK exports:
 
 ### SDK versions
 
-`src/sdk/version.ts` holds `SDK_VERSION = '1.18.0'`. Minor versions add API, major versions break it.
+`src/sdk/version.ts` holds `SDK_VERSION = '1.20.0'`. Minor versions add API, major versions break it.
 
 | Version | Added |
 |---|---|
@@ -143,6 +145,7 @@ The SDK exports:
 | 1.17 | Fireworks one hears, and music that knows where it stands. `ctx.sounds.emit()` accepts `firework` (a shell that bursts a long way off) and `crackle` (the glitter after a golden one), see "World sounds" in section 9. A section of a composition whose parts are raised says so with `up` (half tones), and the flourish of a QUAD and the play-along notes go up with it. Open Arms uses both |
 | 1.18 | Blocks that are not squares. `cellToWorld(x, y)` gives the middle of a cell in the well that is being played: in one of hexagons or triangles a row goes up and down from cell to cell, and a row of triangles is only 0.7 high. Ask for it when something happens, and again the next time: a well of triangles folds over as its lines go, and then the same cell is elsewhere |
 | 1.19 | Hexagons and triangles in every world; the line `blocks.shapes`, which one world had, is gone. Clear effects get `ctx.cols`, the cells in a row of the well: what runs along a row goes from `cellToWorld(-0.5, y)` to `cellToWorld(ctx.cols - 0.5, y)`, and which side of the well a cell is on is the sign of its `x` there (`awayFromMiddle(x)` is the way a spark leaves it: in a row of eleven one cell stands in the very middle, and sends its sparks to both sides). Never count on ten: Narrow Well has six, triangles eight. `lines` is how many rows go: 4 for a QUAD, and with triangles 5 or 6 at once can go too, so ask for `lines >= 4`. `underWell(mesh, eye)` is for ground that lies higher than the floor of the well: what of it lies before the well no longer hides the lowest rows (Christmas Eve, whose snow had covered the bottom row, and Morning on Mars) |
+| 1.20 | Painted views and simulated clouds. `paintedView({ side, from, to, wide, high }, { eye, scale, reach })` holds what every level whose view was worked out in Blender had copied so far: `walls(deep)` to show it on, `look(…)` for the material (it finds the point of the picture that the moving eye sees, and gives its place), `shows(map, at)` for smoke, a bird or a train behind a wall of the picture, `toWorld` and `fromEye`. `flipbook(sheet, now, corner, points, moves)` shows a simulated cloud out of a sheet of pictures, blended along its own movement. Broken Skyline uses both; the older painted levels keep their own copies |
 | 1.6 | Weather (Dark Storm): `ctx.sounds.weather?.(state)` keeps rain and wind beds sounding (call it every frame or so with `rain` 0..1.5, `wind`, `gust` and an optional `surfaces` mix of water, rock, wood and foliage; the beds fade out soon after the calls stop), `ctx.sounds.storm?.(sound)` schedules a thunder `delay` seconds ahead on the audio clock or a lightning crack (`{ kind, x, y, z, distance, energy, delay, seed, strokes, channel, tag }`; `distance` is the apparent distance that shapes the sound and picks the near or distant thunder bus), and `frameUniforms.weatherIntensity` (the Storm intensity setting: 0.55 subtle, 1 normal, 1.35 heavy, 1.7 extreme). Rain, wind, distant thunder, nearby thunder and the crack each have their own bus and volume setting (Settings → Audio → Weather). 1.4 is reserved for parallel work and may land with other additions |
 
 Two version checks exist:
@@ -1254,6 +1257,34 @@ What moves (`falls.ts`, `state.ts`, `dust.ts`):
 - **A stone never falls behind the board.** Its places are written down by hand, seventeen degrees and more to the side, and handed out in turn, so that no two come down in one place at once.
 
 The music (`songs.ts`) is made of the place too: a voice that comes back after the time light needs to the Earth, a ball that bounces under little weight, a ring of bells as long as a month. A rule one can hear carries a piece further than another melody would, and it can be tested (`music.test.ts`).
+
+### Bombs, and rain that makes a mirror
+
+A city that has no name, seen from 24 metres up in a gutted tower, on the day of the bombs. Broken Skyline is the example for three things: clouds and flames that were simulated, a large light that moves while it shines on painted things, and streets that become wet while one plays.
+
+The place (`scripts/build-skyline.ts`, `scripts/bake_skyline.py`, `place.ts`) is a painted view as in "A whole view worked out in a renderer" above; `paintedView` of the SDK now holds what every such level copied. What is new:
+
+- **Draw a light that rises from several heights.** A ball of fire climbs twelve degrees in ten seconds, and the shadows of a whole street turn with it. `BOMBS.heights` are three places on that way, on either side of the board; `heightsOf` says how much of each there is at the moment. Shadows then seem to travel, though nothing moves but three numbers. They are kept at half the size: a lamp as wide as a hill throws no sharp shadow.
+- **Count the light of a bomb where it falls, and nearly nowhere else.** At first a bomb lit the sky, the haze and the clouds as strongly as the walls, and all of the picture turned yellow. A hundredth of its light goes to the sky (`air.ts`, `add`), half of it to the clouds, and the ruins stay dark against it.
+- **What burns has a colour, not a brightness.** In the formula for hot gas blue rises fastest, so a flame that got brighter turned blue. `heat` lets the colour end at white and only the brightness go on.
+- **A red sun replaces the sky, it is not added to it.** Red light on a bright haze is a pale pink coin. The disc is mixed in instead (`sky.ts`).
+
+The simulated things (`scripts/fluid.ts`, `flipbook` of the SDK):
+
+- `node scripts/fluid.ts great|other|column|flames` solves the motion of hot gas on the graphics card, in the browser, and lights every picture of it as it goes: how it glows from inside, what comes from a light at the side, from the sky and from the ground, how much one sees through it, and where each point goes until the next picture. That last one is the secret: 48 pictures make a film of a minute and a half, because `flipbook` carries every point along its own way instead of fading.
+- Sheets of small, quick runs come first: what a cloud becomes depends on how hot, how large and how restless it starts, and none of it can be told beforehand.
+- **Smoke that leans looks like a beam of light.** Columns have to be dense, black and nearly upright, with their own folds; and smoke must not be cut out by what is hazy itself (`NEAR` in `fires.ts`).
+
+The rain (`hours.ts`, `weather.ts`, `city.ts`):
+
+- **This day is told in minutes, not in parts of a run.** `DoomClock` counts seconds: two minutes of fire and sun, then drops, then everything is wet, and the sun goes down in it. A player who is quick through a short run sees it hurry, never jump. `view-world.ts` still shows any part of it (`hours --hours 0.24,0.4,0.66`).
+- **Wet ground is drawn a second time, as a mirror only** (`mirrored` in the builder's job): what the street and the water in the craters send back of each light. The level adds as much of it as there is water, lets wind and drops stir the place it reads, and darkens the stone beneath.
+- **Say where the water gathers.** Streets dip a hand's breadth here and there; in which order they fill is one map, made from the real heights of the painted ground, and craters have a surface of their own in them. The first map was made from the distance *along the line of sight* while the picture keeps the distance *straight ahead*: no puddle near the viewer, all of them behind the board.
+- **Water under a grey sky is black** unless it mirrors the clouds. `cloudsOver` is a rough drawing of them, enough for something that trembles.
+
+Two decks of cloud are real clouds as well, drawn by Blender with each light by itself. They drift with the wind, and since light and shadow would drift with them, they take it up again in two turns that fade into each other (`deckTowards`).
+
+What keeps it bearable: a bomb swells for more than a second and there is no flash in it, lightning never strikes more than three times in a second, and with "Reduce motion" or limited flashes both become one slow swell (`skyline.test.ts` holds all of it). No cloud stands behind the board, and small ones never behind the roof at the right, where nobody would see them.
 
 ### Water that knows the stones, and animals with ways of their own
 

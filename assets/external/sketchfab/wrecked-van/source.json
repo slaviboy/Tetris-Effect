@@ -1,0 +1,25 @@
+{
+  "uid": "4bdaf5ebd80644cf91960d398ffaf0f8",
+  "name": "Old decayed van wreck with garbage",
+  "page": "https://sketchfab.com/3d-models/old-decayed-van-wreck-with-garbage-4bdaf5ebd80644cf91960d398ffaf0f8",
+  "author": {
+    "name": "Оrрндп ЯТG",
+    "username": "orphanrtg",
+    "profile": "https://sketchfab.com/orphanrtg"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Old decayed van wreck with garbage\" by Оrрндп ЯТG (https://sketchfab.com/3d-models/old-decayed-van-wreck-with-garbage-4bdaf5ebd80644cf91960d398ffaf0f8), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 49929,
+  "vertices": 25080,
+  "animations": 0,
+  "files": [
+    {
+      "path": "wrecked-van.gltf.zip",
+      "md5": "744aa64682bd23b6edaa6b0f4ff03fb8",
+      "size": 36730308,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

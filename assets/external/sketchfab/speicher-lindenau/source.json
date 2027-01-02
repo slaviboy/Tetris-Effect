@@ -1,0 +1,25 @@
+{
+  "uid": "e3b0e2eab89e4967b0163745d52cd479",
+  "name": "Abandoned Building: Speicher Leipzig Lindenau 01",
+  "page": "https://sketchfab.com/3d-models/abandoned-building-speicher-leipzig-lindenau-01-e3b0e2eab89e4967b0163745d52cd479",
+  "author": {
+    "name": "Geddart",
+    "username": "geddart",
+    "profile": "https://sketchfab.com/geddart"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Abandoned Building: Speicher Leipzig Lindenau 01\" by Geddart (https://sketchfab.com/3d-models/abandoned-building-speicher-leipzig-lindenau-01-e3b0e2eab89e4967b0163745d52cd479), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 248288,
+  "vertices": 139053,
+  "animations": 0,
+  "files": [
+    {
+      "path": "speicher-lindenau.gltf.zip",
+      "md5": "ecf90959b726c062871d4cb32fb7d150",
+      "size": 222744826,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "uid": "fc251a699395458ebc6063f4f0452029",
+  "name": "Post-apocalyptic buildings",
+  "page": "https://sketchfab.com/3d-models/post-apocalyptic-buildings-fc251a699395458ebc6063f4f0452029",
+  "author": {
+    "name": "Helindu",
+    "username": "Helindu",
+    "profile": "https://sketchfab.com/Helindu"
+  },
+  "licence": "CC Attribution",
+  "licenceUrl": "http://creativecommons.org/licenses/by/4.0/",
+  "attribution": "\"Post-apocalyptic buildings\" by Helindu (https://sketchfab.com/3d-models/post-apocalyptic-buildings-fc251a699395458ebc6063f4f0452029), CC Attribution",
+  "downloaded": "2027-01-02",
+  "faces": 1062129,
+  "vertices": 747438,
+  "animations": 0,
+  "files": [
+    {
+      "path": "post-apocalyptic-buildings.gltf.zip",
+      "md5": "23e7804ee60c9aab54605a496009900c",
+      "size": 151926164,
+      "note": "Sketchfab glTF archive (git-ignored); download again with this script"
+    }
+  ]
+}
